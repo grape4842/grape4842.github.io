@@ -1,6 +1,6 @@
 @charset "utf-8";
 :root {
-	--sold : light-dark(#910, #f9a);
+	--sold: var(--warning);
 }
 
 ::-webkit-scrollbar {
@@ -24,7 +24,7 @@ input {
 }
 .popup_box::backdrop {
 	transition: background 0.2s;
-	background: rgba(0 0 0 / 0.5);
+	background: color-mix(in srgb, var(--pure_black) 50%, transparent);
 }
 body:has(.popup_box:popover-open) {
 	overflow: hidden;
@@ -38,8 +38,8 @@ header, footer {
 	text-align: center;
 }
 footer {
-	color:#fff;
-	background-color:#103;
+	color:var(--pure_white);
+	background-color:var(--dark_purple);
 }
 h1 {
 	font-weight: 900;
@@ -51,7 +51,7 @@ section {
 	border-radius: 3rem;
 	background: var(--transparent_purple);
 	border: 1px solid var(--alpha_gray);
-	box-shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.1);
+	box-shadow: 0 0.5rem 2rem color-mix(in srgb, var(--pure_black) 10%, transparent);
 }
 .rule {
 	padding:0.5rem;
@@ -72,7 +72,7 @@ table {overflow-x: scroll;}
 .rule_money, .value_cost {
 	border: none;
 	text-align: center;
-	width:4ch!important;
+	width:7ch!important;
 	padding:0.25rem;
 	box-sizing: content-box;
 	margin:0px 0.25rem;
@@ -89,7 +89,7 @@ table {overflow-x: scroll;}
 	border-bottom:solid 1px;
 }
 #value_table_list input[type="text"]:focus {
-	box-shadow: 0 0.25rem 0.25rem 1px #76b inset;
+	box-shadow: 0 0.25rem 0.25rem 1px var(--border_purple) inset;
 }
 .game_open {
 	padding: 1rem;
@@ -141,7 +141,7 @@ table {overflow-x: scroll;}
 	z-index: 2;
 }
 #value_table_list td {
-	border:rgba(70 60 100 / 0.5) solid 1px;
+	border:var(--gray_line_color) solid 1px;
 }
 #value_list {
 	display: grid;
@@ -180,7 +180,7 @@ li:has(.value_label) {
 	display: flex;
 	align-items: center;
 	padding:clamp(0.5rem, 10vmax, 1rem);
-	background: rgba(100 70 255 / 0.1);
+	background: var(--transparent_purple);
 	transition: background 0.2s, color 0.2s, box-shadow 0.1s, border 0.2s;
 	border-radius: 1rem;
 	box-shadow: 0px 0px 0px 0.25rem var(--variable_invert_purple) inset;

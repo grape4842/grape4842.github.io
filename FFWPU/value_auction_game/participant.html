@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>참가자 | 가치관 경매 게임</title>
+	<link rel="stylesheet" href="../../root.css">
+	<link rel="stylesheet" href="css/value_auction_game.css">
+	<link rel="stylesheet" href="css/auction_app.css">
+</head>
+<body data-role="participant">
+	<header class="app_header"><a href="value_auction_game.html">가치관 경매 게임</a><span class="connection_status" id="connection_status" role="status">연결 확인 중</span></header>
+	<main class="app_main">
+		<section class="hero_panel" id="join_panel">
+			<p class="eyebrow">CHEONSEUNGDAE CHURCH · MINI GAME</p>
+			<h1>가치관 경매에 참여하기</h1>
+			<p>사회자가 알려 준 방 코드와 사용할 별명을 입력해 주세요.</p>
+			<form id="join_form" class="stack_form">
+				<label for="room_code">방 코드</label>
+				<input id="room_code" name="room_code" type="text" autocomplete="off" autocapitalize="characters" maxlength="12" required>
+				<label for="display_name">화면에 표시할 별명</label>
+				<input id="display_name" name="display_name" type="text" autocomplete="nickname" maxlength="20" required>
+				<button class="primary_button" type="submit">게임 참가</button>
+			</form>
+			<p class="form_message" id="join_message" role="alert"></p>
+		</section>
+
+		<section class="game_panel" id="participant_panel" hidden>
+			<div class="participant_summary">
+				<div><p class="eyebrow">참가자</p><h1 id="my_name">참가자</h1></div>
+				<div class="balance_card"><span>남은 잔액</span><strong id="my_balance">1,000,000원</strong><small>시작 잔액 1,000,000원</small></div>
+			</div>
+			<div class="current_item_card" aria-live="polite">
+				<p class="eyebrow" id="round_status">경매 대기 중</p>
+				<h2 id="current_item_name">사회자가 경매를 시작하면 품목이 여기에 표시됩니다.</h2>
+				<p id="current_bid_summary">모든 참가자가 입찰 상황을 함께 볼 수 있습니다.</p>
+			</div>
+			<form id="bid_form" class="bid_form" hidden>
+				<label for="bid_amount">입찰 금액</label>
+				<div class="quick_bid_controls" role="group" aria-label="입찰 금액 빠르게 추가"><button class="secondary_button quick_bid_button" type="button" data-bid-increment="10000" aria-label="현재 입력 금액에 1만 원 추가">+1만 원</button><button class="secondary_button quick_bid_button" type="button" data-bid-increment="50000" aria-label="현재 입력 금액에 5만 원 추가">+5만 원</button><button class="secondary_button quick_bid_button" type="button" data-bid-increment="100000" aria-label="현재 입력 금액에 10만 원 추가">+10만 원</button></div>
+				<div class="bid_controls"><input id="bid_amount" name="bid_amount" type="number" inputmode="numeric" min="10000" step="10000" required><span>원</span><button class="primary_button" type="submit">입찰하기</button></div>
+				<p class="helper_text" id="bid_hint">입찰 금액은 보유 잔액 이하여야 합니다.</p>
+			</form>
+			<p class="form_message" id="participant_message" role="status"></p>
+			<div class="two_column">
+				<section class="inner_panel"><h2>현재 참가자</h2><ul class="participant_list" id="participant_list"></ul></section>
+				<section class="inner_panel"><h2>최근 입찰</h2><ol class="activity_list" id="recent_bids"></ol></section>
+			</div>
+			<section class="inner_panel">
+	<h2>이번 경매 품목 진행 상황</h2>
+	<div class="table_scroll" role="region" aria-label="이번 경매 품목 진행 표" tabindex="0">
+		<table class="scope_table"><caption class="sr_only">선택된 경매 품목과 현재 진행 상태</caption><thead><tr><th scope="col">순서</th><th scope="col">가치관</th><th scope="col">진행 상태</th></tr></thead><tbody id="participant_scope"></tbody></table>
+	</div>
+</section>
+			<section class="inner_panel"><h2>낙찰 기록</h2><ol class="activity_list" id="sales_list"></ol></section>
+		</section>
+	</main>
+	<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
+	<script src="js/auction_config.js"></script>
+	<script src="js/auction_app.js"></script>
+</body>
+</html>
+
+
+
+

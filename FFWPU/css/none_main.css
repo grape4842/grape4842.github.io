@@ -20,6 +20,11 @@
 	color:var(--naver_green);
 	font-weight: 900;
 }
+#statement_jump {
+	margin:auto 1rem;
+	background-color: var(--variable_purple);
+	font-weight: 900;
+}
 .app_list h3 {
 	font-weight: bolder;
 	display: flex;

@@ -4,8 +4,8 @@
 
 <head>
 	<title>가치관 경매 게임</title>
-	<link rel="stylesheet" type="text/css" href="../root.css">
-	<link rel="stylesheet" type="text/css" href="../font.css">
+	<link rel="stylesheet" type="text/css" href="../../root.css">
+	<link rel="stylesheet" type="text/css" href="../../font.css">
 	<link rel="stylesheet" type="text/css" href="css/value_auction_game.css">
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width,initial-scale=1.0">
@@ -31,11 +31,11 @@
 	<meta name="msapplication-TileColor" content="#ffffff">
 	<meta name="msapplication-TileImage" content="/ms-icon-144x144.png">
 	<meta name="theme-color" content="#ffffff">
-	<link rel="preload" href="../font/KoddiUDOnGothic/KoddiUDOnGothic.woff2" as="font">
-	<link rel="preload" href="../font/KoddiUDOnGothic/KoddiUDOnGothic-Bold.woff2" as="font">
-	<link rel="preload" href="../font/KoddiUDOnGothic/KoddiUDOnGothic-ExtraBold.woff2" as="font">
-	<link rel="preload" href="../font/BIZ-UD/BIZ-UDGothic.ttf" as="font">
-	<link rel="preload" href="../font/BIZ-UD/BIZ-UDGothic-Bold.ttf" as="font">
+	
+	
+	
+	<link rel="preload" href="../../font/BIZ-UD/BIZ-UDGothic.ttf" as="font">
+	<link rel="preload" href="../../font/BIZ-UD/BIZ-UDGothic-Bold.ttf" as="font">
 </head>
 <body>
 	<a id="skipnav" href="#game_board">가치관 목록 열기 바로가기</a>
@@ -47,33 +47,59 @@
 	<main>
 		<section  class="content_width">
 			<h2>게임 설명</h2>
+			<p>가치관 경매는 모든 참가자가 가상 1,000,000원을 받고 내가 중요하게 여기는 가치에 입찰하는 온라인 미니게임입니다. 실제 돈을 주고받지 않으며, 낙찰 결과는 정답이나 사람의 가치 순위를 뜻하지 않습니다.</p>
 			<ol class="rule">
-				<li>여러분께서는 <input class="rule_money" id="total_money" type="text" maxlength="4" title="최초 총 금액(만원단위)" inputmode="nurmeric">만원 으로 행복하기 위해 필요한 것을 얻는 경매에 참여하게 됩니다.</li>
-				<li>최소<input class="rule_money" id="min_money" type="text" inputmode="nurmeric" maxlength="3" title="최소 단위 금액(만원)">만원부터 시작하여 금액을 <input class="rule_money" id="up_money" type="text" inputmode="nurmeric" maxlength="3" title="올릴 단위 금액(만원)">만원 단위로 올려갑니다.</li>
-				<li>항목명과 제부 사항을 확인하고 무엇을 얻고 싶은지 생각해 봅시다.</li>
-				<li>참여한 다른 사람들과 함께 각자 어떤 결과였는지 이야기를 나눠봅시다.</li>
+				<li>모든 참가자는 가상 1,000,000원을 받습니다. 실제 돈이 아니며, 최소 입찰과 입찰 단위는 10,000원입니다.</li>
+				<li>경매 품목을 살펴보고, 입찰 전에 중요하게 생각하는 가치 몇 가지와 사용할 포인트를 조용히 메모합니다.</li>
+				<li>사회자가 품목을 열면 참가자는 각자의 화면에서 금액을 입력해 입찰합니다. 승인된 입찰과 최고 금액은 모든 화면에 실시간으로 표시됩니다.</li>
+				<li>현재 최고 금액보다 10,000원 이상 높은 금액으로 입찰합니다. 접수된 입찰은 취소할 수 없으며, 잔액보다 높게 입찰할 수 없습니다.</li>
+				<li>사회자가 품목을 마감하면 최고 입찰자가 낙찰되고 해당 금액만 잔액에서 차감됩니다. 입찰이 없으면 유찰되며 잔액은 차감되지 않습니다.</li>
+				<li>같은 금액이 동시에 제출되면 먼저 접수된 입찰이 유효하며, 다음 참가자는 화면에 표시된 더 높은 금액으로 입찰해야 합니다. 입찰·낙찰·잔액 기록은 자동 저장됩니다.</li>
+				<li>정해진 시간 또는 품목이 끝나면 경매를 마칩니다. 남은 포인트는 순위나 보상에 쓰지 않고, 선택을 돌아보는 대화에 활용합니다.</li>
 			</ol>
-			<h3>화폐가 아닌 표를 받았을 경우</h3>
-			<ol class="rule">
-				<li>각 품목을 확인하고 얼마를 투자하여 낙찰할지 [예상 사용 금액]란에 적습니다.</li>
-				<li>경매를 진행하면서 실제로 사용한 금액을 [실제 사용 금액]란에 적습니다.</li>
-				<li>비고란에는 품목을 보며 이 품목을 원했던 이유 등을 적어봅시다.</li>
-				<li>경매를 마친 후 예상했던 금액과 실제로 사용한 금액을 비교해봅시다.</li>
-			</ol>
-			<button onclick="document.getElementById('game_ready').showModal();" data-modal-open class="game_open" id="game_ready_open">사회자가 준비할 내용</button>
+			<nav class="entry_links" aria-label="온라인 게임 화면"><a href="participant.html">참가자 화면 열기</a><a href="moderator.html">사회자 화면 열기</a><a href="display.html">공유 현황 화면 열기</a></nav>
+			<h3>활동지를 사용할 때</h3>
+			<ul class="rule">
+				<li>경매 전에 예상 입찰액을 적고, 낙찰 후에는 실제 낙찰액을 기록합니다.</li>
+				<li>비고란에는 그 가치를 고른 이유나 망설인 점을 적습니다. 공개하고 싶지 않은 내용은 적지 않아도 됩니다.</li>
+				<li>마친 뒤 예상과 실제 사용액, 처음의 우선순위와 실제 선택을 비교해 봅니다.</li>
+			</ul>
+			<h3>마무리 대화</h3>
+			<ul class="rule">
+				<li>어떤 가치를 가장 원했으며, 그 이유는 무엇이었나요?</li>
+				<li>예상과 다른 선택을 했나요? 한정된 포인트가 결정에 어떤 영향을 줬나요?</li>
+				<li>다른 사람의 선택에서 새롭게 알게 된 점은 무엇인가요?</li>
+				<li>공동체 안에서 서로 다른 가치를 존중하려면 어떤 태도가 필요할까요?</li>
+			</ul>
+			<p><strong>참여 원칙:</strong> 가치의 옳고 그름을 가르거나 낙찰 결과로 사람을 평가하지 않습니다. 이유를 나누는 것은 선택이며, 누구나 설명을 건너뛸 수 있습니다.</p><button onclick="document.getElementById('game_ready').showModal();" data-modal-open class="game_open" id="game_ready_open">사회자가 준비할 내용</button>
 			<dialog class="popup_box" closedby="any" id="game_ready">
 				<h2 class="popup_title">사회자가 준비할 내용</h2>
+				<h3>진행 전 준비</h3>
+				<ul class="rule popup_body">
+					<li><strong>인원과 시간:</strong> 20~30분을 권장합니다. 준비·설명 5분, 경매 10~15분, 나눔 5~10분으로 나눕니다.</li>
+					<li><strong>품목:</strong> 미니게임은 목록에서 10~15개 가치를 골라 진행하면 시간이 관리됩니다. 가족, 우정, 건강, 성장, 봉사, 공동체 등 다양한 주제가 고르게 포함되도록 살펴봅니다.</li>
+					<li><strong>포인트와 입찰 규칙:</strong> 참가자는 모두 가상 1,000,000원으로 시작하며 입찰 단위는 10,000원입니다. 실제 돈을 주고받지 않으며, 잔액과 입찰 기록은 온라인 게임에 저장됩니다.</li>
+					<li><strong>환경과 준비물:</strong> 온라인 페이지를 HTTPS 주소로 게시하고 참가자용 휴대폰·태블릿·PC, 사회자용 기기, 프로젝터와 안정적인 인터넷 연결을 준비합니다. 방 코드나 참가 링크를 공유합니다. 실제 돈은 사용하지 않습니다.</li>
+					<li><strong>역할:</strong> 사회자는 품목을 열고 마감합니다. 입찰 검증·낙찰 내역·참가자 잔액은 시스템이 자동으로 기록합니다.</li>
+				</ul>
+				<h3>경매 진행</h3>
 				<ol class="rule popup_body">
-					<li>사회자는 총 금액, 최소 금액, 올릴 단위 금액을 결정합니다.</li>
-					<li>화폐를 나누어줄지 표를 나누어줄지 선택하여 진행 방식을 선택합니다.</li>
-					<li>참가자에게 표 또는 화폐를 나눠줍니다.</li>
-					<!-- <li><a href="img/money/"><img src="" alt=""></a></li> -->
-					<!-- <li><a href="img/money/"><img src="" alt=""></a></li> -->
-					<!-- <li><a href="img/money/"><img src="" alt=""></a></li> -->
+					<li>목표와 규칙, 입찰 단위, 종료 시간을 안내합니다. 참가자가 방 코드로 입장했는지 확인하고 품목을 읽으며 우선순위를 메모할 시간을 줍니다.</li>
+					<li>사회자가 품목 시작을 누르면 참가자 화면에 입찰 금액이 열립니다. 최고 입찰과 다음 입찰 금액은 사회자·참가자·공유 현황 화면에 표시됩니다.</li>
+					<li>입찰을 마칠 때 사회자가 낙찰 확정을 누릅니다. 최고 입찰자만 해당 금액이 차감되고, 나머지 참가자 잔액은 그대로 유지됩니다.
+					<li>미리 정한 품목을 모두 경매하거나 제한 시간이 끝나면 종료합니다. 온라인 게임은 입찰과 잔액을 자동 저장하고 모든 참가자 화면에 공유합니다.</li>
 				</ol>
+				<h3>안전하고 편안한 나눔</h3>
+				<ul class="rule popup_body">
+					<li>포인트는 가상 점수이며 신앙심, 사람의 됨됨이, 경제력을 나타내지 않는다고 안내합니다.</li>
+					<li>낙찰액이나 선택을 놀리거나 비교하지 않습니다. 개인적인 신앙·가족 사정을 묻지 않고, 이유 설명은 참가자가 원할 때만 나눕니다.</li>
+					<li>정해진 “정답 가치”는 없습니다. 서로 다른 선택을 존중하고, 말하기 어려운 참가자는 듣기만 해도 괜찮다고 알려줍니다.</li>
+				</ul>
+				<h3>참고 자료</h3>
+				<p class="rule popup_body">진행 구조와 성찰 질문을 참고해 소모임용으로 간소화했습니다. <a href="https://edu.kyci.or.kr/files/edu_files/%EC%A7%84%EB%A1%9C%EA%B2%8C%EC%9E%84_%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98_%EB%93%9C%EB%A6%BC%EB%93%9C%EB%A6%BC_%ED%99%9C%EC%9A%A9%EB%8F%84%EC%9B%80%EC%84%9C.pdf">한국청소년상담복지개발원 「진로게임 드림드림 활용도움서」</a> · <a href="https://www.ncmh.go.kr/static/jsp/viewHtmlDownload.jsp?filePath=%2F2017%2F03%2F20170314100157379021_2.pdf&amp;filename=17%EB%84%88%EC%99%80%EB%82%98%EC%9D%98_%EC%86%8C%EC%A4%91%ED%95%9C_%EC%8B%9C%EA%B0%84_%ED%95%99%EC%83%9D%EC%9A%A9%28%EC%9B%B9%EB%8B%A4%EC%9A%B4%EB%A1%9C%EB%93%9C%EC%9A%A9%29.pdf">국립정신건강센터 「너와 나의 소중한 시간」</a></p>
 				<form method="dialog" class="popup_close">
 					<button type="submit" id="game_ready_close">
-						<img class="icon_img" src="../icon/Xclose.svg" alt="">
+						<img class="icon_img" src="icon/Xclose.svg" alt="">
 						<span class="sr_only">사회자가 준비할 내용 닫기</span>
 					</button>
 				</form>
@@ -82,14 +108,14 @@
 		<section class="content_width">
 			<h2>❗주의사항</h2>
 			<ul class="rule">
-				<li>해당 페이지는 단순히 외형만 구현되어 정보가 저장되지 않습니다.</li>
-				<li>새로고침 할 경우 모든 정보가 초기화됩니다.</li>
-				<li>가치관 목록에서 가치관을 체크할 경우 소리가 납니다. 소리를 끄려면 [소리 끄기]를 눌러 체크하세요.
+				<li>온라인 경매를 진행하려면 참가자는 참가자 화면, 사회자는 사회자 화면을 열어 주세요. 큰 화면에는 읽기 전용 현황 화면을 공유합니다. 모두 가상 1,000,000원으로 시작하며 실제 돈을 사용하지 않습니다.</li>
+				<li>온라인 입찰과 잔액 기록은 저장됩니다. 오프라인 활동지 입력은 새로고침하면 초기화될 수 있습니다. 포인트는 가상 금액이며 실제 돈을 주고받지 않습니다.</li>
+				<li>아래 기존 활동지 목록은 오프라인 참고용입니다. 실시간 온라인 입찰은 참가자 화면과 사회자 화면을 사용하세요.
 					<label class="game_open" for="gold_sound">
 						<input type="checkbox" id="gold_sound">
-						<img class="gs_off" src="../icon/sound_off.svg" alt="">
+						<img class="gs_off" src="icon/sound_off.svg" alt="">
 						<span class="gs_off">소리 끄기</span>
-						<img class="gs_on" src="../icon/sound.svg" alt="">
+						<img class="gs_on" src="icon/sound.svg" alt="">
 						<span class="gs_on">소리 켜기</span>
 					</label>
 				</li>
@@ -440,7 +466,7 @@
 					</ol>
 					<form method="dialog" class="popup_close">
 						<button id="game_board_close" type="submit">
-							<img class="icon_img" src="../icon/Xclose.svg" alt="">
+							<img class="icon_img" src="icon/Xclose.svg" alt="">
 							<span class="sr_only">가치관 목록 닫기</span>
 						</button>
 					</form>
@@ -473,12 +499,12 @@
 									</label>
 								</td>
 								<td class="value_es_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_es_cost1">
-									<label for="value_es_cost1">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_es_cost1">
+									<label for="value_es_cost1">게임 포인트</label>
 								</td>
 								<td class="value_ac_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_ac_cost1">
-									<label for="value_ac_cost1">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_ac_cost1">
+									<label for="value_ac_cost1">게임 포인트</label>
 								</td>
 								<td class="value_memo"><input class="auction_memo" type="text" id="value_memo1"></td>
 							</tr>
@@ -494,12 +520,12 @@
 
 								</td>
 								<td class="value_es_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_es_cost2">
-									<label for="value_es_cost2">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_es_cost2">
+									<label for="value_es_cost2">게임 포인트</label>
 								</td>
 								<td class="value_ac_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_ac_cost2">
-									<label for="value_ac_cost2">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_ac_cost2">
+									<label for="value_ac_cost2">게임 포인트</label>
 								</td>
 								<td class="value_memo"><input class="auction_memo" type="text" id="value_memo2"></td>
 							</tr>
@@ -514,12 +540,12 @@
 									</label>
 								</td>
 								<td class="value_es_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_es_cost3">
-									<label for="value_es_cost3">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_es_cost3">
+									<label for="value_es_cost3">게임 포인트</label>
 								</td>
 								<td class="value_ac_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_ac_cost3">
-									<label for="value_ac_cost3">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_ac_cost3">
+									<label for="value_ac_cost3">게임 포인트</label>
 								</td>
 								<td class="value_memo"><input class="auction_memo" type="text" id="value_memo3"></td>
 							</tr>
@@ -534,12 +560,12 @@
 									</label>
 								</td>
 								<td class="value_es_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_es_cost4">
-									<label for="value_es_cost4">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_es_cost4">
+									<label for="value_es_cost4">게임 포인트</label>
 								</td>
 								<td class="value_ac_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_ac_cost4">
-									<label for="value_ac_cost4">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_ac_cost4">
+									<label for="value_ac_cost4">게임 포인트</label>
 								</td>
 								<td class="value_memo"><input class="auction_memo" type="text" id="value_memo4"></td>
 							</tr>
@@ -554,12 +580,12 @@
 									</label>
 								</td>
 								<td class="value_es_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_es_cost5">
-									<label for="value_es_cost5">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_es_cost5">
+									<label for="value_es_cost5">게임 포인트</label>
 								</td>
 								<td class="value_ac_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_ac_cost5">
-									<label for="value_ac_cost5">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_ac_cost5">
+									<label for="value_ac_cost5">게임 포인트</label>
 								</td>
 								<td class="value_memo"><input class="auction_memo" type="text" id="value_memo5"></td>
 							</tr>
@@ -575,12 +601,12 @@
 
 								</td>
 								<td class="value_es_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_es_cost6">
-									<label for="value_es_cost6">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_es_cost6">
+									<label for="value_es_cost6">게임 포인트</label>
 								</td>
 								<td class="value_ac_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_ac_cost6">
-									<label for="value_ac_cost6">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_ac_cost6">
+									<label for="value_ac_cost6">게임 포인트</label>
 								</td>
 								<td class="value_memo"><input class="auction_memo" type="text" id="value_memo6"></td>
 							</tr>
@@ -596,12 +622,12 @@
 
 								</td>
 								<td class="value_es_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_es_cost7">
-									<label for="value_es_cost7">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_es_cost7">
+									<label for="value_es_cost7">게임 포인트</label>
 								</td>
 								<td class="value_ac_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_ac_cost7">
-									<label for="value_ac_cost7">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_ac_cost7">
+									<label for="value_ac_cost7">게임 포인트</label>
 								</td>
 								<td class="value_memo"><input class="auction_memo" type="text" id="value_memo7"></td>
 							</tr>
@@ -617,12 +643,12 @@
 
 								</td>
 								<td class="value_es_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_es_cost8">
-									<label for="value_es_cost8">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_es_cost8">
+									<label for="value_es_cost8">게임 포인트</label>
 								</td>
 								<td class="value_ac_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_ac_cost8">
-									<label for="value_ac_cost8">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_ac_cost8">
+									<label for="value_ac_cost8">게임 포인트</label>
 								</td>
 								<td class="value_memo"><input class="auction_memo" type="text" id="value_memo8"></td>
 							</tr>
@@ -637,12 +663,12 @@
 									</label>
 								</td>
 								<td class="value_es_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_es_cost9">
-									<label for="value_es_cost9">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_es_cost9">
+									<label for="value_es_cost9">게임 포인트</label>
 								</td>
 								<td class="value_ac_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_ac_cost9">
-									<label for="value_ac_cost9">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_ac_cost9">
+									<label for="value_ac_cost9">게임 포인트</label>
 								</td>
 								<td class="value_memo"><input class="auction_memo" type="text" id="value_memo9"></td>
 							</tr>
@@ -658,12 +684,12 @@
 
 								</td>
 								<td class="value_es_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_es_cost10">
-									<label for="value_es_cost10">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_es_cost10">
+									<label for="value_es_cost10">게임 포인트</label>
 								</td>
 								<td class="value_ac_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_ac_cost10">
-									<label for="value_ac_cost10">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_ac_cost10">
+									<label for="value_ac_cost10">게임 포인트</label>
 								</td>
 								<td class="value_memo"><input class="auction_memo" type="text" id="value_memo10"></td>
 							</tr>
@@ -679,12 +705,12 @@
 
 								</td>
 								<td class="value_es_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_es_cost11">
-									<label for="value_es_cost11">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_es_cost11">
+									<label for="value_es_cost11">게임 포인트</label>
 								</td>
 								<td class="value_ac_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_ac_cost11">
-									<label for="value_ac_cost11">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_ac_cost11">
+									<label for="value_ac_cost11">게임 포인트</label>
 								</td>
 								<td class="value_memo"><input class="auction_memo" type="text" id="value_memo11"></td>
 							</tr>
@@ -700,12 +726,12 @@
 
 								</td>
 								<td class="value_es_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_es_cost12">
-									<label for="value_es_cost12">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_es_cost12">
+									<label for="value_es_cost12">게임 포인트</label>
 								</td>
 								<td class="value_ac_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_ac_cost12">
-									<label for="value_ac_cost12">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_ac_cost12">
+									<label for="value_ac_cost12">게임 포인트</label>
 								</td>
 								<td class="value_memo"><input class="auction_memo" type="text" id="value_memo12"></td>
 							</tr>
@@ -721,12 +747,12 @@
 
 								</td>
 								<td class="value_es_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_es_cost13">
-									<label for="value_es_cost13">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_es_cost13">
+									<label for="value_es_cost13">게임 포인트</label>
 								</td>
 								<td class="value_ac_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_ac_cost13">
-									<label for="value_ac_cost13">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_ac_cost13">
+									<label for="value_ac_cost13">게임 포인트</label>
 								</td>
 								<td class="value_memo"><input class="auction_memo" type="text" id="value_memo13"></td>
 							</tr>
@@ -742,12 +768,12 @@
 
 								</td>
 								<td class="value_es_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_es_cost14">
-									<label for="value_es_cost14">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_es_cost14">
+									<label for="value_es_cost14">게임 포인트</label>
 								</td>
 								<td class="value_ac_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_ac_cost14">
-									<label for="value_ac_cost14">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_ac_cost14">
+									<label for="value_ac_cost14">게임 포인트</label>
 								</td>
 								<td class="value_memo"><input class="auction_memo" type="text" id="value_memo14"></td>
 							</tr>
@@ -763,12 +789,12 @@
 
 								</td>
 								<td class="value_es_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_es_cost15">
-									<label for="value_es_cost15">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_es_cost15">
+									<label for="value_es_cost15">게임 포인트</label>
 								</td>
 								<td class="value_ac_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_ac_cost15">
-									<label for="value_ac_cost15">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_ac_cost15">
+									<label for="value_ac_cost15">게임 포인트</label>
 								</td>
 								<td class="value_memo"><input class="auction_memo" type="text" id="value_memo15"></td>
 							</tr>
@@ -784,12 +810,12 @@
 
 								</td>
 								<td class="value_es_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_es_cost16">
-									<label for="value_es_cost16">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_es_cost16">
+									<label for="value_es_cost16">게임 포인트</label>
 								</td>
 								<td class="value_ac_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_ac_cost16">
-									<label for="value_ac_cost16">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_ac_cost16">
+									<label for="value_ac_cost16">게임 포인트</label>
 								</td>
 								<td class="value_memo"><input class="auction_memo" type="text" id="value_memo16"></td>
 							</tr>
@@ -805,12 +831,12 @@
 
 								</td>
 								<td class="value_es_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_es_cost17">
-									<label for="value_es_cost17">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_es_cost17">
+									<label for="value_es_cost17">게임 포인트</label>
 								</td>
 								<td class="value_ac_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_ac_cost17">
-									<label for="value_ac_cost17">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_ac_cost17">
+									<label for="value_ac_cost17">게임 포인트</label>
 								</td>
 								<td class="value_memo"><input class="auction_memo" type="text" id="value_memo17"></td>
 							</tr>
@@ -826,12 +852,12 @@
 
 								</td>
 								<td class="value_es_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_es_cost18">
-									<label for="value_es_cost18">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_es_cost18">
+									<label for="value_es_cost18">게임 포인트</label>
 								</td>
 								<td class="value_ac_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_ac_cost18">
-									<label for="value_ac_cost18">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_ac_cost18">
+									<label for="value_ac_cost18">게임 포인트</label>
 								</td>
 								<td class="value_memo"><input class="auction_memo" type="text" id="value_memo18"></td>
 							</tr>
@@ -847,12 +873,12 @@
 
 								</td>
 								<td class="value_es_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_es_cost19">
-									<label for="value_es_cost19">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_es_cost19">
+									<label for="value_es_cost19">게임 포인트</label>
 								</td>
 								<td class="value_ac_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_ac_cost19">
-									<label for="value_ac_cost19">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_ac_cost19">
+									<label for="value_ac_cost19">게임 포인트</label>
 								</td>
 								<td class="value_memo"><input class="auction_memo" type="text" id="value_memo19"></td>
 							</tr>
@@ -868,12 +894,12 @@
 
 								</td>
 								<td class="value_es_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_es_cost20">
-									<label for="value_es_cost20">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_es_cost20">
+									<label for="value_es_cost20">게임 포인트</label>
 								</td>
 								<td class="value_ac_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_ac_cost20">
-									<label for="value_ac_cost20">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_ac_cost20">
+									<label for="value_ac_cost20">게임 포인트</label>
 								</td>
 								<td class="value_memo"><input class="auction_memo" type="text" id="value_memo20"></td>
 							</tr>
@@ -888,12 +914,12 @@
 									</label>
 								</td>
 								<td class="value_es_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_es_cost21">
-									<label for="value_es_cost21">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_es_cost21">
+									<label for="value_es_cost21">게임 포인트</label>
 								</td>
 								<td class="value_ac_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_ac_cost21">
-									<label for="value_ac_cost21">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_ac_cost21">
+									<label for="value_ac_cost21">게임 포인트</label>
 								</td>
 								<td class="value_memo"><input class="auction_memo" type="text" id="value_memo21"></td>
 							</tr>
@@ -909,12 +935,12 @@
 
 								</td>
 								<td class="value_es_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_es_cost22">
-									<label for="value_es_cost22">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_es_cost22">
+									<label for="value_es_cost22">게임 포인트</label>
 								</td>
 								<td class="value_ac_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_ac_cost22">
-									<label for="value_ac_cost22">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_ac_cost22">
+									<label for="value_ac_cost22">게임 포인트</label>
 								</td>
 								<td class="value_memo"><input class="auction_memo" type="text" id="value_memo22"></td>
 							</tr>
@@ -930,12 +956,12 @@
 
 								</td>
 								<td class="value_es_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_es_cost23">
-									<label for="value_es_cost23">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_es_cost23">
+									<label for="value_es_cost23">게임 포인트</label>
 								</td>
 								<td class="value_ac_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_ac_cost23">
-									<label for="value_ac_cost23">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_ac_cost23">
+									<label for="value_ac_cost23">게임 포인트</label>
 								</td>
 								<td class="value_memo"><input class="auction_memo" type="text" id="value_memo23"></td>
 							</tr>
@@ -951,12 +977,12 @@
 
 								</td>
 								<td class="value_es_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_es_cost24">
-									<label for="value_es_cost24">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_es_cost24">
+									<label for="value_es_cost24">게임 포인트</label>
 								</td>
 								<td class="value_ac_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_ac_cost24">
-									<label for="value_ac_cost24">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_ac_cost24">
+									<label for="value_ac_cost24">게임 포인트</label>
 								</td>
 								<td class="value_memo"><input class="auction_memo" type="text" id="value_memo24"></td>
 							</tr>
@@ -972,12 +998,12 @@
 
 								</td>
 								<td class="value_es_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_es_cost25">
-									<label for="value_es_cost25">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_es_cost25">
+									<label for="value_es_cost25">게임 포인트</label>
 								</td>
 								<td class="value_ac_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_ac_cost25">
-									<label for="value_ac_cost25">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_ac_cost25">
+									<label for="value_ac_cost25">게임 포인트</label>
 								</td>
 								<td class="value_memo"><input class="auction_memo" type="text" id="value_memo25"></td>
 							</tr>
@@ -993,12 +1019,12 @@
 
 								</td>
 								<td class="value_es_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_es_cost26">
-									<label for="value_es_cost26">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_es_cost26">
+									<label for="value_es_cost26">게임 포인트</label>
 								</td>
 								<td class="value_ac_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_ac_cost26">
-									<label for="value_ac_cost26">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_ac_cost26">
+									<label for="value_ac_cost26">게임 포인트</label>
 								</td>
 								<td class="value_memo"><input class="auction_memo" type="text" id="value_memo26"></td>
 							</tr>
@@ -1014,12 +1040,12 @@
 
 								</td>
 								<td class="value_es_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_es_cost27">
-									<label for="value_es_cost27">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_es_cost27">
+									<label for="value_es_cost27">게임 포인트</label>
 								</td>
 								<td class="value_ac_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_ac_cost27">
-									<label for="value_ac_cost27">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_ac_cost27">
+									<label for="value_ac_cost27">게임 포인트</label>
 								</td>
 								<td class="value_memo"><input class="auction_memo" type="text" id="value_memo27"></td>
 							</tr>
@@ -1035,12 +1061,12 @@
 
 								</td>
 								<td class="value_es_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_es_cost28">
-									<label for="value_es_cost28">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_es_cost28">
+									<label for="value_es_cost28">게임 포인트</label>
 								</td>
 								<td class="value_ac_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_ac_cost28">
-									<label for="value_ac_cost28">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_ac_cost28">
+									<label for="value_ac_cost28">게임 포인트</label>
 								</td>
 								<td class="value_memo"><input class="auction_memo" type="text" id="value_memo28"></td>
 							</tr>
@@ -1056,12 +1082,12 @@
 
 								</td>
 								<td class="value_es_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_es_cost29">
-									<label for="value_es_cost29">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_es_cost29">
+									<label for="value_es_cost29">게임 포인트</label>
 								</td>
 								<td class="value_ac_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_ac_cost29">
-									<label for="value_ac_cost29">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_ac_cost29">
+									<label for="value_ac_cost29">게임 포인트</label>
 								</td>
 								<td class="value_memo"><input class="auction_memo" type="text" id="value_memo29"></td>
 							</tr>
@@ -1077,12 +1103,12 @@
 
 								</td>
 								<td class="value_es_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_es_cost30">
-									<label for="value_es_cost30">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_es_cost30">
+									<label for="value_es_cost30">게임 포인트</label>
 								</td>
 								<td class="value_ac_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_ac_cost30">
-									<label for="value_ac_cost30">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_ac_cost30">
+									<label for="value_ac_cost30">게임 포인트</label>
 								</td>
 								<td class="value_memo"><input class="auction_memo" type="text" id="value_memo30"></td>
 							</tr>
@@ -1098,12 +1124,12 @@
 
 								</td>
 								<td class="value_es_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_es_cost31">
-									<label for="value_es_cost31">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_es_cost31">
+									<label for="value_es_cost31">게임 포인트</label>
 								</td>
 								<td class="value_ac_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_ac_cost31">
-									<label for="value_ac_cost31">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_ac_cost31">
+									<label for="value_ac_cost31">게임 포인트</label>
 								</td>
 								<td class="value_memo"><input class="auction_memo" type="text" id="value_memo31"></td>
 							</tr>
@@ -1119,12 +1145,12 @@
 
 								</td>
 								<td class="value_es_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_es_cost32">
-									<label for="value_es_cost32">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_es_cost32">
+									<label for="value_es_cost32">게임 포인트</label>
 								</td>
 								<td class="value_ac_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_ac_cost32">
-									<label for="value_ac_cost32">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_ac_cost32">
+									<label for="value_ac_cost32">게임 포인트</label>
 								</td>
 								<td class="value_memo"><input class="auction_memo" type="text" id="value_memo32"></td>
 							</tr>
@@ -1140,12 +1166,12 @@
 
 								</td>
 								<td class="value_es_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_es_cost33">
-									<label for="value_es_cost33">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_es_cost33">
+									<label for="value_es_cost33">게임 포인트</label>
 								</td>
 								<td class="value_ac_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_ac_cost33">
-									<label for="value_ac_cost33">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_ac_cost33">
+									<label for="value_ac_cost33">게임 포인트</label>
 								</td>
 								<td class="value_memo"><input class="auction_memo" type="text" id="value_memo33"></td>
 							</tr>
@@ -1161,12 +1187,12 @@
 
 								</td>
 								<td class="value_es_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_es_cost34">
-									<label for="value_es_cost34">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_es_cost34">
+									<label for="value_es_cost34">게임 포인트</label>
 								</td>
 								<td class="value_ac_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_ac_cost34">
-									<label for="value_ac_cost34">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_ac_cost34">
+									<label for="value_ac_cost34">게임 포인트</label>
 								</td>
 								<td class="value_memo"><input class="auction_memo" type="text" id="value_memo34"></td>
 							</tr>
@@ -1182,12 +1208,12 @@
 
 								</td>
 								<td class="value_es_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_es_cost35">
-									<label for="value_es_cost35">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_es_cost35">
+									<label for="value_es_cost35">게임 포인트</label>
 								</td>
 								<td class="value_ac_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_ac_cost35">
-									<label for="value_ac_cost35">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_ac_cost35">
+									<label for="value_ac_cost35">게임 포인트</label>
 								</td>
 								<td class="value_memo"><input class="auction_memo" type="text" id="value_memo35"></td>
 							</tr>
@@ -1203,12 +1229,12 @@
 
 								</td>
 								<td class="value_es_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_es_cost36">
-									<label for="value_es_cost36">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_es_cost36">
+									<label for="value_es_cost36">게임 포인트</label>
 								</td>
 								<td class="value_ac_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_ac_cost36">
-									<label for="value_ac_cost36">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_ac_cost36">
+									<label for="value_ac_cost36">게임 포인트</label>
 								</td>
 								<td class="value_memo"><input class="auction_memo" type="text" id="value_memo36"></td>
 							</tr>
@@ -1224,12 +1250,12 @@
 
 								</td>
 								<td class="value_es_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_es_cost37">
-									<label for="value_es_cost37">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_es_cost37">
+									<label for="value_es_cost37">게임 포인트</label>
 								</td>
 								<td class="value_ac_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_ac_cost37">
-									<label for="value_ac_cost37">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_ac_cost37">
+									<label for="value_ac_cost37">게임 포인트</label>
 								</td>
 								<td class="value_memo"><input class="auction_memo" type="text" id="value_memo37"></td>
 							</tr>
@@ -1245,12 +1271,12 @@
 
 								</td>
 								<td class="value_es_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_es_cost38">
-									<label for="value_es_cost38">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_es_cost38">
+									<label for="value_es_cost38">게임 포인트</label>
 								</td>
 								<td class="value_ac_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_ac_cost38">
-									<label for="value_ac_cost38">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_ac_cost38">
+									<label for="value_ac_cost38">게임 포인트</label>
 								</td>
 								<td class="value_memo"><input class="auction_memo" type="text" id="value_memo38"></td>
 							</tr>
@@ -1266,12 +1292,12 @@
 
 								</td>
 								<td class="value_es_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_es_cost39">
-									<label for="value_es_cost39">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_es_cost39">
+									<label for="value_es_cost39">게임 포인트</label>
 								</td>
 								<td class="value_ac_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_ac_cost39">
-									<label for="value_ac_cost39">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_ac_cost39">
+									<label for="value_ac_cost39">게임 포인트</label>
 								</td>
 								<td class="value_memo"><input class="auction_memo" type="text" id="value_memo39"></td>
 							</tr>
@@ -1287,12 +1313,12 @@
 
 								</td>
 								<td class="value_es_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_es_cost40">
-									<label for="value_es_cost40">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_es_cost40">
+									<label for="value_es_cost40">게임 포인트</label>
 								</td>
 								<td class="value_ac_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_ac_cost40">
-									<label for="value_ac_cost40">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_ac_cost40">
+									<label for="value_ac_cost40">게임 포인트</label>
 								</td>
 								<td class="value_memo"><input class="auction_memo" type="text" id="value_memo40"></td>
 							</tr>
@@ -1308,12 +1334,12 @@
 
 								</td>
 								<td class="value_es_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_es_cost41">
-									<label for="value_es_cost41">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_es_cost41">
+									<label for="value_es_cost41">게임 포인트</label>
 								</td>
 								<td class="value_ac_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_ac_cost41">
-									<label for="value_ac_cost41">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_ac_cost41">
+									<label for="value_ac_cost41">게임 포인트</label>
 								</td>
 								<td class="value_memo"><input class="auction_memo" type="text" id="value_memo41"></td>
 							</tr>
@@ -1328,12 +1354,12 @@
 									</label>
 								</td>
 								<td class="value_es_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_es_cost42">
-									<label for="value_es_cost42">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_es_cost42">
+									<label for="value_es_cost42">게임 포인트</label>
 								</td>
 								<td class="value_ac_cost">
-									<input class="value_cost" maxlength="4" type="text" inputmode="numeric" id="value_ac_cost42">
-									<label for="value_ac_cost42">만원</label>
+									<input class="value_cost" maxlength="7" type="text" inputmode="numeric" id="value_ac_cost42">
+									<label for="value_ac_cost42">게임 포인트</label>
 								</td>
 								<td class="value_memo"><input class="auction_memo" type="text" id="value_memo42"></td>
 							</tr>
@@ -1475,7 +1501,7 @@
 					</div>
 					<form method="dialog" class="popup_close">
 						<button id="game_board_table_close" type="submit">
-							<img class="icon_img" src="../icon/Xclose.svg" alt="">
+							<img class="icon_img" src="icon/Xclose.svg" alt="">
 							<span class="sr_only">가치관 목록(표) 닫기</span>
 						</button>
 					</form>
@@ -1529,3 +1555,7 @@
 	</script>
 </body>
 </html>
+
+
+
+

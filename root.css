@@ -29,10 +29,10 @@
 	--transparent_purple: #63b5;
 	--border_purple: #a9f;
 	--light_purple: #baf;
-	--dark_purple: #305;
+	--dark_purple: #304;
 
-	--variable_purple: light-dark(#dcf, #305);
-	--variable_invert_purple: light-dark(#305, #dcf);
+	--variable_purple: light-dark(#dcf, #304);
+	--variable_invert_purple: light-dark(#304, #dcf);
 	--high_variable_purple: light-dark(#edf, #203);
 	--high_variable_invert_purple: light-dark(#203, #edf);
 

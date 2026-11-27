@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ko">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>경매 현황 | 가치관 경매 게임</title>
+	<link rel="stylesheet" href="../../root.css">
+	<link rel="stylesheet" href="css/value_auction_game.css">
+	<link rel="stylesheet" href="css/auction_app.css">
+</head>
+<body data-role="display" class="display_body">
+	<main class="display_main">
+		<header class="display_header"><div><p class="eyebrow">CHEONSEUNGDAE CHURCH · VALUE AUCTION</p><h1>가치관 경매</h1></div><div class="display_meta"><span id="display_room_code">방 코드</span><span class="connection_status" id="connection_status" role="status">연결 확인 중</span></div></header>
+		<section class="display_current" aria-live="polite"><div class="display_current_heading"><p class="eyebrow" id="display_status">참가자 입장을 기다리는 중</p><span id="display_progress">품목 선택 중</span></div><h2 id="display_item_name">사회자가 게임을 시작하면 품목이 표시됩니다.</h2><div class="display_bid"><span>현재 최고 입찰가</span><strong id="display_bid_amount">-</strong><b id="display_bidder">입찰자 비공개</b></div></section>
+		<section class="display_board" id="game_board" aria-labelledby="game_board_title"><div class="display_board_heading"><h2 id="game_board_title">전체 가치관 경매판</h2><p>낙찰이 확정되면 이름과 낙찰 금액이 공개됩니다.</p></div><ol class="display_board_grid" id="game_board_grid" aria-label="전체 42개 가치관 품목과 경매 현황"></ol></section>
+		<footer class="display_footer"><span>모두의 시작 예산 <strong>1,000,000원</strong></span><span>입찰 중에는 금액만 공개됩니다</span></footer>
+	</main>
+	<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script><script src="js/auction_config.js"></script><script src="js/auction_app.js"></script>
+</body>
+</html>
+
+
+
+
+

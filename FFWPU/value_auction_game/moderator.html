@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>사회자 | 가치관 경매 게임</title>
+	<link rel="stylesheet" href="../../root.css">
+	<link rel="stylesheet" href="css/value_auction_game.css">
+	<link rel="stylesheet" href="css/auction_app.css">
+</head>
+<body data-role="moderator">
+	<header class="app_header"><a href="value_auction_game.html">가치관 경매 게임</a><span class="connection_status" id="connection_status" role="status">연결 확인 중</span></header>
+	<main class="app_main">
+		<section class="hero_panel" id="moderator_setup">
+			<p class="eyebrow">SOCIAL HOST</p><h1>사회자 게임 관리</h1>
+			<p>새 게임을 만들거나 진행 중인 게임을 이어서 관리합니다.</p>
+			<form id="create_game_form" class="stack_form">
+				<label for="moderator_password">사회자 비밀번호 <span class="helper_text">8자 이상</span></label>
+				<input id="moderator_password" type="password" minlength="8" maxlength="32" autocomplete="new-password" required>
+				<button class="primary_button" type="submit">새 게임 만들기</button>
+			</form>
+			<form id="resume_game_form" class="stack_form compact_form">
+				<h2>기존 게임 이어서 관리</h2>
+				<label for="resume_room">방 코드</label><input id="resume_room" maxlength="12" autocomplete="off">
+				<label for="resume_password">사회자 비밀번호</label><input id="resume_password" type="password" maxlength="32" autocomplete="current-password">
+				<button class="secondary_button" type="submit">게임 불러오기</button>
+			</form>
+			<p class="form_message" id="moderator_message" role="alert"></p>
+		</section>
+
+		<section class="game_panel" id="moderator_panel" hidden>
+			<div class="moderator_heading"><div><p class="eyebrow">GAME CONTROL</p><h1>사회자 현황</h1></div><a class="primary_button link_button" id="display_link" target="_blank" rel="noopener">전광판 전체 품목 보기</a></div>
+			<div class="share_card"><div><span>방 코드</span><strong id="share_room_code">--------</strong><small id="share_url"></small></div><button class="secondary_button" id="copy_share_link" type="button">입장 링크 복사</button></div>
+			<section class="inner_panel" id="selection_panel">
+				<h2>경매 품목 선택</h2><p class="helper_text">기본 12개를 선택해 두었습니다. 진행할 품목을 고르세요.</p>
+				<div class="item_picker" id="item_picker"></div>
+				<button class="primary_button" id="start_game_button" type="button">입장 마감하고 게임 시작</button>
+			</section>
+			<section class="moderator_live" id="live_panel" hidden>
+				<div class="current_item_card" aria-live="polite"><p class="eyebrow" id="moderator_round_status">준비 중</p><h2 id="moderator_item_name">다음 품목을 열어 주세요.</h2><p id="moderator_bid_summary"></p></div>
+				<div class="moderator_controls"><button class="primary_button" id="open_next_button" type="button">다음 품목 시작</button><button class="secondary_button" id="close_item_button" type="button" disabled>현재 품목 낙찰 확정</button><button class="danger_button" id="finish_game_button" type="button">게임 종료</button></div>
+			</section>
+			<div class="two_column">
+				<section class="inner_panel"><h2>참가자</h2><ul class="participant_list" id="participant_list"></ul></section>
+				<section class="inner_panel"><h2>최근 입찰</h2><ol class="activity_list" id="recent_bids"></ol></section>
+			</div>
+			<section class="inner_panel">
+	<h2>이번 경매 품목 진행 상황</h2>
+	<div class="table_scroll" role="region" aria-label="이번 경매 품목 진행 표" tabindex="0">
+		<table class="scope_table"><caption class="sr_only">선택된 경매 품목과 현재 진행 상태</caption><thead><tr><th scope="col">순서</th><th scope="col">가치관</th><th scope="col">진행 상태</th></tr></thead><tbody id="moderator_scope"></tbody></table>
+	</div>
+</section>
+			<section class="inner_panel"><h2>낙찰 기록</h2><ol class="activity_list" id="sales_list"></ol></section>
+		</section>
+	</main>
+	<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
+	<script src="js/auction_config.js"></script>
+	<script src="js/auction_app.js"></script>
+</body>
+</html>
+
+
+
+
