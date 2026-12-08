@@ -283,3 +283,8 @@ a:focus:before, a:hover:before {
 	a:focus:before, a:hover:before {background-color:#0003;}
 	.nextfile:visited,.prefile:visited {color:#ddf;}
 }
+/* 화면 밖 장(chapter)은 보일 때까지 렌더링을 미뤄 첫 로딩을 빠르게 */
+main section > div {
+	content-visibility: auto;
+	contain-intrinsic-size: auto 50rem;
+}

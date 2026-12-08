@@ -1,4 +1,6 @@
 @charset "utf-8";
+/* 사이트 공통 글꼴: 웹 글꼴 불러오기, 언어별 글꼴과 줄바꿈 규칙, 기본 글꼴 순서
+ * 불러오는 순서: colors.css → font.css → root.css → 각 페이지 자체 CSS */
 
 /**
  * [1. 웹 폰트 로드 - 가중치 및 변환 포맷 전체 포함]
@@ -7,7 +9,6 @@
 
 /* 글로벌 기본 고가독성 폰트: Pretendard Variable */
 @import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
-@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css");
 
 /* -------------------------------------------------------------------------- */
 /* 한국어 & 영어 통합 UD: KoddiUDOnGothic (국립장애인도서관 제작)                */
@@ -147,6 +148,6 @@
  * [3. 전역 기본 폰트 스택]
  * 폰트 로드 실패 시에도 UD 철학을 유지하기 위한 우선순위 설정
  */
-:root {
+:where(:root) {
 	font-family: "KoddiUDOnGothic", "BIZ-UDPGothic", "Pretendard Variable", system-ui, sans-serif;
 }

@@ -1,77 +1,143 @@
 # 가치관 경매 온라인 게임 설정 안내
 
-게임 파일은 `FFWPU/value_auction_game/` 폴더에 모아 두었습니다. `value_auction_game.html`은 원본 설명·활동지, `participant.html`은 참가자, `moderator.html`은 사회자, `display.html`은 전광판 화면입니다. 모든 HTML은 `css/value_auction_game.css`를 기반 스타일로 불러오며, 앱 화면에는 `css/auction_app.css`도 함께 적용됩니다.
+게임 파일은 `FFWPU/value_auction_game/` 폴더에 모아 두었습니다. **입구는 `index.html` 하나**입니다. 여기서 방 목록을 보고 입장하거나 새 방을 만들며, 방을 만든 사람이 사회자가 됩니다. `display.html`은 프로젝터용 전광판, `value_auction_game.html`은 원본 설명·활동지입니다. 예전 주소인 `participant.html`과 `moderator.html`은 `index.html`로 자동 이동합니다. 모든 HTML은 `css/value_auction_game.css`를 기반 스타일로 불러오며, 앱 화면에는 `css/auction_app.css`도 함께 적용됩니다.
 
-참가자용, 사회자용, 대형 화면용 페이지를 온라인에서 같은 게임 상태로 연결합니다. 데이터는 Supabase에 저장되며, 사회자는 한 번 게임을 만들고 방 코드를 참가자에게 공유합니다. 참가자는 휴대폰·태블릿·PC에서 입찰하고, 사회자는 별도 화면에서 품목을 진행하며, 대형 화면 페이지는 읽기 전용으로 현황을 보여줍니다.
+게임 화면(HTML)은 지금처럼 GitHub Pages에 두고, 입찰·잔액·낙찰을 처리하는 **게임 서버는 Cloudflare Workers 무료 플랜**에서 실행합니다. 서버 코드는 `server/` 폴더에 있습니다.
 
-## 1. Supabase 온라인 프로젝트 만들기
+## 왜 Cloudflare인가
 
-1. [Supabase](https://supabase.com/)에서 계정을 만들고 새 프로젝트를 생성합니다.
-2. 프로젝트가 준비되면 프로젝트 대시보드의 **SQL Editor**를 엽니다.
-3. `FFWPU/value_auction_game/auction_setup.sql` 파일 전체를 SQL Editor에 붙여 넣고 실행합니다. 이미 이전 SQL을 실행했다면 이 파일을 다시 실행해 권한·요청 제한·7일 보관 정책을 반영합니다. 이 스크립트는 Supabase Cron을 켜고 매시간 만료 자료 정리 작업을 예약합니다.
-4. 프로젝트 설정의 **API Keys** 화면에서 Project URL과 공개용 Publishable key (`sb_publishable_...`)를 확인합니다. 이 공개 키는 웹 페이지 연결용이므로 프로젝트 소유자가 대시보드에서 받아 설정 파일에 입력합니다. 데이터베이스 비밀번호가 아니며, `service_role` 또는 `secret` 키는 브라우저 파일에 넣거나 공유하지 마세요. [Supabase 공식 API 키 안내](https://supabase.com/docs/guides/getting-started/api-keys)
-5. Supabase Dashboard의 **Authentication → Sign In / Providers**에서 **Anonymous Sign-Ins**를 켭니다. 게임은 이메일·비밀번호 대신 익명 인증 세션으로 방 구독 권한을 확인합니다.
+- **멈추지 않음:** Supabase 무료 플랜은 7일 동안 활동이 적으면 프로젝트를 일시 중지합니다. Cloudflare Workers 무료 플랜에는 이런 자동 중지가 없어서, 몇 주 만에 게임을 열어도 바로 동작합니다.
+- **규칙을 서버가 판정:** 잔액 확인, 최고가 비교, 낙찰 차감을 모두 서버 코드가 처리합니다. 브라우저는 정해진 기능만 요청할 수 있고 데이터베이스에 직접 닿을 수 없습니다.
+- **동시 입찰에 강함:** 방 하나가 Durable Object 하나로 실행되어, 같은 순간에 들어온 입찰도 한 번에 하나씩 차례대로 판정합니다. 같은 금액이 동시에 들어오면 먼저 도착한 입찰 하나만 인정됩니다.
+- **무료 한도:** 하루 10만 요청, 저장 공간 5GB입니다. 100명 이하 행사에는 넉넉합니다. 무료 플랜은 결제 수단을 등록하지 않으므로 요금이 청구되지 않고, 한도를 넘으면 그날(한국 시간 오전 9시 초기화)까지 요청이 거절될 뿐입니다.
 
-## 2. 웹 페이지에 연결 정보 넣기
+## 1. 준비 (처음 한 번만)
 
-`js/auction_config.js`를 열어 아래 빈 문자열 두 곳만 본인의 프로젝트 정보로 바꿉니다.
+1. [Cloudflare](https://dash.cloudflare.com/sign-up)에서 무료 계정을 만듭니다. 결제 수단은 필요 없습니다.
+2. [Node.js](https://nodejs.org/ko) **LTS 버전(22.12 이상)**을 설치합니다. 설치 화면은 기본값 그대로 진행하면 됩니다.
+
+## 2. 게임 서버 올리기
+
+1. Windows 시작 메뉴에서 **PowerShell**을 엽니다.
+2. 아래 명령을 한 줄씩 입력합니다.
+
+```powershell
+cd D:\grape4842.github.io\FFWPU\value_auction_game\server
+npm install
+npx wrangler login
+npx wrangler deploy
+```
+
+- PowerShell에서 "이 시스템에서 스크립트를 실행할 수 없으므로" 오류가 나면 `npm.cmd install`, `npx.cmd wrangler login`, `npx.cmd wrangler deploy`처럼 `.cmd`를 붙여 입력하세요.
+- `npx wrangler login`을 입력하면 브라우저가 열립니다. Cloudflare에 로그인한 뒤 **Allow(허용)**를 누르면 됩니다.
+- 처음 `deploy`할 때 `workers.dev` 하위 주소 이름을 정하라고 물으면 원하는 영문 이름을 입력합니다.
+- 끝나면 `https://value-auction-game.○○○.workers.dev` 형태의 **게임 서버 주소**가 표시됩니다. 이 주소를 복사해 두세요.
+
+브라우저에서 `게임 서버 주소/health`를 열었을 때 `{"ok":true,...}`가 보이면 서버가 정상입니다.
+
+## 3. 웹 페이지에 서버 주소 넣기
+
+`js/auction_config.js`를 열어 빈 문자열에 게임 서버 주소를 넣습니다. 비밀 값이 아니라 공개해도 되는 주소입니다.
 
 ```js
 window.auction_config = {
-  project_url: "https://여기에-프로젝트-id.supabase.co",
-  public_key: "공개용 키"
+	api_url: "https://value-auction-game.○○○.workers.dev"
 };
 ```
 
-Publishable key는 브라우저에서 쓰도록 공개된 키이며, 데이터베이스 비밀번호가 아닙니다. 이 게임은 RLS와 데이터베이스 함수를 사용해 쓰기 권한을 제한합니다. `secret` 또는 기존 `service_role` 키는 절대 입력하거나 공유하지 마세요.
+그다음 평소처럼 GitHub에 올리면(push) GitHub Pages에 반영됩니다. `server/node_modules`와 `server/.wrangler` 폴더는 `.gitignore`로 제외되어 올라가지 않습니다.
 
-## 3. 온라인으로 게시
+## 4. 게임 화면 주소가 바뀌면
 
-이 게임은 브라우저의 `file://` 로컬 파일 주소에서는 온라인 입찰용으로 동작하지 않습니다. GitHub Pages 같은 HTTPS 웹 호스팅에 아래 파일 변경을 게시해야 합니다.
+서버는 `https://grape4842.github.io`에서 연 게임 화면의 요청만 받습니다. 다른 주소(예: 개인 도메인)에서 게임 화면을 열려면 `server/wrangler.jsonc`의 `ALLOWED_ORIGINS`에 그 주소를 쉼표로 이어 적고 2단계의 `npx wrangler deploy`만 다시 실행하세요.
 
-- `participant.html` — 참가자용 입찰 화면
-- `moderator.html` — 사회자 게임 관리 화면
-- `display.html` — 프로젝터용 전체 현황 화면
-- `js/auction_app.js`, `js/auction_config.js`, `css/auction_app.css`, `auction_setup.sql`
+```jsonc
+"ALLOWED_ORIGINS": "https://grape4842.github.io,https://example.com"
+```
 
-저장소 루트의 `root.css`가 있어야 공통 색상 토큰이 적용됩니다. 참가자 잔액은 개인 인증 토큰으로 본인 화면에서만 불러오며, 사회자와 전광판의 상태 응답에는 잔액을 포함하지 않습니다. 입찰 중에는 입찰 금액만 공개하고, 사회자가 낙찰을 확정한 뒤에 낙찰자 이름을 공개합니다. 최근 입찰 기록에도 참가자 이름을 표시하지 않습니다. 게임 상태 변경은 비공개 Realtime 채널로 전달하고, 방 멤버가 아닌 익명 사용자에게 채널 권한을 주지 않습니다.
+## 5. 행사 당일 진행
 
-## 4. 행사 당일 진행
+1. 사회자가 `index.html`을 열고 **새 방 만들기**에 방 이름과 사회자 이름을 넣습니다. 사회자 비밀번호는 선택입니다. 비워 두면 그 기기에서만 사회자를 할 수 있고, 8자 이상으로 정하면 다른 기기에서도 **다른 기기에서 사회자로 이어서 진행하기**로 들어올 수 있습니다.
+2. 사회자 화면의 **화면 구성**에서 큰 화면을 쓰는 방식을 고릅니다. 고른 방식은 그 기기에 기억됩니다.
+   - **조작 화면:** 전광판을 따로 띄웁니다. 노트북에 TV를 두 번째 모니터로 연결했다면 **전광판 열기 (새 창)**를 눌러 그 창을 TV로 옮깁니다. TV·태블릿 같은 다른 기기에 띄우려면 **전광판 주소 복사**로 그 기기의 브라우저에서 엽니다.
+   - **분할 화면:** 사회자 기기 하나를 TV에 그대로 연결하고, 전광판과 조작판을 한 화면에 나란히 보여 줍니다.
+   - **발표 화면:** 사회자 기기 하나를 TV에 연결하고 전광판을 화면 가득 보여 줍니다. 아래 진행 막대의 게임 시작·다음 품목 시작·낙찰 확정·게임 종료로 진행하고, **전체 화면**으로 브라우저 테두리를 숨길 수 있습니다. **조작 화면으로**를 누르면 원래 화면으로 돌아갑니다.
 
-1. `moderator.html`을 열고 8자 이상의 사회자 비밀번호를 입력해 새 게임을 만듭니다.
-2. 화면의 방 코드와 입장 링크를 참가자에게 공유합니다.
-3. 참가자가 별명을 입력하고 입장하면 사회자 화면과 프로젝터 화면에는 참가자 이름만 표시됩니다. 잔액은 각 참가자 본인 화면에서만 확인하며, 모든 참가자는 **가상 1,000,000원**으로 시작합니다.
-4. 사회자가 품목을 선택하고 게임을 시작한 뒤, 품목을 하나씩 열고 낙찰을 확정합니다. 입찰은 10,000원 단위이며 보유 잔액을 넘을 수 없습니다.
-5. 사회자 화면에서 **전광판 전체 품목 보기**를 눌러 프로젝터에 띄웁니다. 전체 42개 품목의 상태와 낙찰 결과가 한 화면에 표시됩니다.
+   전광판에는 QR 코드와 입장 주소가 나옵니다. **효과음 켜기**를 누르면 새 입찰과 낙찰 때 소리가 납니다.
+3. 참가자는 QR 코드를 찍거나 `index.html`을 열어 방 목록에서 **이 방 선택**을 누르고 이름을 입력합니다. 비공개 방은 사회자가 알려 준 12자리 방 코드를 입력합니다.
+4. 사회자가 품목을 고르고 게임을 시작합니다. 참가자들이 입찰 계획을 적을 시간을 잠깐 준 뒤 품목을 하나씩 열고 낙찰을 확정합니다.
+5. 게임을 마치면 전광판에 마무리 대화 질문이 나옵니다.
 
-매시간 생성 시각이 7일보다 오래된 게임을 정리합니다. 게임에 연결된 참가자, 입찰, 낙찰, 방 권한 기록도 함께 삭제됩니다. 이전 버전의 실시간 이벤트 행과 요청 제한 카운터도 7일보다 오래되면 정리합니다. 이 정리 작업은 수정된 `auction_setup.sql`을 Supabase SQL Editor에서 실행한 뒤에만 동작합니다.
+휴대폰을 새로 고치거나 창을 닫았다가 다시 열어도, 같은 기기라면 `index.html`의 **이어서 하기**로 같은 자리에 돌아옵니다.
 
-사회자 비밀번호는 브라우저 세션에만 저장하고 URL에 넣지 않습니다. 다음 실행 화면 명칭을 통일했습니다: 방 코드, 사회자 비밀번호, 입장 링크, 참가자 화면, 사회자 화면, 공유 현황 화면. 참가자 화면에는 참가자 별명과 입찰 기록이 보이고, 잔액은 각 참가자 본인 화면에만 보입니다. 실명이나 민감한 개인정보를 입력하지 않도록 안내하세요. 확정된 낙찰 결과는 방 멤버에게 공개됩니다.
+## 경매 품목과 영역
 
-원본 `value_auction_game.html`은 이 폴더 안에 보존했습니다. 기존 42개 가치 목록과 활동지 표를 유지했고, 전광판에는 전체 품목의 출품·낙찰 현황을 표시합니다.
+품목은 36개이며 세 영역으로 나뉩니다. **제1축복 개성완성**(마음과 몸이 하나 된 참된 나), **제2축복 가정완성**(참사랑으로 하나 된 가정과 식구), **제3축복 만물주관**(세상과 만물을 위하여 쓰는 재능과 자원)에 12개씩 있습니다. 사회자 화면에서는 영역마다 4개씩, 기본 12개가 선택되어 있고 영역별로 한꺼번에 선택하거나 해제할 수 있습니다. 전광판과 설명·활동지에서는 영역을 색으로 구분합니다.
+
+품목을 바꾸려면 다음 순서로 진행합니다.
+
+1. `js/auction_values.js`에서 품목을 고칩니다.
+2. `value_auction_game` 폴더에서 `python tools/build_static_lists.py`를 실행합니다. 설명 페이지, 인쇄용 활동지, 서버 품목 목록(`server/src/auction_values.js`)이 함께 갱신됩니다.
+3. `server` 폴더에서 `npx.cmd wrangler deploy`로 서버를 다시 올립니다. 서버가 품목 이름을 고정하므로 이 단계를 빠뜨리면 전광판에 예전 이름이 나옵니다.
+
+## 진행 방식
+
+기본은 **공개 입찰**입니다. 입찰이 들어오면 **최고 입찰자 이름과 금액**이 참가자·사회자·전광판 화면에 실시간으로 보이고, 전광판에는 "새 최고가!" 표시가 뜹니다. 다음 입찰은 현재 최고가보다 입찰 단위(10,000원) 이상 높아야 합니다. 사회자가 낙찰을 확정하면 전광판 경매판에 도장이 찍히고 낙찰자와 금액이 남습니다. 잔액은 각자 본인 화면에서만 보입니다.
+
+## 보안과 기록 보관
+
+- **출처 확인:** 허용한 웹 주소에서 연 게임 화면의 요청만 받습니다. 다른 사이트에서 만든 요청과 실시간 연결은 거절합니다.
+- **사회자 비밀번호:** 서버에는 비밀번호 대신 PBKDF2(10만 회 반복) 해시만 저장합니다. 같은 곳에서 10번 틀리면 10분 동안 잠기고, 한 방에서 1시간에 50번 넘게 틀려도 잠깁니다. 로그인하면 브라우저 탭에는 비밀번호가 아닌 임시 사회자 토큰만 남습니다.
+- **참가자 인증:** 입장할 때 받은 무작위 토큰으로 본인을 확인합니다. 서버에는 토큰의 해시만 저장합니다.
+- **정보 공개 범위:** 공개 입찰이라 최고 입찰자 이름과 금액, 최근 입찰 기록은 방에 있는 모두에게 보입니다. 잔액은 본인에게만 보냅니다. 방 목록에는 방 이름·사회자 이름·인원·상태만 보이고, "방 목록에 공개하기"를 끄고 만든 방은 목록에 나오지 않습니다.
+- **요청 제한:** 방 만들기(같은 곳에서 1시간에 5번), 입장(같은 인터넷 주소에서 1분에 60번, 교회 와이파이처럼 여럿이 한 주소를 써도 한꺼번에 입장할 수 있는 수준), 입찰(참가자별 1분에 30번), 사회자 조작(1분에 60번)을 제한합니다. 한 방의 참가자는 최대 150명, 입찰 기록은 최대 5,000건입니다.
+- **품목 고정:** 36개 품목 이름은 서버에 고정되어 있어, 누군가 화면 코드를 고쳐도 전광판에 임의의 문구를 띄울 수 없습니다.
+- **7일 후 자동 삭제:** 방을 만든 지 7일이 지나면 그 방의 참가자·입찰·낙찰 기록이 모두 자동으로 지워지고, 열려 있던 화면에는 "기록 보관 기간이 끝난 방입니다"가 표시됩니다.
+- **외부 스크립트 고정:** 전광판의 QR 코드 라이브러리는 버전과 무결성 해시를 고정해, 배포처에서 내용이 바뀌면 불러오지 않습니다. QR 코드가 안 보여도 입장 주소는 그대로 표시됩니다.
+
+실명이나 민감한 개인정보를 별명으로 쓰지 않도록 안내하세요.
+
+## 사용량 확인
+
+[Cloudflare 대시보드](https://dash.cloudflare.com/)의 **Workers & Pages → value-auction-game**에서 요청 수와 오류를 볼 수 있습니다. 문제가 생기면 같은 화면의 **Logs**에서 서버 기록을 확인할 수 있습니다.
+
+## 화면별 구성 요소 점검표
+
+| 화면 | 들어 있는 요소 |
+|---|---|
+| 입구 (`index.html`) | 열려 있는 방 목록(15초마다 갱신, 새로고침 버튼), 이 기기에서 들어갔던 방 이어서 하기, 방 코드·이름으로 입장, 새 방 만들기(방 이름·사회자 이름·선택 비밀번호·목록 공개 여부), 다른 기기에서 사회자로 이어서 진행 |
+| 사회자 (`index.html` 안) | 방 이름, 화면 구성(조작·분할·발표), 방 코드와 입장 링크 복사, 전광판 열기와 전광판 주소 복사, 발표 화면 진행 막대와 전체 화면, 품목 선택, 게임 시작, 다음 품목 열기, 최고 입찰자·금액, 낙찰 확정, 게임 종료, 참가자 목록과 인원 수, 최근 입찰(이름·금액), 품목 진행 표, 낙찰 기록, 방 목록으로 |
+| 참가자 (`index.html` 안) | 방 이름, 내 이름, 남은 잔액, 현재 품목, 최고 입찰자·금액("내가 최고 입찰자예요!" 표시), 입찰 금액 입력과 빠른 추가 버튼, 게임 규칙 요약, 나의 입찰 계획과 결과 표(이 기기에만 저장), 내가 낙찰받은 가치, 현재 참가자, 최근 입찰, 품목 진행 표, 낙찰 기록, 방 목록으로 |
+| 전광판 (`display.html`) | 방 이름·사회자, 방 코드, 연결 상태, 효과음 켜기/끄기, 입장 안내(QR 코드·입장 주소·입장한 이름, 대기 중에만 표시), 현재 품목, 최고 입찰자 이름과 금액, 새 최고가 연출, 전체 36개 경매판(영역별 색 구분)과 낙찰 도장, 진행 개수, 지금까지 입찰 수, 마무리 대화 질문(게임 종료 후) |
+| 설명·활동지 | `value_auction_game.html`(규칙·진행 안내·품목 목록·활동지, 온라인 게임 시작 링크), `가치관-경매-게임-표.html`(인쇄용 활동지) |
 
 ## 파일 역할
 
-- `auction_setup.sql`: Supabase 데이터베이스와 안전한 게임 조작 함수
-- `participant.html`: 참가자별 입찰 화면
-- `moderator.html`: 사회자 진행·관리 화면
-- `display.html`: 프로젝터용 공유 화면
-- `js/auction_config.js`: Supabase 연결 값
-- `js/auction_app.js`: 화면 동작, 입찰, 익명 세션, 비공개 실시간 상태 갱신
-- `css/auction_app.css`: `root.css` 색상 토큰을 사용하는 반응형 스타일
+- `index.html`: 게임 입구. 방 목록·입장·방 만들기와 사회자·참가자 화면이 모두 들어 있습니다.
+- `display.html`: 프로젝터용 전광판
+- `participant.html`, `moderator.html`: 예전 주소를 `index.html`로 넘겨주는 이동 페이지
+- `server/src/index.js`: 게임 서버. 방 목록, 방 만들기, 입장, 입찰, 낙찰, 종료, 실시간 연결, 7일 후 삭제를 처리합니다.
+- `server/wrangler.jsonc`: 서버 이름, 허용할 웹 주소, Durable Object 설정
+- `server/package.json`: 배포 도구(wrangler) 버전 고정
+- `js/auction_config.js`: 게임 서버 주소
+- `js/auction_values.js`: 36개 품목과 세 영역 목록(품목을 바꿀 때 고치는 곳)
+- `server/src/auction_values.js`: 서버용 품목 이름(도구가 만드는 파일, 직접 고치지 않음)
+- `tools/build_static_lists.py`: 품목 목록으로 설명·활동지 페이지와 서버 목록을 다시 만드는 도구
+- `js/auction_app.js`: 화면 동작과 서버 통신(실시간 연결이 끊기면 자동으로 다시 연결)
+- `css/auction_app.css`: `root.css` 색상 토큰을 사용하는 앱 스타일. 화면 너비는 `value_auction_game.html`과 같은 `.content_width`를 씁니다.
+- `media/gold.mp3`, `media/dageki1.mp3`: 전광판 효과음(새 입찰, 낙찰)
 
 ## 접근성·대비 점검
 
 - 라이트·다크 테마에서 기본 글자, 보조 글자, 기본 버튼, 경고, 포커스 표시, 경계 색 조합의 대비를 계산했습니다. 확인한 조합은 WCAG 2.2 AA 텍스트 대비 4.5:1 및 비텍스트 대비 3:1 기준을 넘습니다.
 - 입력에는 연결된 라벨을 두고, 게임 상태와 입찰 결과는 화면 읽기 도구가 감지할 수 있는 상태 영역으로 알립니다. 키보드 초점 표시, 작은 화면 재배치, 줄임 애니메이션 설정, 강제 색상 모드도 반영했습니다.
-- 실제 게임 동작은 Supabase 프로젝트 연결 후 행사 기기에서 확인해야 합니다. WCAG 전체 적합성 인증이나 실제 보조 기술 조합 검증을 의미하지는 않습니다.
+- WCAG 전체 적합성 인증이나 실제 보조 기술 조합 검증을 의미하지는 않습니다.
 
 ## 사용한 공식 기술 문서
 
-- [Supabase Database Functions](https://supabase.com/docs/guides/database/functions)
-- [Supabase Realtime Broadcast 권한](https://supabase.com/docs/guides/realtime/authorization)
-- [Supabase 익명 로그인과 남용 방지](https://supabase.com/docs/guides/auth/auth-anonymous)
-- [Supabase Cron](https://supabase.com/docs/guides/cron)
-- [Supabase Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security)
-
-브라우저용 Supabase JavaScript SDK는 공식 저장소의 v2.119.0 릴리스를 고정해 불러옵니다. [공식 릴리스](https://github.com/supabase/supabase-js/releases/tag/v2.119.0).
+- [Cloudflare Durable Objects](https://developers.cloudflare.com/durable-objects/)
+- [Durable Objects 요금과 무료 한도](https://developers.cloudflare.com/durable-objects/platform/pricing/)
+- [Workers 무료 플랜 한도](https://developers.cloudflare.com/workers/platform/limits/)
+- [WebSocket Hibernation](https://developers.cloudflare.com/durable-objects/best-practices/websockets/)
+- [Durable Objects 알람(예약 작업)](https://developers.cloudflare.com/durable-objects/api/alarms/)
+- [Wrangler 설치와 배포](https://developers.cloudflare.com/workers/wrangler/install-and-update/)

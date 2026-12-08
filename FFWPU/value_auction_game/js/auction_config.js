@@ -1,4 +1,3 @@
 window.auction_config = {
-	project_url: "", // Supabase 대시보드의 Project URL
-	public_key: "" // Publishable key (sb_publishable_...)
+	api_url: "https://value-auction-game.grape4842.workers.dev" // 게임 서버 주소
 };

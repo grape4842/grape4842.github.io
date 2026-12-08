@@ -1,0 +1,525 @@
+/* 가치관 경매 온라인 게임 서버: Cloudflare Workers + Durable Objects(SQLite)
+ * - 방 하나 = Durable Object 하나. 모든 입찰과 낙찰은 이 객체 안에서 한 번에 하나씩 처리되어 동시 입찰도 순서가 꼬이지 않습니다.
+ * - 브라우저는 이 서버의 정해진 기능만 호출할 수 있고, 데이터베이스에 직접 접근할 수 없습니다.
+ * - 방 목록(로비)은 GameLobby 객체 하나가 관리합니다. 방을 만든 사람이 그 방의 사회자가 됩니다.
+ * - 게임 기록은 방을 만든 뒤 7일이 지나면 자동으로 지워집니다. */
+import { DurableObject } from "cloudflare:workers";
+import { value_names } from "./auction_values.js";
+
+const game_rules = {
+	starting_balance: 1000000,
+	bid_step: 10000,
+	record_lifetime_ms: 7 * 24 * 60 * 60 * 1000,
+	max_participants: 150,
+	max_bids: 5000,
+	max_sockets: 400,
+	lobby_visible_ms: 12 * 60 * 60 * 1000
+};
+const room_code_pattern = /^[0-9A-F]{12}$/;
+const token_pattern = /^[0-9a-f]{64}$/;
+const pbkdf2_iterations = 100000;
+
+class GameError extends Error {
+	constructor(message, status) { super(message); this.status = status || 400; }
+}
+
+function to_hex(buffer) {
+	return Array.from(new Uint8Array(buffer), function (byte) { return byte.toString(16).padStart(2, "0"); }).join("");
+}
+function random_hex(byte_count) {
+	return to_hex(crypto.getRandomValues(new Uint8Array(byte_count)));
+}
+async function sha256_hex(text) {
+	return to_hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)));
+}
+async function pbkdf2_hex(password, salt_hex) {
+	const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
+	const salt = Uint8Array.from(salt_hex.match(/../g), function (pair) { return parseInt(pair, 16); });
+	return to_hex(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: salt, iterations: pbkdf2_iterations }, key, 256));
+}
+function same_text(left, right) {
+	if (typeof left !== "string" || typeof right !== "string" || left.length !== right.length) return false;
+	let difference = 0;
+	for (let index = 0; index < left.length; index += 1) difference |= left.charCodeAt(index) ^ right.charCodeAt(index);
+	return difference === 0;
+}
+function clean_name(value) {
+	return String(value || "").normalize("NFC").replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩]/g, "").trim();
+}
+function read_token(value) {
+	return typeof value === "string" && token_pattern.test(value) ? value : null;
+}
+
+/* 같은 방에서 짧은 시간에 너무 많이 요청하면 거절합니다. 객체가 잠들면 초기화되는 가벼운 제한입니다. */
+class request_window {
+	constructor() { this.records = new Map(); }
+	allow(key, max_requests, window_ms) {
+		const now = Date.now();
+		const record = this.records.get(key);
+		if (!record || now - record.started_at >= window_ms) { this.records.set(key, { started_at: now, count: 1 }); return true; }
+		record.count += 1;
+		if (this.records.size > 5000) this.records.clear();
+		return record.count <= max_requests;
+	}
+}
+
+export class AuctionRoom extends DurableObject {
+	constructor(ctx, env) {
+		super(ctx, env);
+		this.sql = ctx.storage.sql;
+		this.limits = new request_window();
+		/* 연결 유지용 "ping"에는 객체를 깨우지 않고 바로 "pong"으로 답해 무료 사용량을 아낍니다. */
+		ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
+		/* 표는 방을 만들 때만 생성합니다. 없는 방 코드로 조회해도 저장 공간이 생기지 않습니다. */
+		ctx.blockConcurrencyWhile(async () => {
+			this.tables_ready = this.sql.exec("SELECT COUNT(*) AS total FROM sqlite_master WHERE type = 'table' AND name = 'game'").toArray()[0].total === 1;
+		});
+	}
+
+	migrate() {
+		this.tables_ready = true;
+		this.sql.exec(`
+			CREATE TABLE IF NOT EXISTS game (
+				id INTEGER PRIMARY KEY CHECK (id = 1), room_code TEXT NOT NULL, status TEXT NOT NULL,
+				title TEXT NOT NULL, host_name TEXT NOT NULL, listed INTEGER NOT NULL,
+				moderator_salt TEXT NOT NULL, moderator_hash TEXT NOT NULL, created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL,
+				active_order INTEGER, highest_bid INTEGER, highest_bidder TEXT
+			);
+			CREATE TABLE IF NOT EXISTS participants (
+				id TEXT PRIMARY KEY, name TEXT NOT NULL, name_key TEXT NOT NULL UNIQUE, token_hash TEXT NOT NULL UNIQUE,
+				balance INTEGER NOT NULL, joined_at INTEGER NOT NULL
+			);
+			CREATE TABLE IF NOT EXISTS items (
+				item_order INTEGER PRIMARY KEY, value_id INTEGER NOT NULL, value_name TEXT NOT NULL,
+				completed INTEGER NOT NULL DEFAULT 0, winner_name TEXT, amount INTEGER NOT NULL DEFAULT 0, closed_at INTEGER
+			);
+			CREATE TABLE IF NOT EXISTS bids (
+				id INTEGER PRIMARY KEY AUTOINCREMENT, item_order INTEGER NOT NULL, participant_id TEXT NOT NULL,
+				amount INTEGER NOT NULL, created_at INTEGER NOT NULL
+			);
+			CREATE TABLE IF NOT EXISTS moderator_sessions (token_hash TEXT PRIMARY KEY, created_at INTEGER NOT NULL);
+			CREATE TABLE IF NOT EXISTS login_failures (client_key TEXT PRIMARY KEY, started_at INTEGER NOT NULL, count INTEGER NOT NULL);
+		`);
+	}
+
+	game() {
+		if (!this.tables_ready) return null;
+		return this.sql.exec("SELECT * FROM game WHERE id = 1").toArray()[0] || null;
+	}
+	require_game() {
+		const game = this.game();
+		if (!game || Date.now() >= game.expires_at) throw new GameError("게임 방을 찾을 수 없습니다. 방 코드를 확인해 주세요.", 404);
+		return game;
+	}
+	limit(key, max_requests, window_ms) {
+		if (!this.limits.allow(key, max_requests, window_ms)) throw new GameError("요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.", 429);
+	}
+
+	/* ---------- 인증 ---------- */
+	async participant_from_token(token) {
+		const clean = read_token(token);
+		if (!clean || !this.tables_ready) return null;
+		const hash = await sha256_hex(clean);
+		return this.sql.exec("SELECT * FROM participants WHERE token_hash = ?", hash).toArray()[0] || null;
+	}
+	async is_moderator(token) {
+		const clean = read_token(token);
+		if (!clean || !this.tables_ready) return false;
+		const hash = await sha256_hex(clean);
+		return this.sql.exec("SELECT token_hash FROM moderator_sessions WHERE token_hash = ?", hash).toArray().length === 1;
+	}
+	async require_moderator(token, client_key) {
+		this.limit("moderator:" + client_key, 60, 60000);
+		if (!await this.is_moderator(token)) throw new GameError("사회자 인증이 만료되었습니다. 방 코드와 사회자 비밀번호로 다시 들어와 주세요.", 403);
+	}
+	async new_moderator_session() {
+		const token = random_hex(32);
+		this.sql.exec("INSERT INTO moderator_sessions (token_hash, created_at) VALUES (?, ?)", await sha256_hex(token), Date.now());
+		return token;
+	}
+
+	/* ---------- 기능 ---------- */
+	async create(room_code, options) {
+		if (this.game()) throw new GameError("방 코드가 겹쳤습니다. 다시 시도해 주세요.", 409);
+		const settings = options || {};
+		const title = clean_name(settings.title);
+		const host_name = clean_name(settings.host_name);
+		const password = typeof settings.password === "string" ? settings.password : "";
+		if (title.length < 1 || title.length > 30) throw new GameError("방 이름은 1~30자로 입력해 주세요.");
+		if (host_name.length < 1 || host_name.length > 20) throw new GameError("사회자 이름은 1~20자로 입력해 주세요.");
+		if (password && (password.length < 8 || password.length > 64)) throw new GameError("사회자 비밀번호는 비워 두거나 8~64자로 입력해 주세요.");
+		const salt = random_hex(16);
+		const hash = password ? await pbkdf2_hex(password, salt) : "";
+		const now = Date.now();
+		this.migrate();
+		this.sql.exec("INSERT INTO game (id, room_code, status, title, host_name, listed, moderator_salt, moderator_hash, created_at, expires_at) VALUES (1, ?, 'lobby', ?, ?, ?, ?, ?, ?, ?)",
+			room_code, title, host_name, settings.listed === false ? 0 : 1, salt, hash, now, now + game_rules.record_lifetime_ms);
+		await this.ctx.storage.setAlarm(now + game_rules.record_lifetime_ms);
+		const moderator_token = await this.new_moderator_session();
+		await this.publish_summary();
+		return { room_code: room_code, moderator_token: moderator_token, title: title, host_name: host_name };
+	}
+
+	/* 방 목록에 보여 줄 요약을 로비에 알립니다. 로비가 잠시 응답하지 않아도 게임 진행은 계속됩니다. */
+	async publish_summary() {
+		const game = this.game();
+		if (!game) return;
+		const count = this.sql.exec("SELECT COUNT(*) AS total FROM participants").toArray()[0].total;
+		try {
+			await this.env.GAME_LOBBY.get(this.env.GAME_LOBBY.idFromName("lobby")).upsert({
+				room_code: game.room_code, title: game.title, host_name: game.host_name, status: game.status,
+				participant_count: count, listed: Boolean(game.listed), created_at: game.created_at, expires_at: game.expires_at
+			});
+		} catch (error) { console.error("lobby update failed", error); }
+	}
+
+	async moderator_login(password, client_key) {
+		const game = this.require_game();
+		const now = Date.now();
+		if (!game.moderator_hash) throw new GameError("이 방은 사회자 비밀번호 없이 만들어져, 방을 만든 기기에서만 진행할 수 있습니다.", 403);
+		const failure = this.sql.exec("SELECT * FROM login_failures WHERE client_key = ?", client_key).toArray()[0];
+		const room_failures = this.sql.exec("SELECT COALESCE(SUM(count), 0) AS total FROM login_failures WHERE started_at > ?", now - 3600000).toArray()[0].total;
+		if ((failure && now - failure.started_at < 600000 && failure.count >= 10) || room_failures >= 50) {
+			throw new GameError("비밀번호를 여러 번 틀려 잠시 잠겼습니다. 10분 뒤 다시 시도해 주세요.", 429);
+		}
+		const hash = typeof password === "string" && password.length <= 64 ? await pbkdf2_hex(password, game.moderator_salt) : "";
+		if (!same_text(hash, game.moderator_hash)) {
+			if (failure && now - failure.started_at < 600000) this.sql.exec("UPDATE login_failures SET count = count + 1 WHERE client_key = ?", client_key);
+			else this.sql.exec("INSERT OR REPLACE INTO login_failures (client_key, started_at, count) VALUES (?, ?, 1)", client_key, now);
+			throw new GameError("방 코드 또는 사회자 비밀번호가 맞지 않습니다.", 403);
+		}
+		this.sql.exec("DELETE FROM login_failures WHERE client_key = ?", client_key);
+		return { moderator_token: await this.new_moderator_session() };
+	}
+
+	async join(name, client_key) {
+		/* 교회 와이파이처럼 여러 사람이 같은 IP를 쓰므로, 한꺼번에 입장해도 막히지 않을 만큼 넉넉하게 둡니다. */
+		this.limit("join:" + client_key, 60, 60000);
+		const display_name = clean_name(name);
+		const token = random_hex(32);
+		const token_hash = await sha256_hex(token);
+		const game = this.require_game();
+		if (game.status !== "lobby") throw new GameError("입장 가능한 게임을 찾을 수 없습니다. 방 코드와 진행 상태를 확인해 주세요.");
+		if (display_name.length < 1 || display_name.length > 20) throw new GameError("별명은 1~20자로 입력해 주세요.");
+		const count = this.sql.exec("SELECT COUNT(*) AS total FROM participants").toArray()[0].total;
+		if (count >= game_rules.max_participants) throw new GameError("참가 인원이 가득 찼습니다.");
+		const name_key = display_name.toLocaleLowerCase("ko-KR");
+		if (this.sql.exec("SELECT id FROM participants WHERE name_key = ?", name_key).toArray().length) throw new GameError("이미 사용 중인 이름입니다.");
+		const id = crypto.randomUUID();
+		this.sql.exec("INSERT INTO participants (id, name, name_key, token_hash, balance, joined_at) VALUES (?, ?, ?, ?, ?, ?)",
+			id, display_name, name_key, token_hash, game_rules.starting_balance, Date.now());
+		this.broadcast();
+		await this.publish_summary();
+		return { participant_id: id, token: token, name: display_name };
+	}
+
+	async start_game(moderator_token, value_ids, client_key) {
+		await this.require_moderator(moderator_token, client_key);
+		const game = this.require_game();
+		if (game.status !== "lobby") throw new GameError("이미 시작한 게임입니다.");
+		if (!Array.isArray(value_ids) || value_ids.length < 1 || value_ids.length > value_names.length) throw new GameError("경매 품목을 하나 이상 선택해 주세요.");
+		const unique_ids = Array.from(new Set(value_ids.map(Number)));
+		if (unique_ids.length !== value_ids.length || unique_ids.some(function (id) { return !Number.isInteger(id) || id < 1 || id > value_names.length; })) throw new GameError("경매 품목 정보가 올바르지 않습니다.");
+		if (this.sql.exec("SELECT COUNT(*) AS total FROM participants").toArray()[0].total < 1) throw new GameError("참가자가 한 명 이상 입장해야 시작할 수 있습니다.");
+		unique_ids.forEach((id, index) => {
+			this.sql.exec("INSERT INTO items (item_order, value_id, value_name) VALUES (?, ?, ?)", index + 1, id, value_names[id - 1]);
+		});
+		this.sql.exec("UPDATE game SET status = 'running' WHERE id = 1");
+		this.broadcast();
+		await this.publish_summary();
+		return { ok: true };
+	}
+
+	async open_next(moderator_token, client_key) {
+		await this.require_moderator(moderator_token, client_key);
+		const game = this.require_game();
+		if (game.status !== "running" || game.active_order !== null) throw new GameError("지금은 다음 품목을 열 수 없습니다.");
+		const next = this.sql.exec("SELECT item_order FROM items WHERE completed = 0 ORDER BY item_order LIMIT 1").toArray()[0];
+		if (!next) throw new GameError("남은 품목이 없습니다. 게임 종료를 눌러 주세요.");
+		this.sql.exec("UPDATE game SET active_order = ?, highest_bid = NULL, highest_bidder = NULL WHERE id = 1", next.item_order);
+		this.broadcast();
+		return { ok: true };
+	}
+
+	async place_bid(token, amount) {
+		const person = await this.participant_from_token(token);
+		if (!person) throw new GameError("참가자 인증을 확인할 수 없습니다. 방에 다시 입장해 주세요.", 403);
+		this.limit("bid:" + person.id, 30, 60000);
+		/* 아래부터는 기다림 없이 한 번에 실행되어, 같은 순간에 들어온 입찰도 차례대로 판정됩니다. */
+		const game = this.require_game();
+		const current = this.sql.exec("SELECT balance FROM participants WHERE id = ?", person.id).toArray()[0];
+		const bid = Number(amount);
+		if (game.status !== "running" || game.active_order === null) throw new GameError("현재 입찰 중인 품목이 없습니다.");
+		if (person.id === game.highest_bidder) throw new GameError("현재 최고 입찰자입니다. 다른 참가자의 입찰을 기다려 주세요.");
+		if (!Number.isInteger(bid) || bid < game_rules.bid_step || bid <= (game.highest_bid || 0) || bid % game_rules.bid_step !== 0) throw new GameError("다음 입찰 금액을 확인해 주세요.");
+		if (bid > current.balance) throw new GameError("보유 잔액보다 높은 금액은 입찰할 수 없습니다.");
+		if (this.sql.exec("SELECT COUNT(*) AS total FROM bids").toArray()[0].total >= game_rules.max_bids) throw new GameError("이 방의 입찰 기록이 가득 찼습니다.");
+		this.sql.exec("INSERT INTO bids (item_order, participant_id, amount, created_at) VALUES (?, ?, ?, ?)", game.active_order, person.id, bid, Date.now());
+		this.sql.exec("UPDATE game SET highest_bid = ?, highest_bidder = ? WHERE id = 1", bid, person.id);
+		this.broadcast();
+		return { ok: true };
+	}
+
+	async close_item(moderator_token, client_key) {
+		await this.require_moderator(moderator_token, client_key);
+		const game = this.require_game();
+		if (game.active_order === null) throw new GameError("마감할 품목이 없습니다.");
+		let winner_name = null;
+		if (game.highest_bidder) {
+			const winner = this.sql.exec("SELECT name FROM participants WHERE id = ?", game.highest_bidder).toArray()[0];
+			winner_name = winner ? winner.name : null;
+			this.sql.exec("UPDATE participants SET balance = balance - ? WHERE id = ?", game.highest_bid, game.highest_bidder);
+		}
+		this.sql.exec("UPDATE items SET completed = 1, winner_name = ?, amount = ?, closed_at = ? WHERE item_order = ?",
+			winner_name, winner_name ? game.highest_bid : 0, Date.now(), game.active_order);
+		this.sql.exec("UPDATE game SET active_order = NULL, highest_bid = NULL, highest_bidder = NULL WHERE id = 1");
+		this.broadcast();
+		return { ok: true };
+	}
+
+	async finish_game(moderator_token, client_key) {
+		await this.require_moderator(moderator_token, client_key);
+		const game = this.require_game();
+		if (game.active_order !== null) throw new GameError("진행 중인 품목을 먼저 낙찰 확정해 주세요.");
+		this.sql.exec("UPDATE game SET status = 'finished' WHERE id = 1");
+		this.broadcast();
+		await this.publish_summary();
+		return { ok: true };
+	}
+
+	async state(token, moderator_token) {
+		const person = token ? await this.participant_from_token(token) : null;
+		if (token && !person) throw new GameError("참가자 인증을 확인할 수 없습니다. 입장 화면에서 다시 참가해 주세요.", 403);
+		this.require_game();
+		return this.build_state(person ? person.id : null);
+	}
+
+	/* 화면에 보낼 상태. 공개 입찰이라 최고 입찰자 이름과 금액은 모두에게 보내고, 잔액은 본인에게만 보냅니다. */
+	build_state(participant_id) {
+		const game = this.require_game();
+		const items = this.sql.exec("SELECT * FROM items ORDER BY item_order").toArray();
+		const names = new Map(this.sql.exec("SELECT id, name FROM participants").toArray().map(function (person) { return [person.id, person.name]; }));
+		const active = items.find(function (item) { return item.item_order === game.active_order; });
+		const me = participant_id ? this.sql.exec("SELECT balance FROM participants WHERE id = ?", participant_id).toArray()[0] : null;
+		const iso = function (time) { return time ? new Date(time).toISOString() : null; };
+		return {
+			room_code: game.room_code,
+			title: game.title,
+			host_name: game.host_name,
+			status: game.status,
+			starting_balance: game_rules.starting_balance,
+			bid_step: game_rules.bid_step,
+			active_item: active ? {
+				id: active.item_order, value_id: active.value_id, name: active.value_name, highest_bid: game.highest_bid,
+				highest_bidder_name: game.highest_bidder ? names.get(game.highest_bidder) || null : null,
+				next_bid: game.highest_bid === null ? game_rules.bid_step : game.highest_bid + game_rules.bid_step
+			} : null,
+			my_balance: me ? me.balance : null,
+			is_highest_bidder: me ? participant_id === game.highest_bidder : null,
+			participants: this.sql.exec("SELECT id, name FROM participants ORDER BY joined_at").toArray(),
+			bid_count: this.sql.exec("SELECT COUNT(*) AS total FROM bids").toArray()[0].total,
+			items: items.map(function (item) {
+				return { id: item.value_id, name: item.value_name, completed: Boolean(item.completed), active: item.item_order === game.active_order, winner: item.winner_name, amount: item.amount };
+			}),
+			recent_bids: this.sql.exec("SELECT participant_id, amount, created_at FROM bids ORDER BY id DESC LIMIT 20").toArray().map(function (bid) { return { name: names.get(bid.participant_id) || null, amount: bid.amount, created_at: iso(bid.created_at) }; }),
+			sales: items.filter(function (item) { return item.completed; }).sort(function (a, b) { return b.closed_at - a.closed_at; }).map(function (item) {
+				return { name: item.value_name, winner: item.winner_name, amount: item.amount, closed_at: iso(item.closed_at) };
+			}),
+			expires_at: iso(game.expires_at)
+		};
+	}
+
+	/* ---------- 실시간 연결 ---------- */
+	async fetch(request) {
+		if (request.headers.get("Upgrade") !== "websocket") return new Response("WebSocket이 필요합니다.", { status: 426 });
+		if (!this.game()) return new Response("게임 방을 찾을 수 없습니다.", { status: 404 });
+		if (this.ctx.getWebSockets().length >= game_rules.max_sockets) return new Response("연결이 너무 많습니다.", { status: 429 });
+		const pair = new WebSocketPair();
+		this.ctx.acceptWebSocket(pair[1]);
+		pair[1].serializeAttachment({ role: null, participant_id: null, connected_at: Date.now() });
+		return new Response(null, { status: 101, webSocket: pair[0] });
+	}
+
+	async webSocketMessage(socket, message) {
+		if (typeof message !== "string" || message.length > 1024) { socket.close(1009, "message too large"); return; }
+		let data;
+		try { data = JSON.parse(message); } catch (error) { socket.close(1003, "bad message"); return; }
+		const attachment = socket.deserializeAttachment() || {};
+		try {
+			if (data.type === "auth") {
+				if (data.role === "participant") {
+					const person = await this.participant_from_token(data.token);
+					if (!person) throw new GameError("참가자 인증을 확인할 수 없습니다.", 403);
+					attachment.role = "participant"; attachment.participant_id = person.id;
+				} else if (data.role === "moderator") {
+					if (!await this.is_moderator(data.token)) throw new GameError("사회자 인증이 만료되었습니다.", 403);
+					attachment.role = "moderator";
+				} else {
+					attachment.role = "display";
+				}
+				socket.serializeAttachment(attachment);
+				socket.send(JSON.stringify({ type: "state", state: this.build_state(attachment.participant_id) }));
+			} else if (data.type === "refresh" && attachment.role) {
+				socket.send(JSON.stringify({ type: "state", state: this.build_state(attachment.participant_id) }));
+			}
+		} catch (error) {
+			socket.send(JSON.stringify({ type: "error", error: error instanceof GameError ? error.message : "요청을 처리하지 못했습니다." }));
+			if (error instanceof GameError && (error.status === 403 || error.status === 404)) socket.close(4003, "unauthorized");
+		}
+	}
+
+	async webSocketClose(socket, code) {
+		try { socket.close(code === 1005 ? 1000 : code, "closed"); } catch (error) { /* 이미 닫힌 연결 */ }
+	}
+
+	broadcast() {
+		const game = this.game();
+		if (!game) return;
+		let shared = null;
+		this.ctx.getWebSockets().forEach((socket) => {
+			const attachment = socket.deserializeAttachment() || {};
+			if (!attachment.role) return;
+			try {
+				if (attachment.role === "participant") socket.send(JSON.stringify({ type: "state", state: this.build_state(attachment.participant_id) }));
+				else {
+					if (!shared) shared = JSON.stringify({ type: "state", state: this.build_state(null) });
+					socket.send(shared);
+				}
+			} catch (error) { /* 끊긴 연결은 다음 접속 때 다시 맞춰집니다. */ }
+		});
+	}
+
+	/* ---------- 7일 후 자동 삭제 ---------- */
+	async alarm() {
+		const game = this.game();
+		if (game && Date.now() < game.expires_at) { await this.ctx.storage.setAlarm(game.expires_at); return; }
+		this.ctx.getWebSockets().forEach(function (socket) { try { socket.close(4004, "expired"); } catch (error) { /* 무시 */ } });
+		if (game) { try { await this.env.GAME_LOBBY.get(this.env.GAME_LOBBY.idFromName("lobby")).remove(game.room_code); } catch (error) { console.error("lobby remove failed", error); } }
+		await this.ctx.storage.deleteAll();
+		this.tables_ready = false;
+	}
+}
+
+/* 방 목록(로비). 공개로 만든 방 중 최근 12시간 안에 움직임이 있는 방만 보여 줍니다. */
+export class GameLobby extends DurableObject {
+	constructor(ctx, env) {
+		super(ctx, env);
+		this.sql = ctx.storage.sql;
+		this.sql.exec(`CREATE TABLE IF NOT EXISTS rooms (
+			room_code TEXT PRIMARY KEY, title TEXT NOT NULL, host_name TEXT NOT NULL, status TEXT NOT NULL,
+			participant_count INTEGER NOT NULL, listed INTEGER NOT NULL, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, expires_at INTEGER NOT NULL
+		)`);
+	}
+	async upsert(room) {
+		this.sql.exec(`INSERT INTO rooms (room_code, title, host_name, status, participant_count, listed, created_at, updated_at, expires_at)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+			ON CONFLICT(room_code) DO UPDATE SET title = excluded.title, host_name = excluded.host_name, status = excluded.status,
+			participant_count = excluded.participant_count, listed = excluded.listed, updated_at = excluded.updated_at, expires_at = excluded.expires_at`,
+			room.room_code, room.title, room.host_name, room.status, room.participant_count, room.listed ? 1 : 0, room.created_at, Date.now(), room.expires_at);
+	}
+	async remove(room_code) {
+		this.sql.exec("DELETE FROM rooms WHERE room_code = ?", room_code);
+	}
+	async list() {
+		const now = Date.now();
+		this.sql.exec("DELETE FROM rooms WHERE expires_at <= ? OR updated_at <= ?", now, now - game_rules.record_lifetime_ms);
+		return this.sql.exec(`SELECT room_code, title, host_name, status, participant_count FROM rooms
+			WHERE listed = 1 AND status IN ('lobby', 'running') AND updated_at > ?
+			ORDER BY CASE status WHEN 'lobby' THEN 0 ELSE 1 END, created_at DESC LIMIT 50`, now - game_rules.lobby_visible_ms).toArray();
+	}
+}
+
+/* 방 만들기 요청을 접속 위치(IP)별로 제한합니다. */
+export class RateLimiter extends DurableObject {
+	constructor(ctx, env) {
+		super(ctx, env);
+		this.limits = new request_window();
+	}
+	async hit(key, max_requests, window_ms) {
+		return this.limits.allow(key, max_requests, window_ms);
+	}
+}
+
+/* ---------- 입구(Worker): 출처 확인 후 해당 방으로 전달 ---------- */
+function allowed_origins(env) {
+	return String(env.ALLOWED_ORIGINS || "").split(",").map(function (origin) { return origin.trim(); }).filter(Boolean);
+}
+function cors_headers(origin) {
+	return {
+		"Access-Control-Allow-Origin": origin,
+		"Access-Control-Allow-Methods": "POST, OPTIONS",
+		"Access-Control-Allow-Headers": "Content-Type",
+		"Access-Control-Max-Age": "86400",
+		"Vary": "Origin"
+	};
+}
+function json_response(body, status, origin) {
+	return new Response(JSON.stringify(body), {
+		status: status || 200,
+		headers: Object.assign({ "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" }, origin ? cors_headers(origin) : {})
+	});
+}
+function room_stub(env, room_code) {
+	return env.AUCTION_ROOM.get(env.AUCTION_ROOM.idFromName(room_code));
+}
+
+export default {
+	async fetch(request, env) {
+		const url = new URL(request.url);
+		const origin = request.headers.get("Origin") || "";
+		const origin_ok = allowed_origins(env).includes(origin);
+		if (url.pathname === "/" || url.pathname === "/health") return json_response({ ok: true, service: "value-auction-game" }, 200, origin_ok ? origin : null);
+		if (!origin_ok) return json_response({ error: "허용되지 않은 사이트에서 온 요청입니다." }, 403, null);
+		if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors_headers(origin) });
+
+		if (url.pathname === "/api/live") {
+			const room_code = String(url.searchParams.get("room_code") || "").toUpperCase();
+			if (!room_code_pattern.test(room_code) || request.headers.get("Upgrade") !== "websocket") return json_response({ error: "연결 정보가 올바르지 않습니다." }, 400, origin);
+			return room_stub(env, room_code).fetch(request);
+		}
+
+		const action = url.pathname.startsWith("/api/") ? url.pathname.slice(5) : "";
+		if (request.method !== "POST") return json_response({ error: "허용되지 않은 요청입니다." }, 405, origin);
+		const body_text = await request.text();
+		if (body_text.length > 4096) return json_response({ error: "요청이 너무 큽니다." }, 413, origin);
+		let body;
+		try { body = JSON.parse(body_text || "{}"); } catch (error) { return json_response({ error: "요청 형식이 올바르지 않습니다." }, 400, origin); }
+		const client_key = await sha256_hex("client:" + (request.headers.get("CF-Connecting-IP") || "unknown"));
+
+		try {
+			if (action === "create_game") {
+				const limiter = env.RATE_LIMITER.get(env.RATE_LIMITER.idFromName("global"));
+				if (!await limiter.hit("create:" + client_key, 5, 3600000)) throw new GameError("게임 생성 요청이 많습니다. 잠시 후 다시 시도해 주세요.", 429);
+				for (let attempt = 0; attempt < 3; attempt += 1) {
+					const room_code = random_hex(6).toUpperCase();
+					try { return json_response(await room_stub(env, room_code).create(room_code, { title: body.title, host_name: body.host_name, password: body.password, listed: body.listed !== false }), 200, origin); }
+					catch (error) { if (!(error && error.message && error.message.indexOf("방 코드가 겹쳤습니다") >= 0)) throw error; }
+				}
+				throw new GameError("방을 만들지 못했습니다. 다시 시도해 주세요.", 500);
+			}
+			if (action === "list_rooms") {
+				return json_response({ rooms: await env.GAME_LOBBY.get(env.GAME_LOBBY.idFromName("lobby")).list() }, 200, origin);
+			}
+			const room_code = String(body.room_code || "").trim().toUpperCase();
+			if (!room_code_pattern.test(room_code)) throw new GameError("방 코드는 12자리 영문·숫자입니다. 다시 확인해 주세요.");
+			const room = room_stub(env, room_code);
+			let result;
+			if (action === "state") result = await room.state(body.token || null, body.moderator_token || null);
+			else if (action === "join") result = await room.join(body.name, client_key);
+			else if (action === "moderator_login") result = await room.moderator_login(body.password, client_key);
+			else if (action === "start_game") result = await room.start_game(body.moderator_token, body.value_ids, client_key);
+			else if (action === "open_next") result = await room.open_next(body.moderator_token, client_key);
+			else if (action === "close_item") result = await room.close_item(body.moderator_token, client_key);
+			else if (action === "finish_game") result = await room.finish_game(body.moderator_token, client_key);
+			else if (action === "place_bid") result = await room.place_bid(body.token, body.amount);
+			else throw new GameError("지원하지 않는 요청입니다.", 404);
+			return json_response(result, 200, origin);
+		} catch (error) {
+			/* Durable Object에서 던진 오류는 메시지만 전달됩니다. 내부 오류 내용은 화면에 보내지 않습니다. */
+			const known = error && typeof error.message === "string" && /[가-힣]/.test(error.message);
+			const status = error && error.status ? error.status : (known ? 400 : 500);
+			if (!known) console.error(error);
+			return json_response({ error: known ? error.message : "서버에서 요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요." }, status, origin);
+		}
+	}
+};

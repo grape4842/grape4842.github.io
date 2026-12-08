@@ -229,7 +229,7 @@ svg {display: flex;}
 	.width_center {width:90vw;}
 	.bread {
 		font-size: 1rem;
-		width:100vw!important;}
+		width:100%!important;}
 	.bread li:after {
 		width:0.5rem;
 		height: 0.5rem;

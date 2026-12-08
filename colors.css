@@ -1,0 +1,124 @@
+@charset "utf-8";
+/* 사이트 공통 색: 테마 색(라이트·다크 자동 전환)과 브랜드·기관 CI 색
+ * 불러오는 순서: colors.css → font.css → root.css → 각 페이지 자체 CSS
+ * 색 값은 여기에서만 정하고, 다른 CSS는 var(--이름)으로 가져다 씁니다. */
+
+/* ==========================================================================
+   1. 테마 색: 화면 기본 색. light-dark()로 라이트·다크 모드에 맞춰 바뀝니다.
+   ========================================================================== */
+:root {
+	color-scheme: light dark;
+
+	/* 기본 흑백 */
+	--pure_mono: light-dark(#fff, #000);
+	--invert_pure_mono: light-dark(#000, #fff);
+	--pure_white: #fff;
+	--pure_black: #000;
+	--pure_red: #f00;
+	--pure_yellow: #ff0;
+	--pure_green: #0f0;
+	--pure_blue: #00f;
+
+	/* 상태와 보조 색 */
+	--alpha_gray: light-dark(#fffa, #000a);
+	--gray_line_color: light-dark(rgba(0, 0, 0, 0.3), rgba(255, 255, 255, 0.3));
+	--placeholder: light-dark(#444, #ccc);
+	--warning: light-dark(#c30, #fcb);
+	--yellow: light-dark(#960, #ffa);
+
+	/* 사이트 대표 보라 */
+	--csw_purple: #B03A9D;
+	--default_purple: #60a;
+	--transparent_purple: #63b5;
+	--border_purple: #a9f;
+	--light_purple: #baf;
+	--dark_purple: #304;
+	--variable_purple: light-dark(#dcf, #304);
+	--variable_invert_purple: light-dark(#304, #dcf);
+	--high_variable_purple: light-dark(#edf, #203);
+	--high_variable_invert_purple: light-dark(#203, #edf);
+}
+
+/* ==========================================================================
+   2. 브랜드·기관 CI 색
+   각 값 옆에 출처를 적었습니다. [공식]은 브랜드가 직접 공개한 문서·페이지에서 확인한 값이고,
+   [비공식]은 공식 수치를 찾지 못해 널리 쓰이는 값을 넣은 것입니다. 2026-12-08 확인.
+   브랜드 색은 로고·바로가기 표시처럼 그 브랜드를 가리킬 때만 쓰고, 글자색으로 쓸 때는 대비를 따로 확인하세요.
+   ========================================================================== */
+:root {
+	/* 국내 기업·서비스 */
+	--samsung_blue: #1428a0;        /* [공식] samsung.com 브랜드 아이덴티티(PMS 286C) */
+	--lg_red: #a50034;              /* [공식] lg.com Our Identity · Heritage Red(PMS 207C) */
+	--lg_active_red: #fd312e;       /* [공식] lg.com Our Identity · Active Red */
+	--lg_warm_grey: #f0ece4;        /* [공식] lg.com Our Identity · Warm Grey */
+	--naver_green: #03c75a;         /* [공식] navercorp.com 브랜드 가이드 */
+	--kakao_yellow: #fee500;        /* [공식] Kakao Developers 카카오 로그인 디자인 가이드 */
+	--kakao_label: rgba(0, 0, 0, 0.85); /* [공식] 같은 가이드의 버튼 글자색 */
+	--toss_blue: #0064ff;           /* [공식] brand.toss.im */
+	--toss_gray: #202632;           /* [공식] brand.toss.im */
+	--line_green: #06c755;          /* [공식] LINE Developers 로그인 버튼 가이드 */
+	--kakaobank_yellow: #ffe300;    /* [비공식] */
+	--naver_webtoon_green: #00dc64; /* [비공식] */
+	--coupang_brown: #894f24;       /* [비공식] 로고 글자색 */
+	--coupang_red: #e94b22;         /* [비공식] */
+	--coupang_yellow: #fac000;      /* [비공식] */
+	--coupang_green: #80bc27;       /* [비공식] */
+	--coupang_blue: #3dacdc;        /* [비공식] */
+
+	/* 해외 기업·서비스 */
+	--nintendo_red: #e60012;        /* [비공식] 닌텐도 공식 수치를 찾지 못함 */
+	--discord_blurple: #5865f2;     /* [공식] discord.com/branding */
+	--discord_light_blurple: #e0e3ff; /* [공식] discord.com/branding */
+	--facebook_blue: #0866ff;       /* [비공식] Meta 브랜드 페이지에 이름(Facebook Blue)만 있고 수치는 없음. 예전 값 #264ce9는 근거가 없어 바꿈 */
+	--github_green: #0fbf3e;        /* [공식] brand.github.com 색상 */
+	--github_gray_6: #101411;       /* [공식] brand.github.com 색상 */
+	--github_gray_1: #f2f5f3;       /* [공식] brand.github.com 색상 */
+	--spotify_green: #1ed760;       /* [공식] Spotify 개발자 디자인 가이드 */
+	--spotify_black: #121212;       /* [공식] Spotify 개발자 디자인 가이드 */
+	--slack_aubergine: #4a154b;     /* [공식] Slack 브랜드 색상 페이지 */
+	--apple_black: #000;            /* [공식] Apple 마케팅 가이드: 고유 브랜드 색 없이 검정·흰색 배지만 씀 */
+	--apple_white: #fff;
+	--x_black: #000;                /* [비공식] X 브랜드 툴킷 접속 불가 */
+	--youtube_red: #ff0000;         /* [비공식] 예전 로고 빨강. 새 빨강은 공식 수치 미공개 */
+	--netflix_red: #e50914;         /* [비공식] */
+	--microsoft_red: #f25022;       /* [비공식] 로고 네 칸 */
+	--microsoft_green: #7fba00;     /* [비공식] */
+	--microsoft_blue: #00a4ef;      /* [비공식] */
+	--microsoft_yellow: #ffb900;    /* [비공식] */
+	--microsoft_gray: #737373;      /* [비공식] */
+	--notion_black: #000;           /* [비공식] 흑백 로고 */
+	/* Google: 공식 가이드가 "Google 브랜드 색을 자기 작업에 쓰지 말라"고 해서 넣지 않았습니다.
+	   Instagram·Figma·Daum: 공식 수치가 공개되지 않아 넣지 않았습니다.
+	   가정연합(FFWPU)·천주평화연합(UPF): 공식 CI 색상 자료를 찾지 못했습니다. 기관 CI 파일이 있으면 그 값으로 추가하세요. */
+
+	/* 선문대학교 */
+	--sunmoon_red: #d31945;         /* [공식] 선문대학교 UI 전용 색상 */
+	--sunmoon_green: #006a79;       /* [공식] */
+	--sunmoon_lightgray: #a5aeb4;   /* [공식] */
+	--sunmoon_darkgray: #0d1f1d;    /* [공식] */
+
+	/* 서울 버스: 서울시가 색 이름(간선 파랑·지선 초록·광역 빨강·순환 노랑)만 공개해 수치는 [비공식] */
+	--b_bus: #0068b7;               /* 간선 */
+	--g_bus: #53b332;               /* 지선 */
+	--r_bus: #e60012;               /* 광역 */
+	--y_bus: #f2b70a;               /* 순환 */
+	--night_bus: #3d5bab;           /* 심야(N) */
+	--night_bus_text: #ffc600;
+
+	/* 수도권 전철: [공식] 서울시 「노선별 색상값」(서울 지하철 노선도 디자인, 2025) */
+	--line1: rgb(0, 74, 133);       /* 1호선 #004a85 */
+	--line2: rgb(0, 162, 63);       /* 2호선 #00a23f */
+	--line3: rgb(237, 108, 0);      /* 3호선 #ed6c00 */
+	--line4: rgb(0, 155, 206);      /* 4호선 #009bce */
+	--line5: rgb(121, 70, 152);     /* 5호선 #794698 */
+	--line6: rgb(124, 73, 50);      /* 6호선 #7c4932 */
+	--line7: rgb(110, 126, 49);     /* 7호선 #6e7e31 */
+	--line8: rgb(209, 29, 112);     /* 8호선 #d11d70 */
+	--line9: rgb(164, 157, 135);    /* 9호선 #a49d87 */
+	--airportline: rgb(0, 121, 172); /* 공항철도 #0079ac */
+	--gjline: rgb(106, 194, 179);   /* 경의중앙선 #6ac2b3 */
+	--ggline: rgb(149, 115, 38);    /* 김포골드라인 #957326 */
+	--gyeonggang_line: rgb(11, 49, 143); /* 경강선 #0b318f (자료 이미지가 흐려 첫 값 11·17 중 확인 필요) */
+	--sibdline: rgb(236, 163, 0);   /* 수인분당선: 이번 자료에서 확인하지 못함 */
+	--sbdline: rgb(184, 27, 48);    /* 신분당선: 이번 자료에서 확인하지 못함 */
+}

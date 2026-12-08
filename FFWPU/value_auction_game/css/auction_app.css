@@ -10,17 +10,23 @@
 	--auction_accent_text: light-dark(var(--pure_white), var(--pure_black));
 	--auction_focus: var(--yellow);
 	--auction_error: var(--warning);
+	/* 영역 표시 색(경계선 전용, 배경 대비 3:1 이상) */
+	--category_individual: light-dark(#2563eb, #7aa7ff);
+	--category_family: light-dark(#c0265a, #ff8fb3);
+	--category_dominion: light-dark(#1d7a3a, #6fd68f);
 }
 * { box-sizing: border-box; }
 body { margin: 0; color: var(--auction_text); background: var(--auction_surface); font-family: inherit; }
 button, input { font: inherit; color: inherit; }
 a { color: inherit; }
+/* 본문 바로가기: root.css의 검은 바탕 위에서 흰 글자가 유지되도록 고정합니다. */
+#skipnav { color:var(--pure_white); }
 .app_header { min-height: 4rem; padding: 0.75rem clamp(1rem, 4vw, 3rem); display:flex; align-items:center; justify-content:space-between; gap:1rem; border-bottom:1px solid var(--auction_border); }
 .app_header a { font-weight:800; text-decoration-thickness:2px; text-underline-offset:0.25rem; }
 .connection_status { font-size:1rem; color:var(--auction_muted); }
 
 .connection_status[data-state="error"] { color:var(--auction_error); }
-.app_main { width:min(100% - 2rem, 75rem); margin:2rem auto; }
+/* 화면 너비는 root.css의 .content_width(기본 90dvw, 넓은 화면 80·75·60dvw)를 따릅니다. */
 .hero_panel, .game_panel { padding:clamp(1rem, 3vw, 2rem); border:1px solid var(--auction_border); border-radius:1rem; background:var(--auction_soft_surface); box-shadow:0 0.5rem 1.5rem color-mix(in srgb,var(--pure_black) 12%,transparent); }
 .hero_panel { max-width:42rem; margin:4rem auto; }
 .game_panel { display:grid; gap:1.5rem; }
@@ -59,9 +65,17 @@ button:disabled { cursor:not-allowed; color:var(--auction_muted); background:var
 .participant_list li:last-child, .activity_list li:last-child { border-bottom:0; }
 .share_card { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1rem; border:1px solid var(--auction_border); border-radius:0.75rem; background:var(--auction_card_surface); }
 .share_card div { display:grid; gap:0.25rem; min-width:0; }
-.share_card strong { font-size:2rem; letter-spacing:0.12em; }
+.share_card strong { font-size:clamp(1.25rem,6vw,2rem); letter-spacing:0.12em; overflow-wrap:anywhere; }
 .share_card small { overflow-wrap:anywhere; color:var(--auction_muted); }
-.item_picker { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0.5rem; max-height:24rem; margin:1rem 0; overflow:auto; }
+.item_picker { display:grid; gap:1rem; max-height:32rem; margin:1rem 0; overflow:auto; }
+.item_group { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:0.5rem; margin:0; padding:0.75rem; border:1px solid var(--auction_border); border-inline-start:0.35rem solid var(--category_color, var(--auction_border)); border-radius:0.5rem; }
+.item_group_title { float:left; padding:0; font-size:1rem; }
+.item_group_title span { color:var(--auction_muted); font-size:0.9rem; }
+.item_group > .secondary_button { min-height:2.25rem; padding:0.25rem 0.75rem; font-size:0.85rem; }
+.item_group_choices { grid-column:1 / -1; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0.5rem; }
+[data-category="individual"] { --category_color: var(--category_individual); }
+[data-category="family"] { --category_color: var(--category_family); }
+[data-category="dominion"] { --category_color: var(--category_dominion); }
 .item_choice { display:flex; align-items:flex-start; gap:0.5rem; padding:0.75rem; border:1px solid var(--auction_border); border-radius:0.5rem; background:var(--auction_surface); line-height:1.4; }
 .item_choice input { flex:0 0 auto; width:1.25rem; height:1.25rem; margin:2px 0 0; accent-color:var(--auction_accent); }
 .moderator_live { display:grid; gap:1rem; }
@@ -85,11 +99,10 @@ button:disabled { cursor:not-allowed; color:var(--auction_muted); background:var
 .display_footer { display:flex; flex-wrap:wrap; justify-content:space-between; gap:0.75rem; padding-top:0.75rem; border-top:1px solid var(--auction_border); color:var(--auction_muted); }
 [hidden] { display:none !important; }
 @media (max-width: 48rem) {
-	.app_main { margin:1rem auto; }
 	.participant_summary, .moderator_heading, .share_card { align-items:stretch; flex-direction:column; }
 	.balance_card { width:100%; }
 	.two_column, .display_columns { grid-template-columns:1fr; }
-	.item_picker { grid-template-columns:1fr; }
+	.item_group_choices { grid-template-columns:1fr; }
 	.bid_controls { grid-template-columns:minmax(0,1fr) auto; }
 	.bid_controls button { grid-column:1 / -1; }
 	.display_meta { align-items:flex-end; }
@@ -162,8 +175,9 @@ button:disabled { cursor:not-allowed; color:var(--auction_muted); background:var
 .display_board_heading { display:flex; align-items:baseline; justify-content:space-between; gap:1rem; padding-inline:0.25rem; }
 .display_board_heading h2 { margin:0; font-size:clamp(0.95rem,1.3vw,1.35rem); }
 .display_board_heading p { margin:0; color:var(--auction_muted); font-size:clamp(0.7rem,0.9vw,0.9rem); }
-.display_board_grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); grid-template-rows:repeat(7,minmax(0,1fr)); gap:clamp(0.2rem,0.4vw,0.4rem); min-height:0; margin:0; padding:0.25rem 0 0; list-style:none; }
+.display_board_grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); grid-template-rows:repeat(6,minmax(0,1fr)); gap:clamp(0.2rem,0.4vw,0.4rem); min-height:0; margin:0; padding:0.25rem 0 0; list-style:none; }
 .display_board_card { position:relative; display:grid; grid-template-columns:auto minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; align-items:center; column-gap:0.4rem; min-width:0; min-height:0; padding:clamp(0.25rem,0.45vw,0.5rem); overflow:hidden; border:1px solid var(--auction_border); border-radius:0.5rem; background:var(--auction_surface); }
+.display_board_card[data-category] { border-inline-start:0.3rem solid var(--category_color); }
 .display_board_card[data-status="current"] { border:2px solid var(--auction_focus); background:var(--auction_card_surface); }
 .display_board_card[data-status="sold"] { border-color:var(--warning); background:var(--auction_soft_surface); }
 .display_board_card[data-status="sold"] .display_board_name { padding-inline-end:2.8rem; }
@@ -178,5 +192,193 @@ button:disabled { cursor:not-allowed; color:var(--auction_muted); background:var
 @keyframes auction_stamp { 0% { opacity:0; transform:translateY(-1.5rem) rotate(-24deg) scale(1.8); } 65% { opacity:1; transform:translateY(0.1rem) rotate(12deg) scale(0.88); } 100% { opacity:1; transform:rotate(9deg) scale(1); } }
 .display_footer { padding-top:0.3rem; font-size:clamp(0.7rem,0.85vw,0.875rem); }
 @media (prefers-reduced-motion:reduce) { .display_board_stamp.is_newly_sold { animation:none; } }
-@media (max-width:48rem) { .display_main { gap:0.35rem; padding:0.4rem; } .display_header { gap:0.35rem; } .display_header h1 { font-size:1.1rem; } .display_meta { gap:0.35rem; font-size:0.7rem; } .display_current { padding:0.4rem; } .display_current h2 { font-size:1rem; } .display_bid { gap:0.4rem; } .display_bid strong { font-size:1.2rem; } .display_board_grid { grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(14,minmax(0,1fr)); gap:0.15rem; } .display_board_card { padding:0.15rem; } .display_board_name { font-size:0.65rem; } .display_board_result { font-size:0.58rem; } .display_board_heading p { display:none; } }
-@media (max-height:42rem) { .display_header { min-height:2rem; } .display_header h1 { font-size:1.2rem; } .display_current { padding:0.35rem 0.75rem; } .display_current h2 { font-size:1.25rem; } .display_bid strong { font-size:1.5rem; } .display_board_grid { gap:0.15rem; } .display_board_card { padding:0.2rem; } }
+/* 좁은 화면·확대(200%)·낮은 화면: 한 화면에 억지로 맞추지 않고 세로로 스크롤하며, 글자는 rem 단위로 커집니다(WCAG 1.4.4, 1.4.10). */
+@media (max-width:60rem), (max-height:34rem) {
+	.display_main { height:auto; min-height:100dvh; overflow:visible; grid-template-rows:none; gap:0.75rem; padding:0.75rem; }
+	.display_header { flex-wrap:wrap; gap:0.5rem; }
+	.display_header h1 { font-size:1.5rem; }
+	.display_meta { flex-wrap:wrap; justify-content:flex-start; gap:0.5rem; font-size:1rem; }
+	.display_meta .connection_status { font-size:1rem; }
+	.display_current { padding:0.75rem; }
+	.display_current_heading { flex-wrap:wrap; }
+	.display_current_heading > span { font-size:1rem; }
+	.display_current h2 { font-size:1.5rem; }
+	.display_bid { gap:0.25rem 0.75rem; }
+	.display_bid_label { font-size:1rem; }
+	.display_bidder_name, .display_bid .display_bid_amount { font-size:1.75rem; }
+	.display_board_heading { flex-wrap:wrap; }
+	.display_board_heading h2 { font-size:1.25rem; }
+	.display_board_heading p { font-size:1rem; }
+	.display_board_grid { grid-template-columns:repeat(auto-fill,minmax(10rem,1fr)); grid-template-rows:none; grid-auto-rows:auto; gap:0.4rem; }
+	.display_board_card { padding:0.5rem; row-gap:0.25rem; }
+	.display_board_number { font-size:0.875rem; }
+	.display_board_name { font-size:1rem; -webkit-line-clamp:unset; display:block; }
+	.display_board_result { font-size:0.875rem; flex-wrap:wrap; }
+	.display_board_result strong { white-space:normal; }
+	.display_board_stamp { font-size:0.75rem; }
+	.display_footer { font-size:1rem; }
+}
+@media (max-height:42rem) and (min-height:34.01rem) and (min-width:60.01rem) { .display_header { min-height:2rem; } .display_header h1 { font-size:1.2rem; } .display_current { padding:0.35rem 0.75rem; } .display_current h2 { font-size:1.25rem; } .display_bid strong { font-size:1.5rem; } .display_board_grid { gap:0.15rem; } .display_board_card { padding:0.2rem; } }
+
+/* 추가 요소: 규칙 요약, 입찰 계획표, 전광판 입장 안내와 마무리 질문 */
+.display_body .display_footer { padding:0.5rem 1rem; color:var(--pure_white); background-color:var(--dark_purple); }
+.display_body .display_footer strong { color:var(--pure_white); }
+.item_choice input[type="checkbox"] { position:static; display:inline-block; flex:0 0 auto; width:1.25rem; height:1.25rem; margin:2px 0 0; border-radius:0.25rem; opacity:1; -webkit-appearance:auto; appearance:auto; accent-color:var(--auction_accent); }
+.item_choice:has(input:checked) { border:2px solid var(--auction_accent); background:var(--auction_card_surface); font-weight:800; }
+.item_choice:has(input:focus-visible) { outline:0.25rem solid var(--auction_focus); outline-offset:2px; }
+.rule_summary { padding:0.75rem 1rem; border:1px solid var(--auction_border); border-radius:0.75rem; background:var(--auction_surface); text-align:start; }
+.rule_summary summary { min-height:2.75rem; display:flex; align-items:center; font-weight:800; cursor:pointer; }
+.rule_summary summary:focus-visible { outline:0.25rem solid var(--auction_focus); outline-offset:2px; }
+.rule_summary ul { margin:0.5rem 0; padding-inline-start:1.25rem; line-height:1.75; }
+.rule_summary a { color:inherit; font-weight:700; text-decoration:underline; }
+
+.plan_input { width:100%; min-width:8rem; min-height:2.75rem; padding:0.5rem; border:1px solid var(--auction_muted); border-radius:0.5rem; background:var(--auction_surface); color:var(--auction_text); font:inherit; }
+.plan_input:focus-visible { outline:0.25rem solid var(--auction_focus); outline-offset:2px; }
+.plan_total, .plan_summary { margin:0.5rem 0; font-weight:800; }
+.plan_total[data-state="over"]::before { content:"⚠ "; }
+.plan_table td.plan_result { min-width:9rem; }
+.display_join, .display_closing { display:grid; gap:0.5rem 1.5rem; padding:1rem; border:1px solid var(--auction_border); border-radius:1rem; background:var(--auction_surface); }
+.display_join { grid-template-columns:auto 1fr; align-items:center; }
+.display_join[hidden], .display_closing[hidden] { display:none; }
+.display_join h2, .display_closing h2 { margin:0; font-size:clamp(1.25rem,2vw,2rem); }
+.display_join p, .display_closing p { margin:0; font-size:clamp(1rem,1.25vw,1.25rem); }
+.display_join_qr img { display:block; width:clamp(6rem,11vw,11rem); height:auto; background:var(--pure_white); }
+.display_join_url { font-weight:800; word-break:break-all; text-decoration:underline; color:inherit; }
+.display_closing ol { margin:0; padding-inline-start:1.5rem; font-size:clamp(1rem,1.25vw,1.25rem); line-height:1.5; columns:2; column-gap:2rem; }
+/* 입장 안내·마무리 질문이 보일 때는 같은 내용을 반복하는 현재 품목 칸을 숨겨 경매판 높이를 지킵니다. */
+.display_main:has(> .display_join:not([hidden])) > .display_current, .display_main:has(> .display_closing:not([hidden])) > .display_current { display:none; }
+@media (max-width:48rem) {
+	.display_join { grid-template-columns:1fr; }
+	.display_closing ol { columns:1; }
+}
+@media (forced-colors: active) {
+	.rule_summary, .plan_input, .display_join, .display_closing { border:1px solid CanvasText; }
+}
+
+/* ---------- 통합 화면(index.html): 방 목록 · 참가자 · 사회자 ---------- */
+.app_header { padding:0.75rem 0; display:block; }
+.app_header_inner { display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
+.app_view { margin-block:2rem; }
+#main:focus { outline:none; }
+.lobby_grid { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:1rem; align-items:start; margin-top:1.5rem; }
+.lobby_forms { display:grid; gap:1rem; }
+.lobby_forms .stack_form { margin-top:1rem; }
+.section_heading, .view_heading { display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
+.section_heading h2, .view_heading h1 { margin:0; }
+.view_actions { display:flex; flex-wrap:wrap; gap:0.75rem; }
+.resume_panel { margin-top:1.5rem; }
+.room_list { display:grid; gap:0.75rem; margin:1rem 0 0; padding:0; list-style:none; }
+.room_card { display:grid; gap:0.5rem; padding:1rem; border:1px solid var(--auction_border); border-left:0.5rem solid var(--auction_accent); border-radius:0.75rem; background:var(--auction_soft_surface); }
+.room_card[data-status="running"] { border-left-color:var(--auction_muted); }
+.room_title { margin:0; font-size:1.25rem; line-height:1.4; overflow-wrap:anywhere; }
+.room_meta { margin:0; color:var(--auction_muted); font-weight:700; }
+.room_actions { display:flex; flex-wrap:wrap; gap:0.5rem; }
+.room_actions > * { min-height:2.75rem; }
+.check_label { display:flex; align-items:center; gap:0.75rem; font-weight:700; }
+.check_label input { width:1.25rem; height:1.25rem; margin:0; accent-color:var(--auction_accent); }
+.host_login_panel summary { min-height:2.75rem; display:flex; align-items:center; font-weight:800; cursor:pointer; }
+.host_login_panel summary:focus-visible { outline:0.25rem solid var(--auction_focus); outline-offset:2px; }
+.my_name { margin:0; font-size:clamp(1.5rem,3vw,2rem); font-weight:800; overflow-wrap:anywhere; }
+.me_badge { margin-inline-start:0.5rem; padding:0 0.5rem; border:1px solid currentColor; border-radius:1rem; font-size:0.875rem; font-weight:800; }
+.empty_item { color:var(--auction_muted); }
+.leader_line { margin:0.5rem 0 0; font-size:clamp(1.125rem,2.5vw,1.5rem); font-weight:800; line-height:1.4; }
+.leader_line:empty { display:none; }
+.leader_line[data-me="true"] { color:var(--variable_invert_purple); }
+.leader_line[data-me="true"]::before { content:"★ "; }
+.picker_count { margin:0.5rem 0 0; font-weight:800; }
+.item_choice input[type="checkbox"] { position:static; display:inline-block; flex:0 0 auto; width:1.25rem; height:1.25rem; margin:2px 0 0; border-radius:0.25rem; opacity:1; -webkit-appearance:auto; appearance:auto; accent-color:var(--auction_accent); }
+.item_choice:has(input:checked) { border:2px solid var(--auction_accent); background:var(--auction_card_surface); font-weight:800; }
+.item_choice:has(input:focus-visible) { outline:0.25rem solid var(--auction_focus); outline-offset:2px; }
+@media (max-width: 62rem) {
+	.lobby_grid { grid-template-columns:1fr; }
+}
+
+/* ---------- 전광판: 최고 입찰자와 새 최고가 연출 ---------- */
+.display_bid { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:center; gap:0.25rem 1rem; position:relative; }
+.display_bid_label { color:var(--auction_muted); font-size:clamp(0.875rem,1.2vw,1.25rem); font-weight:800; }
+.display_bidder_name { font-size:clamp(1.5rem,3.2vw,3.25rem); line-height:1.1; overflow-wrap:anywhere; }
+.display_bid .display_bid_amount { font-size:clamp(1.5rem,3.2vw,3.25rem); line-height:1.1; font-variant-numeric:tabular-nums; color:var(--variable_invert_purple); }
+.display_new_high { display:none; padding:0.125rem 0.75rem; border-radius:1rem; color:var(--auction_accent_text); background:var(--auction_accent); font-size:clamp(0.875rem,1.2vw,1.25rem); font-weight:900; }
+.display_bid.is_new_high .display_new_high { display:inline-block; animation:auction_new_high 1.6s ease-out both; }
+.display_bid.is_new_high .display_bid_amount, .display_bid.is_new_high .display_bidder_name { animation:auction_pop 600ms cubic-bezier(0.2,0.8,0.25,1) both; }
+@keyframes auction_pop { 0% { transform:scale(1.35); } 100% { transform:scale(1); } }
+@keyframes auction_new_high { 0% { opacity:0; transform:translateY(0.5rem) scale(0.8); } 15% { opacity:1; transform:translateY(0) scale(1.1); } 80% { opacity:1; } 100% { opacity:0; } }
+.sound_toggle { min-height:2.25rem; padding:0.25rem 0.75rem; font-size:0.875rem; }
+.sound_toggle img { width:1.25rem; height:1.25rem; }
+.display_join_names { margin:0; font-weight:700; overflow-wrap:anywhere; }
+.display_body .display_footer span { display:inline-flex; gap:0.5rem; align-items:baseline; }
+@media (prefers-reduced-motion: reduce) {
+	.display_bid.is_new_high .display_new_high { animation:none; opacity:1; }
+	.display_bid.is_new_high .display_bid_amount, .display_bid.is_new_high .display_bidder_name { animation:none; }
+}
+@media (forced-colors: active) {
+	.room_card { border:1px solid CanvasText; border-left-width:0.5rem; }
+	.display_new_high { border:1px solid CanvasText; }
+}
+
+/* value_auction_game.css는 모든 section에 큰 여백·둥근 배경을, 모든 체크박스에 숨김 스타일을 줍니다.
+   게임 화면 바깥 틀(.app_view)은 그 모양을 그대로 쓰고, 안쪽 영역만 앱 모양으로 되돌립니다. */
+.app_view section, .app_view details { margin-block:0 !important; padding:1rem; border-radius:0.75rem; backdrop-filter:none; }
+.app_view .current_item_card { padding:clamp(1rem,3vw,2rem); border-radius:1rem; }
+.app_view .stack_form label { justify-self:start; text-align:start; }
+.app_view .check_label { justify-content:flex-start; }
+.app_view .check_label input[type="checkbox"] { position:static; flex:0 0 auto; width:1.25rem; height:1.25rem; margin:0; border:0; -webkit-appearance:auto; appearance:auto; accent-color:var(--auction_accent); }
+.app_view .check_label:has(input:focus-visible) { outline:0.25rem solid var(--auction_focus); outline-offset:2px; }
+.host_login_panel summary, .rule_summary summary { padding-inline-end:2rem; }
+.lobby_grid, .lobby_forms { gap:1.5rem; }
+
+/* ---------- 사회자 화면 구성: 조작 화면 · 분할 화면 · 발표 화면 ---------- */
+.layout_picker { display:grid; gap:0.75rem; margin:0; }
+.layout_picker_title { float:left; width:100%; padding:0; font-size:1.125rem; font-weight:800; }
+.layout_picker > .helper_text { clear:both; margin:0; }
+.layout_options { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0.5rem; }
+.layout_option { display:flex; align-items:flex-start; gap:0.5rem; min-height:2.75rem; padding:0.75rem; border:1px solid var(--auction_border); border-radius:0.5rem; background:var(--auction_surface); cursor:pointer; }
+.app_view .layout_option input[type="radio"] { position:static; flex:0 0 auto; width:1.25rem; height:1.25rem; margin:0.2rem 0 0; opacity:1; -webkit-appearance:auto; appearance:auto; accent-color:var(--auction_accent); }
+.layout_option > span { display:grid; gap:0.25rem; align-items:start; }
+.layout_option small { color:var(--auction_muted); font-size:0.9375rem; font-weight:400; line-height:1.45; }
+.layout_option:has(input:checked) { border:2px solid var(--auction_accent); background:var(--auction_card_surface); }
+.layout_option:has(input:focus-visible) { outline:0.25rem solid var(--auction_focus); outline-offset:2px; }
+.display_link_actions { display:flex; flex-wrap:wrap; gap:0.5rem; }
+.host_workspace { display:grid; grid-template-columns:minmax(0,1fr); gap:1.5rem; min-width:0; }
+.host_controls { display:grid; gap:1.5rem; min-width:0; align-content:start; }
+.app_view .host_stage { margin:0; padding:0; overflow:hidden; border:1px solid var(--auction_border); border-radius:0.75rem; background:var(--auction_surface); }
+.host_stage_frame { display:block; width:100%; height:100%; min-height:0; border:0; }
+
+/* 분할 화면: 왼쪽 전광판(화면 높이에 고정) + 오른쪽 조작판(스크롤) */
+#host_view[data-layout="split"] { width:min(100% - 2rem, 120rem); }
+#host_view[data-layout="split"] .host_workspace { grid-template-columns:minmax(0,2fr) minmax(22rem,1fr); align-items:start; }
+#host_view[data-layout="split"] .host_stage { position:sticky; inset-block-start:0.5rem; height:calc(100dvh - 1rem); }
+@media (max-width:62rem) {
+	.layout_options { grid-template-columns:1fr; }
+	#host_view[data-layout="split"] .host_workspace { grid-template-columns:minmax(0,1fr); }
+	#host_view[data-layout="split"] .host_stage { position:static; height:min(75dvh, 48rem); }
+}
+
+/* 발표 화면: 전광판이 화면을 채우고, 아래 막대로만 진행합니다. 막대가 전광판을 가리지 않도록 겹치지 않게 나눕니다. */
+body[data-host-layout="present"] { overflow:hidden; }
+body[data-host-layout="present"] .app_header { display:none; }
+body[data-host-layout="present"] #main { margin:0; }
+#host_view[data-layout="present"] { position:fixed; inset:0; z-index:50; display:grid; grid-template-rows:minmax(0,1fr) auto; gap:0; width:100%; max-width:none; height:100dvh; margin:0 !important; padding:0; border:0; border-radius:0; background:var(--auction_surface); box-shadow:none; }
+#host_view[data-layout="present"] > :not(.host_workspace):not(.present_bar) { display:none; }
+#host_view[data-layout="present"] .host_controls { display:none; }
+#host_view[data-layout="present"] .host_workspace { display:block; min-height:0; height:100%; }
+#host_view[data-layout="present"] .host_stage { height:100%; border:0; border-radius:0; }
+.present_bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5rem 1rem; padding:0.5rem 1rem; border-top:2px solid var(--auction_accent); background:var(--auction_soft_surface); }
+.present_text { display:grid; gap:0.125rem; flex:1 1 18rem; min-width:0; }
+.present_status { margin:0; font-weight:800; line-height:1.4; overflow-wrap:anywhere; }
+.present_text .form_message { margin:0; }
+.present_actions { display:flex; flex-wrap:wrap; gap:0.5rem; }
+.present_actions button { min-height:2.75rem; }
+@media (forced-colors: active) {
+	.layout_option, .app_view .host_stage, .present_bar { border:1px solid CanvasText; }
+}
+/* 링크 모양 기본 버튼과 좁은 칸의 방 코드 카드 */
+.primary_button.link_button { min-height:3rem; padding:0.75rem 1rem; border:2px solid var(--auction_accent); border-radius:0.5rem; color:var(--auction_accent_text); background:var(--auction_accent); font-weight:800; }
+.host_controls .share_card { flex-wrap:wrap; }
+.host_controls .share_card > div { flex:1 1 14rem; }
+/* 좁은 화면의 발표 막대: 버튼을 두 줄로 묶어 전광판 자리를 남깁니다. */
+@media (max-width:40rem) {
+	.present_bar { padding:0.5rem; }
+	.present_actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:100%; }
+	.present_actions button { padding:0.5rem; }
+}

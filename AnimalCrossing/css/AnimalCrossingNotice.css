@@ -1,4 +1,3 @@
-@import url("../../root.css");
 :root {
 	--default_brown : light-dark(#FEEC9E, #7E693A);
 	--invert_brown : light-dark(#7E693A, #FEEC9E);
@@ -20,7 +19,7 @@ body {
     top: 0;
     background-size: contain;
     background-repeat: repeat-x;
-    width: 100vw;
+    width: 100%;
     background-position: 50% 0;
 }
 header {
@@ -97,7 +96,7 @@ footer::before {
     left: 0;
     position: absolute;
     top: -10px;
-    width: 100vw;
+    width: 100%;
 }
 footer {
 	padding-bottom:10rem;
@@ -107,7 +106,7 @@ footer:after {
 	content: '';
 	display: block;
 	position: absolute;
-	width:100vw;
+	width: 100%;
 	height: 12rem;
 	background-repeat: repeat-x;
 	bottom:0; left:0;
@@ -216,7 +215,7 @@ footer:after {
     margin-right: auto;
  }
  .headline, header {
-		width: 100vw;
+		width: 100%;
      height: 10.8vw;
       text-align: left;
 	}

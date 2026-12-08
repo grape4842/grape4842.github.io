@@ -252,7 +252,20 @@ td:has(.auction_item_value:checked) {
 	background: var(--variable_purple);
 	color:var(--pure_white);
 }
-tr:has(.auction_item_value:checked) .value_name {
+tr:has(.auction_item_value:checked) .value_category {
+	display: inline-block;
+	margin: 0 0.25rem 0.15rem 0;
+	padding: 0 0.4rem;
+	border: 1px solid currentColor;
+	border-radius: 0.25rem;
+	font-size: 0.8rem;
+	font-weight: 800;
+	vertical-align: middle;
+}
+[data-category="individual"] .value_category { color: light-dark(#1d4ed8, #9ec0ff); }
+[data-category="family"] .value_category { color: light-dark(#a51d4d, #ffa8c5); }
+[data-category="dominion"] .value_category { color: light-dark(#17652f, #8fe3a9); }
+.value_name {
 	color:var(--sold);
 }
 tr:has(.auction_item_value:checked) .value_number::after {
