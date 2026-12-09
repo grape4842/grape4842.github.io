@@ -79,6 +79,13 @@
 			</div>
 			<ol class="display_board_grid" id="game_board_grid" aria-label="전체 36개 가치관 품목과 경매 현황"></ol>
 		</section>
+		<!-- 게임 중 늦은 입장을 허용하고 사회자가 '입장 안내 띄우기'를 누르면 경매판 옆에 열리는 패널 -->
+		<aside class="display_late_join" id="display_late_join" aria-labelledby="display_late_join_title" hidden>
+			<h2 id="display_late_join_title">지금 와도 함께할 수 있어요</h2>
+			<div class="display_late_join_qr" id="display_late_join_qr"></div>
+			<p class="display_late_join_room"><span>방 이름</span> <strong id="display_late_join_room_name">-</strong></p>
+			<p class="display_late_join_note">QR 코드를 찍고 사회자에게 입장 비밀번호를 물어보세요. 처음 예산 그대로 지금 품목부터 참여합니다.</p>
+		</aside>
 		<iframe class="board_frame" id="board_frame" title="가치관 목록: 지금까지의 낙찰 현황" src="board.html?embed=1" tabindex="-1" hidden></iframe>
 		<footer class="display_footer">
 			<span>

@@ -942,6 +942,11 @@
 			by_id("countdown_5_button").disabled = paused;
 			by_id("countdown_10_button").disabled = paused;
 			draw_settings_form(game);
+			const notice = by_id("join_notice_button");
+			const notice_on = Boolean(game.settings && game.settings.join_notice);
+			notice.disabled = !(game.settings && game.settings.late_join);
+			notice.setAttribute("aria-pressed", String(notice_on));
+			notice.textContent = notice_on ? "입장 안내 닫기" : "입장 안내 띄우기";
 			const undo = by_id("undo_close_button");
 			undo.hidden = !game.last_closed;
 			by_id("undo_close_help").hidden = !game.last_closed;
@@ -1216,6 +1221,10 @@
 			const paused = Boolean(app.game && app.game.timer && app.game.timer.paused);
 			host_action("set_paused", paused ? "진행을 다시 시작했습니다." : "진행을 잠시 멈췄습니다. 입찰과 타이머가 함께 멈춥니다.", { paused: !paused });
 		});
+		by_id("join_notice_button").addEventListener("click", function () {
+			const on = Boolean(app.game && app.game.settings && app.game.settings.join_notice);
+			host_action("update_settings", on ? "전광판의 입장 안내를 닫았습니다." : "전광판에 입장 안내를 띄웠습니다.", { settings: { join_notice: !on } });
+		});
 		by_id("settings_form").addEventListener("submit", async function (event) {
 			event.preventDefault();
 			try {
@@ -1355,26 +1364,27 @@
 			body.append(card);
 		});
 	}
+	/* 입장 QR 코드: 한 번 만든 주소는 다시 그리지 않습니다. */
+	function draw_qr(holder, href, size) {
+		if (!holder || holder.dataset.href === href) return;
+		holder.dataset.href = href;
+		holder.replaceChildren();
+		if (typeof window.qrcode !== "function") return;
+		const qr = window.qrcode(0, "M");
+		qr.addData(href);
+		qr.make();
+		const image = make("img");
+		image.src = qr.createDataURL(8, 2);
+		image.alt = "참가자 입장 QR 코드: " + href;
+		image.width = size;
+		image.height = size;
+		holder.append(image);
+	}
 	function draw_display_join() {
 		const href = page_url("index.html", app.room_code);
 		const link = by_id("display_join_url");
-		if (link.href !== href) {
-			link.href = href;
-			link.textContent = href;
-			const holder = by_id("display_join_qr");
-			holder.replaceChildren();
-			if (typeof window.qrcode === "function") {
-				const qr = window.qrcode(0, "M");
-				qr.addData(href);
-				qr.make();
-				const image = make("img");
-				image.src = qr.createDataURL(8, 2);
-				image.alt = "참가자 입장 QR 코드: " + href;
-				image.width = 320;
-				image.height = 320;
-				holder.append(image);
-			}
-		}
+		if (link.href !== href) { link.href = href; link.textContent = href; }
+		draw_qr(by_id("display_join_qr"), href, 320);
 		const people = app.game.participants || [];
 		set_text("display_join_count", people.length + "명 입장");
 		const names = by_id("display_join_names");
@@ -1445,6 +1455,14 @@
 		draw_display_join();
 		by_id("display_closing").hidden = game.status !== "finished";
 		by_id("display_join").hidden = game.status !== "lobby";
+		/* 게임 중 늦은 입장 안내 패널: 늦은 입장을 허용하고 사회자가 띄웠을 때만 보입니다. */
+		const late = by_id("display_late_join");
+		const show_late = game.status === "running" && Boolean(game.settings && game.settings.late_join && game.settings.join_notice);
+		late.hidden = !show_late;
+		if (show_late) {
+			set_text("display_late_join_room_name", game.title);
+			draw_qr(by_id("display_late_join_qr"), page_url("index.html", app.room_code), 240);
+		}
 		const completed = (game.items || []).filter(function (item) { return item.completed; }).length;
 		set_text("display_progress", game.status === "lobby" ? (game.participants || []).length + "명 입장" : "경매 완료 " + completed + " / " + game.items.length + "개");
 	};

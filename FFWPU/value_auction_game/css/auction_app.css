@@ -723,3 +723,30 @@ html:has(> .board_body) { overflow:hidden; scrollbar-width:none; }
 .setting_group legend { padding-inline:0.25rem; font-weight:700; }
 .setting_label { display:block; margin-bottom:0.25rem; font-weight:700; }
 .app_dialog select { width:100%; }
+
+/* ---------- 전광판: 게임 중 늦은 입장 안내 패널 ----------
+   경매판을 가리지 않도록 오른쪽에 열을 하나 더 만들어 그 안에 둡니다. */
+.display_late_join[hidden] { display:none; }
+.display_main:has(> .display_late_join:not([hidden])) { grid-template-columns:minmax(0,1fr) clamp(12rem,19vw,20rem); }
+.display_main:has(> .display_late_join:not([hidden])) > :is(.display_current, .display_board) { grid-column:1; }
+.display_main:has(> .display_late_join:not([hidden])) > :is(.display_header, .display_footer) { grid-column:1 / -1; }
+.display_body .display_main > .display_late_join { grid-column:2; grid-row:2 / 4; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0.75rem; min-height:0; margin:0 !important; padding:1rem; overflow:auto; border:2px solid var(--auction_accent); border-radius:1rem; background:var(--auction_soft_surface); text-align:center; }
+.display_late_join h2 { margin:0; font-size:clamp(1rem,1.5vw,1.5rem); line-height:1.3; }
+.display_late_join_qr { width:100%; max-width:15rem; padding:0.5rem; border-radius:0.75rem; background:#fff; }
+.display_late_join_qr img { display:block; width:100%; height:auto; }
+.display_late_join_room { display:flex; flex-direction:column; align-items:center; gap:0.25rem; margin:0; }
+.display_late_join_room span { font-size:0.875rem; color:var(--auction_muted); }
+.display_late_join_room strong { font-size:clamp(1.25rem,2vw,2rem); word-break:keep-all; overflow-wrap:anywhere; }
+.display_late_join_note { margin:0; font-size:clamp(0.875rem,1vw,1rem); word-break:keep-all; }
+@media (max-width:60rem), (max-height:34rem) {
+	.display_main:has(> .display_late_join:not([hidden])) { grid-template-columns:minmax(0,1fr); }
+	.display_body .display_main > .display_late_join { grid-column:1; grid-row:auto; }
+}
+@media (prefers-reduced-motion:no-preference) {
+	.display_body .display_main > .display_late_join { animation:page_fade_in 400ms ease-out both; }
+}
+@media (forced-colors:active) {
+	.display_body .display_main > .display_late_join { border:2px solid CanvasText; }
+}
+.join_notice_row { display:grid; gap:0.25rem; justify-items:start; margin-top:1rem; }
+#join_notice_button[aria-pressed="true"] { color:var(--auction_accent_text); background:var(--auction_accent); border-color:var(--auction_accent); }
