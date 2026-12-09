@@ -20,9 +20,9 @@
 			</div>
 			<div class="display_meta">
 				<span id="display_room_code">방 코드</span>
-				<button class="secondary_button sound_toggle" id="sound_toggle" type="button" aria-pressed="false">
-					<img src="icon/sound_off.svg" alt="" width="20" height="20" id="sound_icon">
-					<span id="sound_label">효과음 켜기</span>
+				<button class="secondary_button sound_toggle" id="sound_toggle" type="button" aria-pressed="true">
+					<img src="icon/sound.svg" alt="" width="20" height="20" id="sound_icon">
+					<span id="sound_label">효과음 끄기</span>
 				</button>
 				<span class="connection_status" id="connection_status" role="status">연결 확인 중</span>
 			</div>
@@ -68,7 +68,7 @@
 		<section class="display_board" id="game_board" aria-labelledby="game_board_title">
 			<div class="display_board_heading">
 				<h2 id="game_board_title">전체 가치관 경매판</h2>
-				<p>낙찰이 확정되면 도장이 찍히고 낙찰자와 금액이 남습니다.</p>
+				<p>낙찰이 확정되면 품목에 낙찰 도장이 찍힙니다.</p>
 			</div>
 			<ol class="display_board_grid" id="game_board_grid" aria-label="전체 36개 가치관 품목과 경매 현황"></ol>
 		</section>
@@ -76,7 +76,7 @@
 		<footer class="display_footer">
 			<span>
 				모두의 시작 예산
-				<strong>1,000,000원</strong>
+				<strong><span data-money="budget">100만 원</span></strong>
 			</span>
 			<span>
 				지금까지 입찰

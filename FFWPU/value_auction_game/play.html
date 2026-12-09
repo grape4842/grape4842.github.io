@@ -36,8 +36,8 @@
 				</div>
 				<div class="balance_card">
 					<span>남은 잔액</span>
-					<strong id="my_balance">1,000,000원</strong>
-					<small>시작 잔액 1,000,000원</small>
+					<strong id="my_balance">확인 중</strong>
+					<small>시작 잔액 <span data-money="budget">100만 원</span></small>
 				</div>
 			</div>
 			<div class="current_item_card" aria-live="polite">
@@ -54,8 +54,9 @@
 					<button class="secondary_button quick_bid_button" type="button" data-bid-increment="100000" aria-label="현재 입력 금액에 10만 원 추가">+10만 원</button>
 				</div>
 				<div class="bid_controls">
-					<input id="bid_amount" name="bid_amount" type="number" inputmode="numeric" min="10000" step="10000" aria-describedby="bid_hint" required>
+					<input id="bid_amount" name="bid_amount" type="number" inputmode="numeric" min="10000" step="10000" aria-describedby="bid_amount_reading bid_hint" required>
 					<span>원</span>
+					<output class="money_reading" id="bid_amount_reading" for="bid_amount"></output>
 					<button class="primary_button" type="submit">입찰하기</button>
 				</div>
 				<p class="helper_text" id="bid_hint">입찰 금액은 보유 잔액 이하여야 합니다.</p>
@@ -117,9 +118,9 @@
 				<summary>게임 규칙 요약</summary>
 				<ul>
 					<li>공개 입찰로 진행합니다. 최고 입찰자 이름과 금액은 모든 화면에 실시간으로 보입니다.</li>
-					<li>모두 가상 1,000,000원으로 시작합니다. 실제 돈이 아닙니다.</li>
-					<li>36개 품목을 1번부터 차례대로 모두 경매합니다.</li>
-					<li>최소 입찰과 입찰 단위는 10,000원이며, 현재 최고가보다 높게 입찰해야 합니다.</li>
+					<li>모두 가상 <span data-money="budget">100만 원</span>으로 시작합니다. 실제 돈이 아닙니다.</li>
+					<li>36개 품목을 모두 경매하며, 어떤 품목을 언제 열지는 사회자가 정합니다.</li>
+					<li>최소 입찰과 입찰 단위는 <span data-money="step">1만 원</span>이며, 현재 최고가보다 높게 입찰해야 합니다.</li>
 					<li>잔액보다 많이 입찰할 수 없고, 접수된 입찰은 취소할 수 없습니다.</li>
 					<li>사회자가 마감하면 최고 입찰자가 낙찰되고 그 금액만 차감됩니다. 입찰이 없으면 유찰됩니다.</li>
 					<li>같은 금액이면 먼저 접수된 입찰이 유효합니다.</li>

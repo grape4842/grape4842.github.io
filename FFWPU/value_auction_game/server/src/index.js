@@ -9,6 +9,8 @@ import { value_names } from "./auction_values.js";
 const game_rules = {
 	starting_balance: 1000000,
 	bid_step: 10000,
+	/* 방을 만들 때 고를 수 있는 총 예산과 그에 맞는 입찰 단위(예산의 1/100) */
+	budgets: { 1000000: 10000, 10000000: 100000, 100000000: 1000000, 1000000000: 10000000 },
 	record_lifetime_ms: 7 * 24 * 60 * 60 * 1000,
 	max_participants: 150,
 	max_bids: 5000,
@@ -73,6 +75,7 @@ export class AuctionRoom extends DurableObject {
 		/* 표는 방을 만들 때만 생성합니다. 없는 방 코드로 조회해도 저장 공간이 생기지 않습니다. */
 		ctx.blockConcurrencyWhile(async () => {
 			this.tables_ready = this.sql.exec("SELECT COUNT(*) AS total FROM sqlite_master WHERE type = 'table' AND name = 'game'").toArray()[0].total === 1;
+			if (this.tables_ready) this.add_budget_column();
 		});
 	}
 
@@ -100,6 +103,16 @@ export class AuctionRoom extends DurableObject {
 			CREATE TABLE IF NOT EXISTS moderator_sessions (token_hash TEXT PRIMARY KEY, created_at INTEGER NOT NULL);
 			CREATE TABLE IF NOT EXISTS login_failures (client_key TEXT PRIMARY KEY, started_at INTEGER NOT NULL, count INTEGER NOT NULL);
 		`);
+	}
+
+	/* 예산 선택 기능 전에 만든 방에도 예산 칸을 더합니다. 비어 있으면 1,000,000원으로 봅니다. */
+	add_budget_column() {
+		const columns = this.sql.exec("PRAGMA table_info(game)").toArray().map(function (column) { return column.name; });
+		if (columns.indexOf("starting_balance") < 0) this.sql.exec("ALTER TABLE game ADD COLUMN starting_balance INTEGER");
+	}
+	budget(game) {
+		const amount = Number(game && game.starting_balance) || game_rules.starting_balance;
+		return { starting_balance: amount, bid_step: game_rules.budgets[amount] || game_rules.bid_step };
 	}
 
 	game() {
@@ -148,12 +161,15 @@ export class AuctionRoom extends DurableObject {
 		if (title.length < 1 || title.length > 30) throw new GameError("방 이름은 1~30자로 입력해 주세요.");
 		if (host_name.length < 1 || host_name.length > 20) throw new GameError("사회자 이름은 1~20자로 입력해 주세요.");
 		if (password && (password.length < 8 || password.length > 64)) throw new GameError("사회자 비밀번호는 비워 두거나 8~64자로 입력해 주세요.");
+		const starting_balance = settings.starting_balance === undefined ? game_rules.starting_balance : Number(settings.starting_balance);
+		if (!game_rules.budgets[starting_balance]) throw new GameError("총 예산을 목록에서 골라 주세요.");
 		const salt = random_hex(16);
 		const hash = password ? await pbkdf2_hex(password, salt) : "";
 		const now = Date.now();
 		this.migrate();
-		this.sql.exec("INSERT INTO game (id, room_code, status, title, host_name, listed, moderator_salt, moderator_hash, created_at, expires_at) VALUES (1, ?, 'lobby', ?, ?, ?, ?, ?, ?, ?)",
-			room_code, title, host_name, settings.listed === false ? 0 : 1, salt, hash, now, now + game_rules.record_lifetime_ms);
+		this.add_budget_column();
+		this.sql.exec("INSERT INTO game (id, room_code, status, title, host_name, listed, moderator_salt, moderator_hash, created_at, expires_at, starting_balance) VALUES (1, ?, 'lobby', ?, ?, ?, ?, ?, ?, ?, ?)",
+			room_code, title, host_name, settings.listed === false ? 0 : 1, salt, hash, now, now + game_rules.record_lifetime_ms, starting_balance);
 		await this.ctx.storage.setAlarm(now + game_rules.record_lifetime_ms);
 		const moderator_token = await this.new_moderator_session();
 		await this.publish_summary();
@@ -207,7 +223,7 @@ export class AuctionRoom extends DurableObject {
 		if (this.sql.exec("SELECT id FROM participants WHERE name_key = ?", name_key).toArray().length) throw new GameError("이미 사용 중인 이름입니다.");
 		const id = crypto.randomUUID();
 		this.sql.exec("INSERT INTO participants (id, name, name_key, token_hash, balance, joined_at) VALUES (?, ?, ?, ?, ?, ?)",
-			id, display_name, name_key, token_hash, game_rules.starting_balance, Date.now());
+			id, display_name, name_key, token_hash, this.budget(game).starting_balance, Date.now());
 		this.broadcast();
 		await this.publish_summary();
 		return { participant_id: id, token: token, name: display_name };
@@ -242,12 +258,17 @@ export class AuctionRoom extends DurableObject {
 		return { ok: true };
 	}
 
-	async open_next(moderator_token, client_key) {
+	/* 사회자가 고른 품목(value_id)을 엽니다. 고르지 않으면 남은 품목 중 번호가 가장 빠른 것을 엽니다. */
+	async open_next(moderator_token, value_id, client_key) {
 		await this.require_moderator(moderator_token, client_key);
 		const game = this.require_game();
 		if (game.status !== "running" || game.active_order !== null) throw new GameError("지금은 다음 품목을 열 수 없습니다.");
-		const next = this.sql.exec("SELECT item_order FROM items WHERE completed = 0 ORDER BY item_order LIMIT 1").toArray()[0];
-		if (!next) throw new GameError("남은 품목이 없습니다. 게임 종료를 눌러 주세요.");
+		const chosen = value_id === undefined || value_id === null ? null : Number(value_id);
+		if (chosen !== null && !Number.isInteger(chosen)) throw new GameError("경매할 품목을 다시 골라 주세요.");
+		const next = chosen === null
+			? this.sql.exec("SELECT item_order FROM items WHERE completed = 0 ORDER BY item_order LIMIT 1").toArray()[0]
+			: this.sql.exec("SELECT item_order FROM items WHERE completed = 0 AND value_id = ?", chosen).toArray()[0];
+		if (!next) throw new GameError(chosen === null ? "남은 품목이 없습니다. 게임 종료를 눌러 주세요." : "이미 경매를 마친 품목이거나 없는 품목입니다. 다른 품목을 골라 주세요.");
 		this.sql.exec("UPDATE game SET active_order = ?, highest_bid = NULL, highest_bidder = NULL WHERE id = 1", next.item_order);
 		this.broadcast();
 		return { ok: true };
@@ -263,7 +284,8 @@ export class AuctionRoom extends DurableObject {
 		const bid = Number(amount);
 		if (game.status !== "running" || game.active_order === null) throw new GameError("현재 입찰 중인 품목이 없습니다.");
 		if (person.id === game.highest_bidder) throw new GameError("현재 최고 입찰자입니다. 다른 참가자의 입찰을 기다려 주세요.");
-		if (!Number.isInteger(bid) || bid < game_rules.bid_step || bid <= (game.highest_bid || 0) || bid % game_rules.bid_step !== 0) throw new GameError("다음 입찰 금액을 확인해 주세요.");
+		const bid_step = this.budget(game).bid_step;
+		if (!Number.isInteger(bid) || bid < bid_step || bid <= (game.highest_bid || 0) || bid % bid_step !== 0) throw new GameError("다음 입찰 금액을 확인해 주세요.");
 		if (bid > current.balance) throw new GameError("보유 잔액보다 높은 금액은 입찰할 수 없습니다.");
 		if (this.sql.exec("SELECT COUNT(*) AS total FROM bids").toArray()[0].total >= game_rules.max_bids) throw new GameError("이 방의 입찰 기록이 가득 찼습니다.");
 		this.sql.exec("INSERT INTO bids (item_order, participant_id, amount, created_at) VALUES (?, ?, ?, ?)", game.active_order, person.id, bid, Date.now());
@@ -319,12 +341,12 @@ export class AuctionRoom extends DurableObject {
 			title: game.title,
 			host_name: game.host_name,
 			status: game.status,
-			starting_balance: game_rules.starting_balance,
-			bid_step: game_rules.bid_step,
+			starting_balance: this.budget(game).starting_balance,
+			bid_step: this.budget(game).bid_step,
 			active_item: active ? {
 				id: active.item_order, value_id: active.value_id, name: active.value_name, highest_bid: game.highest_bid,
 				highest_bidder_name: game.highest_bidder ? names.get(game.highest_bidder) || null : null,
-				next_bid: game.highest_bid === null ? game_rules.bid_step : game.highest_bid + game_rules.bid_step
+				next_bid: game.highest_bid === null ? this.budget(game).bid_step : game.highest_bid + this.budget(game).bid_step
 			} : null,
 			my_balance: me ? me.balance : null,
 			is_highest_bidder: me ? participant_id === game.highest_bidder : null,
@@ -504,7 +526,7 @@ export default {
 				if (!await limiter.hit("create:" + client_key, 5, 3600000)) throw new GameError("게임 생성 요청이 많습니다. 잠시 후 다시 시도해 주세요.", 429);
 				for (let attempt = 0; attempt < 3; attempt += 1) {
 					const room_code = random_hex(6).toUpperCase();
-					try { return json_response(await room_stub(env, room_code).create(room_code, { title: body.title, host_name: body.host_name, password: body.password, listed: body.listed !== false }), 200, origin); }
+					try { return json_response(await room_stub(env, room_code).create(room_code, { title: body.title, host_name: body.host_name, password: body.password, listed: body.listed !== false, starting_balance: body.starting_balance }), 200, origin); }
 					catch (error) { if (!(error && error.message && error.message.indexOf("방 코드가 겹쳤습니다") >= 0)) throw error; }
 				}
 				throw new GameError("방을 만들지 못했습니다. 다시 시도해 주세요.", 500);
@@ -521,7 +543,7 @@ export default {
 			else if (action === "leave") result = await room.leave(body.token);
 			else if (action === "moderator_login") result = await room.moderator_login(body.password, client_key);
 			else if (action === "start_game") result = await room.start_game(body.moderator_token, body.value_ids, client_key);
-			else if (action === "open_next") result = await room.open_next(body.moderator_token, client_key);
+			else if (action === "open_next") result = await room.open_next(body.moderator_token, body.value_id, client_key);
 			else if (action === "close_item") result = await room.close_item(body.moderator_token, client_key);
 			else if (action === "finish_game") result = await room.finish_game(body.moderator_token, client_key);
 			else if (action === "place_bid") result = await room.place_bid(body.token, body.amount);

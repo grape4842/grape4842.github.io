@@ -75,7 +75,8 @@
 					<p class="form_message" id="host_message" role="status"></p>
 					<section class="inner_panel" id="selection_panel" aria-labelledby="selection_title">
 						<h2 id="selection_title">게임 시작</h2>
-						<p class="helper_text">36개 가치관 품목을 1번부터 차례대로 모두 경매합니다. 참가자가 다 들어오면 게임을 시작하세요.</p>
+						<p class="helper_text">36개 가치관 품목을 모두 경매에 올립니다. 게임을 시작한 뒤 어떤 품목을 먼저 열지 사회자가 고릅니다. 참가자가 다 들어오면 게임을 시작하세요.</p>
+						<p class="helper_text" id="host_budget"></p>
 						<button class="primary_button" id="start_game_button" type="button">입장 마감하고 게임 시작</button>
 					</section>
 					<section class="moderator_live" id="live_panel" aria-labelledby="host_item_name" hidden>
@@ -85,8 +86,13 @@
 							<p class="leader_line" id="host_leader">최고 입찰자를 기다리고 있습니다.</p>
 							<p id="host_bid_summary"></p>
 						</div>
+						<div class="next_item_field">
+							<label for="next_item_select">다음에 경매할 품목</label>
+							<select id="next_item_select" aria-describedby="next_item_help"></select>
+							<p class="helper_text" id="next_item_help">고른 뒤 '이 품목 경매 시작'을 눌러야 경매가 열립니다.</p>
+						</div>
 						<div class="moderator_controls">
-							<button class="primary_button" id="open_next_button" type="button">다음 품목 시작</button>
+							<button class="primary_button" id="open_next_button" type="button">이 품목 경매 시작</button>
 							<button class="secondary_button" id="close_item_button" type="button" disabled>현재 품목 낙찰 확정</button>
 							<button class="danger_button" id="finish_game_button" type="button">게임 종료</button>
 						</div>
@@ -130,8 +136,12 @@
 					<p class="form_message" id="present_message" role="status"></p>
 				</div>
 				<div class="present_actions">
+					<div class="present_item_field" id="present_item_field" hidden>
+						<label for="present_item_select">다음 품목</label>
+						<select id="present_item_select"></select>
+					</div>
 					<button class="primary_button" type="button" data-host-action="start">게임 시작</button>
-					<button class="primary_button" type="button" data-host-action="open_next">다음 품목 시작</button>
+					<button class="primary_button" type="button" data-host-action="open_next">이 품목 경매 시작</button>
 					<button class="secondary_button" type="button" data-host-action="close_item">낙찰 확정</button>
 					<button class="danger_button" type="button" data-host-action="finish">게임 종료</button>
 					<button class="secondary_button" type="button" id="present_fullscreen" aria-pressed="false">전체 화면</button>
