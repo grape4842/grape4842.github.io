@@ -750,3 +750,17 @@ html:has(> .board_body) { overflow:hidden; scrollbar-width:none; }
 }
 .join_notice_row { display:grid; gap:0.25rem; justify-items:start; margin-top:1rem; }
 #join_notice_button[aria-pressed="true"] { color:var(--auction_accent_text); background:var(--auction_accent); border-color:var(--auction_accent); }
+
+/* ---------- 상자 여백: 화면 폭에 맞춰 줄어듦 ----------
+   value_auction_game.css의 section 여백(10vmax)은 세로 길이를 따라가 휴대폰에서도 3rem으로 커집니다.
+   게임 화면은 가로 폭(vw)을 기준으로, 휴대폰에서는 작게, 넓은 화면에서는 넉넉하게 둡니다. */
+.app_view {
+	--box_pad:clamp(0.75rem, 4vw, 3rem);
+	--inner_pad:clamp(0.75rem, 3vw, 1rem);
+	--card_pad:clamp(0.75rem, 3vw, 2rem);
+}
+section.app_view, .app_view:is(.game_panel, .hero_panel) { padding:var(--box_pad); border-radius:clamp(1rem, 4vw, 3rem); }
+.app_view :where(section, details, .inner_panel, .share_card, .bid_form, .balance_card, .room_card, .rule_summary, .csv_options, .setting_group):not(.host_stage) { padding:var(--inner_pad); }
+.app_view :where(.current_item_card, .waiting_card) { padding:var(--card_pad); }
+.app_view .two_column { gap:clamp(0.75rem, 3vw, 1rem); }
+.app_dialog { padding:clamp(1rem, 4vw, 1.5rem); }
