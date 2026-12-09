@@ -339,7 +339,9 @@
 		app.last_second = seconds;
 		if (seconds > 10 || seconds < 0) return;
 		if (screen === "display" && seconds > 0) beep(seconds <= 3 ? 880 : 660, 0.12);
-		if (screen === "play" && navigator.vibrate && (seconds === 10 || (seconds >= 1 && seconds <= 3))) {
+		/* 브라우저는 그 화면을 한 번이라도 누른 뒤에만 진동을 허용합니다. */
+		const touched = !navigator.userActivation || navigator.userActivation.hasBeenActive;
+		if (screen === "play" && navigator.vibrate && touched && (seconds === 10 || (seconds >= 1 && seconds <= 3))) {
 			try { navigator.vibrate(seconds === 10 ? 200 : 80); } catch (error) { /* 진동을 지원하지 않는 기기 */ }
 		}
 		if ((screen === "play" || screen === "host") && (seconds === 10 || seconds === 5)) set_text("timer_announce", (info.kind === "countdown" ? "마감까지 " : "자동 낙찰까지 ") + seconds + "초 남았습니다.");
