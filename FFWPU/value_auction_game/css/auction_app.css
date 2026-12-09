@@ -67,17 +67,9 @@ button:disabled { cursor:not-allowed; color:var(--auction_muted); background:var
 .share_card div { display:grid; gap:0.25rem; min-width:0; }
 .share_card strong { font-size:clamp(1.25rem,6vw,2rem); letter-spacing:0.12em; overflow-wrap:anywhere; }
 .share_card small { overflow-wrap:anywhere; color:var(--auction_muted); }
-.item_picker { display:grid; gap:1rem; max-height:32rem; margin:1rem 0; overflow:auto; }
-.item_group { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:0.5rem; margin:0; padding:0.75rem; border:1px solid var(--auction_border); border-inline-start:0.35rem solid var(--category_color, var(--auction_border)); border-radius:0.5rem; }
-.item_group_title { float:left; padding:0; font-size:1rem; }
-.item_group_title span { color:var(--auction_muted); font-size:0.9rem; }
-.item_group > .secondary_button { min-height:2.25rem; padding:0.25rem 0.75rem; font-size:0.85rem; }
-.item_group_choices { grid-column:1 / -1; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0.5rem; }
 [data-category="individual"] { --category_color: var(--category_individual); }
 [data-category="family"] { --category_color: var(--category_family); }
 [data-category="dominion"] { --category_color: var(--category_dominion); }
-.item_choice { display:flex; align-items:flex-start; gap:0.5rem; padding:0.75rem; border:1px solid var(--auction_border); border-radius:0.5rem; background:var(--auction_surface); line-height:1.4; }
-.item_choice input { flex:0 0 auto; width:1.25rem; height:1.25rem; margin:2px 0 0; accent-color:var(--auction_accent); }
 .moderator_live { display:grid; gap:1rem; }
 .moderator_controls { display:flex; flex-wrap:wrap; justify-content:center; gap:0.75rem; }
 .display_body { min-height:100vh; background:var(--auction_surface); }
@@ -102,7 +94,6 @@ button:disabled { cursor:not-allowed; color:var(--auction_muted); background:var
 	.participant_summary, .moderator_heading, .share_card { align-items:stretch; flex-direction:column; }
 	.balance_card { width:100%; }
 	.two_column, .display_columns { grid-template-columns:1fr; }
-	.item_group_choices { grid-template-columns:1fr; }
 	.bid_controls { grid-template-columns:minmax(0,1fr) auto; }
 	.bid_controls button { grid-column:1 / -1; }
 	.display_meta { align-items:flex-end; }
@@ -223,9 +214,6 @@ button:disabled { cursor:not-allowed; color:var(--auction_muted); background:var
 /* 추가 요소: 규칙 요약, 입찰 계획표, 전광판 입장 안내와 마무리 질문 */
 .display_body .display_footer { padding:0.5rem 1rem; color:var(--pure_white); background-color:var(--dark_purple); }
 .display_body .display_footer strong { color:var(--pure_white); }
-.item_choice input[type="checkbox"] { position:static; display:inline-block; flex:0 0 auto; width:1.25rem; height:1.25rem; margin:2px 0 0; border-radius:0.25rem; opacity:1; -webkit-appearance:auto; appearance:auto; accent-color:var(--auction_accent); }
-.item_choice:has(input:checked) { border:2px solid var(--auction_accent); background:var(--auction_card_surface); font-weight:800; }
-.item_choice:has(input:focus-visible) { outline:0.25rem solid var(--auction_focus); outline-offset:2px; }
 .rule_summary { padding:0.75rem 1rem; border:1px solid var(--auction_border); border-radius:0.75rem; background:var(--auction_surface); text-align:start; }
 .rule_summary summary { min-height:2.75rem; display:flex; align-items:center; font-weight:800; cursor:pointer; }
 .rule_summary summary:focus-visible { outline:0.25rem solid var(--auction_focus); outline-offset:2px; }
@@ -286,9 +274,6 @@ button:disabled { cursor:not-allowed; color:var(--auction_muted); background:var
 .leader_line[data-me="true"] { color:var(--variable_invert_purple); }
 .leader_line[data-me="true"]::before { content:"★ "; }
 .picker_count { margin:0.5rem 0 0; font-weight:800; }
-.item_choice input[type="checkbox"] { position:static; display:inline-block; flex:0 0 auto; width:1.25rem; height:1.25rem; margin:2px 0 0; border-radius:0.25rem; opacity:1; -webkit-appearance:auto; appearance:auto; accent-color:var(--auction_accent); }
-.item_choice:has(input:checked) { border:2px solid var(--auction_accent); background:var(--auction_card_surface); font-weight:800; }
-.item_choice:has(input:focus-visible) { outline:0.25rem solid var(--auction_focus); outline-offset:2px; }
 @media (max-width: 62rem) {
 	.lobby_grid { grid-template-columns:1fr; }
 }
@@ -381,4 +366,93 @@ body[data-host-layout="present"] #main { margin:0; }
 	.present_bar { padding:0.5rem; }
 	.present_actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:100%; }
 	.present_actions button { padding:0.5rem; }
+}
+
+/* 화면 구성 적용 버튼 */
+.layout_apply_row { display:flex; flex-wrap:wrap; align-items:center; gap:0.5rem 1rem; }
+.layout_apply_row .helper_text { margin:0; }
+
+
+/* ---------- 게임 대기·게임 중·낙찰 축하·결과 화면 ---------- */
+.app_header_title { font-weight:800; }
+.waiting_card { display:grid; gap:0.5rem; padding:clamp(1rem,3vw,2rem); border-radius:1rem; background:var(--auction_card_surface); text-align:center; }
+.waiting_card p { margin:0; }
+.result_summary { display:grid; grid-template-columns:repeat(auto-fit,minmax(14rem,1fr)); gap:1rem; }
+.talk_list { display:grid; gap:0.5rem; margin:0; padding-inline-start:1.5rem; }
+.talk_list li { display:list-item; line-height:1.6; }
+
+.sold_view { display:grid; gap:1.5rem; text-align:center; }
+.sold_celebration { position:relative; display:grid; gap:0.5rem; justify-items:center; padding:clamp(1.5rem,5vw,3rem) clamp(1rem,4vw,2rem); overflow:hidden; border:0.25rem solid var(--warning); border-radius:1.5rem; background:var(--auction_card_surface); }
+.sold_celebration h1 { margin:0; font-size:clamp(1.75rem,6vw,3rem); }
+.sold_celebration p { margin:0; }
+.sold_lead { font-size:clamp(1rem,3vw,1.25rem); }
+.sold_item { font-size:clamp(1.25rem,4.5vw,2rem); font-weight:900; color:var(--warning); }
+.sold_numbers { display:flex; flex-wrap:wrap; justify-content:center; gap:0.75rem 2rem; margin:0.5rem 0 0; }
+.sold_numbers div { display:grid; gap:0.25rem; }
+.sold_numbers dt { color:var(--auction_muted); font-size:0.9375rem; }
+.sold_numbers dd { margin:0; font-size:clamp(1.25rem,4vw,1.75rem); font-weight:900; font-variant-numeric:tabular-nums; }
+.sold_celebration::before, .sold_celebration::after { content:""; position:absolute; inset-block-start:-1rem; width:0.5rem; height:0.75rem; border-radius:2px; background:var(--warning); box-shadow:2rem 3rem 0 var(--light_purple), 5rem 1rem 0 var(--warning), 8rem 4rem 0 var(--light_purple), 11rem 2rem 0 var(--warning), 14rem 5rem 0 var(--light_purple); animation:sold_confetti 2.4s ease-in 1 both; pointer-events:none; }
+.sold_celebration::before { inset-inline-start:5%; }
+.sold_celebration::after { inset-inline-end:40%; animation-delay:0.3s; }
+@keyframes sold_confetti { from { transform:translateY(-2rem) rotate(0deg); opacity:1; } to { transform:translateY(22rem) rotate(240deg); opacity:0; } }
+.sold_quote { display:grid; gap:0.75rem; margin:0; padding:clamp(1rem,4vw,2rem); border-inline-start:0.25rem solid var(--auction_accent); border-radius:1rem; background:var(--auction_soft_surface); text-align:start; }
+.sold_quote_title { font-weight:900; color:var(--auction_accent); }
+.sold_quote blockquote { margin:0; }
+.sold_quote blockquote p { margin:0; font-size:clamp(1.0625rem,3.5vw,1.375rem); font-weight:700; line-height:1.7; word-break:keep-all; overflow-wrap:anywhere; }
+.sold_quote_source { margin:0; color:var(--auction_muted); font-size:0.9375rem; text-align:end; }
+.sold_quote_source cite { font-style:normal; }
+.sold_view #back_to_play { justify-self:center; }
+
+/* ---------- 전광판 위에 겹치는 가치관 목록(board.html) ---------- */
+.board_frame { position:fixed; inset:0; z-index:20; width:100%; height:100%; border:0; background:var(--auction_surface); }
+.board_frame[hidden] { display:none; }
+.board_frame.is_showing { animation:board_in 300ms ease-out both; }
+@keyframes board_in { from { opacity:0; } to { opacity:1; } }
+
+.board_body { margin:0; color:var(--auction_text); background:var(--auction_surface); }
+.board_main { display:grid; grid-template-rows:auto minmax(0,1fr); gap:1rem; box-sizing:border-box; height:100vh; height:100dvh; padding:clamp(1rem,2vw,2rem); overflow:hidden; }
+.board_heading { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:0.5rem 1rem; }
+.board_heading h1 { margin:0; font-size:clamp(1.25rem,2vw,2rem); font-weight:900; }
+.board_celebrate { flex:1 1 auto; margin:0; font-size:clamp(1.125rem,1.75vw,1.75rem); font-weight:900; color:var(--warning); text-align:center; }
+.board_celebrate:empty { display:none; }
+.board_celebrate.is_showing { animation:board_celebrate 600ms ease-out both; }
+@keyframes board_celebrate { from { transform:scale(0.8); opacity:0; } to { transform:scale(1); opacity:1; } }
+.board_summary { margin:0; font-size:clamp(1rem,1.5vw,1.5rem); font-weight:800; font-variant-numeric:tabular-nums; }
+.board_summary strong { color:var(--warning); }
+.board_grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); grid-template-rows:repeat(6,minmax(0,1fr)); gap:clamp(0.5rem,1vw,1rem); min-height:0; margin:0; padding:0; list-style:none; }
+.board_card { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0.25rem; min-width:0; min-height:0; padding:clamp(0.5rem,0.8vw,1rem) clamp(1rem,2.5vw,3rem); overflow:hidden; border-radius:1rem; text-align:center; background:var(--transparent_purple); box-shadow:0 0 0 0.25rem var(--variable_invert_purple) inset; }
+.board_lead { font-size:clamp(0.75rem,0.9vw,1.125rem); line-height:1.3; word-break:keep-all; }
+.board_name { font-size:clamp(1rem,1.25vw,1.5rem); font-weight:900; line-height:1.25; color:var(--variable_invert_purple); word-break:keep-all; }
+.board_result { font-size:clamp(0.75rem,0.9vw,1.125rem); font-weight:800; font-variant-numeric:tabular-nums; }
+.board_card[data-status="sold"] { box-shadow:0 0 0 0.25rem var(--default_purple) inset; background:var(--alpha_gray); }
+.board_card[data-status="current"] { box-shadow:0 0 0 0.25rem var(--auction_focus) inset; }
+.board_card[data-status="passed"] { opacity:0.7; }
+.board_card[data-status="passed"] .board_result { color:var(--auction_muted); }
+html:has(> .board_body) { overflow:hidden; scrollbar-width:none; }
+.board_card[data-status="sold"] { padding-block-start:clamp(2rem,2.5vw,2.75rem); }
+#screen_title:focus { outline:none; }
+.board_card[data-newly="true"] { box-shadow:0 0 0 0.25rem var(--warning) inset; }
+.board_stamp { position:absolute; inset-block-start:0.5rem; inset-inline-end:0.5rem; display:grid; place-items:center; padding:0.25rem 0.5rem; rotate:12deg; border:0.25rem double var(--warning); border-radius:0.25rem; color:var(--warning); background:var(--auction_surface); font-size:clamp(0.75rem,1.1vw,1.25rem); font-weight:900; line-height:1; pointer-events:none; }
+.board_stamp.is_newly_sold { animation:board_stamp 400ms ease-in-out 300ms both; }
+@keyframes board_stamp { from { opacity:0; scale:3; } to { opacity:1; scale:1; } }
+/* 좁은 화면·낮은 화면: 한 화면에 다 넣지 않고 세로로 스크롤해 36개를 모두 봅니다. */
+@media (max-width:60rem), (max-height:34rem) {
+	.board_main { height:auto; min-height:100dvh; overflow:visible; grid-template-rows:none; }
+	html:has(> .board_body) { overflow:auto; }
+	.board_grid { grid-template-columns:repeat(auto-fill,minmax(10rem,1fr)); grid-template-rows:none; grid-auto-rows:minmax(6rem,auto); }
+	.board_lead, .board_result { font-size:0.875rem; }
+	.board_name { font-size:1rem; }
+	.board_stamp { font-size:0.875rem; }
+}
+@media (max-width:30rem) {
+	.board_grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+	.board_card { padding:0.5rem 1rem; }
+}
+@media (prefers-reduced-motion:reduce) {
+	.board_frame.is_showing, .board_celebrate.is_showing, .board_stamp.is_newly_sold { animation:none; }
+	.sold_celebration::before, .sold_celebration::after { display:none; }
+}
+@media (forced-colors:active) {
+	.board_card, .sold_celebration, .sold_quote { border:1px solid CanvasText; }
+	.board_stamp { border-color:CanvasText; color:CanvasText; }
 }

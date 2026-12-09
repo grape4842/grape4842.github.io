@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ko">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>게임 결과 | 가치관 경매게임</title>
+	<link rel="icon" href="img/ffwpu_logo_favicon/favicon-32x32.png" sizes="32x32">
+	<link rel="stylesheet" href="../../colors.css">
+	<link rel="stylesheet" href="../../font.css">
+	<link rel="stylesheet" href="../../root.css">
+	<link rel="stylesheet" href="css/value_auction_game.css">
+	<link rel="stylesheet" href="css/auction_app.css">
+</head>
+<body data-screen="result">
+	<a id="skipnav" href="#main">
+		본문 바로가기
+	</a>
+	<header class="app_header">
+		<div class="content_width app_header_inner">
+			<a href="index.html">홈으로</a>
+			<span class="connection_status" id="connection_status" role="status">연결 확인 중</span>
+		</div>
+	</header>
+	<main id="main" tabindex="-1">
+		<section class="content_width app_view game_panel" id="result_view" aria-labelledby="screen_title">
+			<div class="view_heading">
+				<div>
+					<p class="eyebrow" id="room_host">사회자</p>
+					<h1 id="screen_title" tabindex="-1">게임 결과</h1>
+				</div>
+				<a class="secondary_button link_button" href="index.html">홈으로</a>
+			</div>
+			<div class="result_summary">
+				<div class="balance_card">
+					<span>내가 쓴 금액</span>
+					<strong id="result_used">0원</strong>
+					<small id="result_left">남은 잔액 1,000,000원</small>
+				</div>
+				<div class="balance_card">
+					<span>내가 낙찰받은 가치</span>
+					<strong id="result_count">0개</strong>
+					<small id="result_plan_match"></small>
+				</div>
+			</div>
+			<section class="inner_panel" aria-labelledby="my_wins_title">
+				<h2 id="my_wins_title">내가 낙찰받은 가치</h2>
+				<ol class="activity_list" id="my_wins"></ol>
+			</section>
+			<section class="inner_panel" id="plan_panel" aria-labelledby="plan_title">
+				<h2 id="plan_title">나의 입찰 계획과 실제 결과</h2>
+				<p class="helper_text">경매 전에 적은 계획과 실제 낙찰을 비교해 보세요.</p>
+				<p class="plan_total" id="plan_total" role="status"></p>
+				<div class="table_scroll" role="region" aria-labelledby="plan_title" tabindex="0">
+					<table class="scope_table plan_table">
+						<caption class="sr_only">품목별 계획 금액과 실제 경매 결과</caption>
+						<thead>
+							<tr>
+								<th scope="col">가치관</th>
+								<th scope="col" id="plan_amount_heading">계획 금액(원)</th>
+								<th scope="col">실제 결과</th>
+							</tr>
+						</thead>
+						<tbody id="plan_rows"></tbody>
+					</table>
+				</div>
+				<p class="plan_summary" id="plan_summary"></p>
+			</section>
+			<section class="inner_panel" aria-labelledby="talk_title">
+				<h2 id="talk_title">함께 이야기 나누기</h2>
+				<ol class="talk_list">
+					<li>가장 갖고 싶었던 가치는 무엇이었고, 왜 그 가치를 골랐나요?</li>
+					<li>처음 세운 입찰 계획과 실제 낙찰은 어떻게 달랐나요? 왜 달라졌나요?</li>
+					<li>예산이 한정되어 있다는 점이 선택에 어떤 영향을 주었나요?</li>
+					<li>다른 사람의 선택을 보며 새롭게 알게 된 점이 있나요?</li>
+					<li>오늘 고른 가치를 일상에서 어떻게 지키며 살아갈 수 있을까요?</li>
+				</ol>
+				<p class="helper_text">이유를 나누는 것은 선택입니다. 누구나 설명을 건너뛸 수 있습니다.</p>
+			</section>
+			<section class="inner_panel" aria-labelledby="sales_title">
+				<h2 id="sales_title">전체 낙찰 기록</h2>
+				<ol class="activity_list" id="sales_list"></ol>
+			</section>
+		</section>
+	</main>
+	<script src="js/auction_values.js"></script>
+	<script src="js/auction_quotes.js"></script>
+	<script src="js/auction_config.js"></script>
+	<script src="js/auction_app.js"></script>
+</body>
+</html>

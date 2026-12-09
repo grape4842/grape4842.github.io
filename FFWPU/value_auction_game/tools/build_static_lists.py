@@ -16,7 +16,7 @@ categories = {
 }
 values = [
 	(int(number), category, lead, short_name)
-	for number, category, lead, short_name in re.findall(r'\[(\d+), "(\w+)", "([^"]*)", "([^"]*)", (?:true|false)\]', values_source)
+	for number, category, lead, short_name in re.findall(r'\[(\d+), "(\w+)", "([^"]*)", "([^"]*)"\]', values_source)
 ]
 
 
@@ -39,7 +39,7 @@ def build_value_list():
 						<li data-category="{category}">
 							<label class="value_label" for="auction_value{number}">
 								<input type="checkbox" class="value_item" id="auction_value{number}">
-								<span class="value_text">{category_tag(category)} {html.escape(lead)}
+								<span class="value_text">{html.escape(lead)}
 									<span class="value_name">{html.escape(short_name)}</span>
 								</span>
 							</label>
@@ -108,7 +108,9 @@ def build_sheet_rows():
 
 game_page = root / "value_auction_game.html"
 text = game_page.read_text(encoding="utf-8")
-text = replace_between(text, '<ol id="value_list">', "</ol>", build_value_list())
+# 가치관 목록 카드는 이제 게임 안 board.html이 js/auction_values.js로 직접 그립니다.
+if '<ol id="value_list">' in text:
+	text = replace_between(text, '<ol id="value_list">', "</ol>", build_value_list())
 text = replace_between(text, '<table id="value_table_list">', "</table>", text[text.index('<table id="value_table_list">') + len('<table id="value_table_list">'):text.index("<tbody>")] + "<tbody>" + build_table_rows() + "</tbody>\n\t\t\t\t\t")
 text = replace_between(text, '</table>\n\t\t\t\t\t<div class="sr_only">', "\n\t\t\t\t\t</div>\n\t\t\t\t\t<form", build_hidden_labels().rstrip("\t").rstrip("\n"))
 game_page.write_text(text, encoding="utf-8")

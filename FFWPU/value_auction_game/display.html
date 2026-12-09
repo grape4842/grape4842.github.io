@@ -11,7 +11,7 @@
 	<link rel="stylesheet" href="css/value_auction_game.css">
 	<link rel="stylesheet" href="css/auction_app.css">
 </head>
-<body data-role="display" class="display_body">
+<body data-screen="display" class="display_body">
 	<main class="display_main">
 		<header class="display_header">
 			<div>
@@ -30,7 +30,7 @@
 		<section class="display_current" id="display_current" aria-live="polite">
 			<div class="display_current_heading">
 				<p class="eyebrow" id="display_status">참가자 입장을 기다리는 중</p>
-				<span id="display_progress">품목 선택 중</span>
+				<span id="display_progress">참가자 입장 중</span>
 			</div>
 			<h2 id="display_item_name">사회자가 게임을 시작하면 품목이 표시됩니다.</h2>
 			<div class="display_bid" id="display_bid">
@@ -72,6 +72,7 @@
 			</div>
 			<ol class="display_board_grid" id="game_board_grid" aria-label="전체 36개 가치관 품목과 경매 현황"></ol>
 		</section>
+		<iframe class="board_frame" id="board_frame" title="가치관 목록: 지금까지의 낙찰 현황" src="board.html?embed=1" tabindex="-1" hidden></iframe>
 		<footer class="display_footer">
 			<span>
 				모두의 시작 예산

@@ -1,19 +1,27 @@
-/* 가치관 경매게임 화면 스크립트
- * - index.html(data-role="app"): 방 목록, 방 만들기(만든 사람 = 사회자), 입장(참가자), 사회자·참가자 화면
- * - display.html(data-role="display"): 프로젝터용 전광판
+/* 가치관 경매게임 화면 스크립트 (docs/기획서.md 6장 화면 목록 기준)
+ * body[data-screen]에 따라 화면별 기능을 켭니다.
+ * - home(index.html): 방 목록, 입장, 방 만들기, 사회자 로그인, 이어서 하기
+ * - waiting(waiting.html): 참가자 대기, 입찰 계획, 홈으로 나가기
+ * - play(play.html): 참가자 게임 중, 입찰
+ * - sold(sold.html): 낙찰 축하, 참부모님 말씀
+ * - result(result.html): 게임 종료와 결과
+ * - host(host.html): 사회자
+ * - display(display.html): 파티홀 TV 전광판
+ * - board(board.html): 낙찰 직후 TV에 잠깐 띄우는 가치관 목록
  * 서버 주소는 js/auction_config.js의 api_url에서 읽습니다. */
 (function () {
 	"use strict";
 
 	/* 품목 목록은 js/auction_values.js 한 곳에서 관리합니다. 서버 목록은 tools/build_static_lists.py가 같은 파일로 만듭니다. */
 	const values = window.auction_values || [];
-	const categories = window.auction_categories || [];
-	function category_of(value) { return categories.find(function (category) { return category.key === value.category; }) || null; }
-	const role = document.body.dataset.role;
+	const quotes = window.auction_quotes || {};
+	const screen = document.body.dataset.screen || "";
 	const config = window.auction_config || {};
 	const starting_balance = 1000000;
 	const session_storage_key = "auction_sessions_v2";
 	const session_lifetime_ms = 7 * 24 * 60 * 60 * 1000;
+	const participant_screens = ["waiting", "play", "sold", "result"];
+	const board_show_ms = 8000;
 
 	const app = {
 		room_code: "",
@@ -28,8 +36,11 @@
 		reconnect_delay: 1000,
 		heartbeat_timer: null,
 		lobby_timer: null,
+		board_timer: null,
 		sound_on: false,
-		sounds: null
+		sounds: null,
+		first_render: true,
+		leaving: false
 	};
 
 	/* ---------- 공통 도구 ---------- */
@@ -41,6 +52,7 @@
 		if (text !== undefined && text !== null) node.textContent = text;
 		return node;
 	}
+	function set_text(id, text) { const node = by_id(id); if (node) node.textContent = text; }
 	function set_message(id, message, kind) {
 		const node = by_id(id);
 		if (!node) return;
@@ -54,15 +66,27 @@
 		node.dataset.state = state;
 	}
 	function normalize_room_code(value) { return String(value || "").trim().toUpperCase(); }
-	function room_param() {
-		const params = new URLSearchParams(window.location.search);
-		return normalize_room_code(params.get("room") || params.get("room_code"));
-	}
-	function page_url(file, room_code) {
+	function url_param(name) { return new URLSearchParams(window.location.search).get(name); }
+	function room_param() { return normalize_room_code(url_param("room") || url_param("room_code")); }
+	function page_url(file, room_code, extra) {
 		const url = new URL(file, window.location.href);
-		url.search = room_code ? "?room=" + encodeURIComponent(room_code) : "";
+		const params = new URLSearchParams();
+		if (room_code) params.set("room", room_code);
+		Object.keys(extra || {}).forEach(function (key) { params.set(key, extra[key]); });
+		url.search = params.toString() ? "?" + params.toString() : "";
 		url.hash = "";
 		return url.href;
+	}
+	/* 화면 이동은 뒤로 가기 기록을 남기지 않습니다. 게임 상태가 화면을 정하므로 뒤로 가면 엉뚱한 단계로 돌아가기 때문입니다. */
+	function go(file, extra) {
+		close_live();
+		window.location.replace(page_url(file, app.room_code, extra));
+	}
+	function value_by_id(id) { return values.find(function (value) { return Number(value.id) === Number(id); }) || null; }
+	function topic_particle(word) {
+		const last = String(word || "").charCodeAt(String(word || "").length - 1);
+		if (last < 0xac00 || last > 0xd7a3) return "을(를)";
+		return (last - 0xac00) % 28 ? "을" : "를";
 	}
 
 	/* ---------- 이 기기에 저장하는 입장 기록 ---------- */
@@ -79,7 +103,7 @@
 	}
 	function save_session(room_code, record) {
 		const sessions = read_sessions();
-		sessions[room_code] = Object.assign({}, record, { saved_at: Date.now() });
+		sessions[room_code] = Object.assign({}, sessions[room_code] || {}, record, { saved_at: Date.now() });
 		write_sessions(sessions);
 	}
 	function forget_session(room_code) {
@@ -87,6 +111,15 @@
 		delete sessions[room_code];
 		write_sessions(sessions);
 	}
+	function use_session(room_code, record) {
+		app.room_code = room_code;
+		app.kind = record.kind;
+		app.token = record.token || "";
+		app.participant_id = record.participant_id || "";
+		app.moderator_token = record.moderator_token || "";
+		app.my_name = record.name || "";
+	}
+	function screen_for_record(record) { return record.kind === "host" ? "host.html" : "waiting.html"; }
 
 	/* ---------- 게임 서버 통신 ---------- */
 	function api_base() {
@@ -103,18 +136,16 @@
 		}
 		let data = null;
 		try { data = await response.json(); } catch (error) { data = null; }
-		if (!response.ok || !data || data.error) throw new Error((data && data.error) || "요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+		if (!response.ok || !data || data.error) {
+			const failure = new Error((data && data.error) || "요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+			failure.status = response.status;
+			throw failure;
+		}
 		return data;
 	}
-	function view_message_id() {
-		if (role === "display") return null;
-		if (app.kind === "player") return "participant_message";
-		if (app.kind === "host") return "host_message";
-		return "join_message";
-	}
 	function report_error(message) {
-		const id = view_message_id();
-		if (id) set_message(id, message, "error");
+		if (by_id("screen_message")) set_message("screen_message", message, "error");
+		else if (by_id("host_message")) set_message("host_message", message, "error");
 		else show_connection("error", message);
 	}
 	async function refresh_state() {
@@ -125,6 +156,8 @@
 		} catch (error) {
 			show_connection("error", "연결 끊김 · 다시 시도 중");
 			report_error(error.message);
+			/* 방이 사라졌거나 인증이 끝난 기록이면 지우고 홈으로 보냅니다. */
+			if ((error.status === 403 || error.status === 404) && (app.kind === "player" || app.kind === "host")) { forget_session(app.room_code); window.location.replace(page_url("index.html", app.room_code, { notice: "expired" })); }
 			return false;
 		}
 	}
@@ -181,17 +214,45 @@
 		return Promise.resolve(true);
 	}
 	document.addEventListener("visibilitychange", function () {
-		if (document.visibilityState !== "visible") return;
-		if (app.room_code && (!app.live_socket || app.live_socket.readyState > WebSocket.OPEN)) refresh_state().finally(connect_live);
-		if (role === "app" && !app.room_code) load_rooms();
+		if (document.visibilityState !== "visible" || app.leaving) return;
+		if (app.room_code && screen !== "home" && !(screen === "board" && url_param("embed")) && (!app.live_socket || app.live_socket.readyState > WebSocket.OPEN)) refresh_state().finally(connect_live);
+		if (screen === "home") load_rooms();
 	});
 
+	/* ---------- 상태 반영과 화면 이동 ---------- */
+	const renderers = {};
 	function apply_state(next_game) {
 		const previous_game = app.game;
 		app.game = next_game;
-		if (role === "display") { render_display(previous_game); return; }
-		if (app.kind === "player") render_player();
-		if (app.kind === "host") render_host();
+		const me = me_in_game();
+		if (me) app.my_name = me.name;
+		if (route(previous_game)) return;
+		const render = renderers[screen];
+		if (render) render(previous_game);
+		if (app.first_render) {
+			app.first_render = false;
+			/* 화면이 바뀐 것을 화면 읽기 프로그램에도 알리도록 제목으로 포커스를 옮깁니다. */
+			const title = by_id("screen_title");
+			if (title && screen !== "host") title.focus({ preventScroll: true });
+		}
+	}
+	/* 기획서 6.1 자동 이동 규칙 */
+	function route(previous_game) {
+		if (participant_screens.indexOf(screen) < 0) return false;
+		const game = app.game;
+		let target = game.status === "lobby" ? "waiting" : game.status === "finished" ? "result" : "play";
+		if (screen === "play" && target === "play" && previous_game && previous_game.active_item) {
+			const was = previous_game.active_item;
+			const item = (game.items || []).find(function (entry) { return Number(entry.id) === Number(was.value_id); });
+			if (item && item.completed && item.winner && item.winner === app.my_name) { go("sold.html", { item: String(was.value_id) }); return true; }
+		}
+		if (screen === "sold" && target === "play" && !game.active_item) target = "sold";
+		if (target !== screen) { go(target + ".html"); return true; }
+		return false;
+	}
+	function me_in_game() {
+		if (!app.game || !app.participant_id) return null;
+		return (app.game.participants || []).find(function (person) { return person.id === app.participant_id; }) || null;
 	}
 
 	/* ---------- 여러 화면이 함께 쓰는 목록 ---------- */
@@ -207,8 +268,13 @@
 		if (my_name && active.highest_bidder_name === my_name) return "내가 최고 입찰자예요! " + format_money(active.highest_bid);
 		return "최고 입찰자 " + (active.highest_bidder_name || "참가자") + " · " + format_money(active.highest_bid);
 	}
+	function draw_room_heading(label) {
+		set_text("room_host", app.game.title + " · 사회자 " + app.game.host_name);
+		document.title = label + " | " + app.game.title + " | 가치관 경매게임";
+	}
 	function draw_participants(list_id) {
 		const list = by_id(list_id);
+		if (!list) return;
 		list.replaceChildren();
 		const people = app.game.participants || [];
 		if (!people.length) { add_empty_item(list, "아직 입장한 참가자가 없습니다."); return; }
@@ -220,6 +286,7 @@
 	}
 	function draw_bids(list_id) {
 		const list = by_id(list_id);
+		if (!list) return;
 		list.replaceChildren();
 		const bids = app.game.recent_bids || [];
 		if (!bids.length) { add_empty_item(list, "입찰 기록이 아직 없습니다."); return; }
@@ -227,6 +294,7 @@
 	}
 	function draw_sales(list_id) {
 		const list = by_id(list_id);
+		if (!list) return;
 		list.replaceChildren();
 		const sales = app.game.sales || [];
 		if (!sales.length) { add_empty_item(list, "아직 낙찰된 품목이 없습니다."); return; }
@@ -236,11 +304,12 @@
 	}
 	function draw_scope(body_id) {
 		const body = by_id(body_id);
+		if (!body) return;
 		body.replaceChildren();
 		const items = app.game.items || [];
 		if (!items.length) {
 			const row = make("tr");
-			const cell = make("td", "", app.game.status === "lobby" ? "사회자가 경매 품목을 선택하면 여기에 표시됩니다." : "표시할 경매 품목이 없습니다.");
+			const cell = make("td", "", app.game.status === "lobby" ? "사회자가 게임을 시작하면 36개 품목이 여기에 표시됩니다." : "표시할 경매 품목이 없습니다.");
 			cell.colSpan = 3;
 			row.append(cell);
 			body.append(row);
@@ -260,19 +329,98 @@
 			body.append(row);
 		});
 	}
-
-	/* ---------- 방 목록(로비) ---------- */
-	function show_view(name) {
-		["lobby_view", "player_view", "host_view"].forEach(function (id) { by_id(id).hidden = id !== name; });
-		document.title = name === "lobby_view" ? "가치관 경매게임" : (app.game ? app.game.title + " | 가치관 경매게임" : "가치관 경매게임");
+	function my_wins() {
+		return (app.game.items || []).filter(function (item) { return item.completed && item.winner && item.winner === app.my_name; });
 	}
+	function draw_my_wins() {
+		const list = by_id("my_wins");
+		if (!list) return;
+		list.replaceChildren();
+		const wins = my_wins();
+		if (!wins.length) { add_empty_item(list, "아직 낙찰받은 가치가 없습니다."); return; }
+		wins.forEach(function (item) { add_list_item(list, item.name, format_money(item.amount)); });
+	}
+
+	/* 입찰 계획: 경매 전에 품목마다 쓸 금액을 적습니다. 36개를 모두 경매하므로 시작 전에도 전체 표를 만듭니다. 이 기기에만 저장합니다. */
+	function plan_key() { return "auction_plan_" + app.room_code + "_" + app.participant_id; }
+	function read_plan() {
+		try { return JSON.parse(localStorage.getItem(plan_key()) || "{}"); } catch (error) { return {}; }
+	}
+	function save_plan(plan) {
+		try { localStorage.setItem(plan_key(), JSON.stringify(plan)); } catch (error) { /* 저장할 수 없어도 화면 표시는 유지합니다. */ }
+	}
+	function plan_total() {
+		const plan = read_plan();
+		return Object.keys(plan).reduce(function (sum, key) { return sum + (Number(plan[key]) || 0); }, 0);
+	}
+	function update_plan_total() {
+		const status = by_id("plan_total");
+		if (!status) return;
+		const total = plan_total();
+		status.textContent = "계획 합계 " + format_money(total) + " / 예산 " + format_money(starting_balance) + (total > starting_balance ? " · 예산보다 " + format_money(total - starting_balance) + " 많습니다." : " · 남는 계획 금액 " + format_money(starting_balance - total));
+		status.dataset.state = total > starting_balance ? "over" : "ok";
+	}
+	function draw_plan(editable) {
+		const body = by_id("plan_rows");
+		if (!body) return;
+		const items = app.game.items || [];
+		const by_value_id = new Map(items.map(function (item) { return [Number(item.id), item]; }));
+		const plan = read_plan();
+		if (body.dataset.ready !== "true") {
+			body.replaceChildren();
+			values.forEach(function (value) {
+				const row = make("tr");
+				row.dataset.valueId = String(value.id);
+				const head = make("th", "", value.id + ". " + value.name);
+				head.scope = "row";
+				head.id = "plan_item_" + value.id;
+				const plan_cell = make("td");
+				if (editable) {
+					const input = make("input", "plan_input");
+					input.type = "number"; input.inputMode = "numeric"; input.min = "0"; input.max = String(starting_balance); input.step = "10000";
+					input.id = "plan_amount_" + value.id;
+					input.setAttribute("aria-labelledby", "plan_item_" + value.id + " plan_amount_heading");
+					input.value = plan[value.id] ? String(plan[value.id]) : "";
+					input.addEventListener("input", function () {
+						const next = read_plan();
+						const amount = Number(input.value);
+						if (amount > 0) next[value.id] = amount; else delete next[value.id];
+						save_plan(next);
+						update_plan_total();
+					});
+					plan_cell.append(input);
+				} else plan_cell.textContent = plan[value.id] ? format_money(plan[value.id]) : "-";
+				row.append(head, plan_cell, make("td", "plan_result"));
+				body.append(row);
+			});
+			body.dataset.ready = "true";
+		}
+		let used = 0; let planned_and_won = 0;
+		values.forEach(function (value) {
+			const item = by_value_id.get(Number(value.id));
+			const result = body.querySelector('tr[data-value-id="' + value.id + '"] .plan_result');
+			if (!result) return;
+			if (!item) result.textContent = app.game.status === "lobby" ? "시작 전" : "-";
+			else if (item.completed && item.winner === app.my_name) { result.textContent = "내가 낙찰 · " + format_money(item.amount); used += Number(item.amount) || 0; if (plan[value.id]) planned_and_won += 1; }
+			else if (item.completed && item.winner) result.textContent = item.winner + " 낙찰 · " + format_money(item.amount);
+			else if (item.completed) result.textContent = "유찰";
+			else if (item.active) result.textContent = "경매 중";
+			else result.textContent = "대기";
+		});
+		update_plan_total();
+		const planned_count = Object.keys(plan).length;
+		set_text("plan_summary", app.game.status === "lobby" ? "계획한 품목 " + planned_count + "개" : "실제 사용 " + format_money(used) + " · 계획한 " + planned_count + "개 중 " + planned_and_won + "개 낙찰");
+		return { used: used, planned_count: planned_count, planned_and_won: planned_and_won };
+	}
+
+	/* ---------- 홈 (index.html) ---------- */
 	function status_label(status) {
 		if (status === "lobby") return "입장 받는 중";
 		if (status === "running") return "경매 진행 중";
 		return "종료";
 	}
 	async function load_rooms() {
-		if (role !== "app" || app.room_code) return;
+		if (screen !== "home") return;
 		try {
 			const result = await api("list_rooms", {});
 			render_rooms(result.rooms || []);
@@ -280,6 +428,7 @@
 			set_message("room_list_status", error.message, "error");
 		}
 	}
+	function open_saved(room_code, record) { window.location.href = page_url(screen_for_record(record), room_code); }
 	function render_rooms(rooms) {
 		const list = by_id("room_list");
 		const sessions = read_sessions();
@@ -296,7 +445,7 @@
 				const resume = make("button", "primary_button", "이어서 하기");
 				resume.type = "button";
 				resume.setAttribute("aria-label", room.title + " 이어서 하기");
-				resume.addEventListener("click", function () { enter_room(room.room_code, saved); });
+				resume.addEventListener("click", function () { open_saved(room.room_code, saved); });
 				actions.append(resume);
 			} else if (room.status === "lobby") {
 				const choose = make("button", "secondary_button", "이 방 선택");
@@ -336,59 +485,18 @@
 			const resume = make("button", "primary_button", "이어서 하기");
 			resume.type = "button";
 			resume.setAttribute("aria-label", (record.title || "가치관 경매게임") + " 이어서 하기");
-			resume.addEventListener("click", function () { enter_room(code, record); });
+			resume.addEventListener("click", function () { open_saved(code, record); });
 			const remove = make("button", "secondary_button", "기록 지우기");
 			remove.type = "button";
 			remove.setAttribute("aria-label", (record.title || "가치관 경매게임") + " 기록을 이 기기에서 지우기");
-			remove.addEventListener("click", function () { forget_session(code); render_resume(); load_rooms(); });
+			remove.addEventListener("click", function () { forget_session(code); render_resume(); load_rooms(); by_id("lobby_title").focus(); });
 			actions.append(resume, remove);
 			li.append(actions);
 			list.append(li);
 		});
 	}
-	function start_lobby_polling() {
-		window.clearInterval(app.lobby_timer);
-		load_rooms();
-		app.lobby_timer = window.setInterval(function () { if (document.visibilityState === "visible") load_rooms(); }, 15000);
-	}
-	async function enter_room(room_code, record) {
-		window.clearInterval(app.lobby_timer);
-		app.room_code = room_code;
-		app.kind = record.kind;
-		app.token = record.token || "";
-		app.participant_id = record.participant_id || "";
-		app.moderator_token = record.moderator_token || "";
-		app.my_name = record.name || "";
-		app.game = null;
-		window.history.replaceState(null, "", page_url("index.html", room_code));
-		show_view(app.kind === "host" ? "host_view" : "player_view");
-		if (app.kind === "player") by_id("my_name").textContent = app.my_name;
-		show_connection("error", "게임 방 연결 중");
-		if (!await refresh_state()) {
-			const message = by_id(view_message_id()).textContent;
-			leave_room();
-			if (/인증|찾을 수 없습니다|만료/.test(message)) forget_session(room_code);
-			render_resume();
-			set_message("join_message", message || "방에 들어가지 못했습니다.", "error");
-			return;
-		}
-		connect_live();
-		if (app.kind === "host") apply_layout(read_layout(), false);
-		const heading = by_id(app.kind === "host" ? "host_room_title" : "player_room_title");
-		heading.setAttribute("tabindex", "-1");
-		heading.focus();
-	}
-	function leave_room() {
-		close_live();
-		app.room_code = ""; app.kind = ""; app.token = ""; app.participant_id = ""; app.moderator_token = ""; app.game = null;
-		apply_layout("control", false);
-		window.history.replaceState(null, "", page_url("index.html", ""));
-		show_view("lobby_view");
-		show_connection("", "준비됨");
-		render_resume();
-		start_lobby_polling();
-	}
-	function setup_lobby() {
+	function setup_home() {
+		by_id("lobby_title").setAttribute("tabindex", "-1");
 		by_id("refresh_rooms").addEventListener("click", load_rooms);
 		by_id("join_form").addEventListener("submit", async function (event) {
 			event.preventDefault();
@@ -397,17 +505,15 @@
 			const name = by_id("join_name").value.trim();
 			const saved = read_sessions()[code];
 			const button = event.submitter;
+			if (saved && saved.kind === "player") { open_saved(code, saved); return; }
 			if (button) button.disabled = true;
 			try {
-				if (saved && saved.kind === "player") { await enter_room(code, saved); return; }
 				const joined = await api("join", { room_code: code, name: name });
 				const state = await api("state", { room_code: code, token: joined.token });
-				const record = { kind: "player", token: joined.token, participant_id: joined.participant_id, name: joined.name, title: state.title };
-				save_session(code, record);
-				await enter_room(code, record);
+				save_session(code, { kind: "player", token: joined.token, participant_id: joined.participant_id, name: joined.name, title: state.title });
+				window.location.href = page_url("waiting.html", code);
 			} catch (error) {
 				set_message("join_message", error.message, "error");
-			} finally {
 				if (button) button.disabled = false;
 			}
 		});
@@ -424,12 +530,10 @@
 					listed: by_id("create_listed").checked
 				});
 				by_id("create_password").value = "";
-				const record = { kind: "host", moderator_token: created.moderator_token, name: created.host_name, title: created.title };
-				save_session(created.room_code, record);
-				await enter_room(created.room_code, record);
+				save_session(created.room_code, { kind: "host", moderator_token: created.moderator_token, name: created.host_name, title: created.title });
+				window.location.href = page_url("host.html", created.room_code);
 			} catch (error) {
 				set_message("create_message", error.message, "error");
-			} finally {
 				if (button) button.disabled = false;
 			}
 		});
@@ -441,56 +545,78 @@
 				const login = await api("moderator_login", { room_code: code, password: by_id("host_login_password").value });
 				by_id("host_login_password").value = "";
 				const state = await api("state", { room_code: code });
-				const record = { kind: "host", moderator_token: login.moderator_token, name: state.host_name, title: state.title };
-				save_session(code, record);
-				await enter_room(code, record);
+				save_session(code, { kind: "host", moderator_token: login.moderator_token, name: state.host_name, title: state.title });
+				window.location.href = page_url("host.html", code);
 			} catch (error) {
 				set_message("host_login_message", error.message, "error");
 			}
 		});
-		by_id("player_leave").addEventListener("click", leave_room);
-		by_id("host_leave").addEventListener("click", leave_room);
+		render_resume();
+		const requested = room_param();
+		if (url_param("notice") === "expired") set_message("join_message", "이전 입장 기록을 확인할 수 없어 지웠습니다. 다시 입장해 주세요.", "error");
+		else if (url_param("notice") === "left") set_message("join_message", "방에서 나왔습니다. 다른 방을 고르거나 다시 입장할 수 있어요.", "success");
+		if (requested) {
+			by_id("join_room_code").value = requested;
+			by_id("host_login_room").value = requested;
+			if (!url_param("notice")) set_message("join_message", "방 코드가 입력되었습니다. 이름을 입력하고 입장하세요.", "success");
+		}
+		show_connection("", "준비됨");
+		load_rooms();
+		app.lobby_timer = window.setInterval(function () { if (document.visibilityState === "visible") load_rooms(); }, 15000);
 	}
 
-	/* ---------- 참가자 화면 ---------- */
-	function me_in_game() {
-		return (app.game.participants || []).find(function (person) { return person.id === app.participant_id; }) || null;
+	/* ---------- 게임 대기 (waiting.html) ---------- */
+	renderers.waiting = function () {
+		const game = app.game;
+		draw_room_heading("게임 대기");
+		set_text("my_name", app.my_name);
+		const count = (game.participants || []).length;
+		set_text("people_count", count + "명 입장");
+		draw_participants("participant_list");
+		draw_plan(true);
+	};
+	function setup_waiting() {
+		by_id("leave_button").addEventListener("click", async function () {
+			if (!window.confirm("방에서 나가 홈으로 갈까요? 다시 들어오려면 이름을 다시 입력해야 합니다.")) return;
+			app.leaving = true;
+			const button = by_id("leave_button");
+			button.disabled = true;
+			try { await api("leave", { room_code: app.room_code, token: app.token }); }
+			catch (error) {
+				/* 그 사이 게임이 시작되었다면 나가지 않고 게임 화면으로 갑니다. */
+				if (/이미 시작/.test(error.message)) { app.leaving = false; button.disabled = false; set_message("screen_message", error.message, "error"); refresh_state(); return; }
+			}
+			close_live();
+			try { localStorage.removeItem(plan_key()); } catch (error) { /* 무시 */ }
+			forget_session(app.room_code);
+			window.location.replace(page_url("index.html", app.room_code, { notice: "left" }));
+		});
 	}
-	function render_player() {
+
+	/* ---------- 게임 중 (play.html) ---------- */
+	renderers.play = function () {
 		const game = app.game;
 		const me = me_in_game();
 		const balance = game.my_balance === null || game.my_balance === undefined ? null : Number(game.my_balance);
 		const is_leader = Boolean(game.is_highest_bidder);
-		by_id("player_room_title").textContent = game.title;
-		by_id("player_room_host").textContent = "사회자 " + game.host_name;
-		document.title = game.title + " | 가치관 경매게임";
-		if (me) { app.my_name = me.name; by_id("my_name").textContent = me.name; }
-		if (balance !== null) by_id("my_balance").textContent = format_money(balance);
+		draw_room_heading("경매 진행 중");
+		set_text("my_name", app.my_name);
+		if (balance !== null) set_text("my_balance", format_money(balance));
 		const active = game.active_item;
 		const form = by_id("bid_form");
-		by_id("current_leader").textContent = leader_text(active, app.my_name);
+		set_text("current_leader", leader_text(active, app.my_name));
 		by_id("current_leader").dataset.me = active && is_leader ? "true" : "false";
-		if (game.status === "lobby") {
-			by_id("round_status").textContent = "참가자 입장 중";
-			by_id("current_item_name").textContent = "사회자가 게임을 시작하면 경매 품목이 표시됩니다.";
-			by_id("current_bid_summary").textContent = "다른 참가자가 입장하는 동안 잠시 기다려 주세요.";
-			form.hidden = true;
-		} else if (game.status === "finished") {
-			by_id("round_status").textContent = "게임 종료";
-			by_id("current_item_name").textContent = "함께해 주셔서 감사합니다.";
-			by_id("current_leader").textContent = "";
-			by_id("current_bid_summary").textContent = "아래 '나의 입찰 계획과 결과'에서 계획과 실제 선택을 비교해 보세요.";
-			form.hidden = true;
-		} else if (!active) {
-			by_id("round_status").textContent = "다음 품목 준비 중";
-			by_id("current_item_name").textContent = "사회자가 다음 경매 품목을 열고 있습니다. 입찰 계획을 적어 두세요.";
-			by_id("current_leader").textContent = "";
-			by_id("current_bid_summary").textContent = "현재 잔액 " + (balance !== null ? format_money(balance) : "확인 중");
+		const completed = (game.items || []).filter(function (item) { return item.completed; }).length;
+		if (!active) {
+			set_text("round_status", "다음 품목 준비 중 · 완료 " + completed + " / " + (game.items || []).length);
+			set_text("current_item_name", "사회자가 다음 경매 품목을 열고 있습니다.");
+			set_text("current_leader", "");
+			set_text("current_bid_summary", "현재 잔액 " + (balance !== null ? format_money(balance) : "확인 중"));
 			form.hidden = true;
 		} else {
-			by_id("round_status").textContent = "현재 경매 품목";
-			by_id("current_item_name").textContent = active.name;
-			by_id("current_bid_summary").textContent = is_leader ? "다른 참가자가 더 높게 부르면 다시 입찰할 수 있어요." : "다음 입찰은 " + format_money(active.next_bid) + "부터 가능합니다.";
+			set_text("round_status", "현재 경매 품목 · " + (completed + 1) + "번째 / " + (game.items || []).length);
+			set_text("current_item_name", active.name);
+			set_text("current_bid_summary", is_leader ? "다른 참가자가 더 높게 부르면 다시 입찰할 수 있어요." : "다음 입찰은 " + format_money(active.next_bid) + "부터 가능합니다.");
 			const can_bid = me && !is_leader && balance !== null && balance >= active.next_bid;
 			form.hidden = !can_bid;
 			if (can_bid) {
@@ -500,29 +626,29 @@
 				amount.step = String(game.bid_step);
 				amount.max = String(balance);
 				if (amount.dataset.activeKey !== active_key || Number(amount.value) < active.next_bid) { amount.value = String(active.next_bid); amount.dataset.activeKey = active_key; }
-				by_id("bid_hint").textContent = "다음 입찰 가능 금액 " + format_money(active.next_bid) + " · 입찰 단위 " + format_money(game.bid_step);
+				set_text("bid_hint", "다음 입찰 가능 금액 " + format_money(active.next_bid) + " · 입찰 단위 " + format_money(game.bid_step) + " · 내 잔액 " + format_money(balance));
 			} else if (me && !is_leader && balance !== null && balance < active.next_bid) {
-				by_id("current_bid_summary").textContent = "잔액이 다음 입찰 금액보다 적어 이번 품목은 지켜보며 응원해 주세요.";
+				set_text("current_bid_summary", "잔액이 다음 입찰 금액보다 적어 이번 품목은 지켜보며 응원해 주세요.");
 			}
 		}
-		draw_participants("player_participant_list");
-		draw_bids("player_recent_bids");
-		draw_sales("player_sales");
-		draw_scope("player_scope");
-		draw_plan(me);
-		draw_my_wins(me);
-	}
-	function setup_player() {
+		draw_participants("participant_list");
+		draw_bids("recent_bids");
+		draw_sales("sales_list");
+		draw_scope("scope_rows");
+		draw_plan(true);
+		draw_my_wins();
+	};
+	function setup_play() {
 		by_id("bid_form").addEventListener("submit", async function (event) {
 			event.preventDefault();
 			const button = event.submitter;
 			if (button) button.disabled = true;
 			try {
 				await api("place_bid", { room_code: app.room_code, token: app.token, amount: Number(by_id("bid_amount").value) });
-				set_message("participant_message", format_money(by_id("bid_amount").value) + " 입찰이 접수되었습니다.", "success");
+				set_message("screen_message", format_money(by_id("bid_amount").value) + " 입찰이 접수되었습니다.", "success");
 				await after_action();
 			} catch (error) {
-				set_message("participant_message", error.message, "error");
+				set_message("screen_message", error.message, "error");
 			} finally {
 				if (button) button.disabled = false;
 			}
@@ -534,134 +660,66 @@
 				const current = Number(amount.value) || minimum;
 				const next = current + Number(button.dataset.bidIncrement);
 				const balance = app.game ? Number(app.game.my_balance) : 0;
-				if (next > balance) { set_message("participant_message", "간편 추가 금액이 남은 잔액을 초과합니다. 직접 금액을 입력해 주세요.", "error"); return; }
+				if (next > balance) { set_message("screen_message", "간편 추가 금액이 남은 잔액을 초과합니다. 직접 금액을 입력해 주세요.", "error"); return; }
 				amount.value = String(next);
-				set_message("participant_message", "입찰 금액을 " + format_money(next) + "으로 설정했습니다.", "success");
+				set_message("screen_message", "입찰 금액을 " + format_money(next) + "으로 설정했습니다.", "success");
 			});
 		});
-	}
-	/* 입찰 계획: 표준 규칙의 '경매 전 예상 금액 적기'. 이 기기에만 저장합니다. */
-	function plan_key() { return "auction_plan_" + app.room_code + "_" + app.participant_id; }
-	function read_plan() {
-		try { return JSON.parse(localStorage.getItem(plan_key()) || "{}"); } catch (error) { return {}; }
-	}
-	function save_plan(plan) {
-		try { localStorage.setItem(plan_key(), JSON.stringify(plan)); } catch (error) { /* 저장할 수 없어도 화면 표시는 유지합니다. */ }
-	}
-	function update_plan_total() {
-		const plan = read_plan();
-		const total = Object.keys(plan).reduce(function (sum, key) { return sum + (Number(plan[key]) || 0); }, 0);
-		const status = by_id("plan_total");
-		status.textContent = "계획 합계 " + format_money(total) + " / 예산 " + format_money(starting_balance) + (total > starting_balance ? " · 예산보다 " + format_money(total - starting_balance) + " 많습니다." : " · 남는 계획 금액 " + format_money(starting_balance - total));
-		status.dataset.state = total > starting_balance ? "over" : "ok";
-	}
-	function draw_plan(me) {
-		const panel = by_id("plan_panel");
-		const items = app.game.items || [];
-		panel.hidden = !me || !items.length;
-		if (panel.hidden) return;
-		const body = by_id("plan_rows");
-		const signature = app.room_code + ":" + items.map(function (item) { return item.id; }).join(",");
-		const plan = read_plan();
-		if (body.dataset.signature !== signature) {
-			body.replaceChildren();
-			items.forEach(function (item, index) {
-				const row = make("tr");
-				row.dataset.valueId = String(item.id);
-				const head = make("th", "", (index + 1) + ". " + item.name);
-				head.scope = "row";
-				head.id = "plan_item_" + item.id;
-				const plan_cell = make("td");
-				const input = make("input", "plan_input");
-				input.type = "number"; input.inputMode = "numeric"; input.min = "0"; input.max = String(starting_balance); input.step = String(app.game.bid_step || 10000);
-				input.id = "plan_amount_" + item.id;
-				input.setAttribute("aria-labelledby", "plan_item_" + item.id + " plan_amount_heading");
-				input.value = plan[item.id] ? String(plan[item.id]) : "";
-				input.addEventListener("input", function () {
-					const next = read_plan();
-					const value = Number(input.value);
-					if (value > 0) next[item.id] = value; else delete next[item.id];
-					save_plan(next);
-					update_plan_total();
-				});
-				plan_cell.append(input);
-				row.append(head, plan_cell, make("td", "plan_result"));
-				body.append(row);
-			});
-			body.dataset.signature = signature;
-		}
-		let used = 0; let planned_and_won = 0;
-		items.forEach(function (item) {
-			const result = body.querySelector('tr[data-value-id="' + item.id + '"] .plan_result');
-			if (!result) return;
-			if (item.completed && item.winner === me.name) { result.textContent = "내가 낙찰 · " + format_money(item.amount); used += Number(item.amount) || 0; if (plan[item.id]) planned_and_won += 1; }
-			else if (item.completed && item.winner) result.textContent = item.winner + " 낙찰 · " + format_money(item.amount);
-			else if (item.completed) result.textContent = "유찰";
-			else if (item.active) result.textContent = "경매 중";
-			else result.textContent = "대기";
-		});
-		update_plan_total();
-		const planned_count = Object.keys(plan).filter(function (key) { return items.some(function (item) { return String(item.id) === key; }); }).length;
-		by_id("plan_summary").textContent = "실제 사용 " + format_money(used) + " · 계획한 " + planned_count + "개 중 " + planned_and_won + "개 낙찰";
-	}
-	function draw_my_wins(me) {
-		const list = by_id("my_wins");
-		list.replaceChildren();
-		const wins = me ? (app.game.items || []).filter(function (item) { return item.completed && item.winner === me.name; }) : [];
-		if (!wins.length) { add_empty_item(list, "아직 낙찰받은 가치가 없습니다."); return; }
-		wins.forEach(function (item) { add_list_item(list, item.name, format_money(item.amount)); });
 	}
 
-	/* ---------- 사회자 화면 ---------- */
-	function setup_item_picker() {
-		const picker = by_id("item_picker");
-		categories.forEach(function (category) {
-			const group = make("fieldset", "item_group");
-			group.dataset.category = category.key;
-			const legend = make("legend", "item_group_title");
-			legend.append(make("strong", "", category.short_name + " " + category.name), make("span", "", " · " + category.description));
-			const toggle = make("button", "secondary_button","이 영역 모두 선택/해제");
-			toggle.type = "button";
-			toggle.setAttribute("aria-label", category.name + " 영역 품목 모두 선택하거나 해제하기");
-			toggle.addEventListener("click", function () {
-				const inputs = Array.from(group.querySelectorAll("input"));
-				const select_all = inputs.some(function (input) { return !input.checked; });
-				inputs.forEach(function (input) { input.checked = select_all; });
-				update_picker_count();
-			});
-			const choices = make("div", "item_group_choices");
-			values.filter(function (item) { return item.category === category.key; }).forEach(function (item) {
-				const label = make("label", "item_choice");
-				const input = make("input");
-				input.type = "checkbox";
-				input.value = String(item.id);
-				input.checked = Boolean(item.selected);
-				label.append(input, make("span", "", item.name));
-				choices.append(label);
-			});
-			group.append(legend, toggle, choices);
-			picker.append(group);
-		});
-		picker.addEventListener("change", function () {
-			update_picker_count();
-			if (app.game && app.kind === "host") render_present_bar(app.game);
-		});
-		update_picker_count();
-	}
-	function update_picker_count() {
-		const parts = categories.map(function (category) {
-			return category.name + " " + document.querySelectorAll('#item_picker [data-category="' + category.key + '"] input:checked').length + "개";
-		});
-		by_id("picker_count").textContent = "선택한 품목 " + document.querySelectorAll("#item_picker input:checked").length + "개 (" + parts.join(" · ") + ")";
-	}
-	function render_host() {
+	/* ---------- 낙찰 축하 (sold.html) ---------- */
+	renderers.sold = function () {
 		const game = app.game;
-		by_id("host_room_title").textContent = game.title;
-		by_id("host_room_host").textContent = "사회자 " + game.host_name + " (나)";
+		const value_id = Number(url_param("item"));
+		const item = (game.items || []).find(function (entry) { return Number(entry.id) === value_id; });
+		/* 내가 낙찰받은 품목이 아니면 경매 화면으로 돌려보냅니다. */
+		if (!item || !item.completed || item.winner !== app.my_name) { go("play.html"); return; }
+		const value = value_by_id(value_id);
+		const short_name = value ? value.short_name : item.name;
+		document.title = short_name + " 낙찰 축하 | " + game.title + " | 가치관 경매게임";
+		set_text("room_host", game.title + " · 낙찰 축하");
+		set_text("screen_title", "축하합니다, " + app.my_name + "님!");
+		set_text("sold_lead", value ? value.lead : "");
+		set_text("sold_item", short_name + topic_particle(short_name) + " 낙찰받았어요");
+		set_text("sold_amount", format_money(item.amount));
+		set_text("sold_balance", game.my_balance === null || game.my_balance === undefined ? "-" : format_money(game.my_balance));
+		const quote = quotes[value_id];
+		const figure = by_id("sold_quote");
+		if (quote && quote.quote) {
+			set_text("sold_quote_text", quote.quote);
+			set_text("sold_quote_source", [quote.speaker, quote.source].filter(Boolean).join(", "));
+			figure.hidden = false;
+		} else figure.hidden = true;
+		const back = by_id("back_to_play");
+		back.href = page_url("play.html", app.room_code);
+	};
+
+	/* ---------- 게임 결과 (result.html) ---------- */
+	renderers.result = function () {
+		const game = app.game;
+		draw_room_heading("게임 결과");
+		const wins = my_wins();
+		const used = wins.reduce(function (sum, item) { return sum + (Number(item.amount) || 0); }, 0);
+		set_text("result_used", format_money(used));
+		set_text("result_left", "남은 잔액 " + format_money(game.my_balance === null || game.my_balance === undefined ? starting_balance - used : game.my_balance));
+		set_text("result_count", wins.length + "개");
+		draw_my_wins();
+		const plan_info = draw_plan(false);
+		const plan = read_plan();
+		const unplanned = wins.filter(function (item) { return !plan[item.id]; }).length;
+		set_text("result_plan_match", "계획한 " + plan_info.planned_count + "개 중 " + plan_info.planned_and_won + "개 낙찰 · 계획에 없던 낙찰 " + unplanned + "개");
+		draw_sales("sales_list");
+	};
+
+	/* ---------- 사회자 (host.html) ---------- */
+	renderers.host = function () {
+		const game = app.game;
+		set_text("host_room_title", game.title);
+		set_text("host_room_host", "사회자 " + game.host_name + " (나)");
 		document.title = game.title + " | 사회자 | 가치관 경매게임";
-		by_id("host_participant_count").textContent = (game.participants || []).length + "명 입장";
-		by_id("share_room_code").textContent = app.room_code;
-		by_id("share_url").textContent = page_url("index.html", app.room_code);
+		set_text("host_participant_count", (game.participants || []).length + "명 입장");
+		set_text("share_room_code", app.room_code);
+		set_text("share_url", page_url("index.html", app.room_code));
 		by_id("display_link").href = page_url("display.html", app.room_code);
 		by_id("selection_panel").hidden = game.status !== "lobby";
 		by_id("live_panel").hidden = game.status === "lobby";
@@ -672,10 +730,10 @@
 		} else {
 			const active = game.active_item;
 			const completed = game.items.filter(function (item) { return item.completed; }).length;
-			by_id("host_round_status").textContent = game.status === "finished" ? "게임 종료" : active ? "현재 경매 진행 중" : "다음 품목 진행 준비";
-			by_id("host_item_name").textContent = active ? active.name : game.status === "finished" ? "게임을 마쳤습니다. 전광판의 질문으로 이야기를 나눠 보세요." : "다음 품목을 열어 주세요.";
-			by_id("host_leader").textContent = active ? leader_text(active, "") : "";
-			by_id("host_bid_summary").textContent = active ? (active.highest_bid ? "다음 입찰은 " + format_money(active.next_bid) + "부터" : "첫 입찰 " + format_money(active.next_bid) + "부터") : "완료 " + completed + " / " + game.items.length + "개 품목";
+			set_text("host_round_status", game.status === "finished" ? "게임 종료" : active ? "현재 경매 진행 중 · " + (completed + 1) + "번째 / " + game.items.length : "다음 품목 진행 준비");
+			set_text("host_item_name", active ? active.name : game.status === "finished" ? "게임을 마쳤습니다. 전광판의 질문으로 이야기를 나눠 보세요." : "다음 품목을 열어 주세요.");
+			set_text("host_leader", active ? leader_text(active, "") : "");
+			set_text("host_bid_summary", active ? (active.highest_bid ? "다음 입찰은 " + format_money(active.next_bid) + "부터" : "첫 입찰 " + format_money(active.next_bid) + "부터") : "완료 " + completed + " / " + game.items.length + "개 품목");
 			const remaining = game.items.some(function (item) { return !item.completed; });
 			by_id("open_next_button").disabled = !!active || !remaining || game.status === "finished";
 			by_id("close_item_button").disabled = !active || game.status === "finished";
@@ -686,7 +744,7 @@
 		draw_sales("host_sales");
 		draw_scope("host_scope");
 		render_present_bar(game);
-	}
+	};
 	async function host_action(action, message, body) {
 		try {
 			await api(action, Object.assign({ room_code: app.room_code, moderator_token: app.moderator_token }, body || {}));
@@ -698,9 +756,9 @@
 			set_message("present_message", error.message, "error");
 		}
 	}
-
 	/* 화면 구성: control(조작 화면, 전광판은 따로) · split(전광판 + 조작판 나란히) · present(전광판 크게 + 아래 진행 막대) */
 	const layout_storage_key = "auction_host_layout";
+	const layout_names = { control: "조작 화면", split: "분할 화면", present: "발표 화면" };
 	function read_layout() {
 		try { const saved = localStorage.getItem(layout_storage_key); return ["control", "split", "present"].indexOf(saved) >= 0 ? saved : "control"; }
 		catch (error) { return "control"; }
@@ -709,20 +767,20 @@
 		try { localStorage.setItem(layout_storage_key, layout); } catch (error) { /* 저장하지 못해도 바로 적용합니다. */ }
 	}
 	function apply_layout(layout, move_focus) {
-		const in_room = app.kind === "host" && Boolean(app.room_code);
 		by_id("host_view").dataset.layout = layout;
-		document.body.dataset.hostLayout = in_room ? layout : "";
+		document.body.dataset.hostLayout = layout;
 		document.querySelectorAll('input[name="host_layout"]').forEach(function (input) { input.checked = input.value === layout; });
-		const show_stage = in_room && layout !== "control";
+		set_text("layout_current", "지금 화면 구성: " + layout_names[layout]);
+		const show_stage = layout !== "control";
 		by_id("host_stage").hidden = !show_stage;
-		by_id("present_bar").hidden = !(in_room && layout === "present");
+		by_id("present_bar").hidden = layout !== "present";
 		const frame = by_id("host_stage_frame");
 		const wanted = show_stage ? page_url("display.html", app.room_code) : "about:blank";
 		if (frame.dataset.src !== wanted) { frame.src = wanted; frame.dataset.src = wanted; }
 		if (layout !== "present" && document.fullscreenElement) document.exitFullscreen().catch(function () { /* 무시 */ });
 		if (!move_focus) return;
 		if (layout === "present") by_id("present_exit").focus();
-		else { const checked = document.querySelector('input[name="host_layout"]:checked'); if (checked) checked.focus(); }
+		else by_id("apply_layout_button").focus();
 	}
 	function render_present_bar(game) {
 		const active = game.active_item;
@@ -730,11 +788,11 @@
 		const remaining = items.some(function (item) { return !item.completed; });
 		const count = (game.participants || []).length;
 		let status;
-		if (game.status === "lobby") status = "참가자 " + count + "명 입장 · 품목 " + document.querySelectorAll("#item_picker input:checked").length + "개 선택됨";
+		if (game.status === "lobby") status = "참가자 " + count + "명 입장 · 품목 " + values.length + "개 모두 진행";
 		else if (game.status === "finished") status = "게임 종료";
 		else if (active) status = "경매 중: " + active.name + " · " + leader_text(active, "");
 		else status = "다음 품목 준비 · 완료 " + items.filter(function (item) { return item.completed; }).length + " / " + items.length;
-		by_id("present_status").textContent = status;
+		set_text("present_status", status);
 		const bar = by_id("present_bar");
 		const set = function (action, visible, disabled) {
 			const button = bar.querySelector('[data-host-action="' + action + '"]');
@@ -746,13 +804,13 @@
 		set("close_item", game.status === "running", !active);
 		set("finish", game.status === "running", !!active);
 	}
-	function setup_layout() {
-		document.querySelectorAll('input[name="host_layout"]').forEach(function (input) {
-			input.addEventListener("change", function () {
-				if (!input.checked) return;
-				save_layout(input.value);
-				apply_layout(input.value, input.value === "present");
-			});
+	function setup_host() {
+		/* 라디오를 고르는 것만으로는 화면을 바꾸지 않습니다(WCAG 3.2.2 입력 시 변화). 적용 버튼을 눌러야 바뀝니다. */
+		by_id("apply_layout_button").addEventListener("click", function () {
+			const checked = document.querySelector('input[name="host_layout"]:checked');
+			const layout = checked ? checked.value : "control";
+			save_layout(layout);
+			apply_layout(layout, true);
 		});
 		by_id("present_exit").addEventListener("click", function () { save_layout("control"); apply_layout("control", true); });
 		const targets = { start: "start_game_button", open_next: "open_next_button", close_item: "close_item_button", finish: "finish_game_button" };
@@ -772,17 +830,13 @@
 		});
 		by_id("copy_display_link").addEventListener("click", async function () {
 			const url = page_url("display.html", app.room_code);
-			try { await navigator.clipboard.writeText(url); set_message("host_message", "전광판 주소를 복사했습니다. TV·태블릿 등 다른 기기의 브라우저에서 열어 주세요.", "success"); }
-			catch (error) { window.prompt("다른 기기의 브라우저에서 이 전광판 주소를 열어 주세요.", url); }
+			try { await navigator.clipboard.writeText(url); set_message("host_message", "전광판 주소를 복사했습니다. 파티홀 TV의 브라우저에서 열어 주세요.", "success"); }
+			catch (error) { window.prompt("파티홀 TV의 브라우저에서 이 전광판 주소를 열어 주세요.", url); }
 		});
-	}
-	function setup_host() {
-		setup_item_picker();
-		setup_layout();
 		by_id("start_game_button").addEventListener("click", function () {
-			const selected = Array.from(document.querySelectorAll("#item_picker input:checked")).map(function (input) { return Number(input.value); });
-			if (!selected.length) { set_message("host_message", "경매 품목을 하나 이상 선택해 주세요.", "error"); return; }
-			host_action("start_game", "게임을 시작했습니다. 참가자들이 입찰 계획을 적을 시간을 준 뒤 첫 품목을 열어 주세요.", { value_ids: selected });
+			/* 매번 36개 품목을 모두 번호 순서대로 경매합니다. */
+			const all_ids = values.map(function (item) { return Number(item.id); });
+			host_action("start_game", "게임을 시작했습니다. 참가자들이 입찰 계획을 다시 확인할 시간을 준 뒤 첫 품목을 열어 주세요.", { value_ids: all_ids });
 		});
 		by_id("open_next_button").addEventListener("click", function () { host_action("open_next", "다음 품목을 열었습니다."); });
 		by_id("close_item_button").addEventListener("click", function () { host_action("close_item", "낙찰 결과를 저장했습니다."); });
@@ -795,9 +849,10 @@
 			try { await navigator.clipboard.writeText(url); set_message("host_message", "입장 링크를 복사했습니다.", "success"); }
 			catch (error) { window.prompt("참가자에게 이 입장 링크를 공유해 주세요.", url); }
 		});
+		apply_layout(read_layout(), false);
 	}
 
-	/* ---------- 전광판 ---------- */
+	/* ---------- 전광판 (display.html) ---------- */
 	function setup_sound() {
 		const button = by_id("sound_toggle");
 		button.addEventListener("click", function () {
@@ -805,7 +860,7 @@
 			if (app.sound_on && !app.sounds) app.sounds = { bid: new Audio("media/gold.mp3"), sold: new Audio("media/dageki1.mp3") };
 			button.setAttribute("aria-pressed", String(app.sound_on));
 			by_id("sound_icon").src = app.sound_on ? "icon/sound.svg" : "icon/sound_off.svg";
-			by_id("sound_label").textContent = app.sound_on ? "효과음 끄기" : "효과음 켜기";
+			set_text("sound_label", app.sound_on ? "효과음 끄기" : "효과음 켜기");
 			if (app.sound_on) play_sound("bid");
 		});
 	}
@@ -830,7 +885,7 @@
 			const result = make("span", "display_board_result");
 			const status = make("span", "display_board_status");
 			const detail = make("strong");
-			if (!item) { card.dataset.status = "unlisted"; status.textContent = "미출품"; }
+			if (!item) { card.dataset.status = "unlisted"; status.textContent = "대기"; }
 			else if (item.active) {
 				card.dataset.status = "current";
 				status.textContent = "경매 중";
@@ -847,9 +902,8 @@
 			} else if (item.completed) { card.dataset.status = "passed"; status.textContent = "유찰"; }
 			else { card.dataset.status = "waiting"; status.textContent = "대기"; }
 			result.append(status, detail);
-			const category = category_of(value);
 			card.dataset.category = value.category;
-			if (category) card.title = category.short_name + " " + category.name + " · " + value.name;
+			card.title = value.name;
 			card.append(make("span", "display_board_number", String(value.id).padStart(2, "0")), make("span", "display_board_name", value.short_name), result);
 			body.append(card);
 		});
@@ -875,84 +929,162 @@
 			}
 		}
 		const people = app.game.participants || [];
-		by_id("display_join_count").textContent = people.length + "명 입장";
-		by_id("display_join_names").textContent = people.length ? people.map(function (person) { return person.name; }).join(", ") : "아직 입장한 참가자가 없습니다.";
+		set_text("display_join_count", people.length + "명 입장");
+		set_text("display_join_names", people.length ? people.map(function (person) { return person.name; }).join(", ") : "아직 입장한 참가자가 없습니다.");
 	}
-	function render_display(previous_game) {
+	/* 낙찰 직후 board.html(가치관 목록)을 전광판 위에 8초 동안 띄웁니다. 사용자가 여닫는 창이 아닙니다. */
+	function show_board(newly_sold) {
+		const frame = by_id("board_frame");
+		if (!frame || !frame.contentWindow) return;
+		frame.contentWindow.postMessage({ type: "board_state", game: app.game, newly_sold: Array.from(newly_sold) }, window.location.origin);
+		frame.hidden = false;
+		restart_animation(frame, "is_showing");
+		window.clearTimeout(app.board_timer);
+		app.board_timer = window.setTimeout(hide_board, board_show_ms);
+	}
+	function hide_board() {
+		window.clearTimeout(app.board_timer);
+		const frame = by_id("board_frame");
+		if (frame) frame.hidden = true;
+	}
+	function newly_sold_between(previous_game, game) {
+		const newly = new Set();
+		if (!previous_game) return newly;
+		const before = new Set((previous_game.items || []).filter(function (item) { return item.completed; }).map(function (item) { return Number(item.id); }));
+		(game.items || []).forEach(function (item) { if (item.completed && item.winner && !before.has(Number(item.id))) newly.add(Number(item.id)); });
+		return newly;
+	}
+	renderers.display = function (previous_game) {
 		const game = app.game;
 		const active = game.active_item;
 		document.title = game.title + " | 전광판 | 가치관 경매게임";
-		by_id("display_title").textContent = game.title;
-		by_id("display_host").textContent = "사회자 " + game.host_name;
-		by_id("display_room_code").textContent = "방 코드 " + app.room_code;
-		by_id("display_bid_count").textContent = (game.bid_count || 0) + "번";
+		set_text("display_title", game.title);
+		set_text("display_host", "사회자 " + game.host_name);
+		set_text("display_room_code", "방 코드 " + app.room_code);
+		set_text("display_bid_count", (game.bid_count || 0) + "번");
 		if (game.status === "lobby") {
-			by_id("display_status").textContent = "참가자 입장을 기다리는 중";
-			by_id("display_item_name").textContent = "사회자가 게임을 시작하면 품목이 표시됩니다.";
+			set_text("display_status", "참가자 입장을 기다리는 중");
+			set_text("display_item_name", "사회자가 게임을 시작하면 품목이 표시됩니다.");
 		} else if (game.status === "finished") {
-			by_id("display_status").textContent = "게임 종료";
-			by_id("display_item_name").textContent = "함께해 주셔서 감사합니다.";
+			set_text("display_status", "게임 종료");
+			set_text("display_item_name", "함께해 주셔서 감사합니다.");
 		} else if (active) {
-			by_id("display_status").textContent = "현재 경매 품목";
-			by_id("display_item_name").textContent = active.name;
+			set_text("display_status", "현재 경매 품목");
+			set_text("display_item_name", active.name);
 		} else {
-			by_id("display_status").textContent = "다음 품목 준비 중";
-			by_id("display_item_name").textContent = "사회자가 다음 품목을 열고 있습니다.";
+			set_text("display_status", "다음 품목 준비 중");
+			set_text("display_item_name", "사회자가 다음 품목을 열고 있습니다.");
 		}
-		by_id("display_bidder").textContent = active && active.highest_bid ? active.highest_bidder_name || "참가자" : active ? "첫 입찰을 기다리는 중" : "-";
-		by_id("display_bid_amount").textContent = active && active.highest_bid ? format_money(active.highest_bid) : "";
+		set_text("display_bidder", active && active.highest_bid ? active.highest_bidder_name || "참가자" : active ? "첫 입찰을 기다리는 중" : "-");
+		set_text("display_bid_amount", active && active.highest_bid ? format_money(active.highest_bid) : "");
 		/* 새 최고가와 새 낙찰을 찾아 연출합니다. */
 		const previous_active = previous_game && previous_game.active_item;
 		if (active && active.highest_bid && (!previous_active || previous_active.id !== active.id || (previous_active.highest_bid || 0) < active.highest_bid)) {
 			if (previous_game) { restart_animation(by_id("display_bid"), "is_new_high"); play_sound("bid"); }
 		}
-		const newly_sold = new Set();
-		if (previous_game) {
-			const before = new Set((previous_game.items || []).filter(function (item) { return item.completed; }).map(function (item) { return Number(item.id); }));
-			(game.items || []).forEach(function (item) { if (item.completed && item.winner && !before.has(Number(item.id))) newly_sold.add(Number(item.id)); });
-			if (newly_sold.size) play_sound("sold");
-		}
+		const newly_sold = newly_sold_between(previous_game, game);
+		if (newly_sold.size) play_sound("sold");
 		draw_game_board(newly_sold);
+		if (newly_sold.size && game.status === "running") show_board(newly_sold);
+		else if ((active && !(previous_active && previous_active.id === active.id)) || game.status !== "running") hide_board();
 		draw_display_join();
 		by_id("display_closing").hidden = game.status !== "finished";
 		by_id("display_join").hidden = game.status !== "lobby";
 		const completed = (game.items || []).filter(function (item) { return item.completed; }).length;
-		by_id("display_progress").textContent = game.status === "lobby" ? (game.participants || []).length + "명 입장" : "경매 완료 " + completed + " / " + game.items.length + "개";
+		set_text("display_progress", game.status === "lobby" ? (game.participants || []).length + "명 입장" : "경매 완료 " + completed + " / " + game.items.length + "개");
+	};
+
+	/* ---------- 가치관 목록 (board.html) ---------- */
+	function draw_board(game, newly_sold) {
+		const items = game.items || [];
+		const by_value_id = new Map(items.map(function (item) { return [Number(item.id), item]; }));
+		const grid = by_id("board_grid");
+		grid.replaceChildren();
+		values.forEach(function (value) {
+			const item = by_value_id.get(Number(value.id));
+			const card = make("li", "board_card");
+			card.append(make("span", "board_lead", value.lead), make("span", "board_name", value.short_name));
+			if (item && item.completed && item.winner) {
+				card.dataset.status = "sold";
+				card.append(make("span", "board_result", item.winner + " · " + format_money(item.amount)));
+				const stamp = make("span", "board_stamp", "낙찰");
+				stamp.setAttribute("aria-hidden", "true");
+				if (newly_sold.has(Number(value.id))) { stamp.classList.add("is_newly_sold"); card.dataset.newly = "true"; }
+				card.append(stamp);
+			} else if (item && item.completed) {
+				card.dataset.status = "passed";
+				card.append(make("span", "board_result", "유찰"));
+			} else if (item && item.active) {
+				card.dataset.status = "current";
+				card.append(make("span", "board_result", "경매 중"));
+			} else card.dataset.status = "waiting";
+			grid.append(card);
+		});
+		const sold = items.filter(function (item) { return item.completed && item.winner; });
+		const total = sold.reduce(function (sum, item) { return sum + (Number(item.amount) || 0); }, 0);
+		const summary = by_id("board_summary");
+		summary.replaceChildren("전체 " + values.length + "개 중 ", make("strong", "", sold.length + "개 낙찰"), " · 낙찰 금액 합계 " + format_money(total));
+		const celebrate = by_id("board_celebrate");
+		const fresh = items.filter(function (item) { return newly_sold.has(Number(item.id)) && item.winner; })[0];
+		if (fresh) {
+			const value = value_by_id(fresh.id);
+			const name = value ? value.short_name : fresh.name;
+			celebrate.textContent = fresh.winner + "님, '" + name + "' 낙찰을 축하합니다!";
+			restart_animation(celebrate, "is_showing");
+		} else celebrate.textContent = "";
 	}
-	async function display_init() {
-		setup_sound();
-		app.room_code = room_param();
-		app.kind = "display";
-		if (!app.room_code) { show_connection("error", "방 코드가 링크에 없습니다."); return; }
-		if (await refresh_state()) connect_live();
+	function setup_board() {
+		if (url_param("embed")) {
+			document.body.dataset.embed = "true";
+			window.addEventListener("message", function (event) {
+				if (event.origin !== window.location.origin || !event.data || event.data.type !== "board_state") return;
+				draw_board(event.data.game, new Set(event.data.newly_sold || []));
+			});
+			return false;
+		}
+		return true;
 	}
+	renderers.board = function (previous_game) { draw_board(app.game, newly_sold_between(previous_game, app.game)); };
 
 	/* ---------- 시작 ---------- */
-	async function app_init() {
-		setup_lobby();
-		setup_player();
-		setup_host();
-		render_resume();
-		const requested = room_param();
-		const saved = requested ? read_sessions()[requested] : null;
-		if (saved) { await enter_room(requested, saved); return; }
-		if (requested) {
-			by_id("join_room_code").value = requested;
-			by_id("host_login_room").value = requested;
-			set_message("join_message", "방 코드가 입력되었습니다. 이름을 입력하고 입장하세요.", "success");
-		}
-		start_lobby_polling();
+	function redirect_home(notice) {
+		window.location.replace(page_url("index.html", app.room_code || room_param(), notice ? { notice: notice } : {}));
+	}
+	async function connect_room() {
+		if (await refresh_state()) connect_live();
 	}
 	async function init() {
 		try {
 			if (!values.length) throw new Error("품목 목록(js/auction_values.js)을 불러오지 못했습니다. 페이지를 새로 고쳐 주세요.");
 			api_base();
-			if (role === "display") await display_init();
-			else await app_init();
+			if (screen === "home") {
+				setup_home();
+				/* 이 기기에서 들어갔던 방 주소로 들어오면 바로 그 화면으로 이어 갑니다. */
+				const requested = room_param();
+				const saved = requested && !url_param("notice") ? read_sessions()[requested] : null;
+				if (saved) open_saved(requested, saved);
+				return;
+			}
+			app.room_code = room_param();
+			if (screen === "board" && !setup_board()) return;
+			if (!app.room_code) { if (screen === "display" || screen === "board") { show_connection("error", "방 코드가 링크에 없습니다."); return; } redirect_home(); return; }
+			if (screen === "display") { app.kind = "display"; setup_sound(); await connect_room(); return; }
+			if (screen === "board") { app.kind = "display"; await connect_room(); return; }
+			const record = read_sessions()[app.room_code];
+			const wanted_kind = screen === "host" ? "host" : "player";
+			if (!record || record.kind !== wanted_kind) { if (record) { window.location.replace(page_url(screen_for_record(record), app.room_code)); return; } redirect_home(); return; }
+			use_session(app.room_code, record);
+			save_session(app.room_code, {});
+			if (screen === "waiting") setup_waiting();
+			if (screen === "play") setup_play();
+			if (screen === "host") setup_host();
+			show_connection("error", "게임 방 연결 중");
+			await connect_room();
 		} catch (error) {
 			show_connection("error", "설정이 필요합니다");
-			if (role === "display") by_id("display_status").textContent = error.message;
-			else { set_message("join_message", error.message, "error"); set_message("room_list_status", error.message, "error"); }
+			report_error(error.message);
+			if (screen === "home") { set_message("join_message", error.message, "error"); set_message("room_list_status", error.message, "error"); }
+			if (screen === "display") set_text("display_status", error.message);
 		}
 	}
 	document.addEventListener("DOMContentLoaded", init);

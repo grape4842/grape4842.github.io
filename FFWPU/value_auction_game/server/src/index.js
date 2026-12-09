@@ -213,6 +213,18 @@ export class AuctionRoom extends DurableObject {
 		return { participant_id: id, token: token, name: display_name };
 	}
 
+	/* 게임 시작 전(입장 받는 중)에만 스스로 나갈 수 있습니다. 시작 뒤에는 입찰 기록을 지키기 위해 나갈 수 없습니다. */
+	async leave(token) {
+		const person = await this.participant_from_token(token);
+		if (!person) return { ok: true };
+		const game = this.require_game();
+		if (game.status !== "lobby") throw new GameError("게임이 이미 시작되어 나갈 수 없습니다.");
+		this.sql.exec("DELETE FROM participants WHERE id = ?", person.id);
+		this.broadcast();
+		await this.publish_summary();
+		return { ok: true };
+	}
+
 	async start_game(moderator_token, value_ids, client_key) {
 		await this.require_moderator(moderator_token, client_key);
 		const game = this.require_game();
@@ -506,6 +518,7 @@ export default {
 			let result;
 			if (action === "state") result = await room.state(body.token || null, body.moderator_token || null);
 			else if (action === "join") result = await room.join(body.name, client_key);
+			else if (action === "leave") result = await room.leave(body.token);
 			else if (action === "moderator_login") result = await room.moderator_login(body.password, client_key);
 			else if (action === "start_game") result = await room.start_game(body.moderator_token, body.value_ids, client_key);
 			else if (action === "open_next") result = await room.open_next(body.moderator_token, client_key);

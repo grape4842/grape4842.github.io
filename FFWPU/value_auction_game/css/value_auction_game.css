@@ -318,8 +318,15 @@ tr:has(.auction_item_value:checked) .value_number::after {
 
 /*PC*/
 @media screen and (width >= 1400px) {
+	/* 6×6 칸이 화면 높이를 고르게 나눠 써서 아래 여백이 남지 않게 합니다. */
 	#value_list {
-		grid-template-columns: repeat(6, 1fr);
+		grid-template-columns: repeat(6, minmax(0, 1fr));
+		grid-template-rows: repeat(6, minmax(0, 1fr));
+		place-items: stretch;
+		height: 100%;
+	}
+	#value_list .value_label {
+		min-height: 0;
 	}
 
 }

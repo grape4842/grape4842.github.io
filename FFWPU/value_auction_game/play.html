@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ko">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>경매 진행 중 | 가치관 경매게임</title>
+	<link rel="icon" href="img/ffwpu_logo_favicon/favicon-32x32.png" sizes="32x32">
+	<link rel="stylesheet" href="../../colors.css">
+	<link rel="stylesheet" href="../../font.css">
+	<link rel="stylesheet" href="../../root.css">
+	<link rel="stylesheet" href="css/value_auction_game.css">
+	<link rel="stylesheet" href="css/auction_app.css">
+</head>
+<body data-screen="play">
+	<a id="skipnav" href="#main">
+		본문 바로가기
+	</a>
+	<header class="app_header">
+		<div class="content_width app_header_inner">
+			<span class="app_header_title">가치관 경매게임</span>
+			<span class="connection_status" id="connection_status" role="status">연결 확인 중</span>
+		</div>
+	</header>
+	<main id="main" tabindex="-1">
+		<section class="content_width app_view game_panel" id="play_view" aria-labelledby="screen_title">
+			<div class="view_heading">
+				<div>
+					<p class="eyebrow" id="room_host">사회자</p>
+					<h1 id="screen_title" tabindex="-1">경매 진행 중</h1>
+				</div>
+			</div>
+			<div class="participant_summary">
+				<div>
+					<p class="eyebrow">내 이름</p>
+					<p class="my_name" id="my_name">참가자</p>
+				</div>
+				<div class="balance_card">
+					<span>남은 잔액</span>
+					<strong id="my_balance">1,000,000원</strong>
+					<small>시작 잔액 1,000,000원</small>
+				</div>
+			</div>
+			<div class="current_item_card" aria-live="polite">
+				<p class="eyebrow" id="round_status">경매 대기 중</p>
+				<h2 id="current_item_name">사회자가 경매를 시작하면 품목이 여기에 표시됩니다.</h2>
+				<p class="leader_line" id="current_leader">최고 입찰자를 기다리고 있습니다.</p>
+				<p id="current_bid_summary">입찰 상황은 모든 화면에 함께 보입니다.</p>
+			</div>
+			<form class="bid_form" id="bid_form" hidden>
+				<label for="bid_amount">입찰 금액</label>
+				<div class="quick_bid_controls" role="group" aria-label="입찰 금액 빠르게 추가">
+					<button class="secondary_button quick_bid_button" type="button" data-bid-increment="10000" aria-label="현재 입력 금액에 1만 원 추가">+1만 원</button>
+					<button class="secondary_button quick_bid_button" type="button" data-bid-increment="50000" aria-label="현재 입력 금액에 5만 원 추가">+5만 원</button>
+					<button class="secondary_button quick_bid_button" type="button" data-bid-increment="100000" aria-label="현재 입력 금액에 10만 원 추가">+10만 원</button>
+				</div>
+				<div class="bid_controls">
+					<input id="bid_amount" name="bid_amount" type="number" inputmode="numeric" min="10000" step="10000" aria-describedby="bid_hint" required>
+					<span>원</span>
+					<button class="primary_button" type="submit">입찰하기</button>
+				</div>
+				<p class="helper_text" id="bid_hint">입찰 금액은 보유 잔액 이하여야 합니다.</p>
+			</form>
+			<p class="form_message" id="screen_message" role="status"></p>
+			<section class="inner_panel" id="plan_panel" aria-labelledby="plan_title">
+				<h2 id="plan_title">나의 입찰 계획과 결과</h2>
+				<p class="helper_text">계획은 이 기기에만 저장됩니다. 경매 중에도 고칠 수 있어요.</p>
+				<p class="plan_total" id="plan_total" role="status"></p>
+				<div class="table_scroll" role="region" aria-labelledby="plan_title" tabindex="0">
+					<table class="scope_table plan_table">
+						<caption class="sr_only">품목별 계획 금액과 실제 경매 결과</caption>
+						<thead>
+							<tr>
+								<th scope="col">가치관</th>
+								<th scope="col" id="plan_amount_heading">계획 금액(원)</th>
+								<th scope="col">실제 결과</th>
+							</tr>
+						</thead>
+						<tbody id="plan_rows"></tbody>
+					</table>
+				</div>
+				<p class="plan_summary" id="plan_summary"></p>
+			</section>
+			<section class="inner_panel" aria-labelledby="my_wins_title">
+				<h2 id="my_wins_title">내가 낙찰받은 가치</h2>
+				<ol class="activity_list" id="my_wins"></ol>
+			</section>
+			<div class="two_column">
+				<section class="inner_panel" aria-labelledby="people_title">
+					<h2 id="people_title">현재 참가자</h2>
+					<ul class="participant_list" id="participant_list"></ul>
+				</section>
+				<section class="inner_panel" aria-labelledby="bids_title">
+					<h2 id="bids_title">최근 입찰</h2>
+					<ol class="activity_list" id="recent_bids"></ol>
+				</section>
+			</div>
+			<section class="inner_panel" aria-labelledby="scope_title">
+				<h2 id="scope_title">이번 경매 품목 진행 상황</h2>
+				<div class="table_scroll" role="region" aria-labelledby="scope_title" tabindex="0">
+					<table class="scope_table">
+						<caption class="sr_only">선택된 경매 품목과 현재 진행 상태</caption>
+						<thead>
+							<tr>
+								<th scope="col">순서</th>
+								<th scope="col">가치관</th>
+								<th scope="col">진행 상태</th>
+							</tr>
+						</thead>
+						<tbody id="scope_rows"></tbody>
+					</table>
+				</div>
+			</section>
+			<section class="inner_panel" aria-labelledby="sales_title">
+				<h2 id="sales_title">낙찰 기록</h2>
+				<ol class="activity_list" id="sales_list"></ol>
+				<details class="rule_summary">
+				<summary>게임 규칙 요약</summary>
+				<ul>
+					<li>공개 입찰로 진행합니다. 최고 입찰자 이름과 금액은 모든 화면에 실시간으로 보입니다.</li>
+					<li>모두 가상 1,000,000원으로 시작합니다. 실제 돈이 아닙니다.</li>
+					<li>36개 품목을 1번부터 차례대로 모두 경매합니다.</li>
+					<li>최소 입찰과 입찰 단위는 10,000원이며, 현재 최고가보다 높게 입찰해야 합니다.</li>
+					<li>잔액보다 많이 입찰할 수 없고, 접수된 입찰은 취소할 수 없습니다.</li>
+					<li>사회자가 마감하면 최고 입찰자가 낙찰되고 그 금액만 차감됩니다. 입찰이 없으면 유찰됩니다.</li>
+					<li>같은 금액이면 먼저 접수된 입찰이 유효합니다.</li>
+					<li>남은 금액은 순위나 보상에 쓰지 않습니다. 끝난 뒤 계획과 실제 선택을 비교하며 이야기를 나눕니다.</li>
+				</ul>
+			</details>
+		</section>
+	</main>
+	<script src="js/auction_values.js"></script>
+	<script src="js/auction_quotes.js"></script>
+	<script src="js/auction_config.js"></script>
+	<script src="js/auction_app.js"></script>
+</body>
+</html>

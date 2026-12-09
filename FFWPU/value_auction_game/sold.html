@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>낙찰 축하 | 가치관 경매게임</title>
+	<link rel="icon" href="img/ffwpu_logo_favicon/favicon-32x32.png" sizes="32x32">
+	<link rel="stylesheet" href="../../colors.css">
+	<link rel="stylesheet" href="../../font.css">
+	<link rel="stylesheet" href="../../root.css">
+	<link rel="stylesheet" href="css/value_auction_game.css">
+	<link rel="stylesheet" href="css/auction_app.css">
+</head>
+<body data-screen="sold">
+	<a id="skipnav" href="#main">
+		본문 바로가기
+	</a>
+	<header class="app_header">
+		<div class="content_width app_header_inner">
+			<span class="app_header_title">가치관 경매게임</span>
+			<span class="connection_status" id="connection_status" role="status">연결 확인 중</span>
+		</div>
+	</header>
+	<main id="main" tabindex="-1">
+		<section class="content_width app_view game_panel sold_view" id="sold_view" aria-labelledby="screen_title">
+			<div class="sold_celebration">
+				<p class="eyebrow" id="room_host">낙찰 축하</p>
+				<h1 id="screen_title" tabindex="-1">축하합니다!</h1>
+				<p class="sold_lead" id="sold_lead"></p>
+				<p class="sold_item" id="sold_item"></p>
+				<dl class="sold_numbers">
+					<div>
+						<dt>낙찰 금액</dt>
+						<dd id="sold_amount">-</dd>
+					</div>
+					<div>
+						<dt>남은 잔액</dt>
+						<dd id="sold_balance">-</dd>
+					</div>
+				</dl>
+			</div>
+			<figure class="sold_quote" id="sold_quote" hidden>
+				<figcaption class="sold_quote_title">참부모님 말씀</figcaption>
+				<blockquote>
+					<p id="sold_quote_text"></p>
+				</blockquote>
+				<p class="sold_quote_source">
+					<cite id="sold_quote_source"></cite>
+				</p>
+			</figure>
+			<p class="helper_text" id="sold_next">사회자가 다음 품목을 열면 경매 화면으로 자동으로 돌아갑니다.</p>
+			<a class="primary_button link_button" id="back_to_play" href="play.html">경매로 돌아가기</a>
+		</section>
+	</main>
+	<script src="js/auction_values.js"></script>
+	<script src="js/auction_quotes.js"></script>
+	<script src="js/auction_config.js"></script>
+	<script src="js/auction_app.js"></script>
+</body>
+</html>
