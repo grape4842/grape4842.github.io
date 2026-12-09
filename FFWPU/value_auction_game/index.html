@@ -74,9 +74,12 @@
 							<p class="helper_text" id="create_entry_password_help">4~20자. 참가자에게 방 이름과 함께 알려 주세요. 사회자 화면에서 다시 볼 수 있습니다.</p>
 							<label for="create_host_name">사회자 이름</label>
 							<input id="create_host_name" name="create_host_name" type="text" maxlength="20" autocomplete="nickname" required>
-							<label for="create_password">사회자 비밀번호 (선택)</label>
-							<input id="create_password" name="create_password" type="password" minlength="8" maxlength="64" autocomplete="new-password" aria-describedby="create_password_help">
-							<p class="helper_text" id="create_password_help">비워 두면 이 기기에서만 사회자를 할 수 있습니다. 다른 기기에서 이어서 진행하려면 8자 이상으로 정하세요.</p>
+							<label for="create_password">사회자 비밀번호</label>
+							<span class="password_field">
+								<input id="create_password" name="create_password" type="password" minlength="8" maxlength="64" autocomplete="new-password" spellcheck="false" aria-describedby="create_password_help" required>
+								<button class="secondary_button password_toggle" type="button" data-password-toggle="create_password" aria-pressed="false" aria-label="사회자 비밀번호 보이기">보기</button>
+							</span>
+							<p class="helper_text" id="create_password_help">8~64자, 입장 비밀번호와 다르게 정하세요. 이 기기가 꺼져도 다른 기기에서 방 이름과 이 비밀번호로 이어서 진행할 수 있습니다.</p>
 							<fieldset class="budget_picker" aria-describedby="create_budget_help">
 								<legend class="budget_picker_title">총 예산 <span>(참가자 한 사람당 가상 금액)</span></legend>
 								<div class="budget_options">

@@ -15,7 +15,12 @@ const game_rules = {
 	max_participants: 150,
 	max_bids: 5000,
 	max_sockets: 400,
-	lobby_visible_ms: 12 * 60 * 60 * 1000
+	lobby_visible_ms: 12 * 60 * 60 * 1000,
+	/* 마지막 입찰 뒤 자동 낙찰까지의 시간(초). 0은 끄기 */
+	auto_close_choices: [0, 30, 60, 90],
+	default_auto_close: 60,
+	/* 사회자가 누르는 마감 카운트다운(초) */
+	countdown_choices: [5, 10]
 };
 const room_code_pattern = /^[0-9A-F]{12}$/;
 const token_pattern = /^[0-9a-f]{64}$/;
@@ -54,6 +59,19 @@ function clean_name(value) {
 /* 방 이름으로 방을 찾을 때 쓰는 키입니다. 띄어쓰기 개수와 영문 대소문자는 구분하지 않습니다. */
 function room_name_key(value) {
 	return clean_name(value).replace(/\s+/g, " ").toLocaleLowerCase("ko-KR");
+}
+/* 사회자가 보낸 진행 설정을 확인합니다. 빠진 값은 지금 값(fallback)을 그대로 씁니다. */
+function read_settings(settings, fallback) {
+	const input = settings && typeof settings === "object" ? settings : {};
+	const result = Object.assign({}, fallback);
+	if (input.late_join !== undefined) result.late_join = input.late_join === true;
+	if (input.join_notice !== undefined) result.join_notice = input.join_notice === true;
+	if (input.auto_close_s !== undefined) {
+		const seconds = Number(input.auto_close_s);
+		if (game_rules.auto_close_choices.indexOf(seconds) < 0) throw new GameError("자동 낙찰 시간을 목록에서 골라 주세요.");
+		result.auto_close_s = seconds;
+	}
+	return result;
 }
 function read_token(value) {
 	return typeof value === "string" && token_pattern.test(value) ? value : null;
@@ -120,6 +138,18 @@ export class AuctionRoom extends DurableObject {
 		if (columns.indexOf("starting_balance") < 0) this.sql.exec("ALTER TABLE game ADD COLUMN starting_balance INTEGER");
 		if (columns.indexOf("entry_salt") < 0) this.sql.exec("ALTER TABLE game ADD COLUMN entry_salt TEXT");
 		if (columns.indexOf("entry_hash") < 0) this.sql.exec("ALTER TABLE game ADD COLUMN entry_hash TEXT");
+		/* 진행 설정과 마감 타이머
+		 * - late_join: 게임 중 입장 허용, join_notice: 전광판에 입장 안내 패널 띄우기
+		 * - auto_close_s: 마지막 입찰 뒤 자동 낙찰 시간(0은 끄기)
+		 * - deadline_at·deadline_kind: 지금 도는 마감 시각과 종류(idle: 마지막 입찰 뒤 자동 낙찰, countdown: 사회자 카운트다운)
+		 * - paused·paused_left: 일시정지 여부와 멈췄을 때 남아 있던 시간
+		 * - last_closed_order: 낙찰을 취소할 수 있는 품목(다음 품목을 열면 비웁니다), reopened: 취소되어 다시 열린 품목인지 */
+		const extra = {
+			late_join: "INTEGER NOT NULL DEFAULT 0", join_notice: "INTEGER NOT NULL DEFAULT 0", auto_close_s: "INTEGER NOT NULL DEFAULT 0",
+			deadline_at: "INTEGER", deadline_kind: "TEXT", paused: "INTEGER NOT NULL DEFAULT 0", paused_left: "INTEGER",
+			last_closed_order: "INTEGER", reopened: "INTEGER NOT NULL DEFAULT 0"
+		};
+		Object.keys(extra).forEach((name) => { if (columns.indexOf(name) < 0) this.sql.exec("ALTER TABLE game ADD COLUMN " + name + " " + extra[name]); });
 	}
 	budget(game) {
 		const amount = Number(game && game.starting_balance) || game_rules.starting_balance;
@@ -172,13 +202,14 @@ export class AuctionRoom extends DurableObject {
 		const entry_password = typeof settings.entry_password === "string" ? settings.entry_password : "";
 		if (title.length < 1 || title.length > 30) throw new GameError("방 이름은 1~30자로 입력해 주세요.");
 		if (entry_password.length < 4 || entry_password.length > 20) throw new GameError("입장 비밀번호는 4~20자로 정해 주세요.");
-		if (password && password === entry_password) throw new GameError("사회자 비밀번호는 입장 비밀번호와 다르게 정해 주세요.");
 		if (host_name.length < 1 || host_name.length > 20) throw new GameError("사회자 이름은 1~20자로 입력해 주세요.");
-		if (password && (password.length < 8 || password.length > 64)) throw new GameError("사회자 비밀번호는 비워 두거나 8~64자로 입력해 주세요.");
+		/* 사회자 기기가 꺼져도 다른 기기에서 이어서 진행할 수 있도록 사회자 비밀번호는 반드시 정합니다. */
+		if (password.length < 8 || password.length > 64) throw new GameError("사회자 비밀번호는 8~64자로 정해 주세요.");
+		if (password === entry_password) throw new GameError("사회자 비밀번호는 입장 비밀번호와 다르게 정해 주세요.");
 		const starting_balance = settings.starting_balance === undefined ? game_rules.starting_balance : Number(settings.starting_balance);
 		if (!game_rules.budgets[starting_balance]) throw new GameError("총 예산을 목록에서 골라 주세요.");
 		const salt = random_hex(16);
-		const hash = password ? await pbkdf2_hex(password, salt) : "";
+		const hash = await pbkdf2_hex(password, salt);
 		const entry_salt = random_hex(16);
 		const entry_hash = await entry_hash_hex(entry_password, entry_salt);
 		const now = Date.now();
@@ -246,7 +277,9 @@ export class AuctionRoom extends DurableObject {
 		const token_hash = await sha256_hex(token);
 		const game = this.require_game();
 		await this.check_entry_password(game, password, client_key);
-		if (game.status !== "lobby") throw new GameError("이미 게임이 시작되어 새로 입장할 수 없습니다. 사회자에게 확인해 주세요.");
+		/* 사회자가 '늦은 입장 허용'을 켜 두면 게임 중에도 처음 예산 그대로 들어올 수 있습니다. */
+		if (game.status === "finished") throw new GameError("이미 끝난 게임이라 입장할 수 없습니다.");
+		if (game.status !== "lobby" && !game.late_join) throw new GameError("이미 게임이 시작되어 새로 입장할 수 없습니다. 사회자에게 확인해 주세요.");
 		if (display_name.length < 1 || display_name.length > 20) throw new GameError("별명은 1~20자로 입력해 주세요.");
 		const count = this.sql.exec("SELECT COUNT(*) AS total FROM participants").toArray()[0].total;
 		if (count >= game_rules.max_participants) throw new GameError("참가 인원이 가득 찼습니다.");
@@ -272,7 +305,8 @@ export class AuctionRoom extends DurableObject {
 		return { ok: true };
 	}
 
-	async start_game(moderator_token, value_ids, client_key) {
+	/* 게임 시작. 사회자가 시작 설정 창에서 고른 늦은 입장 허용과 자동 낙찰 시간을 함께 저장합니다. */
+	async start_game(moderator_token, value_ids, client_key, settings) {
 		await this.require_moderator(moderator_token, client_key);
 		const game = this.require_game();
 		if (game.status !== "lobby") throw new GameError("이미 시작한 게임입니다.");
@@ -280,16 +314,32 @@ export class AuctionRoom extends DurableObject {
 		const unique_ids = Array.from(new Set(value_ids.map(Number)));
 		if (unique_ids.length !== value_ids.length || unique_ids.some(function (id) { return !Number.isInteger(id) || id < 1 || id > value_names.length; })) throw new GameError("경매 품목 정보가 올바르지 않습니다.");
 		if (this.sql.exec("SELECT COUNT(*) AS total FROM participants").toArray()[0].total < 1) throw new GameError("참가자가 한 명 이상 입장해야 시작할 수 있습니다.");
+		const options = read_settings(settings, { late_join: false, auto_close_s: game_rules.default_auto_close });
 		unique_ids.forEach((id, index) => {
 			this.sql.exec("INSERT INTO items (item_order, value_id, value_name) VALUES (?, ?, ?)", index + 1, id, value_names[id - 1]);
 		});
-		this.sql.exec("UPDATE game SET status = 'running' WHERE id = 1");
+		this.sql.exec("UPDATE game SET status = 'running', late_join = ?, auto_close_s = ?, join_notice = 0 WHERE id = 1", options.late_join ? 1 : 0, options.auto_close_s);
 		this.broadcast();
 		await this.publish_summary();
 		return { ok: true };
 	}
 
-	/* 사회자가 고른 품목(value_id)을 엽니다. 고르지 않으면 남은 품목 중 번호가 가장 빠른 것을 엽니다. */
+	/* 게임 중 설정 바꾸기: 늦은 입장 허용, 자동 낙찰 시간, 전광판 입장 안내 패널 */
+	async update_settings(moderator_token, client_key, settings) {
+		await this.require_moderator(moderator_token, client_key);
+		const game = this.require_game();
+		if (game.status !== "running") throw new GameError("게임 중에만 진행 설정을 바꿀 수 있습니다.");
+		const options = read_settings(settings, { late_join: Boolean(game.late_join), auto_close_s: game.auto_close_s, join_notice: Boolean(game.join_notice) });
+		const join_notice = options.late_join && options.join_notice;
+		this.sql.exec("UPDATE game SET late_join = ?, auto_close_s = ?, join_notice = ? WHERE id = 1", options.late_join ? 1 : 0, options.auto_close_s, join_notice ? 1 : 0);
+		/* 자동 낙찰 시간을 바꾸면, 카운트다운이 아닌 대기 타이머는 지금부터 새 시간으로 다시 셉니다. */
+		if (options.auto_close_s !== game.auto_close_s && game.active_order !== null && game.deadline_kind !== "countdown" && !game.paused) this.restart_idle_timer();
+		await this.schedule_alarm();
+		this.broadcast();
+		return { ok: true };
+	}
+
+	/* 사회자가 고른 품목(value_id)을 엽니다. 고르지 않으면 남은 품목 중 번호가 가장 빠른 것을 엽니다. 이때부터 직전 낙찰은 취소할 수 없습니다. */
 	async open_next(moderator_token, value_id, client_key) {
 		await this.require_moderator(moderator_token, client_key);
 		const game = this.require_game();
@@ -300,7 +350,9 @@ export class AuctionRoom extends DurableObject {
 			? this.sql.exec("SELECT item_order FROM items WHERE completed = 0 ORDER BY item_order LIMIT 1").toArray()[0]
 			: this.sql.exec("SELECT item_order FROM items WHERE completed = 0 AND value_id = ?", chosen).toArray()[0];
 		if (!next) throw new GameError(chosen === null ? "남은 품목이 없습니다. 게임 종료를 눌러 주세요." : "이미 경매를 마친 품목이거나 없는 품목입니다. 다른 품목을 골라 주세요.");
-		this.sql.exec("UPDATE game SET active_order = ?, highest_bid = NULL, highest_bidder = NULL WHERE id = 1", next.item_order);
+		this.sql.exec(`UPDATE game SET active_order = ?, highest_bid = NULL, highest_bidder = NULL, deadline_at = NULL, deadline_kind = NULL,
+			paused = 0, paused_left = NULL, last_closed_order = NULL, reopened = 0 WHERE id = 1`, next.item_order);
+		await this.schedule_alarm();
 		this.broadcast();
 		return { ok: true };
 	}
@@ -313,22 +365,76 @@ export class AuctionRoom extends DurableObject {
 		const game = this.require_game();
 		const current = this.sql.exec("SELECT balance FROM participants WHERE id = ?", person.id).toArray()[0];
 		const bid = Number(amount);
+		const now = Date.now();
 		if (game.status !== "running" || game.active_order === null) throw new GameError("현재 입찰 중인 품목이 없습니다.");
+		if (game.paused) throw new GameError("사회자가 잠시 멈췄습니다. 다시 시작하면 입찰할 수 있어요.");
+		if (game.deadline_at && now >= game.deadline_at) throw new GameError("시간이 끝나 마감되었습니다.");
 		if (person.id === game.highest_bidder) throw new GameError("현재 최고 입찰자입니다. 다른 참가자의 입찰을 기다려 주세요.");
 		const bid_step = this.budget(game).bid_step;
 		if (!Number.isInteger(bid) || bid < bid_step || bid <= (game.highest_bid || 0) || bid % bid_step !== 0) throw new GameError("다음 입찰 금액을 확인해 주세요.");
 		if (bid > current.balance) throw new GameError("보유 잔액보다 높은 금액은 입찰할 수 없습니다.");
 		if (this.sql.exec("SELECT COUNT(*) AS total FROM bids").toArray()[0].total >= game_rules.max_bids) throw new GameError("이 방의 입찰 기록이 가득 찼습니다.");
-		this.sql.exec("INSERT INTO bids (item_order, participant_id, amount, created_at) VALUES (?, ?, ?, ?)", game.active_order, person.id, bid, Date.now());
+		this.sql.exec("INSERT INTO bids (item_order, participant_id, amount, created_at) VALUES (?, ?, ?, ?)", game.active_order, person.id, bid, now);
 		this.sql.exec("UPDATE game SET highest_bid = ?, highest_bidder = ? WHERE id = 1", bid, person.id);
+		/* 자동 낙찰 시간은 새 입찰마다 처음부터 다시 셉니다. 사회자 카운트다운은 입찰이 들어와도 그대로 흐릅니다. */
+		if (game.deadline_kind !== "countdown") this.restart_idle_timer();
+		await this.schedule_alarm();
 		this.broadcast();
 		return { ok: true };
 	}
 
-	async close_item(moderator_token, client_key) {
+	/* 마지막 입찰 뒤 자동 낙찰 타이머를 지금부터 다시 셉니다. 입찰이 없거나 자동 낙찰을 껐으면 타이머를 멈춥니다. */
+	restart_idle_timer() {
+		const game = this.game();
+		const seconds = Number(game.auto_close_s) || 0;
+		if (game.highest_bid && seconds > 0) this.sql.exec("UPDATE game SET deadline_at = ?, deadline_kind = 'idle' WHERE id = 1", Date.now() + seconds * 1000);
+		else this.sql.exec("UPDATE game SET deadline_at = NULL, deadline_kind = NULL WHERE id = 1");
+	}
+
+	/* 방의 알람은 하나뿐이라, 마감 시각과 7일 보관 기한 중 빠른 쪽에 맞춥니다. */
+	async schedule_alarm() {
+		const game = this.game();
+		if (!game) return;
+		const deadline = game.deadline_at && !game.paused && game.active_order !== null ? game.deadline_at : Infinity;
+		await this.ctx.storage.setAlarm(Math.min(deadline, game.expires_at));
+	}
+
+	/* 사회자 카운트다운(5초·10초). 그사이 들어온 입찰도 받고, 0이 되는 순간의 최고 입찰자에게 낙찰합니다. 입찰이 없으면 유찰됩니다. */
+	async start_countdown(moderator_token, client_key, seconds) {
 		await this.require_moderator(moderator_token, client_key);
 		const game = this.require_game();
-		if (game.active_order === null) throw new GameError("마감할 품목이 없습니다.");
+		const length = Number(seconds);
+		if (game_rules.countdown_choices.indexOf(length) < 0) throw new GameError("카운트다운 시간을 다시 골라 주세요.");
+		if (game.status !== "running" || game.active_order === null) throw new GameError("진행 중인 품목이 없습니다.");
+		if (game.paused) throw new GameError("일시정지를 풀고 카운트다운을 시작해 주세요.");
+		this.sql.exec("UPDATE game SET deadline_at = ?, deadline_kind = 'countdown' WHERE id = 1", Date.now() + length * 1000);
+		await this.schedule_alarm();
+		this.broadcast();
+		return { ok: true };
+	}
+
+	/* 일시정지: 타이머와 입찰을 함께 멈춥니다. 다시 시작하면 멈췄을 때 남은 시간부터 이어서 셉니다. */
+	async set_paused(moderator_token, client_key, paused) {
+		await this.require_moderator(moderator_token, client_key);
+		const game = this.require_game();
+		if (game.status !== "running" || game.active_order === null) throw new GameError("진행 중인 품목이 없습니다.");
+		const now = Date.now();
+		if (paused && !game.paused) {
+			const left = game.deadline_at ? Math.max(game.deadline_at - now, 1000) : null;
+			this.sql.exec("UPDATE game SET paused = 1, paused_left = ?, deadline_at = NULL WHERE id = 1", left);
+		} else if (!paused && game.paused) {
+			this.sql.exec("UPDATE game SET paused = 0, deadline_at = ?, paused_left = NULL WHERE id = 1", game.paused_left ? now + game.paused_left : null);
+			if (!game.paused_left) this.sql.exec("UPDATE game SET deadline_kind = NULL WHERE id = 1");
+		}
+		await this.schedule_alarm();
+		this.broadcast();
+		return { ok: true };
+	}
+
+	/* 지금 품목을 낙찰(입찰이 없으면 유찰)로 마감합니다. 사회자 확정과 타이머 마감이 함께 씁니다. */
+	settle_item() {
+		const game = this.game();
+		if (!game || game.active_order === null) return false;
 		let winner_name = null;
 		if (game.highest_bidder) {
 			const winner = this.sql.exec("SELECT name FROM participants WHERE id = ?", game.highest_bidder).toArray()[0];
@@ -337,7 +443,40 @@ export class AuctionRoom extends DurableObject {
 		}
 		this.sql.exec("UPDATE items SET completed = 1, winner_name = ?, amount = ?, closed_at = ? WHERE item_order = ?",
 			winner_name, winner_name ? game.highest_bid : 0, Date.now(), game.active_order);
-		this.sql.exec("UPDATE game SET active_order = NULL, highest_bid = NULL, highest_bidder = NULL WHERE id = 1");
+		this.sql.exec(`UPDATE game SET last_closed_order = active_order, active_order = NULL, highest_bid = NULL, highest_bidder = NULL,
+			deadline_at = NULL, deadline_kind = NULL, paused = 0, paused_left = NULL, reopened = 0 WHERE id = 1`);
+		return true;
+	}
+
+	async close_item(moderator_token, client_key) {
+		await this.require_moderator(moderator_token, client_key);
+		const game = this.require_game();
+		if (game.active_order === null) throw new GameError("마감할 품목이 없습니다.");
+		this.settle_item();
+		await this.schedule_alarm();
+		this.broadcast();
+		return { ok: true };
+	}
+
+	/* 낙찰 취소: 다음 품목을 열기 전까지 직전 낙찰을 되돌립니다. 낙찰 금액을 돌려주고 품목을 다시 엽니다.
+	 * - keep: 입찰 기록을 살려 최고가와 최고 입찰자를 그대로 두고 그 위로 다시 받습니다.
+	 * - reset: 그 품목의 입찰 기록을 지우고 처음부터 다시 받습니다. */
+	async undo_close(moderator_token, client_key, mode) {
+		await this.require_moderator(moderator_token, client_key);
+		const game = this.require_game();
+		if (mode !== "keep" && mode !== "reset") throw new GameError("다시 여는 방법을 골라 주세요.");
+		if (game.status !== "running" || game.active_order !== null || game.last_closed_order === null) throw new GameError("취소할 수 있는 낙찰이 없습니다. 다음 품목을 열면 직전 낙찰은 취소할 수 없습니다.");
+		const order = game.last_closed_order;
+		const item = this.sql.exec("SELECT * FROM items WHERE item_order = ?", order).toArray()[0];
+		const last_bid = this.sql.exec("SELECT participant_id, amount FROM bids WHERE item_order = ? ORDER BY id DESC LIMIT 1", order).toArray()[0];
+		if (item.winner_name && last_bid) this.sql.exec("UPDATE participants SET balance = balance + ? WHERE id = ?", item.amount, last_bid.participant_id);
+		this.sql.exec("UPDATE items SET completed = 0, winner_name = NULL, amount = 0, closed_at = NULL WHERE item_order = ?", order);
+		if (mode === "reset") this.sql.exec("DELETE FROM bids WHERE item_order = ?", order);
+		const keep = mode === "keep" && last_bid;
+		this.sql.exec(`UPDATE game SET active_order = ?, highest_bid = ?, highest_bidder = ?, last_closed_order = NULL, reopened = 1,
+			deadline_at = NULL, deadline_kind = NULL, paused = 0, paused_left = NULL WHERE id = 1`, order, keep ? last_bid.amount : null, keep ? last_bid.participant_id : null);
+		this.restart_idle_timer();
+		await this.schedule_alarm();
 		this.broadcast();
 		return { ok: true };
 	}
@@ -346,10 +485,30 @@ export class AuctionRoom extends DurableObject {
 		await this.require_moderator(moderator_token, client_key);
 		const game = this.require_game();
 		if (game.active_order !== null) throw new GameError("진행 중인 품목을 먼저 낙찰 확정해 주세요.");
-		this.sql.exec("UPDATE game SET status = 'finished' WHERE id = 1");
+		this.sql.exec("UPDATE game SET status = 'finished', last_closed_order = NULL, join_notice = 0 WHERE id = 1");
 		this.broadcast();
 		await this.publish_summary();
 		return { ok: true };
+	}
+
+	/* 결과 인쇄와 CSV 내려받기에 쓰는 전체 기록. 사회자만 받을 수 있습니다. */
+	async export_results(moderator_token, client_key) {
+		await this.require_moderator(moderator_token, client_key);
+		const game = this.require_game();
+		const iso = function (time) { return time ? new Date(time).toISOString() : null; };
+		return {
+			title: game.title,
+			host_name: game.host_name,
+			starting_balance: this.budget(game).starting_balance,
+			items: this.sql.exec("SELECT value_id, value_name, completed, winner_name, amount, closed_at FROM items ORDER BY item_order").toArray().map(function (item) {
+				return { id: item.value_id, name: item.value_name, completed: Boolean(item.completed), winner: item.winner_name, amount: item.amount, closed_at: iso(item.closed_at) };
+			}),
+			participants: this.sql.exec("SELECT name, balance FROM participants ORDER BY joined_at").toArray(),
+			bids: this.sql.exec(`SELECT bids.created_at, participants.name, items.value_name, bids.amount FROM bids
+				LEFT JOIN participants ON participants.id = bids.participant_id LEFT JOIN items ON items.item_order = bids.item_order ORDER BY bids.id`).toArray().map(function (bid) {
+				return { created_at: iso(bid.created_at), name: bid.name, item: bid.value_name, amount: bid.amount };
+			})
+		};
 	}
 
 	async state(token, moderator_token) {
@@ -367,7 +526,20 @@ export class AuctionRoom extends DurableObject {
 		const active = items.find(function (item) { return item.item_order === game.active_order; });
 		const me = participant_id ? this.sql.exec("SELECT balance FROM participants WHERE id = ?", participant_id).toArray()[0] : null;
 		const iso = function (time) { return time ? new Date(time).toISOString() : null; };
+		const last_closed = game.last_closed_order !== null && game.active_order === null && game.status === "running"
+			? items.find(function (item) { return item.item_order === game.last_closed_order; }) : null;
 		return {
+			/* 기기마다 시계가 조금씩 달라서, 남은 시간은 서버 시각(server_time)을 기준으로 계산합니다. */
+			server_time: Date.now(),
+			settings: { late_join: Boolean(game.late_join), auto_close_s: Number(game.auto_close_s) || 0, join_notice: Boolean(game.join_notice) },
+			timer: active ? {
+				kind: game.deadline_kind || null,
+				ends_at: game.paused ? null : game.deadline_at || null,
+				paused: Boolean(game.paused),
+				paused_left: game.paused ? game.paused_left || null : null
+			} : null,
+			last_closed: last_closed ? { name: last_closed.value_name, winner: last_closed.winner_name, amount: last_closed.amount } : null,
+			reopened: Boolean(active && game.reopened),
 			room_code: game.room_code,
 			title: game.title,
 			host_name: game.host_name,
@@ -454,10 +626,18 @@ export class AuctionRoom extends DurableObject {
 		});
 	}
 
-	/* ---------- 7일 후 자동 삭제 ---------- */
+	/* ---------- 마감 타이머와 7일 후 자동 삭제 ----------
+	 * 알람은 방마다 하나라, 마감 시각이 되면 품목을 마감하고 다음 알람(다음 마감 또는 보관 기한)을 다시 맞춥니다. */
 	async alarm() {
 		const game = this.game();
-		if (game && Date.now() < game.expires_at) { await this.ctx.storage.setAlarm(game.expires_at); return; }
+		if (game && Date.now() < game.expires_at) {
+			if (game.status === "running" && game.active_order !== null && !game.paused && game.deadline_at && Date.now() >= game.deadline_at - 50) {
+				this.settle_item();
+				this.broadcast();
+			}
+			await this.schedule_alarm();
+			return;
+		}
 		this.ctx.getWebSockets().forEach(function (socket) { try { socket.close(4004, "expired"); } catch (error) { /* 무시 */ } });
 		if (game) { try { await this.env.GAME_LOBBY.get(this.env.GAME_LOBBY.idFromName("lobby")).remove(game.room_code); } catch (error) { console.error("lobby remove failed", error); } }
 		await this.ctx.storage.deleteAll();
@@ -625,7 +805,12 @@ export default {
 			else if (action === "join") result = await room.join(body.name, body.password, client_key);
 			else if (action === "leave") result = await room.leave(body.token);
 			else if (action === "moderator_login") result = await room.moderator_login(body.password, client_key);
-			else if (action === "start_game") result = await room.start_game(body.moderator_token, body.value_ids, client_key);
+			else if (action === "start_game") result = await room.start_game(body.moderator_token, body.value_ids, client_key, body.settings);
+			else if (action === "update_settings") result = await room.update_settings(body.moderator_token, client_key, body.settings);
+			else if (action === "start_countdown") result = await room.start_countdown(body.moderator_token, client_key, body.seconds);
+			else if (action === "set_paused") result = await room.set_paused(body.moderator_token, client_key, body.paused === true);
+			else if (action === "undo_close") result = await room.undo_close(body.moderator_token, client_key, body.mode);
+			else if (action === "export_results") result = await room.export_results(body.moderator_token, client_key);
 			else if (action === "open_next") result = await room.open_next(body.moderator_token, body.value_id, client_key);
 			else if (action === "close_item") result = await room.close_item(body.moderator_token, client_key);
 			else if (action === "finish_game") result = await room.finish_game(body.moderator_token, client_key);

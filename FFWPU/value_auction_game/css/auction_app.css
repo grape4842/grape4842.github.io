@@ -657,3 +657,30 @@ html:has(> .board_body) { overflow:hidden; scrollbar-width:none; }
 @media (forced-colors:active) {
 	.preview_screen, .preview_screen > span { border:1px solid CanvasText; }
 }
+
+/* ---------- 사회자: 대화상자(낙찰 취소, 게임 시작 설정) ---------- */
+.app_dialog { width:min(100% - 2rem, 32rem); max-width:none; max-height:calc(100dvh - 2rem); padding:1.5rem; overflow:auto; border:1px solid var(--auction_border); border-radius:1rem; color:var(--auction_text); background:var(--auction_surface); box-shadow:0 1rem 3rem rgb(0 0 0 / 0.3); }
+.app_dialog::backdrop { background:rgb(0 0 0 / 0.55); }
+.app_dialog h2 { margin:0 0 0.75rem; font-size:1.25rem; }
+.app_dialog p { margin:0 0 0.75rem; }
+.dialog_actions { display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:1rem; }
+.dialog_actions > * { flex:1 1 auto; }
+
+/* ---------- 사회자: 결과 보관 ---------- */
+.result_tool_actions { display:flex; flex-wrap:wrap; gap:0.5rem; margin-block:0.75rem; }
+.csv_options { display:grid; gap:0.5rem; margin:0 0 0.75rem; padding:0.75rem 1rem; border:1px solid var(--auction_border); border-radius:0.75rem; }
+.csv_options legend { padding-inline:0.25rem; font-weight:700; }
+.csv_options label { display:flex; align-items:center; gap:0.5rem; }
+.print_report { display:none; }
+@media print {
+	body[data-screen="host"] { background:#fff; }
+	body[data-screen="host"] > :not(.print_report) { display:none !important; }
+	body[data-screen="host"] .print_report { display:block; color:#000; background:#fff; font-size:11pt; }
+	.print_report h1 { margin:0 0 0.25rem; font-size:18pt; }
+	.print_report > p { margin:0 0 1rem; }
+	.print_report table { width:100%; margin-bottom:1.5rem; border-collapse:collapse; }
+	.print_report caption { padding-bottom:0.25rem; font-size:13pt; font-weight:700; text-align:left; }
+	.print_report th, .print_report td { padding:0.25rem 0.5rem; border:1px solid #555; text-align:left; vertical-align:top; }
+	.print_report thead th { background:#eee; }
+	.print_report tr { break-inside:avoid; }
+}

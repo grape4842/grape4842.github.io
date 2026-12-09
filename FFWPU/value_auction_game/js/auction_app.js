@@ -662,8 +662,11 @@
 	}
 
 	/* ---------- 게임 중 (play.html) ---------- */
-	renderers.play = function () {
+	renderers.play = function (previous_game) {
 		const game = app.game;
+		if (game.reopened && game.active_item && !(previous_game && previous_game.active_item && previous_game.active_item.id === game.active_item.id)) {
+			set_message("screen_message", "낙찰이 취소되어 '" + game.active_item.name + "' 입찰을 다시 받습니다.", "success");
+		}
 		const me = me_in_game();
 		const balance = game.my_balance === null || game.my_balance === undefined ? null : Number(game.my_balance);
 		const is_leader = Boolean(game.is_highest_bidder);
@@ -837,7 +840,12 @@
 			by_id("open_next_button").disabled = !!active || !remaining || game.status === "finished";
 			by_id("close_item_button").disabled = !active || game.status === "finished";
 			by_id("finish_game_button").disabled = game.status === "finished" || !!active;
+			const undo = by_id("undo_close_button");
+			undo.hidden = !game.last_closed;
+			by_id("undo_close_help").hidden = !game.last_closed;
+			if (game.last_closed) set_text("undo_close_help", "다음 품목을 열기 전까지 '" + game.last_closed.name + "' " + last_closed_text(game.last_closed) + "을 취소할 수 있습니다.");
 		}
+		by_id("result_tools").hidden = game.status === "lobby";
 		draw_participants("host_participant_list");
 		draw_bids("host_recent_bids");
 		draw_sales("host_sales");
@@ -923,8 +931,117 @@
 		by_id("present_item_field").hidden = game.status !== "running";
 		if (game.status === "running") draw_item_pickers(game);
 		set("close_item", game.status === "running", !active);
+		set("undo", Boolean(game.last_closed), false);
 		set("finish", game.status === "running", !!active);
 	}
+	function last_closed_text(last) {
+		return last.winner ? "낙찰(" + last.winner + " · " + format_money(last.amount) + ")" : "유찰";
+	}
+
+	/* ---------- 결과 보관: 인쇄와 CSV ---------- */
+	async function load_results() {
+		return api("export_results", { room_code: app.room_code, moderator_token: app.moderator_token });
+	}
+	/* 참가자별 정리: 낙찰 품목, 쓴 금액, 남은 잔액 */
+	function people_summary(results) {
+		return results.participants.map(function (person) {
+			const wins = results.items.filter(function (item) { return item.completed && item.winner === person.name; });
+			return { name: person.name, wins: wins.map(function (item) { return item.name; }), spent: wins.reduce(function (sum, item) { return sum + (Number(item.amount) || 0); }, 0), balance: person.balance };
+		});
+	}
+	function sold_rows(results) {
+		return results.items.filter(function (item) { return item.completed; }).sort(function (a, b) { return String(a.closed_at).localeCompare(String(b.closed_at)); });
+	}
+	function local_time(iso) {
+		return iso ? new Intl.DateTimeFormat("ko-KR", { dateStyle: "short", timeStyle: "medium" }).format(new Date(iso)) : "";
+	}
+	function draw_print_report(results) {
+		const report = by_id("print_report");
+		report.replaceChildren();
+		report.append(make("h1", "", results.title + " 결과"));
+		report.append(make("p", "", "사회자 " + results.host_name + " · 총 예산 " + format_money(results.starting_balance) + " · " + local_time(new Date().toISOString()) + " 기준"));
+		const table = function (caption, heads, rows) {
+			const node = make("table");
+			node.append(make("caption", "", caption));
+			const head_row = make("tr");
+			heads.forEach(function (text) { const cell = make("th", "", text); cell.scope = "col"; head_row.append(cell); });
+			const thead = make("thead");
+			thead.append(head_row);
+			const tbody = make("tbody");
+			rows.forEach(function (row) {
+				const tr = make("tr");
+				row.forEach(function (text, index) {
+					const cell = make(index === 0 ? "th" : "td", "", text);
+					if (index === 0) cell.scope = "row";
+					tr.append(cell);
+				});
+				tbody.append(tr);
+			});
+			if (!rows.length) { const tr = make("tr"); const cell = make("td", "", "기록이 없습니다."); cell.colSpan = heads.length; tr.append(cell); tbody.append(tr); }
+			node.append(thead, tbody);
+			report.append(node);
+		};
+		table("낙찰 결과", ["품목", "낙찰자", "낙찰가"], sold_rows(results).map(function (item) { return [item.name, item.winner || "유찰", item.winner ? format_money(item.amount) : "-"]; }));
+		table("참가자별 정리", ["이름", "낙찰 품목", "쓴 금액", "남은 잔액"], people_summary(results).map(function (person) {
+			return [person.name, person.wins.join(", ") || "없음", format_money(person.spent), format_money(person.balance)];
+		}));
+	}
+	/* CSV: 엑셀에서 한글이 깨지지 않도록 앞에 BOM을 붙이고, 칸 안의 쉼표·따옴표·줄바꿈은 따옴표로 감쌉니다.
+	 * 칸이 =, +, -, @로 시작하면 엑셀이 수식으로 읽지 않도록 앞에 '를 붙입니다. */
+	function csv_cell(value) {
+		let text = value === null || value === undefined ? "" : String(value);
+		if (/^[=+\-@\t\r]/.test(text)) text = "'" + text;
+		return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+	}
+	function build_csv(results, with_people, with_bids) {
+		const lines = [];
+		const add = function (row) { lines.push(row.map(csv_cell).join(",")); };
+		add([results.title + " 결과"]);
+		add(["낙찰 결과"]);
+		add(["순서", "품목", "낙찰자", "낙찰가(원)", "마감 시각"]);
+		sold_rows(results).forEach(function (item, index) { add([index + 1, item.name, item.winner || "유찰", item.winner ? item.amount : 0, local_time(item.closed_at)]); });
+		if (with_people) {
+			lines.push("");
+			add(["참가자별 정리"]);
+			add(["이름", "낙찰 품목", "쓴 금액(원)", "남은 잔액(원)"]);
+			people_summary(results).forEach(function (person) { add([person.name, person.wins.join(" / "), person.spent, person.balance]); });
+		}
+		if (with_bids) {
+			lines.push("");
+			add(["모든 입찰 기록"]);
+			add(["시각", "이름", "품목", "금액(원)"]);
+			results.bids.forEach(function (bid) { add([local_time(bid.created_at), bid.name || "", bid.item || "", bid.amount]); });
+		}
+		return "﻿" + lines.join("\r\n") + "\r\n";
+	}
+	function file_safe(text) { return String(text || "").replace(/[\\/:*?"<>|\s]+/g, "_").slice(0, 40); }
+	function setup_result_tools() {
+		by_id("print_results_button").addEventListener("click", async function () {
+			set_message("result_tools_message", "인쇄할 결과를 불러오는 중입니다.", "");
+			try {
+				draw_print_report(await load_results());
+				set_message("result_tools_message", "인쇄 창에서 'PDF로 저장'을 고르면 파일로 보관할 수 있습니다.", "success");
+				window.print();
+			} catch (error) { set_message("result_tools_message", error.message, "error"); }
+		});
+		by_id("csv_download_button").addEventListener("click", async function () {
+			set_message("result_tools_message", "CSV를 만드는 중입니다.", "");
+			try {
+				const results = await load_results();
+				const blob = new Blob([build_csv(results, by_id("csv_people").checked, by_id("csv_bids").checked)], { type: "text/csv;charset=utf-8" });
+				const link = make("a");
+				const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+				link.href = URL.createObjectURL(blob);
+				link.download = "가치관경매_" + file_safe(results.title) + "_" + stamp + ".csv";
+				document.body.append(link);
+				link.click();
+				link.remove();
+				window.setTimeout(function () { URL.revokeObjectURL(link.href); }, 10000);
+				set_message("result_tools_message", "CSV 파일을 내려받았습니다. 참가자 이름이 들어 있으니 보관에 주의해 주세요.", "success");
+			} catch (error) { set_message("result_tools_message", error.message, "error"); }
+		});
+	}
+
 	function setup_host() {
 		/* 라디오를 고르는 것만으로는 화면을 바꾸지 않습니다(WCAG 3.2.2 입력 시 변화). 적용 버튼을 눌러야 바뀝니다. */
 		by_id("apply_layout_button").addEventListener("click", function () {
@@ -934,7 +1051,7 @@
 			apply_layout(layout, true);
 		});
 		by_id("present_exit").addEventListener("click", function () { save_layout("control"); apply_layout("control", true); });
-		const targets = { start: "start_game_button", open_next: "open_next_button", close_item: "close_item_button", finish: "finish_game_button" };
+		const targets = { start: "start_game_button", open_next: "open_next_button", close_item: "close_item_button", undo: "undo_close_button", finish: "finish_game_button" };
 		by_id("present_bar").querySelectorAll("[data-host-action]").forEach(function (button) {
 			button.addEventListener("click", function () { by_id(targets[button.dataset.hostAction]).click(); });
 		});
@@ -970,7 +1087,31 @@
 		["next_item_select", "present_item_select"].forEach(function (id, index, ids) {
 			by_id(id).addEventListener("change", function () { by_id(ids[1 - index]).value = by_id(id).value; });
 		});
-		by_id("close_item_button").addEventListener("click", function () { host_action("close_item", "낙찰 결과를 저장했습니다."); });
+		/* 낙찰 확정 전에 누구에게 얼마에 낙찰되는지 한 번 확인합니다. */
+		by_id("close_item_button").addEventListener("click", function () {
+			const active = app.game && app.game.active_item;
+			if (!active) return;
+			const question = active.highest_bid
+				? "'" + active.name + "'" + topic_particle(active.name) + " " + (active.highest_bidder_name || "참가자") + "님께 " + format_money(active.highest_bid) + "에 낙찰할까요?"
+				: "'" + active.name + "'에 입찰이 없어 유찰됩니다. 마감할까요?";
+			if (!window.confirm(question)) return;
+			host_action("close_item", active.highest_bid ? "낙찰을 확정했습니다. 다음 품목을 열기 전까지 취소할 수 있습니다." : "유찰로 마감했습니다.");
+		});
+		by_id("undo_close_button").addEventListener("click", function () {
+			const last = app.game && app.game.last_closed;
+			if (!last) return;
+			set_text("undo_dialog_text", "'" + last.name + "' " + last_closed_text(last) + "을 취소하고 품목을 다시 열까요?");
+			const dialog = by_id("undo_dialog");
+			dialog.returnValue = "";
+			dialog.showModal();
+		});
+		by_id("undo_dialog").addEventListener("close", function () {
+			const mode = this.returnValue;
+			if (mode !== "keep" && mode !== "reset") { by_id("undo_close_button").focus(); return; }
+			host_action("undo_close", mode === "keep" ? "낙찰을 취소하고 기록을 살려 다시 열었습니다." : "낙찰을 취소하고 처음부터 다시 받습니다.", { mode: mode })
+				.then(function () { by_id("close_item_button").focus(); });
+		});
+		setup_result_tools();
 		by_id("finish_game_button").addEventListener("click", function () {
 			if (!window.confirm("게임을 종료할까요? 종료 후에는 다시 입찰할 수 없습니다.")) return;
 			host_action("finish_game", "게임을 종료했습니다.");
@@ -1130,7 +1271,7 @@
 			set_text("display_status", "게임 종료");
 			set_text("display_item_name", "함께해 주셔서 감사합니다.");
 		} else if (active) {
-			set_text("display_status", "현재 경매 품목");
+			set_text("display_status", game.reopened ? "낙찰 취소 · 다시 입찰을 받습니다" : "현재 경매 품목");
 			set_text("display_item_name", active.name);
 		} else {
 			set_text("display_status", "다음 품목 준비 중");

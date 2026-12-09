@@ -113,8 +113,25 @@
 						<div class="moderator_controls">
 							<button class="primary_button" id="open_next_button" type="button">이 품목 경매 시작</button>
 							<button class="secondary_button" id="close_item_button" type="button" disabled>현재 품목 낙찰 확정</button>
+							<button class="secondary_button" id="undo_close_button" type="button" aria-describedby="undo_close_help" hidden>직전 낙찰 취소</button>
 							<button class="danger_button" id="finish_game_button" type="button">게임 종료</button>
 						</div>
+						<p class="helper_text" id="undo_close_help" hidden></p>
+					</section>
+					<section class="inner_panel" id="result_tools" aria-labelledby="result_tools_title" hidden>
+						<h2 id="result_tools_title">결과 보관</h2>
+						<p class="helper_text">게임 기록은 방을 만든 뒤 7일이 지나면 지워집니다. 필요하면 인쇄(PDF로 저장)하거나 CSV로 내려받아 두세요.</p>
+						<div class="result_tool_actions">
+							<button class="primary_button" id="print_results_button" type="button">결과 인쇄</button>
+						</div>
+						<fieldset class="csv_options">
+							<legend>CSV에 담을 내용</legend>
+							<label><input type="checkbox" checked disabled> 낙찰 결과 (품목, 낙찰자, 낙찰가)</label>
+							<label><input type="checkbox" id="csv_people"> 참가자별 정리 (이름, 낙찰 품목, 쓴 금액, 남은 잔액)</label>
+							<label><input type="checkbox" id="csv_bids"> 모든 입찰 기록 (시각, 이름, 품목, 금액)</label>
+						</fieldset>
+						<button class="secondary_button" id="csv_download_button" type="button">CSV 내려받기 (엑셀용)</button>
+						<p class="form_message" id="result_tools_message" role="status"></p>
 					</section>
 					<div class="two_column">
 						<section class="inner_panel" aria-labelledby="host_people_title">
@@ -162,13 +179,28 @@
 					<button class="primary_button" type="button" data-host-action="start">게임 시작</button>
 					<button class="primary_button" type="button" data-host-action="open_next">이 품목 경매 시작</button>
 					<button class="secondary_button" type="button" data-host-action="close_item">낙찰 확정</button>
+					<button class="secondary_button" type="button" data-host-action="undo">낙찰 취소</button>
 					<button class="danger_button" type="button" data-host-action="finish">게임 종료</button>
 					<button class="secondary_button" type="button" id="present_fullscreen" aria-pressed="false">전체 화면</button>
 					<button class="secondary_button" type="button" id="present_exit">조작 화면으로</button>
 				</div>
 			</div>
 		</section>
+		<dialog class="app_dialog" id="undo_dialog" aria-labelledby="undo_dialog_title" aria-describedby="undo_dialog_text">
+			<form method="dialog">
+				<h2 id="undo_dialog_title">직전 낙찰 취소</h2>
+				<p id="undo_dialog_text"></p>
+				<p class="helper_text">낙찰 금액은 낙찰자에게 돌려주고 품목을 다시 엽니다. 참가자 화면과 전광판에도 다시 입찰을 받는다고 알립니다.</p>
+				<div class="dialog_actions">
+					<button class="primary_button" type="submit" value="keep">기록 살려서 다시 열기</button>
+					<button class="secondary_button" type="submit" value="reset">처음부터 다시 받기</button>
+					<button class="secondary_button" type="submit" value="cancel">닫기</button>
+				</div>
+			</form>
+		</dialog>
 	</main>
+	<!-- 결과 인쇄 때만 보이는 정리표. 화면에서는 숨깁니다. -->
+	<section class="print_report" id="print_report"></section>
 	<script src="js/auction_values.js"></script>
 	<script src="js/auction_quotes.js"></script>
 	<script src="js/auction_config.js"></script>
