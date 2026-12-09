@@ -19,6 +19,14 @@
 	color: var(--pure_black);
 }
 
+/* 같은 사이트 안 페이지 이동 시 부드러운 전환 (Chrome 126+, Safari 18.2+ / 미지원 브라우저는 무시)
+ * 동작 줄이기 설정 사용자에게는 적용하지 않습니다. */
+@media (prefers-reduced-motion: no-preference) {
+	@view-transition {
+		navigation: auto;
+	}
+}
+
 /* ==========================================================================
    레이어 밖: 숨김 텍스트 (페이지 CSS에 덮이지 않도록)
    ========================================================================== */
@@ -528,12 +536,48 @@
 		-webkit-tap-highlight-color: color-mix(in srgb, var(--default_purple) 20%, transparent);
 	}
 
+	/* 한글 줄바꿈: 단어 중간에서 끊지 않고(keep-all), URL처럼 긴 문자열은 넘칠 때만 끊기(break-word)
+	 * anywhere는 표 칸·flex 항목의 최소 폭까지 줄여 칸이 찌그러질 수 있어 break-word를 씁니다. */
+	:where(body) {
+		word-break: keep-all;
+		overflow-wrap: break-word;
+	}
+
+	/* 문단 마지막 줄에 한 글자만 남는 현상 완화 (미지원 브라우저는 무시) */
+	:where(p, li, dd, figcaption, blockquote) {
+		text-wrap: pretty;
+	}
+
+	/* 모달이 열려 있는 동안 뒤 페이지 스크롤 잠금
+	 * html의 scrollbar-gutter: stable 덕분에 잠글 때 레이아웃이 흔들리지 않습니다. */
+	html:has(dialog:modal) {
+		overflow: hidden;
+	}
+
+	/* 모달 안쪽 스크롤이 끝에 닿아도 뒤 페이지로 스크롤이 넘어가지 않게 */
+	dialog :where(.popover_content, .popover_body, .popup_content, .popup_body, .popup_main, .modal_content) {
+		overscroll-behavior: contain;
+	}
+
+	/* 시간표·금액·수치의 자릿수 폭을 맞춰 세로 정렬이 흔들리지 않게 */
+	:where(table, time, .meter, [data_numeric]) {
+		font-variant-numeric: tabular-nums;
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 		*, ::before, ::after {
 			animation-duration: 0.01ms !important;
 			animation-iteration-count: 1 !important;
 			transition-duration: 0.01ms !important;
 			scroll-behavior: auto !important;
+		}
+	}
+
+	/* '투명도 줄이기' 설정 사용자: 배경 흐림 제거 (미지원 브라우저는 무시) */
+	@media (prefers-reduced-transparency: reduce) {
+		::backdrop,
+		:where(#skipnav, #jumpnav, #jump_main_content, #skip_nav, #jump_nav, #nav_skip) {
+			backdrop-filter: none;
 		}
 	}
 }
@@ -762,5 +806,18 @@
 	dialog[open] :where(.popover_header, .popover_head, .popup_header, .popup_head, .popup_tit, .popup_title, .modal_header),
 	dialog[open] :where(.popover_content, .popover_body, .popup_content, .popup_body, .popup_main, .modal_content) {
 		padding: 0.25rem 0.5rem;
+	}
+}
+
+/* 인쇄: 화면 전용 요소는 숨기고, 외부 링크 뒤에 주소를 붙여 종이에서도 확인할 수 있게 */
+@media print {
+	:where(#skipnav, #jumpnav, #jump_main_content, #skip_nav, #jump_nav, #nav_skip, dialog, [popover]) {
+		display: none !important;
+	}
+
+	:where(main a[href^="http"])::after {
+		content: " (" attr(href) ")";
+		font-size: 0.75rem;
+		word-break: break-all;
 	}
 }
