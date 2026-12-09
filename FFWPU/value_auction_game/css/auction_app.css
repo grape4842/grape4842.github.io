@@ -684,3 +684,42 @@ html:has(> .board_body) { overflow:hidden; scrollbar-width:none; }
 	.print_report thead th { background:#eee; }
 	.print_report tr { break-inside:avoid; }
 }
+
+/* ---------- 마감 타이머 ----------
+   마지막 10초(data-urgent)는 숫자를 키우고 경고색으로 바꿉니다. 색만으로 구분하지 않도록 글자 크기와 테두리도 함께 바뀝니다. */
+.auction_timer { display:inline-flex; flex-wrap:wrap; align-items:baseline; justify-content:center; gap:0.25rem 0.5rem; margin:0.5rem auto 0; padding:0.25rem 0.75rem; border:2px solid var(--auction_border); border-radius:999px; background:var(--auction_surface); font-variant-numeric:tabular-nums; }
+.auction_timer[hidden] { display:none; }
+.auction_timer_label { font-size:0.875rem; font-weight:700; color:var(--auction_muted); }
+.auction_timer_count { font-size:1.25rem; font-weight:800; }
+.auction_timer[data-kind="countdown"] { border-color:var(--auction_accent); }
+.auction_timer[data-kind="countdown"] .auction_timer_count { font-size:2rem; line-height:1; }
+.auction_timer[data-kind="paused"] { border-style:dashed; }
+.auction_timer[data-urgent="true"] { border-color:var(--auction_error); background:color-mix(in srgb,var(--auction_error) 14%,var(--auction_surface)); }
+.auction_timer[data-urgent="true"] .auction_timer_count { color:var(--auction_error); font-size:2rem; line-height:1; }
+.display_timer { justify-self:center; padding:0.25rem 1.25rem; }
+.display_timer .auction_timer_label { font-size:clamp(1rem,1.4vw,1.5rem); }
+.display_timer .auction_timer_count { font-size:clamp(1.5rem,2.6vw,3rem); }
+.display_timer[data-urgent="true"] .auction_timer_count, .display_timer[data-kind="countdown"] .auction_timer_count { font-size:clamp(2.5rem,5vw,6rem); }
+.present_text .auction_timer { justify-self:start; width:fit-content; margin:0.25rem 0 0; }
+@media (prefers-reduced-motion:no-preference) {
+	.auction_timer[data-urgent="true"] .auction_timer_count { animation:timer_pulse 1s ease-in-out infinite; }
+}
+@keyframes timer_pulse { 50% { transform:scale(1.12); } }
+@media (forced-colors:active) {
+	.auction_timer { border:2px solid CanvasText; }
+	.auction_timer[data-urgent="true"] { border:0.25rem double Highlight; }
+	.auction_timer[data-urgent="true"] .auction_timer_count { color:Highlight; }
+}
+
+/* ---------- 사회자: 마감 진행 버튼과 진행 설정 ---------- */
+.timer_controls { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:0.5rem; margin-block:0.75rem; }
+.timer_controls[hidden] { display:none; }
+.timer_controls_title { font-weight:700; }
+#pause_button[aria-pressed="true"], [data-host-action="pause"][aria-pressed="true"] { color:var(--auction_accent_text); background:var(--auction_accent); border-color:var(--auction_accent); }
+.settings_form { display:grid; gap:0.5rem; justify-items:start; }
+.settings_form select { justify-self:stretch; }
+.check_label, .setting_group label { display:flex; align-items:center; justify-content:flex-start; justify-self:stretch; gap:0.5rem; text-align:start; }
+.setting_group { display:grid; justify-items:stretch; text-align:start; gap:0.5rem; margin:0 0 1rem; padding:0.75rem 1rem; border:1px solid var(--auction_border); border-radius:0.75rem; }
+.setting_group legend { padding-inline:0.25rem; font-weight:700; }
+.setting_label { display:block; margin-bottom:0.25rem; font-weight:700; }
+.app_dialog select { width:100%; }

@@ -40,6 +40,11 @@
 		board_timer: null,
 		sound_on: true,
 		sounds: null,
+		audio_context: null,
+		clock_offset: 0,
+		timer_key: "",
+		last_second: null,
+		timer_ticker: null,
 		first_render: true,
 		leaving: false
 	};
@@ -259,6 +264,8 @@
 	function apply_state(next_game) {
 		const previous_game = app.game;
 		app.game = next_game;
+		/* 이 기기 시계와 서버 시계의 차이. 남은 시간을 모든 기기에서 같게 보여 주려고 씁니다. */
+		if (next_game.server_time) app.clock_offset = Number(next_game.server_time) - Date.now();
 		const me = me_in_game();
 		if (me) app.my_name = me.name;
 		if (route(previous_game)) return;
@@ -267,6 +274,8 @@
 		document.querySelectorAll('[data-money="step"]').forEach(function (node) { node.textContent = format_money(game_step()); });
 		const render = renderers[screen];
 		if (render) render(previous_game);
+		announce_timer_change(previous_game);
+		draw_timers();
 		if (app.first_render) {
 			app.first_render = false;
 			/* 화면이 바뀐 것을 화면 읽기 프로그램에도 알리도록 제목으로 포커스를 옮깁니다. */
@@ -291,6 +300,89 @@
 	function me_in_game() {
 		if (!app.game || !app.participant_id) return null;
 		return (app.game.participants || []).find(function (person) { return person.id === app.participant_id; }) || null;
+	}
+
+	/* ---------- 마감 타이머 (사회자·참가자·전광판 공통) ----------
+	 * 시간은 서버가 잽니다. 화면은 서버가 알려 준 마감 시각까지 남은 시간을 0.25초마다 다시 그립니다.
+	 * - idle: 마지막 입찰 뒤 자동 낙찰까지, countdown: 사회자가 누른 카운트다운, paused: 일시정지 */
+	function timer_state() {
+		const game = app.game;
+		if (!game || !game.timer || !game.active_item) return null;
+		const timer = game.timer;
+		if (timer.paused) return { kind: "paused", left: timer.paused_left || null };
+		if (!timer.ends_at) return null;
+		return { kind: timer.kind || "idle", left: Math.max(0, Number(timer.ends_at) - (Date.now() + app.clock_offset)) };
+	}
+	function draw_timers() {
+		const info = timer_state();
+		const seconds = info && info.left !== null ? Math.ceil(info.left / 1000) : null;
+		document.querySelectorAll("[data-timer]").forEach(function (node) {
+			node.hidden = !info;
+			if (!info) return;
+			let label = "자동 낙찰까지";
+			let count = seconds + "초";
+			if (info.kind === "paused") { label = "일시정지"; count = seconds !== null ? "남은 시간 " + seconds + "초" : "입찰을 잠시 멈췄습니다"; }
+			else if (info.kind === "countdown") { label = "마감 카운트다운"; count = String(seconds); }
+			node.querySelector(".auction_timer_label").textContent = label;
+			node.querySelector(".auction_timer_count").textContent = count;
+			node.dataset.kind = info.kind;
+			node.dataset.urgent = String(info.kind !== "paused" && seconds !== null && seconds <= 10);
+		});
+		timer_effects(info, seconds);
+	}
+	/* 마지막 10초: 전광판은 초마다 짧은 소리, 휴대폰은 10초와 3·2·1초에 진동, 화면 읽기 프로그램에는 10초와 5초에 알립니다.
+	 * 아이폰 사파리는 진동을 지원하지 않아 화면 강조만 보입니다. */
+	function timer_effects(info, seconds) {
+		const key = info && info.kind !== "paused" ? info.kind + ":" + app.game.timer.ends_at : "";
+		if (key !== app.timer_key) { app.timer_key = key; app.last_second = seconds; return; }
+		if (!key || seconds === app.last_second) return;
+		app.last_second = seconds;
+		if (seconds > 10 || seconds < 0) return;
+		if (screen === "display" && seconds > 0) beep(seconds <= 3 ? 880 : 660, 0.12);
+		if (screen === "play" && navigator.vibrate && (seconds === 10 || (seconds >= 1 && seconds <= 3))) {
+			try { navigator.vibrate(seconds === 10 ? 200 : 80); } catch (error) { /* 진동을 지원하지 않는 기기 */ }
+		}
+		if ((screen === "play" || screen === "host") && (seconds === 10 || seconds === 5)) set_text("timer_announce", (info.kind === "countdown" ? "마감까지 " : "자동 낙찰까지 ") + seconds + "초 남았습니다.");
+	}
+	/* 카운트다운 시작·일시정지·다시 시작은 바로 알립니다. */
+	function announce_timer_change(previous_game) {
+		if (!by_id("timer_announce") || !previous_game) return;
+		const before = previous_game.timer || {};
+		const now = app.game.timer || {};
+		if (!app.game.active_item) return;
+		if (now.paused && !before.paused) set_text("timer_announce", "사회자가 진행을 잠시 멈췄습니다.");
+		else if (!now.paused && before.paused) set_text("timer_announce", "진행을 다시 시작했습니다.");
+		else if (now.kind === "countdown" && (before.kind !== "countdown" || before.ends_at !== now.ends_at) && now.ends_at) {
+			set_text("timer_announce", Math.round((Number(now.ends_at) - Number(app.game.server_time)) / 1000) + "초 마감 카운트다운을 시작했습니다.");
+		}
+	}
+	function start_timer_ticker() {
+		window.clearInterval(app.timer_ticker);
+		app.timer_ticker = window.setInterval(function () { if (app.game) draw_timers(); }, 250);
+	}
+	/* 효과음 소리(삑)는 파일 없이 Web Audio로 만듭니다. 화면을 한 번 누른 뒤부터 소리가 납니다. */
+	function audio_context() {
+		if (!app.audio_context) {
+			const Context = window.AudioContext || window.webkitAudioContext;
+			if (!Context) return null;
+			try { app.audio_context = new Context(); } catch (error) { return null; }
+		}
+		return app.audio_context;
+	}
+	function beep(frequency, duration) {
+		if (!app.sound_on) return;
+		const context = audio_context();
+		if (!context || context.state !== "running") return;
+		const oscillator = context.createOscillator();
+		const gain = context.createGain();
+		oscillator.type = "sine";
+		oscillator.frequency.value = frequency;
+		gain.gain.setValueAtTime(0.0001, context.currentTime);
+		gain.gain.exponentialRampToValueAtTime(0.3, context.currentTime + 0.01);
+		gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + duration);
+		oscillator.connect(gain).connect(context.destination);
+		oscillator.start();
+		oscillator.stop(context.currentTime + duration + 0.02);
 	}
 
 	/* ---------- 여러 화면이 함께 쓰는 목록 ---------- */
@@ -688,8 +780,10 @@
 			set_text("round_status", "현재 경매 품목 · " + (completed + 1) + "번째 / " + (game.items || []).length);
 			set_text("current_item_name", active.name);
 			set_text("current_bid_summary", is_leader ? "다른 참가자가 더 높게 부르면 다시 입찰할 수 있어요." : "다음 입찰은 " + format_money(active.next_bid) + "부터 가능합니다.");
-			const can_bid = me && !is_leader && balance !== null && balance >= active.next_bid;
+			const paused = Boolean(game.timer && game.timer.paused);
+			const can_bid = me && !is_leader && !paused && balance !== null && balance >= active.next_bid;
 			form.hidden = !can_bid;
+			if (paused) set_text("current_bid_summary", "잠시 멈춤 · 사회자가 다시 시작하면 입찰할 수 있어요.");
 			if (can_bid) {
 				const amount = by_id("bid_amount");
 				const active_key = String(active.id) + ":" + String(active.next_bid);
@@ -700,7 +794,7 @@
 				set_text("bid_hint", "다음 입찰 가능 금액 " + format_money(active.next_bid) + " · 입찰 단위 " + format_money(game.bid_step) + " · 내 잔액 " + format_money(balance));
 				set_text("bid_amount_reading", format_money(amount.value));
 				draw_quick_bids(Number(game.bid_step));
-			} else if (me && !is_leader && balance !== null && balance < active.next_bid) {
+			} else if (me && !is_leader && !paused && balance !== null && balance < active.next_bid) {
 				set_text("current_bid_summary", "잔액이 다음 입찰 금액보다 적어 이번 품목은 지켜보며 응원해 주세요.");
 			}
 		}
@@ -840,12 +934,21 @@
 			by_id("open_next_button").disabled = !!active || !remaining || game.status === "finished";
 			by_id("close_item_button").disabled = !active || game.status === "finished";
 			by_id("finish_game_button").disabled = game.status === "finished" || !!active;
+			const paused = Boolean(game.timer && game.timer.paused);
+			by_id("timer_controls").hidden = !(game.status === "running" && active);
+			const pause = by_id("pause_button");
+			pause.setAttribute("aria-pressed", String(paused));
+			pause.textContent = paused ? "다시 시작" : "일시정지";
+			by_id("countdown_5_button").disabled = paused;
+			by_id("countdown_10_button").disabled = paused;
+			draw_settings_form(game);
 			const undo = by_id("undo_close_button");
 			undo.hidden = !game.last_closed;
 			by_id("undo_close_help").hidden = !game.last_closed;
 			if (game.last_closed) set_text("undo_close_help", "다음 품목을 열기 전까지 '" + game.last_closed.name + "' " + last_closed_text(game.last_closed) + "을 취소할 수 있습니다.");
 		}
 		by_id("result_tools").hidden = game.status === "lobby";
+		by_id("settings_panel").hidden = game.status !== "running";
 		draw_participants("host_participant_list");
 		draw_bids("host_recent_bids");
 		draw_sales("host_sales");
@@ -930,9 +1033,26 @@
 		set("open_next", game.status === "running", !!active || !remaining);
 		by_id("present_item_field").hidden = game.status !== "running";
 		if (game.status === "running") draw_item_pickers(game);
+		const paused = Boolean(game.timer && game.timer.paused);
+		set("countdown_5", game.status === "running" && !!active, paused);
+		set("countdown_10", game.status === "running" && !!active, paused);
+		set("pause", game.status === "running" && !!active, false);
+		const pause = bar.querySelector('[data-host-action="pause"]');
+		pause.setAttribute("aria-pressed", String(paused));
+		pause.textContent = paused ? "다시 시작" : "일시정지";
 		set("close_item", game.status === "running", !active);
 		set("undo", Boolean(game.last_closed), false);
 		set("finish", game.status === "running", !!active);
+	}
+	/* 진행 설정 칸은 서버 값이 바뀌었을 때만 다시 채웁니다. 사회자가 고르는 도중에 값이 되돌아가지 않게 하려는 것입니다. */
+	function draw_settings_form(game) {
+		const form = by_id("settings_form");
+		const settings = game.settings || {};
+		const key = JSON.stringify(settings);
+		if (form.dataset.key === key) return;
+		form.dataset.key = key;
+		by_id("setting_late_join").checked = Boolean(settings.late_join);
+		by_id("setting_auto_close").value = String(settings.auto_close_s || 0);
 	}
 	function last_closed_text(last) {
 		return last.winner ? "낙찰(" + last.winner + " · " + format_money(last.amount) + ")" : "유찰";
@@ -1051,7 +1171,10 @@
 			apply_layout(layout, true);
 		});
 		by_id("present_exit").addEventListener("click", function () { save_layout("control"); apply_layout("control", true); });
-		const targets = { start: "start_game_button", open_next: "open_next_button", close_item: "close_item_button", undo: "undo_close_button", finish: "finish_game_button" };
+		const targets = {
+			start: "start_game_button", open_next: "open_next_button", close_item: "close_item_button", undo: "undo_close_button", finish: "finish_game_button",
+			countdown_5: "countdown_5_button", countdown_10: "countdown_10_button", pause: "pause_button"
+		};
 		by_id("present_bar").querySelectorAll("[data-host-action]").forEach(function (button) {
 			button.addEventListener("click", function () { by_id(targets[button.dataset.hostAction]).click(); });
 		});
@@ -1071,10 +1194,36 @@
 			try { await navigator.clipboard.writeText(url); set_message("host_message", "전광판 주소를 복사했습니다. 파티홀 TV의 브라우저에서 열어 주세요.", "success"); }
 			catch (error) { window.prompt("파티홀 TV의 브라우저에서 이 전광판 주소를 열어 주세요.", url); }
 		});
+		/* 게임 시작을 누르면 시작 설정 창(늦은 입장 허용, 자동 낙찰 시간)을 먼저 보여 줍니다. */
 		by_id("start_game_button").addEventListener("click", function () {
+			const dialog = by_id("start_dialog");
+			dialog.returnValue = "";
+			dialog.showModal();
+		});
+		by_id("start_dialog").addEventListener("close", function () {
+			if (this.returnValue !== "start") { by_id("start_game_button").focus(); return; }
 			/* 36개 품목을 모두 경매에 올리고, 어떤 품목을 언제 열지는 사회자가 고릅니다. */
 			const all_ids = values.map(function (item) { return Number(item.id); });
-			host_action("start_game", "게임을 시작했습니다. 경매할 품목을 골라 열어 주세요.", { value_ids: all_ids });
+			const late = document.querySelector('input[name="start_late_join"]:checked');
+			host_action("start_game", "게임을 시작했습니다. 경매할 품목을 골라 열어 주세요.", {
+				value_ids: all_ids,
+				settings: { late_join: Boolean(late && late.value === "yes"), auto_close_s: Number(by_id("start_auto_close").value) }
+			}).then(function () { window.setTimeout(function () { by_id("next_item_select").focus(); }, 400); });
+		});
+		by_id("countdown_5_button").addEventListener("click", function () { host_action("start_countdown", "5초 마감 카운트다운을 시작했습니다.", { seconds: 5 }); });
+		by_id("countdown_10_button").addEventListener("click", function () { host_action("start_countdown", "10초 마감 카운트다운을 시작했습니다.", { seconds: 10 }); });
+		by_id("pause_button").addEventListener("click", function () {
+			const paused = Boolean(app.game && app.game.timer && app.game.timer.paused);
+			host_action("set_paused", paused ? "진행을 다시 시작했습니다." : "진행을 잠시 멈췄습니다. 입찰과 타이머가 함께 멈춥니다.", { paused: !paused });
+		});
+		by_id("settings_form").addEventListener("submit", async function (event) {
+			event.preventDefault();
+			try {
+				await api("update_settings", { room_code: app.room_code, moderator_token: app.moderator_token, settings: { late_join: by_id("setting_late_join").checked, auto_close_s: Number(by_id("setting_auto_close").value) } });
+				set_message("settings_message", "진행 설정을 적용했습니다.", "success");
+				by_id("settings_form").dataset.key = "";
+				await after_action();
+			} catch (error) { set_message("settings_message", error.message, "error"); }
 		});
 		by_id("open_next_button").addEventListener("click", function () {
 			const select = by_id("next_item_select");
@@ -1145,10 +1294,14 @@
 		button.addEventListener("click", function () {
 			app.sound_on = !app.sound_on;
 			draw_sound_button();
+			const context = audio_context();
+			if (context && context.state !== "running") context.resume().catch(function () { /* 무시 */ });
 			if (app.sound_on) play_sound("bid");
 		});
 		const unlock = function () {
 			["pointerdown", "keydown"].forEach(function (type) { document.removeEventListener(type, unlock, true); });
+			const context = audio_context();
+			if (context && context.state !== "running") context.resume().catch(function () { /* 무시 */ });
 			Object.keys(app.sounds).forEach(function (name) {
 				const sound = app.sounds[name];
 				sound.muted = true;
@@ -1369,7 +1522,7 @@
 			app.room_code = room_param();
 			if (screen === "board" && !setup_board()) return;
 			if (!app.room_code) { if (screen === "display" || screen === "board") { show_connection("error", "방 코드가 링크에 없습니다."); return; } redirect_home(); return; }
-			if (screen === "display") { app.kind = "display"; setup_sound(); await connect_room(); return; }
+			if (screen === "display") { app.kind = "display"; setup_sound(); start_timer_ticker(); await connect_room(); return; }
 			if (screen === "board") { app.kind = "display"; await connect_room(); return; }
 			const record = read_sessions()[app.room_code];
 			const wanted_kind = screen === "host" ? "host" : "player";
@@ -1379,6 +1532,7 @@
 			if (screen === "waiting") setup_waiting();
 			if (screen === "play") setup_play();
 			if (screen === "host") setup_host();
+			if (screen === "play" || screen === "host") start_timer_ticker();
 			show_connection("error", "게임 방 연결 중");
 			await connect_room();
 		} catch (error) {

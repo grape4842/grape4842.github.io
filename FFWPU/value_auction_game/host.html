@@ -71,7 +71,7 @@
 			<div class="host_workspace">
 				<section class="host_stage" id="host_stage" aria-labelledby="host_stage_title" hidden>
 					<h2 class="sr_only" id="host_stage_title">전광판</h2>
-					<iframe class="host_stage_frame" id="host_stage_frame" title="전광판: 현재 품목, 최고 입찰, 전체 경매판" src="about:blank"></iframe>
+					<iframe class="host_stage_frame" id="host_stage_frame" title="전광판: 현재 품목, 최고 입찰, 전체 경매판" src="about:blank" allow="autoplay"></iframe>
 				</section>
 				<div class="host_controls" id="host_controls">
 					<div class="share_card">
@@ -92,6 +92,7 @@
 						<button class="secondary_button" id="copy_share_link" type="button">입장 링크 복사</button>
 					</div>
 					<p class="form_message" id="host_message" role="status"></p>
+					<p class="sr_only" id="timer_announce" role="status"></p>
 					<section class="inner_panel" id="selection_panel" aria-labelledby="selection_title">
 						<h2 id="selection_title">게임 시작</h2>
 						<p class="helper_text">36개 가치관 품목을 모두 경매에 올립니다. 게임을 시작한 뒤 어떤 품목을 먼저 열지 사회자가 고릅니다. 참가자가 다 들어오면 게임을 시작하세요.</p>
@@ -104,11 +105,18 @@
 							<h2 id="host_item_name">다음 품목을 열어 주세요.</h2>
 							<p class="leader_line" id="host_leader">최고 입찰자를 기다리고 있습니다.</p>
 							<p id="host_bid_summary"></p>
+							<p class="auction_timer" id="host_timer" data-timer aria-live="off" hidden><span class="auction_timer_label"></span> <strong class="auction_timer_count"></strong></p>
 						</div>
 						<div class="next_item_field">
 							<label for="next_item_select">다음에 경매할 품목</label>
 							<select id="next_item_select" aria-describedby="next_item_help"></select>
 							<p class="helper_text" id="next_item_help">고른 뒤 '이 품목 경매 시작'을 눌러야 경매가 열립니다.</p>
+						</div>
+						<div class="timer_controls" id="timer_controls" role="group" aria-labelledby="timer_controls_title" hidden>
+							<span class="timer_controls_title" id="timer_controls_title">마감 진행</span>
+							<button class="secondary_button" id="countdown_5_button" type="button">5초 카운트다운</button>
+							<button class="secondary_button" id="countdown_10_button" type="button">10초 카운트다운</button>
+							<button class="secondary_button" id="pause_button" type="button" aria-pressed="false">일시정지</button>
 						</div>
 						<div class="moderator_controls">
 							<button class="primary_button" id="open_next_button" type="button">이 품목 경매 시작</button>
@@ -117,6 +125,22 @@
 							<button class="danger_button" id="finish_game_button" type="button">게임 종료</button>
 						</div>
 						<p class="helper_text" id="undo_close_help" hidden></p>
+					</section>
+					<section class="inner_panel" id="settings_panel" aria-labelledby="settings_title" hidden>
+						<h2 id="settings_title">진행 설정</h2>
+						<form class="settings_form" id="settings_form">
+							<label class="check_label"><input type="checkbox" id="setting_late_join"> 게임 중에도 입장 허용 (처음 예산 그대로)</label>
+							<label class="setting_label" for="setting_auto_close">자동 낙찰</label>
+							<select id="setting_auto_close" aria-describedby="setting_auto_close_help">
+								<option value="30">마지막 입찰 뒤 30초</option>
+								<option value="60">마지막 입찰 뒤 60초</option>
+								<option value="90">마지막 입찰 뒤 90초</option>
+								<option value="0">끄기 (사회자가 직접 마감)</option>
+							</select>
+							<p class="helper_text" id="setting_auto_close_help">바꾸면 지금 품목의 자동 낙찰 시간도 새 시간으로 다시 셉니다. 카운트다운 중에는 카운트다운이 그대로 이어집니다.</p>
+							<button class="secondary_button" type="submit">진행 설정 적용</button>
+						</form>
+						<p class="form_message" id="settings_message" role="status"></p>
 					</section>
 					<section class="inner_panel" id="result_tools" aria-labelledby="result_tools_title" hidden>
 						<h2 id="result_tools_title">결과 보관</h2>
@@ -169,6 +193,7 @@
 			<div class="present_bar" id="present_bar" role="region" aria-label="발표 화면 진행 막대" hidden>
 				<div class="present_text">
 					<p class="present_status" id="present_status"></p>
+					<p class="auction_timer" id="present_timer" data-timer hidden><span class="auction_timer_label"></span> <strong class="auction_timer_count"></strong></p>
 					<p class="form_message" id="present_message" role="status"></p>
 				</div>
 				<div class="present_actions">
@@ -178,6 +203,9 @@
 					</div>
 					<button class="primary_button" type="button" data-host-action="start">게임 시작</button>
 					<button class="primary_button" type="button" data-host-action="open_next">이 품목 경매 시작</button>
+					<button class="secondary_button" type="button" data-host-action="countdown_5">5초</button>
+					<button class="secondary_button" type="button" data-host-action="countdown_10">10초</button>
+					<button class="secondary_button" type="button" data-host-action="pause" aria-pressed="false">일시정지</button>
 					<button class="secondary_button" type="button" data-host-action="close_item">낙찰 확정</button>
 					<button class="secondary_button" type="button" data-host-action="undo">낙찰 취소</button>
 					<button class="danger_button" type="button" data-host-action="finish">게임 종료</button>
@@ -185,19 +213,42 @@
 					<button class="secondary_button" type="button" id="present_exit">조작 화면으로</button>
 				</div>
 			</div>
+			<dialog class="app_dialog" id="start_dialog" aria-labelledby="start_dialog_title" aria-describedby="start_dialog_help">
+				<form method="dialog">
+					<h2 id="start_dialog_title">게임 시작 설정</h2>
+					<p class="helper_text" id="start_dialog_help">게임 중에도 사회자 화면의 '진행 설정'에서 바꿀 수 있습니다.</p>
+					<fieldset class="setting_group">
+						<legend>늦게 온 사람</legend>
+						<label><input type="radio" name="start_late_join" value="no" checked> 게임 중에는 입장을 막습니다</label>
+						<label><input type="radio" name="start_late_join" value="yes"> 게임 중에도 입장을 허용합니다 (처음 예산 그대로)</label>
+					</fieldset>
+					<label class="setting_label" for="start_auto_close">자동 낙찰</label>
+					<select id="start_auto_close" aria-describedby="start_auto_close_help">
+						<option value="30">마지막 입찰 뒤 30초</option>
+						<option value="60" selected>마지막 입찰 뒤 60초</option>
+						<option value="90">마지막 입찰 뒤 90초</option>
+						<option value="0">끄기 (사회자가 직접 마감)</option>
+					</select>
+					<p class="helper_text" id="start_auto_close_help">이 시간 동안 새 입찰이 없으면 자동으로 낙찰됩니다. 새 입찰이 들어오면 처음부터 다시 셉니다. 입찰이 없는 품목은 자동으로 넘어가지 않습니다.</p>
+					<div class="dialog_actions">
+						<button class="primary_button" type="submit" value="start">게임 시작</button>
+						<button class="secondary_button" type="submit" value="cancel">닫기</button>
+					</div>
+				</form>
+			</dialog>
+			<dialog class="app_dialog" id="undo_dialog" aria-labelledby="undo_dialog_title" aria-describedby="undo_dialog_text">
+				<form method="dialog">
+					<h2 id="undo_dialog_title">직전 낙찰 취소</h2>
+					<p id="undo_dialog_text"></p>
+					<p class="helper_text">낙찰 금액은 낙찰자에게 돌려주고 품목을 다시 엽니다. 참가자 화면과 전광판에도 다시 입찰을 받는다고 알립니다.</p>
+					<div class="dialog_actions">
+						<button class="primary_button" type="submit" value="keep">기록 살려서 다시 열기</button>
+						<button class="secondary_button" type="submit" value="reset">처음부터 다시 받기</button>
+						<button class="secondary_button" type="submit" value="cancel">닫기</button>
+					</div>
+				</form>
+			</dialog>
 		</section>
-		<dialog class="app_dialog" id="undo_dialog" aria-labelledby="undo_dialog_title" aria-describedby="undo_dialog_text">
-			<form method="dialog">
-				<h2 id="undo_dialog_title">직전 낙찰 취소</h2>
-				<p id="undo_dialog_text"></p>
-				<p class="helper_text">낙찰 금액은 낙찰자에게 돌려주고 품목을 다시 엽니다. 참가자 화면과 전광판에도 다시 입찰을 받는다고 알립니다.</p>
-				<div class="dialog_actions">
-					<button class="primary_button" type="submit" value="keep">기록 살려서 다시 열기</button>
-					<button class="secondary_button" type="submit" value="reset">처음부터 다시 받기</button>
-					<button class="secondary_button" type="submit" value="cancel">닫기</button>
-				</div>
-			</form>
-		</dialog>
 	</main>
 	<!-- 결과 인쇄 때만 보이는 정리표. 화면에서는 숨깁니다. -->
 	<section class="print_report" id="print_report"></section>

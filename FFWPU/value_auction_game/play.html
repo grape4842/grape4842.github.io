@@ -45,7 +45,9 @@
 				<h2 id="current_item_name">사회자가 경매를 시작하면 품목이 여기에 표시됩니다.</h2>
 				<p class="leader_line" id="current_leader">최고 입찰자를 기다리고 있습니다.</p>
 				<p id="current_bid_summary">입찰 상황은 모든 화면에 함께 보입니다.</p>
+				<p class="auction_timer" id="play_timer" data-timer aria-live="off" hidden><span class="auction_timer_label"></span> <strong class="auction_timer_count"></strong></p>
 			</div>
+			<p class="sr_only" id="timer_announce" role="status"></p>
 			<form class="bid_form" id="bid_form" hidden>
 				<label for="bid_amount">입찰 금액</label>
 				<div class="quick_bid_controls" role="group" aria-label="입찰 금액 빠르게 추가">
