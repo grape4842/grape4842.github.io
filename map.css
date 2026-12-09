@@ -1,0 +1,92 @@
+@charset "utf-8";
+/* 카카오맵(약도) 커스텀 스타일: root.css에서 분리
+ * 지도를 쓰는 페이지에서만 불러옵니다.
+ * 불러오는 순서: colors.css → font.css → root.css → map.css → 각 페이지 자체 CSS
+ * 외부(카카오) CSS에 밀리면 안 되므로 캐스케이드 레이어 밖에 둡니다. */
+
+.root_daum_roughmap {
+	width: 100% !important;
+	display: flex;
+	flex-direction: column;
+	border: solid 1px var(--kakao_yellow);
+}
+
+.root_daum_roughmap .wrap_map {
+	flex-grow: 1;
+	width: 100% !important;
+	min-height: 40rem;
+	max-height: 80dvh;
+	border-bottom: 1px solid var(--kakao_yellow);
+}
+
+.wrap_btn_zoom { background-image: none !important; }
+:where(.root_daum_roughmap .wrap_btn_zoom, .root_daum_roughmap .wrap_btn_zoom .img_zoom) { overflow: visible !important; }
+
+.root_daum_roughmap .wrap_btn_zoom button {
+	background-color: var(--variable_purple) !important;
+	aspect-ratio: 1/1;
+	border: 1px solid var(--default_purple);
+	padding: 0 !important;
+	transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.root_daum_roughmap .wrap_btn_zoom button:focus-visible {
+	z-index: 2;
+	outline-offset: 0.25rem;
+	outline: 0.125rem solid var(--dark_purple) !important;
+}
+
+.root_daum_roughmap .wrap_btn_zoom button .img_zoom { filter: contrast(4) invert(0); }
+.root_daum_roughmap .cont .section { margin: 0 !important; padding: min(0.5rem) max(1rem) !important; }
+.root_daum_roughmap .wrap_controllers {
+	background-color: light-dark(var(--kakao_yellow), var(--alpha_gray)) !important;
+	border: none !important;
+	border-bottom: var(--kakao_yellow) solid 1px !important;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+}
+
+.roughmap_maker_label, .roughmap_maker_label::after {
+	background-image: none !important;
+	background-color: var(--variable_purple) !important;
+}
+
+.roughmap_maker_label::after { transform: rotate(45deg); }
+.roughmap_maker_label a { padding: 0.5rem !important; color: var(--invert_pure_mono); }
+.roughmap_maker_label .roughmap_lebel_text {
+	font-size: 1rem !important;
+	color: var(--invert_pure_mono) !important;
+	background-color: transparent !important;
+	padding: 0 !important;
+}
+
+.root_daum_roughmap .section_address .txt,
+.root_daum_roughmap .section_address .tit,
+.root_daum_roughmap .wrap_controllers .wrap_btn_roadview .txt {
+	color: var(--invert_pure_mono) !important;
+	font-size: 1rem !important;
+	line-height: 1lh !important;
+}
+
+.wrap_btn_roadview {
+	opacity: 0.9;
+}
+.root_daum_roughmap .section_address .tit { font-weight: 700; }
+.root_daum_roughmap .wrap_controllers .wrap_btn_roadview .txt_bar {
+	margin: 0 0.25rem !important;
+}
+
+/* 2026-12 카카오 약도 CDN 이전(t1.daumcdn.net → t1.kakaocdn.net) 양쪽 모두 대응 */
+.root_daum_roughmap img[src*="/localimages/07/2018/pc/map/marker_map02.png"] {
+	filter: hue-rotate(40deg);
+}
+
+@media (prefers-color-scheme: dark) {
+	.root_daum_roughmap .wrap_controllers .tit_controllers img {
+		filter: invert(1);
+	}
+	.root_daum_roughmap .wrap_btn_zoom button .img_zoom {
+		filter: contrast(4) invert(1);
+	}
+}

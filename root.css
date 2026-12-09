@@ -5,7 +5,7 @@
 
 /* 캐스케이드 레이어: 레이어 안 규칙은 레이어 밖(각 페이지 CSS)보다 항상 우선순위가 낮습니다.
  * reset → base → components 순으로 뒤 레이어가 이깁니다.
- * 숨김 텍스트·반응형 유틸리티·고대비·카카오맵·기기별 미디어 쿼리는
+ * 숨김 텍스트·반응형 유틸리티·고대비·기기별 미디어 쿼리는
  * 페이지 CSS나 외부 CSS에 밀리면 안 되므로 레이어 밖에 둡니다. */
 @layer reset, base, components;
 
@@ -75,6 +75,8 @@
 		-moz-text-size-adjust: none;
 		-webkit-text-size-adjust: none;
 		text-size-adjust: none;
+		/* 스크롤바 자리를 항상 확보해 페이지 간 가로 흔들림을 막습니다 (body overflow-y: scroll 대체) */
+		scrollbar-gutter: stable;
 	}
 
 	*::before,
@@ -84,7 +86,6 @@
 
 	:where(body):not(img) {
 		min-height: 100dvh;
-		overflow-y: scroll;
 		font-size: 1rem;
 		line-height: 1.6;
 		-webkit-font-smoothing: antialiased;
@@ -454,8 +455,8 @@
 		align-items: center;
 		z-index: 100;
 		top: -10rem;
-		left: 0;
-		width: 100dvw;
+		/* 100dvw는 스크롤바 폭까지 포함해 가로 스크롤을 만들므로 양끝 고정으로 폭을 정합니다 */
+		inset-inline: 0;
 		line-height: 3rem;
 		font-size: 1rem;
 		font-weight: 900;
@@ -493,9 +494,33 @@
 	}
 
 	/* AAA 터치 영역 (WCAG 2.5.5, 44px) */
-	:where(button, summary, select, [role="button"], input[type="checkbox"], input[type="radio"]) {
+	:where(button, summary, select, [role="button"]) {
 		min-inline-size: var(--target_size_aaa);
 		min-block-size: var(--target_size_aaa);
+	}
+
+	/* 체크박스·라디오는 상자 자체를 키우지 않고, 연결된 label을 44px 터치 영역으로 만듭니다.
+	 * label을 누르면 입력이 선택되므로 시각 크기는 그대로 두고 누를 수 있는 면적만 넓힙니다. */
+	:where(
+		label:has(> input[type="checkbox"], > input[type="radio"]),
+		input[type="checkbox"] + label,
+		input[type="radio"] + label
+	) {
+		min-block-size: var(--target_size_aaa);
+		gap: 0.5rem;
+		cursor: pointer;
+	}
+
+	:where(input[type="checkbox"], input[type="radio"]) {
+		/* 24px: WCAG 2.5.8(AA) 최소 대상 크기 */
+		inline-size: 1.5rem;
+		block-size: 1.5rem;
+		min-inline-size: 1.5rem;
+		min-block-size: 1.5rem;
+		margin: 0;
+		padding: 0;
+		flex-shrink: 0;
+		cursor: pointer;
 	}
 
 	:where(button, a, summary, label, [role="button"]) {
@@ -649,13 +674,27 @@
 }
 
 /* ==========================================================================
-   레이어 밖: 반응형 유틸리티, 고대비, 카카오맵, 기기별 미디어 쿼리
+   레이어 밖: 반응형 유틸리티, 고대비, 기기별 미디어 쿼리
    ========================================================================== */
-/* 반응형 유틸리티 */
-.lightV, .light_view { display: unset; }
-.darkV, .dark_view { display: none; }
-.View_PC, .PCV, .PC_View, .pc_view { display: none; }
-.View_Mobile, .mobileV, .mobile_View, .mobile_view, .Mobile_View, .MobileV { display: unset; }
+/* 반응형 유틸리티
+ * 숨길 때만 display: none을 주고, 보일 때는 display를 건드리지 않습니다.
+ * (예전 display: unset은 inline으로 계산돼 div·button 등의 레이아웃을 깨뜨렸음)
+ * 그래서 요소 본래 display나 페이지 CSS가 준 flex·grid가 그대로 유지됩니다. */
+@media (prefers-color-scheme: light) {
+	.darkV, .dark_view { display: none; }
+}
+
+@media (prefers-color-scheme: dark) {
+	.lightV, .light_view { display: none; }
+}
+
+@media screen and (width < 87.5rem) {
+	.View_PC, .PCV, .PC_View, .pc_view { display: none; }
+}
+
+@media screen and (width >= 87.5rem) {
+	.View_Mobile, .mobileV, .mobile_View, .mobile_view, .Mobile_View, .MobileV { display: none; }
+}
 
 .content_width, .width_center {
 	width: 90dvw;
@@ -683,103 +722,14 @@
 	}
 }
 
-/* 카카오맵 커스텀 */
-.root_daum_roughmap {
-	width: 100% !important;
-	display: flex;
-	flex-direction: column;
-	border: solid 1px var(--kakao_yellow);
-}
-
-.root_daum_roughmap .wrap_map {
-	flex-grow: 1;
-	width: 100% !important;
-	min-height: 40rem;
-	max-height: 80dvh;
-	border-bottom: 1px solid var(--kakao_yellow);
-}
-
-.wrap_btn_zoom { background-image: none !important; }
-:where(.root_daum_roughmap .wrap_btn_zoom, .root_daum_roughmap .wrap_btn_zoom .img_zoom) { overflow: visible !important; }
-
-.root_daum_roughmap .wrap_btn_zoom button {
-	background-color: var(--variable_purple) !important;
-	aspect-ratio: 1/1;
-	border: 1px solid var(--default_purple);
-	padding: 0 !important;
-	transition: transform 0.2s ease, filter 0.2s ease;
-}
-
-.root_daum_roughmap .wrap_btn_zoom button:focus-visible {
-	z-index: 2;
-	outline-offset: 0.25rem;
-	outline: 0.125rem solid var(--dark_purple) !important;
-}
-
-.root_daum_roughmap .wrap_btn_zoom button .img_zoom { filter: contrast(4) invert(0); }
-.root_daum_roughmap .cont .section { margin: 0 !important; padding: min(0.5rem) max(1rem) !important; }
-.root_daum_roughmap .wrap_controllers {
-	background-color: light-dark(var(--kakao_yellow), var(--alpha_gray)) !important;
-	border: none !important;
-	border-bottom: var(--kakao_yellow) solid 1px !important;
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-}
-
-.roughmap_maker_label, .roughmap_maker_label::after {
-	background-image: none !important;
-	background-color: var(--variable_purple) !important;
-}
-
-.roughmap_maker_label::after { transform: rotate(45deg); }
-.roughmap_maker_label a { padding: 0.5rem !important; color: var(--invert_pure_mono); }
-.roughmap_maker_label .roughmap_lebel_text {
-	font-size: 1rem !important;
-	color: var(--invert_pure_mono) !important;
-	background-color: transparent !important;
-	padding: 0 !important;
-}
-
-.root_daum_roughmap .section_address .txt,
-.root_daum_roughmap .section_address .tit,
-.root_daum_roughmap .wrap_controllers .wrap_btn_roadview .txt {
-	color: var(--invert_pure_mono) !important;
-	font-size: 1rem !important;
-	line-height: 1lh !important;
-}
-
-.wrap_btn_roadview {
-	opacity: 0.9;
-}
-.root_daum_roughmap .section_address .tit { font-weight: 700; }
-.root_daum_roughmap .wrap_controllers .wrap_btn_roadview .txt_bar {
-	margin: 0 0.25rem !important;
-}
-
-/* 2026-12 카카오 약도 CDN 이전(t1.daumcdn.net → t1.kakaocdn.net) 양쪽 모두 대응 */
-.root_daum_roughmap img[src*="/localimages/07/2018/pc/map/marker_map02.png"] {
-	filter: hue-rotate(40deg);
-}
-
 @media (prefers-color-scheme: dark) {
-	.lightV, .light_view { display: none; }
-	.darkV, .dark_view { display: unset; }
 	dialog :where(.popup_close, .popover_close, .close_button, .close_popup, .close_popover, .close_ctrl) img {
 		filter: invert(1);
-	}
-	.root_daum_roughmap .wrap_controllers .tit_controllers img {
-		filter: invert(1);
-	}
-	.root_daum_roughmap .wrap_btn_zoom button .img_zoom {
-		filter: contrast(4) invert(1);
 	}
 }
 
 /* 기기별 미디어 쿼리 */
 @media screen and (min-width: 1400px) {
-	.View_PC, .PCV, .PC_View, .pc_view { display: unset; }
-	.View_Mobile, .mobileV, .mobile_View, .mobile_view, .Mobile_View, .MobileV { display: none; }
 	.content_width, .width_center { width: 60dvw; }
 	dialog { max-width: 50dvw; }
 	th, td { padding: 1rem; }
