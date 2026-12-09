@@ -19,7 +19,6 @@
 				<h1 id="display_title">가치관 경매게임</h1>
 			</div>
 			<div class="display_meta">
-				<span id="display_room_code">방 코드</span>
 				<button class="secondary_button sound_toggle" id="sound_toggle" type="button" aria-pressed="true">
 					<img src="icon/sound.svg" alt="" width="20" height="20" id="sound_icon">
 					<span id="sound_label">효과음 끄기</span>
@@ -40,18 +39,25 @@
 				<span class="display_new_high" id="display_new_high" aria-hidden="true">새 최고가!</span>
 			</div>
 		</section>
+		<!-- 게임 시작 전에만 보이는 입장 화면. 사회자가 게임을 시작하면 사라지고 경매판이 나타납니다. -->
 		<section class="display_join" id="display_join" aria-labelledby="display_join_title" hidden>
-			<div class="display_join_qr" id="display_join_qr"></div>
-			<div>
-				<h2 id="display_join_title">휴대폰으로 참가하기</h2>
-				<p>QR 코드를 찍거나 아래 주소로 들어와 이름을 입력하세요.</p>
-				<p>
-					<a class="display_join_url" id="display_join_url" href="index.html">index.html</a>
-				</p>
-				<p>
-					<strong id="display_join_count">0명 입장</strong>
-				</p>
-				<p class="display_join_names" id="display_join_names"></p>
+			<div class="display_join_card">
+				<div class="display_join_qr" id="display_join_qr"></div>
+				<p class="display_join_scan">휴대폰 카메라로 찍어 주세요</p>
+			</div>
+			<div class="display_join_info">
+				<p class="display_join_eyebrow">휴대폰으로 참가하기</p>
+				<h2 id="display_join_title"><span class="sr_only">방 이름 </span><span id="display_join_room_name">-</span></h2>
+				<ol class="display_join_steps">
+					<li><span>QR 코드를 찍거나 아래 주소로 들어옵니다.</span></li>
+					<li><span>사회자가 알려 주는 <strong>입장 비밀번호</strong>를 넣습니다.</span></li>
+					<li><span>전광판에 보일 <strong>내 이름</strong>을 넣으면 끝!</span></li>
+				</ol>
+				<p class="display_join_link"><a class="display_join_url" id="display_join_url" href="index.html">index.html</a></p>
+			</div>
+			<div class="display_join_people">
+				<p class="display_join_count"><strong id="display_join_count">0명 입장</strong> <span>사회자가 게임을 시작하면 이 화면이 경매판으로 바뀝니다.</span></p>
+				<ul class="display_join_names" id="display_join_names" aria-label="입장한 참가자"></ul>
 			</div>
 		</section>
 		<section class="display_closing" id="display_closing" aria-labelledby="display_closing_title" hidden>

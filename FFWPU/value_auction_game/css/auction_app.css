@@ -36,7 +36,7 @@ h2 { margin:0 0 1rem; font-size:1.375rem; line-height:1.35; }
 p { line-height:1.6; }
 .stack_form { display:grid; gap:0.75rem; margin-top:1.5rem; }
 .stack_form label, .bid_form label { font-weight:700; }
-input[type="text"], input[type="password"], input[type="number"] { min-height:3rem; width:100%; padding:0.75rem; border:1px solid var(--auction_muted); border-radius:0.5rem; background:var(--auction_surface); color:var(--auction_text); }
+:where(input[type="text"], input[type="password"], input[type="number"]) { min-height:3rem; width:100%; padding:0.75rem; border:1px solid var(--auction_muted); border-radius:0.5rem; background:var(--auction_surface); color:var(--auction_text); }
 button { min-height:3rem; padding:0.75rem 1rem; border:2px solid transparent; border-radius:0.5rem; cursor:pointer; font-weight:800; }
 button:focus-visible, a:focus-visible, input:focus-visible { outline:0.25rem solid var(--auction_focus); outline-offset:2px; box-shadow:0 0 0 2px var(--invert_pure_mono); }
 button:disabled { cursor:not-allowed; color:var(--auction_muted); background:var(--auction_surface); border-color:var(--auction_border); }
@@ -55,13 +55,13 @@ button:disabled { cursor:not-allowed; color:var(--auction_muted); background:var
 .current_item_card { padding:clamp(1rem,3vw,2rem); border-radius:1rem; background:var(--auction_card_surface); text-align:center; }
 .current_item_card h2 { font-size:clamp(1.5rem,4vw,2.5rem); }
 .bid_form { padding:1rem; border:1px solid var(--auction_border); border-radius:0.75rem; background:var(--auction_surface); }
-.bid_controls { display:grid; grid-template-columns:minmax(7rem,1fr) auto auto; align-items:center; gap:0.75rem; margin-top:0.5rem; }
+.bid_controls { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:0.5rem 0.75rem; margin-top:0.5rem; }
 .bid_controls .money_reading { grid-column:1 / -1; }
 .money_reading { display:block; min-height:1lh; color:var(--auction_muted); font-size:0.875rem; font-weight:700; font-variant-numeric:tabular-nums; }
 .plan_table .money_reading { margin-top:0.25rem; }
 .next_item_field { display:grid; gap:0.5rem; }
 .next_item_field label { font-weight:800; }
-.next_item_field select, .present_item_field select { width:100%; min-height:2.75rem; max-width:100%; padding:0.5rem; border:1px solid var(--auction_border); border-radius:0.5rem; color:var(--auction_text); background:var(--auction_surface); font:inherit; }
+.next_item_field select, .present_item_field select { width:100%; max-width:100%; }
 .next_item_field p { margin:0; }
 .present_item_field { display:flex; align-items:center; gap:0.5rem; min-width:min(100%,20rem); }
 .present_item_field[hidden] { display:none; }
@@ -233,23 +233,17 @@ button:disabled { cursor:not-allowed; color:var(--auction_muted); background:var
 .rule_summary ul { margin:0.5rem 0; padding-inline-start:1.25rem; line-height:1.75; }
 .rule_summary a { color:inherit; font-weight:700; text-decoration:underline; }
 
-.plan_input { width:100%; min-width:8rem; min-height:2.75rem; padding:0.5rem; border:1px solid var(--auction_muted); border-radius:0.5rem; background:var(--auction_surface); color:var(--auction_text); font:inherit; }
-.plan_input:focus-visible { outline:0.25rem solid var(--auction_focus); outline-offset:2px; }
 .plan_total, .plan_summary { margin:0.5rem 0; font-weight:800; }
 .plan_total[data-state="over"]::before { content:"⚠ "; }
 .plan_table td.plan_result { min-width:9rem; }
-.display_join, .display_closing { display:grid; gap:0.5rem 1.5rem; padding:1rem; border:1px solid var(--auction_border); border-radius:1rem; background:var(--auction_surface); }
-.display_join { grid-template-columns:auto 1fr; align-items:center; }
+.display_closing { display:grid; gap:0.5rem 1.5rem; padding:1rem; border:1px solid var(--auction_border); border-radius:1rem; background:var(--auction_surface); }
 .display_join[hidden], .display_closing[hidden] { display:none; }
-.display_join h2, .display_closing h2 { margin:0; font-size:clamp(1.25rem,2vw,2rem); }
-.display_join p, .display_closing p { margin:0; font-size:clamp(1rem,1.25vw,1.25rem); }
-.display_join_qr img { display:block; width:clamp(6rem,11vw,11rem); height:auto; background:var(--pure_white); }
-.display_join_url { font-weight:800; word-break:break-all; text-decoration:underline; color:inherit; }
+.display_closing h2 { margin:0; font-size:clamp(1.25rem,2vw,2rem); }
+.display_closing p { margin:0; font-size:clamp(1rem,1.25vw,1.25rem); }
 .display_closing ol { margin:0; padding-inline-start:1.5rem; font-size:clamp(1rem,1.25vw,1.25rem); line-height:1.5; columns:2; column-gap:2rem; }
 /* 입장 안내·마무리 질문이 보일 때는 같은 내용을 반복하는 현재 품목 칸을 숨겨 경매판 높이를 지킵니다. */
 .display_main:has(> .display_join:not([hidden])) > .display_current, .display_main:has(> .display_closing:not([hidden])) > .display_current { display:none; }
 @media (max-width:48rem) {
-	.display_join { grid-template-columns:1fr; }
 	.display_closing ol { columns:1; }
 }
 @media (forced-colors: active) {
@@ -303,7 +297,6 @@ button:disabled { cursor:not-allowed; color:var(--auction_muted); background:var
 @keyframes auction_new_high { 0% { opacity:0; transform:translateY(0.5rem) scale(0.8); } 15% { opacity:1; transform:translateY(0) scale(1.1); } 80% { opacity:1; } 100% { opacity:0; } }
 .sound_toggle { min-height:2.25rem; padding:0.25rem 0.75rem; font-size:0.875rem; }
 .sound_toggle img { width:1.25rem; height:1.25rem; }
-.display_join_names { margin:0; font-weight:700; overflow-wrap:anywhere; }
 .display_body .display_footer span { display:inline-flex; gap:0.5rem; align-items:baseline; }
 @media (prefers-reduced-motion: reduce) {
 	.display_bid.is_new_high .display_new_high { animation:none; opacity:1; }
@@ -483,4 +476,184 @@ html:has(> .board_body) { overflow:hidden; scrollbar-width:none; }
 }
 @media (forced-colors:active) {
 	.display_board_stamp { border-color:CanvasText; color:CanvasText; }
+}
+
+/* ---------- 입력 요소: 글자 입력칸 · 선택 상자 · 체크박스 · 라디오 ----------
+   모든 게임 화면(.app_view)이 같은 모양을 씁니다. 평소 테두리는 배경과 3:1 이상인 --auction_muted,
+   마우스를 올리거나 초점이 가면 보라색 테두리와 노란 초점선이 보입니다. */
+.app_view :where(input[type="text"], input[type="password"], input[type="number"], select) {
+	width:100%; min-width:0; min-height:3rem; margin:0; padding:0.75rem 1rem;
+	border:1px solid var(--auction_muted); border-radius:0.75rem;
+	color:var(--auction_text); background-color:var(--auction_surface);
+	box-shadow:inset 0 1px 2px color-mix(in srgb,var(--pure_black) 10%,transparent);
+	font:inherit; font-size:max(1rem,16px); line-height:1.4;
+	transition:border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+.app_view :is(input[type="text"], input[type="password"], input[type="number"], select):hover { border-color:var(--auction_accent); }
+.app_view :is(input[type="text"], input[type="password"], input[type="number"], select):focus-visible {
+	border-color:var(--auction_accent);
+	outline:0.25rem solid var(--auction_focus); outline-offset:2px;
+	box-shadow:0 0 0 2px var(--invert_pure_mono);
+}
+.app_view :is(input[type="text"], input[type="password"], input[type="number"])::placeholder { color:var(--auction_muted); opacity:1; }
+.app_view :is(input, select):disabled { cursor:not-allowed; color:var(--auction_muted); background-color:var(--auction_soft_surface); border-style:dashed; }
+.app_view :is(input, select)[aria-invalid="true"], .app_view :is(input, select):user-invalid { border-color:var(--auction_error); }
+
+/* 숫자 칸: 오르내림 단추를 숨기고(키보드 ↑↓는 그대로 동작) 자릿수를 맞춥니다. */
+.app_view input[type="number"] { -moz-appearance:textfield; appearance:textfield; font-variant-numeric:tabular-nums; }
+.app_view input[type="number"]::-webkit-inner-spin-button, .app_view input[type="number"]::-webkit-outer-spin-button { -webkit-appearance:none; margin:0; }
+.app_view .plan_input { min-width:8rem; min-height:2.75rem; padding:0.5rem 0.75rem; text-align:end; }
+
+/* 비밀번호 칸: 오른쪽에 '보기' 단추를 붙여 입력한 글자를 확인할 수 있게 합니다. */
+.password_field { display:flex; align-items:stretch; gap:0.5rem; min-width:0; }
+.password_field input { flex:1 1 auto; }
+.password_toggle { flex:none; min-width:4.5rem; min-height:2.75rem; padding:0.5rem 0.75rem; }
+.password_toggle[aria-pressed="true"] { color:var(--auction_accent_text); background:var(--auction_accent); }
+
+/* 단위가 붙은 칸: 입찰 금액 칸 오른쪽 안에 '원'을 붙입니다. */
+.unit_field { position:relative; display:flex; align-items:center; min-width:0; }
+.app_view .unit_field input { padding-inline-end:2.75rem; text-align:end; font-size:1.25rem; font-weight:800; }
+.unit_field_unit { position:absolute; inset-inline-end:1rem; color:var(--auction_muted); font-weight:800; pointer-events:none; }
+
+/* 선택 상자: 기본 화살표 대신 글자색과 같은 아래 화살표를 그립니다. */
+.app_view select {
+	-webkit-appearance:none; -moz-appearance:none; appearance:none;
+	padding-inline-end:3rem; cursor:pointer; text-overflow:ellipsis; white-space:nowrap; overflow:hidden;
+	background-image:linear-gradient(45deg,transparent 50%,currentColor 50%), linear-gradient(135deg,currentColor 50%,transparent 50%);
+	background-position:calc(100% - 1.5rem) 50%, calc(100% - 1rem) 50%;
+	background-size:0.5rem 0.5rem; background-repeat:no-repeat;
+}
+.app_view select option { color:var(--auction_text); background-color:var(--auction_surface); }
+
+/* 체크박스·라디오: 둥근 상자와 원을 직접 그립니다. 누르는 면적은 label 전체입니다. */
+.app_view :is(.check_label input[type="checkbox"], .layout_option input[type="radio"], .budget_option input[type="radio"]) {
+	-webkit-appearance:none; -moz-appearance:none; appearance:none;
+	position:static; display:inline-grid; place-content:center; flex:0 0 auto;
+	width:1.5rem; height:1.5rem; min-width:0; min-height:0; margin:0; padding:0;
+	border:2px solid var(--auction_muted); border-radius:0.5rem;
+	background-color:var(--auction_surface); opacity:1; cursor:pointer;
+	transition:background-color 150ms ease, border-color 150ms ease;
+}
+.app_view .layout_option input[type="radio"] { margin-top:0.25rem; }
+.app_view :is(.layout_option, .budget_option) input[type="radio"] { border-radius:50%; }
+.app_view :is(.check_label input[type="checkbox"], .layout_option input[type="radio"], .budget_option input[type="radio"])::before { content:""; width:0.75rem; height:0.75rem; transform:scale(0); transition:transform 150ms ease; }
+.app_view .check_label input[type="checkbox"]::before { background-color:var(--auction_accent_text); clip-path:polygon(14% 44%,0 65%,50% 100%,100% 16%,80% 0,43% 62%); }
+.app_view :is(.layout_option, .budget_option) input[type="radio"]::before { border-radius:50%; background-color:var(--auction_accent); }
+.app_view .check_label input[type="checkbox"]:checked { border-color:var(--auction_accent); background-color:var(--auction_accent); }
+.app_view :is(.layout_option, .budget_option) input[type="radio"]:checked { border-color:var(--auction_accent); }
+.app_view :is(.check_label input[type="checkbox"], .layout_option input[type="radio"], .budget_option input[type="radio"]):checked::before { transform:scale(1); }
+.app_view .check_label { min-height:2.75rem; cursor:pointer; }
+.app_view :is(.check_label, .layout_option, .budget_option):hover input:not(:checked) { border-color:var(--auction_accent); }
+.app_view :is(.check_label input[type="checkbox"], .layout_option input[type="radio"], .budget_option input[type="radio"]):focus-visible { outline:none; }
+.layout_option { transition:border-color 150ms ease, background-color 150ms ease; }
+.layout_option:hover { border-color:var(--auction_accent); }
+
+/* 총 예산: 네 가지 금액을 카드처럼 고르는 라디오 묶음입니다. */
+.budget_picker { display:grid; gap:0.5rem; min-width:0; margin:0; padding:0; border:0; container-type:inline-size; }
+.budget_picker_title { float:left; width:100%; padding:0; font-weight:700; }
+.budget_picker_title span { color:var(--auction_muted); font-weight:400; }
+.budget_options { clear:both; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0.5rem; }
+.budget_picker .helper_text { margin:0; }
+.budget_option { display:flex; align-items:center; gap:0.75rem; min-height:3.5rem; padding:0.75rem 1rem; border:1px solid var(--auction_muted); border-radius:0.75rem; background:var(--auction_surface); cursor:pointer; transition:border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease; }
+.budget_option:hover { border-color:var(--auction_accent); }
+.app_view .stack_form .budget_option { justify-self:stretch; }
+.budget_option:has(input:checked) { border-color:var(--auction_accent); background:var(--auction_card_surface); box-shadow:inset 0 0 0 1px var(--auction_accent); }
+.budget_option:has(input:focus-visible) { outline:0.25rem solid var(--auction_focus); outline-offset:2px; }
+.budget_option_text { display:grid; gap:2px; min-width:0; }
+.budget_option_text strong { font-size:1.125rem; line-height:1.3; font-variant-numeric:tabular-nums; }
+.budget_option_text small { color:var(--auction_muted); font-size:0.875rem; font-weight:700; line-height:1.4; }
+.budget_option_text :is(strong, small) { white-space:nowrap; }
+/* 칸이 좁으면(로비 2단 화면·작은 휴대폰) 한 줄에 하나씩, 금액과 입찰 단위를 나란히 둡니다. */
+@container (max-width:24rem) {
+	.budget_options { grid-template-columns:1fr; }
+	.budget_option { min-height:3rem; padding-block:0.5rem; }
+	.budget_option_text { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 0.75rem; }
+}
+@media (prefers-reduced-motion:reduce) {
+	.app_view :is(input, select), .app_view :is(.check_label input[type="checkbox"], .layout_option input[type="radio"], .budget_option input[type="radio"])::before, .layout_option, .budget_option { transition:none; }
+}
+@media (forced-colors:active) {
+	.app_view select { -webkit-appearance:auto; appearance:auto; background-image:none; }
+	.app_view :is(.check_label input[type="checkbox"], .layout_option input[type="radio"], .budget_option input[type="radio"]) { -webkit-appearance:auto; appearance:auto; }
+	.app_view :is(.check_label input[type="checkbox"], .layout_option input[type="radio"], .budget_option input[type="radio"])::before { display:none; }
+	.budget_option { border:1px solid CanvasText; }
+	.budget_option:has(input:checked) { border:2px solid Highlight; }
+}
+
+/* 사회자 공유 카드: 방 이름과 입장 비밀번호 */
+.share_list { display:grid; gap:0.75rem; flex:1 1 14rem; min-width:0; margin:0; }
+.share_list > div { display:grid; gap:0.25rem; }
+.share_list dt { color:var(--auction_muted); font-weight:700; }
+.share_list dd { margin:0; }
+.share_card .share_list strong { font-size:clamp(1.25rem,5vw,1.75rem); letter-spacing:normal; line-height:1.3; overflow-wrap:anywhere; }
+.share_password { display:flex; flex-wrap:wrap; align-items:center; gap:0.5rem 0.75rem; }
+.share_card .share_list strong[data-hidden="true"] { letter-spacing:0.12em; }
+.share_password .password_toggle[hidden] { display:none; }
+
+/* ---------- 전광판: 게임 시작 전 입장 화면 ----------
+   입장을 받는 동안에는 현재 품목·경매판 대신 화면 전체를 입장 안내로 씁니다.
+   게임이 시작되면 이 화면은 사라지고 경매판이 서서히 나타납니다. */
+.display_main:has(> .display_join:not([hidden])) { grid-template-rows:auto minmax(0,1fr) auto; }
+.display_main:has(> .display_join:not([hidden])) > :is(.display_current, .display_board) { display:none; }
+.display_body .display_main > .display_join {
+	display:grid; grid-template-columns:auto minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; align-items:center;
+	gap:clamp(1rem,2.5vw,3rem) clamp(1.5rem,4vw,5rem); min-height:0; padding:clamp(1rem,3vw,3rem);
+	border:1px solid var(--auction_border); border-radius:1.5rem;
+	background:radial-gradient(circle at 15% 20%, color-mix(in srgb,var(--auction_accent) 18%,transparent), transparent 55%), var(--auction_soft_surface);
+}
+.display_join_card { display:grid; justify-items:center; gap:0.75rem; padding:clamp(0.75rem,1.5vw,1.5rem); border-radius:1.25rem; color:var(--pure_black); background:var(--pure_white); box-shadow:0 1rem 2.5rem color-mix(in srgb,var(--pure_black) 25%,transparent); }
+.display_join_qr img { display:block; width:min(clamp(10rem,24vw,26rem), 34dvh); height:auto; aspect-ratio:1; image-rendering:pixelated; }
+.display_join_scan { margin:0; font-size:clamp(1rem,1.4vw,1.5rem); font-weight:800; }
+.display_join_info { display:grid; gap:clamp(0.5rem,1.25vw,1.25rem); min-width:0; }
+.display_join_eyebrow { margin:0; color:var(--auction_muted); font-size:clamp(1rem,1.5vw,1.75rem); font-weight:800; }
+.display_join_info h2 { margin:0; font-size:clamp(2rem,5.5vw,6rem); line-height:1.1; overflow-wrap:anywhere; }
+.display_join_steps { display:grid; gap:0.5rem; margin:0; padding:0; list-style:none; counter-reset:join_step; font-size:clamp(1.125rem,1.9vw,2.25rem); line-height:1.4; }
+.display_join_steps li { display:flex; flex-direction:row; flex-wrap:nowrap; align-items:center; gap:0.75rem; margin:0; padding:0; counter-increment:join_step; }
+.display_join_steps li > span { display:block; min-width:0; }
+.display_join_steps strong { display:inline; color:var(--variable_invert_purple); font-weight:900; }
+.display_join_steps li::before { content:counter(join_step); flex:none; display:inline-grid; place-content:center; width:1.75em; height:1.75em; border-radius:50%; color:var(--auction_accent_text); background:var(--auction_accent); font-size:0.75em; font-weight:900; }
+.display_join_link { margin:0; font-size:clamp(1rem,1.3vw,1.5rem); }
+.display_join_url { font-weight:800; word-break:break-all; text-decoration:underline; text-underline-offset:0.25rem; color:inherit; }
+.display_join_people { grid-column:1 / -1; display:grid; gap:0.75rem; min-width:0; padding-top:clamp(0.75rem,1.5vw,1.5rem); border-top:1px solid var(--auction_border); }
+.display_join_count { display:flex; flex-wrap:wrap; align-items:baseline; gap:0.25rem 1rem; margin:0; }
+.display_join_count strong { font-size:clamp(1.5rem,2.5vw,3rem); font-variant-numeric:tabular-nums; }
+.display_join_count span { color:var(--auction_muted); font-size:clamp(1rem,1.25vw,1.25rem); font-weight:700; }
+.display_join_names { display:flex; flex-wrap:wrap; gap:0.5rem; max-height:clamp(3rem,14dvh,10rem); margin:0; padding:0; overflow:auto; list-style:none; }
+.display_join_names li { display:block; margin:0; padding:0.25rem 1rem; border-radius:2rem; color:var(--auction_accent_text); background:var(--auction_accent); font-size:clamp(1rem,1.4vw,1.5rem); font-weight:800; overflow-wrap:anywhere; animation:join_chip_in 400ms ease-out both; }
+.display_join_names li.display_join_empty { color:var(--auction_muted); background:transparent; padding-inline:0; font-weight:700; animation:none; }
+@keyframes join_chip_in { from { opacity:0; transform:translateY(0.5rem) scale(0.9); } to { opacity:1; transform:none; } }
+@media (prefers-reduced-motion:no-preference) {
+	.display_body .display_main > .display_join { animation:page_fade_in 400ms ease-out both; }
+	.display_body .display_main > :is(.display_current, .display_board) { animation:page_fade_in 500ms ease-out both; }
+}
+@media (prefers-reduced-motion:reduce) { .display_join_names li { animation:none; } }
+@media (max-width:48rem) {
+	.display_body .display_main > .display_join { grid-template-columns:1fr; justify-items:center; text-align:center; }
+	.display_join_steps li { justify-content:center; }
+	.display_join_count, .display_join_names { justify-content:center; }
+}
+@media (forced-colors:active) {
+	.display_body .display_main > .display_join, .display_join_card { border:1px solid CanvasText; }
+	.display_join_names li, .display_join_steps li::before { border:1px solid CanvasText; }
+}
+
+/* ---------- 사회자: 화면 구성 미리보기 ----------
+   그림은 장식(aria-hidden)이고, 같은 설명이 선택지 글에 있습니다. */
+.layout_option { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:start; gap:0.75rem 0.5rem; }
+.layout_option > .layout_preview { grid-column:1 / -1; display:flex; align-items:flex-end; justify-content:center; gap:0.5rem; height:6rem; padding:0.75rem; border-radius:0.5rem; background:var(--auction_soft_surface); }
+.preview_screen { display:flex; align-items:stretch; gap:2px; padding:3px; border:2px solid var(--auction_muted); border-radius:0.25rem; background:var(--auction_surface); }
+.preview_laptop { width:36%; height:55%; border-bottom-width:0.25rem; }
+.preview_tv { width:56%; height:100%; }
+.preview_wide { width:88%; }
+.preview_stack { flex-direction:column; }
+.preview_screen > span { display:grid; place-content:center; min-width:0; border-radius:2px; font-size:0.75rem; font-weight:800; line-height:1.2; text-align:center; white-space:nowrap; overflow:hidden; }
+.preview_board { flex:2 1 0; color:var(--auction_accent_text); background:var(--auction_accent); }
+.preview_panel { flex:1 1 0; color:var(--auction_text); background:repeating-linear-gradient(180deg, color-mix(in srgb,var(--auction_muted) 35%,transparent) 0 2px, transparent 2px 0.5rem), var(--auction_card_surface); }
+.preview_laptop .preview_panel { flex:1; }
+.preview_bar { flex:none; height:1.25rem; color:var(--auction_text); background:var(--auction_card_surface); font-size:0.75rem; }
+.layout_option:has(input:checked) .layout_preview { background:color-mix(in srgb,var(--auction_accent) 15%,var(--auction_surface)); }
+.layout_option:has(input:checked) .preview_screen { border-color:var(--auction_accent); }
+@media (max-width:40rem) { .layout_option > .layout_preview { height:5rem; } }
+@media (forced-colors:active) {
+	.preview_screen, .preview_screen > span { border:1px solid CanvasText; }
 }

@@ -43,9 +43,15 @@
 					<section class="inner_panel" aria-labelledby="join_title">
 						<h2 id="join_title">방에 입장하기</h2>
 						<form class="stack_form" id="join_form">
-							<label for="join_room_code">방 코드</label>
-							<input id="join_room_code" name="join_room_code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" pattern="[0-9A-Fa-f]{12}" aria-describedby="join_room_help" required>
-							<p class="helper_text" id="join_room_help">방 목록에서 방을 고르면 자동으로 채워집니다. 비공개 방은 사회자에게 받은 12자리 코드를 입력하세요.</p>
+							<label for="join_room_name">방 이름</label>
+							<input id="join_room_name" name="join_room_name" type="text" autocomplete="off" spellcheck="false" maxlength="30" aria-describedby="join_room_help" required>
+							<p class="helper_text" id="join_room_help">방 목록에서 방을 고르면 자동으로 채워집니다. 비공개 방은 사회자가 알려 준 방 이름을 그대로 입력하세요.</p>
+							<label for="join_password">입장 비밀번호</label>
+							<span class="password_field">
+								<input id="join_password" name="join_password" type="password" autocomplete="off" spellcheck="false" maxlength="20" aria-describedby="join_password_help" required>
+								<button class="secondary_button password_toggle" type="button" data-password-toggle="join_password" aria-pressed="false" aria-label="입장 비밀번호 보이기">보기</button>
+							</span>
+							<p class="helper_text" id="join_password_help">사회자가 정해서 알려 준 비밀번호입니다.</p>
 							<label for="join_name">이름</label>
 							<input id="join_name" name="join_name" type="text" autocomplete="nickname" maxlength="20" aria-describedby="join_name_help" required>
 							<p class="helper_text" id="join_name_help">전광판에 보이는 이름입니다. 별명도 괜찮습니다.</p>
@@ -58,20 +64,41 @@
 						<p class="helper_text">방을 만든 사람이 사회자가 되어 품목을 열고 낙찰을 확정합니다.</p>
 						<form class="stack_form" id="create_form">
 							<label for="create_title_input">방 이름</label>
-							<input id="create_title_input" name="create_title_input" type="text" maxlength="30" autocomplete="off" required>
+							<input id="create_title_input" name="create_title_input" type="text" maxlength="30" autocomplete="off" required aria-describedby="create_title_help">
+							<p class="helper_text" id="create_title_help">참가자가 이 이름으로 방을 찾아 들어옵니다. 진행 중인 다른 방과 같은 이름은 쓸 수 없습니다.</p>
+							<label for="create_entry_password">입장 비밀번호</label>
+							<span class="password_field">
+								<input id="create_entry_password" name="create_entry_password" type="password" autocomplete="off" spellcheck="false" minlength="4" maxlength="20" aria-describedby="create_entry_password_help" required>
+								<button class="secondary_button password_toggle" type="button" data-password-toggle="create_entry_password" aria-pressed="false" aria-label="입장 비밀번호 보이기">보기</button>
+							</span>
+							<p class="helper_text" id="create_entry_password_help">4~20자. 참가자에게 방 이름과 함께 알려 주세요. 사회자 화면에서 다시 볼 수 있습니다.</p>
 							<label for="create_host_name">사회자 이름</label>
 							<input id="create_host_name" name="create_host_name" type="text" maxlength="20" autocomplete="nickname" required>
 							<label for="create_password">사회자 비밀번호 (선택)</label>
 							<input id="create_password" name="create_password" type="password" minlength="8" maxlength="64" autocomplete="new-password" aria-describedby="create_password_help">
 							<p class="helper_text" id="create_password_help">비워 두면 이 기기에서만 사회자를 할 수 있습니다. 다른 기기에서 이어서 진행하려면 8자 이상으로 정하세요.</p>
-							<label for="create_budget">총 예산 (참가자 한 사람당 가상 금액)</label>
-							<select id="create_budget" name="create_budget" aria-describedby="create_budget_help">
-								<option value="1000000" selected>100만 원 (입찰 단위 1만 원)</option>
-								<option value="10000000">1,000만 원 (입찰 단위 10만 원)</option>
-								<option value="100000000">1억 원 (입찰 단위 100만 원)</option>
-								<option value="1000000000">10억 원 (입찰 단위 1,000만 원)</option>
-							</select>
-							<p class="helper_text" id="create_budget_help">입찰 단위는 총 예산의 100분의 1입니다. 실제 돈이 아닙니다.</p>
+							<fieldset class="budget_picker" aria-describedby="create_budget_help">
+								<legend class="budget_picker_title">총 예산 <span>(참가자 한 사람당 가상 금액)</span></legend>
+								<div class="budget_options">
+									<label class="budget_option">
+										<input type="radio" name="create_budget" value="1000000" checked>
+										<span class="budget_option_text"><strong>100만 원</strong><small>입찰 단위 1만 원</small></span>
+									</label>
+									<label class="budget_option">
+										<input type="radio" name="create_budget" value="10000000">
+										<span class="budget_option_text"><strong>1,000만 원</strong><small>입찰 단위 10만 원</small></span>
+									</label>
+									<label class="budget_option">
+										<input type="radio" name="create_budget" value="100000000">
+										<span class="budget_option_text"><strong>1억 원</strong><small>입찰 단위 100만 원</small></span>
+									</label>
+									<label class="budget_option">
+										<input type="radio" name="create_budget" value="1000000000">
+										<span class="budget_option_text"><strong>10억 원</strong><small>입찰 단위 1,000만 원</small></span>
+									</label>
+								</div>
+								<p class="helper_text" id="create_budget_help">입찰 단위는 총 예산의 100분의 1입니다. 실제 돈이 아닙니다.</p>
+							</fieldset>
 							<label class="check_label" for="create_listed">
 								<input id="create_listed" name="create_listed" type="checkbox" checked>
 								<span>방 목록에 공개하기</span>
@@ -83,8 +110,8 @@
 					<details class="inner_panel host_login_panel">
 						<summary>다른 기기에서 사회자로 이어서 진행하기</summary>
 						<form class="stack_form" id="host_login_form">
-							<label for="host_login_room">방 코드</label>
-							<input id="host_login_room" name="host_login_room" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" required>
+							<label for="host_login_room">방 이름</label>
+							<input id="host_login_room" name="host_login_room" type="text" autocomplete="off" spellcheck="false" maxlength="30" required>
 							<label for="host_login_password">사회자 비밀번호</label>
 							<input id="host_login_password" name="host_login_password" type="password" maxlength="64" autocomplete="current-password" required>
 							<button class="secondary_button" type="submit">사회자로 들어가기</button>

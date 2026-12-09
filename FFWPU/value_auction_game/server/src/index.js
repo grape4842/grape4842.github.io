@@ -39,6 +39,9 @@ async function pbkdf2_hex(password, salt_hex) {
 	const salt = Uint8Array.from(salt_hex.match(/../g), function (pair) { return parseInt(pair, 16); });
 	return to_hex(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: salt, iterations: pbkdf2_iterations }, key, 256));
 }
+async function entry_hash_hex(password, salt_hex) {
+	return sha256_hex("entry:" + salt_hex + ":" + String(password).normalize("NFC"));
+}
 function same_text(left, right) {
 	if (typeof left !== "string" || typeof right !== "string" || left.length !== right.length) return false;
 	let difference = 0;
@@ -47,6 +50,10 @@ function same_text(left, right) {
 }
 function clean_name(value) {
 	return String(value || "").normalize("NFC").replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩]/g, "").trim();
+}
+/* 방 이름으로 방을 찾을 때 쓰는 키입니다. 띄어쓰기 개수와 영문 대소문자는 구분하지 않습니다. */
+function room_name_key(value) {
+	return clean_name(value).replace(/\s+/g, " ").toLocaleLowerCase("ko-KR");
 }
 function read_token(value) {
 	return typeof value === "string" && token_pattern.test(value) ? value : null;
@@ -75,7 +82,7 @@ export class AuctionRoom extends DurableObject {
 		/* 표는 방을 만들 때만 생성합니다. 없는 방 코드로 조회해도 저장 공간이 생기지 않습니다. */
 		ctx.blockConcurrencyWhile(async () => {
 			this.tables_ready = this.sql.exec("SELECT COUNT(*) AS total FROM sqlite_master WHERE type = 'table' AND name = 'game'").toArray()[0].total === 1;
-			if (this.tables_ready) this.add_budget_column();
+			if (this.tables_ready) this.add_columns();
 		});
 	}
 
@@ -105,10 +112,14 @@ export class AuctionRoom extends DurableObject {
 		`);
 	}
 
-	/* 예산 선택 기능 전에 만든 방에도 예산 칸을 더합니다. 비어 있으면 1,000,000원으로 봅니다. */
-	add_budget_column() {
+	/* 예전에 만든 방에도 새 칸을 더합니다.
+	 * - starting_balance: 비어 있으면 1,000,000원으로 봅니다.
+	 * - entry_salt·entry_hash: 입장 비밀번호. 비어 있으면(예전 방) 비밀번호 없이 들어올 수 있습니다. */
+	add_columns() {
 		const columns = this.sql.exec("PRAGMA table_info(game)").toArray().map(function (column) { return column.name; });
 		if (columns.indexOf("starting_balance") < 0) this.sql.exec("ALTER TABLE game ADD COLUMN starting_balance INTEGER");
+		if (columns.indexOf("entry_salt") < 0) this.sql.exec("ALTER TABLE game ADD COLUMN entry_salt TEXT");
+		if (columns.indexOf("entry_hash") < 0) this.sql.exec("ALTER TABLE game ADD COLUMN entry_hash TEXT");
 	}
 	budget(game) {
 		const amount = Number(game && game.starting_balance) || game_rules.starting_balance;
@@ -121,7 +132,7 @@ export class AuctionRoom extends DurableObject {
 	}
 	require_game() {
 		const game = this.game();
-		if (!game || Date.now() >= game.expires_at) throw new GameError("게임 방을 찾을 수 없습니다. 방 코드를 확인해 주세요.", 404);
+		if (!game || Date.now() >= game.expires_at) throw new GameError("게임 방을 찾을 수 없습니다. 방 이름을 확인해 주세요.", 404);
 		return game;
 	}
 	limit(key, max_requests, window_ms) {
@@ -143,7 +154,7 @@ export class AuctionRoom extends DurableObject {
 	}
 	async require_moderator(token, client_key) {
 		this.limit("moderator:" + client_key, 60, 60000);
-		if (!await this.is_moderator(token)) throw new GameError("사회자 인증이 만료되었습니다. 방 코드와 사회자 비밀번호로 다시 들어와 주세요.", 403);
+		if (!await this.is_moderator(token)) throw new GameError("사회자 인증이 만료되었습니다. 방 이름과 사회자 비밀번호로 다시 들어와 주세요.", 403);
 	}
 	async new_moderator_session() {
 		const token = random_hex(32);
@@ -155,21 +166,26 @@ export class AuctionRoom extends DurableObject {
 	async create(room_code, options) {
 		if (this.game()) throw new GameError("방 코드가 겹쳤습니다. 다시 시도해 주세요.", 409);
 		const settings = options || {};
-		const title = clean_name(settings.title);
+		const title = clean_name(settings.title).replace(/\s+/g, " ");
 		const host_name = clean_name(settings.host_name);
 		const password = typeof settings.password === "string" ? settings.password : "";
+		const entry_password = typeof settings.entry_password === "string" ? settings.entry_password : "";
 		if (title.length < 1 || title.length > 30) throw new GameError("방 이름은 1~30자로 입력해 주세요.");
+		if (entry_password.length < 4 || entry_password.length > 20) throw new GameError("입장 비밀번호는 4~20자로 정해 주세요.");
+		if (password && password === entry_password) throw new GameError("사회자 비밀번호는 입장 비밀번호와 다르게 정해 주세요.");
 		if (host_name.length < 1 || host_name.length > 20) throw new GameError("사회자 이름은 1~20자로 입력해 주세요.");
 		if (password && (password.length < 8 || password.length > 64)) throw new GameError("사회자 비밀번호는 비워 두거나 8~64자로 입력해 주세요.");
 		const starting_balance = settings.starting_balance === undefined ? game_rules.starting_balance : Number(settings.starting_balance);
 		if (!game_rules.budgets[starting_balance]) throw new GameError("총 예산을 목록에서 골라 주세요.");
 		const salt = random_hex(16);
 		const hash = password ? await pbkdf2_hex(password, salt) : "";
+		const entry_salt = random_hex(16);
+		const entry_hash = await entry_hash_hex(entry_password, entry_salt);
 		const now = Date.now();
 		this.migrate();
-		this.add_budget_column();
-		this.sql.exec("INSERT INTO game (id, room_code, status, title, host_name, listed, moderator_salt, moderator_hash, created_at, expires_at, starting_balance) VALUES (1, ?, 'lobby', ?, ?, ?, ?, ?, ?, ?, ?)",
-			room_code, title, host_name, settings.listed === false ? 0 : 1, salt, hash, now, now + game_rules.record_lifetime_ms, starting_balance);
+		this.add_columns();
+		this.sql.exec("INSERT INTO game (id, room_code, status, title, host_name, listed, moderator_salt, moderator_hash, created_at, expires_at, starting_balance, entry_salt, entry_hash) VALUES (1, ?, 'lobby', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+			room_code, title, host_name, settings.listed === false ? 0 : 1, salt, hash, now, now + game_rules.record_lifetime_ms, starting_balance, entry_salt, entry_hash);
 		await this.ctx.storage.setAlarm(now + game_rules.record_lifetime_ms);
 		const moderator_token = await this.new_moderator_session();
 		await this.publish_summary();
@@ -194,7 +210,7 @@ export class AuctionRoom extends DurableObject {
 		const now = Date.now();
 		if (!game.moderator_hash) throw new GameError("이 방은 사회자 비밀번호 없이 만들어져, 방을 만든 기기에서만 진행할 수 있습니다.", 403);
 		const failure = this.sql.exec("SELECT * FROM login_failures WHERE client_key = ?", client_key).toArray()[0];
-		const room_failures = this.sql.exec("SELECT COALESCE(SUM(count), 0) AS total FROM login_failures WHERE started_at > ?", now - 3600000).toArray()[0].total;
+		const room_failures = this.sql.exec("SELECT COALESCE(SUM(count), 0) AS total FROM login_failures WHERE started_at > ? AND client_key NOT LIKE 'entry:%'", now - 3600000).toArray()[0].total;
 		if ((failure && now - failure.started_at < 600000 && failure.count >= 10) || room_failures >= 50) {
 			throw new GameError("비밀번호를 여러 번 틀려 잠시 잠겼습니다. 10분 뒤 다시 시도해 주세요.", 429);
 		}
@@ -202,20 +218,35 @@ export class AuctionRoom extends DurableObject {
 		if (!same_text(hash, game.moderator_hash)) {
 			if (failure && now - failure.started_at < 600000) this.sql.exec("UPDATE login_failures SET count = count + 1 WHERE client_key = ?", client_key);
 			else this.sql.exec("INSERT OR REPLACE INTO login_failures (client_key, started_at, count) VALUES (?, ?, 1)", client_key, now);
-			throw new GameError("방 코드 또는 사회자 비밀번호가 맞지 않습니다.", 403);
+			throw new GameError("방 이름 또는 사회자 비밀번호가 맞지 않습니다.", 403);
 		}
 		this.sql.exec("DELETE FROM login_failures WHERE client_key = ?", client_key);
-		return { moderator_token: await this.new_moderator_session() };
+		return { room_code: game.room_code, title: game.title, moderator_token: await this.new_moderator_session() };
 	}
 
-	async join(name, client_key) {
+	/* 입장 비밀번호 확인. 교회 와이파이처럼 여러 사람이 같은 IP를 쓰므로 잠금 기준을 넉넉하게 둡니다(10분에 30번). */
+	async check_entry_password(game, password, client_key) {
+		if (!game.entry_hash) return;
+		const key = "entry:" + client_key;
+		const now = Date.now();
+		const failure = this.sql.exec("SELECT * FROM login_failures WHERE client_key = ?", key).toArray()[0];
+		if (failure && now - failure.started_at < 600000 && failure.count >= 30) throw new GameError("비밀번호를 여러 번 틀려 잠시 잠겼습니다. 10분 뒤 다시 시도해 주세요.", 429);
+		const hash = typeof password === "string" && password.length <= 20 ? await entry_hash_hex(password, game.entry_salt) : "";
+		if (same_text(hash, game.entry_hash)) return;
+		if (failure && now - failure.started_at < 600000) this.sql.exec("UPDATE login_failures SET count = count + 1 WHERE client_key = ?", key);
+		else this.sql.exec("INSERT OR REPLACE INTO login_failures (client_key, started_at, count) VALUES (?, ?, 1)", key, now);
+		throw new GameError("방 이름 또는 입장 비밀번호가 맞지 않습니다.", 403);
+	}
+
+	async join(name, password, client_key) {
 		/* 교회 와이파이처럼 여러 사람이 같은 IP를 쓰므로, 한꺼번에 입장해도 막히지 않을 만큼 넉넉하게 둡니다. */
 		this.limit("join:" + client_key, 60, 60000);
 		const display_name = clean_name(name);
 		const token = random_hex(32);
 		const token_hash = await sha256_hex(token);
 		const game = this.require_game();
-		if (game.status !== "lobby") throw new GameError("입장 가능한 게임을 찾을 수 없습니다. 방 코드와 진행 상태를 확인해 주세요.");
+		await this.check_entry_password(game, password, client_key);
+		if (game.status !== "lobby") throw new GameError("이미 게임이 시작되어 새로 입장할 수 없습니다. 사회자에게 확인해 주세요.");
 		if (display_name.length < 1 || display_name.length > 20) throw new GameError("별명은 1~20자로 입력해 주세요.");
 		const count = this.sql.exec("SELECT COUNT(*) AS total FROM participants").toArray()[0].total;
 		if (count >= game_rules.max_participants) throw new GameError("참가 인원이 가득 찼습니다.");
@@ -226,7 +257,7 @@ export class AuctionRoom extends DurableObject {
 			id, display_name, name_key, token_hash, this.budget(game).starting_balance, Date.now());
 		this.broadcast();
 		await this.publish_summary();
-		return { participant_id: id, token: token, name: display_name };
+		return { room_code: game.room_code, title: game.title, participant_id: id, token: token, name: display_name };
 	}
 
 	/* 게임 시작 전(입장 받는 중)에만 스스로 나갈 수 있습니다. 시작 뒤에는 입찰 기록을 지키기 위해 나갈 수 없습니다. */
@@ -434,7 +465,8 @@ export class AuctionRoom extends DurableObject {
 	}
 }
 
-/* 방 목록(로비). 공개로 만든 방 중 최근 12시간 안에 움직임이 있는 방만 보여 줍니다. */
+/* 방 목록(로비). 공개로 만든 방 중 최근 12시간 안에 움직임이 있는 방만 보여 줍니다.
+ * 비공개 방도 여기에 기록해, 방 이름으로 방을 찾을 수 있게 합니다. 진행 중인 방끼리는 이름이 겹치지 않습니다. */
 export class GameLobby extends DurableObject {
 	constructor(ctx, env) {
 		super(ctx, env);
@@ -443,13 +475,37 @@ export class GameLobby extends DurableObject {
 			room_code TEXT PRIMARY KEY, title TEXT NOT NULL, host_name TEXT NOT NULL, status TEXT NOT NULL,
 			participant_count INTEGER NOT NULL, listed INTEGER NOT NULL, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, expires_at INTEGER NOT NULL
 		)`);
+		const columns = this.sql.exec("PRAGMA table_info(rooms)").toArray().map(function (column) { return column.name; });
+		if (columns.indexOf("name_key") < 0) this.sql.exec("ALTER TABLE rooms ADD COLUMN name_key TEXT");
+	}
+	/* 아직 진행 중(입장 받는 중·경매 중)이고 최근 12시간 안에 움직인 방만 이름을 차지합니다. */
+	active_room(name_key) {
+		const now = Date.now();
+		return this.sql.exec(`SELECT room_code FROM rooms WHERE name_key = ? AND status IN ('lobby', 'running') AND expires_at > ? AND updated_at > ?
+			ORDER BY created_at DESC LIMIT 1`, name_key, now, now - game_rules.lobby_visible_ms).toArray()[0] || null;
+	}
+	/* 방을 만들기 전에 이름을 먼저 차지합니다. 같은 이름의 방이 진행 중이면 false. */
+	async claim(room) {
+		const name_key = room_name_key(room.title);
+		if (!name_key) return false;
+		const taken = this.active_room(name_key);
+		if (taken && taken.room_code !== room.room_code) return false;
+		const now = Date.now();
+		this.sql.exec(`INSERT OR REPLACE INTO rooms (room_code, title, host_name, status, participant_count, listed, created_at, updated_at, expires_at, name_key)
+			VALUES (?, ?, ?, 'lobby', 0, ?, ?, ?, ?, ?)`, room.room_code, clean_name(room.title), clean_name(room.host_name), room.listed ? 1 : 0, now, now, now + game_rules.record_lifetime_ms, name_key);
+		return true;
+	}
+	async find(room_name) {
+		const name_key = room_name_key(room_name);
+		const room = name_key ? this.active_room(name_key) : null;
+		return room ? room.room_code : null;
 	}
 	async upsert(room) {
-		this.sql.exec(`INSERT INTO rooms (room_code, title, host_name, status, participant_count, listed, created_at, updated_at, expires_at)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+		this.sql.exec(`INSERT INTO rooms (room_code, title, host_name, status, participant_count, listed, created_at, updated_at, expires_at, name_key)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 			ON CONFLICT(room_code) DO UPDATE SET title = excluded.title, host_name = excluded.host_name, status = excluded.status,
-			participant_count = excluded.participant_count, listed = excluded.listed, updated_at = excluded.updated_at, expires_at = excluded.expires_at`,
-			room.room_code, room.title, room.host_name, room.status, room.participant_count, room.listed ? 1 : 0, room.created_at, Date.now(), room.expires_at);
+			participant_count = excluded.participant_count, listed = excluded.listed, updated_at = excluded.updated_at, expires_at = excluded.expires_at, name_key = excluded.name_key`,
+			room.room_code, room.title, room.host_name, room.status, room.participant_count, room.listed ? 1 : 0, room.created_at, Date.now(), room.expires_at, room_name_key(room.title));
 	}
 	async remove(room_code) {
 		this.sql.exec("DELETE FROM rooms WHERE room_code = ?", room_code);
@@ -496,6 +552,18 @@ function json_response(body, status, origin) {
 function room_stub(env, room_code) {
 	return env.AUCTION_ROOM.get(env.AUCTION_ROOM.idFromName(room_code));
 }
+function lobby_stub(env) {
+	return env.GAME_LOBBY.get(env.GAME_LOBBY.idFromName("lobby"));
+}
+/* 참가자·사회자는 방 이름으로 들어옵니다. 없는 이름과 틀린 비밀번호는 같은 문구로 답해, 비공개 방 이름을 알아낼 수 없게 합니다. */
+async function room_code_by_name(env, room_name, client_key, wrong_message) {
+	const limiter = env.RATE_LIMITER.get(env.RATE_LIMITER.idFromName("global"));
+	if (!await limiter.hit("find:" + client_key, 120, 60000)) throw new GameError("요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.", 429);
+	if (!room_name_key(room_name)) throw new GameError("방 이름을 입력해 주세요.");
+	const room_code = await lobby_stub(env).find(String(room_name).slice(0, 60));
+	if (!room_code) throw new GameError(wrong_message, 403);
+	return room_code;
+}
 
 export default {
 	async fetch(request, env) {
@@ -524,22 +592,37 @@ export default {
 			if (action === "create_game") {
 				const limiter = env.RATE_LIMITER.get(env.RATE_LIMITER.idFromName("global"));
 				if (!await limiter.hit("create:" + client_key, 5, 3600000)) throw new GameError("게임 생성 요청이 많습니다. 잠시 후 다시 시도해 주세요.", 429);
+				if (typeof body.title !== "string" || clean_name(body.title).length < 1 || clean_name(body.title).length > 30) throw new GameError("방 이름은 1~30자로 입력해 주세요.");
 				for (let attempt = 0; attempt < 3; attempt += 1) {
 					const room_code = random_hex(6).toUpperCase();
-					try { return json_response(await room_stub(env, room_code).create(room_code, { title: body.title, host_name: body.host_name, password: body.password, listed: body.listed !== false, starting_balance: body.starting_balance }), 200, origin); }
-					catch (error) { if (!(error && error.message && error.message.indexOf("방 코드가 겹쳤습니다") >= 0)) throw error; }
+					if (!await lobby_stub(env).claim({ room_code: room_code, title: body.title, host_name: body.host_name, listed: body.listed !== false })) {
+						throw new GameError("같은 이름의 방이 이미 진행 중입니다. 다른 방 이름을 정해 주세요.", 409);
+					}
+					try { return json_response(await room_stub(env, room_code).create(room_code, { title: body.title, host_name: body.host_name, password: body.password, entry_password: body.entry_password, listed: body.listed !== false, starting_balance: body.starting_balance }), 200, origin); }
+					catch (error) {
+						await lobby_stub(env).remove(room_code);
+						if (!(error && error.message && error.message.indexOf("방 코드가 겹쳤습니다") >= 0)) throw error;
+					}
 				}
 				throw new GameError("방을 만들지 못했습니다. 다시 시도해 주세요.", 500);
 			}
 			if (action === "list_rooms") {
-				return json_response({ rooms: await env.GAME_LOBBY.get(env.GAME_LOBBY.idFromName("lobby")).list() }, 200, origin);
+				return json_response({ rooms: await lobby_stub(env).list() }, 200, origin);
+			}
+			if (action === "join_by_name") {
+				const code = await room_code_by_name(env, body.room_name, client_key, "방 이름 또는 입장 비밀번호가 맞지 않습니다.");
+				return json_response(await room_stub(env, code).join(body.name, body.password, client_key), 200, origin);
+			}
+			if (action === "moderator_login_by_name") {
+				const code = await room_code_by_name(env, body.room_name, client_key, "방 이름 또는 사회자 비밀번호가 맞지 않습니다.");
+				return json_response(await room_stub(env, code).moderator_login(body.password, client_key), 200, origin);
 			}
 			const room_code = String(body.room_code || "").trim().toUpperCase();
-			if (!room_code_pattern.test(room_code)) throw new GameError("방 코드는 12자리 영문·숫자입니다. 다시 확인해 주세요.");
+			if (!room_code_pattern.test(room_code)) throw new GameError("방 정보가 올바르지 않습니다. 홈에서 방 이름으로 다시 들어와 주세요.");
 			const room = room_stub(env, room_code);
 			let result;
 			if (action === "state") result = await room.state(body.token || null, body.moderator_token || null);
-			else if (action === "join") result = await room.join(body.name, client_key);
+			else if (action === "join") result = await room.join(body.name, body.password, client_key);
 			else if (action === "leave") result = await room.leave(body.token);
 			else if (action === "moderator_login") result = await room.moderator_login(body.password, client_key);
 			else if (action === "start_game") result = await room.start_game(body.moderator_token, body.value_ids, client_key);

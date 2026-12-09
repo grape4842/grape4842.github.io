@@ -37,14 +37,24 @@
 				<p class="helper_text" id="layout_picker_help">사회자 기기와 파티홀 TV를 어떻게 쓰는지에 맞춰 고른 뒤 '선택한 화면 구성 적용' 버튼을 누르세요. 고르기만 해서는 화면이 바뀌지 않으며, 이 기기에 기억됩니다.</p>
 				<div class="layout_options">
 					<label class="layout_option">
+						<span class="layout_preview" data-layout="control" aria-hidden="true">
+							<span class="preview_screen preview_laptop"><span class="preview_panel">조작</span></span>
+							<span class="preview_screen preview_tv"><span class="preview_board">전광판</span></span>
+						</span>
 						<input type="radio" name="host_layout" value="control" aria-describedby="layout_picker_help" checked>
 						<span><strong>조작 화면</strong><small>전광판은 새 창이나 다른 기기에 따로 띄웁니다.</small></span>
 					</label>
 					<label class="layout_option">
+						<span class="layout_preview" data-layout="split" aria-hidden="true">
+							<span class="preview_screen preview_tv preview_wide"><span class="preview_board">전광판</span><span class="preview_panel">조작</span></span>
+						</span>
 						<input type="radio" name="host_layout" value="split" aria-describedby="layout_picker_help">
 						<span><strong>분할 화면</strong><small>한 화면에 전광판과 조작판을 나란히 보여 줍니다.</small></span>
 					</label>
 					<label class="layout_option">
+						<span class="layout_preview" data-layout="present" aria-hidden="true">
+							<span class="preview_screen preview_tv preview_wide preview_stack"><span class="preview_board">전광판</span><span class="preview_bar">진행 막대</span></span>
+						</span>
 						<input type="radio" name="host_layout" value="present" aria-describedby="layout_picker_help">
 						<span><strong>발표 화면</strong><small>이 기기를 TV에 연결해 전광판을 크게 보여 주고, 아래 막대로 진행합니다.</small></span>
 					</label>
@@ -65,11 +75,20 @@
 				</section>
 				<div class="host_controls" id="host_controls">
 					<div class="share_card">
-						<div>
-							<span>방 코드</span>
-							<strong id="share_room_code">------------</strong>
+						<dl class="share_list">
+							<div>
+								<dt>방 이름</dt>
+								<dd><strong id="share_room_name">-</strong></dd>
+							</div>
+							<div>
+								<dt>입장 비밀번호</dt>
+								<dd class="share_password">
+									<strong id="share_entry_password" data-hidden="true">●●●●</strong>
+									<button class="secondary_button password_toggle" id="share_password_toggle" type="button" aria-pressed="false" aria-label="입장 비밀번호 보이기">보기</button>
+								</dd>
+							</div>
 							<small id="share_url"></small>
-						</div>
+						</dl>
 						<button class="secondary_button" id="copy_share_link" type="button">입장 링크 복사</button>
 					</div>
 					<p class="form_message" id="host_message" role="status"></p>

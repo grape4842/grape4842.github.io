@@ -54,10 +54,12 @@
 					<button class="secondary_button quick_bid_button" type="button" data-bid-increment="100000" aria-label="현재 입력 금액에 10만 원 추가">+10만 원</button>
 				</div>
 				<div class="bid_controls">
-					<input id="bid_amount" name="bid_amount" type="number" inputmode="numeric" min="10000" step="10000" aria-describedby="bid_amount_reading bid_hint" required>
-					<span>원</span>
-					<output class="money_reading" id="bid_amount_reading" for="bid_amount"></output>
+					<span class="unit_field">
+						<input id="bid_amount" name="bid_amount" type="number" inputmode="numeric" min="10000" step="10000" aria-describedby="bid_amount_reading bid_hint" required>
+						<span class="unit_field_unit" aria-hidden="true">원</span>
+					</span>
 					<button class="primary_button" type="submit">입찰하기</button>
+					<output class="money_reading" id="bid_amount_reading" for="bid_amount"></output>
 				</div>
 				<p class="helper_text" id="bid_hint">입찰 금액은 보유 잔액 이하여야 합니다.</p>
 			</form>

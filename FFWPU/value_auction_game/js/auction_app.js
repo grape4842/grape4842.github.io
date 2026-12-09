@@ -82,6 +82,7 @@
 		node.textContent = label;
 		node.dataset.state = state;
 	}
+	const room_code_pattern = /^[0-9A-F]{12}$/;
 	function normalize_room_code(value) { return String(value || "").trim().toUpperCase(); }
 	function url_param(name) { return new URLSearchParams(window.location.search).get(name); }
 	function room_param() { return normalize_room_code(url_param("room") || url_param("room_code")); }
@@ -492,7 +493,7 @@
 			} else if (room.status === "lobby") {
 				const choose = make("button", "secondary_button", "이 방 선택");
 				choose.type = "button";
-				choose.setAttribute("aria-label", room.title + " 방 선택하고 이름 입력하기");
+				choose.setAttribute("aria-label", room.title + " 방 선택하고 비밀번호 입력하기");
 				choose.addEventListener("click", function () { choose_room(room); });
 				actions.append(choose);
 			}
@@ -507,9 +508,25 @@
 		});
 	}
 	function choose_room(room) {
-		by_id("join_room_code").value = room.room_code;
-		set_message("join_message", "'" + room.title + "' 방을 골랐습니다. 이름을 입력하고 입장하세요.", "success");
-		by_id("join_name").focus();
+		by_id("join_room_name").value = room.title;
+		set_message("join_message", "'" + room.title + "' 방을 골랐습니다. 입장 비밀번호와 이름을 입력하세요.", "success");
+		by_id("join_password").focus();
+	}
+	function same_room_name(left, right) {
+		const key = function (value) { return String(value || "").normalize("NFC").trim().replace(/\s+/g, " ").toLocaleLowerCase("ko-KR"); };
+		return key(left) !== "" && key(left) === key(right);
+	}
+	/* 비밀번호 보기 단추: 누르면 글자가 보이고(aria-pressed="true"), 다시 누르면 가립니다. */
+	function setup_password_toggles() {
+		document.querySelectorAll("[data-password-toggle]").forEach(function (button) {
+			button.addEventListener("click", function () {
+				const input = by_id(button.dataset.passwordToggle);
+				const show = input.type === "password";
+				input.type = show ? "text" : "password";
+				button.setAttribute("aria-pressed", String(show));
+				button.textContent = show ? "숨기기" : "보기";
+			});
+		});
 	}
 	function render_resume() {
 		const sessions = read_sessions();
@@ -522,7 +539,7 @@
 			const record = sessions[code];
 			const li = make("li", "room_card");
 			li.append(make("h3", "room_title", record.title || "가치관 경매게임"));
-			li.append(make("p", "room_meta", (record.kind === "host" ? "사회자" : "참가자") + " · " + (record.name || "") + " · 방 코드 " + code));
+			li.append(make("p", "room_meta", (record.kind === "host" ? "사회자" : "참가자") + " · " + (record.name || "")));
 			const actions = make("div", "room_actions");
 			const resume = make("button", "primary_button", "이어서 하기");
 			resume.type = "button";
@@ -543,17 +560,18 @@
 		by_id("join_form").addEventListener("submit", async function (event) {
 			event.preventDefault();
 			set_message("join_message", "", "");
-			const code = normalize_room_code(by_id("join_room_code").value);
+			const room_name = by_id("join_room_name").value.trim();
 			const name = by_id("join_name").value.trim();
-			const saved = read_sessions()[code];
+			const sessions = read_sessions();
+			const saved_code = Object.keys(sessions).find(function (code) { return sessions[code].kind === "player" && same_room_name(sessions[code].title, room_name); });
 			const button = event.submitter;
-			if (saved && saved.kind === "player") { open_saved(code, saved); return; }
+			if (saved_code) { open_saved(saved_code, sessions[saved_code]); return; }
 			if (button) button.disabled = true;
 			try {
-				const joined = await api("join", { room_code: code, name: name });
-				const state = await api("state", { room_code: code, token: joined.token });
-				save_session(code, { kind: "player", token: joined.token, participant_id: joined.participant_id, name: joined.name, title: state.title });
-				navigate(page_url("waiting.html", code), false);
+				const joined = await api("join_by_name", { room_name: room_name, password: by_id("join_password").value, name: name });
+				by_id("join_password").value = "";
+				save_session(joined.room_code, { kind: "player", token: joined.token, participant_id: joined.participant_id, name: joined.name, title: joined.title });
+				navigate(page_url("waiting.html", joined.room_code), false);
 			} catch (error) {
 				set_message("join_message", error.message, "error");
 				if (button) button.disabled = false;
@@ -569,11 +587,14 @@
 					title: by_id("create_title_input").value,
 					host_name: by_id("create_host_name").value,
 					password: by_id("create_password").value,
+					entry_password: by_id("create_entry_password").value,
 					listed: by_id("create_listed").checked,
-					starting_balance: Number(by_id("create_budget").value)
+					starting_balance: Number((document.querySelector('input[name="create_budget"]:checked') || { value: default_budget }).value)
 				});
+				const entry_password = by_id("create_entry_password").value;
 				by_id("create_password").value = "";
-				save_session(created.room_code, { kind: "host", moderator_token: created.moderator_token, name: created.host_name, title: created.title });
+				by_id("create_entry_password").value = "";
+				save_session(created.room_code, { kind: "host", moderator_token: created.moderator_token, name: created.host_name, title: created.title, entry_password: entry_password });
 				navigate(page_url("host.html", created.room_code), false);
 			} catch (error) {
 				set_message("create_message", error.message, "error");
@@ -583,10 +604,10 @@
 		by_id("host_login_form").addEventListener("submit", async function (event) {
 			event.preventDefault();
 			set_message("host_login_message", "", "");
-			const code = normalize_room_code(by_id("host_login_room").value);
 			try {
-				const login = await api("moderator_login", { room_code: code, password: by_id("host_login_password").value });
+				const login = await api("moderator_login_by_name", { room_name: by_id("host_login_room").value.trim(), password: by_id("host_login_password").value });
 				by_id("host_login_password").value = "";
+				const code = login.room_code;
 				const state = await api("state", { room_code: code });
 				save_session(code, { kind: "host", moderator_token: login.moderator_token, name: state.host_name, title: state.title });
 				navigate(page_url("host.html", code), false);
@@ -598,11 +619,15 @@
 		const requested = room_param();
 		if (url_param("notice") === "expired") set_message("join_message", "이전 입장 기록을 확인할 수 없어 지웠습니다. 다시 입장해 주세요.", "error");
 		else if (url_param("notice") === "left") set_message("join_message", "방에서 나왔습니다. 다른 방을 고르거나 다시 입장할 수 있어요.", "success");
-		if (requested) {
-			by_id("join_room_code").value = requested;
-			by_id("host_login_room").value = requested;
-			if (!url_param("notice")) set_message("join_message", "방 코드가 입력되었습니다. 이름을 입력하고 입장하세요.", "success");
+		/* QR 코드·입장 링크로 들어오면 주소의 방 정보로 방 이름을 미리 채웁니다. */
+		if (requested && room_code_pattern.test(requested)) {
+			api("state", { room_code: requested }).then(function (state) {
+				if (!by_id("join_room_name").value) by_id("join_room_name").value = state.title;
+				if (!by_id("host_login_room").value) by_id("host_login_room").value = state.title;
+				if (!url_param("notice")) set_message("join_message", "'" + state.title + "' 방입니다. 입장 비밀번호와 이름을 입력하세요.", "success");
+			}).catch(function () { /* 끝난 방이면 그냥 빈칸으로 둡니다. */ });
 		}
+		setup_password_toggles();
 		show_connection("", "준비됨");
 		load_rooms();
 		app.lobby_timer = window.setInterval(function () { if (document.visibilityState === "visible") load_rooms(); }, 15000);
@@ -769,13 +794,28 @@
 	};
 
 	/* ---------- 사회자 (host.html) ---------- */
+	/* 입장 비밀번호는 서버에 원문이 없어, 방을 만든 이 기기에 저장해 둔 값만 보여 줍니다. 발표 화면에 비치지 않도록 처음엔 가립니다. */
+	function draw_share_password() {
+		const saved = (read_sessions()[app.room_code] || {}).entry_password || "";
+		const holder = by_id("share_entry_password");
+		const toggle = by_id("share_password_toggle");
+		toggle.hidden = !saved;
+		if (!saved) { holder.textContent = "방을 만든 기기에서 확인하세요"; holder.dataset.hidden = "false"; return; }
+		const shown = toggle.getAttribute("aria-pressed") === "true";
+		holder.dataset.hidden = String(!shown);
+		if (shown) { holder.textContent = saved; return; }
+		const dots = make("span", "", "●".repeat(Math.min(saved.length, 8)));
+		dots.setAttribute("aria-hidden", "true");
+		holder.replaceChildren(dots, make("span", "sr_only", "가려짐"));
+	}
 	renderers.host = function () {
 		const game = app.game;
 		set_text("host_room_title", game.title);
 		set_text("host_room_host", "사회자 " + game.host_name + " (나)");
 		document.title = game.title + " | 사회자 | 가치관 경매게임";
 		set_text("host_participant_count", (game.participants || []).length + "명 입장");
-		set_text("share_room_code", app.room_code);
+		set_text("share_room_name", game.title);
+		draw_share_password();
 		set_text("share_url", page_url("index.html", app.room_code));
 		by_id("display_link").href = page_url("display.html", app.room_code);
 		by_id("selection_panel").hidden = game.status !== "lobby";
@@ -935,6 +975,12 @@
 			if (!window.confirm("게임을 종료할까요? 종료 후에는 다시 입찰할 수 없습니다.")) return;
 			host_action("finish_game", "게임을 종료했습니다.");
 		});
+		by_id("share_password_toggle").addEventListener("click", function () {
+			const shown = this.getAttribute("aria-pressed") !== "true";
+			this.setAttribute("aria-pressed", String(shown));
+			this.textContent = shown ? "숨기기" : "보기";
+			draw_share_password();
+		});
 		by_id("copy_share_link").addEventListener("click", async function () {
 			const url = page_url("index.html", app.room_code);
 			try { await navigator.clipboard.writeText(url); set_message("host_message", "입장 링크를 복사했습니다.", "success"); }
@@ -1030,14 +1076,17 @@
 				const image = make("img");
 				image.src = qr.createDataURL(8, 2);
 				image.alt = "참가자 입장 QR 코드: " + href;
-				image.width = 220;
-				image.height = 220;
+				image.width = 320;
+				image.height = 320;
 				holder.append(image);
 			}
 		}
 		const people = app.game.participants || [];
 		set_text("display_join_count", people.length + "명 입장");
-		set_text("display_join_names", people.length ? people.map(function (person) { return person.name; }).join(", ") : "아직 입장한 참가자가 없습니다.");
+		const names = by_id("display_join_names");
+		names.replaceChildren();
+		if (!people.length) names.append(make("li", "display_join_empty", "아직 입장한 참가자가 없습니다."));
+		people.forEach(function (person) { names.append(make("li", "", person.name)); });
 	}
 	/* 낙찰 직후 board.html(가치관 목록)을 전광판 위에 8초 동안 띄웁니다. 사용자가 여닫는 창이 아닙니다. */
 	function show_board(newly_sold) {
@@ -1072,7 +1121,7 @@
 		document.title = game.title + " | 전광판 | 가치관 경매게임";
 		set_text("display_title", game.title);
 		set_text("display_host", "사회자 " + game.host_name);
-		set_text("display_room_code", "방 코드 " + app.room_code);
+		set_text("display_join_room_name", game.title);
 		set_text("display_bid_count", (game.bid_count || 0) + "번");
 		if (game.status === "lobby") {
 			set_text("display_status", "참가자 입장을 기다리는 중");
