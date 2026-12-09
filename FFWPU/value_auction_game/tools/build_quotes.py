@@ -6,7 +6,6 @@ status가 "확인"이고 quote가 비어 있지 않은 항목만 낙찰 축하 �
 """
 import json
 import pathlib
-import re
 
 root = pathlib.Path(__file__).resolve().parent.parent
 source = json.loads((root / "docs" / "true_parents_quotes.json").read_text(encoding="utf-8"))
@@ -19,8 +18,7 @@ for entry in source:
 	quotes[str(int(entry["id"]))] = {
 		"quote": quote,
 		"speaker": str(entry.get("speaker") or "").strip(),
-		# 화면에는 책·연설 출처만 보이고, 옮겨 적은 웹 게시물 정보(괄호 속 카페 이름)는 JSON에만 남깁니다.
-		"source": re.sub(r"\s*\([^()]*카페[^()]*\)", "", str(entry.get("source") or "")).strip(),
+		"source": str(entry.get("source") or "").strip(),
 	}
 
 body = json.dumps(quotes, ensure_ascii=False, indent="\t")
