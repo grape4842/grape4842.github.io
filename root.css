@@ -93,12 +93,16 @@
 	}
 
 	:where(body):not(img) {
+		/* dvh 미지원 브라우저(구형 Samsung Internet·iOS 15 이하)용 대체값 → 지원하면 아래 줄이 덮어씀 */
+		min-height: 100vh;
 		min-height: 100dvh;
 		font-size: 1rem;
 		line-height: 1.6;
 		-webkit-font-smoothing: antialiased;
 		margin: 0;
 		padding: 0;
+		/* 가로 모드 아이폰의 노치·둥근 모서리에 내용이 가리지 않게 (viewport-fit=cover 페이지에서만 값이 생김) */
+		padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
 		position: relative;
 		box-sizing: border-box;
 		scroll-behavior: smooth;
@@ -137,8 +141,10 @@
 		padding: 0.25rem;
 	}
 
+	/* 선택된 항목 강조: font-weight를 바꾸면 글자 폭이 넓어져 옆 요소가 밀리므로,
+	 * 글자 윤곽선을 덧그려 굵어 보이게 합니다 (글자 폭은 그대로). */
 	label:has(input:checked) {
-		font-weight: 700;
+		-webkit-text-stroke: 0.5px currentColor;
 	}
 
 	select::-ms-expand {
@@ -462,14 +468,19 @@
 		justify-content: center;
 		align-items: center;
 		z-index: 100;
-		top: -10rem;
+		/* top 애니메이션은 매 프레임 레이아웃을 다시 계산하므로, 위치는 고정하고 translate로 숨겼다 보입니다.
+		 * 페이지 CSS가 top으로 따로 제어해도 translate와 별개 속성이라 함께 동작합니다. */
+		top: 0;
+		translate: 0 -100%;
 		/* 100dvw는 스크롤바 폭까지 포함해 가로 스크롤을 만들므로 양끝 고정으로 폭을 정합니다 */
 		inset-inline: 0;
+		/* 아이폰 노치·상태 표시줄 아래로 내려오게 (viewport-fit=cover 페이지에서만 값이 생김) */
+		padding-top: env(safe-area-inset-top, 0px);
 		line-height: 3rem;
 		font-size: 1rem;
 		font-weight: 900;
 		text-align: center;
-		transition: top 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+		transition: translate 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 		border-bottom: 0.125rem solid var(--border_purple);
 		background: var(--pure_black);
 		color: var(--pure_white);
@@ -477,7 +488,7 @@
 	}
 
 	:where(#skipnav, #jumpnav, #skip_nav, #jump_main_content, #jump_nav, #nav_skip):where(:focus, :hover) {
-		top: 0;
+		translate: 0 0;
 		text-decoration: underline wavy var(--pure_white);
 		text-underline-offset: 0.25rem;
 	}
@@ -550,6 +561,12 @@
 
 	/* 모달이 열려 있는 동안 뒤 페이지 스크롤 잠금
 	 * html의 scrollbar-gutter: stable 덕분에 잠글 때 레이아웃이 흔들리지 않습니다. */
+	/* inert(조작 불가) 영역을 눈으로도 구분 (모달 뒤 배경, 닫힌 메뉴 등)
+	 * inert 요소는 포인터 이벤트를 받지 않아 cursor 지정은 효과가 없으므로 흐리게만 처리합니다. */
+	[inert] {
+		opacity: 0.6;
+	}
+
 	html:has(dialog:modal) {
 		overflow: hidden;
 	}
@@ -714,6 +731,29 @@
 		color: var(--warning);
 		padding: 0 0.5rem;
 		font-weight: 500;
+	}
+
+	/* 넓은 표 가로 스크롤 영역
+	 * 사용법: <div class="table_scroll" tabindex="0" role="region" aria-label="버스 시간표"><table>…</table></div>
+	 * tabindex="0"으로 키보드 사용자도 방향키로 스크롤할 수 있습니다 (WCAG 2.1.1). */
+	.table_scroll {
+		overflow-x: auto;
+		overscroll-behavior-inline: contain;
+		max-inline-size: 100%;
+		-webkit-overflow-scrolling: touch;
+	}
+
+	.table_scroll:focus-visible {
+		outline: 0.125rem solid var(--variable_invert_purple);
+		outline-offset: -0.125rem;
+	}
+
+	/* 긴 페이지 렌더링 최적화: 화면 밖 구역은 그리기를 미뤄 첫 화면을 빨리 띄웁니다.
+	 * 50rem은 그리기 전 임시 높이 → 한 번 그려진 뒤에는 실제 높이를 기억(auto)합니다.
+	 * 미지원 브라우저는 무시하고 평소처럼 그립니다. */
+	.lazy_section {
+		content-visibility: auto;
+		contain-intrinsic-size: auto 50rem;
 	}
 }
 
