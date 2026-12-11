@@ -106,9 +106,10 @@ dialog::-webkit-scrollbar {
 	background-color: rgba(255 255 255 / 0.2);
 }
 
+/* opacity를 고정하면 root.css의 백드롭 페이드 인·아웃이 막히므로,
+ * 예전 겉보기(검정 50% × 투명도 0.7)를 배경색 알파 0.35에 합쳤습니다. */
 ::backdrop {
-	background-color: rgba(0, 0, 0, .5);
-	opacity: 0.7;
+	background-color: rgba(0, 0, 0, .35);
 	filter: blur(1rem);
 }
 

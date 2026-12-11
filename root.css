@@ -294,10 +294,12 @@
 	/* ==========================================================================
 	   Details 부드러운 전개 애니메이션 (Modern & Fallback)
 	   ========================================================================== */
+	/* overflow: hidden은 주지 않습니다.
+	 * details가 position: relative라서 내용이 absolute인 드롭다운 메뉴(글꼴 설정, 댓글 메뉴 등)가
+	 * details 밖으로 나오지 못하고 잘렸기 때문입니다. 모서리는 summary가 radius를 이어받아 맞춥니다. */
 	details {
 		border: 1px solid var(--gray_line_color);
 		border-radius: 0.5rem;
-		overflow: hidden;
 	}
 
 	summary::-webkit-details-marker {
@@ -311,6 +313,12 @@
 		font-weight: 700;
 		user-select: none;
 		background-color: var(--alpha_gray);
+		border-radius: inherit;
+	}
+
+	details[open] > summary {
+		border-end-start-radius: 0;
+		border-end-end-radius: 0;
 	}
 	summary::after {
 		content: '';
@@ -331,49 +339,80 @@
 	details[open] summary::after {
 		rotate:-135deg;
 	}
-	/* ::details-content 지원 브라우저 (Chrome 131+, Safari 18.2+) */
-	@supports (selector(::details-content)) {
-		details::details-content {
-			block-size: 0;
-			opacity: 0;
-			overflow: hidden;
-			transition: block-size 0.35s cubic-bezier(0.4, 0, 0.2, 1),
-			            opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1),
-			            content-visibility 0.35s allow-discrete;
-		}
-
-		details[open]::details-content {
-			block-size: auto;
-			opacity: 1;
-		}
-	}
-
-	/* ::details-content 미지원 브라우저용 폴백 (Grid 높이 애니메이션) */
-	@supports not (selector(::details-content)) {
-		details {
-			display: grid;
-			grid-template-rows: auto 0fr;
-			transition: grid-template-rows 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-		}
-
-		details[open] {
-			grid-template-rows: auto 1fr;
-		}
-
-		details > *:not(summary) {
-			min-height: 0;
-			overflow: hidden;
-			opacity: 0;
-			transition: opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-		}
-
-		details[open] > *:not(summary) {
-			opacity: 1;
-		}
-	}
-
 	details > *:not(summary) {
 		padding: clamp(0.5rem, 0.75rem, 1rem);
+	}
+
+	/* --------------------------------------------------------------------------
+	   details 열기·닫기 모션 (모든 페이지 공통)
+	   · 내용 전체(::details-content): 투명도 + 높이(interpolate-size 지원 시)
+	   · 내용 각 요소: 위에서 살짝 내려오는 슬라이드 (translate는 페이지의 transform과 따로 동작)
+	   · 닫힐 때도 content-visibility를 늦게 끊어(allow-discrete) 사라지는 모습이 보이게 합니다.
+	   · 동작 줄이기 설정 사용자에게는 적용하지 않습니다.
+	   -------------------------------------------------------------------------- */
+	@media (prefers-reduced-motion: no-preference) {
+		/* ::details-content 지원 브라우저 (Chrome·Edge 131+, Safari 18.4+, Firefox 143+, Samsung Internet 29+) */
+		@supports selector(::details-content) {
+			details::details-content {
+				opacity: 0;
+				transition:
+					opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+					content-visibility 0.3s allow-discrete;
+			}
+
+			details[open]::details-content {
+				opacity: 1;
+			}
+
+			/* 높이 애니메이션: auto까지 보간할 수 있는 브라우저에서만 (Chrome·Edge·Samsung Internet)
+			 * 미지원 브라우저에서 block-size를 바꾸면 중간에 툭 끊겨 보이므로 투명도·슬라이드만 씁니다. */
+			@supports (interpolate-size: allow-keywords) {
+				details::details-content {
+					block-size: 0;
+					overflow: clip;
+					transition:
+						block-size 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+						opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+						content-visibility 0.3s allow-discrete;
+				}
+
+				details[open]::details-content {
+					block-size: auto;
+				}
+			}
+		}
+
+		/* 내용 요소 슬라이드: 닫힌 상태는 0.5rem 위, 열린 상태는 제자리 */
+		details > :not(summary) {
+			translate: 0 -0.5rem;
+			transition: translate 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+		}
+
+		details[open] > :not(summary) {
+			translate: none;
+		}
+
+		/* 닫혀 있다가 처음 그려질 때의 시작점 (열릴 때 슬라이드가 보이게) */
+		@starting-style {
+			details[open] > :not(summary) {
+				translate: 0 -0.5rem;
+			}
+		}
+
+		/* ::details-content 미지원 브라우저: 열릴 때 투명도 페이드 (닫힐 때는 즉시) */
+		@supports not selector(::details-content) {
+			details > :not(summary) {
+				transition:
+					translate 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+					opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+			}
+
+			@starting-style {
+				details[open] > :not(summary) {
+					opacity: 0;
+				}
+			}
+		}
 	}
 
 	:where(a) {
@@ -405,57 +444,76 @@
 		background: var(--pure_mono);
 		color: var(--invert_pure_mono);
 		overflow: hidden;
-		box-shadow: 0 1px 1.5625rem rgba(0, 0, 0, 0.3);
-
-		/* 열리고 닫힐 때 공통 transition 설정 */
-		transition: 
-			opacity 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
-			transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
-			display 0.2s allow-discrete,
-			overlay 0.2s allow-discrete;
-
-		/* 닫혀있을 때의 기본 상태 */
-		opacity: 0;
-		transform: scale(0.92) translateY(0.5rem);
+		box-shadow: 0 1px 1.5rem rgba(0, 0, 0, 0.3);
 	}
 
-	/* 열렸을 때 상태 */
-	dialog[open],
-	[popover]:popover-open {
-		opacity: 1;
-		transform: scale(1) translateY(0);
-	}
-
-	/* 애니메이션 시작점 설정 */
-	@starting-style {
-		dialog[open],
-		[popover]:popover-open {
-			opacity: 0;
-			transform: scale(0.92) translateY(0.5rem);
-		}
-	}
-
-	/* 백드롭 애니메이션 */
 	::backdrop {
 		background: rgba(0, 0, 0, 0.6);
 		backdrop-filter: blur(0.5rem);
-		transition: 
-			opacity 0.2s ease,
-			backdrop-filter 0.2s ease,
-			display 0.2s allow-discrete,
-			overlay 0.2s allow-discrete;
-		opacity: 0;
 	}
 
-	dialog[open]::backdrop,
-	[popover]:popover-open::backdrop {
-		opacity: 1;
-	}
+	/* --------------------------------------------------------------------------
+	   dialog·popover 팝업 모션 (모든 페이지 공통)
+	   · 열릴 때: 아래에서 살짝 떠오르며 커지고(scale·translate) 나타남(opacity)
+	   · 닫힐 때: 반대로 작아지며 사라지고, display·overlay를 늦게 끊어(allow-discrete)
+	     닫히는 모습이 보입니다. (overlay는 Chrome·Edge 117+, 미지원 브라우저는 페이드만 보임)
+	   · transform 대신 개별 속성(scale, translate)을 써서
+	     페이지 CSS가 dialog에 transform(위치 잡기 등)을 줘도 모션이 함께 동작합니다.
+	   · 동작 줄이기 설정 사용자에게는 적용하지 않습니다.
+	   -------------------------------------------------------------------------- */
+	@media (prefers-reduced-motion: no-preference) {
+		[popover],
+		dialog {
+			transition:
+				opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+				scale 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+				translate 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+				display 0.25s allow-discrete,
+				overlay 0.25s allow-discrete;
 
-	@starting-style {
+			/* 닫혀 있을 때 = 닫히는 애니메이션의 도착점 */
+			opacity: 0;
+			scale: 0.92;
+			translate: 0 0.5rem;
+		}
+
+		/* 열렸을 때 */
+		dialog[open],
+		[popover]:popover-open {
+			opacity: 1;
+			scale: none;
+			translate: none;
+		}
+
+		/* 열리는 애니메이션의 시작점 */
+		@starting-style {
+			dialog[open],
+			[popover]:popover-open {
+				opacity: 0;
+				scale: 0.92;
+				translate: 0 0.5rem;
+			}
+		}
+
+		/* 백드롭: 페이드 인·아웃 */
+		::backdrop {
+			opacity: 0;
+			transition:
+				opacity 0.25s ease,
+				display 0.25s allow-discrete,
+				overlay 0.25s allow-discrete;
+		}
+
 		dialog[open]::backdrop,
 		[popover]:popover-open::backdrop {
-			opacity: 0;
+			opacity: 1;
+		}
+
+		@starting-style {
+			dialog[open]::backdrop,
+			[popover]:popover-open::backdrop {
+				opacity: 0;
+			}
 		}
 	}
 

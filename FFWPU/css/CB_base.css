@@ -73,16 +73,33 @@ h3 {
 	aspect-ratio: 1/1;
 	background: transparent;
 }
+/* 왼쪽에서 밀려 나오는 사이드 메뉴 (dialog)
+ * 예전 open_gnb 키프레임은 열 때만 움직여 닫을 때 바로 사라졌으므로,
+ * translate 전환 + @starting-style로 열기·닫기 모두 미끄러지게 합니다.
+ * root.css의 팝업 확대(scale) 모션 대신 가로 슬라이드만 씁니다. */
 #gnb_menu {
 	position: fixed;
-	left:-100rem; top:0;
-	transition: display 0.2s;
+	left:0; top:0;
 	background:#353539;
 	box-shadow:0px 0px 15px #464646;
 	z-index: 2;
-	animation-duration: 0.2s;
-	animation-name: open_gnb;
-	animation-fill-mode: forwards;
+	scale: none;
+	translate: -100% 0;
+	transition:
+		translate 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+		opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+		display 0.25s allow-discrete,
+		overlay 0.25s allow-discrete;
+}
+
+#gnb_menu[open] {
+	translate: none;
+}
+
+@starting-style {
+	#gnb_menu[open] {
+		translate: -100% 0;
+	}
 }
 
 #gnb_menu img {
@@ -92,11 +109,6 @@ h3 {
 	aspect-ratio: 1/1;
 }
 
-@keyframes open_gnb{
-	from {left:-100rem;}
-	to {left:0rem;}
-
-}
 .gnb_menu_login {
 	padding:1rem;
 	font-weight: 900;
