@@ -413,6 +413,26 @@
 				}
 			}
 		}
+
+		/* root.js가 details 모션을 맡을 때(<html class="js_details_motion">)는 위 CSS 모션을 끕니다.
+		 * 모든 브라우저(Safari·Firefox 포함)에서 JS(Web Animations API)가 같은 높이·페이드·슬라이드를 냅니다.
+		 * root.js를 못 불러오면 이 클래스가 붙지 않아 위 CSS 모션이 그대로 동작합니다. */
+		html.js_details_motion details::details-content {
+			block-size: auto;
+			opacity: 1;
+			transition: none;
+		}
+
+		html.js_details_motion details > :not(summary) {
+			translate: none;
+		}
+
+		@starting-style {
+			html.js_details_motion details[open] > :not(summary) {
+				translate: none;
+				opacity: 1;
+			}
+		}
 	}
 
 	:where(a) {
@@ -514,6 +534,18 @@
 			[popover]:popover-open::backdrop {
 				opacity: 0;
 			}
+		}
+
+		/* root.js 닫기 모션: 실제로 닫기 전에 .is_closing을 붙여 연 상태(최상위 레이어)에서 사라지게 합니다.
+		 * overlay 전환이 없는 Safari·Firefox에서도 배경까지 함께 페이드 아웃됩니다. */
+		dialog.is_closing {
+			opacity: 0;
+			scale: 0.92;
+			translate: 0 0.5rem;
+		}
+
+		dialog.is_closing::backdrop {
+			opacity: 0;
 		}
 	}
 

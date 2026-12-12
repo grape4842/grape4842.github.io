@@ -96,6 +96,11 @@ h3 {
 	translate: none;
 }
 
+/* root.js 닫기 모션 중(.is_closing)에도 왼쪽으로 미끄러져 나가게 */
+#gnb_menu.is_closing {
+	translate: -100% 0;
+}
+
 @starting-style {
 	#gnb_menu[open] {
 		translate: -100% 0;
