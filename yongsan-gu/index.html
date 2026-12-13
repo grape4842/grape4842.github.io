@@ -74,7 +74,7 @@
 				<h3>🚇 인근 대중교통</h3>
 				<div class="transport_content">
 					<h4 class="sub_info_title">지하철 노선</h4>
-					<dl id="subway_list" class="infra_list"></dl>
+					<ul id="subway_list" class="infra_list"></ul>
 
 					<h4 class="sub_info_title">
 						<img class="icon" src="../icon/departure_board_40dp_FFF_FILL1_wght400_GRAD200_opsz48.svg"
@@ -618,7 +618,8 @@
 			const metro_list_el = document.getElementById('subway_list');
 			metro_list_el.innerHTML = "";
 			data.subway_routes.forEach(station_info => {
-				const item = document.createElement('dd');
+				// dt 없이 dd만 있는 dl은 목록 구조 오류라 ul > li로 만듭니다 (WCAG 1.3.1)
+				const item = document.createElement('li');
 				item.className = "infra_item";
 
 				// 뱃지들을 모아서 렌더링
@@ -662,14 +663,20 @@
 			// 요청사항: "지선, 간선, 마을버스, 심야 별로 나눠줘" -> 타입별 그룹핑이 우선.
 
 			data.bus_routes.forEach(group => {
-				const section = document.createElement('dl');
+				// dl 안에 dt와 div 묶음을 섞으면 구조 오류라(WCAG 1.3.1),
+				// 정류소 이름은 문단으로 빼고 노선 종류(dt)·번호(dd) 묶음만 dl에 담습니다.
+				const section = document.createElement('div');
 				section.className = "bus_group";
 
-				// 1. 정류소 이름 (DT)
-				const dt = document.createElement('dt');
-				dt.className = "bus_stop_title";
-				dt.textContent = `🚏 ${group.stop}`;
-				section.appendChild(dt);
+				// 1. 정류소 이름
+				const stop_title = document.createElement('p');
+				stop_title.className = "bus_stop_title";
+				stop_title.textContent = `🚏 ${group.stop}`;
+				section.appendChild(stop_title);
+
+				const type_list = document.createElement('dl');
+				type_list.className = "bus_type_list";
+				section.appendChild(type_list);
 
 				// 2. 노선 분류 및 그룹화
 				const categorized_routes = {};
@@ -720,7 +727,8 @@
 						const type_dt = document.createElement('dt');
 						type_dt.className = "bus_type_badge bus_line";
 						type_dt.textContent = type_info.label;
-						type_dt.style.color = `var(${type_info.color_var})`;
+						// 글자는 기본 글자색, 노선 색은 테두리로 (초록·노랑 글자는 배경 대비가 부족했음)
+						type_dt.style.setProperty('--bus_color', `var(${type_info.color_var})`);
 
 						group_div.appendChild(type_dt);
 
@@ -740,7 +748,7 @@
 
 							group_div.appendChild(line_dd);
 						});
-						section.appendChild(group_div);
+						type_list.appendChild(group_div);
 					}
 				});
 

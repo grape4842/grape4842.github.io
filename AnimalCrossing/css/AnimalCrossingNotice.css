@@ -1,6 +1,8 @@
 :root {
-	--default_brown : light-dark(#FEEC9E, #7E693A);
-	--invert_brown : light-dark(#7E693A, #FEEC9E);
+	/* 다크 값 #7E693A는 노란 글자와 4.46:1이라 #76622F(4.98:1)로 조정 */
+	--default_brown : light-dark(#FEEC9E, #76622F);
+	/* 라이트 값 #7E693A는 노란 배경 위 4.46:1로 기준(4.5:1) 미달이라 #76622F(4.98:1)로 조정 */
+	--invert_brown : light-dark(#76622F, #FEEC9E);
 	--dark_brown : #7E693A;
 	--light_brown : #FEEC9E;
 }

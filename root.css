@@ -12,6 +12,26 @@
 :root {
 	interpolate-size: allow-keywords;
 	--target_size_aaa: 2.75rem; /* 44px */
+
+	/* 공용 디자인 토큰: 새 페이지 CSS는 숫자 대신 이 이름을 쓰면 사이트 전체 느낌이 맞춰집니다. */
+	--ease_standard: cubic-bezier(0.4, 0, 0.2, 1); /* 일반 전환 */
+	--ease_spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* 팝업이 살짝 튀어나오는 전환 */
+	--duration_fast: 0.2s;  /* 색·밑줄·초점 */
+	--duration_base: 0.3s;  /* 펼침·슬라이드 */
+	--radius_sm: 0.5rem;
+	--radius_md: 0.75rem;
+	--radius_full: 10rem;
+	--space_1: 0.25rem;
+	--space_2: 0.5rem;
+	--space_3: 0.75rem;
+	--space_4: 1rem;
+	--space_6: 1.5rem;
+	--space_8: 2rem;
+	--focus_ring_width: 3px;
+	--focus_ring_offset: 2px;
+	/* 고정(sticky·fixed) 머리글이 있는 페이지는 그 높이를 넣으면
+	 * Tab으로 이동한 요소가 머리글 뒤에 가려지지 않습니다 (WCAG 2.4.11). 예: --sticky_header_offset: 4rem; */
+	--sticky_header_offset: 0px;
 }
 
 ::selection {
@@ -64,12 +84,13 @@
 		padding: 0;
 		position: relative;
 		box-sizing: border-box;
-		-webkit-text-size-adjust: none;
-		-moz-text-size-adjust: none;
-		-ms-text-size-adjust: none;
+		-webkit-text-size-adjust: 100%;
+		-moz-text-size-adjust: 100%;
+		-ms-text-size-adjust: 100%;
 		scroll-behavior: smooth;
 		ruby-align: center;
-		scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
+		/* 다크 모드에서도 보이도록 테마 선 색을 씁니다 (예전 rgba(0,0,0,0.2)는 검정 배경에서 안 보였음) */
+		scrollbar-color: var(--gray_line_color) transparent;
 		ruby-position: over;
 	}
 
@@ -80,9 +101,12 @@
 	}
 
 	html {
-		-moz-text-size-adjust: none;
-		-webkit-text-size-adjust: none;
-		text-size-adjust: none;
+		/* 100%: 가로 회전 시 자동 확대만 막고, 사용자가 설정한 글자 크기는 그대로 따릅니다 (WCAG 1.4.4)
+		 * none은 일부 브라우저에서 글자 확대 자체를 막아 바꿨습니다. */
+		-moz-text-size-adjust: 100%;
+		-webkit-text-size-adjust: 100%;
+		text-size-adjust: 100%;
+		scroll-padding-block-start: var(--sticky_header_offset);
 		/* 스크롤바 자리를 항상 확보해 페이지 간 가로 흔들림을 막습니다 (body overflow-y: scroll 대체) */
 		scrollbar-gutter: stable;
 	}
@@ -158,6 +182,12 @@
 
 	:where(:invalid, textarea, input[type="text"], input[type="password"], input[type="search"]) {
 		cursor: text;
+	}
+
+	/* 입력 예시 글자 대비 4.5:1 이상 (브라우저 기본값은 Firefox 등에서 흐려 기준 미달) */
+	:where(input, textarea)::placeholder {
+		color: var(--placeholder);
+		opacity: 1;
 	}
 
 	:where(textarea) {
@@ -444,8 +474,21 @@
 		text-underline-offset: 0.25rem;
 	}
 
-	:where(a):hover {
+	/* 밑줄은 평소에 숨기고, 마우스를 올리거나 키보드로 초점이 갈 때만 보입니다 */
+	:where(a):where(:hover, :focus-visible) {
 		text-decoration-color: currentColor;
+	}
+
+	/* 키보드 초점 표시 (WCAG 2.4.7, 1.4.11)
+	 * 마우스 클릭에는 나타나지 않고(:focus-visible) 키보드로 이동할 때만 보입니다.
+	 * 페이지 CSS에서 다른 초점 모양을 정하면 그쪽이 이깁니다 (레이어 안 규칙이라 우선순위가 낮음). */
+	:where(:focus-visible) {
+		outline: var(--focus_ring_width) solid var(--focus_ring);
+		outline-offset: var(--focus_ring_offset);
+		/* 요소와 고리 사이 틈(offset)을 반대색 띠로 채워 2색 고리로 만듭니다.
+		 * 밝은 배경에서는 보라 고리가, 진한 배경에서는 안쪽 띠가 대비를 맡습니다 (WCAG 1.4.11).
+		 * 페이지 CSS가 box-shadow를 따로 주면 그쪽이 이기고 고리는 그대로 남습니다. */
+		box-shadow: 0 0 0 var(--focus_ring_offset) var(--focus_ring_halo);
 	}
 
 	/* ==========================================================================
@@ -750,8 +793,10 @@
 		transition: transform 0.2s ease, background-color 0.2s ease;
 	}
 
-	dialog :where(.popup_close, .popover_close, .close_button, .close_popup, .close_popover, .close_ctrl, button.close_popup, button.close_button):hover {
-		transform: scale(1.08);
+	@media (hover: hover) {
+		dialog :where(.popup_close, .popover_close, .close_button, .close_popup, .close_popover, .close_ctrl, button.close_popup, button.close_button):hover {
+			transform: scale(1.08);
+		}
 	}
 
 	dialog :where(.popup_close, .popover_close, .close_button, .close_popup, .close_popover, .close_ctrl) img {
@@ -783,11 +828,13 @@
 		justify-content: center;
 		align-items: center;
 		vertical-align: middle;
+		/* 흰 글자 둘레에 검은 테두리: 경의중앙선·지선처럼 밝은 노선색 위에서도 글자가 읽히게 합니다.
+		 * (예전에는 라이트 모드에서 테두리도 흰색이라 밝은 배경에서 글자가 묻혔음) */
 		text-shadow:
-			-1px -1px 0 var(--pure_mono),
-			1px -1px 0 var(--pure_mono),
-			-1px 1px 0 var(--pure_mono),
-			1px 1px 0 var(--pure_mono);
+			-1px -1px 0 var(--pure_black),
+			1px -1px 0 var(--pure_black),
+			-1px 1px 0 var(--pure_black),
+			1px 1px 0 var(--pure_black);
 		color: var(--pure_white);
 	}
 
@@ -890,9 +937,30 @@
 		color: var(--pure_green) !important;
 	}
 
+	a {
+		text-decoration-line: underline !important;
+		text-decoration-color: currentColor !important;
+	}
+
 	::selection {
 		background: var(--pure_white) !important;
 		color: var(--pure_black) !important;
+	}
+}
+
+/* Windows 고대비(강제 색상) 모드: 그림자·배경색이 지워져도 초점과 펼침 화살표가 보이게 */
+@media (forced-colors: active) {
+	:focus-visible {
+		outline: 3px solid Highlight;
+		outline-offset: 2px;
+	}
+
+	summary::after {
+		border-color: CanvasText;
+	}
+
+	:where(#skipnav, #jumpnav, #jump_main_content, #skip_nav, #jump_nav, #nav_skip) {
+		border: 2px solid CanvasText;
 	}
 }
 

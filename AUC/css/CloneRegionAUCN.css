@@ -69,6 +69,12 @@ img,video {width:100%; overflow-x:hidden;}
 	box-sizing:content-box;
 	clip: rect(1px, 1px, 1px, 1px); 
 	clip-path: inset(0px 0px 99.9% 99.9%);}
+/* 이 페이지 디자인은 밝은 화면 전용입니다. colors.css의 color-scheme: light dark 때문에
+ * 다크 모드에서 바탕만 검게 바뀌고 글자(#1d1d1f)는 그대로라 1.24:1로 읽히지 않았습니다. */
+:root {
+	color-scheme: light;
+}
+
 body {
 	-webkit-font-smoothing: antialiased;
 	overflow-x:hidden;

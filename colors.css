@@ -23,8 +23,15 @@
 	--alpha_gray: light-dark(#fffa, #000a);
 	--gray_line_color: light-dark(rgba(0, 0, 0, 0.3), rgba(255, 255, 255, 0.3));
 	--placeholder: light-dark(#444, #ccc);
-	--warning: light-dark(#c30, #fcb);
+	/* 라이트 값 #c30은 연보라 배경(#edf) 위에서 4.06:1이라 #b32d00(4.99:1, 흰 배경 6.38:1)으로 조정 */
+	--warning: light-dark(#b32d00, #fcb);
 	--yellow: light-dark(#960, #ffa);
+
+	/* 키보드 초점 표시 (WCAG 2.4.7·1.4.11): 기본 배경 대비 3:1 이상
+	 * 라이트 #60a / 흰 배경 ≈ 10:1, 다크 #dcf / 검정 배경 ≈ 14:1 */
+	--focus_ring: light-dark(#60a, #dcf);
+	/* 고리 안쪽 띠: 진한 배경(별 배경 등) 위에서도 고리가 보이게 2색으로 만듭니다 */
+	--focus_ring_halo: light-dark(#fff, #000);
 
 	/* 사이트 대표 보라 */
 	--csw_purple: #B03A9D;

@@ -2,22 +2,24 @@
 <html lang="ko">
 
 <head>
-	<link rel="stylesheet" href="colors.css">
-	<link rel="stylesheet" href="font.css">
-	<link rel="stylesheet" href="root.css">
-	<script src="root.js" defer></script>
-	<link rel="stylesheet" type="text/css" href="../font.css">
-	<link rel="stylesheet" type="text/css" href="../root.css">
+	<meta charset="utf-8">
+	<!-- 새 페이지 틀: 하위 폴더(예: /a11y/새페이지.html)에 둔다고 보고 ../ 경로로 공통 파일을 부릅니다.
+	     불러오는 순서: colors.css → font.css → root.css → root.js → 페이지 자체 CSS -->
+	<link rel="stylesheet" href="../colors.css">
+	<link rel="stylesheet" href="../font.css">
+	<link rel="stylesheet" href="../root.css">
+	<script src="../root.js" defer></script>
 
-	<meta charset="utf-8"> 
 	<meta name="color-scheme" content="dark light">
 	<meta name="robots" content="index, follow">
 	<meta name="author" content="@purplemiyazawa">
 	<meta name="copyright" content="@purplemiyazawa">
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
+	<meta name="description" content="">
+	<meta property="og:title" content="">
 	<meta property="og:description" content="">
-	<meta property="og:locate" content="ko-kr">
+	<meta property="og:locale" content="ko_KR">
 	<meta property="og:type" content="website">
 	<meta name="twitter:card" content="summary_large_image">
 	<meta name="theme-color" content="#63b">
@@ -26,11 +28,11 @@
 
 
 	<title>제목</title>
-	<link rel="preload" href="../font/KoddiUDOnGothic/KoddiUDOnGothic-Regular.woff2" as="font">
-	<link rel="preload" href="../font/KoddiUDOnGothic/KoddiUDOnGothic-Bold.woff2" as="font">
-	<link rel="preload" href="../font/KoddiUDOnGothic/KoddiUDOnGothic-ExtraBold.woff2" as="font">
-	<link rel="preload" href="../font/BIZ-UD/BIZ-UDGothic.ttf" as="font">
-	<link rel="preload" href="../font/BIZ-UD/BIZ-UDGothic-Bold.ttf" as="font">
+	<link rel="preload" href="../font/KoddiUDOnGothic/KoddiUDOnGothic-Regular.woff2" as="font" type="font/woff2" crossorigin>
+	<link rel="preload" href="../font/KoddiUDOnGothic/KoddiUDOnGothic-Bold.woff2" as="font" type="font/woff2" crossorigin>
+	<link rel="preload" href="../font/KoddiUDOnGothic/KoddiUDOnGothic-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
+	<link rel="preload" href="../font/BIZ-UD/BIZ-UDGothic.ttf" as="font" type="font/ttf" crossorigin>
+	<link rel="preload" href="../font/BIZ-UD/BIZ-UDGothic-Bold.ttf" as="font" type="font/ttf" crossorigin>
 
 	<link rel="apple-touch-icon" sizes="57x57" href="../ffwp-logo-transparent-purple-gradient/apple-icon-57x57.png">
 	<link rel="apple-touch-icon" sizes="60x60" href="../ffwp-logo-transparent-purple-gradient/apple-icon-60x60.png">
@@ -50,12 +52,12 @@
 </head>
 
 <body>
-	<script type="text/javascript" src="../../include_script.js"></script>
-	<script type="text/javascript" src="../dialog_focus.js"></script>
-	<a id="skip_nav" href="main_head1">본문 바로가기</a>
+	<script src="../include_script.js"></script>
+	<script src="../dialog_focus.js"></script>
+	<a id="skip_nav" href="#main_head1">본문 바로가기</a>
 	<header>
 		<div class="content_width">
-			<h1 id="page_haed"></h1>
+			<h1 id="page_head"></h1>
 		</div>
 	</header>
 	<main>

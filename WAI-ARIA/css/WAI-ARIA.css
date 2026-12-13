@@ -88,8 +88,10 @@ a:where(:hover, :focus) {text-decoration:underline; }
 	}
 
 	:where(button, a, label, input, select, summary):where(:hover), :focus {
-		box-shadow:0 0 0px 2px #b0d737;
-		outline: none;
+		/* 연두 고리만으로는 흰 배경 대비가 1.7:1이라 바깥에 진한 고리를 한 겹 더 둡니다 (WCAG 1.4.11)
+	   outline은 투명으로 남겨 Windows 고대비 모드에서도 초점이 보이게 합니다. */
+	box-shadow: 0 0 0 2px #b0d737, 0 0 0 4px #304;
+		outline: 2px solid transparent;
 	}
 }
 
