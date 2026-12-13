@@ -5,9 +5,9 @@
    초점 고리·펼침/대화상자 모션·고대비 초점은 root.css와 root.js가 맡으므로 여기서 다시 정하지 않습니다.
 
    디자인 원칙
-   · 상자는 쓰지 않습니다. 구역은 가는 선과 여백으로 나눕니다.
-   · 배경색은 한 화면에 하나뿐인 '현재 품목'에만 씁니다.
-   · 글자 굵기는 보통(400)과 굵게(700) 두 가지, 모서리는 버튼·입력칸의 --radius_sm 하나입니다.
+   · 색 패턴: 화면 바깥 틀은 연보라(--auction_soft_surface), 안쪽 구역은 기본 바탕(--auction_surface) 상자,
+     숫자·현재 품목·축하 같은 중요한 곳은 보라(--auction_card_surface) 상자입니다. 자세한 규칙은 아래 '색 패턴' 부분에 모았습니다.
+   · 글자 굵기는 보통(400)과 굵게(700) 두 가지입니다.
    · 움직임은 의미 있는 순간(새 최고가, 낙찰, 마지막 10초)에만 씁니다.
    ========================================================================== */
 :root {
@@ -99,15 +99,25 @@ button:disabled { cursor: not-allowed; color: var(--auction_muted); background: 
 /* 선택 상자: 기본 화살표 대신 글자색과 같은 아래 화살표 */
 .app_view select { -webkit-appearance: none; -moz-appearance: none; appearance: none; overflow: hidden; padding-inline-end: 3rem; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 1.5rem) 50%, calc(100% - 1rem) 50%; background-size: 0.5rem 0.5rem; background-repeat: no-repeat; }
 .app_view select option { color: var(--auction_text); background-color: var(--auction_surface); }
-/* 비밀번호 칸 + 보기 단추 */
-.password_field { display: flex; align-items: stretch; gap: var(--space_2); min-width: 0; }
-.password_field input { flex: 1 1 auto; }
+/* 비밀번호 칸 + 보기 단추: 단추를 입력칸 안쪽 오른쪽에 겹쳐 두어, 비밀번호 칸도 다른 입력칸과 길이가 똑같습니다. */
+.password_field { position: relative; display: block; min-width: 0; }
+.app_view .password_field input { padding-inline-end: 3.5rem; }
 /* 비밀번호 보기: 눈 아이콘. 가려져 있을 때는 '눈', 보이는 중(aria-pressed="true")에는 '빗금 친 눈'을 보여 줍니다.
    아이콘을 mask로 그려 글자색(currentColor)을 따르므로 밝은·어두운 화면, 고대비 모드에서도 보입니다. */
+.password_field .password_toggle { position: absolute; inset-block: 0; inset-inline-end: 0; width: 3rem; min-width: 3rem; min-height: 0; border-color: transparent; background: transparent; }
 .password_toggle { flex: none; width: 3rem; min-width: 3rem; padding: 0; color: var(--auction_text); background: var(--auction_surface); border-color: var(--auction_border); }
+/* 아이콘 단추(새로고침·소리): 아이콘은 mask로 그려 글자색을 따르므로 밝은·어두운 화면, 고대비 모드에서 모두 보입니다. */
+.mask_icon { display: block; flex: none; width: 1.5rem; height: 1.5rem; background-color: currentColor; -webkit-mask-position: center; mask-position: center; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.refresh_icon { -webkit-mask-image: url("../icon/refresh.svg"); mask-image: url("../icon/refresh.svg"); }
+.sound_icon { width: 1.25rem; height: 1.25rem; -webkit-mask-image: url("../icon/sound.svg"); mask-image: url("../icon/sound.svg"); }
+.sound_toggle[aria-pressed="false"] .sound_icon { -webkit-mask-image: url("../icon/sound_off.svg"); mask-image: url("../icon/sound_off.svg"); }
+.icon_button { display: inline-flex; align-items: center; justify-content: center; width: 3rem; min-width: 3rem; min-height: 3rem; padding: 0; }
+.icon_button[aria-busy="true"] .refresh_icon { animation: icon_spin 0.8s linear infinite; }
+@keyframes icon_spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .icon_button[aria-busy="true"] .refresh_icon { animation: none; } }
 .password_icon { display: block; width: 1.5rem; height: 1.5rem; background-color: currentColor; -webkit-mask: url("../icon/visibility.svg") center / contain no-repeat; mask: url("../icon/visibility.svg") center / contain no-repeat; }
 .password_toggle[aria-pressed="true"] .password_icon { -webkit-mask-image: url("../icon/visibility_off.svg"); mask-image: url("../icon/visibility_off.svg"); }
-@media (forced-colors: active) { .password_icon { background-color: ButtonText; } }
+@media (forced-colors: active) { .password_icon, .mask_icon { background-color: ButtonText; } }
 /* 단위가 붙은 칸: 입찰 금액 오른쪽 안에 '원' */
 .unit_field { position: relative; display: flex; align-items: center; min-width: 0; }
 .app_view .unit_field input { padding-inline-end: 2.75rem; font-size: var(--text_large); font-weight: 700; text-align: end; }
@@ -206,16 +216,17 @@ button:disabled { cursor: not-allowed; color: var(--auction_muted); background: 
 .rule_summary li { display: list-item; list-style: inherit; }
 
 /* ---------- 홈: 영역마다 카드. 가장 중요한 '방에 입장하기'를 먼저 ---------- */
-/* 넓은 화면: 왼쪽 칸(입장·방 만들기), 오른쪽 칸(이어서 하기·열려 있는 방·사회자 이어서 하기)이 각자 위에서부터 쌓입니다.
-   두 칸을 따로 쌓으므로 한쪽이 길어도 다른 쪽 카드 사이에 빈칸이 생기지 않습니다. */
-.lobby_grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--space_6); align-items: start; }
+/* 넓은 화면: 입장과 방 만들기가 맨 위에 나란히 섭니다. 왼쪽 칸(입장·이어서 하기·열려 있는 방·사회자 이어서 하기)과
+   오른쪽 칸(방 만들기)이 각자 위에서부터 쌓이므로, 한쪽이 길어도 다른 쪽 카드 사이에 빈칸이 생기지 않습니다. */
+.lobby_grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space_6); align-items: start; }
 .lobby_main, .lobby_side { display: grid; gap: var(--space_6); min-width: 0; }
 .app_view .inner_panel.lobby_card { padding: clamp(1rem, 4vw, 1.5rem); border: 1px solid var(--auction_border); border-radius: var(--radius_md); background: color-mix(in srgb, var(--auction_card_surface) 18%, var(--auction_surface)); }
 .app_view .inner_panel.lobby_card[hidden] { display: none; }
-/* 입장 카드는 테두리를 강조색으로 해서 첫눈에 들어오게 합니다. */
-.app_view .inner_panel.join_panel { border: 2px solid var(--auction_accent); }
+/* 입장 카드는 테두리를 강조색으로 해서 첫눈에 들어오게 합니다. 두께는 그림자로 더해 카드 안 입력칸 폭이 다른 카드와 같게 둡니다. */
+.app_view .inner_panel.join_panel { border-color: var(--auction_accent); box-shadow: inset 0 0 0 1px var(--auction_accent); }
 .host_login_panel > summary { min-height: 2.75rem; padding: 0; border: 0; background: none; font-weight: 700; cursor: pointer; }
 .host_login_panel[open] > summary { margin-bottom: var(--space_3); }
+.room_list_panel .section_heading { flex-wrap: nowrap; align-items: center; }
 .room_list { border-top: 1px solid var(--auction_border); }
 /* 방 카드는 오른쪽 좁은 칸에 있으므로 방 이름·정보 아래에 버튼을 둡니다. */
 .room_card { display: grid; gap: var(--space_1); padding-block: var(--space_3); border-bottom: 1px solid var(--auction_border); }
@@ -234,7 +245,6 @@ button:disabled { cursor: not-allowed; color: var(--auction_muted); background: 
 	.resume_panel { order: 3; }
 	.create_panel { order: 4; }
 	.host_login_panel { order: 5; }
-}
 }
 
 /* ---------- 게임 중·대기 ---------- */
@@ -411,8 +421,7 @@ body[data-host-layout="present"] .app_header { display: none; }
 .display_header > div { display: grid; }
 .display_header h1 { font-size: clamp(1.25rem, 2vw, 2.25rem); }
 .display_meta .connection_status { font-size: 0.75rem; }
-.sound_toggle { min-height: 2.25rem; padding: var(--space_1) var(--space_3); }
-.sound_toggle img { width: 1.25rem; height: 1.25rem; }
+.sound_toggle { display: inline-flex; align-items: center; gap: var(--space_2); min-height: 2.25rem; padding: var(--space_1) var(--space_3); }
 /* 현재 품목 */
 .display_current { display: grid; align-content: center; justify-items: center; gap: var(--space_1); min-height: 0; padding: clamp(0.5rem, 1vw, 1rem) clamp(0.75rem, 1.25vw, 1.25rem); border-radius: var(--radius_md); background: var(--auction_soft_surface); text-align: center; }
 .display_current_heading { display: flex; align-items: center; justify-content: space-between; gap: var(--space_4); width: 100%; }
@@ -488,7 +497,7 @@ body[data-host-layout="present"] .app_header { display: none; }
 .display_main:has(> .display_late_join:not([hidden])) > :is(.display_header, .display_footer) { grid-column: 1 / -1; }
 .display_late_join { grid-column: 2; grid-row: 2 / 4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space_3); min-height: 0; padding: var(--space_4); overflow: auto; border-inline-start: 1px solid var(--auction_border); text-align: center; }
 .display_late_join h2 { font-size: clamp(1rem, 1.5vw, 1.5rem); line-height: 1.3; }
-.display_late_join_qr { width: 100%; max-width: 15rem; padding: var(--space_2); border-radius: var(--radius_sm); background: #fff; }
+.display_late_join_qr { width: 100%; max-width: 15rem; padding: var(--space_2); border-radius: var(--radius_sm); background: var(--pure_white); }
 .display_late_join_qr img { display: block; width: 100%; height: auto; }
 .display_late_join_room { display: grid; justify-items: center; gap: var(--space_1); }
 .display_late_join_room span { color: var(--auction_muted); }
@@ -561,6 +570,78 @@ html:has(> .board_body) { overflow: hidden; scrollbar-width: none; }
 @media (max-width: 30rem) {
 	.board_grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	.board_card { padding: var(--space_2) var(--space_4); }
+}
+
+/* ==========================================================================
+   색 패턴: 단순화(7983f8b) 전의 보라색 바탕·상자 디자인을 지금 화면 구조에 맞춰 되살립니다.
+   색은 colors.css 변수만, 모서리·간격·그림자는 root.css 토큰(--radius_*, --space_*, --shadow_md)만 씁니다.
+   · 화면 바깥 틀: 연보라(--high_variable_purple) 바탕, --radius_md, --shadow_md
+   · 안쪽 구역: 기본 바탕(--pure_mono)에 root.css와 같은 1px --gray_line_color 테두리, --radius_md
+   · 강조 상자(잔액·결과 숫자·대기 안내·공유 정보·현재 품목·낙찰 축하): 보라(--variable_purple)
+   · 표 머리줄: root.css의 summary와 같은 --alpha_gray 띠
+   위쪽 규칙보다 뒤에 두고 선택자를 조금 더 구체적으로 써서 덮어씁니다.
+   ========================================================================== */
+:is(section.app_view, .game_panel) { padding: clamp(var(--space_4), 4vw, var(--space_8)); border: 1px solid var(--gray_line_color); border-radius: var(--radius_md); background: var(--high_variable_purple); box-shadow: var(--shadow_md); }
+.app_view.app_view { margin-block: clamp(var(--space_4), 4vw, var(--space_8)); gap: var(--space_6); }
+/* 안쪽 구역 상자 */
+:is(section.app_view, .game_panel) .inner_panel:not(.host_stage, .lobby_card), .game_panel .bid_form { padding: clamp(var(--space_4), 3vw, var(--space_6)); border: 1px solid var(--gray_line_color); border-radius: var(--radius_md); background: var(--pure_mono); }
+:is(section.app_view, .game_panel) details.inner_panel:not(.lobby_card) { padding-block: 0; }
+:is(section.app_view, .game_panel) details.inner_panel[open]:not(.lobby_card) { padding-bottom: var(--space_4); }
+.app_view .inner_panel.lobby_card { border-color: var(--gray_line_color); border-radius: var(--radius_md); background: var(--pure_mono); }
+.app_view .inner_panel.join_panel { border-color: var(--auction_accent); }
+.game_panel .two_column { gap: var(--space_4); }
+/* 강조 상자: 숫자(잔액·결과)·대기 안내·공유 정보·현재 품목 */
+.game_panel .participant_summary { padding-block: 0; border-block: 0; }
+.game_panel :is(.balance_card, .share_card), .game_panel .result_summary > .balance_card:first-child { padding: var(--space_4); border: 1px solid var(--gray_line_color); border-radius: var(--radius_md); background: var(--variable_purple); }
+.game_panel .result_summary { gap: var(--space_4); border-top: 0; background: none; }
+.game_panel .waiting_card { padding: clamp(var(--space_4), 3vw, var(--space_8)); border-radius: var(--radius_md); background: var(--variable_purple); }
+.current_item_card { border-radius: var(--radius_md); background: var(--variable_purple); }
+/* 홈: 열려 있는 방은 왼쪽에 강조색 띠가 있는 연보라 카드 */
+.room_list { display: grid; gap: var(--space_3); border-top: 0; }
+.room_card, .room_card:last-child { padding: var(--space_4); border: 1px solid var(--gray_line_color); border-inline-start: var(--space_2) solid var(--auction_accent); border-radius: var(--radius_sm); background: var(--high_variable_purple); }
+/* 표 머리줄: root.css summary와 같은 띠 */
+.scope_table thead th { border-bottom-color: var(--gray_line_color); background: var(--alpha_gray); color: var(--invert_pure_mono); }
+.scope_table thead th:first-child { padding-inline-start: var(--space_2); }
+/* 마감 타이머: 알약 모양, 마지막 10초는 경고색 바탕을 옅게 */
+.auction_timer { border-radius: var(--radius_full); }
+.auction_timer[data-urgent="true"] { background: color-mix(in srgb, var(--warning) 14%, var(--pure_mono)); }
+/* 낙찰 축하 */
+.sold_celebration { padding: clamp(var(--space_6), 5vw, var(--space_8)) clamp(var(--space_4), 4vw, var(--space_8)); border: var(--space_1) solid var(--warning); border-radius: var(--radius_md); background: var(--variable_purple); }
+.sold_quote { padding: clamp(var(--space_4), 4vw, var(--space_8)); border-top: 0; border-inline-start: var(--space_1) solid var(--auction_accent); border-radius: var(--radius_md); background: var(--high_variable_purple); text-align: start; }
+.sold_quote_title { color: var(--variable_invert_purple); font-weight: 700; }
+/* 사회자 발표 화면 아래 막대·화면 구성 그림 */
+.present_bar { border-top: 2px solid var(--auction_accent); background: var(--high_variable_purple); }
+.layout_option > .layout_preview { border-radius: var(--radius_sm); background: var(--high_variable_purple); }
+.layout_option:has(input:checked) .layout_preview { background: var(--variable_purple); }
+.app_dialog { border-radius: var(--radius_md); box-shadow: var(--shadow_md); }
+/* 전광판: 경매판 칸은 떨어진 둥근 칸, 현재 품목은 노란 테두리, 낙찰은 경고색 테두리 */
+.display_current { border-radius: var(--radius_md); background: var(--high_variable_purple); }
+.display_board_grid { gap: clamp(var(--space_1), 0.4vw, var(--space_2)); border: 0; background: none; }
+.display_board_card { border: 1px solid var(--gray_line_color); border-inline-start: var(--space_1) solid var(--category_color, var(--gray_line_color)); border-radius: var(--radius_sm); background: var(--pure_mono); }
+.display_board_card[data-status="current"] { border: 2px solid var(--yellow); border-inline-start-width: var(--space_1); box-shadow: none; background: var(--variable_purple); }
+.display_board_card[data-status="sold"] { border-color: var(--warning); background: var(--high_variable_purple); }
+.display_board_card[data-status="sold"]::after { border-radius: inherit; }
+.display_join { border: 1px solid var(--gray_line_color); border-radius: var(--radius_md); background: radial-gradient(circle at 15% 20%, color-mix(in srgb, var(--auction_accent) 18%, transparent), transparent 55%), var(--high_variable_purple); }
+.display_join_card { border: 0; border-radius: var(--radius_md); color: var(--pure_black); background: var(--pure_white); box-shadow: var(--shadow_md); }
+.display_join_names { gap: var(--space_2); }
+.display_join_names li:not(.display_join_empty) { padding: var(--space_1) var(--space_4); border-radius: var(--radius_full); color: var(--auction_accent_text); background: var(--auction_accent); }
+.display_closing { padding: var(--space_4); border: 1px solid var(--gray_line_color); border-radius: var(--radius_md); background: var(--pure_mono); }
+.display_late_join_qr { border-radius: var(--radius_md); background: var(--pure_white); }
+.display_footer { background: var(--dark_purple); }
+/* 가치관 목록(board.html): 반투명 보라 칸에 보라 안쪽 테두리 */
+.board_grid { gap: clamp(var(--space_2), 1vw, var(--space_4)); border: 0; background: none; }
+.board_card { border-radius: var(--radius_md); background: var(--transparent_purple); box-shadow: inset 0 0 0 var(--space_1) var(--variable_invert_purple); }
+.board_card[data-status="sold"] { background: var(--alpha_gray); box-shadow: inset 0 0 0 var(--space_1) var(--default_purple); }
+.board_card[data-status="sold"]::after { content: none; }
+.board_card[data-status="current"] { box-shadow: inset 0 0 0 var(--space_1) var(--yellow); }
+@media (max-width: 20rem) {
+	:is(section.app_view, .game_panel) { padding: var(--space_2); }
+	:is(section.app_view, .game_panel) .inner_panel:not(.host_stage, .lobby_card), .game_panel :is(.bid_form, .balance_card, .share_card, .waiting_card) { padding: var(--space_2); }
+}
+/* 사회자 발표 화면은 화면 전체를 쓰므로 바깥 틀 모양을 뺍니다. */
+#host_view[data-layout="present"] { margin: 0; border: 0; border-radius: 0; box-shadow: none; }
+@media (forced-colors: active) {
+	:is(section.app_view, .game_panel), .room_card, .balance_card, .waiting_card, .share_card, .sold_celebration, .sold_quote { border: 1px solid CanvasText; }
 }
 
 /* ==========================================================================

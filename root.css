@@ -21,6 +21,7 @@
 	--radius_sm: 0.5rem;
 	--radius_md: 0.75rem;
 	--radius_full: 10rem;
+	--shadow_md: 0 1px 1.5rem rgba(0, 0, 0, 0.3); /* 팝업·떠 있는 상자 그림자 */
 	--space_1: 0.25rem;
 	--space_2: 0.5rem;
 	--space_3: 0.75rem;
@@ -340,6 +341,7 @@
 		list-style-type: none;
 		touch-action: manipulation;
 		padding: 0.75rem 1rem;
+		padding-inline-end: 2.5rem; /* 오른쪽 접고 펴는 화살표 자리 */
 		font-weight: 700;
 		user-select: none;
 		background-color: var(--alpha_gray);
@@ -350,14 +352,16 @@
 		border-end-start-radius: 0;
 		border-end-end-radius: 0;
 	}
+	/* 접고 펴는 화살표: 작은 ∨ (열리면 ∧)
+	 * 화살표가 summary 내용을 가리면 root.js가 .summary_marker_hidden을 붙여 화살표를 뺍니다. */
 	summary::after {
 		content: '';
 		position: absolute;
 		rotate:45deg;
-		width: 1rem;
-		right:1.5rem;
+		width: 0.5rem;
+		right:1.25rem;
 		top:0; bottom:0;
-		border:var(--invert_pure_mono) 0.25rem solid;
+		border:var(--invert_pure_mono) 2px solid;
 		border-left:none;
 		border-top:none;
 		aspect-ratio: 1/1;
@@ -368,6 +372,12 @@
 	}
 	details[open] summary::after {
 		rotate:-135deg;
+	}
+	summary.summary_marker_hidden {
+		padding-inline-end: 1rem;
+	}
+	summary.summary_marker_hidden::after {
+		content: none;
 	}
 	details > *:not(summary) {
 		padding: clamp(0.5rem, 0.75rem, 1rem);
@@ -516,7 +526,7 @@
 		overflow-y: auto;
 		overscroll-behavior: contain;
 		-webkit-overflow-scrolling: touch;
-		box-shadow: 0 1px 1.5rem rgba(0, 0, 0, 0.3);
+		box-shadow: var(--shadow_md);
 		/* 팝업 제목과 본문은 항상 같은 여백을 씁니다. 화면 폭별 값은 아래 미디어 쿼리에서 바꿉니다. */
 		--dialog_padding_block: 1rem;
 		--dialog_padding_inline: 1.25rem;
@@ -649,6 +659,106 @@
 		outline-offset: 2px;
 	}
 
+	/* 선택 상자(select): 브라우저마다 다른 기본 모양 대신 같은 모양으로.
+	 * 화살표는 글자색(currentColor)으로 그린 삼각형이라 라이트·다크·페이지 색을 그대로 따라갑니다.
+	 * 여러 개 고르기(multiple)·목록형(size)은 기본 모양을 둡니다.
+	 * 페이지 CSS에서 background 단축 속성을 쓰면 화살표가 지워지므로 background-color로 바꾸세요. */
+	:where(select:not([multiple], [size])) {
+		-webkit-appearance: none;
+		-moz-appearance: none;
+		appearance: none;
+		min-block-size: var(--target_size_aaa);
+		padding-block: 0.25rem;
+		padding-inline: 0.75rem 2.5rem;
+		border: 1px solid var(--gray_line_color);
+		border-radius: 0.5rem;
+		background-color: Field;
+		background-image:
+			linear-gradient(45deg, transparent 50%, currentColor 50%),
+			linear-gradient(135deg, currentColor 50%, transparent 50%);
+		background-position: right 1.25rem center, right 0.75rem center;
+		background-size: 0.5rem 0.5rem;
+		background-repeat: no-repeat;
+		color: FieldText;
+		/* iOS 사파리는 16px 미만 입력 요소를 누르면 화면을 확대하므로 1rem 이상 */
+		font-size: max(1em, 1rem);
+		line-height: 1.5;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		align-items: center;
+		transition-property: border-color, background-color, filter, outline;
+	}
+	:where(select:not([multiple], [size])):hover {
+		border-color: currentColor;
+	}
+	:where(select:not([multiple], [size])):disabled {
+		opacity: 0.6;
+		cursor: not-allowed;
+	}
+	/* 펼친 목록의 항목도 선택 상자와 같은 높이(44px)
+	 * Firefox·Chrome(Windows 등)은 여백으로 높이를 맞추고, 휴대폰은 운영체제 선택 화면을 씁니다. */
+	:where(select) :where(option, optgroup) {
+		background-color: Field;
+		color: FieldText;
+	}
+	:where(select) :where(option) {
+		min-block-size: var(--target_size_aaa);
+		padding-block: 0.5rem;
+		padding-inline: 0.75rem;
+		line-height: 1.5;
+	}
+	/* 목록을 직접 꾸밀 수 있는 브라우저(Chrome 135+ customizable select):
+	 * 항목 높이를 선택 상자와 똑같이 맞추고 펼친 목록도 같은 모양으로 그립니다. */
+	@supports (appearance: base-select) {
+		:where(select:not([multiple], [size])),
+		:where(select:not([multiple], [size]))::picker(select) {
+			appearance: base-select;
+		}
+		:where(select:not([multiple], [size]))::picker-icon {
+			display: none; /* 화살표는 위의 배경 삼각형을 씀 */
+		}
+		:where(select:not([multiple], [size]))::picker(select) {
+			padding: 0.25rem;
+			border: 1px solid var(--gray_line_color);
+			border-radius: 0.5rem;
+			background-color: Field;
+			color: FieldText;
+			box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.25);
+		}
+		:where(select:not([multiple], [size])) :where(option) {
+			display: flex;
+			align-items: center;
+			gap: 0.5rem;
+			border-radius: 0.25rem;
+		}
+		:where(select:not([multiple], [size])) :where(option):where(:hover, :focus-visible) {
+			background-color: var(--alpha_gray);
+		}
+		:where(select:not([multiple], [size])) :where(option:checked) {
+			font-weight: 700;
+		}
+		:where(select:not([multiple], [size])) :where(optgroup) {
+			padding-block: 0.25rem;
+			font-weight: 700;
+		}
+		/* 고대비 모드: 브라우저 기본 선택 상자로 */
+		@media (forced-colors: active) {
+			:where(select:not([multiple], [size])) {
+				appearance: auto;
+			}
+		}
+	}
+	/* 고대비 모드: 배경 그림이 사라질 수 있어 브라우저 기본 화살표로 */
+	@media (forced-colors: active) {
+		:where(select:not([multiple], [size])) {
+			-webkit-appearance: auto;
+			-moz-appearance: auto;
+			appearance: auto;
+			padding-inline-end: 0.5rem;
+			background-image: none;
+		}
+	}
+
 	@supports (field-sizing: content) {
 		:where(textarea) {
 			field-sizing: content;
@@ -748,6 +858,30 @@
    @layer components: 공용 구성 요소
    ========================================================================== */
 @layer components {
+	/* 아이콘(svg.icon): 글자색으로 칠하고 크기 고정 */
+	:where(.icon) {
+		inline-size: 1.5rem;
+		block-size: 1.5rem;
+		fill: currentColor;
+		flex: none;
+	}
+
+	/* 새로고침 아이콘(.icon_refresh, .refresh_icon): 누르면 한 바퀴 회전
+	 * root.js가 누를 때마다 .is_spinning을 붙였다 뗍니다(스크립트가 없으면 누르는 동안만 회전). */
+	@media (prefers-reduced-motion: no-preference) {
+		:where(.icon_refresh, .refresh_icon).is_spinning {
+			animation: root_refresh_spin 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+		}
+		:root:not(.root_js_ready) :where(button, [role="button"]):active :where(.icon_refresh, .refresh_icon) {
+			rotate: 180deg;
+			transition: rotate 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+		}
+	}
+	@keyframes root_refresh_spin {
+		from { rotate: 0deg; }
+		to { rotate: 360deg; }
+	}
+
 	:where(button, a, summary):has(.icon) {
 		display: flex;
 		align-items: center;
@@ -788,6 +922,32 @@
 		padding: var(--dialog_padding_block) var(--dialog_padding_inline);
 		max-height: calc(90dvh - 3.5rem);
 		overflow-y: auto;
+	}
+
+	/* 본문 칸이 있는 팝업은 팝업 자체는 스크롤하지 않고 본문만 스크롤합니다(스크롤 이중 방지).
+	   제목줄이 두 줄로 늘어나도 본문이 남은 높이만 차지하므로 팝업 전체가 넘치지 않습니다.
+	   :has 미지원 브라우저는 위의 max-height 방식으로 동작합니다. */
+	dialog[open]:has(:where(.popover_content, .popover_body, .popup_content, .popup_body, .popup_main, .modal_content)) {
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
+	}
+
+	dialog[open]:has(:where(.popover_content, .popover_body, .popup_content, .popup_body, .popup_main, .modal_content)) > :where(form):has(> :where(.popover_content, .popover_body, .popup_content, .popup_body, .popup_main, .modal_content)) {
+		display: flex;
+		flex-direction: column;
+		flex: 1 1 auto;
+		min-height: 0;
+	}
+
+	dialog[open]:has(:where(.popover_content, .popover_body, .popup_content, .popup_body, .popup_main, .modal_content)) :where(.popover_header, .popover_head, .popup_header, .popup_head, .popup_tit, .popup_title, .modal_header) {
+		flex: none;
+	}
+
+	dialog[open]:has(:where(.popover_content, .popover_body, .popup_content, .popup_body, .popup_main, .modal_content)) :where(.popover_content, .popover_body, .popup_content, .popup_body, .popup_main, .modal_content) {
+		flex: 1 1 auto;
+		min-height: 0;
+		max-height: none;
 	}
 
 	/* 닫기 버튼을 감싼 form method="dialog"는 기준 위치가 되지 않게 해서, X가 언제나 팝업의 우상단에 붙도록 합니다

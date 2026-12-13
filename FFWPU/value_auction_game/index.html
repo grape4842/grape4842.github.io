@@ -13,6 +13,15 @@
 	<link rel="stylesheet" href="../../root.css">
 	<script src="../../root.js" defer></script>
 	<link rel="stylesheet" href="css/auction_app.css">
+	<meta name="description" content="가치관 경매게임에 방 이름과 비밀번호로 입장하거나 새 방을 만듭니다.">
+	<link rel="canonical" href="https://grape4842.github.io/FFWPU/value_auction_game/index.html">
+	<meta property="og:type" content="website">
+	<meta property="og:locale" content="ko_KR">
+	<meta property="og:url" content="https://grape4842.github.io/FFWPU/value_auction_game/index.html">
+	<meta property="og:title" content="가치관 경매게임">
+	<meta property="og:description" content="가치관 경매게임에 방 이름과 비밀번호로 입장하거나 새 방을 만듭니다.">
+	<meta property="og:image" content="https://grape4842.github.io/FFWPU/value_auction_game/img/value_auction_game_title.png">
+	<meta property="og:site_name" content="가치관 경매게임">
 </head>
 <body data-screen="home">
 	<a id="skipnav" href="#main">
@@ -28,7 +37,8 @@
 		<section class="content_width app_view" id="lobby_view" aria-labelledby="lobby_title">
 			<h1 id="lobby_title">가치관 경매게임</h1>
 			<p>사회자가 알려 준 방 이름과 입장 비밀번호, 내 이름을 넣으면 참가자로 입장합니다. 새 방을 만들면 만든 사람이 사회자가 됩니다.</p>
-			<!-- 넓은 화면: 왼쪽에 입장·방 만들기, 오른쪽에 이어서 하기·방 목록. 좁은 화면에서는 CSS order로 입장을 먼저 보여 줍니다. -->
+			<!-- 넓은 화면: 왼쪽 칸에 입장·이어서 하기·열려 있는 방·사회자 이어서 하기, 오른쪽 칸에 새 방 만들기. 입장과 방 만들기가 맨 위에 나란히 섭니다.
+			     좁은 화면에서는 CSS order로 입장 → 열려 있는 방 → 이어서 하기 → 방 만들기 → 사회자 이어서 하기 순서로 보여 줍니다. -->
 			<div class="lobby_grid">
 				<div class="lobby_main">
 					<section class="inner_panel lobby_card join_panel" aria-labelledby="join_title">
@@ -50,6 +60,35 @@
 						</form>
 						<p class="form_message" id="join_message" role="alert"></p>
 					</section>
+					<section class="inner_panel lobby_card resume_panel" id="resume_panel" aria-labelledby="resume_title" hidden>
+						<h2 id="resume_title">이어서 하기</h2>
+						<p class="helper_text">이 기기에서 들어갔던 방입니다.</p>
+						<ul class="room_list" id="resume_list"></ul>
+					</section>
+					<section class="inner_panel lobby_card room_list_panel" aria-labelledby="room_list_title">
+						<div class="section_heading">
+							<h2 id="room_list_title">열려 있는 방</h2>
+							<button class="secondary_button icon_button" id="refresh_rooms" type="button" aria-label="방 목록 새로고침" title="방 목록 새로고침"><span class="mask_icon refresh_icon" aria-hidden="true"></span></button>
+						</div>
+						<p class="helper_text" id="room_list_status" role="status">방 목록을 불러오는 중입니다.</p>
+						<ul class="room_list" id="room_list"></ul>
+					</section>
+					<details class="inner_panel lobby_card host_login_panel">
+						<summary>다른 기기에서 사회자로 이어서 진행하기</summary>
+						<form class="stack_form" id="host_login_form">
+							<label for="host_login_room">방 이름</label>
+							<input id="host_login_room" name="host_login_room" type="text" autocomplete="off" spellcheck="false" maxlength="30" required>
+							<label for="host_login_password">사회자 비밀번호</label>
+							<span class="password_field">
+								<input id="host_login_password" name="host_login_password" type="password" maxlength="64" autocomplete="current-password" spellcheck="false" required>
+								<button class="password_toggle" type="button" data-password-toggle="host_login_password" aria-pressed="false" aria-label="사회자 비밀번호 보이기"><span class="password_icon" aria-hidden="true"></span></button>
+							</span>
+							<button class="secondary_button" type="submit">사회자로 들어가기</button>
+						</form>
+						<p class="form_message" id="host_login_message" role="alert"></p>
+					</details>
+				</div>
+				<div class="lobby_side">
 					<section class="inner_panel lobby_card create_panel" aria-labelledby="create_title">
 						<h2 id="create_title">새 방 만들기</h2>
 						<p class="helper_text">방을 만든 사람이 사회자가 되어 품목을 열고 낙찰을 확정합니다.</p>
@@ -101,32 +140,6 @@
 						</form>
 						<p class="form_message" id="create_message" role="alert"></p>
 					</section>
-				</div>
-				<div class="lobby_side">
-					<section class="inner_panel lobby_card resume_panel" id="resume_panel" aria-labelledby="resume_title" hidden>
-						<h2 id="resume_title">이어서 하기</h2>
-						<p class="helper_text">이 기기에서 들어갔던 방입니다.</p>
-						<ul class="room_list" id="resume_list"></ul>
-					</section>
-					<section class="inner_panel lobby_card room_list_panel" aria-labelledby="room_list_title">
-						<div class="section_heading">
-							<h2 id="room_list_title">열려 있는 방</h2>
-							<button class="secondary_button" id="refresh_rooms" type="button">새로고침</button>
-						</div>
-						<p class="helper_text" id="room_list_status" role="status">방 목록을 불러오는 중입니다.</p>
-						<ul class="room_list" id="room_list"></ul>
-					</section>
-					<details class="inner_panel lobby_card host_login_panel">
-						<summary>다른 기기에서 사회자로 이어서 진행하기</summary>
-						<form class="stack_form" id="host_login_form">
-							<label for="host_login_room">방 이름</label>
-							<input id="host_login_room" name="host_login_room" type="text" autocomplete="off" spellcheck="false" maxlength="30" required>
-							<label for="host_login_password">사회자 비밀번호</label>
-							<input id="host_login_password" name="host_login_password" type="password" maxlength="64" autocomplete="current-password" required>
-							<button class="secondary_button" type="submit">사회자로 들어가기</button>
-						</form>
-						<p class="form_message" id="host_login_message" role="alert"></p>
-					</details>
 				</div>
 			</div>
 		</section>

@@ -9,11 +9,11 @@
 	<link rel="stylesheet" href="../../font.css">
 	<link rel="stylesheet" href="../../root.css">
 	<script src="../../root.js" defer></script>
-	<link rel="stylesheet" type="text/css" href="css/value_auction_game.css">
+	<link rel="stylesheet" href="css/value_auction_game.css">
 	<meta name="color-scheme" content="light dark">
 	<meta name="viewport" content="width=device-width,initial-scale=1.0">
 	<meta property="og:description" content="경매 상품을 통해 나에게 무엇이 소중한지 생각하고 낙찰해보세요!">
-	<meta property="og:image" content="img/value_auction_game_title.png">
+	<meta property="og:image" content="https://grape4842.github.io/FFWPU/value_auction_game/img/value_auction_game_title.png">
 	<meta property="og:locale" content="ko_KR">
 	<meta property="og:type" content="website">
 	<meta name="theme-color" content="#6600aa">
@@ -39,6 +39,11 @@
 	
 	<link rel="preload" href="../../font/BIZ-UD/BIZ-UDGothic.ttf" as="font" crossorigin>
 	<link rel="preload" href="../../font/BIZ-UD/BIZ-UDGothic-Bold.ttf" as="font" crossorigin>
+	<meta name="description" content="가상 1,000,000원으로 내가 중요하게 여기는 가치에 입찰하며, 나에게 무엇이 소중한지 생각해 보는 미니게임입니다.">
+	<link rel="canonical" href="https://grape4842.github.io/FFWPU/value_auction_game/value_auction_game.html">
+	<meta property="og:url" content="https://grape4842.github.io/FFWPU/value_auction_game/value_auction_game.html">
+	<meta property="og:title" content="가치관 경매게임">
+	<meta property="og:site_name" content="가치관 경매게임">
 </head>
 <body class="guide_page">
 	<a id="skipnav" href="#game_board_table_open">가치관 목록(표) 바로가기</a>
@@ -120,9 +125,9 @@
 				<li>아래 기존 활동지 목록은 오프라인 참고용입니다. 실시간 온라인 입찰은 참가자 화면과 사회자 화면을 사용하세요.
 					<label class="game_open" for="gold_sound">
 						<input type="checkbox" id="gold_sound">
-						<img class="gs_off" src="icon/sound_off.svg" alt="">
+						<span class="gs_off sound_mask sound_mask_off" aria-hidden="true"></span>
 						<span class="gs_off">소리 끄기</span>
-						<img class="gs_on" src="icon/sound.svg" alt="">
+						<span class="gs_on sound_mask" aria-hidden="true"></span>
 						<span class="gs_on">소리 켜기</span>
 					</label>
 				</li>

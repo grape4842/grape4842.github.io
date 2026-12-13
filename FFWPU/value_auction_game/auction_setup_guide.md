@@ -37,13 +37,7 @@ npx wrangler deploy
 
 ## 3. 웹 페이지에 서버 주소 넣기
 
-`js/auction_config.js`를 열어 빈 문자열에 게임 서버 주소를 넣습니다. 비밀 값이 아니라 공개해도 되는 주소입니다.
-
-```js
-window.auction_config = {
-	api_url: "https://value-auction-game.○○○.workers.dev"
-};
-```
+`js/auction_config.js`의 실제 서버 주소(`https://value-auction-game.○○○.workers.dev`)를 내 서버 주소로 바꿉니다. 비밀 값이 아니라 공개해도 되는 주소입니다. 화면을 내 컴퓨터나 같은 와이파이 주소(localhost, 192.168.x.x 등)에서 열면 이 파일이 알아서 로컬 서버(8787번 포트)를 씁니다.
 
 그다음 평소처럼 GitHub에 올리면(push) GitHub Pages에 반영됩니다. `server/node_modules`와 `server/.wrangler` 폴더는 `.gitignore`로 제외되어 올라가지 않습니다.
 
@@ -54,6 +48,19 @@ window.auction_config = {
 ```jsonc
 "ALLOWED_ORIGINS": "https://grape4842.github.io,https://example.com"
 ```
+
+## 4-1. 인터넷 없이 로컬에서 테스트하기
+
+처음 한 번은 인터넷이 될 때 `server` 폴더에서 `npm install`을 실행해 둡니다. 그다음부터는 인터넷 없이도 됩니다.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\local_test.ps1
+```
+
+- 사이트(8788번 포트)와 게임 서버(8787번 포트) 창이 하나씩 열리고, 브라우저에 홈 화면이 뜹니다.
+- 기본은 이 컴퓨터에서만 열립니다. 같은 와이파이의 휴대폰으로도 테스트하려면 `-wifi`를 붙여 실행하고 `http://이 컴퓨터 IP:8788/FFWPU/value_auction_game/index.html`로 들어오세요. Windows 방화벽이 물으면 개인 네트워크만 허용하고, 테스트가 끝나면 창을 바로 닫으세요.
+- 로컬 서버는 `npm run local`(와이파이 공유는 `npm run local_wifi`)로 뜨며, 이때만 내 컴퓨터·같은 와이파이 주소에서 온 요청을 받습니다. 방 기록은 `server/.wrangler`에만 남고 실제 서버와 섞이지 않습니다.
+- 인터넷이 없으면 웹 글꼴(Pretendard) 대신 기본 글꼴이 보이고, 전광판의 늦은 입장 QR 코드는 나오지 않습니다(입장 주소 글자는 보입니다).
 
 ## 5. 행사 당일 진행
 

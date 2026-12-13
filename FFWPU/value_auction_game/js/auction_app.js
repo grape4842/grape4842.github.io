@@ -583,11 +583,16 @@
 	}
 	async function load_rooms() {
 		if (screen !== "home") return;
+		/* 새로고침 아이콘 단추는 불러오는 동안 돌아가고(aria-busy), 결과는 room_list_status가 읽어 줍니다. */
+		const refresh_button = by_id("refresh_rooms");
+		if (refresh_button) refresh_button.setAttribute("aria-busy", "true");
 		try {
 			const result = await api("list_rooms", {});
 			render_rooms(result.rooms || []);
 		} catch (error) {
 			set_message("room_list_status", error.message, "error");
+		} finally {
+			if (refresh_button) refresh_button.removeAttribute("aria-busy");
 		}
 	}
 	function open_saved(room_code, record) { navigate(page_url(screen_for_record(record), room_code), false); }
@@ -1333,7 +1338,6 @@
 	/* 효과음은 처음부터 켜져 있습니다. 브라우저는 화면을 한 번 누르기 전까지 소리를 막을 수 있어, 첫 터치·클릭·키 입력 때 소리를 풀어 둡니다. */
 	function draw_sound_button() {
 		by_id("sound_toggle").setAttribute("aria-pressed", String(app.sound_on));
-		by_id("sound_icon").src = app.sound_on ? "icon/sound.svg" : "icon/sound_off.svg";
 		set_text("sound_label", app.sound_on ? "효과음 끄기" : "효과음 켜기");
 	}
 	function setup_sound() {

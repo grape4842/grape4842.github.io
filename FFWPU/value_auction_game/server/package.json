@@ -3,6 +3,8 @@
 	"private": true,
 	"scripts": {
 		"dev": "wrangler dev",
+		"local": "wrangler dev --ip 127.0.0.1 --port 8787 --var ALLOW_LOCAL_ORIGINS:true",
+		"local_wifi": "wrangler dev --ip 0.0.0.0 --port 8787 --var ALLOW_LOCAL_ORIGINS:true",
 		"deploy": "wrangler deploy"
 	},
 	"devDependencies": {

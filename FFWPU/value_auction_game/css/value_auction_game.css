@@ -100,7 +100,6 @@ table {overflow-x: scroll;}
 }
 /* 가치관 목록 표: 화면을 꽉 채우는 팝업. 제목·X·본문 구조는 다른 팝업과 같습니다. */
 .board_contents { width: 100dvw; height: 100dvh; max-width: 100dvw; max-height: 100dvh; margin: 0; border-radius: 0; }
-.board_contents[open] .popup_body { max-height: calc(100dvh - 3.5rem); }
 #value_table_list {
 	margin:0rem auto;
 }
@@ -134,12 +133,21 @@ label[for="gold_sound"] {
 	width:max-content;
 	margin: 1rem auto;
 }
-#gold_sound ~ img {
-	aspect-ratio: 1/1;
-	width:1.5rem;
+/* 소리 아이콘: mask로 그려 글자색을 따르므로 밝은·어두운 화면, 고대비 모드에서 모두 보입니다. */
+#gold_sound ~ .sound_mask {
+	flex: none;
+	width: 1.5rem;
+	height: 1.5rem;
 	margin-right: 1rem;
-	filter: invert(80%);
+	background-color: currentColor;
+	-webkit-mask: url("../icon/sound.svg") center / contain no-repeat;
+	mask: url("../icon/sound.svg") center / contain no-repeat;
 }
+#gold_sound ~ .sound_mask_off {
+	-webkit-mask-image: url("../icon/sound_off.svg");
+	mask-image: url("../icon/sound_off.svg");
+}
+@media (forced-colors: active) { #gold_sound ~ .sound_mask { background-color: CanvasText; } }
 #gold_sound:checked ~ .gs_on{display: flex;}
 #gold_sound:checked ~ .gs_off{display: none;}
 #gold_sound ~ .gs_on{display: none;}
@@ -284,11 +292,6 @@ tr:has(.auction_item_value:checked) .value_number::after {
 }
 
 /*Dark Mode Layout*/
-@media (prefers-color-scheme:dark) {
-	#gold_sound ~ img {
-		filter:invert(0);
-	}
-}
 /*기기별 CSS*/
 
 /*PC*/

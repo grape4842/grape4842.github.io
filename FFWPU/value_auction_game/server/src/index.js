@@ -726,6 +726,13 @@ export class RateLimiter extends DurableObject {
 function allowed_origins(env) {
 	return String(env.ALLOWED_ORIGINS || "").split(",").map(function (origin) { return origin.trim(); }).filter(Boolean);
 }
+/* 로컬 테스트(npm run local)에서만 ALLOW_LOCAL_ORIGINS가 "true"입니다. 이때는 내 컴퓨터·같은 와이파이 주소에서 연 화면도 받습니다.
+   실제 배포 서버에는 이 값이 없으므로 grape4842.github.io만 허용됩니다. */
+const local_origin_pattern = /^http:\/\/(localhost|127\.\d+\.\d+\.\d+|\[::1\]|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)(:\d+)?$/;
+function origin_allowed(env, origin) {
+	if (allowed_origins(env).includes(origin)) return true;
+	return env.ALLOW_LOCAL_ORIGINS === "true" && local_origin_pattern.test(origin);
+}
 function cors_headers(origin) {
 	return {
 		"Access-Control-Allow-Origin": origin,
@@ -761,7 +768,7 @@ export default {
 	async fetch(request, env) {
 		const url = new URL(request.url);
 		const origin = request.headers.get("Origin") || "";
-		const origin_ok = allowed_origins(env).includes(origin);
+		const origin_ok = origin_allowed(env, origin);
 		if (url.pathname === "/" || url.pathname === "/health") return json_response({ ok: true, service: "value-auction-game" }, 200, origin_ok ? origin : null);
 		if (!origin_ok) return json_response({ error: "허용되지 않은 사이트에서 온 요청입니다." }, 403, null);
 		if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors_headers(origin) });
