@@ -15,6 +15,9 @@
    3. dialog[closedby="any"] 폴리필: 미지원 브라우저에서도 배경(backdrop) 클릭으로 닫기
    4. 페이지 안 링크(#id, 건너뛰기 링크 등) 이동 시 도착 지점으로 키보드 초점 이동
    5. .table_scroll: 표가 실제로 넘칠 때만 tabindex="0"을 붙여 키보드로 스크롤 가능하게
+   6. 새 창 링크(target="_blank"): 숨김 텍스트 "새 창으로 열기" + rel="noopener", title 중복 안내 정리
+   7. 건너뛰기 링크가 없는 페이지에 "본문 바로가기" 자동 추가 (목적지: main 직계 헤딩, 없으면 main)
+   + 모달 초점 관리와 [data-modal-open] 버튼 (예전 dialog_focus.js)
 
    · 동작 줄이기(prefers-reduced-motion: reduce) 사용자에게는 모션을 넣지 않습니다.
    · include_script.js 등으로 나중에 들어온 요소에도 동작하도록 문서 단위 이벤트 위임을 씁니다.
@@ -38,6 +41,14 @@
 	const slide_offset = '0 -0.5rem';
 
 	const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+	/* 문서와 나중에 추가되는 요소(include_script.js 조각 등)에 한 번씩 적용할 함수 목록 */
+	const root_watchers = [];
+	const query_all = (scope, selector) => {
+		const found = scope.matches && scope.matches(selector) ? [scope] : [];
+		if (scope.querySelectorAll) found.push(...scope.querySelectorAll(selector));
+		return found;
+	};
 
 	/* ======================================================================
 	   1. details 열기·닫기 모션
@@ -270,12 +281,84 @@
 			}
 		};
 
+		/* ------------------------------------------------------------------
+		   모달 초점 관리 (예전 dialog_focus.js를 합침)
+		   · 열기 전에 초점이 있던 요소를 기억했다가, 닫히면 그 요소로 초점을 돌려줍니다.
+		     (Safari 등 일부 브라우저는 스스로 돌려주지 않습니다.)
+		   · 열린 뒤 초점이 dialog 밖에 있으면 dialog 안 첫 번째 초점 가능 요소로 옮깁니다.
+		   · [data-modal-open] 버튼: 값으로 dialog id를 주거나(data-modal-open="my_dialog"),
+		     aria-controls로 가리키거나, 바로 다음 형제 dialog를 엽니다.
+		   ------------------------------------------------------------------ */
+		const dialog_openers = new WeakMap();
+		const dialog_focus_selector = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
+
+		function remember_opener(dialog) {
+			const active = document.activeElement;
+			if (active && active !== document.body && !dialog.contains(active)) {
+				dialog_openers.set(dialog, active);
+			}
+		}
+
+		const focus_inside_dialog = (dialog) => {
+			if (!dialog.open || dialog.contains(document.activeElement)) return;
+			const first = dialog.querySelector('[autofocus]')
+				|| [...dialog.querySelectorAll(dialog_focus_selector)].find((element) => element.getClientRects().length > 0);
+			if (first) {
+				first.focus();
+			} else {
+				if (!dialog.hasAttribute('tabindex')) dialog.setAttribute('tabindex', '-1');
+				dialog.focus();
+			}
+		};
+
+		document.addEventListener('close', (event) => {
+			const dialog = event.target;
+			if (!(dialog instanceof HTMLDialogElement)) return;
+			const opener = dialog_openers.get(dialog);
+			dialog_openers.delete(dialog);
+			const active = document.activeElement;
+			const focus_lost = !active || active === document.body || dialog.contains(active);
+			if (opener && opener.isConnected && focus_lost) opener.focus();
+		}, true);
+
+		const find_modal_target = (trigger) => {
+			const ids = [trigger.getAttribute('data-modal-open'), trigger.getAttribute('aria-controls')];
+			for (const id of ids) {
+				const element = id && document.getElementById(id.trim());
+				if (element instanceof HTMLDialogElement) return element;
+			}
+			const sibling = trigger.nextElementSibling;
+			return sibling instanceof HTMLDialogElement ? sibling : null;
+		};
+
+		/* 페이지가 onclick 등으로 이미 열었다면 다시 열지 않고 초점만 맞춥니다. */
+		document.addEventListener('click', (event) => {
+			const trigger = event.target.closest('[data-modal-open]');
+			if (!trigger || trigger.matches(':disabled')) return;
+			const dialog = find_modal_target(trigger);
+			if (!dialog) return;
+			if (!dialog.open) {
+				trigger.focus();
+				dialog.showModal();
+			}
+			dialog_openers.set(dialog, trigger);
+			focus_inside_dialog(dialog);
+		});
+
+		const mark_modal_triggers = (scope) => {
+			query_all(scope, '[data-modal-open]:not([aria-haspopup])').forEach((trigger) => {
+				trigger.setAttribute('aria-haspopup', 'dialog');
+			});
+		};
+		root_watchers.push(mark_modal_triggers);
+
 		dialog_proto.close = function (return_value) {
 			animate_dialog_close(this, return_value);
 		};
 
 		dialog_proto.showModal = function () {
 			if (cancel_closing(this)) return;
+			if (!this.open) remember_opener(this);
 			native_show_modal.call(this);
 			animate_dialog_open(this, true);
 		};
@@ -378,22 +461,111 @@
 	const watched_boxes = new WeakSet();
 
 	const watch_table_scrolls = (scope) => {
-		const boxes = scope.matches && scope.matches('.table_scroll') ? [scope] : [];
-		if (scope.querySelectorAll) boxes.push(...scope.querySelectorAll('.table_scroll'));
-		boxes.forEach((box) => {
+		query_all(scope, '.table_scroll').forEach((box) => {
 			if (watched_boxes.has(box)) return;
 			watched_boxes.add(box);
 			update_table_scroll(box);
 			if (table_scroll_observer) table_scroll_observer.observe(box);
 		});
 	};
+	root_watchers.push(watch_table_scrolls);
 
+	/* ======================================================================
+	   6. 새 창 링크(target="_blank") 안내
+	   · 링크 끝에 숨김 텍스트 "새 창으로 열기"를 붙여 화면 낭독기가 함께 읽게 합니다.
+	   · aria-label이 있는 링크는 숨김 텍스트가 무시되므로 aria-label 끝에 덧붙입니다.
+	   · 이미 "새 창" 안내가 있으면 덧붙이지 않습니다.
+	   · title에 든 "새 창" 안내는 숨김 텍스트와 겹쳐 두 번 읽히므로 그 문구를 title에서 뺍니다.
+	     남은 title이 비거나 링크 글자와 같으면 title 자체를 지웁니다.
+	   · rel="noopener"를 붙여 열린 페이지가 이 페이지를 조작하지 못하게 합니다.
+	   ====================================================================== */
+	const new_window_text = '새 창으로 열기';
+	const new_window_test = /새\s*창/;
+	const new_window_phrase = /[\s,·|:\-–—]*[(\[]?\s*새\s*창(?:\s*(?:으로|에서))?(?:\s*(?:열기|열림|열립니다|이동|띄우기|보기))?\s*[)\]]?/g;
+	const normalize_text = (text) => text.replace(/\s+/g, ' ').trim();
+
+	const mark_new_window_link = (link) => {
+		if (link.dataset.root_js_new_window) return;
+		link.dataset.root_js_new_window = 'true';
+
+		const rel_list = new Set((link.getAttribute('rel') || '').split(/\s+/).filter(Boolean));
+		rel_list.add('noopener');
+		link.setAttribute('rel', [...rel_list].join(' '));
+
+		if (link.hasAttribute('title')) {
+			const title = link.getAttribute('title');
+			if (new_window_test.test(title)) {
+				const rest = normalize_text(title.replace(new_window_phrase, ' '));
+				if (!rest || rest === normalize_text(link.textContent)) {
+					link.removeAttribute('title');
+				} else {
+					link.setAttribute('title', rest);
+				}
+			}
+		}
+
+		if (link.hasAttribute('aria-labelledby')) return; // 이름을 다른 요소가 정하는 경우는 그대로 둠
+		if (link.hasAttribute('aria-label')) {
+			const label = link.getAttribute('aria-label');
+			if (!new_window_test.test(label)) link.setAttribute('aria-label', `${normalize_text(label)} ${new_window_text}`);
+			return;
+		}
+		const has_notice = new_window_test.test(link.textContent)
+			|| [...link.querySelectorAll('img[alt]')].some((image) => new_window_test.test(image.alt));
+		if (has_notice) return;
+
+		const notice = document.createElement('span');
+		notice.className = 'sr_only';
+		notice.textContent = ` ${new_window_text}`;
+		link.append(notice);
+	};
+
+	root_watchers.push((scope) => query_all(scope, 'a[href][target="_blank" i]').forEach(mark_new_window_link));
+
+	/* ======================================================================
+	   7. 건너뛰기 링크 자동 추가
+	   · 건너뛰기 링크가 없고 <main>이 있는 페이지에 body 맨 앞에 "본문 바로가기"를 넣습니다.
+	   · 목적지: main의 직계 자식 중 첫 헤딩(h1~h6), 없으면 main 자체
+	   · 모양은 root.css의 #skip_nav 스타일을 씁니다.
+	   ====================================================================== */
+	const skip_link_ids = ['skipnav', 'jumpnav', 'jump_main_content', 'skip_nav', 'jump_nav', 'nav_skip'];
+	const skip_link_text = /본문\s*(?:바로\s*)?가기|본문으로|건너뛰기|skip\s*to/i;
+
+	const unique_id = (base) => {
+		let id = base;
+		for (let count = 2; document.getElementById(id); count += 1) id = `${base}_${count}`;
+		return id;
+	};
+
+	const add_skip_link = () => {
+		if (!document.body || skip_link_ids.some((id) => document.getElementById(id))) return;
+		const has_skip_link = [...document.querySelectorAll('a[href^="#"]')].some((link) => skip_link_text.test(link.textContent));
+		if (has_skip_link) return;
+		const main = document.querySelector('main:not([hidden])');
+		if (!main) return;
+
+		const heading = [...main.children].find((child) => /^H[1-6]$/.test(child.tagName));
+		const target = heading || main;
+		if (!target.id) target.id = unique_id(heading ? 'main_heading' : 'main_content');
+
+		const link = document.createElement('a');
+		link.id = 'skip_nav';
+		link.href = `#${target.id}`;
+		link.textContent = '본문 바로가기';
+		document.body.prepend(link);
+	};
+
+	/* ======================================================================
+	   시작: 문서 전체에 한 번 적용하고, 이후 추가되는 요소에도 적용
+	   ====================================================================== */
 	const start_watching = () => {
-		watch_table_scrolls(document);
+		root_watchers.forEach((watcher) => watcher(document));
+		add_skip_link();
+		document.addEventListener('include_html_done', add_skip_link);
 		if ('MutationObserver' in window) {
 			new MutationObserver((mutations) => {
 				mutations.forEach((mutation) => mutation.addedNodes.forEach((node) => {
-					if (node.nodeType === 1) watch_table_scrolls(node);
+					if (node.nodeType === 1) root_watchers.forEach((watcher) => watcher(node));
 				}));
 			}).observe(document.body, { childList: true, subtree: true });
 		}
