@@ -12,7 +12,6 @@
 	<link rel="stylesheet" href="../../font.css">
 	<link rel="stylesheet" href="../../root.css">
 	<script src="../../root.js" defer></script>
-	<link rel="stylesheet" href="css/value_auction_game.css">
 	<link rel="stylesheet" href="css/auction_app.css">
 </head>
 <body data-screen="home">
@@ -28,23 +27,11 @@
 	<main id="main" tabindex="-1">
 		<section class="content_width app_view" id="lobby_view" aria-labelledby="lobby_title">
 			<h1 id="lobby_title">가치관 경매게임</h1>
-			<p>열려 있는 방을 골라 이름을 입력하면 참가자로 입장합니다. 새 방을 만들면 만든 사람이 사회자가 됩니다.</p>
-			<section class="inner_panel resume_panel" id="resume_panel" aria-labelledby="resume_title" hidden>
-				<h2 id="resume_title">이어서 하기</h2>
-				<p class="helper_text">이 기기에서 들어갔던 방입니다.</p>
-				<ul class="room_list" id="resume_list"></ul>
-			</section>
+			<p>사회자가 알려 준 방 이름과 입장 비밀번호, 내 이름을 넣으면 참가자로 입장합니다. 새 방을 만들면 만든 사람이 사회자가 됩니다.</p>
+			<!-- 넓은 화면: 왼쪽에 입장·방 만들기, 오른쪽에 이어서 하기·방 목록. 좁은 화면에서는 CSS order로 입장을 먼저 보여 줍니다. -->
 			<div class="lobby_grid">
-				<section class="inner_panel room_list_panel" aria-labelledby="room_list_title">
-					<div class="section_heading">
-						<h2 id="room_list_title">열려 있는 방</h2>
-						<button class="secondary_button" id="refresh_rooms" type="button">새로고침</button>
-					</div>
-					<p class="helper_text" id="room_list_status" role="status">방 목록을 불러오는 중입니다.</p>
-					<ul class="room_list" id="room_list"></ul>
-				</section>
-				<div class="lobby_forms">
-					<section class="inner_panel" aria-labelledby="join_title">
+				<div class="lobby_main">
+					<section class="inner_panel lobby_card join_panel" aria-labelledby="join_title">
 						<h2 id="join_title">방에 입장하기</h2>
 						<form class="stack_form" id="join_form">
 							<label for="join_room_name">방 이름</label>
@@ -53,7 +40,7 @@
 							<label for="join_password">입장 비밀번호</label>
 							<span class="password_field">
 								<input id="join_password" name="join_password" type="password" autocomplete="off" spellcheck="false" maxlength="20" aria-describedby="join_password_help" required>
-								<button class="secondary_button password_toggle" type="button" data-password-toggle="join_password" aria-pressed="false" aria-label="입장 비밀번호 보이기">보기</button>
+								<button class="password_toggle" type="button" data-password-toggle="join_password" aria-pressed="false" aria-label="입장 비밀번호 보이기"><span class="password_icon" aria-hidden="true"></span></button>
 							</span>
 							<p class="helper_text" id="join_password_help">사회자가 정해서 알려 준 비밀번호입니다.</p>
 							<label for="join_name">이름</label>
@@ -63,7 +50,7 @@
 						</form>
 						<p class="form_message" id="join_message" role="alert"></p>
 					</section>
-					<section class="inner_panel" aria-labelledby="create_title">
+					<section class="inner_panel lobby_card create_panel" aria-labelledby="create_title">
 						<h2 id="create_title">새 방 만들기</h2>
 						<p class="helper_text">방을 만든 사람이 사회자가 되어 품목을 열고 낙찰을 확정합니다.</p>
 						<form class="stack_form" id="create_form">
@@ -73,7 +60,7 @@
 							<label for="create_entry_password">입장 비밀번호</label>
 							<span class="password_field">
 								<input id="create_entry_password" name="create_entry_password" type="password" autocomplete="off" spellcheck="false" minlength="4" maxlength="20" aria-describedby="create_entry_password_help" required>
-								<button class="secondary_button password_toggle" type="button" data-password-toggle="create_entry_password" aria-pressed="false" aria-label="입장 비밀번호 보이기">보기</button>
+								<button class="password_toggle" type="button" data-password-toggle="create_entry_password" aria-pressed="false" aria-label="입장 비밀번호 보이기"><span class="password_icon" aria-hidden="true"></span></button>
 							</span>
 							<p class="helper_text" id="create_entry_password_help">4~20자. 참가자에게 방 이름과 함께 알려 주세요. 사회자 화면에서 다시 볼 수 있습니다.</p>
 							<label for="create_host_name">사회자 이름</label>
@@ -81,7 +68,7 @@
 							<label for="create_password">사회자 비밀번호</label>
 							<span class="password_field">
 								<input id="create_password" name="create_password" type="password" minlength="8" maxlength="64" autocomplete="new-password" spellcheck="false" aria-describedby="create_password_help" required>
-								<button class="secondary_button password_toggle" type="button" data-password-toggle="create_password" aria-pressed="false" aria-label="사회자 비밀번호 보이기">보기</button>
+								<button class="password_toggle" type="button" data-password-toggle="create_password" aria-pressed="false" aria-label="사회자 비밀번호 보이기"><span class="password_icon" aria-hidden="true"></span></button>
 							</span>
 							<p class="helper_text" id="create_password_help">8~64자, 입장 비밀번호와 다르게 정하세요. 이 기기가 꺼져도 다른 기기에서 방 이름과 이 비밀번호로 이어서 진행할 수 있습니다.</p>
 							<fieldset class="budget_picker" aria-describedby="create_budget_help">
@@ -114,7 +101,22 @@
 						</form>
 						<p class="form_message" id="create_message" role="alert"></p>
 					</section>
-					<details class="inner_panel host_login_panel">
+				</div>
+				<div class="lobby_side">
+					<section class="inner_panel lobby_card resume_panel" id="resume_panel" aria-labelledby="resume_title" hidden>
+						<h2 id="resume_title">이어서 하기</h2>
+						<p class="helper_text">이 기기에서 들어갔던 방입니다.</p>
+						<ul class="room_list" id="resume_list"></ul>
+					</section>
+					<section class="inner_panel lobby_card room_list_panel" aria-labelledby="room_list_title">
+						<div class="section_heading">
+							<h2 id="room_list_title">열려 있는 방</h2>
+							<button class="secondary_button" id="refresh_rooms" type="button">새로고침</button>
+						</div>
+						<p class="helper_text" id="room_list_status" role="status">방 목록을 불러오는 중입니다.</p>
+						<ul class="room_list" id="room_list"></ul>
+					</section>
+					<details class="inner_panel lobby_card host_login_panel">
 						<summary>다른 기기에서 사회자로 이어서 진행하기</summary>
 						<form class="stack_form" id="host_login_form">
 							<label for="host_login_room">방 이름</label>

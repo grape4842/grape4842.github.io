@@ -143,11 +143,12 @@ export class AuctionRoom extends DurableObject {
 		 * - auto_close_s: 마지막 입찰 뒤 자동 낙찰 시간(0은 끄기)
 		 * - deadline_at·deadline_kind: 지금 도는 마감 시각과 종류(idle: 마지막 입찰 뒤 자동 낙찰, countdown: 사회자 카운트다운)
 		 * - paused·paused_left: 일시정지 여부와 멈췄을 때 남아 있던 시간
-		 * - last_closed_order: 낙찰을 취소할 수 있는 품목(다음 품목을 열면 비웁니다), reopened: 취소되어 다시 열린 품목인지 */
+		 * - last_closed_order: 낙찰을 취소할 수 있는 품목(다음 품목을 열면 비웁니다), reopened: 취소되어 다시 열린 품목인지
+		 * - look_notice: 사회자가 '공통 화면 봐 주세요'를 켰는지(참가자 휴대폰에 안내가 뜹니다. 다음 품목을 열면 자동으로 꺼집니다) */
 		const extra = {
 			late_join: "INTEGER NOT NULL DEFAULT 0", join_notice: "INTEGER NOT NULL DEFAULT 0", auto_close_s: "INTEGER NOT NULL DEFAULT 0",
 			deadline_at: "INTEGER", deadline_kind: "TEXT", paused: "INTEGER NOT NULL DEFAULT 0", paused_left: "INTEGER",
-			last_closed_order: "INTEGER", reopened: "INTEGER NOT NULL DEFAULT 0"
+			last_closed_order: "INTEGER", reopened: "INTEGER NOT NULL DEFAULT 0", look_notice: "INTEGER NOT NULL DEFAULT 0"
 		};
 		Object.keys(extra).forEach((name) => { if (columns.indexOf(name) < 0) this.sql.exec("ALTER TABLE game ADD COLUMN " + name + " " + extra[name]); });
 	}
@@ -351,7 +352,7 @@ export class AuctionRoom extends DurableObject {
 			: this.sql.exec("SELECT item_order FROM items WHERE completed = 0 AND value_id = ?", chosen).toArray()[0];
 		if (!next) throw new GameError(chosen === null ? "남은 품목이 없습니다. 게임 종료를 눌러 주세요." : "이미 경매를 마친 품목이거나 없는 품목입니다. 다른 품목을 골라 주세요.");
 		this.sql.exec(`UPDATE game SET active_order = ?, highest_bid = NULL, highest_bidder = NULL, deadline_at = NULL, deadline_kind = NULL,
-			paused = 0, paused_left = NULL, last_closed_order = NULL, reopened = 0 WHERE id = 1`, next.item_order);
+			paused = 0, paused_left = NULL, last_closed_order = NULL, reopened = 0, look_notice = 0 WHERE id = 1`, next.item_order);
 		await this.schedule_alarm();
 		this.broadcast();
 		return { ok: true };
@@ -414,6 +415,16 @@ export class AuctionRoom extends DurableObject {
 	}
 
 	/* 일시정지: 타이머와 입찰을 함께 멈춥니다. 다시 시작하면 멈췄을 때 남은 시간부터 이어서 셉니다. */
+	/* 공통 화면 봐 주세요: 켜면 참가자 휴대폰에 '전광판을 봐 주세요' 안내가 뜹니다. 입장 중·게임 중에만 쓸 수 있습니다. */
+	async set_look_notice(moderator_token, client_key, on) {
+		await this.require_moderator(moderator_token, client_key);
+		const game = this.require_game();
+		if (game.status === "finished") throw new GameError("게임이 끝나서 안내를 띄울 수 없습니다.");
+		this.sql.exec("UPDATE game SET look_notice = ? WHERE id = 1", on ? 1 : 0);
+		this.broadcast();
+		return { ok: true };
+	}
+
 	async set_paused(moderator_token, client_key, paused) {
 		await this.require_moderator(moderator_token, client_key);
 		const game = this.require_game();
@@ -485,7 +496,7 @@ export class AuctionRoom extends DurableObject {
 		await this.require_moderator(moderator_token, client_key);
 		const game = this.require_game();
 		if (game.active_order !== null) throw new GameError("진행 중인 품목을 먼저 낙찰 확정해 주세요.");
-		this.sql.exec("UPDATE game SET status = 'finished', last_closed_order = NULL, join_notice = 0 WHERE id = 1");
+		this.sql.exec("UPDATE game SET status = 'finished', last_closed_order = NULL, join_notice = 0, look_notice = 0 WHERE id = 1");
 		this.broadcast();
 		await this.publish_summary();
 		return { ok: true };
@@ -532,6 +543,7 @@ export class AuctionRoom extends DurableObject {
 			/* 기기마다 시계가 조금씩 달라서, 남은 시간은 서버 시각(server_time)을 기준으로 계산합니다. */
 			server_time: Date.now(),
 			settings: { late_join: Boolean(game.late_join), auto_close_s: Number(game.auto_close_s) || 0, join_notice: Boolean(game.join_notice) },
+			look_notice: Boolean(game.look_notice),
 			timer: active ? {
 				kind: game.deadline_kind || null,
 				ends_at: game.paused ? null : game.deadline_at || null,
@@ -808,6 +820,7 @@ export default {
 			else if (action === "start_game") result = await room.start_game(body.moderator_token, body.value_ids, client_key, body.settings);
 			else if (action === "update_settings") result = await room.update_settings(body.moderator_token, client_key, body.settings);
 			else if (action === "start_countdown") result = await room.start_countdown(body.moderator_token, client_key, body.seconds);
+			else if (action === "set_look_notice") result = await room.set_look_notice(body.moderator_token, client_key, body.on === true);
 			else if (action === "set_paused") result = await room.set_paused(body.moderator_token, client_key, body.paused === true);
 			else if (action === "undo_close") result = await room.undo_close(body.moderator_token, client_key, body.mode);
 			else if (action === "export_results") result = await room.export_results(body.moderator_token, client_key);

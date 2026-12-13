@@ -12,7 +12,6 @@
 	<link rel="stylesheet" href="../../font.css">
 	<link rel="stylesheet" href="../../root.css">
 	<script src="../../root.js" defer></script>
-	<link rel="stylesheet" href="css/value_auction_game.css">
 	<link rel="stylesheet" href="css/auction_app.css">
 </head>
 <body data-screen="play">
@@ -32,6 +31,12 @@
 					<p class="eyebrow" id="room_host">사회자</p>
 					<h1 id="screen_title" tabindex="-1">경매 진행 중</h1>
 				</div>
+			</div>
+			<!-- 사회자가 '전광판 봐 주세요'를 켜면 나머지 내용 대신 이 안내가 보입니다. -->
+			<div class="look_notice" id="look_notice" role="status" hidden>
+				<p class="look_notice_title" id="look_notice_title" tabindex="-1">앞의 전광판을 봐 주세요</p>
+				<p class="helper_text">사회자가 함께 볼 내용을 띄웠습니다. 사회자가 안내를 끄거나 다음 품목을 열면 이 화면이 저절로 돌아옵니다.</p>
+				<button class="secondary_button" id="look_notice_close" type="button">내 화면 보기</button>
 			</div>
 			<div class="participant_summary">
 				<div>

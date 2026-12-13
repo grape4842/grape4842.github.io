@@ -274,6 +274,7 @@
 		document.querySelectorAll('[data-money="step"]').forEach(function (node) { node.textContent = format_money(game_step()); });
 		const render = renderers[screen];
 		if (render) render(previous_game);
+		if (screen === "waiting" || screen === "play") draw_look_notice();
 		announce_timer_change(previous_game);
 		draw_timers();
 		if (app.first_render) {
@@ -282,6 +283,30 @@
 			const title = by_id("screen_title");
 			if (title && screen !== "host") title.focus({ preventScroll: true });
 		}
+	}
+	/* 공통 화면 봐 주세요: 사회자가 켜면 참가자 휴대폰에 안내를 띄웁니다.
+	 * 참가자는 '내 화면 보기'로 언제든 닫을 수 있고, 사회자가 다시 켜면 다시 뜹니다. */
+	function draw_look_notice() {
+		const notice = by_id("look_notice");
+		if (!notice) return;
+		const on = Boolean(app.game && app.game.look_notice);
+		if (!on) app.look_dismissed = false;
+		const show = on && !app.look_dismissed;
+		if (notice.hidden === !show) return;
+		notice.hidden = !show;
+		document.body.dataset.look = show ? "true" : "false";
+		if (show) by_id("look_notice_title").focus({ preventScroll: true });
+		/* 진동은 화면을 한 번이라도 누른 뒤에만 시도합니다(브라우저가 그 전에는 막습니다). */
+		const touched = !navigator.userActivation || navigator.userActivation.hasBeenActive;
+		if (show && navigator.vibrate && touched) navigator.vibrate(120);
+	}
+	function setup_look_notice() {
+		by_id("look_notice_close").addEventListener("click", function () {
+			app.look_dismissed = true;
+			by_id("look_notice").hidden = true;
+			document.body.dataset.look = "false";
+			by_id("screen_title").focus({ preventScroll: true });
+		});
 	}
 	/* 기획서 6.1 자동 이동 규칙 */
 	function route(previous_game) {
@@ -610,7 +635,8 @@
 		const key = function (value) { return String(value || "").normalize("NFC").trim().replace(/\s+/g, " ").toLocaleLowerCase("ko-KR"); };
 		return key(left) !== "" && key(left) === key(right);
 	}
-	/* 비밀번호 보기 단추: 누르면 글자가 보이고(aria-pressed="true"), 다시 누르면 가립니다. */
+	/* 비밀번호 보기 단추(눈 아이콘): 누르면 글자가 보이고(aria-pressed="true"), 다시 누르면 가립니다.
+	 * 이름(aria-label)은 그대로 두고 눌림 상태로 보이기·가리기를 알립니다. 아이콘은 CSS가 바꿉니다. */
 	function setup_password_toggles() {
 		document.querySelectorAll("[data-password-toggle]").forEach(function (button) {
 			button.addEventListener("click", function () {
@@ -618,7 +644,6 @@
 				const show = input.type === "password";
 				input.type = show ? "text" : "password";
 				button.setAttribute("aria-pressed", String(show));
-				button.textContent = show ? "숨기기" : "보기";
 			});
 		});
 	}
@@ -738,6 +763,7 @@
 		draw_plan(true);
 	};
 	function setup_waiting() {
+		setup_look_notice();
 		by_id("leave_button").addEventListener("click", async function () {
 			if (!window.confirm("방에서 나가 홈으로 갈까요? 다시 들어오려면 이름을 다시 입력해야 합니다.")) return;
 			app.leaving = true;
@@ -818,6 +844,7 @@
 		});
 	}
 	function setup_play() {
+		setup_look_notice();
 		by_id("bid_amount").addEventListener("input", function () { set_text("bid_amount_reading", format_money(by_id("bid_amount").value)); });
 		by_id("bid_form").addEventListener("submit", async function (event) {
 			event.preventDefault();
@@ -956,6 +983,11 @@
 		}
 		by_id("result_tools").hidden = game.status === "lobby";
 		by_id("settings_panel").hidden = game.status !== "running";
+		const look = by_id("look_notice_button");
+		const look_on = Boolean(game.look_notice);
+		look.disabled = game.status === "finished";
+		look.setAttribute("aria-pressed", String(look_on));
+		look.textContent = look_on ? "'전광판 봐 주세요' 안내 끄기" : "참가자에게 '전광판 봐 주세요' 띄우기";
 		draw_participants("host_participant_list");
 		draw_bids("host_recent_bids");
 		draw_sales("host_sales");
@@ -1050,6 +1082,10 @@
 		set("close_item", game.status === "running", !active);
 		set("undo", Boolean(game.last_closed), false);
 		set("finish", game.status === "running", !!active);
+		set("look", game.status !== "finished", false);
+		const look = bar.querySelector('[data-host-action="look"]');
+		look.setAttribute("aria-pressed", String(Boolean(game.look_notice)));
+		look.textContent = game.look_notice ? "안내 끄기" : "전광판 봐 주세요";
 	}
 	/* 진행 설정 칸은 서버 값이 바뀌었을 때만 다시 채웁니다. 사회자가 고르는 도중에 값이 되돌아가지 않게 하려는 것입니다. */
 	function draw_settings_form(game) {
@@ -1170,6 +1206,10 @@
 	}
 
 	function setup_host() {
+		by_id("look_notice_button").addEventListener("click", function () {
+			const on = Boolean(app.game && app.game.look_notice);
+			host_action("set_look_notice", on ? "참가자 화면의 안내를 껐습니다." : "참가자 휴대폰에 '전광판을 봐 주세요' 안내를 띄웠습니다.", { on: !on });
+		});
 		/* 라디오를 고르는 것만으로는 화면을 바꾸지 않습니다(WCAG 3.2.2 입력 시 변화). 적용 버튼을 눌러야 바뀝니다. */
 		by_id("apply_layout_button").addEventListener("click", function () {
 			const checked = document.querySelector('input[name="host_layout"]:checked');
@@ -1180,7 +1220,7 @@
 		by_id("present_exit").addEventListener("click", function () { save_layout("control"); apply_layout("control", true); });
 		const targets = {
 			start: "start_game_button", open_next: "open_next_button", close_item: "close_item_button", undo: "undo_close_button", finish: "finish_game_button",
-			countdown_5: "countdown_5_button", countdown_10: "countdown_10_button", pause: "pause_button"
+			countdown_5: "countdown_5_button", countdown_10: "countdown_10_button", pause: "pause_button", look: "look_notice_button"
 		};
 		by_id("present_bar").querySelectorAll("[data-host-action]").forEach(function (button) {
 			button.addEventListener("click", function () { by_id(targets[button.dataset.hostAction]).click(); });
@@ -1279,7 +1319,6 @@
 		by_id("share_password_toggle").addEventListener("click", function () {
 			const shown = this.getAttribute("aria-pressed") !== "true";
 			this.setAttribute("aria-pressed", String(shown));
-			this.textContent = shown ? "숨기기" : "보기";
 			draw_share_password();
 		});
 		by_id("copy_share_link").addEventListener("click", async function () {

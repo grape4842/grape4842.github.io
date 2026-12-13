@@ -12,7 +12,6 @@
 	<link rel="stylesheet" href="../../font.css">
 	<link rel="stylesheet" href="../../root.css">
 	<script src="../../root.js" defer></script>
-	<link rel="stylesheet" href="css/value_auction_game.css">
 	<link rel="stylesheet" href="css/auction_app.css">
 </head>
 <body data-screen="host">
@@ -88,12 +87,16 @@
 								<dt>입장 비밀번호</dt>
 								<dd class="share_password">
 									<strong id="share_entry_password" data-hidden="true">●●●●</strong>
-									<button class="secondary_button password_toggle" id="share_password_toggle" type="button" aria-pressed="false" aria-label="입장 비밀번호 보이기">보기</button>
+									<button class="password_toggle" id="share_password_toggle" type="button" aria-pressed="false" aria-label="입장 비밀번호 보이기"><span class="password_icon" aria-hidden="true"></span></button>
 								</dd>
 							</div>
 							<small id="share_url"></small>
 						</dl>
 						<button class="secondary_button" id="copy_share_link" type="button">입장 링크 복사</button>
+					</div>
+					<div class="look_notice_row">
+						<button class="secondary_button" id="look_notice_button" type="button" aria-pressed="false" aria-describedby="look_notice_help">참가자에게 '전광판 봐 주세요' 띄우기</button>
+						<p class="helper_text" id="look_notice_help">참가자 휴대폰에 전광판을 봐 달라는 안내가 뜹니다. 다시 누르거나 다음 품목을 열면 꺼집니다.</p>
 					</div>
 					<p class="form_message" id="host_message" role="status"></p>
 					<p class="sr_only" id="timer_announce" role="status"></p>
@@ -158,9 +161,9 @@
 						</div>
 						<fieldset class="csv_options">
 							<legend>CSV에 담을 내용</legend>
-							<label><input type="checkbox" checked disabled> 낙찰 결과 (품목, 낙찰자, 낙찰가)</label>
-							<label><input type="checkbox" id="csv_people"> 참가자별 정리 (이름, 낙찰 품목, 쓴 금액, 남은 잔액)</label>
-							<label><input type="checkbox" id="csv_bids"> 모든 입찰 기록 (시각, 이름, 품목, 금액)</label>
+							<label class="check_label"><input type="checkbox" checked disabled> 낙찰 결과 (품목, 낙찰자, 낙찰가)</label>
+							<label class="check_label"><input type="checkbox" id="csv_people"> 참가자별 정리 (이름, 낙찰 품목, 쓴 금액, 남은 잔액)</label>
+							<label class="check_label"><input type="checkbox" id="csv_bids"> 모든 입찰 기록 (시각, 이름, 품목, 금액)</label>
 						</fieldset>
 						<button class="secondary_button" id="csv_download_button" type="button">CSV 내려받기 (엑셀용)</button>
 						<p class="form_message" id="result_tools_message" role="status"></p>
@@ -216,6 +219,7 @@
 					<button class="secondary_button" type="button" data-host-action="pause" aria-pressed="false">일시정지</button>
 					<button class="secondary_button" type="button" data-host-action="close_item">낙찰 확정</button>
 					<button class="secondary_button" type="button" data-host-action="undo">낙찰 취소</button>
+					<button class="secondary_button" type="button" data-host-action="look" aria-pressed="false">전광판 봐 주세요</button>
 					<button class="danger_button" type="button" data-host-action="finish">게임 종료</button>
 					<button class="secondary_button" type="button" id="present_fullscreen" aria-pressed="false">전체 화면</button>
 					<button class="secondary_button" type="button" id="present_exit">조작 화면으로</button>
@@ -223,12 +227,17 @@
 			</div>
 			<dialog class="app_dialog" id="start_dialog" aria-labelledby="start_dialog_title" aria-describedby="start_dialog_help">
 				<form method="dialog">
-					<h2 id="start_dialog_title">게임 시작 설정</h2>
+					<h2 class="popup_title" id="start_dialog_title">게임 시작 설정</h2>
+					<button class="popup_close" type="submit" value="cancel">
+						<img class="icon_img" src="icon/Xclose.svg" alt="">
+						<span class="sr_only">게임 시작 설정 닫기</span>
+					</button>
+					<div class="popup_body">
 					<p class="helper_text" id="start_dialog_help">게임 중에도 사회자 화면의 '진행 설정'에서 바꿀 수 있습니다.</p>
 					<fieldset class="setting_group">
 						<legend>늦게 온 사람</legend>
-						<label><input type="radio" name="start_late_join" value="no" checked> 게임 중에는 입장을 막습니다</label>
-						<label><input type="radio" name="start_late_join" value="yes"> 게임 중에도 입장을 허용합니다 (처음 예산 그대로)</label>
+						<label class="check_label"><input type="radio" name="start_late_join" value="no" checked> 게임 중에는 입장을 막습니다</label>
+						<label class="check_label"><input type="radio" name="start_late_join" value="yes"> 게임 중에도 입장을 허용합니다 (처음 예산 그대로)</label>
 					</fieldset>
 					<label class="setting_label" for="start_auto_close">자동 낙찰</label>
 					<select id="start_auto_close" aria-describedby="start_auto_close_help">
@@ -240,19 +249,24 @@
 					<p class="helper_text" id="start_auto_close_help">이 시간 동안 새 입찰이 없으면 자동으로 낙찰됩니다. 새 입찰이 들어오면 처음부터 다시 셉니다. 입찰이 없는 품목은 자동으로 넘어가지 않습니다.</p>
 					<div class="dialog_actions">
 						<button class="primary_button" type="submit" value="start">게임 시작</button>
-						<button class="secondary_button" type="submit" value="cancel">닫기</button>
+					</div>
 					</div>
 				</form>
 			</dialog>
 			<dialog class="app_dialog" id="undo_dialog" aria-labelledby="undo_dialog_title" aria-describedby="undo_dialog_text">
 				<form method="dialog">
-					<h2 id="undo_dialog_title">직전 낙찰 취소</h2>
+					<h2 class="popup_title" id="undo_dialog_title">직전 낙찰 취소</h2>
+					<button class="popup_close" type="submit" value="cancel">
+						<img class="icon_img" src="icon/Xclose.svg" alt="">
+						<span class="sr_only">직전 낙찰 취소 닫기</span>
+					</button>
+					<div class="popup_body">
 					<p id="undo_dialog_text"></p>
 					<p class="helper_text">낙찰 금액은 낙찰자에게 돌려주고 품목을 다시 엽니다. 참가자 화면과 전광판에도 다시 입찰을 받는다고 알립니다.</p>
 					<div class="dialog_actions">
 						<button class="primary_button" type="submit" value="keep">기록 살려서 다시 열기</button>
 						<button class="secondary_button" type="submit" value="reset">처음부터 다시 받기</button>
-						<button class="secondary_button" type="submit" value="cancel">닫기</button>
+					</div>
 					</div>
 				</form>
 			</dialog>

@@ -7,7 +7,7 @@
 	width: 0rem;  /* 스크롤바의 너비 */
 }
 h2 {
-	font-weight: 900;
+	font-weight: 700;
 	font-size:1.25rem;
 	margin-bottom: 1rem;
 	color:var(--high_variable_invert_purple);
@@ -15,13 +15,8 @@ h2 {
 input {
 	field-sizing: content;
 }
-.popup_box {
-	position: fixed;
-	margin:auto;
-	overflow-y: scroll;
-	border:0.25rem solid var(--default_purple);
-	border-radius: 0.5rem;
-}
+/* 팝업 틀은 root.css의 공통 dialog를 그대로 씁니다(제목·본문 같은 여백, 우상단 X). 여기서는 폭만 정합니다. */
+.popup_box { width: min(100% - 2rem, 48rem); }
 .popup_box::backdrop {
 	transition: background 0.2s;
 	background: color-mix(in srgb, var(--pure_black) 50%, transparent);
@@ -42,16 +37,12 @@ footer {
 	background-color:var(--dark_purple);
 }
 h1 {
-	font-weight: 900;
+	font-weight: 700;
 }
+/* 구역은 상자로 감싸지 않고 위쪽 선과 여백으로 나눕니다. */
 section {
-	padding:clamp(0.5rem, 10vmax, 3rem);
-	margin-block:clamp(2rem, 10vmax, 4rem)!important;
-	backdrop-filter: blur(2rem);
-	border-radius: 3rem;
-	background: var(--transparent_purple);
-	border: 1px solid var(--alpha_gray);
-	box-shadow: 0 0.5rem 2rem color-mix(in srgb, var(--pure_black) 10%, transparent);
+	padding-block:clamp(2rem, 6vw, 4rem);
+	border-top: 1px solid var(--gray_line_color);
 }
 .rule {
 	padding:0.5rem;
@@ -76,7 +67,7 @@ table {overflow-x: scroll;}
 	padding:0.25rem;
 	box-sizing: content-box;
 	margin:0px 0.25rem;
-	font-weight: 600;
+	font-weight: 700;
 	border-bottom:solid 1px;
 	background: transparent;
 }
@@ -107,25 +98,9 @@ table {overflow-x: scroll;}
 	color:var(--pure_white);
 	margin:1rem auto;
 }
-.board_contents {
-	z-index: 2;
-	width: 100dvw;
-	height: 100dvh;
-	max-width: 100dvw;
-	max-height: 100dvh;
-	border:1px solid var(--variable_purple);
-	padding:clamp(1rem, 10vmax, 2rem);
-	margin: 0;
-}
-.board_contents .popup_close {
-	right:0rem;
-	border-radius: 0.5rem;
-	border:var(--variable_invert_purple) solid 0.25rem;
-	background: var(--default_purple);
-}
-#game_board_table {
-	padding:0rem;
-}
+/* 가치관 목록 표: 화면을 꽉 채우는 팝업. 제목·X·본문 구조는 다른 팝업과 같습니다. */
+.board_contents { width: 100dvw; height: 100dvh; max-width: 100dvw; max-height: 100dvh; margin: 0; border-radius: 0; }
+.board_contents[open] .popup_body { max-height: calc(100dvh - 3.5rem); }
 #value_table_list {
 	margin:0rem auto;
 }
@@ -217,7 +192,7 @@ input[type="checkbox"] {
 	justify-content: center;
 	align-items: center;
 	position: absolute;
-	font-weight: 900;
+	font-weight: 700;
 	font-size: 2rem;
 	border-radius: 1px;
 	rotate:-21deg;
@@ -259,7 +234,7 @@ tr:has(.auction_item_value:checked) .value_category {
 	border: 1px solid currentColor;
 	border-radius: 0.25rem;
 	font-size: 0.8rem;
-	font-weight: 800;
+	font-weight: 700;
 	vertical-align: middle;
 }
 [data-category="individual"] .value_category { color: light-dark(#1d4ed8, #9ec0ff); }
@@ -283,7 +258,7 @@ tr:has(.auction_item_value:checked) .value_number::after {
 	aspect-ratio: 1/1;
 	border:0.25rem solid var(--sold);
 	color:var(--sold);
-	font-weight: 900;
+	font-weight: 700;
 	border-radius: 2rem;
 	position: absolute;
 	left:0;
@@ -302,7 +277,7 @@ tr:has(.auction_item_value:checked) .value_number::after {
 	width: 100%;
 }
 .value_name {
-	font-weight: 900;
+	font-weight: 700;
 	color:var(--variable_invert_purple);
 	filter: hue-rotate(-40deg);
 	transition: color 0.2s;
@@ -355,3 +330,42 @@ tr:has(.auction_item_value:checked) .value_number::after {
 		width:95vw;
 	}
 }
+
+/* ---------- 안내 페이지(value_auction_game.html) ----------
+   상자·장식 없이 읽는 흐름을 따라 내려갑니다. 넓은 화면에서는 구역 제목을 왼쪽 칸에 두고 본문을 오른쪽에 둡니다. */
+.guide_page header { padding-block:clamp(2.5rem,8vw,5rem) clamp(1.5rem,4vw,2.5rem); text-align:start; }
+.guide_page header h1 { margin:0; font-size:clamp(2.25rem,8vw,4.5rem); line-height:1.1; }
+.guide_page main > section { display:grid; grid-template-columns:minmax(0,1fr); column-gap:clamp(2rem,5vw,4rem); align-items:start; }
+.guide_page main > section > h2 { margin:0 0 1.5rem; font-size:clamp(1.5rem,4vw,2rem); line-height:1.25; }
+.guide_page main > section > :not(h2, dialog) { max-width:44rem; }
+@media (min-width:62rem) {
+	.guide_page main > section { grid-template-columns:minmax(10rem,14rem) minmax(0,1fr); }
+	.guide_page main > section > h2 { grid-column:1; grid-row:1 / span 30; position:sticky; inset-block-start:1.5rem; }
+	.guide_page main > section > :not(h2) { grid-column:2; }
+}
+.guide_page main p { margin-block:0 1rem; line-height:1.7; }
+.guide_page main h3 { margin:1.5rem 0 0.75rem; padding-top:1.5rem; border-top:1px solid var(--gray_line_color); font-size:1.25rem; font-weight:700; }
+.guide_page main .popup_body > h3:first-child { margin-top:0; padding-top:0; border-top:0; }
+.guide_page main .popup_body > :last-child { margin-bottom:0; }
+
+/* 규칙 목록: 번호 목록은 보통 번호(1.), 점 목록은 점(•) */
+.guide_page main .rule { display:grid; gap:0; margin:0 0 1.5rem; padding:0; list-style:none; counter-reset:rule_step; }
+/* 글머리는 왼쪽 칸에 띄워 둡니다. li를 grid로 만들면 <strong>과 뒤 글이 칸으로 쪼개져 한 글자씩 줄바꿈되므로 block으로 둡니다. */
+.guide_page main .rule > li { display:block; position:relative; padding:0.75rem 0 0.75rem 2.5rem; border-bottom:1px solid var(--gray_line_color); line-height:1.7; text-align:start; }
+.guide_page main .rule > li::before { content:"\2022"; position:absolute; inset-inline-start:0; color:var(--placeholder); }
+.guide_page main ol.rule > li { counter-increment:rule_step; }
+.guide_page main ol.rule > li::before { content:counter(rule_step) "."; color:inherit; font-weight:700; font-variant-numeric:tabular-nums; }
+.guide_page main .rule > li:last-child { border-bottom:0; }
+
+/* 온라인 게임 시작: 이 페이지에서 가장 중요한 한 가지 행동 */
+.guide_page .entry_links { display:flex; flex-wrap:wrap; gap:0.75rem; margin:0 0 1rem; }
+.guide_page .entry_links a { display:inline-flex; align-items:center; min-height:3.5rem; padding:0.75rem 1.5rem; border-radius:var(--radius_sm); color:var(--pure_white); background:var(--default_purple); font-size:1.25rem; font-weight:700; text-decoration:none; }
+
+/* 보조 버튼: 사회자 준비 내용·소리·가치관 목록 */
+.guide_page main .game_open { display:inline-flex; align-items:center; gap:0.5rem; min-height:3rem; margin:0; padding:0.5rem 1.25rem; border:2px solid var(--variable_invert_purple); border-radius:var(--radius_sm); font-weight:700; }
+.guide_page main .board_open { margin:0; border-color:var(--default_purple); }
+.guide_page main .button_area { flex-wrap:wrap; gap:0.75rem; margin-top:1rem; }
+.guide_page main li .game_open { margin-top:0.75rem; }
+.guide_page main #game_ready_open { margin-top:0.5rem; }
+.guide_page main > section > :is(button, .entry_links) { justify-self:start; }
+.guide_page :is(strong, b) { font-weight:700; }
