@@ -1,0 +1,19 @@
+{
+  "name": "qr-attendance",
+  "private": true,
+  "version": "0.1.0",
+  "description": "QR 기반 방문자 출석 자동화 플랫폼 모노레포",
+  "workspaces": [
+    "packages/*",
+    "apps/web-prototype"
+  ],
+  "scripts": {
+    "test": "npm run test --workspace packages/shared-types",
+    "typecheck": "npm run typecheck --workspace packages/shared-types",
+    "dev": "npm run dev --workspace apps/web-prototype",
+    "build": "npm run build --workspace apps/web-prototype"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

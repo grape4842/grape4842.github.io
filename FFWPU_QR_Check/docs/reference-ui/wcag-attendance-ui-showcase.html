@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WCAG 2.2 AA/AAA 접근성 기준 3대 화면 UI 시안 보드</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif; background:#0f172a; color:#f8fafc; margin:0; padding:24px; line-height:1.5; }
+  .wrap { max-width: 1200px; margin: 0 auto; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; margin-top: 20px; }
+  .panel { background: #1e293b; border: 2px solid #334155; border-radius: 18px; padding: 20px; position: relative; }
+  .tag { display:inline-block; background:#fef08a; color:#713f12; font-weight:800; font-size:12px; padding:3px 8px; border-radius:6px; margin-bottom:8px; }
+  .mock-btn { min-height:56px; width:100%; border-radius:12px; background:#1d4ed8; color:#ffffff; font-weight:700; font-size:16px; border:none; margin-top:12px; }
+  .qr-box { background:#ffffff; color:#000000; padding:16px; border-radius:12px; text-align:center; font-weight:800; margin:12px 0; border:3px solid #94a3b8; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>WCAG 2.2 AA/AAA 준수 3대 클라이언트 UI 규격 시안</h1>
+  <p>명도 대비 7.0:1 이상 자동 보정 · 최소 터치 타겟 56×56px · 130% 이상 확대 시 1열 리플로우 · 다크모드 QR 고대비 고정</p>
+  <div class="grid">
+    <div class="panel">
+      <span class="tag">WCAG 2.5.8 터치타겟 56px · 읽기 전용</span>
+      <h2>1. 방문자 모바일 앱 (Android/iOS)</h2>
+      <p>• 삭제/수정 버튼 완전 제거로 고령자 오작동 방지</p>
+      <div class="qr-box">[순백색 고대비 QR + 중앙 브랜드 로고]</div>
+      <button class="mock-btn">🔊 환영 안내 음성 듣기 (명도대비 7.4:1 AAA)</button>
+    </div>
+    <div class="panel">
+      <span class="tag">0.2초 자동 스캔 · 1화면 1질문</span>
+      <h2>2. 관리자 현장 스캐너 앱</h2>
+      <p>• ML Kit / Apple Vision 초고속 바코드 인식</p>
+      <p>• PC 설정 항목과 100% 연동되는 하이브리드(버튼+직접입력) 등록 마법사</p>
+      <button class="mock-btn">📷 QR 스캔 실행 및 양방향 환영 트리거</button>
+    </div>
+    <div class="panel">
+      <span class="tag">수백 명 DB · 노코드 브랜딩/항목 빌더</span>
+      <h2>3. PC 웹 관리자 대시보드</h2>
+      <p>• 방문자 수정/삭제(30일 휴지통) 전용 권한</p>
+      <p>• 로고 배경 자동 투명화 + 여백 크롭 + UTF-8 BOM CSV 출력</p>
+      <button class="mock-btn">📥 맞춤 항목 순서대로 엑셀(CSV) 다운로드</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23B03A9D'/%3E%3Cpath d='M4 8l3 3 5-6' stroke='%23fff' stroke-width='2' fill='none'/%3E%3C/svg%3E" />
+    <!-- 기본 틀: 사이트 공통 CSS (불러오는 순서 colors → font → root, 앱 스타일은 그 뒤) -->
+    <link rel="stylesheet" href="/site/colors.css" />
+    <link rel="stylesheet" href="/site/font.css" />
+    <link rel="stylesheet" href="/site/root.css" />
+    <title>QR 출석 플랫폼 웹 프로토타입</title>
+    <meta name="claude:search" content="고령자를 위한 QR 출석 시스템의 웹 프로토타입입니다. 방문자 패스(QR·다국어·글자 크기), 현장 스캐너(카메라 자동 스캔·등록 마법사), 관리자 웹(명단·휴지통·항목 설정·로고와 테마·출석 기록·CSV·명찰 인쇄)을 한곳에서 시험합니다. 샘플 데이터 125명이 들어 있는 출석부·체크인 앱 시안입니다." />
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>이 프로토타입은 자바스크립트가 필요합니다.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

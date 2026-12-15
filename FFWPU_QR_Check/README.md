@@ -1,0 +1,42 @@
+# QR 출석 플랫폼
+
+고령 방문자와 비개발자 관리자를 위한 QR 출석 자동화 플랫폼 모노레포.
+
+## 현재 상태
+- `packages/shared-types` — 공통 타입·유틸, 테스트 69개 통과
+- `backend/db/schema.sql` — PostgreSQL 16에서 실행 검증
+- `docs/architecture.md` — 구조·데이터 흐름·권한·단계 계획
+- `apps/web-prototype` — 방문자 패스·현장 스캐너·관리자 웹을 한 번에 시험하는 웹 프로토타입 (서버 없이 브라우저 저장)
+
+## 웹 프로토타입 실행
+```bash
+npm install
+npm run dev       # http://localhost:5173 을 브라우저로 열기
+npm run build     # apps/web-prototype/dist 에 정적 파일 생성
+```
+- 카메라 스캔은 보안상 `localhost` 또는 HTTPS 주소에서만 켜집니다. 휴대폰으로 시험할 때는 Claude에 게시된 링크를 쓰는 편이 간단합니다.
+- 기본 틀은 사이트 공통 CSS(`colors.css → font.css → root.css`)입니다. 원본(이 프로젝트를 담은 사이트 폴더 `D:\grape4842.github.io`의 루트)을 고친 뒤 `npm run sync:site --workspace apps/web-prototype`로 `apps/web-prototype/public/site`에 다시 복사합니다. 이때 Pretendard CDN 불러오기는 지워지고, Pretendard는 `pretendard` 패키지로 앱에 함께 묶입니다.
+- 화면(패스·스캐너·관리자·인쇄)은 따로 나눠 내려받고, QR 판독 라이브러리(jsQR)는 BarcodeDetector가 없는 기기에서 카메라를 켤 때만 받습니다.
+- 명단·설정은 브라우저(localStorage)에 저장됩니다. 관리자 웹 > 로고·테마 > "데모 데이터 처음 상태로"로 초기화합니다.
+
+## 공통 유틸 테스트
+```bash
+npm install
+npm test          # 공통 유틸 테스트
+npm run typecheck # 타입 검사
+```
+
+DB 스키마 적용:
+```bash
+psql -d qr_attendance -f backend/db/schema.sql
+```
+
+## Claude Code로 이어서 작업하기
+이 폴더에서 `claude`를 실행한 뒤:
+
+```text
+CLAUDE.md와 docs/architecture.md를 읽고 2단계를 진행해 줘.
+apps/admin-web에 Next.js(App Router) + Tailwind + TanStack Table로
+방문자 명단(샘플 125명, 검색·다중 필터·수정·휴지통 복구)과 CSV 다운로드를 만들고,
+공통 로직은 @qr-attendance/shared-types를 사용해 줘. 끝나면 실행 확인 후 멈춰 줘.
+```

@@ -1,0 +1,36 @@
+# CLAUDE.md — 코드 작성 규칙
+
+설계는 `docs/architecture.md`, DB는 `backend/db/schema.sql`, 공통 로직은 `packages/shared-types`가 기준이다.
+
+## 반드시 지킬 것
+- **공통 로직 재사용**: 조사·대비·CSV·로고 처리·항목 정렬은 `@qr-attendance/shared-types`에서 가져온다. 앱 안에서 다시 구현하지 않는다.
+- **명명**: 변수·함수·파일은 snake_case. React 컴포넌트 이름만 PascalCase(프레임워크 요구).
+- **테스트**: `shared-types`에 함수를 추가·변경하면 `tests/`에 케이스를 추가하고 `npm test`, `npm run typecheck` 통과 후 마친다.
+- **레퍼런스 HTML(`docs/reference-ui/`)**: 화면 흐름 참고용. 코드를 복사하지 않는다 (문법 오류·XSS·잘못된 대비 계산 포함).
+
+## 접근성 (WCAG 2.2 AAA 목표, 최소 AA)
+- 본문·버튼 글자 대비 7:1 이상. 테마 색은 `get_accessible_contrast_color()` 결과의 `background_hex`/`foreground_hex`만 사용.
+- 핵심 버튼 최소 높이 56px(3.5rem), 인접 간격 12px(0.75rem).
+- 모든 입력에 연결된 `<label>`. 선택 버튼 그룹은 `fieldset` + `legend`, 상태는 라디오 또는 `aria-pressed`.
+- 상태 변화(저장·삭제·스캔 완료)는 `role="status"`로 알림. 확인이 필요한 삭제는 대화상자.
+- 언어 변경 시 `<html lang>`도 변경. 이모지 아이콘은 `aria-hidden="true"`.
+- QR 영역은 다크 모드에서도 `#fff` 배경 + `#000` 모듈. `role="img"` + 이름이 포함된 `aria-label`.
+- `prefers-reduced-motion: reduce`이면 애니메이션 대신 정적 체크 + 짧은 페이드.
+- 확대 200%·글자 크기 175%에서 가로 스크롤·겹침·포커스 가림 없음. 130% 이상은 1열.
+
+## CSS
+- 글자 크기는 rem/% 기반(브라우저 글자 크기 설정 존중). px 고정 금지.
+- 단위: 0.25rem(4px) 미만은 px, 그 외는 0.25rem 간격의 rem.
+- 색상 HEX는 가능하면 세 자리(`#fff`, `#a7f`).
+- 한·중·일 `word-break: keep-all`, 영문 `overflow-wrap: anywhere`. 고정 `height` 대신 `min-height`.
+
+## 크로스 브라우징
+- PC·태블릿·모바일, Android·iOS의 Safari, Chrome, Firefox, Edge, Samsung Internet. IE 제외.
+
+## 보안·개인정보
+- 사용자 입력은 항상 이스케이프 (`dangerouslySetInnerHTML` 금지).
+- CSV는 `build_csv()`/`build_profile_csv()`만 사용 (수식 주입 방지 포함).
+- 삭제는 Soft Delete(`deleted_at`). CSV 다운로드·수정·삭제·복구·QR 재발급은 감사 로그에 기록(개인정보 원문 제외).
+- QR에는 `qr_token`만 담는다. 이름·전화번호 금지.
+- 연락처는 `normalize_phone_number()`로 E.164 변환 후 저장. 목록은 `mask_phone_display()`, 상세 화면(manager 이상)에서만 전체 번호. 스캐너 앱·출석 스냅샷·기본 CSV에는 포함하지 않는다(CSV 포함은 옵션 + 감사 로그).
+- 기기 모델명은 앱이 OS에서 읽은 값만 저장(Android `Build.MODEL`, iOS `utsname.machine`). 광고 ID·IMEI 등 기기 고유번호는 수집하지 않는다.

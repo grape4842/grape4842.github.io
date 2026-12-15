@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>QR 기반 방문자 출석 자동화 플랫폼 — 통합 인터랙티브 레퍼런스</title>
+<style>
+  :root {
+    --font-scale: 1;
+    --theme-primary: #1d4ed8;
+    --theme-fg: #ffffff;
+    --theme-accent-text: #1e3a8a;
+    --bg-page: #f1f5f9;
+    --bg-card: #ffffff;
+    --bg-subtle: #f8fafc;
+    --text-main: #0f172a;
+    --text-muted: #475569;
+    --border-color: #cbd5e1;
+    --focus-ring: #2563eb;
+  }
+  body.dark {
+    --bg-page: #0b1120;
+    --bg-card: #1e293b;
+    --bg-subtle: #0f172a;
+    --text-main: #f8fafc;
+    --text-muted: #cbd5e1;
+    --border-color: #334155;
+    --theme-accent-text: #93c5fd;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", "Noto Sans JP", "Noto Sans TC", "Noto Sans SC", sans-serif;
+    background: var(--bg-page);
+    color: var(--text-main);
+    font-size: calc(16px * var(--font-scale));
+    line-height: 1.5;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  button:focus-visible, input:focus-visible, select:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--bg-card); border-bottom: 2px solid var(--border-color);
+    padding: 12px 20px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+  }
+  .btn {
+    min-height: 56px; padding: 12px 18px; border-radius: 12px; font-weight: 700;
+    font-size: 1em; cursor: pointer; border: 2px solid transparent; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-primary { background: var(--theme-primary); color: var(--theme-fg); }
+  .btn-outline { background: var(--bg-card); color: var(--text-main); border-color: var(--border-color); }
+  .container { max-width: 1280px; margin: 24px auto; padding: 0 16px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  body.reflow-1col .grid-2 { grid-template-columns: 1fr; }
+  @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--bg-card); border: 2px solid var(--border-color);
+    border-radius: 20px; padding: 24px; box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+  }
+  /* QR 박스는 다크모드에서도 항상 순백색 고대비 유지 */
+  .qr-safe-box {
+    background: #ffffff !important; color: #000000 !important;
+    border: 3px solid #0f172a; border-radius: 18px; padding: 20px;
+    width: 240px; height: 240px; margin: 16px auto; position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .qr-logo-center {
+    position: absolute; width: 54px; height: 54px; background: #ffffff;
+    border-radius: 10px; padding: 4px; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 0 3px #ffffff;
+  }
+  .badge-wcag {
+    display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.8em; font-weight: 800;
+    background: #dcfce7; color: #14532d; border: 1px solid #166534;
+  }
+  .tab-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  th, td { border-bottom: 1px solid var(--border-color); padding: 12px 10px; text-align: left; }
+  th { background: var(--bg-subtle); }
+  .input-box {
+    width: 100%; min-height: 56px; padding: 12px 16px; font-size: 1em;
+    border-radius: 12px; border: 2px solid var(--border-color);
+    background: var(--bg-card); color: var(--text-main);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="switchView('mobile')">📱 모바일 현장 연동 (방문자 + 스캐너)</button>
+      <button class="btn btn-outline" onclick="switchView('admin')">💻 PC 웹 관리자 대시보드 (Back-Office)</button>
+    </div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+      <label for="scaleSel" style="font-weight:700;">가+ 글자크기:</label>
+      <select id="scaleSel" class="input-box" style="width:auto;" onchange="setFontScale(this.value)">
+        <option value="1">100% (기본 크기)</option>
+        <option value="1.15">115% (조금 크게)</option>
+        <option value="1.3">130% (크게 · 1열 전환)</option>
+        <option value="1.5">150% (아주 크게)</option>
+        <option value="1.75">175% (초대형)</option>
+        <option value="system">기기에 맞춤 (시스템 설정)</option>
+      </select>
+      <select id="langSel" class="input-box" style="width:auto;" onchange="setLang(this.value)">
+        <option value="ko">🇰🇷 한국어 (기본)</option>
+        <option value="en">🇺🇸 English</option>
+        <option value="ja">🇯🇵 日本語</option>
+        <option value="zh-TW">🇹🇼 繁體中文(台灣)</option>
+        <option value="zh-CN">🇨🇳 简体中文</option>
+      </select>
+      <button class="btn btn-outline" onclick="document.body.classList.toggle('dark')">🌓 다크모드</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 뷰 1: 모바일 앱 (방문자 읽기 전용 패스 + 현장 스캐너) -->
+    <section id="view-mobile" class="grid-2">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <h2 id="t-visitor-title" style="margin:0;">방문자 디지털 출석패스</h2>
+          <button class="btn btn-outline" onclick="toggleGuide()">⋮ 상세 메뉴 · 안내</button>
+        </div>
+        <p id="t-visitor-sub" style="color:var(--text-muted);">읽기 전용 보안 모드 (삭제/수정 버튼 비활성화됨)</p>
+
+        <div id="qr-screen" style="text-align:center;">
+          <p style="font-size:1.25em; font-weight:800; margin-bottom:4px;">김민수 님 (누적 12회차)</p>
+          <p id="t-qr-guide" style="margin-top:0;">아래 QR 코드를 스캐너에 보여주세요.</p>
+          <div class="qr-safe-box" aria-label="방문자 고유 출석 QR 코드">
+            <svg viewBox="0 0 100 100" width="190" height="190">
+              <rect x="5" y="5" width="25" height="25" fill="none" stroke="#000" stroke-width="5"/>
+              <rect x="12" y="12" width="11" height="11" fill="#000"/>
+              <rect x="70" y="5" width="25" height="25" fill="none" stroke="#000" stroke-width="5"/>
+              <rect x="77" y="12" width="11" height="11" fill="#000"/>
+              <rect x="5" y="70" width="25" height="25" fill="none" stroke="#000" stroke-width="5"/>
+              <rect x="12" y="77" width="11" height="11" fill="#000"/>
+              <rect x="40" y="10" width="8" height="8" fill="#000"/><rect x="52" y="18" width="8" height="8" fill="#000"/>
+              <rect x="10" y="42" width="8" height="8" fill="#000"/><rect x="80" y="45" width="10" height="10" fill="#000"/>
+              <rect x="45" y="75" width="10" height="10" fill="#000"/><rect x="70" y="72" width="12" height="12" fill="#000"/>
+            </svg>
+            <div class="qr-logo-center">
+              <img id="preview-logo-img" alt="기관 브랜드 로고" style="max-width:100%; max-height:100%; object-fit:contain;"
+                   src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231d4ed8'/><path d='M20 33l8 8 16-18' stroke='white' stroke-width='6' fill='none' stroke-linecap='round'/></svg>"/>
+            </div>
+          </div>
+          <span class="badge-wcag">Level H (30% 복원) · 다크모드 흰색 배경 고정</span>
+        </div>
+
+        <div id="welcome-screen" style="display:none; text-align:center; padding:24px; border-radius:16px; background:var(--bg-subtle); border:2px solid var(--theme-primary);">
+          <div style="font-size:3em;">🎉 ✅</div>
+          <h3 id="welcome-msg" style="font-size:1.4em; margin:8px 0;">김민수 님, 반갑습니다!</h3>
+          <p id="t-welcome-sub">출석이 정상적으로 완료되었습니다.</p>
+          <button class="btn btn-primary" style="width:100%; margin-top:12px;" onclick="resetScan()">처음 화면으로 돌아가기</button>
+        </div>
+
+        <div id="guide-box" style="display:none; margin-top:16px; padding:16px; border-radius:14px; background:var(--bg-subtle); border:2px solid var(--border-color);">
+          <strong>ℹ️ 앱 목적 및 기능 안내</strong>
+          <p style="margin:8px 0;">본 앱은 고령자 및 정기 방문자가 별도 서명 없이 스마트폰 QR 코드만으로 1초 만에 출석을 완료할 수 있도록 설계된 자동 출석 시스템입니다. 개인정보 보호를 위해 방문자 화면에서는 데이터 삭제가 제한됩니다.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>관리자 현장 스캐너 & 시니어 등록</h2>
+        <p style="color:var(--text-muted);">0.2초 자동 스캔 및 관리자 설정 항목 100% 실시간 연동</p>
+        <button class="btn btn-primary" style="width:100%; margin-bottom:16px;" onclick="triggerScan()">⚡ 좌측 방문자 QR 스캔 실행 + 음성안내(TTS)</button>
+
+        <div style="padding:16px; border-radius:14px; background:var(--bg-subtle); border:2px solid var(--border-color);">
+          <h3 style="margin-top:0;">➕ 현장 신규 등록 (1화면 1질문 동적 폼 미리보기)</h3>
+          <div id="dynamic-form-preview"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 뷰 2: PC 웹 관리자 대시보드 (Back-Office) -->
+    <section id="view-admin" style="display:none;">
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+          <div>
+            <h2 style="margin:0;">💻 PC 웹 관리자 대시보드 (수백 명 DB · 브랜딩 · 항목 설정 · CSV)</h2>
+            <p style="margin:4px 0 0; color:var(--text-muted);">방문자 프로필 수정/삭제(30일 휴지통) 및 노코드 앱 커스터마이징</p>
+          </div>
+          <button class="btn btn-primary" onclick="downloadCSV()">📥 맞춤 항목 순서대로 UTF-8 BOM CSV 다운로드</button>
+        </div>
+
+        <hr style="margin:20px 0; border-color:var(--border-color);"/>
+
+        <div class="grid-2">
+          <!-- 노코드 로고 배경 제거 & 7:1 명도 대비 테마 피커 -->
+          <div style="padding:16px; border-radius:14px; background:var(--bg-subtle); border:2px solid var(--border-color);">
+            <h3 style="margin-top:0;">🎨 브랜드 로고 자동 배경/여백 제거 & 7:1 명도 대비 테마</h3>
+            <label style="display:block; font-weight:700; margin-bottom:6px;">1. 로고 이미지 업로드 (배경 자동 투명화 + 여백 크롭)</label>
+            <input type="file" accept="image/*" class="input-box" onchange="processLogoUpload(event)" />
+
+            <label style="display:block; font-weight:700; margin:14px 0 6px;">2. 테마 색상 선택 (WCAG AAA 7.0:1 대비 자동 보정)</label>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+              <input type="color" id="themePicker" value="#1d4ed8" style="width:64px; height:56px; border-radius:10px; cursor:pointer;" onchange="applyAccessibleTheme(this.value)" />
+              <button class="btn btn-outline" onclick="applyAccessibleTheme('#1d4ed8')">로열 블루</button>
+              <button class="btn btn-outline" onclick="applyAccessibleTheme('#047857')">에메랄드</button>
+              <button class="btn btn-outline" onclick="applyAccessibleTheme('#facc15')">앰버 옐로우(어두운 글자 자동전환)</button>
+              <span id="contrast-badge" class="badge-wcag">명도 대비: 7.4:1 (AAA 충족)</span>
+            </div>
+          </div>
+
+          <!-- 동적 프로필 항목 빌더 -->
+          <div style="padding:16px; border-radius:14px; background:var(--bg-subtle); border:2px solid var(--border-color);">
+            <h3 style="margin-top:0;">📋 저장할 데이터 항목 설정 (방문자 등록·CSV 실시간 연동)</h3>
+            <div id="schema-editor"></div>
+            <button class="btn btn-outline" style="width:100%; margin-top:10px;" onclick="addSchemaField()">➕ 새 데이터 항목 추가</button>
+          </div>
+        </div>
+
+        <h3 style="margin-top:24px;">👥 방문자 마스터 DB (관리자 전용 수정/삭제 권한)</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr id="db-table-head"></tr>
+            </thead>
+            <tbody id="db-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+<script>
+  // 1. 단일 원본(Single Source of Truth) 동적 필드 스키마
+  let fieldSchemas = [
+    { key: "f_name", label: "성함", type: "text", options: [], active: true },
+    { key: "f_event", label: "참석 행사명", type: "hybrid", options: ["주일모임", "건강교실"], active: true },
+    { key: "f_org", label: "소속", type: "text", options: [], active: true },
+    { key: "f_district", label: "지구", type: "hybrid", options: ["1지구", "2지구", "3지구"], active: true },
+    { key: "f_zone", label: "구역", type: "hybrid", options: ["1구역", "2구역"], active: true },
+    { key: "f_facility", label: "시설명", type: "select", options: ["본관", "복지관", "교육관"], active: true }
+  ];
+
+  let visitors = [
+    { id: 1, f_name: "김민수", f_event: "주일모임", f_org: "사랑봉사단", f_district: "1지구", f_zone: "1구역", f_facility: "본관", count: 12 },
+    { id: 2, f_name: "이영희", f_event: "건강교실", f_org: "시니어클럽", f_district: "2지구", f_zone: "2구역", f_facility: "복지관", count: 8 },
+    { id: 3, f_name: "박철수", f_event: "주일모임", f_org: "청년부", f_district: "3지구", f_zone: "1구역", f_facility: "교육관", count: 21 }
+  ];
+
+  // 2. 한국어 받침 판별 자동 조사 유틸리티
+  function appendJosa(word, josaPair = ["을", "를"]) {
+    if (!word) return "";
+    const lastChar = word.charCodeAt(word.length - 1);
+    if (lastChar < 0xAC00 || lastChar > 0xD7A3) return word + josaPair[0];
+    const hasBatchim = (lastChar - 0xAC00) % 28 !== 0;
+    return word + (hasBatchim ? josaPair[0] : josaPair[1]);
+  }
+
+  // 3. WCAG 7:1 명도 대비 자동 보정 알고리즘
+  function getLuminance(hex) {
+    const rgb = hex.replace("#", "").match(/.{2}/g).map(x => {
+      const c = parseInt(x, 16) / 255;
+      return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+  }
+  function getContrast(hex1, hex2) {
+    const l1 = getLuminance(hex1), l2 = getLuminance(hex2);
+    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+  }
+  function applyAccessibleTheme(hex) {
+    const whiteRatio = getContrast(hex, "#ffffff");
+    const blackRatio = getContrast(hex, "#0f172a");
+    const fg = whiteRatio >= blackRatio ? "#ffffff" : "#0f172a";
+    const bestRatio = Math.max(whiteRatio, blackRatio).toFixed(1);
+    document.documentElement.style.setProperty("--theme-primary", hex);
+    document.documentElement.style.setProperty("--theme-fg", fg);
+    document.getElementById("contrast-badge").textContent = `명도 대비: ${bestRatio}:1 (${bestRatio >= 7 ? "AAA 충족" : "AA 충족"})`;
+  }
+
+  // 4. 이미지 배경 투명화 + 투명 여백 자동 크롭(Auto-Trim)
+  function processLogoUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = img.width; canvas.height = img.height;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0);
+      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const d = imgData.data;
+      const bgR = d[0], bgG = d[1], bgB = d[2];
+      let minX = canvas.width, minY = canvas.height, maxX = 0, maxY = 0;
+
+      for (let y = 0; y < canvas.height; y++) {
+        for (let x = 0; x < canvas.width; x++) {
+          const idx = (y * canvas.width + x) * 4;
+          const dist = Math.hypot(d[idx] - bgR, d[idx+1] - bgG, d[idx+2] - bgB);
+          if (dist < 42) {
+            d[idx + 3] = 0; // 배경 투명화
+          } else if (d[idx + 3] > 20) {
+            if (x < minX) minX = x; if (x > maxX) maxX = x;
+            if (y < minY) minY = y; if (y > maxY) maxY = y;
+          }
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+      if (maxX > minX && maxY > minY) {
+        const trimW = maxX - minX + 1, trimH = maxY - minY + 1;
+        const trimCanvas = document.createElement("canvas");
+        trimCanvas.width = trimW; trimCanvas.height = trimH;
+        trimCanvas.getContext("2d").drawImage(canvas, minX, minY, trimW, trimH, 0, 0, trimW, trimH);
+        document.getElementById("preview-logo-img").src = trimCanvas.toDataURL("image/png");
+      } else {
+        document.getElementById("preview-logo-img").src = canvas.toDataURL("image/png");
+      }
+    };
+    img.src = URL.createObjectURL(file);
+  }
+
+  // 5. 퍼센테이지 글자 크기 + 130% 이상 자동 1열 리플로우
+  function setFontScale(val) {
+    const scale = val === "system" ? 1 : parseFloat(val);
+    document.documentElement.style.setProperty("--font-scale", scale);
+    document.body.classList.toggle("reflow-1col", scale >= 1.3);
+  }
+
+  // 6. 5개국어 번역 사전 및 TTS
+  const i18n = {
+    ko: { title: "방문자 디지털 출석패스", qr: "아래 QR 코드를 스캐너에 보여주세요.", welcome: "김민수 님, 반갑습니다!", sub: "출석이 정상적으로 완료되었습니다.", tts: "ko-KR" },
+    en: { title: "Visitor Digital Pass", qr: "Please show this QR code to the scanner.", welcome: "Welcome, Minsu Kim!", sub: "Your attendance has been recorded.", tts: "en-US" },
+    ja: { title: "訪問者デジタル出席パス", qr: "下のQRコードをスキャナーに見せてください。", welcome: "キム・ミンス様、ようこそ！", sub: "出席が完了しました。", tts: "ja-JP" },
+    "zh-TW": { title: "訪客數位簽到證", qr: "請將下方QR碼出示給掃描器。", welcome: "金民秀 先生/女士，歡迎您！", sub: "已完成今日簽到。", tts: "zh-TW" },
+    "zh-CN": { title: "访客数字签到证", qr: "请将下方二维码出示给扫描器。", welcome: "金民秀 先生/女士，欢迎您！", sub: "已完成今日签到。", tts: "zh-CN" }
+  };
+  let currentLang = "ko";
+  function setLang(lang) {
+    currentLang = lang;
+    const t = i18n[lang];
+    document.getElementById("t-visitor-title").textContent = t.title;
+    document.getElementById("t-qr-guide").textContent = t.qr;
+    document.getElementById("welcome-msg").textContent = t.welcome;
+    document.getElementById("t-welcome-sub").textContent = t.sub;
+  }
+
+  function triggerScan() {
+    document.getElementById("qr-screen").style.display = "none";
+    document.getElementById("welcome-screen").style.display = "block";
+    if ("speechSynthesis" in window) {
+      const utter = new SpeechSynthesisUtterance(i18n[currentLang].welcome);
+      utter.lang = i18n[currentLang].tts;
+      window.speechSynthesis.speak(utter);
+    }
+  }
+  function resetScan() {
+    document.getElementById("qr-screen").style.display = "block";
+    document.getElementById("welcome-screen").style.display = "none";
+  }
+  function toggleGuide() {
+    const g = document.getElementById("guide-box");
+    g.style.display = g.style.display === "none" ? "block" : "none";
+  }
+  function switchView(v) {
+    document.getElementById("view-mobile").style.display = v === "mobile" ? "grid" : "none";
+    document.getElementById("view-admin").style.display = v === "admin" ? "block" : "none";
+  }
+
+  // 7. 동적 항목 렌더링 및 실시간 연동
+  function renderAll() {
+    const activeFields = fieldSchemas.filter(f => f.active);
+    // 모바일 등록 폼 미리보기
+    document.getElementById("dynamic-form-preview").innerHTML = activeFields.map(f => {
+      const q = `${appendJosa(f.label, ["을", "를"])} ${f.type === "text" ? "입력해 주세요" : "선택해 주세요"}`;
+      if (f.type === "text") {
+        return `<div style="margin-bottom:12px;"><label style="font-weight:700;">${q}</label><input class="input-box" placeholder="${f.label} 입력"/></div>`;
+      }
+      const opts = f.options.map(o => `<button class="btn btn-outline" style="margin:4px 4px 0 0;">${o}</button>`).join("");
+      const hybridInput = f.type === "hybrid" ? `<input class="input-box" style="margin-top:6px;" placeholder="✏️ 기타 (${f.label} 직접 쓰기)"/>` : "";
+      return `<div style="margin-bottom:12px;"><label style="display:block; font-weight:700;">${q}</label>${opts}${hybridInput}</div>`;
+    }).join("");
+
+    // 관리자 스키마 편집기
+    document.getElementById("schema-editor").innerHTML = fieldSchemas.map((f, idx) => `
+      <div style="display:flex; gap:8px; margin-bottom:8px; align-items:center;">
+        <input type="checkbox" ${f.active ? "checked" : ""} onchange="fieldSchemas[${idx}].active=this.checked; renderAll();" style="width:24px; height:24px;"/>
+        <input class="input-box" value="${f.label}" oninput="fieldSchemas[${idx}].label=this.value; renderAll();"/>
+        <select class="input-box" style="width:auto;" onchange="fieldSchemas[${idx}].type=this.value; renderAll();">
+          <option value="text" ${f.type==="text"?"selected":""}>직접 입력</option>
+          <option value="select" ${f.type==="select"?"selected":""}>버튼 선택</option>
+          <option value="hybrid" ${f.type==="hybrid"?"selected":""}>선택+직접입력</option>
+        </select>
+      </div>
+    `).join("");
+
+    // DB 테이블 렌더링
+    document.getElementById("db-table-head").innerHTML = activeFields.map(f => `<th>${f.label}</th>`).join("") + `<th>누적출석</th><th>관리(삭제권한)</th>`;
+    document.getElementById("db-table-body").innerHTML = visitors.map(v => `
+      <tr>
+        ${activeFields.map(f => `<td>${v[f.key] || "-"}</td>`).join("")}
+        <td>${v.count}회</td>
+        <td><button class="btn btn-outline" style="min-height:44px; padding:6px 12px;" onclick="deleteVisitor(${v.id})">🗑️ 삭제</button></td>
+      </tr>
+    `).join("");
+  }
+
+  function addSchemaField() {
+    const id = "f_custom_" + Date.now();
+    fieldSchemas.push({ key: id, label: "새 항목", type: "hybrid", options: ["옵션1", "옵션2"], active: true });
+    renderAll();
+  }
+  function deleteVisitor(id) {
+    visitors = visitors.filter(v => v.id !== id);
+    renderAll();
+  }
+  function downloadCSV() {
+    const activeFields = fieldSchemas.filter(f => f.active);
+    const headers = ["출석일시", ...activeFields.map(f => f.label), "누적출석"];
+    const rows = visitors.map(v => ["2026-12-13 19:59", ...activeFields.map(f => v[f.key] || "-"), v.count]);
+    const csv = "﻿" + [headers, ...rows].map(r => r.map(c => `"${c}"`).join(",")).join("
+");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "출석부_맞춤형데이터.csv";
+    a.click();
+  }
+
+  renderAll();
+</script>
+</body>
+</html>
