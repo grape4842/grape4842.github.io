@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="ko">
+<head>
+	<meta charset="utf-8">
+	<meta name="color-scheme" content="light dark">
+	<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+	<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>사회자 | 가치관 경매게임</title>
+	<link rel="icon" href="img/ffwpu_logo_favicon/favicon-32x32.png" sizes="32x32">
+	<link rel="stylesheet" href="../colors.css">
+	<link rel="stylesheet" href="../font.css">
+	<link rel="stylesheet" href="../root.css">
+	<script src="../root.js" defer></script>
+	<link rel="stylesheet" href="css/auction_app.css">
+	<meta name="description" content="가치관 경매게임 사회자가 방과 경매 진행을 관리하는 화면입니다.">
+	<link rel="canonical" href="https://grape4842.github.io/auction_value_game/host.html">
+	<meta property="og:type" content="website">
+	<meta property="og:locale" content="ko_KR">
+	<meta property="og:url" content="https://grape4842.github.io/auction_value_game/host.html">
+	<meta property="og:title" content="사회자 | 가치관 경매게임">
+	<meta property="og:description" content="가치관 경매게임 사회자가 방과 경매 진행을 관리하는 화면입니다.">
+	<meta property="og:image" content="https://grape4842.github.io/auction_value_game/img/value_auction_game_title.png">
+	<meta property="og:site_name" content="가치관 경매게임">
+</head>
+<body data-screen="host">
+	<a id="skipnav" href="#main">
+		본문 바로가기
+	</a>
+	<header class="app_header">
+		<div class="content_width app_header_inner">
+			<a href="index.html">홈으로</a>
+			<span class="connection_status" id="connection_status" role="status">연결 확인 중</span>
+		</div>
+	</header>
+	<main id="main" tabindex="-1">
+		<section class="content_width app_view game_panel" id="host_view" aria-labelledby="host_room_title">
+			<div class="view_heading">
+				<div>
+					<p class="eyebrow" id="host_room_host">사회자</p>
+					<h1 id="host_room_title">가치관 경매게임</h1>
+				</div>
+				<div class="view_actions">
+					<a class="secondary_button link_button" id="host_home" href="index.html">홈으로</a>
+				</div>
+			</div>
+			<fieldset class="inner_panel layout_picker" id="layout_picker">
+				<legend class="layout_picker_title">화면 구성</legend>
+				<p class="helper_text" id="layout_picker_help">사회자 기기와 파티홀 TV를 어떻게 쓰는지에 맞춰 고른 뒤 '선택한 화면 구성 적용' 버튼을 누르세요. 고르기만 해서는 화면이 바뀌지 않으며, 이 기기에 기억됩니다.</p>
+				<div class="layout_options">
+					<label class="layout_option">
+						<span class="layout_preview" data-layout="control" aria-hidden="true">
+							<span class="preview_screen preview_laptop"><span class="preview_panel">조작</span></span>
+							<span class="preview_screen preview_tv"><span class="preview_board">전광판</span></span>
+						</span>
+						<input type="radio" name="host_layout" value="control" aria-describedby="layout_picker_help" checked>
+						<span><strong>조작 화면</strong><small>전광판은 새 창이나 다른 기기에 따로 띄웁니다.</small></span>
+					</label>
+					<label class="layout_option">
+						<span class="layout_preview" data-layout="split" aria-hidden="true">
+							<span class="preview_screen preview_tv preview_wide"><span class="preview_board">전광판</span><span class="preview_panel">조작</span></span>
+						</span>
+						<input type="radio" name="host_layout" value="split" aria-describedby="layout_picker_help">
+						<span><strong>분할 화면</strong><small>한 화면에 전광판과 조작판을 나란히 보여 줍니다.</small></span>
+					</label>
+					<label class="layout_option">
+						<span class="layout_preview" data-layout="present" aria-hidden="true">
+							<span class="preview_screen preview_tv preview_wide preview_stack"><span class="preview_board">전광판</span><span class="preview_bar">진행 막대</span></span>
+						</span>
+						<input type="radio" name="host_layout" value="present" aria-describedby="layout_picker_help">
+						<span><strong>발표 화면</strong><small>이 기기를 TV에 연결해 전광판을 크게 보여 주고, 아래 막대로 진행합니다.</small></span>
+					</label>
+				</div>
+				<div class="layout_apply_row">
+					<button class="primary_button" id="apply_layout_button" type="button">선택한 화면 구성 적용</button>
+					<p class="helper_text" id="layout_current" role="status"></p>
+				</div>
+				<div class="display_link_actions">
+					<a class="primary_button link_button" id="display_link" href="display.html" target="_blank" rel="noopener">전광판 열기 (새 창)</a>
+					<button class="secondary_button" id="copy_display_link" type="button">전광판 주소 복사 (다른 기기용)</button>
+				</div>
+			</fieldset>
+			<div class="host_workspace">
+				<section class="host_stage" id="host_stage" aria-labelledby="host_stage_title" hidden>
+					<h2 class="sr_only" id="host_stage_title">전광판</h2>
+					<iframe class="host_stage_frame" id="host_stage_frame" title="전광판: 현재 품목, 최고 입찰, 전체 경매판" src="about:blank" allow="autoplay"></iframe>
+				</section>
+				<div class="host_controls" id="host_controls">
+					<div class="share_card">
+						<dl class="share_list">
+							<div>
+								<dt>방 이름</dt>
+								<dd><strong id="share_room_name">-</strong></dd>
+							</div>
+							<div>
+								<dt>입장 비밀번호</dt>
+								<dd class="share_password">
+									<strong id="share_entry_password" data-hidden="true">●●●●</strong>
+									<button class="password_toggle" id="share_password_toggle" type="button" aria-pressed="false" aria-label="입장 비밀번호 보이기"><span class="password_icon" aria-hidden="true"></span></button>
+								</dd>
+							</div>
+							<small id="share_url"></small>
+						</dl>
+						<button class="secondary_button" id="copy_share_link" type="button">입장 링크 복사</button>
+					</div>
+					<div class="look_notice_row">
+						<button class="secondary_button" id="look_notice_button" type="button" aria-pressed="false" aria-describedby="look_notice_help">참가자에게 '전광판 봐 주세요' 띄우기</button>
+						<p class="helper_text" id="look_notice_help">참가자 휴대폰에 전광판을 봐 달라는 안내가 뜹니다. 다시 누르거나 다음 품목을 열면 꺼집니다.</p>
+					</div>
+					<div class="look_notice_row">
+						<button class="secondary_button" id="join_lock_button" type="button" aria-pressed="false" aria-describedby="join_lock_help">입장 잠그기</button>
+						<p class="helper_text" id="join_lock_help">잠그면 대기실이든 게임 중이든 새 참가자가 들어올 수 없고, 전광판에 '입장이 마감되었습니다'가 뜹니다. 다시 누르면 풀립니다.</p>
+					</div>
+					<p class="form_message" id="host_message" role="status"></p>
+					<p class="sr_only" id="timer_announce" role="status"></p>
+					<section class="inner_panel" id="selection_panel" aria-labelledby="selection_title">
+						<h2 id="selection_title">게임 시작</h2>
+						<p class="helper_text">36개 가치관 품목을 모두 경매에 올립니다. 게임을 시작한 뒤 어떤 품목을 먼저 열지 사회자가 고릅니다. 참가자가 다 들어오면 게임을 시작하세요.</p>
+						<p class="helper_text" id="host_budget"></p>
+						<button class="primary_button" id="start_game_button" type="button">게임 시작</button>
+					</section>
+					<section class="moderator_live" id="live_panel" aria-labelledby="host_item_name" hidden>
+						<div class="current_item_card" aria-live="polite">
+							<p class="eyebrow" id="host_round_status">준비 중</p>
+							<h2 id="host_item_name">다음 품목을 열어 주세요.</h2>
+							<p class="leader_line" id="host_leader">최고 입찰자를 기다리고 있습니다.</p>
+							<p id="host_bid_summary"></p>
+							<p class="auction_timer" id="host_timer" data-timer aria-live="off" hidden><span class="auction_timer_label"></span> <strong class="auction_timer_count"></strong></p>
+						</div>
+						<div class="next_item_field">
+							<label for="next_item_select">다음에 경매할 품목</label>
+							<select id="next_item_select" aria-describedby="next_item_help"></select>
+							<p class="helper_text" id="next_item_help">고른 뒤 '이 품목 경매 시작'을 눌러야 경매가 열립니다.</p>
+						</div>
+						<div class="timer_controls" id="timer_controls" role="group" aria-labelledby="timer_controls_title" hidden>
+							<span class="timer_controls_title" id="timer_controls_title">마감 진행</span>
+							<button class="secondary_button" id="countdown_5_button" type="button">5초 카운트다운</button>
+							<button class="secondary_button" id="countdown_10_button" type="button">10초 카운트다운</button>
+							<button class="secondary_button" id="pause_button" type="button" aria-pressed="false">일시정지</button>
+						</div>
+						<div class="moderator_controls">
+							<button class="primary_button" id="open_next_button" type="button">이 품목 경매 시작</button>
+							<button class="secondary_button" id="close_item_button" type="button" disabled>현재 품목 낙찰 확정</button>
+							<button class="secondary_button" id="sold_back_button" type="button" aria-describedby="sold_back_help" hidden>전광판 경매판으로 돌아가기</button>
+							<button class="secondary_button" id="undo_close_button" type="button" aria-describedby="undo_close_help" hidden>직전 낙찰 취소</button>
+							<button class="danger_button" id="finish_game_button" type="button">게임 종료</button>
+						</div>
+						<p class="helper_text" id="undo_close_help" hidden></p>
+						<p class="helper_text" id="sold_back_help" hidden>전광판의 낙찰 화면은 저절로 닫히지 않습니다. 낙찰자 소감을 들은 뒤 이 단추를 누르거나 다음 품목을 열면 닫힙니다.</p>
+					</section>
+					<section class="inner_panel" id="finish_panel" aria-labelledby="finish_title" hidden>
+						<h2 id="finish_title">마무리 진행</h2>
+						<div class="finish_views" role="group" aria-labelledby="finish_views_title">
+							<p class="setting_label" id="finish_views_title">전광판에 보여 줄 화면</p>
+							<button class="secondary_button" type="button" data-finish-view="best" aria-pressed="true">1. 베스트 3</button>
+							<button class="secondary_button" type="button" data-finish-view="talk" aria-pressed="false">2. 함께 이야기 나누기</button>
+							<button class="secondary_button" type="button" data-finish-view="words" aria-pressed="false">3. 한 단어 구름</button>
+						</div>
+						<form class="share_form" id="share_form">
+							<label class="setting_label" for="share_question">한 단어 나눔 질문</label>
+							<input id="share_question" type="text" maxlength="60" aria-describedby="share_question_help">
+							<p class="helper_text" id="share_question_help">열면 참가자 휴대폰에 입력 칸이 뜨고, 전광판이 단어 구름으로 바뀝니다. 이름 없이 단어만 보입니다.</p>
+							<button class="primary_button" id="share_toggle_button" type="submit">한 단어 나눔 열기</button>
+						</form>
+						<h3 class="share_words_title" id="share_words_title">들어온 단어 <span id="share_word_count">0개</span></h3>
+						<ul class="share_word_list" id="share_word_list" aria-labelledby="share_words_title"></ul>
+						<p class="form_message" id="finish_message" role="status"></p>
+					</section>
+					<section class="inner_panel" id="settings_panel" aria-labelledby="settings_title" hidden>
+						<h2 id="settings_title">진행 설정</h2>
+						<form class="settings_form" id="settings_form">
+
+							<label class="setting_label" for="setting_auto_close">자동 낙찰</label>
+							<select id="setting_auto_close" aria-describedby="setting_auto_close_help">
+								<option value="30">마지막 입찰 뒤 30초</option>
+								<option value="60">마지막 입찰 뒤 60초</option>
+								<option value="90">마지막 입찰 뒤 90초</option>
+								<option value="0">끄기 (사회자가 직접 마감)</option>
+							</select>
+							<p class="helper_text" id="setting_auto_close_help">바꾸면 지금 품목의 자동 낙찰 시간도 새 시간으로 다시 셉니다. 카운트다운 중에는 카운트다운이 그대로 이어집니다.</p>
+							<button class="secondary_button" type="submit">진행 설정 적용</button>
+						</form>
+						<div class="join_notice_row">
+							<button class="secondary_button" id="join_notice_button" type="button" aria-pressed="false" aria-describedby="join_notice_help">입장 안내 띄우기</button>
+							<p class="helper_text" id="join_notice_help">전광판 한쪽에 QR 코드와 방 이름 패널을 엽니다. 경매판은 가리지 않고, 닫을 때까지 떠 있습니다. 입장을 잠갔을 때는 쓸 수 없습니다.</p>
+						</div>
+						<p class="form_message" id="settings_message" role="status"></p>
+					</section>
+					<section class="inner_panel" id="result_tools" aria-labelledby="result_tools_title" hidden>
+						<h2 id="result_tools_title">결과 보관</h2>
+						<p class="helper_text">게임 기록은 방을 만든 뒤 7일이 지나면 지워집니다. 필요하면 인쇄(PDF로 저장)하거나 CSV로 내려받아 두세요.</p>
+						<div class="result_tool_actions">
+							<button class="primary_button" id="print_results_button" type="button">결과 인쇄</button>
+						</div>
+						<fieldset class="csv_options">
+							<legend>CSV에 담을 내용</legend>
+							<label class="check_label"><input type="checkbox" checked disabled> 낙찰 결과 (품목, 낙찰자, 낙찰가)</label>
+							<label class="check_label"><input type="checkbox" id="csv_people"> 참가자별 정리 (이름, 낙찰 품목, 쓴 금액, 남은 잔액)</label>
+							<label class="check_label"><input type="checkbox" id="csv_bids"> 모든 입찰 기록 (시각, 이름, 품목, 금액)</label>
+						</fieldset>
+						<button class="secondary_button" id="csv_download_button" type="button">CSV 내려받기 (엑셀용)</button>
+						<p class="form_message" id="result_tools_message" role="status"></p>
+					</section>
+					<div class="two_column">
+						<section class="inner_panel" aria-labelledby="host_people_title">
+							<h2 id="host_people_title">참가자</h2>
+							<p class="helper_text" id="host_participant_count">0명</p>
+							<ul class="participant_list" id="host_participant_list"></ul>
+						</section>
+						<section class="inner_panel" aria-labelledby="host_bids_title">
+							<h2 id="host_bids_title">최근 입찰</h2>
+							<ol class="activity_list" id="host_recent_bids"></ol>
+						</section>
+					</div>
+					<section class="inner_panel" aria-labelledby="host_scope_title">
+						<h2 id="host_scope_title">이번 경매 품목 진행 상황</h2>
+						<div class="table_scroll" role="region" aria-labelledby="host_scope_title" tabindex="0">
+							<table class="scope_table">
+								<caption class="sr_only">선택된 경매 품목과 현재 진행 상태</caption>
+								<thead>
+									<tr>
+										<th scope="col">순서</th>
+										<th scope="col">가치관</th>
+										<th scope="col">진행 상태</th>
+									</tr>
+								</thead>
+								<tbody id="host_scope"></tbody>
+							</table>
+						</div>
+					</section>
+					<section class="inner_panel" aria-labelledby="host_sales_title">
+						<h2 id="host_sales_title">낙찰 기록</h2>
+						<ol class="activity_list" id="host_sales"></ol>
+					</section>
+				</div>
+			</div>
+			<div class="present_bar" id="present_bar" role="region" aria-label="발표 화면 진행 막대" hidden>
+				<div class="present_text">
+					<p class="present_status" id="present_status"></p>
+					<p class="auction_timer" id="present_timer" data-timer hidden><span class="auction_timer_label"></span> <strong class="auction_timer_count"></strong></p>
+					<p class="form_message" id="present_message" role="status"></p>
+				</div>
+				<div class="present_actions">
+					<div class="present_item_field" id="present_item_field" hidden>
+						<label for="present_item_select">다음 품목</label>
+						<select id="present_item_select"></select>
+					</div>
+					<button class="primary_button" type="button" data-host-action="start">게임 시작</button>
+					<button class="primary_button" type="button" data-host-action="open_next">이 품목 경매 시작</button>
+					<button class="secondary_button" type="button" data-host-action="countdown_5">5초</button>
+					<button class="secondary_button" type="button" data-host-action="countdown_10">10초</button>
+					<button class="secondary_button" type="button" data-host-action="pause" aria-pressed="false">일시정지</button>
+					<button class="secondary_button" type="button" data-host-action="close_item">낙찰 확정</button>
+					<button class="secondary_button" type="button" data-host-action="sold_back">경매판으로</button>
+					<button class="secondary_button" type="button" data-host-action="undo">낙찰 취소</button>
+					<button class="secondary_button" type="button" data-host-action="look" aria-pressed="false">전광판 봐 주세요</button>
+					<button class="danger_button" type="button" data-host-action="finish">게임 종료</button>
+					<button class="secondary_button" type="button" data-host-action="view_best" aria-pressed="false">베스트 3</button>
+					<button class="secondary_button" type="button" data-host-action="view_talk" aria-pressed="false">이야기 나누기</button>
+					<button class="secondary_button" type="button" data-host-action="view_words" aria-pressed="false">한 단어 구름</button>
+					<button class="secondary_button" type="button" id="present_fullscreen" aria-pressed="false">전체 화면</button>
+					<button class="secondary_button" type="button" id="present_exit">조작 화면으로</button>
+				</div>
+			</div>
+			<dialog class="app_dialog" id="start_dialog" aria-labelledby="start_dialog_title" aria-describedby="start_dialog_help">
+				<form method="dialog">
+					<h2 class="popup_title" id="start_dialog_title">게임 시작 설정</h2>
+					<button class="popup_close" type="submit" value="cancel">
+						<img class="icon_img" src="icon/Xclose.svg" alt="">
+						<span class="sr_only">게임 시작 설정 닫기</span>
+					</button>
+					<div class="popup_body">
+					<p class="helper_text" id="start_dialog_help">게임 중에도 사회자 화면의 '진행 설정'에서 바꿀 수 있습니다. 늦게 온 사람은 '입장 잠그기'를 누르기 전까지 처음 예산 그대로 들어올 수 있습니다.</p>
+					<label class="setting_label" for="start_auto_close">자동 낙찰</label>
+					<select id="start_auto_close" aria-describedby="start_auto_close_help">
+						<option value="30">마지막 입찰 뒤 30초</option>
+						<option value="60" selected>마지막 입찰 뒤 60초</option>
+						<option value="90">마지막 입찰 뒤 90초</option>
+						<option value="0">끄기 (사회자가 직접 마감)</option>
+					</select>
+					<p class="helper_text" id="start_auto_close_help">이 시간 동안 새 입찰이 없으면 자동으로 낙찰됩니다. 새 입찰이 들어오면 처음부터 다시 셉니다. 입찰이 없는 품목은 자동으로 넘어가지 않습니다.</p>
+					<div class="dialog_actions">
+						<button class="primary_button" type="submit" value="start">게임 시작</button>
+					</div>
+					</div>
+				</form>
+			</dialog>
+			<dialog class="app_dialog" id="undo_dialog" aria-labelledby="undo_dialog_title" aria-describedby="undo_dialog_text">
+				<form method="dialog">
+					<h2 class="popup_title" id="undo_dialog_title">직전 낙찰 취소</h2>
+					<button class="popup_close" type="submit" value="cancel">
+						<img class="icon_img" src="icon/Xclose.svg" alt="">
+						<span class="sr_only">직전 낙찰 취소 닫기</span>
+					</button>
+					<div class="popup_body">
+					<p id="undo_dialog_text"></p>
+					<p class="helper_text">낙찰 금액은 낙찰자에게 돌려주고 품목을 다시 엽니다. 참가자 화면과 전광판에도 다시 입찰을 받는다고 알립니다.</p>
+					<div class="dialog_actions">
+						<button class="primary_button" type="submit" value="keep">기록 살려서 다시 열기</button>
+						<button class="secondary_button" type="submit" value="reset">처음부터 다시 받기</button>
+					</div>
+					</div>
+				</form>
+			</dialog>
+		</section>
+	</main>
+	<!-- 결과 인쇄 때만 보이는 정리표. 화면에서는 숨깁니다. -->
+	<section class="print_report" id="print_report"></section>
+	<script src="js/auction_values.js"></script>
+	<script src="js/auction_quotes.js"></script>
+	<script src="js/auction_config.js"></script>
+	<script src="js/auction_app.js"></script>
+</body>
+</html>
