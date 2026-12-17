@@ -1,6 +1,5 @@
 import { useEffect, useId, useState, type ReactNode } from "react";
 import {
-  FONT_SCALE_OPTIONS,
   LOCALE_LABELS,
   SUPPORTED_LOCALES,
   INITIAL_PASS_LOOKUP_GUARD,
@@ -13,7 +12,6 @@ import {
   get_line_break_style,
   get_minute_code,
   render_welcome_message,
-  type font_scale_value,
   type locale_code,
   type visitor,
 } from "@qr-attendance/shared-types";
@@ -38,12 +36,13 @@ import {
   use_app_state,
   set_visitor_stamp,
 } from "../../store/store";
-import { set_prefs, use_prefs, type color_mode, type font_family } from "../../store/prefs";
+import { set_prefs, use_prefs } from "../../store/prefs";
 import type { place_check_in_result } from "../../store/types";
 import { CameraScanner } from "../scanner/camera_scanner";
 import { WelcomePanel } from "./welcome_panel";
 import { Icon } from "../../components/icons";
 import { Reveal } from "../../components/reveal";
+import { DisplaySettings } from "../../components/display_settings";
 import { StampMark } from "../../components/stamp_mark";
 import { BiometricSetup } from "../../components/biometric_setup";
 import { announce } from "../../components/announcer";
@@ -72,6 +71,13 @@ export function PassView({ visitor, device_notice }: pass_view_props) {
   const { boost_brightness } = use_prefs();
   const name = get_visitor_name(visitor);
   const [menu_open, set_menu_open] = useState(false);
+  // 패스가 떠 있는 동안은 이 화면의 설정 레이어 하나만 쓴다 → 머리글 설정 버튼을 숨기는 표시
+  useEffect(() => {
+    document.documentElement.dataset.passSettings = "on";
+    return () => {
+      delete document.documentElement.dataset.passSettings;
+    };
+  }, []);
   const [guardian_open, set_guardian_open] = useState(false);
   const [deletion_open, set_deletion_open] = useState(false);
   const pending = is_pending(visitor);
@@ -370,17 +376,6 @@ interface pass_menu_props {
   children?: ReactNode;
 }
 
-const COLOR_MODES: { value: color_mode; key: message_key }[] = [
-  { value: "system", key: "color_mode_system" },
-  { value: "light", key: "color_mode_light" },
-  { value: "dark", key: "color_mode_dark" },
-];
-
-const FONT_FAMILIES: { value: font_family; key: message_key; class_name: string }[] = [
-  { value: "ud", key: "font_family_ud", class_name: "font_sample_ud" },
-  { value: "pretendard", key: "font_family_pretendard", class_name: "font_sample_pretendard" },
-];
-
 type switch_key = "auto_open_pass" | "boost_brightness" | "vibration";
 const SWITCHES: switch_key[] = ["auto_open_pass", "boost_brightness", "vibration"];
 
@@ -389,9 +384,6 @@ function PassMenu({ locale, on_change_locale, on_open_guide, children }: pass_me
   const locale_flags = use_app_state((s) => s.organization.locale_flags);
   const t = (key: message_key) => translate(locale, key);
   const lang_name = useId();
-  const scale_name = useId();
-  const mode_name = useId();
-  const family_name = useId();
 
   return (
     <div className="menu_panel stack">
@@ -407,49 +399,7 @@ function PassMenu({ locale, on_change_locale, on_open_guide, children }: pass_me
           ))}
         </div>
       </fieldset>
-      <fieldset>
-        <legend>{t("menu_font_size")}</legend>
-        <div className="choice_list">
-          {FONT_SCALE_OPTIONS.map((option) => (
-            <label key={option.value} className="choice">
-              <input
-                type="radio"
-                name={scale_name}
-                checked={prefs.font_scale === option.value}
-                onChange={() => set_prefs({ font_scale: option.value as font_scale_value })}
-              />
-              <span>{option.value === "system" ? t("menu_font_system") : option.label}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      <fieldset>
-        <legend>{t("menu_font_family")}</legend>
-        <div className="choice_list">
-          {FONT_FAMILIES.map((family) => (
-            <label key={family.value} className={`choice ${family.class_name}`}>
-              <input
-                type="radio"
-                name={family_name}
-                checked={prefs.font_family === family.value}
-                onChange={() => set_prefs({ font_family: family.value })}
-              />
-              <span>{t(family.key)}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      <fieldset>
-        <legend>{t("menu_color_mode")}</legend>
-        <div className="choice_list">
-          {COLOR_MODES.map((mode) => (
-            <label key={mode.value} className="choice">
-              <input type="radio" name={mode_name} checked={prefs.color_mode === mode.value} onChange={() => set_prefs({ color_mode: mode.value })} />
-              <span>{t(mode.key)}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <DisplaySettings locale={locale} />
       <fieldset>
         <legend>{t("menu_convenience")}</legend>
         <div className="stack" style={{ gap: 0 }}>

@@ -827,15 +827,16 @@ select.select_small { padding: 0.25rem 2.5rem 0.25rem 0.75rem; background-positi
 
 /* =====================================================================
    One UI 스타일 층 (삼성 One UI 8 느낌: 큰 둥근 카드, 채워진 선택지, 알약 모양 버튼)
-   - 선택지(라디오·체크)는 테두리 대신 배경색이 바뀐다. 고른 칸은 진한 보라(#837, 흰 글자 7.5:1),
-     어두운 화면은 밝은 보라(#e8d, 검정 글자 9.2:1)로 채워 AAA를 맞춘다.
+   - 선택지(라디오·체크)는 테두리 대신 배경색이 바뀐다. 고른 칸은 테마 색(기본 천심원 보라)으로 채운다.
    - 고르지 않은 칸도 동그라미·네모 표시(테두리 3:1 이상)를 남겨 모양으로도 구분한다.
    ===================================================================== */
 :root {
   --surface_container: light-dark(#f3eef6, #1b1220);   /* 카드 안의 칸 바탕 */
   --surface_container_high: light-dark(#e9e0ee, #2a1d31);
-  --choice_on_bg: light-dark(#837, #e8d);             /* 고른 칸 바탕 */
-  --choice_on_fg: light-dark(#fff, #000);             /* 고른 칸 글자 */
+  /* 고른 칸·주요 버튼 바탕은 테마 색 그대로 (기본 = 천심원 보라 --csw_purple #B03A9D, 흰 글자 5.3:1).
+     계절·행사 테마로 바뀌면 같이 바뀐다 (store/prefs.ts가 --theme_bg·--theme_fg를 넣는다) */
+  --choice_on_bg: var(--theme_bg);
+  --choice_on_fg: var(--theme_fg);
   --radius_card: 1.75rem;
   --radius_item: 1.25rem;
 }
@@ -1025,3 +1026,26 @@ tr[aria-current="true"] > * { background: var(--surface_container_high); }
 @media (prefers-reduced-motion: reduce) {
   .reveal { transition: opacity 0.15s linear; }
 }
+
+/* 머리글 설정 아이콘 레이어 (app.tsx HeaderSettings) */
+.header_settings { position: relative; margin-left: auto; }
+.header_settings_panel {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  z-index: 20;
+  width: min(26rem, calc(100vw - 2rem));
+}
+.header_settings_panel .menu_panel {
+  max-height: calc(100dvh - 7rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.25rem;
+  border-radius: var(--radius_card);
+  background: var(--bg_card);
+  box-shadow: 0 8px 32px rgb(0 0 0 / 0.18);
+  outline: 1px solid var(--border_soft);
+}
+.header_settings_title { margin: 0; font-size: 1.25rem; }
+/* 방문자 패스가 열려 있으면 패스의 설정 레이어만 쓴다 */
+:root[data-pass-settings="on"] .header_settings { display: none; }

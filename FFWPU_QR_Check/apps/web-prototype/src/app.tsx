@@ -1,13 +1,16 @@
 /** 앱 뼈대: 상단 이동 메뉴 + 경로별 화면 */
 
-import { lazy, Suspense, useEffect, useMemo } from "react";
+import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState } from "react";
 import { DEFAULT_THEME_HEX, derive_theme_tokens } from "@qr-attendance/shared-types";
 import { Announcer } from "./components/announcer";
 import { focus_main_heading } from "./components/use_page_title";
 import { href, navigate, use_route } from "./lib/router";
-import { get_prefs, use_apply_prefs, use_prefs, set_prefs, type color_mode } from "./store/prefs";
+import { get_prefs, use_apply_prefs } from "./store/prefs";
 import { get_active_theme, use_app_state } from "./store/store";
 import { HomePage } from "./pages/home_page";
+import { Icon } from "./components/icons";
+import { Reveal } from "./components/reveal";
+import { DisplaySettings } from "./components/display_settings";
 // 화면별로 나눠 내려받는다: 방문자 패스만 쓰는 휴대폰은 관리자·스캐너 코드를 받지 않는다
 const PassPage = lazy(() => import("./pages/pass/pass_page").then((m) => ({ default: m.PassPage })));
 const ScannerPage = lazy(() => import("./pages/scanner/scanner_page").then((m) => ({ default: m.ScannerPage })));
@@ -30,7 +33,6 @@ const NAV_ITEMS = [
   { path: "/admin/visitors", section: "admin", label: "관리자 웹" },
 ];
 
-const COLOR_MODE_LABELS: Record<color_mode, string> = { system: "기기 설정", light: "밝게", dark: "어둡게" };
 
 export function App() {
   const route = use_route();
@@ -39,7 +41,6 @@ export function App() {
   // 계절·행사 테마는 패스 위 그림 띠의 색만 바꾼다 (theme_band.tsx)
   const theme_hex = DEFAULT_THEME_HEX;
   const tokens = useMemo(() => derive_theme_tokens(theme_hex), [theme_hex]);
-  const { color_mode } = use_prefs();
   use_apply_prefs({
     theme_bg: "var(--csw_purple)",
     theme_fg: tokens.on_theme,
@@ -103,24 +104,7 @@ export function App() {
               ))}
             </ul>
           </nav>
-          <div className="row">
-            <label htmlFor="color_mode_select" className="field_label">
-              화면 모드
-            </label>
-            <select
-              id="color_mode_select"
-              className="select"
-              style={{ width: "auto", minHeight: "2.75rem", padding: "0.25rem 2.5rem 0.25rem 0.75rem", backgroundPosition: "right 0.75rem center" }}
-              value={color_mode}
-              onChange={(e) => set_prefs({ color_mode: e.target.value as color_mode })}
-            >
-              {(Object.keys(COLOR_MODE_LABELS) as color_mode[]).map((mode) => (
-                <option key={mode} value={mode}>
-                  {COLOR_MODE_LABELS[mode]}
-                </option>
-              ))}
-            </select>
-          </div>
+          <HeaderSettings />
         </div>
       </header>
       <main id="main" tabIndex={-1}>
@@ -138,5 +122,58 @@ export function App() {
       </main>
       <Announcer />
     </>
+  );
+}
+
+/**
+ * 머리글의 설정 아이콘 → 설정 레이어 (글자 크기·글꼴·화면 모드).
+ * 방문자 패스가 열려 있으면 패스 자체의 설정 레이어가 같은 항목을 모두 갖고 있으므로 이 버튼은 숨긴다(CSS).
+ */
+function HeaderSettings() {
+  const [open, set_open] = useState(false);
+  const panel_id = useId();
+  const box_ref = useRef<HTMLDivElement>(null);
+  const button_ref = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const on_key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        set_open(false);
+        button_ref.current?.focus();
+      }
+    };
+    const on_pointer = (e: PointerEvent) => {
+      if (box_ref.current && !box_ref.current.contains(e.target as Node)) set_open(false);
+    };
+    document.addEventListener("keydown", on_key);
+    document.addEventListener("pointerdown", on_pointer);
+    return () => {
+      document.removeEventListener("keydown", on_key);
+      document.removeEventListener("pointerdown", on_pointer);
+    };
+  }, [open]);
+
+  return (
+    <div className="header_settings" ref={box_ref}>
+      <button
+        ref={button_ref}
+        type="button"
+        className="btn btn_icon"
+        aria-expanded={open}
+        aria-controls={panel_id}
+        aria-label="설정"
+        title="설정"
+        onClick={() => set_open((v) => !v)}
+      >
+        <Icon name={open ? "close" : "settings"} size={1.75} />
+      </button>
+      <Reveal id={panel_id} open={open} className="header_settings_panel">
+        <div className="menu_panel stack">
+          <h2 className="header_settings_title">설정</h2>
+          <DisplaySettings locale="ko" />
+        </div>
+      </Reveal>
+    </div>
   );
 }

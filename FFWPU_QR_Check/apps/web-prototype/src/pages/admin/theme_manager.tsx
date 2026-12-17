@@ -110,7 +110,7 @@ export function SeasonalThemeSection() {
       <p className="muted">
         기간마다 테마 색과 배경 그림을 바꿉니다. 그림 일부만 끄거나 색을 바꿀 수 있고, 이름 글자 대비가 4.5:1이 안 되면 저장되지 않으며 대신 쓸 색을 알려 드립니다.
       </p>
-      <UsageList items={["방문자 패스 윗부분의 이름 띠 (배경 그림과 색)", "기간 중 앱 전체의 강조색 (주요 버튼, 고른 선택지, 링크)", "출석 달력에 찍히는 도장 색", "기간이 겹치지 않으면 기본 색(천심원 보라)으로 돌아감"]} />
+      <UsageList items={["방문자 패스 윗부분의 이름 띠 (배경 그림과 색)", "기간이 지나면 기본 테마로 돌아감", "버튼·고른 선택지·초점 테두리 같은 앱 기본 색은 테마와 상관없이 천심원 보라(--csw_purple)로 고정"]} />
       <ul className="stack" style={{ listStyle: "none", padding: 0, margin: 0 }}>
         {themes.map((theme) => (
           <li key={theme.id} className="theme_row">
