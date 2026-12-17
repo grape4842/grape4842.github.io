@@ -15,6 +15,17 @@ npm run dev       # http://localhost:5173 을 브라우저로 열기
 npm run build     # apps/web-prototype/dist 에 정적 파일 생성
 ```
 
+## 온라인 시험판 (Vercel)
+- 주소: https://ffwpu-qr-check.vercel.app/ (Vercel 팀 nua12, 프로젝트 ffwpu-qr-check)
+- 갱신 순서 (`FFWPU_QR_Check`에서):
+  1. `npm run build:vercel --workspace apps/web-prototype` → `vercel_dist/`에 앱 + 필요한 공통 파일(root css, 글꼴 woff2, 국기)만 모음 (약 9MB, 커밋하지 않음)
+  2. `cd vercel_dist`
+  3. `npx vercel link --yes --project ffwpu-qr-check --scope nua12 --global-config C:\Users\Administrator\.vercel_cli`
+  4. **`.env.local` 삭제** (link가 토큰을 담아 만든다. 올리면 안 됨)
+  5. `npx vercel deploy --prod -y --scope nua12 --global-config C:\Users\Administrator\.vercel_cli`
+- `--global-config`: Claude 앱 안에서는 기본 설정 폴더(AppData)에 저장이 안 되어 로그인 정보를 사용자 폴더 `.vercel_cli`에 둔다.
+- 무료(Hobby) 요금제는 개인·비상업 용도 조건이 있다. 데이터는 아직 서버 없이 각 브라우저에 저장된다.
+
 ## 온라인 시험판 (GitHub Pages)
 - 주소: https://grape4842.github.io/FFWPU_QR_Check/app/
 - 갱신: `npm run build:pages --workspace apps/web-prototype` → `FFWPU_QR_Check/app/`에 정적 파일 생성 → 커밋 후 master에 push
