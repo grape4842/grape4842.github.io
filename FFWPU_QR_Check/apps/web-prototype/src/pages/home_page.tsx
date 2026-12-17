@@ -46,7 +46,7 @@ export function HomePage() {
           <li>한 탭에서 <strong>방문자 패스</strong>를 열고 아무 분이나 고릅니다.</li>
           <li>다른 탭에서 <strong>현장 스캐너</strong>를 열고 같은 분을 "데모 스캔"하거나, 휴대폰 카메라로 패스의 QR을 비춥니다.</li>
           <li>패스 탭이 환영 화면으로 바뀌고 음성 안내와 진동(지원 기기)이 나옵니다.</li>
-          <li>패스의 <strong>장소 QR 찍기</strong> → "데모"에서 <strong>복지관</strong>을 고르면 혼자서도 출석해 볼 수 있습니다 (상시 출석 데모 일정).</li>
+          <li>패스의 <strong>장소 QR 찍기</strong> → "데모"에서 <strong>1층 로비</strong>을 고르면 혼자서도 출석해 볼 수 있습니다 (상시 출석 데모 일정).</li>
         </ol>
         <p className="muted">
           Claude 링크로 열면 휴대폰 두 대(스캐너·방문자)끼리도 환영 화면이 실시간으로 연동됩니다. 단, 명단은 기기마다 따로 저장되므로

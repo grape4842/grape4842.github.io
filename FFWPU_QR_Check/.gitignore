@@ -4,3 +4,5 @@ dist/
 coverage/
 *.log
 .env*
+vercel_dist/
+.vercel/

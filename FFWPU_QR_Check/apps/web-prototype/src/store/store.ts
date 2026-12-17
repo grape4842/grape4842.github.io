@@ -48,7 +48,7 @@ import type {
 } from "./types";
 
 /** v2: 일정·장소·가족·생년월일·계절 테마 추가 (v1 저장 데이터는 샘플로 새로 만든다) */
-const STORAGE_KEY = "qr_attendance_proto_state_v9";
+const STORAGE_KEY = "qr_attendance_proto_state_v10";
 const CHANNEL_NAME = "qr_attendance_proto_events";
 
 let state: app_state = load_state();

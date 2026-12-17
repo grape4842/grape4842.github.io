@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host",
     "typecheck": "tsc --noEmit",
-    "build:pages": "tsc --noEmit && vite build --outDir ../../app --emptyOutDir"
+    "build:pages": "tsc --noEmit && vite build --outDir ../../app --emptyOutDir",
+    "build:vercel": "tsc --noEmit && vite build --outDir ../../vercel_dist --emptyOutDir && node --experimental-strip-types scripts/build_vercel.mjs"
   },
   "dependencies": {
     "@qr-attendance/shared-types": "0.1.0",

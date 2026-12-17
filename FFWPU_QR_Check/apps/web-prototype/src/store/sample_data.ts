@@ -159,9 +159,9 @@ export function create_sample_state(now = new Date()): app_state {
 
   // 장소와 반복 일정 (같은 시간 다른 장소 예: 주일예배 / 청년대학부 예배 / 영아부 예배)
   const places: place[] = [
-    { id: "place_main", org_id, name: "본당", place_token: make_token(random), rotating_qr: false },
-    { id: "place_edu", org_id, name: "교육관", place_token: make_token(random), rotating_qr: true },
-    { id: "place_welfare", org_id, name: "복지관", place_token: make_token(random), rotating_qr: false },
+    { id: "place_main", org_id, name: "3층 대성전", place_token: make_token(random), rotating_qr: false },
+    { id: "place_edu", org_id, name: "2층 강당", place_token: make_token(random), rotating_qr: true },
+    { id: "place_welfare", org_id, name: "1층 로비", place_token: make_token(random), rotating_qr: false },
     { id: "place_infant", org_id, name: "영아부실", place_token: make_token(random), rotating_qr: false },
   ];
   const base_schedule = { org_id, open_before_minutes: 30, close_after_minutes: 30, active: true };
@@ -170,7 +170,7 @@ export function create_sample_state(now = new Date()): app_state {
     { ...base_schedule, id: "sch_youth", name: "청년대학부 예배", place_id: "place_edu", weekdays: [0], start_time: "11:00", end_time: "12:30", stamp_id: "stamp_dove" },
     // 부모가 출석하면 같은 가족의 영아부 아기도 함께 출석
     { ...base_schedule, id: "sch_infant", name: "영아부 예배", place_id: "place_infant", weekdays: [0], start_time: "11:00", end_time: "12:00", stamp_id: "stamp_heart", companion_group: "영아부" },
-    { ...base_schedule, id: "sch_wed", name: "수요 예배", place_id: "place_main", weekdays: [3], start_time: "19:30", end_time: "21:00", stamp_id: null },
+    { ...base_schedule, id: "sch_wed", name: "평일 저녁 훈독회", place_id: "place_main", weekdays: [3], start_time: "19:30", end_time: "21:00", stamp_id: null },
     { ...base_schedule, id: "sch_dawn", name: "새벽 훈독회", place_id: "place_main", weekdays: [1, 2, 3, 4, 5, 6], start_time: "05:30", end_time: "06:30", stamp_id: "stamp_star" },
     { ...base_schedule, id: "sch_demo", name: "상시 출석 (데모)", place_id: "place_welfare", weekdays: [0, 1, 2, 3, 4, 5, 6], start_time: "00:00", end_time: "23:59", open_before_minutes: 0, close_after_minutes: 0, stamp_id: null },
   ];

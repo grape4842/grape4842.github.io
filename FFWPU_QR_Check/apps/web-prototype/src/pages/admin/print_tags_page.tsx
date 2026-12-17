@@ -19,7 +19,7 @@ const KIND_LABELS: Record<print_kind, { title: string; hint: string }> = {
     title: "QR 스티커 라벨",
     hint: "A4 한 장에 24칸(64×34mm) 라벨지에 맞춰 인쇄됩니다. 휴대폰이 없는 분의 성경책·교적 카드에 붙여 쓰세요.",
   },
-  places: { title: "장소 QR", hint: "A4 한 장에 장소 하나씩 크게 인쇄됩니다. 입구나 예배실에 붙여 두세요." },
+  places: { title: "장소 QR", hint: "A4 한 장에 장소 하나씩 크게 인쇄됩니다. 입구나 대성전·강당 문 앞에 붙여 두세요." },
 };
 
 export function PrintTagsPage() {
