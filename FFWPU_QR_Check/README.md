@@ -15,7 +15,10 @@ npm run dev       # http://localhost:5173 을 브라우저로 열기
 npm run build     # apps/web-prototype/dist 에 정적 파일 생성
 ```
 - 카메라 스캔은 보안상 `localhost` 또는 HTTPS 주소에서만 켜집니다. 휴대폰으로 시험할 때는 Claude에 게시된 링크를 쓰는 편이 간단합니다.
-- 기본 틀은 사이트 공통 CSS(`colors.css → font.css → root.css`)입니다. 원본(이 프로젝트를 담은 사이트 폴더 `D:\grape4842.github.io`의 루트)을 고친 뒤 `npm run sync:site --workspace apps/web-prototype`로 `apps/web-prototype/public/site`에 다시 복사합니다. 이때 Pretendard CDN 불러오기는 지워지고, Pretendard는 `pretendard` 패키지로 앱에 함께 묶입니다.
+- 기본 틀은 사이트 공통 CSS(`colors.css → font.css → root.css`)입니다. 사이트(`D:\grape4842.github.io`)의 `root/` 폴더에 한 벌만 두고(글꼴은 `font/`), 앱은 복사본 없이 `/root/colors.css`처럼 사이트 주소로 직접 불러옵니다.
+  - 배포(GitHub Pages)에서는 `/`가 곧 사이트 루트라 `/root/…`가 그대로 열립니다.
+  - 개발·미리보기 서버(`npm run dev`, `npm run preview`)는 `vite.config.ts`의 `site_root_files` 플러그인이 같은 주소를 사이트 루트 파일로 돌려줍니다. 사이트 폴더가 다른 곳에 있으면 `SITE_DIR=경로`.
+  - 공통 CSS를 고치면 앱에도 바로 반영됩니다 (다시 복사할 필요 없음).
 - 화면(패스·스캐너·관리자·인쇄)은 따로 나눠 내려받고, QR 판독 라이브러리(jsQR)는 BarcodeDetector가 없는 기기에서 카메라를 켤 때만 받습니다.
 - 명단·설정은 브라우저(localStorage)에 저장됩니다. 관리자 웹 > 로고·테마 > "데모 데이터 처음 상태로"로 초기화합니다.
 

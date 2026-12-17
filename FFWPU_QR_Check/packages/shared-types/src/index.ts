@@ -11,3 +11,4 @@ export * from "./schedule";
 export * from "./calendar";
 export * from "./theme";
 export * from "./family";
+export * from "./pass_lookup";

@@ -41,10 +41,20 @@ const GIVEN_NAMES = [
   "민수", "영희", "철수", "순자", "영숙", "정희", "명숙", "경자", "상철", "광수", "옥순", "말순", "영자", "춘자", "종수",
   "성호", "미경", "은주", "지현", "현우", "서연", "준호", "수빈", "동훈", "혜진", "재석", "보람", "하늘", "영철", "복순",
 ];
-/** 천승대교회 소속: 어른은 구역, 그 밖에는 부서 */
-export const ADULT_ZONES = ["1구역", "2구역", "3구역"] as const;
-export const DEPARTMENTS = ["청년대학부", "성화", "효동", "유아부", "유치부", "영아부"] as const;
-export const GROUP_OPTIONS = [...ADULT_ZONES, ...DEPARTMENTS];
+import {
+  ADULT_ZONES,
+  ZONE_FIELD_KEY,
+  can_pick_zone,
+  BLESSING_FIELD_KEY,
+  get_blessing_for_year,
+  is_blessing_possible,
+  BLESSING_MIN_AGE,
+  YEARLY_BLESSING_FROM,
+  BLESSING_GUEST,
+  BLESSING_NONE,
+  DEPARTMENTS,
+  GROUP_OPTIONS,
+} from "../lib/church_fields";
 
 /** 부서별 예시 나이 범위 (샘플 생년월일용. 실제 기준은 교회가 정한다) */
 const DEPARTMENT_AGES: Record<(typeof DEPARTMENTS)[number], [number, number]> = {
@@ -67,6 +77,8 @@ export const CHURCH_FIELD_SCHEMAS: field_schema[] = [
     order: 2,
     active: true,
   },
+  // 등록 화면에서는 축복가정 / 미축복 / 아직 식구 아님 중에 고르고, 축복가정이면 축복 이름을 적는다
+  { key: BLESSING_FIELD_KEY, label: "축복", type: "text", required: false, order: 3, active: true },
 ];
 const DEVICE_MODELS = ["SM-S938N", "SM-S928N", "SM-S921N", "iPhone", null];
 
@@ -204,11 +216,32 @@ export function create_sample_state(now = new Date()): app_state {
       group = DEPARTMENTS[(family_index + member) % 5] as string;
     }
     const family_relation = family_id ? (["가장", "배우자", "자녀", "자녀"][member] ?? null) : null;
-    const profile = {
+    // 축복: 부부는 같은 축복, 청년·학생은 미축복, 가족 없는 일부 어른은 아직 식구 아님(새로 오신 분). 어린 자녀는 비워 둔다
+    const blessing_years = [1992, 1995, 1998, 2000, 2006, 2010, 2015, 2019, 2022, 2025];
+    const blessing =
+      family_id && is_parent
+        ? get_blessing_for_year(blessing_years[family_index % blessing_years.length] as number)
+        : group === "청년대학부" || group === "성화"
+          ? BLESSING_NONE
+          : !family_id && i % 5 === 1
+            ? BLESSING_GUEST
+            : !family_id
+              ? BLESSING_NONE
+              : "";
+    const profile: Record<string, string> = {
       // 같은 가족의 가장·자녀는 성을 같게 (배우자는 따로)
       f_name: `${family_id && member !== 1 ? SURNAMES[family_index % SURNAMES.length] : pick(random, SURNAMES)}${pick(random, GIVEN_NAMES)}`,
       [DEPARTMENT_FIELD_KEY]: group,
+      ...(blessing ? { [BLESSING_FIELD_KEY]: blessing } : {}),
     };
+    // 청년대학부·성화는 셋 중 둘 정도만 사는 구역을 덧붙여 골랐다고 둔다
+    if (can_pick_zone(group) && i % 3 !== 0) profile[ZONE_FIELD_KEY] = ADULT_ZONES[i % ADULT_ZONES.length] ?? "1구역";
+    // 피그마 예시 인물: 정황전 · 3구역 · 2025 천주축복 · 010-1234-5678 (내 정보 찾기 시험용)
+    if (i === 0) {
+      profile.f_name = "정황전";
+      profile[DEPARTMENT_FIELD_KEY] = "3구역";
+      profile[BLESSING_FIELD_KEY] = "2025 천주축복";
+    }
 
     const age_range = (DEPARTMENT_AGES as Record<string, [number, number]>)[group] ?? [30, 80];
     const age = age_range[0] + Math.floor(random() * (age_range[1] - age_range[0] + 1));
@@ -217,6 +250,27 @@ export function create_sample_state(now = new Date()): app_state {
         ? null
         : `${now.getFullYear() - age - 1}-${String(1 + Math.floor(random() * 12)).padStart(2, "0")}-${String(1 + Math.floor(random() * 28)).padStart(2, "0")}`;
 
+    // 본인 등록 후 승인을 기다리는 분(110: 어른, 111: 만 14세 미만), 삭제를 요청한 분(115)
+    if (i === 111) {
+      profile.f_name = "김하은";
+      profile[DEPARTMENT_FIELD_KEY] = "효동";
+      delete profile[BLESSING_FIELD_KEY];
+    }
+    // 정황전(피그마 예시)은 생년월일로도 찾을 수 있게 1960-03-05
+    const sample_birth = i === 0 ? "1960-03-05" : i === 111 ? `${now.getFullYear() - 12}-04-10` : birth_date;
+    const approval =
+      i === 110
+        ? { approval_status: "pending" as const, approval_reason: "self" as const }
+        : i === 111
+          ? { approval_status: "pending" as const, approval_reason: "minor" as const }
+          : {};
+    // 축복은 19살 해 이후에만: 태어난 해와 맞지 않으면 19살 해 이후의 축복으로 바꾼다
+    const blessing_value = profile[BLESSING_FIELD_KEY] ?? "";
+    const birth_year = sample_birth ? Number(sample_birth.slice(0, 4)) : null;
+    if (blessing_value && !is_blessing_possible(blessing_value, birth_year) && birth_year) {
+      const first = birth_year + BLESSING_MIN_AGE;
+      profile[BLESSING_FIELD_KEY] = first <= now.getFullYear() ? get_blessing_for_year(Math.max(first, YEARLY_BLESSING_FROM)) : BLESSING_NONE;
+    }
     let deleted_at: string | null = null;
     if (i === 120) deleted_at = new Date(now.getTime() - 3 * 86_400_000).toISOString();
     if (i === 121) deleted_at = new Date(now.getTime() - 27 * 86_400_000).toISOString();
@@ -229,15 +283,17 @@ export function create_sample_state(now = new Date()): app_state {
       preferred_locale: i % 23 === 5 ? "en" : i % 29 === 3 ? "ja" : "ko",
       attendance_count: 0,
       last_checked_in_at: null,
-      contact_phone: has_phone ? `+8210${String(10000000 + Math.floor(random() * 89999999))}` : null,
+      contact_phone: i === 0 ? "+821012345678" : has_phone ? `+8210${String(10000000 + Math.floor(random() * 89999999))}` : null,
       contact_phone_alt: has_alt ? `+8210${String(10000000 + Math.floor(random() * 89999999))}` : null,
       contact_note: has_alt ? pick(random, ["딸", "아들", "배우자", "며느리"]) : null,
-      birth_date,
+      birth_date: sample_birth,
       family_id,
       family_relation,
       created_at: created.toISOString(),
       updated_at: created.toISOString(),
       deleted_at,
+      ...approval,
+      ...(i === 115 ? { deletion_requested_at: new Date(now.getTime() - 86_400_000).toISOString() } : {}),
     });
 
     consents.push(
@@ -267,7 +323,8 @@ export function create_sample_state(now = new Date()): app_state {
     // 나머지 어른은 주일예배. 영아부 아기 본인 기록은 부모와 함께 만든다.
     const is_youth = group === "청년대학부";
     const infant_parent = !!family_id && member === 1 && family_index % 2 === 0;
-    if (group === "영아부") continue;
+    // 영아부 아기는 부모와 함께, 승인 대기 중인 분은 아직 출석 기록이 없다
+    if (group === "영아부" || i === 110 || i === 111) continue;
     for (const event of events) {
       if (event.schedule_id === "sch_sun2" && (is_youth || infant_parent)) continue;
       if (event.schedule_id === "sch_youth" && !is_youth) continue;
@@ -321,6 +378,7 @@ export function create_sample_state(now = new Date()): app_state {
     logs,
     consents,
     audit_logs: [],
+    pass_claims: [],
     schedules,
     places,
     current_admin: { id: SAMPLE_ADMIN_ID, display_name: "관리자(데모)", role: "owner" },

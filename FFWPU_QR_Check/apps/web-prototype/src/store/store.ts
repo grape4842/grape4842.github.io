@@ -31,6 +31,7 @@ import {
   type organization,
   type profile_data,
   type visitor,
+  type visitor_approval_reason,
 } from "@qr-attendance/shared-types";
 import { create_id, create_qr_token, read_storage, remove_storage, write_storage } from "../lib/utils";
 import { to_device_name, type device_report } from "../lib/device_info";
@@ -42,11 +43,12 @@ import type {
   broadcast_check_in,
   check_in_result,
   check_in_target,
+  pass_claim,
   place_check_in_result,
 } from "./types";
 
 /** v2: 일정·장소·가족·생년월일·계절 테마 추가 (v1 저장 데이터는 샘플로 새로 만든다) */
-const STORAGE_KEY = "qr_attendance_proto_state_v5";
+const STORAGE_KEY = "qr_attendance_proto_state_v8";
 const CHANNEL_NAME = "qr_attendance_proto_events";
 
 let state: app_state = load_state();
@@ -58,7 +60,7 @@ const channel: BroadcastChannel | null =
 
 function load_state(): app_state {
   const saved = read_storage<app_state | null>(STORAGE_KEY, null);
-  const base = saved?.version === 1 ? saved : create_sample_state();
+  const base = saved?.version === 1 ? { ...saved, pass_claims: saved.pass_claims ?? [] } : create_sample_state();
   return purge_expired_in(base);
 }
 
@@ -347,6 +349,8 @@ export interface registration_input {
   consents: consent_type[];
   preferred_locale: locale_code;
   birth_date: string | null;
+  /** 본인 등록이면 담당자 확인 전까지 승인 대기 (14세 미만은 보호자·담당자 승인) */
+  approval_reason?: visitor_approval_reason | null;
 }
 
 export function register_visitor(input: registration_input): visitor {
@@ -369,6 +373,7 @@ export function register_visitor(input: registration_input): visitor {
     created_at: now,
     updated_at: now,
     deleted_at: null,
+    ...(input.approval_reason ? { approval_status: "pending" as const, approval_reason: input.approval_reason } : {}),
   };
   const consents = input.consents.map((consent_type) => ({
     id: create_id(),
@@ -384,10 +389,109 @@ export function register_visitor(input: registration_input): visitor {
       { ...state, visitors: [new_visitor, ...state.visitors], consents: [...state.consents, ...consents] },
       "visitor.create",
       masked_name(new_visitor),
-      "현장 등록",
+      input.approval_reason ? "본인 등록 (승인 대기)" : "현장 등록",
     ),
   );
   return new_visitor;
+}
+
+/* ---------------- 본인 등록 승인 ---------------- */
+
+export function is_pending(v: visitor | null | undefined): boolean {
+  return v?.approval_status === "pending";
+}
+
+export type approver = { kind: "admin" } | { kind: "guardian"; guardian_id: string };
+
+/**
+ * 승인: 담당자(관리자 웹·스캐너)나, 14세 미만이면 보호자도 할 수 있다.
+ * 보호자가 승인하면 같은 가족으로 묶는다.
+ */
+export function approve_visitor(id: string, by: approver = { kind: "admin" }): boolean {
+  const target = state.visitors.find((v) => v.id === id && !v.deleted_at);
+  if (!target || !is_pending(target)) return false;
+  const guardian = by.kind === "guardian" ? state.visitors.find((v) => v.id === by.guardian_id && !v.deleted_at && !is_pending(v)) : null;
+  if (by.kind === "guardian" && (!guardian || target.approval_reason !== "minor")) return false;
+  const now = new Date().toISOString();
+  const family_id = guardian ? (guardian.family_id ?? create_id()) : target.family_id;
+  const approved_by = guardian ? `guardian:${guardian.id}` : `admin:${state.current_admin.id}`;
+  commit(
+    with_audit(
+      {
+        ...state,
+        visitors: state.visitors.map((v) => {
+          if (v.id === id) return { ...v, approval_status: "approved", approved_by, approved_at: now, family_id, updated_at: now };
+          if (guardian && v.id === guardian.id && !guardian.family_id) return { ...v, family_id, updated_at: now };
+          return v;
+        }),
+      },
+      "visitor.approve",
+      masked_name(target),
+      guardian ? `보호자 승인 (${masked_name(guardian)})` : "담당자 승인",
+    ),
+  );
+  return true;
+}
+
+/** 본인이 패스에서 보낸 삭제 요청. 실제 삭제(휴지통 이동)는 담당자가 한다 */
+export function request_deletion(id: string): void {
+  const target = state.visitors.find((v) => v.id === id && !v.deleted_at);
+  if (!target || target.deletion_requested_at) return;
+  const now = new Date().toISOString();
+  commit(
+    with_audit(
+      { ...state, visitors: state.visitors.map((v) => (v.id === id ? { ...v, deletion_requested_at: now, updated_at: now } : v)) },
+      "visitor.deletion_request",
+      masked_name(target),
+      "본인 요청",
+    ),
+  );
+}
+
+/* ---------------- 새 휴대폰으로 패스 옮기기 (아이디·비밀번호 없이) ---------------- */
+
+export const PASS_CLAIM_MINUTES = 10;
+const CLAIM_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // 헷갈리는 0·O·1·I 제외
+
+/**
+ * 담당자가 만든 1회용 코드. 10분 안에 한 번만 쓸 수 있다.
+ * 같은 분의 이전 코드는 새 코드를 만들면 바로 못 쓰게 된다.
+ */
+export function create_pass_claim(visitor_id: string): pass_claim | null {
+  const target = state.visitors.find((v) => v.id === visitor_id && !v.deleted_at);
+  if (!target) return null;
+  const bytes = crypto.getRandomValues(new Uint8Array(8));
+  const code = Array.from(bytes, (b) => CLAIM_ALPHABET[b % CLAIM_ALPHABET.length]).join("");
+  const claim: pass_claim = {
+    code,
+    visitor_id,
+    expires_at: new Date(Date.now() + PASS_CLAIM_MINUTES * 60_000).toISOString(),
+    used_at: null,
+  };
+  const others = state.pass_claims.filter((c) => c.visitor_id !== visitor_id && new Date(c.expires_at).getTime() > Date.now());
+  commit(with_audit({ ...state, pass_claims: [claim, ...others] }, "pass.claim_create", masked_name(target), "새 휴대폰으로 옮기기"));
+  return claim;
+}
+
+export type pass_claim_result = { status: "ok"; visitor: visitor } | { status: "expired" | "used" | "unknown" };
+
+export function redeem_pass_claim(code: string): pass_claim_result {
+  const claim = state.pass_claims.find((c) => c.code === code.trim().toUpperCase());
+  if (!claim) return { status: "unknown" };
+  if (claim.used_at) return { status: "used" };
+  if (new Date(claim.expires_at).getTime() <= Date.now()) return { status: "expired" };
+  const target = state.visitors.find((v) => v.id === claim.visitor_id && !v.deleted_at);
+  if (!target) return { status: "unknown" };
+  const now = new Date().toISOString();
+  commit(
+    with_audit(
+      { ...state, pass_claims: state.pass_claims.map((c) => (c === claim ? { ...c, used_at: now } : c)) },
+      "pass.claim_use",
+      masked_name(target),
+      "새 휴대폰에서 패스 받음",
+    ),
+  );
+  return { status: "ok", visitor: target };
 }
 
 /* ---------------- 기기 등록 ---------------- */
@@ -619,6 +723,7 @@ export function check_in(qr_token: string, target: check_in_target = null, metho
   const now_iso = now.toISOString();
   const visitor_found = state.visitors.find((v) => v.qr_token === qr_token.trim() && !v.deleted_at);
   if (!visitor_found) return { status: "not_found", visitor: null, checked_in_at: now_iso };
+  if (is_pending(visitor_found)) return { status: "pending", visitor: visitor_found, checked_in_at: now_iso };
 
   let source = state;
   let event: attendance_event | null = null;
@@ -708,6 +813,7 @@ export function check_in(qr_token: string, target: check_in_target = null, metho
 export function check_in_by_place(visitor_id: string, scanned_value: string, now = new Date()): place_check_in_result {
   const visitor_found = state.visitors.find((v) => v.id === visitor_id && !v.deleted_at);
   if (!visitor_found) return { status: "unknown_visitor", event_name: null, place_name: null };
+  if (is_pending(visitor_found)) return { status: "pending", event_name: null, place_name: null };
   const parsed = parse_place_qr_value(scanned_value);
   const target_place: place | undefined = parsed ? state.places.find((p) => p.place_token === parsed.place_token) : undefined;
   if (!parsed || !target_place) return { status: "unknown_place", event_name: null, place_name: null };

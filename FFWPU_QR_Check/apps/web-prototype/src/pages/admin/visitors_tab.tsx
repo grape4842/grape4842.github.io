@@ -1,6 +1,7 @@
 /** 명단: 검색·항목별 필터·가족 필터·정렬·페이지, 수정·삭제(휴지통), CSV, 명찰·스티커 인쇄 */
 
 import { useMemo, useState } from "react";
+import { BLESSING_FIELD_KEY, format_group } from "../../lib/church_fields";
 import {
   append_josa,
   build_csv_filename,
@@ -17,7 +18,7 @@ import { ModalDialog } from "../../components/modal_dialog";
 import { navigate } from "../../lib/router";
 import { format_date_time } from "../../lib/utils";
 import { save_text_file } from "../../lib/platform";
-import { get_visitor_name, record_audit, soft_delete_visitor, use_app_state } from "../../store/store";
+import { get_visitor_name, is_pending, record_audit, soft_delete_visitor, use_app_state } from "../../store/store";
 import { set_print_job, type print_kind } from "./print_queue";
 import { VisitorEditDialog } from "./visitor_edit_dialog";
 
@@ -31,7 +32,7 @@ export function VisitorsTab() {
   const field_schemas = use_app_state((s) => s.organization.field_schemas);
   const member_noun = use_app_state((s) => s.organization.terminology.member_noun);
   const active_fields = useMemo(() => get_active_fields(field_schemas), [field_schemas]);
-  const filter_fields = useMemo(() => active_fields.filter((f) => f.type !== "text"), [active_fields]);
+  const filter_fields = useMemo(() => active_fields.filter((f) => f.type !== "text" || f.key === BLESSING_FIELD_KEY), [active_fields]);
 
   const [query, set_query] = useState("");
   const [filters, set_filters] = useState<Record<string, string>>({});
@@ -41,6 +42,7 @@ export function VisitorsTab() {
   const [deleting, set_deleting] = useState<visitor | null>(null);
   const [include_contact, set_include_contact] = useState(false);
   const [family_filter, set_family_filter] = useState<"" | "linked" | "single">("");
+  const [status_filter, set_status_filter] = useState<"" | "pending" | "deletion">("");
 
   const live_visitors = useMemo(() => visitors.filter((v) => !v.deleted_at), [visitors]);
 
@@ -62,6 +64,8 @@ export function VisitorsTab() {
       for (const [key, value] of Object.entries(filters)) if (value && v.profile_data[key] !== value) return false;
       if (family_filter === "linked" && !v.family_id) return false;
       if (family_filter === "single" && v.family_id) return false;
+      if (status_filter === "pending" && !is_pending(v)) return false;
+      if (status_filter === "deletion" && !v.deletion_requested_at) return false;
       if (!q) return true;
       const in_profile = active_fields.some((f) => (v.profile_data[f.key] ?? "").toLowerCase().includes(q));
       const in_phone =
@@ -75,7 +79,9 @@ export function VisitorsTab() {
       if (sort.key === "attendance_count") return (a.attendance_count - b.attendance_count) * factor;
       return String(a[sort.key] ?? "").localeCompare(String(b[sort.key] ?? "")) * factor;
     });
-  }, [live_visitors, filters, family_filter, query, active_fields, sort]);
+  }, [live_visitors, filters, family_filter, status_filter, query, active_fields, sort]);
+  const pending_count = useMemo(() => live_visitors.filter((v) => is_pending(v)).length, [live_visitors]);
+  const deletion_count = useMemo(() => live_visitors.filter((v) => v.deletion_requested_at).length, [live_visitors]);
 
   // 가족 묶음별 인원 (배지에 "가족 3명")
   const family_sizes = useMemo(() => {
@@ -87,7 +93,7 @@ export function VisitorsTab() {
   const page_count = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const current_page = Math.min(page, page_count);
   const page_rows = filtered.slice((current_page - 1) * PAGE_SIZE, current_page * PAGE_SIZE);
-  const has_filter = !!query.trim() || Object.values(filters).some(Boolean) || !!family_filter;
+  const has_filter = !!query.trim() || Object.values(filters).some(Boolean) || !!family_filter || !!status_filter;
   const go_print = (kind: print_kind) => {
     set_print_job({ kind, ids: filtered.map((v) => v.id) });
     navigate("/print");
@@ -192,6 +198,24 @@ export function VisitorsTab() {
               <option value="single">묶이지 않은 분</option>
             </select>
           </div>
+          <div className="field">
+            <label htmlFor="filter_status" className="field_label">
+              확인할 일
+            </label>
+            <select
+              id="filter_status"
+              className="select"
+              value={status_filter}
+              onChange={(e) => {
+                set_status_filter(e.target.value as typeof status_filter);
+                set_page(1);
+              }}
+            >
+              <option value="">전체</option>
+              <option value="pending">승인 대기 ({pending_count}명)</option>
+              <option value="deletion">삭제 요청 ({deletion_count}명)</option>
+            </select>
+          </div>
         </div>
         <div className="row row_between">
           <p style={{ margin: 0, fontWeight: 700 }} aria-live="polite">
@@ -205,6 +229,7 @@ export function VisitorsTab() {
                 set_query("");
                 set_filters({});
                 set_family_filter("");
+                set_status_filter("");
                 set_page(1);
               }}
             >
@@ -289,9 +314,11 @@ export function VisitorsTab() {
                         field.key === "f_name" ? (
                           <th key={field.key} scope="row" style={{ background: "transparent" }}>
                             {name}
+                            {is_pending(v) ? <span className="badge badge_wait">승인 대기</span> : null}
+                            {v.deletion_requested_at ? <span className="badge badge_danger">삭제 요청</span> : null}
                           </th>
                         ) : (
-                          <td key={field.key}>{v.profile_data[field.key] || "-"}</td>
+                          <td key={field.key}>{(field.key === "f_group" ? format_group(v.profile_data) : v.profile_data[field.key]) || "-"}</td>
                         ),
                       )}
                       <td style={{ whiteSpace: "nowrap" }}>{format_birthday_md(v.birth_date) || "-"}</td>

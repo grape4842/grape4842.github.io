@@ -21,7 +21,6 @@
 ## CSS
 - 글자 크기는 rem/% 기반(브라우저 글자 크기 설정 존중). px 고정 금지.
 - 단위: 0.25rem(4px) 미만은 px, 그 외는 0.25rem 간격의 rem.
-- 색상 HEX는 가능하면 세 자리(`#fff`, `#a7f`).
 - 한·중·일 `word-break: keep-all`, 영문 `overflow-wrap: anywhere`. 고정 `height` 대신 `min-height`.
 
 ## 크로스 브라우징

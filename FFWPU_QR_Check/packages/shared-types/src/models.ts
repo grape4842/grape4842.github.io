@@ -71,7 +71,35 @@ export interface visitor {
   updated_at: iso_datetime;
   /** Soft Delete. 30일 경과 시 파기 배치가 영구 삭제 */
   deleted_at: iso_datetime | null;
+  /**
+   * 본인 등록은 담당자(14세 미만은 보호자 또는 담당자)가 확인하기 전까지 pending.
+   * 값이 없으면 approved로 본다 (현장 등록·기존 명단).
+   */
+  approval_status?: visitor_approval_status;
+  /** pending인 까닭: self(본인 등록) · minor(14세 미만, 보호자·담당자 승인 필요) */
+  approval_reason?: visitor_approval_reason | null;
+  /** 승인한 사람: "admin:<id>" 또는 "guardian:<visitor id>" */
+  approved_by?: string | null;
+  approved_at?: iso_datetime | null;
+  /** 본인이 패스에서 "내 정보 삭제"를 요청한 시각. 담당자가 처리한다 */
+  deletion_requested_at?: iso_datetime | null;
 }
+
+export type visitor_approval_status = "approved" | "pending";
+export type visitor_approval_reason = "self" | "minor";
+
+/** 만 나이 (생일이 지나야 한 살 더함). 생년월일이 없으면 null */
+export function get_age(birth_date: string | null | undefined, now: Date = new Date()): number | null {
+  const match = birth_date ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(birth_date) : null;
+  if (!match) return null;
+  const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
+  let age = now.getFullYear() - year;
+  if (now.getMonth() + 1 < month || (now.getMonth() + 1 === month && now.getDate() < day)) age -= 1;
+  return age;
+}
+
+/** 개인정보보호법: 만 14세 미만은 법정대리인(보호자) 동의가 필요하다 */
+export const GUARDIAN_CONSENT_AGE = 14;
 
 export interface visitor_device {
   id: uuid;

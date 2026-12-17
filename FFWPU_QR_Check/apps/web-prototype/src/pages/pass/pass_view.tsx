@@ -1,9 +1,15 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import {
   FONT_SCALE_OPTIONS,
   LOCALE_LABELS,
   SUPPORTED_LOCALES,
+  INITIAL_PASS_LOOKUP_GUARD,
   build_place_qr_value,
+  get_lock_seconds_left,
+  lookup_pass,
+  normalize_last_four,
+  record_pass_lookup,
+  type pass_lookup_guard,
   get_line_break_style,
   get_minute_code,
   render_welcome_message,
@@ -21,8 +27,11 @@ import { translate, type message_key } from "../../lib/i18n";
 import { speak } from "../../lib/speech";
 import { use_screen_boost, vibrate_failure, vibrate_success } from "../../lib/device_features";
 import {
+  approve_visitor,
   check_in_by_place,
   get_active_theme,
+  is_pending,
+  request_deletion,
   get_visitor_name,
   on_check_in,
   set_visitor_locale,
@@ -32,6 +41,9 @@ import { set_prefs, use_prefs, type color_mode, type font_family } from "../../s
 import type { place_check_in_result } from "../../store/types";
 import { CameraScanner } from "../scanner/camera_scanner";
 import { WelcomePanel } from "./welcome_panel";
+import { BiometricSetup } from "../../components/biometric_setup";
+import { announce } from "../../components/announcer";
+import { read_storage, write_storage } from "../../lib/utils";
 
 interface pass_view_props {
   visitor: visitor;
@@ -56,6 +68,9 @@ export function PassView({ visitor, device_notice }: pass_view_props) {
   const { boost_brightness } = use_prefs();
   const name = get_visitor_name(visitor);
   const [menu_open, set_menu_open] = useState(false);
+  const [guardian_open, set_guardian_open] = useState(false);
+  const [deletion_open, set_deletion_open] = useState(false);
+  const pending = is_pending(visitor);
   const [guide_open, set_guide_open] = useState(false);
   const [wallet_open, set_wallet_open] = useState(false);
   const [place_open, set_place_open] = useState(false);
@@ -76,7 +91,7 @@ export function PassView({ visitor, device_notice }: pass_view_props) {
   useEffect(
     () =>
       on_check_in((event) => {
-        if (event.visitor_id !== visitor.id || event.status === "not_found") return;
+        if (event.visitor_id !== visitor.id || event.status === "not_found" || event.status === "pending") return;
         set_welcome({ status: event.status, attendance_count: event.attendance_count, companion_ids: event.companion_ids ?? [] });
         set_view("pass");
         set_place_open(false);
@@ -121,7 +136,18 @@ export function PassView({ visitor, device_notice }: pass_view_props) {
       </div>
 
       <div id={menu_id} hidden={!menu_open}>
-        <PassMenu locale={locale} on_change_locale={(next) => set_visitor_locale(visitor.id, next)} on_open_guide={() => set_guide_open(true)} />
+        <PassMenu locale={locale} on_change_locale={(next) => set_visitor_locale(visitor.id, next)} on_open_guide={() => set_guide_open(true)}>
+          <BiometricSetup visitor_id={visitor.id} display_name={name} org_name={org.name} t={(key) => t(key)} />
+          {visitor.deletion_requested_at ? (
+            <p className="notice" role="status">
+              {t("deletion_requested")}
+            </p>
+          ) : (
+            <button type="button" className="btn btn_block" onClick={() => set_deletion_open(true)}>
+              {t("deletion_request")}
+            </button>
+          )}
+        </PassMenu>
       </div>
 
       {welcome ? (
@@ -154,6 +180,7 @@ export function PassView({ visitor, device_notice }: pass_view_props) {
         <section className="pass_ticket" style={{ marginTop: "1rem" }} aria-labelledby="pass_heading">
           {theme ? (
             <ThemeBand theme={theme}>
+              <p className="pass_label">{t("pass_title")}</p>
               <h1 id="pass_heading" className="pass_name">
                 {t("greeting", { name })}
               </h1>
@@ -162,6 +189,21 @@ export function PassView({ visitor, device_notice }: pass_view_props) {
           ) : (
             <h1 id="pass_heading">{t("greeting", { name })}</h1>
           )}
+          {pending ? (
+            <div className="notice pending_notice stack" role="status">
+              <p style={{ margin: 0, fontWeight: 800 }}>
+                <span aria-hidden="true">⏳ </span>
+                {t("pending_title")}
+              </p>
+              <p style={{ margin: 0 }}>{visitor.approval_reason === "minor" ? t("pending_minor_body") : t("pending_body")}</p>
+              {visitor.approval_reason === "minor" ? (
+                <button type="button" className="btn btn_block" onClick={() => set_guardian_open(true)}>
+                  <span aria-hidden="true">👪</span>
+                  <span>{t("guardian_open")}</span>
+                </button>
+              ) : null}
+            </div>
+          ) : null}
           <div className="pass_qr_card center stack">
             <p style={{ fontSize: "1.125rem", fontWeight: 700, margin: 0 }}>{t("show_qr")}</p>
             <div className="qr_box">
@@ -212,6 +254,31 @@ export function PassView({ visitor, device_notice }: pass_view_props) {
         <p>{t("wallet_body")}</p>
       </ModalDialog>
 
+      <GuardianDialog open={guardian_open} child={visitor} locale={locale} on_close={() => set_guardian_open(false)} />
+
+      <ModalDialog
+        open={deletion_open}
+        title={t("deletion_title")}
+        on_close={() => set_deletion_open(false)}
+        close_label={t("close")}
+        lang={locale}
+        actions={
+          <button
+            type="button"
+            className="btn btn_danger"
+            onClick={() => {
+              request_deletion(visitor.id);
+              set_deletion_open(false);
+              announce(t("deletion_requested"));
+            }}
+          >
+            {t("deletion_confirm")}
+          </button>
+        }
+      >
+        <p>{t("deletion_body")}</p>
+      </ModalDialog>
+
       <PlaceScanDialog open={place_open} visitor={visitor} locale={locale} on_close={() => set_place_open(false)} />
     </div>
   );
@@ -249,6 +316,7 @@ function PlaceScanDialog({ open, visitor, locale, on_close }: place_scan_dialog_
     if (result.status === "duplicate") return t("place_duplicate", vars);
     if (result.status === "closed") return t("place_closed", vars);
     if (result.status === "stale") return t("place_stale");
+    if (result.status === "pending") return t("place_pending");
     return t("place_unknown");
   })();
   const failed = result && result.status !== "ok" && result.status !== "duplicate";
@@ -292,6 +360,7 @@ interface pass_menu_props {
   locale: locale_code;
   on_change_locale: (locale: locale_code) => void;
   on_open_guide: () => void;
+  children?: ReactNode;
 }
 
 const COLOR_MODES: { value: color_mode; key: message_key }[] = [
@@ -308,7 +377,7 @@ const FONT_FAMILIES: { value: font_family; key: message_key; class_name: string 
 type switch_key = "auto_open_pass" | "boost_brightness" | "vibration";
 const SWITCHES: switch_key[] = ["auto_open_pass", "boost_brightness", "vibration"];
 
-function PassMenu({ locale, on_change_locale, on_open_guide }: pass_menu_props) {
+function PassMenu({ locale, on_change_locale, on_open_guide, children }: pass_menu_props) {
   const prefs = use_prefs();
   const locale_flags = use_app_state((s) => s.organization.locale_flags);
   const t = (key: message_key) => translate(locale, key);
@@ -385,9 +454,106 @@ function PassMenu({ locale, on_change_locale, on_open_guide }: pass_menu_props) 
           ))}
         </div>
       </fieldset>
+      {children}
       <button type="button" className="btn btn_block" onClick={on_open_guide}>
         {t("menu_guide")}
       </button>
     </div>
+  );
+}
+
+/* ---------------- 14세 미만: 보호자 승인 ---------------- */
+
+const LOOKUP_GUARD_KEY = "qr_attendance_pass_lookup_guard";
+
+interface guardian_dialog_props {
+  open: boolean;
+  child: visitor;
+  locale: locale_code;
+  on_close: () => void;
+}
+
+/** 보호자가 아이 휴대폰에서 자기 이름 + 번호 끝 4자리로 승인. 내 정보 찾기와 같은 시도 제한을 쓴다 */
+function GuardianDialog({ open, child, locale, on_close }: guardian_dialog_props) {
+  const t = (key: message_key, vars?: Record<string, string | number>) => translate(locale, key, vars);
+  const visitors = use_app_state((s) => s.visitors);
+  const [name, set_name] = useState("");
+  const [digits, set_digits] = useState("");
+  const [error, set_error] = useState("");
+
+  const submit = () => {
+    const now = Date.now();
+    const guard = read_storage<pass_lookup_guard>(LOOKUP_GUARD_KEY, INITIAL_PASS_LOOKUP_GUARD);
+    const seconds = get_lock_seconds_left(guard, now);
+    if (seconds) {
+      set_error(t("lock_seconds", { seconds }));
+      return;
+    }
+    if (!name.trim() || !normalize_last_four(digits)) {
+      set_error(t("find_phone_invalid"));
+      return;
+    }
+    const adults = visitors.filter((v) => v.id !== child.id && !is_pending(v));
+    const result = lookup_pass(adults, name, digits);
+    write_storage(LOOKUP_GUARD_KEY, record_pass_lookup(guard, result.status, now));
+    if (result.status === "found" && result.match && approve_visitor(child.id, { kind: "guardian", guardian_id: result.match.id })) {
+      announce(t("guardian_done"));
+      set_error("");
+      on_close();
+      return;
+    }
+    set_error(t("guardian_failed"));
+  };
+
+  return (
+    <ModalDialog
+      open={open}
+      title={t("guardian_title")}
+      on_close={on_close}
+      close_label={t("close")}
+      lang={locale}
+      actions={
+        <button type="submit" form="guardian_form" className="btn btn_primary">
+          {t("guardian_submit")}
+        </button>
+      }
+    >
+      <form
+        id="guardian_form"
+        className="stack"
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          submit();
+        }}
+      >
+        <p>{t("guardian_lead")}</p>
+        {error ? (
+          <p className="field_error" role="alert">
+            {error}
+          </p>
+        ) : null}
+        <div className="field">
+          <label htmlFor="guardian_name" className="field_label">
+            {t("find_name")}
+          </label>
+          <input id="guardian_name" className="input" autoComplete="off" value={name} onChange={(e) => set_name(e.target.value)} />
+        </div>
+        <div className="field">
+          <label htmlFor="guardian_digits" className="field_label">
+            {t("find_phone")}
+          </label>
+          <input
+            id="guardian_digits"
+            className="input"
+            inputMode="numeric"
+            autoComplete="off"
+            maxLength={4}
+            value={digits}
+            onChange={(e) => set_digits(e.target.value.replace(/\D/g, "").slice(0, 4))}
+          />
+        </div>
+      </form>
+    </ModalDialog>
   );
 }

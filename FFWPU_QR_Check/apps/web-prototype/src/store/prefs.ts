@@ -8,6 +8,7 @@ import {
   should_reflow_single_column,
   type font_scale_value,
 } from "@qr-attendance/shared-types";
+import type { locale_code } from "@qr-attendance/shared-types";
 import { read_storage, write_storage } from "../lib/utils";
 
 export type color_mode = "system" | "light" | "dark";
@@ -22,6 +23,8 @@ export interface prefs_state {
   font_scale: font_scale_value;
   color_mode: color_mode;
   font_family: font_family;
+  /** 패스를 받기 전(처음 화면·내 정보 찾기)에 고른 언어 */
+  onboarding_locale: locale_code;
   /** 이 기기에 열어 둔 패스 (실제 앱의 '기기에 등록된 패스'에 해당). 주소에는 넣지 않는다. */
   selected_pass_token?: string | null;
   /** 앱을 열면 바로 패스(QR) 화면 */
@@ -42,6 +45,7 @@ const DEFAULT_PREFS: prefs_state = {
   font_scale: "system",
   color_mode: "system",
   font_family: "ud",
+  onboarding_locale: "ko",
   auto_open_pass: true,
   boost_brightness: true,
   vibration: true,

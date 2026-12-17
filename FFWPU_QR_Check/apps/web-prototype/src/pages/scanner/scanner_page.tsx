@@ -7,10 +7,9 @@ import { use_page_title } from "../../components/use_page_title";
 import { speak } from "../../lib/speech";
 import { format_date_time, format_time } from "../../lib/utils";
 import { vibrate_failure, vibrate_success } from "../../lib/device_features";
-import { check_in, get_visitor_name, resolve_scanner_target, use_app_state } from "../../store/store";
+import { approve_visitor, check_in, get_visitor_name, resolve_scanner_target, use_app_state } from "../../store/store";
 import { set_prefs, use_prefs } from "../../store/prefs";
 import type { check_in_result } from "../../store/types";
-import { WelcomePanel } from "../pass/welcome_panel";
 import { CameraScanner } from "./camera_scanner";
 import { RegistrationWizard } from "./registration_wizard";
 
@@ -45,8 +44,13 @@ export function ScannerPage() {
     }
     const next = check_in(token, resolved.target, "scanner");
     set_result(next);
-    if (next.status === "not_found") vibrate_failure();
+    if (next.status === "not_found" || next.status === "pending") vibrate_failure();
     else vibrate_success();
+    if (next.status === "pending") {
+      const pending_name = get_visitor_name(next.visitor);
+      announce(`${pending_name}님은 본인 등록 후 확인을 기다리고 있습니다. 확인 후 승인해 주세요.`);
+      return;
+    }
     if (next.status === "not_found") {
       announce("등록되지 않은 QR 코드입니다.");
       speak("등록되지 않은 QR 코드입니다. 담당자에게 문의해 주세요.", "ko");
@@ -109,9 +113,18 @@ export function ScannerPage() {
 
         <section className="card stack" aria-labelledby="result_heading">
           <h2 id="result_heading">스캔 결과</h2>
-          <ScanResult result={result} on_register={() => set_mode("register")} on_clear={() => set_result(null)} />
+          <ScanResult
+            result={result}
+            on_register={() => set_mode("register")}
+            on_clear={() => set_result(null)}
+            on_approve={(v) => {
+              approve_visitor(v.id);
+              announce(`${get_visitor_name(v)}님을 승인했습니다.`);
+              handle_scan(v.qr_token);
+            }}
+          />
           <button type="button" className="btn btn_block" onClick={() => set_mode("register")}>
-            <span aria-hidden="true">➕</span>
+            <span aria-hidden="true">👤</span>
             <span>처음 오신 분 등록</span>
           </button>
         </section>
@@ -120,63 +133,106 @@ export function ScannerPage() {
   );
 }
 
-function ScanResult({ result, on_register, on_clear }: { result: check_in_result | null; on_register: () => void; on_clear: () => void }) {
+interface scan_result_props {
+  result: check_in_result | null;
+  on_register: () => void;
+  on_clear: () => void;
+  on_approve: (v: visitor) => void;
+}
+
+function ScanResult({ result, on_register, on_clear, on_approve }: scan_result_props) {
   const org = use_app_state((s) => s.organization);
   const fields = useMemo(() => get_active_fields(org.field_schemas).filter((f) => f.key !== "f_name"), [org.field_schemas]);
 
-  if (!result) return <p className="muted">QR을 스캔하면 여기에 이름과 환영 인사가 표시됩니다.</p>;
+  if (!result) return <p className="muted">QR을 네모 안에 맞추면 자동으로 출석 처리됩니다. 결과가 여기에 표시됩니다.</p>;
+
+  const clear_button = (
+    <button type="button" className="btn btn_small" onClick={on_clear}>
+      <span aria-hidden="true">✕</span>
+      <span>결과 지우기</span>
+    </button>
+  );
 
   if (result.status === "not_found" || !result.visitor) {
     return (
-      <div className="notice notice_danger stack">
-        <p style={{ fontWeight: 800, fontSize: "1.25rem", margin: 0 }}>등록되지 않은 QR 코드입니다.</p>
-        <p style={{ margin: 0 }}>QR이 다시 발급되었거나 삭제된 분일 수 있습니다.</p>
-        <button type="button" className="btn btn_primary" onClick={on_register}>
-          새로 등록하기
-        </button>
+      <div className="scan_card scan_card_danger">
+        <h3 className="scan_card_title">
+          <span aria-hidden="true">ⓘ </span>등록되지 않은 QR 코드입니다.
+        </h3>
+        <p>QR이 다시 발급되었거나 삭제된 분일 수 있습니다.</p>
+        <div className="btn_group">
+          <button type="button" className="btn btn_primary btn_small" onClick={on_register}>
+            <span aria-hidden="true">👤</span>
+            <span>새로 등록하기</span>
+          </button>
+          {clear_button}
+        </div>
       </div>
     );
   }
 
   const v = result.visitor;
   const name = get_visitor_name(v);
-  const message =
-    result.status === "ok"
-      ? render_welcome_message(org.welcome_template, "ko", { name })
-      : `${name}님은 ${format_time(result.first_checked_in_at ?? result.checked_in_at)}에 이미 출석했습니다.`;
+  const meta = fields.map((f) => v.profile_data[f.key]).filter(Boolean).join(" · ");
+
+  if (result.status === "pending") {
+    const is_minor = v.approval_reason === "minor";
+    return (
+      <div className="scan_card scan_card_info">
+        <h3 className="scan_card_title">
+          <span aria-hidden="true">⏳ </span>
+          {name}님 · 확인이 필요해요
+        </h3>
+        <p>
+          본인이 직접 등록한 분입니다{is_minor ? " (만 14세 미만, 보호자 동의 확인 필요)" : ""}. 얼굴을 보고 아래 정보가 맞으면 승인해 주세요.
+        </p>
+        <p className="muted">{meta || "입력한 소속·축복 정보 없음"}</p>
+        <div className="btn_group">
+          <button type="button" className="btn btn_primary btn_small" onClick={() => on_approve(v)}>
+            <span aria-hidden="true">✓</span>
+            <span>승인하고 출석 처리</span>
+          </button>
+          {clear_button}
+        </div>
+      </div>
+    );
+  }
+
+  if (result.status === "duplicate") {
+    return (
+      <div className="scan_card scan_card_info">
+        <h3 className="scan_card_title">
+          <span aria-hidden="true">ⓘ </span>이미 출석했습니다
+        </h3>
+        <p>
+          {name}님은 {format_time(result.first_checked_in_at ?? result.checked_in_at)}에 이미 출석했습니다.
+        </p>
+        {clear_button}
+      </div>
+    );
+  }
 
   return (
-    <div className="stack">
-      <WelcomePanel
-        key={`${v.id}_${result.checked_in_at}`}
-        locale="ko"
-        name={name}
-        message={message}
-        status={result.status === "ok" ? "ok" : "duplicate"}
-        attendance_count={v.attendance_count}
-        move_focus={false}
-        heading_tag="h3"
-        close_label="결과 지우기"
-        note={
-          result.companions?.length
-            ? `가족 ${result.companions.map((c) => `${get_visitor_name(c)}(${c.profile_data.f_group ?? "가족"})`).join(", ")}도 함께 출석했습니다.`
-            : null
-        }
-        on_replay={() => speak(render_welcome_message(org.welcome_template, v.preferred_locale, { name }), v.preferred_locale)}
-        on_close={on_clear}
-      />
-      <dl className="stack" style={{ margin: 0 }}>
-        <div className="row" style={{ gap: "0.5rem" }}>
-          <dt className="muted">행사</dt>
-          <dd style={{ margin: 0, fontWeight: 700 }}>{result.event_name ?? "지정 없음"}</dd>
-        </div>
-        {fields.map((f) => (
-          <div key={f.key} className="row" style={{ gap: "0.5rem" }}>
-            <dt className="muted">{f.label}</dt>
-            <dd style={{ margin: 0, fontWeight: 700 }}>{v.profile_data[f.key] || "-"}</dd>
-          </div>
-        ))}
-      </dl>
+    <div className="scan_card scan_card_ok">
+      <h3 className="scan_card_title">
+        <span aria-hidden="true">✓ </span>
+        {name}님 출석 완료
+      </h3>
+      <p>
+        누적 {v.attendance_count}회{meta ? ` · ${meta}` : ""}
+        {result.event_name ? <span className="muted"> ({result.event_name})</span> : null}
+      </p>
+      {result.companions?.length ? (
+        <p className="notice" style={{ fontWeight: 700 }}>
+          <span aria-hidden="true">👶 </span>
+          가족 {result.companions.map((c) => `${get_visitor_name(c)}(${c.profile_data.f_group ?? "가족"})`).join(", ")}도 함께 출석했습니다.
+        </p>
+      ) : null}
+      <button type="button" className="btn btn_small" onClick={() => speak(render_welcome_message(org.welcome_template, v.preferred_locale, { name }), v.preferred_locale)}>
+        <span aria-hidden="true">🔊</span>
+        <span>환영 인사 다시 듣기</span>
+      </button>
+      {clear_button}
     </div>
   );
 }

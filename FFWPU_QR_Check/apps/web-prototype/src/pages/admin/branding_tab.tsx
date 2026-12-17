@@ -341,7 +341,7 @@ function WelcomeSection() {
             onChange={(e) => update_template(code, e.target.value)}
           />
           <p id={`welcome_preview_${code}`} className="field_hint" lang={code}>
-            미리보기: {render_welcome_message(template, code, { name: code === "ko" ? "김민수" : code === "en" ? "Minsu Kim" : "金民秀" })}
+            미리보기: {render_welcome_message(template, code, { name: code === "ko" ? "김민수" : code === "en" ? "Minsu Kim" : code === "fil" ? "Ana Santos" : "金民秀" })}
           </p>
         </div>
       ))}

@@ -16,11 +16,15 @@ interface field_input_props {
   label?: string;
   error?: string | null;
   autofocus?: boolean;
+  /** 선택지 값(저장값)을 화면 언어로 보여 줄 때 */
+  option_label?: (option: string) => string;
+  /** "(필수)" 표시 문구 */
+  required_text?: string;
 }
 
 const OTHER_VALUE = "__other__";
 
-export function FieldInput({ field, value, on_change, label, error, autofocus }: field_input_props) {
+export function FieldInput({ field, value, on_change, label, error, autofocus, option_label = (o) => o, required_text = "(필수)" }: field_input_props) {
   const base_id = useId();
   const error_id = `${base_id}_error`;
   const display_label = label ?? field.label;
@@ -33,7 +37,7 @@ export function FieldInput({ field, value, on_change, label, error, autofocus }:
       <div className="field">
         <label htmlFor={base_id} className="field_label">
           {display_label}
-          {field.required ? <span className="muted"> (필수)</span> : null}
+          {field.required ? <span className="muted"> {required_text}</span> : null}
         </label>
         <input
           id={base_id}
@@ -61,7 +65,7 @@ export function FieldInput({ field, value, on_change, label, error, autofocus }:
     <fieldset aria-describedby={error ? error_id : undefined}>
       <legend className="field_label">
         {display_label}
-        {field.required ? <span className="muted"> (필수)</span> : null}
+        {field.required ? <span className="muted"> {required_text}</span> : null}
       </legend>
       <div className="choice_list">
         {options.map((option, index) => (
@@ -77,7 +81,7 @@ export function FieldInput({ field, value, on_change, label, error, autofocus }:
                 on_change(option);
               }}
             />
-            <span>{option}</span>
+            <span>{option_label(option)}</span>
           </label>
         ))}
         {field.type === "hybrid" ? (

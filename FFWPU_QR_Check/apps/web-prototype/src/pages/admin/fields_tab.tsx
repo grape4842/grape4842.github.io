@@ -21,7 +21,7 @@ import {
 import { announce } from "../../components/announcer";
 import { set_field_schemas, use_app_state } from "../../store/store";
 
-const OTHER_LOCALES: locale_code[] = ["en", "ja", "zh-TW", "zh-CN"];
+const OTHER_LOCALES: locale_code[] = ["en", "ja", "zh-TW", "zh-CN", "fil"];
 
 export function FieldsTab() {
   const schemas = use_app_state((s) => s.organization.field_schemas);

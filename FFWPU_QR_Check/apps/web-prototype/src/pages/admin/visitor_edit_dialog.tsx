@@ -19,13 +19,21 @@ import {
 } from "@qr-attendance/shared-types";
 import { announce } from "../../components/announcer";
 import { FieldInput } from "../../components/field_input";
+import { BlessingInput } from "../../components/blessing_input";
+import { BLESSING_FIELD_KEY, ZONE_FIELD_KEY, can_pick_zone } from "../../lib/church_fields";
+import { ZoneInput } from "../../components/zone_input";
+import { DEPARTMENT_FIELD_KEY } from "@qr-attendance/shared-types";
 import { ModalDialog } from "../../components/modal_dialog";
 import { QrCode } from "../../components/qr_code";
 import { BirthDateInput } from "../../components/birth_date_input";
 import { AttendanceCalendar } from "../../components/attendance_calendar";
 import { format_date_time } from "../../lib/utils";
 import {
+  PASS_CLAIM_MINUTES,
+  approve_visitor,
+  create_pass_claim,
   get_visitor_name,
+  is_pending,
   link_family,
   reissue_qr,
   revoke_device,
@@ -117,15 +125,38 @@ export function VisitorEditDialog({ visitor_id, on_close }: visitor_edit_dialog_
       }
     >
       <div className="stack">
-        {fields.map((field) => (
-          <FieldInput
-            key={`${visitor.id}_${field.key}`}
-            field={field}
-            value={profile[field.key] ?? ""}
-            on_change={(value) => set_profile((p) => ({ ...p, [field.key]: value }))}
-            error={errors[field.key] ?? null}
-          />
-        ))}
+        <StatusNotices visitor={visitor} />
+        {fields.map((field) =>
+          field.key === BLESSING_FIELD_KEY ? (
+            <BlessingInput
+              key={`${visitor.id}_${field.key}`}
+              id_prefix="edit_blessing"
+              show_legend
+              birth_year={birth.year.length === 4 ? Number(birth.year) : null}
+              value={profile[field.key] ?? ""}
+              on_change={(value) => set_profile((p) => ({ ...p, [field.key]: value }))}
+              error={errors[field.key] ?? null}
+            />
+          ) : (
+            <div key={`${visitor.id}_${field.key}`} className="stack">
+              <FieldInput
+                field={field}
+                value={profile[field.key] ?? ""}
+                on_change={(value) =>
+                  set_profile((p) => {
+                    const next = { ...p, [field.key]: value };
+                    if (field.key === DEPARTMENT_FIELD_KEY && !can_pick_zone(value)) next[ZONE_FIELD_KEY] = "";
+                    return next;
+                  })
+                }
+                error={errors[field.key] ?? null}
+              />
+              {field.key === DEPARTMENT_FIELD_KEY && can_pick_zone(profile[DEPARTMENT_FIELD_KEY]) ? (
+                <ZoneInput id="edit_zone" value={profile[ZONE_FIELD_KEY] ?? ""} on_change={(value) => set_profile((p) => ({ ...p, [ZONE_FIELD_KEY]: value }))} />
+              ) : null}
+            </div>
+          ),
+        )}
 
         <BirthDateInput id_prefix="edit_birth" value={birth} on_change={set_birth} errors={birth_errors} legend="생년월일 (모르면 비워 두세요)" />
 
@@ -199,6 +230,8 @@ export function VisitorEditDialog({ visitor_id, on_close }: visitor_edit_dialog_
             ))}
           </ul>
         )}
+
+        <PassTransfer visitor={visitor} />
 
         <h3 style={{ marginTop: "1rem" }}>QR 코드</h3>
         <div className="qr_box" style={{ width: "min(100%, 12rem)", marginLeft: 0 }}>
@@ -364,6 +397,90 @@ function FamilySection({ visitor }: { visitor: visitor }) {
           </p>
         )
       ) : null}
+    </section>
+  );
+}
+
+/* ---------------- 승인 대기·삭제 요청 ---------------- */
+
+function StatusNotices({ visitor }: { visitor: visitor }) {
+  const name = get_visitor_name(visitor);
+  return (
+    <>
+      {is_pending(visitor) ? (
+        <div className="notice stack">
+          <p style={{ margin: 0, fontWeight: 800 }}>
+            <span aria-hidden="true">⏳ </span>
+            {visitor.approval_reason === "minor" ? "만 14세 미만 본인 등록 · 보호자 또는 담당자 승인 필요" : "본인 등록 · 담당자 확인 필요"}
+          </p>
+          <p style={{ margin: 0 }}>등록한 정보가 맞는지 확인한 뒤 승인해 주세요. 승인 전에는 출석할 수 없습니다.</p>
+          <button
+            type="button"
+            className="btn btn_primary"
+            onClick={() => {
+              approve_visitor(visitor.id);
+              announce(`${name}님을 승인했습니다.`);
+            }}
+          >
+            <span aria-hidden="true">✓</span>
+            <span>승인하기</span>
+          </button>
+        </div>
+      ) : visitor.approved_at ? (
+        <p className="muted" style={{ margin: 0 }}>
+          {visitor.approved_by?.startsWith("guardian:") ? "보호자" : "담당자"} 승인 · {format_date_time(visitor.approved_at)}
+        </p>
+      ) : null}
+      {visitor.deletion_requested_at ? (
+        <p className="notice notice_danger" style={{ margin: 0 }}>
+          본인이 {format_date_time(visitor.deletion_requested_at)}에 정보 삭제를 요청했습니다. 확인한 뒤 명단의 삭제 버튼으로 휴지통에 옮겨 주세요.
+        </p>
+      ) : null}
+    </>
+  );
+}
+
+/* ---------------- 새 휴대폰으로 패스 옮기기 ---------------- */
+
+/**
+ * 아이디·비밀번호 없이 패스를 옮긴다: 담당자가 10분짜리 1회용 QR을 띄우고,
+ * 어르신은 새 휴대폰 카메라로 찍기만 하면 된다. 주소의 코드는 한 번 쓰면 끝나고 QR 토큰과 다르다.
+ */
+function PassTransfer({ visitor }: { visitor: visitor }) {
+  const [claim, set_claim] = useState<{ code: string; expires_at: string } | null>(null);
+  const name = get_visitor_name(visitor);
+  const url = claim ? `${window.location.origin}${window.location.pathname}#pass-claim-${claim.code}` : "";
+
+  return (
+    <section className="stack" aria-labelledby="transfer_heading" style={{ marginTop: "1rem" }}>
+      <h3 id="transfer_heading">새 휴대폰으로 패스 옮기기</h3>
+      <p className="muted" style={{ margin: 0 }}>
+        휴대폰을 바꾸셨거나 패스가 사라졌을 때 씁니다. 아이디·비밀번호 없이, 새 휴대폰 카메라로 아래 QR을 찍으면 패스가 열립니다.
+      </p>
+      {claim ? (
+        <>
+          <div className="qr_box" style={{ width: "min(100%, 12rem)", marginLeft: 0 }}>
+            <QrCode value={url} label={`${name}님 패스 옮기기 QR, ${PASS_CLAIM_MINUTES}분 동안 한 번만 쓸 수 있음`} logo_url={null} />
+          </div>
+          <p role="status" style={{ margin: 0 }}>
+            {format_date_time(claim.expires_at)}까지 한 번만 쓸 수 있습니다. 카메라가 없으면 새 휴대폰에서 이 주소를 여세요:{" "}
+            <code style={{ overflowWrap: "anywhere" }}>{url}</code>
+          </p>
+        </>
+      ) : null}
+      <button
+        type="button"
+        className="btn"
+        onClick={() => {
+          const next = create_pass_claim(visitor.id);
+          if (!next) return;
+          set_claim(next);
+          announce(`${name}님 패스 옮기기 QR을 만들었습니다. ${PASS_CLAIM_MINUTES}분 안에 찍어 주세요.`);
+        }}
+      >
+        <span aria-hidden="true">📲</span>
+        <span>{claim ? "QR 새로 만들기" : "패스 옮기기 QR 만들기"}</span>
+      </button>
     </section>
   );
 }

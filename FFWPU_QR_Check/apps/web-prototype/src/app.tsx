@@ -35,12 +35,13 @@ const COLOR_MODE_LABELS: Record<color_mode, string> = { system: "기기 설정",
 export function App() {
   const route = use_route();
   const section = route[0] ?? "";
-  // 오늘 날짜에 맞는 계절·행사 테마 → 버튼·강조 글자·초점 고리 색
-  const theme_hex = use_app_state((s) => get_active_theme(s)?.theme_hex ?? DEFAULT_THEME_HEX);
+  // 앱 기본 색은 천심원 보라(colors.css --csw_purple)로 고정: 버튼·강조 글자·초점 고리.
+  // 계절·행사 테마는 패스 위 그림 띠의 색만 바꾼다 (theme_band.tsx)
+  const theme_hex = DEFAULT_THEME_HEX;
   const tokens = useMemo(() => derive_theme_tokens(theme_hex), [theme_hex]);
   const { color_mode } = use_prefs();
   use_apply_prefs({
-    theme_bg: tokens.theme_bg,
+    theme_bg: "var(--csw_purple)",
     theme_fg: tokens.on_theme,
     accent_light: tokens.accent_text_light,
     accent_dark: tokens.accent_text_dark,
@@ -109,7 +110,7 @@ export function App() {
             <select
               id="color_mode_select"
               className="select"
-              style={{ width: "auto", minHeight: "2.75rem", padding: "0.25rem 0.75rem" }}
+              style={{ width: "auto", minHeight: "2.75rem", padding: "0.25rem 2.5rem 0.25rem 0.75rem", backgroundPosition: "right 0.75rem center" }}
               value={color_mode}
               onChange={(e) => set_prefs({ color_mode: e.target.value as color_mode })}
             >

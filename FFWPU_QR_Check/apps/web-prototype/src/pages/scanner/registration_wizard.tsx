@@ -7,6 +7,8 @@
 import { useMemo, useRef, useState, useEffect } from "react";
 import {
   build_field_question,
+  get_age,
+  GUARDIAN_CONSENT_AGE,
   format_birth_date_full,
   get_active_fields,
   validate_birth_date,
@@ -17,11 +19,20 @@ import {
   validate_profile,
   type consent_type,
   type field_schema,
+  type locale_code,
   type profile_data,
   type visitor,
 } from "@qr-attendance/shared-types";
+import { BLESSING_FIELD_KEY, ZONE_FIELD_KEY, can_pick_zone, is_blessing_possible } from "../../lib/church_fields";
+import { blessing_label, format_birth_for, group_label, rt, type register_key } from "../../lib/register_i18n";
+import { ZoneInput } from "../../components/zone_input";
+import { BlessingInput } from "../../components/blessing_input";
+import { BiometricSetup } from "../../components/biometric_setup";
+import { translate } from "../../lib/i18n";
+import { DEPARTMENT_FIELD_KEY } from "@qr-attendance/shared-types";
 import { FieldInput } from "../../components/field_input";
 import { BirthDateInput, focus_birth_date_part } from "../../components/birth_date_input";
+import { birth_error_text } from "../../lib/register_i18n";
 import { QrCode } from "../../components/qr_code";
 import { announce } from "../../components/announcer";
 import { navigate } from "../../lib/router";
@@ -31,6 +42,41 @@ import { register_visitor, use_app_state } from "../../store/store";
 interface registration_wizard_props {
   on_cancel: () => void;
   on_done: (created: visitor, check_in_now: boolean) => void;
+  /** staff: 현장 담당자가 받아 적기 / self: 방문자가 자기 휴대폰에서 직접 등록 */
+  mode?: "staff" | "self";
+  /** self 모드에서 패스 언어로 저장 */
+  locale?: locale_code;
+}
+
+/** 항목별 질문 문구 (없으면 항목 이름으로 만든다) */
+function get_question(field: field_schema, locale: locale_code): string {
+  if (field.key === "f_name") return rt(locale, "q_name");
+  if (field.key === DEPARTMENT_FIELD_KEY) return rt(locale, "q_group");
+  if (field.key === BLESSING_FIELD_KEY) return rt(locale, "q_blessing");
+  return build_field_question(field.label, field.type);
+}
+
+/** 확인 화면 항목 이름 */
+function get_field_label(field: field_schema, locale: locale_code): string {
+  if (field.key === "f_name") return rt(locale, "label_name");
+  if (field.key === DEPARTMENT_FIELD_KEY) return rt(locale, "label_group");
+  if (field.key === BLESSING_FIELD_KEY) return rt(locale, "label_blessing_status");
+  return field.label;
+}
+
+/** 확인 화면에 보일 값: 소속(구역 덧붙임)·축복은 화면 언어로 */
+function get_field_display(field: field_schema, profile: profile_data, locale: locale_code): string {
+  const value = profile[field.key] ?? "";
+  if (field.key === DEPARTMENT_FIELD_KEY) {
+    const zone = profile[ZONE_FIELD_KEY] ?? "";
+    return value && can_pick_zone(value) && zone ? `${group_label(locale, value)} · ${group_label(locale, zone)}` : group_label(locale, value);
+  }
+  if (field.key === BLESSING_FIELD_KEY) {
+    if (locale === "ko") return value;
+    const key: Record<string, register_key> = { 미축복: "bless_none", "아직 식구 아님": "bless_guest", 축복가정: "bless_blessed" };
+    return key[value] ? rt(locale, key[value]) : blessing_label(locale, value);
+  }
+  return value;
 }
 
 type step =
@@ -47,17 +93,21 @@ interface consent_answers {
   guardian: boolean;
 }
 
-export function RegistrationWizard({ on_cancel, on_done }: registration_wizard_props) {
+export function RegistrationWizard({ on_cancel, on_done, mode = "staff", locale = "ko" }: registration_wizard_props) {
+  const is_self = mode === "self";
+  // 본인 등록은 패스 언어로, 현장 담당자 등록은 한국어로
+  const lang: locale_code = is_self ? locale : "ko";
+  const t = (key: register_key, vars?: Record<string, string | number>) => rt(lang, key, vars);
   const org = use_app_state((s) => s.organization);
   const fields = useMemo(() => get_active_fields(org.field_schemas), [org.field_schemas]);
   const steps: step[] = useMemo(
-    () => [
-      { kind: "consent" },
-      ...fields.map((field) => ({ kind: "field" as const, field })),
-      { kind: "birth" },
-      { kind: "contact" },
-      { kind: "confirm" },
-    ],
+    () => {
+      // 생년월일은 축복 질문 바로 앞에 묻는다 (만 20세 이후의 축복만 고를 수 있게)
+      const field_steps: step[] = fields.map((field) => ({ kind: "field" as const, field }));
+      const blessing_at = field_steps.findIndex((s) => s.kind === "field" && s.field.key === BLESSING_FIELD_KEY);
+      field_steps.splice(blessing_at >= 0 ? blessing_at : field_steps.length, 0, { kind: "birth" });
+      return [{ kind: "consent" }, ...field_steps, { kind: "contact" }, { kind: "confirm" }];
+    },
     [fields],
   );
 
@@ -72,6 +122,7 @@ export function RegistrationWizard({ on_cancel, on_done }: registration_wizard_p
   const heading_ref = useRef<HTMLHeadingElement>(null);
 
   const current = steps[Math.min(index, steps.length - 1)] as step;
+  const birth_year = Number(validate_birth_date(birth).value?.slice(0, 4)) || null;
 
   // 단계가 바뀌면 질문 제목으로 포커스
   useEffect(() => {
@@ -80,24 +131,26 @@ export function RegistrationWizard({ on_cancel, on_done }: registration_wizard_p
 
   const validate_step = (): string | null => {
     if (current.kind === "consent") {
-      if (!consents.personal_info || !consents.sensitive_info) return "필수 동의 두 가지에 모두 체크해 주세요.";
-      if (consents.is_child && !consents.guardian) return "만 14세 미만은 보호자 동의가 필요합니다.";
+      if (!consents.personal_info || !consents.sensitive_info) return t("err_consent");
+      if (consents.is_child && !consents.guardian) return t("err_guardian");
     }
     if (current.kind === "field") {
       const value = normalize_input_value(profile[current.field.key] ?? "");
-      if (current.field.required && !value) return build_field_question(current.field.label, current.field.type);
+      if (current.field.required && !value) return get_question(current.field, lang);
+      if (current.field.key === BLESSING_FIELD_KEY && !value) return t("err_blessing_required");
+      if (current.field.key === BLESSING_FIELD_KEY && !is_blessing_possible(value, birth_year)) return t("err_blessing_age");
     }
     if (current.kind === "birth") {
       const result = validate_birth_date(birth);
       set_birth_errors(result.errors);
       if (result.errors[0]) {
         focus_birth_date_part("reg_birth", result.errors[0].part);
-        return result.errors[0].message;
+        return birth_error_text(lang, result.errors[0]);
       }
     }
     if (current.kind === "contact") {
-      if (contact.phone.trim() && !normalize_phone_number(contact.phone)) return "본인 연락처 형식을 확인해 주세요. 예: 010-1234-5678";
-      if (contact.alt.trim() && !normalize_phone_number(contact.alt)) return "보호자 연락처 형식을 확인해 주세요.";
+      if (contact.phone.trim() && !normalize_phone_number(contact.phone)) return t("err_phone");
+      if (contact.alt.trim() && !normalize_phone_number(contact.alt)) return t("err_alt");
     }
     if (current.kind === "confirm") {
       const errors = validate_profile(org.field_schemas, profile);
@@ -116,17 +169,22 @@ export function RegistrationWizard({ on_cancel, on_done }: registration_wizard_p
     if (current.kind === "confirm") {
       const consent_list: consent_type[] = ["personal_info", "sensitive_info"];
       if (consents.is_child && consents.guardian) consent_list.push("guardian");
+      const birth_value = validate_birth_date(birth).value;
+      const age = get_age(birth_value);
+      // 본인 등록은 담당자 확인 전까지 승인 대기. 만 14세 미만은 보호자 또는 담당자가 승인한다
+      const is_minor = consents.is_child || (age !== null && age < GUARDIAN_CONSENT_AGE);
       const visitor_created = register_visitor({
         profile_data: profile,
         contact_phone: contact.phone,
         contact_phone_alt: contact.alt,
         contact_note: contact.note,
         consents: consent_list,
-        preferred_locale: "ko",
-        birth_date: validate_birth_date(birth).value,
+        preferred_locale: locale,
+        birth_date: birth_value,
+        approval_reason: is_self ? (is_minor ? "minor" : "self") : null,
       });
       set_created(visitor_created);
-      announce("등록이 완료되었습니다.");
+      announce(t("done_announce"));
       return;
     }
     set_index((i) => Math.min(i + 1, steps.length - 1));
@@ -141,18 +199,32 @@ export function RegistrationWizard({ on_cancel, on_done }: registration_wizard_p
   if (created) {
     const name = created.profile_data.f_name ?? "";
     return (
-      <section className="card stack center" aria-labelledby="wizard_done">
+      <section className="card stack center" aria-labelledby="wizard_done" lang={lang}>
         <h1 id="wizard_done" ref={heading_ref} tabIndex={-1}>
-          {name}님 등록 완료
+          {t("done_title", { name })}
         </h1>
-        <p>아래 QR을 휴대폰 패스로 보내거나 명찰·스티커 라벨로 인쇄할 수 있습니다.</p>
-        {created.birth_date ? <p className="muted">생년월일 {format_birth_date_full(created.birth_date)}</p> : null}
+        <p>{is_self ? t("done_body") : "아래 QR을 휴대폰 패스로 보내거나 명찰·스티커 라벨로 인쇄할 수 있습니다."}</p>
+        {created.birth_date ? (
+          <p className="muted">{t("done_birth", { date: lang === "ko" ? format_birth_date_full(created.birth_date) : format_birth_for(lang, created.birth_date) })}</p>
+        ) : null}
         <div className="qr_box">
-          <QrCode value={created.qr_token} label={`${name}님의 출석 QR 코드`} logo_url={org.logo_url} />
+          <QrCode value={created.qr_token} label={t("done_qr_label", { name })} logo_url={org.logo_url} />
         </div>
+        {is_self ? (
+          <div className="stack">
+            {created.approval_reason === "minor" ? (
+              <p className="notice">{t("done_minor")}</p>
+            ) : null}
+            <BiometricSetup visitor_id={created.id} display_name={name} org_name={org.name} t={(key) => translate(lang, key)} />
+            <button type="button" className="btn btn_primary btn_block" onClick={() => on_done(created, false)}>
+              {t("done_open_pass")}
+            </button>
+          </div>
+        ) : (
         <div className="stack">
           <button type="button" className="btn btn_primary btn_block" onClick={() => on_done(created, true)}>
-            지금 바로 출석 처리
+            <span aria-hidden="true">✓</span>
+            <span>지금 바로 출석 처리</span>
           </button>
           <button
             type="button"
@@ -168,6 +240,7 @@ export function RegistrationWizard({ on_cancel, on_done }: registration_wizard_p
             스캔 화면으로
           </button>
         </div>
+        )}
       </section>
     );
   }
@@ -175,9 +248,9 @@ export function RegistrationWizard({ on_cancel, on_done }: registration_wizard_p
   const step_label = `${index + 1} / ${steps.length}`;
 
   return (
-    <section className="card stack" aria-labelledby="wizard_heading">
+    <section className="card stack" aria-labelledby="wizard_heading" lang={lang}>
       <p className="progress_text" style={{ margin: 0 }}>
-        신규 등록 · <span aria-label={`전체 ${steps.length}단계 중 ${index + 1}단계`}>{step_label}</span>
+        {is_self ? t("title_self") : "신규 등록"} · <span aria-label={t("step_of", { total: steps.length, n: index + 1 })}>{step_label}</span>
       </p>
       <div
         aria-hidden="true"
@@ -189,17 +262,17 @@ export function RegistrationWizard({ on_cancel, on_done }: registration_wizard_p
       {current.kind === "consent" ? (
         <>
           <h1 id="wizard_heading" ref={heading_ref} tabIndex={-1}>
-            개인정보 수집에 동의해 주세요
+            {t("consent_title")}
           </h1>
           <div className="notice stack">
             <p style={{ margin: 0 }}>
-              <strong>무엇을</strong> 이름, 소속, 생년월일, 출석 기록, 연락처(선택)
+              <strong>{t("consent_what_label")}</strong> {t("consent_what")}
             </p>
             <p style={{ margin: 0 }}>
-              <strong>왜</strong> 출석 확인과 연락을 위해. 생년월일은 동명이인 구분과 생일 안내에 씁니다.
+              <strong>{t("consent_why_label")}</strong> {t("consent_why")}
             </p>
             <p style={{ margin: 0 }}>
-              <strong>언제까지</strong> 탈퇴 요청 시 또는 삭제 후 30일 이내 파기
+              <strong>{t("consent_until_label")}</strong> {t("consent_until")}
             </p>
           </div>
           <label className="check">
@@ -208,7 +281,7 @@ export function RegistrationWizard({ on_cancel, on_done }: registration_wizard_p
               checked={consents.personal_info}
               onChange={(e) => set_consents({ ...consents, personal_info: e.target.checked })}
             />
-            <span>(필수) 개인정보 수집·이용에 동의합니다.</span>
+            <span>{t("consent_personal")}</span>
           </label>
           <label className="check">
             <input
@@ -216,45 +289,80 @@ export function RegistrationWizard({ on_cancel, on_done }: registration_wizard_p
               checked={consents.sensitive_info}
               onChange={(e) => set_consents({ ...consents, sensitive_info: e.target.checked })}
             />
-            <span>(필수) {org.terminology.org_noun} 출석·소속 정보는 신앙과 관련된 민감정보입니다. 이 정보의 처리에 별도로 동의합니다.</span>
+            <span>{t("consent_sensitive", { org_noun: org.terminology.org_noun })}</span>
           </label>
           <label className="check">
             <input type="checkbox" checked={consents.is_child} onChange={(e) => set_consents({ ...consents, is_child: e.target.checked })} />
-            <span>등록하는 분이 만 14세 미만입니다.</span>
+            <span>{t("consent_child")}</span>
           </label>
           {consents.is_child ? (
             <label className="check">
               <input type="checkbox" checked={consents.guardian} onChange={(e) => set_consents({ ...consents, guardian: e.target.checked })} />
-              <span>(필수) 법정대리인(보호자)으로서 위 내용에 동의합니다.</span>
+              <span>{t("consent_guardian")}</span>
             </label>
           ) : null}
         </>
       ) : null}
 
-      {current.kind === "field" ? (
+      {current.kind === "field" && current.field.key === BLESSING_FIELD_KEY ? (
         <>
           <h1 id="wizard_heading" ref={heading_ref} tabIndex={-1}>
-            {build_field_question(current.field.label, current.field.type)}
+            {get_question(current.field, lang)}
           </h1>
+          <p className="muted">{t("hint_blessing")}</p>
+          <BlessingInput
+            id_prefix="reg_blessing"
+            locale={lang}
+            birth_year={birth_year}
+            value={profile[BLESSING_FIELD_KEY] ?? ""}
+            on_change={(value) => set_profile((p) => ({ ...p, [BLESSING_FIELD_KEY]: value }))}
+          />
+        </>
+      ) : current.kind === "field" ? (
+        <>
+          <h1 id="wizard_heading" ref={heading_ref} tabIndex={-1}>
+            {get_question(current.field, lang)}
+          </h1>
+          {current.field.key === "f_name" ? (
+            <p className="muted">
+              {is_self
+                ? t("hint_name")
+                : "방문자 본인에게 받아 적어 주세요. 동명이인은 등록 후 소속으로 구분됩니다."}
+            </p>
+          ) : current.field.type === "select" ? (
+            <p className="muted">{t("hint_select")}</p>
+          ) : null}
           <div style={{ fontSize: "1.25rem" }}>
             <FieldInput
               key={current.field.key}
               field={current.field}
+              label={get_field_label(current.field, lang)}
+              option_label={(option) => group_label(lang, option)}
+              required_text={t("required")}
               value={profile[current.field.key] ?? ""}
-              on_change={(value) => set_profile((p) => ({ ...p, [current.field.key]: value }))}
+              on_change={(value) =>
+                set_profile((p) => {
+                  const next = { ...p, [current.field.key]: value };
+                  if (current.field.key === DEPARTMENT_FIELD_KEY && !can_pick_zone(value)) next[ZONE_FIELD_KEY] = "";
+                  return next;
+                })}
               error={error}
             />
           </div>
+          {current.field.key === DEPARTMENT_FIELD_KEY && can_pick_zone(profile[DEPARTMENT_FIELD_KEY]) ? (
+            <ZoneInput id="reg_zone" locale={lang} value={profile[ZONE_FIELD_KEY] ?? ""} on_change={(value) => set_profile((p) => ({ ...p, [ZONE_FIELD_KEY]: value }))} />
+          ) : null}
         </>
       ) : null}
 
       {current.kind === "birth" ? (
         <>
           <h1 id="wizard_heading" ref={heading_ref} tabIndex={-1}>
-            생년월일을 알려 주세요
+            {t("q_birth")}
           </h1>
           <BirthDateInput
             id_prefix="reg_birth"
+            locale={lang}
             value={birth}
             on_change={(value) => {
               set_birth(value);
@@ -269,26 +377,26 @@ export function RegistrationWizard({ on_cancel, on_done }: registration_wizard_p
       {current.kind === "contact" ? (
         <>
           <h1 id="wizard_heading" ref={heading_ref} tabIndex={-1}>
-            연락처를 알려 주세요 (선택)
+            {t("q_contact")}
           </h1>
-          <p className="muted">없으면 비워 두고 다음을 누르세요.</p>
+          <p className="muted">{t("hint_contact")}</p>
           <div className="field">
             <label htmlFor="reg_phone" className="field_label">
-              본인 연락처
+              {t("label_phone")}
             </label>
             <input id="reg_phone" className="input" type="tel" inputMode="tel" autoComplete="tel" value={contact.phone} onChange={(e) => set_contact({ ...contact, phone: e.target.value })} />
           </div>
           <div className="field">
             <label htmlFor="reg_alt" className="field_label">
-              보호자·가족 연락처
+              {t("label_alt")}
             </label>
             <input id="reg_alt" className="input" type="tel" inputMode="tel" value={contact.alt} onChange={(e) => set_contact({ ...contact, alt: e.target.value })} />
           </div>
           <div className="field">
             <label htmlFor="reg_note" className="field_label">
-              보호자와의 관계
+              {t("label_note")}
             </label>
-            <input id="reg_note" className="input" placeholder="예: 딸, 배우자" value={contact.note} onChange={(e) => set_contact({ ...contact, note: e.target.value })} />
+            <input id="reg_note" className="input" placeholder={t("placeholder_note")} value={contact.note} onChange={(e) => set_contact({ ...contact, note: e.target.value })} />
           </div>
         </>
       ) : null}
@@ -296,36 +404,39 @@ export function RegistrationWizard({ on_cancel, on_done }: registration_wizard_p
       {current.kind === "confirm" ? (
         <>
           <h1 id="wizard_heading" ref={heading_ref} tabIndex={-1}>
-            입력한 내용을 확인해 주세요
+            {t("confirm_title")}
           </h1>
           <dl className="stack" style={{ margin: 0 }}>
-            {fields.map((field, field_index) => (
+            {fields.map((field) => (
               <div key={field.key} className="row row_between" style={{ borderBottom: "1px solid var(--border_soft)", paddingBottom: "0.5rem" }}>
                 <div>
-                  <dt className="muted">{field.label}</dt>
-                  <dd style={{ margin: 0, fontWeight: 700, fontSize: "1.125rem" }}>{profile[field.key] || "-"}</dd>
+                  <dt className="muted">{get_field_label(field, lang)}</dt>
+                  <dd style={{ margin: 0, fontWeight: 700, fontSize: "1.125rem" }}>{get_field_display(field, profile, lang) || "-"}</dd>
                 </div>
-                <button type="button" className="btn btn_small" onClick={() => set_index(field_index + 1)}>
-                  {field.label} 고치기
+                <button type="button" className="btn btn_small" onClick={() => set_index(steps.findIndex((s) => s.kind === "field" && s.field.key === field.key))}>
+                  <span aria-hidden="true">✎</span>
+                  <span>{t("edit_item", { label: get_field_label(field, lang) })}</span>
                 </button>
               </div>
             ))}
             <div className="row row_between" style={{ borderBottom: "1px solid var(--border_soft)", paddingBottom: "0.5rem" }}>
               <div>
-                <dt className="muted">생년월일</dt>
-                <dd style={{ margin: 0, fontWeight: 700, fontSize: "1.125rem" }}>{format_birth_date_full(validate_birth_date(birth).value) || "-"}</dd>
+                <dt className="muted">{t("label_birth")}</dt>
+                <dd style={{ margin: 0, fontWeight: 700, fontSize: "1.125rem" }}>
+                  {(lang === "ko" ? format_birth_date_full(validate_birth_date(birth).value) : format_birth_for(lang, validate_birth_date(birth).value)) || "-"}
+                </dd>
               </div>
-              <button type="button" className="btn btn_small" onClick={() => set_index(steps.length - 3)}>
-                생년월일 고치기
+              <button type="button" className="btn btn_small" onClick={() => set_index(steps.findIndex((s) => s.kind === "birth"))}>
+                {t("edit_item", { label: t("label_birth") })}
               </button>
             </div>
             <div className="row row_between">
               <div>
-                <dt className="muted">연락처</dt>
+                <dt className="muted">{t("label_contact")}</dt>
                 <dd style={{ margin: 0, fontWeight: 700 }}>{contact.phone || "-"}</dd>
               </div>
               <button type="button" className="btn btn_small" onClick={() => set_index(steps.length - 2)}>
-                연락처 고치기
+                {t("edit_item", { label: t("label_contact") })}
               </button>
             </div>
           </dl>
@@ -340,10 +451,12 @@ export function RegistrationWizard({ on_cancel, on_done }: registration_wizard_p
 
       <div className="btn_group" style={{ marginTop: "0.5rem" }}>
         <button type="button" className="btn" style={{ flex: "1 1 8rem" }} onClick={go_back}>
-          {index === 0 ? "취소" : "이전"}
+          <span aria-hidden="true">‹</span>
+          <span>{index === 0 ? t("btn_cancel") : t("btn_prev")}</span>
         </button>
         <button type="button" className="btn btn_primary" style={{ flex: "2 1 12rem" }} onClick={go_next}>
-          {current.kind === "confirm" ? "등록하기" : "다음"}
+          <span>{current.kind === "confirm" ? t("btn_submit") : t("btn_next")}</span>
+          <span aria-hidden="true">{current.kind === "confirm" ? "✓" : "›"}</span>
         </button>
       </div>
     </section>

@@ -7,7 +7,7 @@
 
 :root {
   --font_scale: 1;
-  /* 기본 틀: 사이트 공통 CSS (public/site/colors.css → font.css → root.css, D:\grape4842.github.io에서 복사)
+  /* 기본 틀: 사이트 공통 CSS (/root/colors.css → /root/font.css → /root/root.css, 복사본 없이 직접 연결. vite.config.ts 참고)
    * 이 파일은 그 위에 덮는 앱 전용 스타일이다. 색은 colors.css 이름을 가져다 쓰고,
    * AAA(7:1)를 못 채우는 곳만 앱 값으로 따로 둔다. light-dark()는 아래 color-scheme을 따른다. */
   --bg_page: var(--high_variable_purple);  /* #edf / #203 */
@@ -58,7 +58,8 @@ body {
 
 :lang(en) { word-break: normal; }
 
-h1, h2, h3 { line-height: 1.35; margin: 0 0 0.75rem; }
+/* root.css 초기화(font: inherit)가 굵기를 지우므로 제목 굵기를 다시 준다 */
+h1, h2, h3 { line-height: 1.35; margin: 0 0 0.75rem; font-weight: 800; }
 h1 { font-size: 1.75rem; }
 h2 { font-size: 1.5rem; }
 h3 { font-size: 1.25rem; }
@@ -478,7 +479,7 @@ dialog::backdrop { background: rgb(0 0 0 / 0.6); }
   overflow: hidden;
   background: var(--bg_card);
 }
-.pass_name { margin: 0; font-size: 1.5rem; line-height: 1.3; }
+.pass_name { margin: 0; font-size: 1.75rem; font-weight: 800; line-height: 1.3; }
 .pass_count { margin: 0.25rem 0 0; font-weight: 700; }
 .pass_qr_card { padding: 1.25rem 1rem; }
 
@@ -692,3 +693,134 @@ dialog::backdrop { background: rgb(0 0 0 / 0.6); }
 
 /* 글자 130% 이상: 한 줄 배치 */
 html.reflow .theme_row { grid-template-columns: minmax(0, 1fr); }
+
+/* =====================================================================
+   방문자 처음 화면·내 정보 찾기 (피그마 2행), 환영 화면, 스캐너 결과 카드
+   ===================================================================== */
+.onboard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  border-radius: 1rem;
+  background: var(--bg_card);
+}
+.onboard_org { margin: 0; font-weight: 800; }
+.onboard_lang { gap: 0.25rem; }
+.select_small { width: auto; min-height: 2.75rem; padding: 0.25rem 2.5rem 0.25rem 0.75rem; }
+.onboard_eyebrow { margin: 1rem 0 0; color: var(--accent); font-weight: 800; font-size: 0.875rem; }
+.onboard_title { margin: 0; font-size: 1.5rem; font-weight: 800; }
+.onboard_choices { list-style: none; margin: 0.5rem 0 0; padding: 0; }
+.onboard_choice {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 4.5rem;
+  padding: 0.75rem 1rem;
+  border: 2px solid transparent;
+  border-radius: 0.75rem;
+  background: var(--bg_subtle);
+  color: var(--text_main);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.onboard_choice:hover { border-color: var(--theme_bg); }
+.onboard_choice:focus-visible { outline: 3px solid var(--focus_inner); outline-offset: 2px; box-shadow: 0 0 0 6px var(--focus_outer); }
+.onboard_choice_icon {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--bg_card);
+}
+.onboard_choice_text { display: flex; flex-direction: column; align-items: flex-start; flex: 1; min-width: 0; }
+.onboard_choice_text strong { font-size: 1.125rem; }
+.onboard_choice_text span { color: var(--text_muted); font-size: 0.875rem; }
+.onboard_footer { margin-top: 2rem; font-size: 0.875rem; }
+.onboard_actions { margin-top: 1.5rem; }
+.btn_text { align-self: flex-start; border-color: transparent; padding-left: 0.25rem; }
+
+.confirm_box { margin: 0; padding: 0.75rem 1rem; border-radius: 0.75rem; background: var(--bg_subtle); }
+.confirm_row { display: grid; grid-template-columns: minmax(4rem, auto) 1fr; gap: 1rem; padding: 0.5rem 0; border-bottom: 1px solid var(--border_soft); }
+.confirm_row:last-child { border-bottom: 0; }
+.confirm_row dt { color: var(--text_muted); }
+.confirm_row dd { margin: 0; font-weight: 800; }
+
+.lock_box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 1.5rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--bg_subtle);
+  text-align: center;
+}
+.lock_icon { font-size: 1.5rem; }
+.lock_seconds { margin: 0; font-size: 2rem; font-weight: 900; line-height: 1.2; }
+.btn_waiting:disabled { border-style: dashed; }
+
+/* 환영 화면: 결과 → 인사 → 누적 횟수 */
+.welcome_icon {
+  background: transparent;
+  color: var(--success);
+  border: 4px solid var(--success);
+}
+.welcome_icon_info { color: var(--accent); border-color: var(--accent); }
+.welcome_result { margin: 0 0 0.75rem; font-size: 1.5rem; }
+.welcome_result_ok { color: var(--success); }
+.welcome_message { margin: 0 0 1rem; font-size: 1.125rem; font-weight: 700; white-space: pre-line; }
+.welcome_count { margin: 0; padding: 0.75rem 1rem; border-radius: 0.75rem; background: var(--bg_subtle); font-weight: 700; }
+
+.pass_label { margin: 0; font-size: 0.875rem; font-weight: 700; }
+
+/* 스캐너 결과 카드 */
+.scan_card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border: 3px solid var(--border_strong);
+  border-radius: 0.75rem;
+  background: var(--bg_card);
+}
+.scan_card p { margin: 0; }
+.scan_card_title { margin: 0; font-size: 1.25rem; }
+.scan_card_ok { border-color: var(--success); }
+.scan_card_ok .scan_card_title { color: var(--success); }
+.scan_card_info { border-color: var(--accent); }
+.scan_card_info .scan_card_title { color: var(--accent); }
+.scan_card_danger { border-color: var(--danger); }
+.scan_card_danger .scan_card_title { color: var(--danger); }
+
+.choice_text { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.choice_hint { font-weight: 400; font-size: 0.875rem; }
+
+/* 내 정보 찾기 방법 고르기 · 승인 대기 · 상태 배지 */
+.choice_row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 0.75rem; }
+.pending_notice { margin: 1rem 1rem 0; border-color: var(--accent); }
+.notice_ok { border-color: var(--success); }
+.badge_wait { color: var(--accent); }
+th .badge { margin-left: 0.5rem; }
+.birth_date_select { width: auto; min-width: 6rem; }
+
+/* 선택 상자 화살표: root.css가 기본 모양을 지우므로 직접 그린다 (입력칸과 구분되게) */
+select.input, select.select {
+  padding-right: 2.75rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%23333' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  background-size: 1rem;
+  cursor: pointer;
+}
+:root[data-theme="dark"] select.input, :root[data-theme="dark"] select.select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%23eee' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+select[aria-invalid="true"] { border-color: var(--danger); border-width: 3px; }
+select.select_small { padding: 0.25rem 2.5rem 0.25rem 0.75rem; background-position: right 0.75rem center; }

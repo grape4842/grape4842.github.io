@@ -54,7 +54,7 @@ create table visitors (
   qr_token_issued_at  timestamptz not null default now(),
   profile_data        jsonb not null default '{}'::jsonb,
   preferred_locale    varchar(5) not null default 'ko'
-                        check (preferred_locale in ('ko', 'en', 'ja', 'zh-TW', 'zh-CN')),
+                        check (preferred_locale in ('ko', 'en', 'ja', 'zh-TW', 'zh-CN', 'fil')),
   attendance_count    integer not null default 0,
   last_checked_in_at  timestamptz,
   created_at          timestamptz not null default now(),
@@ -64,6 +64,12 @@ create table visitors (
   contact_phone_alt   varchar(16),                               -- 보호자·가족 연락처 (선택)
   contact_note        varchar(60),                               -- 예: "딸", "배우자"
   deleted_at          timestamptz,                               -- Soft Delete (30일 휴지통)
+  -- 본인 등록은 담당자(14세 미만은 보호자 또는 담당자) 확인 전까지 pending. 현장 등록은 approved
+  approval_status     varchar(10) not null default 'approved' check (approval_status in ('approved', 'pending')),
+  approval_reason     varchar(10) check (approval_reason in ('self', 'minor')),
+  approved_by         varchar(60),                               -- 'admin:<id>' 또는 'guardian:<visitor id>'
+  approved_at         timestamptz,
+  deletion_requested_at timestamptz,                             -- 본인이 패스에서 삭제 요청한 시각
   constraint profile_data_is_object check (jsonb_typeof(profile_data) = 'object'),
   constraint contact_phone_e164 check (contact_phone is null or contact_phone ~ '^\+[1-9][0-9]{7,14}$'),
   constraint contact_phone_alt_e164 check (contact_phone_alt is null or contact_phone_alt ~ '^\+[1-9][0-9]{7,14}$')
@@ -92,6 +98,17 @@ create table visitor_devices (
 );
 create unique index visitor_devices_active_uq on visitor_devices (visitor_id, device_id) where revoked_at is null;
 create index visitor_devices_device_idx on visitor_devices (device_id) where revoked_at is null;
+
+-- 새 휴대폰으로 패스 옮기기: 담당자가 만든 1회용 코드 (10분, 한 번만). 아이디·비밀번호 대신 쓴다
+create table pass_claims (
+  code        varchar(12) primary key,
+  org_id      uuid not null references organizations(id) on delete cascade,
+  visitor_id  uuid not null references visitors(id) on delete cascade,
+  created_by  uuid,
+  expires_at  timestamptz not null,
+  used_at     timestamptz
+);
+create index pass_claims_visitor_idx on pass_claims (visitor_id) where used_at is null;
 
 -- ---------------------------------------------------------------------
 -- 행사(세션) · 출석 이력

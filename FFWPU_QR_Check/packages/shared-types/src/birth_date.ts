@@ -11,10 +11,16 @@ export interface birth_date_parts {
 
 export type birth_date_part = "year" | "month" | "day";
 
+/** 오류 종류: 화면이 다른 언어로 문구를 만들 때 쓴다 (message는 한국어) */
+export type birth_date_error_code = "required" | "year_range" | "month" | "day" | "future";
+
 export interface birth_date_error {
   /** 어느 칸이 틀렸는지 (초점을 옮길 칸) */
   part: birth_date_part;
+  code: birth_date_error_code;
   message: string;
+  /** year_range: 가장 늦은 해, day: 그 달의 마지막 날 */
+  limit?: number;
 }
 
 export interface birth_date_result {
@@ -38,13 +44,13 @@ function to_number(text: string): number | null {
 
 /**
  * 세 칸 검증. required가 false면 세 칸이 모두 비었을 때 오류 없이 null.
- * 오류 문구는 칸 이름으로 말한다 (예: "태어난 달은 1부터 12 사이로 적어 주세요.").
+ * 오류 문구는 칸 이름으로 말한다 (예: "태어난 달을 골라 주세요.").
  */
 export function validate_birth_date(parts: birth_date_parts, required = true, today = new Date()): birth_date_result {
   const empty = !parts.year.trim() && !parts.month.trim() && !parts.day.trim();
   if (empty) {
     return required
-      ? { value: null, errors: [{ part: "year", message: "생년월일을 적어 주세요." }] }
+      ? { value: null, errors: [{ part: "year", code: "required", message: "생년월일을 적어 주세요." }] }
       : { value: null, errors: [] };
   }
 
@@ -55,20 +61,20 @@ export function validate_birth_date(parts: birth_date_parts, required = true, to
   const day = to_number(parts.day);
 
   if (year === null || parts.year.trim().length !== 4 || year < BIRTH_YEAR_MIN || year > this_year) {
-    errors.push({ part: "year", message: `태어난 해는 ${BIRTH_YEAR_MIN}부터 ${this_year} 사이의 네 자리 숫자로 적어 주세요.` });
+    errors.push({ part: "year", code: "year_range", limit: this_year, message: `태어난 해는 ${BIRTH_YEAR_MIN}부터 ${this_year} 사이의 네 자리 숫자로 적어 주세요.` });
   }
   if (month === null || month < 1 || month > 12) {
-    errors.push({ part: "month", message: "태어난 달은 1부터 12 사이로 적어 주세요." });
+    errors.push({ part: "month", code: "month", message: "태어난 달을 골라 주세요." });
   }
   const max_day = year !== null && month !== null && month >= 1 && month <= 12 ? get_days_in_month(year, month) : 31;
   if (day === null || day < 1 || day > max_day) {
-    errors.push({ part: "day", message: `태어난 날은 1부터 ${max_day} 사이로 적어 주세요.` });
+    errors.push({ part: "day", code: "day", limit: max_day, message: `태어난 날을 골라 주세요. 이 달은 ${max_day}일까지 있어요.` });
   }
   if (errors.length || year === null || month === null || day === null) return { value: null, errors };
 
   const value = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
   const today_key = `${this_year}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-  if (value > today_key) return { value: null, errors: [{ part: "year", message: "오늘 이후 날짜는 적을 수 없습니다." }] };
+  if (value > today_key) return { value: null, errors: [{ part: "year", code: "future", message: "오늘 이후 날짜는 적을 수 없습니다." }] };
   return { value, errors: [] };
 }
 

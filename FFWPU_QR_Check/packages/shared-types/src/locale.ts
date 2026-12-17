@@ -2,7 +2,7 @@
  * 지원 언어, TTS 언어 코드, 환영 문구 템플릿, 글자 크기 옵션.
  */
 
-export const SUPPORTED_LOCALES = ["ko", "en", "ja", "zh-TW", "zh-CN"] as const;
+export const SUPPORTED_LOCALES = ["ko", "en", "ja", "zh-TW", "zh-CN", "fil"] as const;
 export type locale_code = (typeof SUPPORTED_LOCALES)[number];
 
 export const DEFAULT_LOCALE: locale_code = "ko";
@@ -13,10 +13,11 @@ export const LOCALE_LABELS: Record<locale_code, string> = {
   ja: "日本語",
   "zh-TW": "繁體中文(台灣)",
   "zh-CN": "简体中文",
+  fil: "Filipino",
 };
 
 /** 국기 (언어와 1:1이 아니므로 관리자가 바꿀 수 있다) */
-export const FLAG_CODES = ["kr", "us", "gb", "jp", "tw", "hk", "cn"] as const;
+export const FLAG_CODES = ["kr", "us", "gb", "jp", "tw", "hk", "cn", "ph"] as const;
 export type flag_code = (typeof FLAG_CODES)[number];
 
 export const FLAG_LABELS: Record<flag_code, string> = {
@@ -27,6 +28,7 @@ export const FLAG_LABELS: Record<flag_code, string> = {
   tw: "대만",
   hk: "홍콩",
   cn: "중국",
+  ph: "필리핀",
 };
 
 /** 언어별로 고를 수 있는 국기 (첫 번째가 기본값) */
@@ -36,10 +38,11 @@ export const LOCALE_FLAG_OPTIONS: Record<locale_code, flag_code[]> = {
   ja: ["jp"],
   "zh-TW": ["tw", "hk"],
   "zh-CN": ["cn"],
+  fil: ["ph"],
 };
 
 export function get_default_locale_flags(): Record<locale_code, flag_code> {
-  return { ko: "kr", en: "us", ja: "jp", "zh-TW": "tw", "zh-CN": "cn" };
+  return { ko: "kr", en: "us", ja: "jp", "zh-TW": "tw", "zh-CN": "cn", fil: "ph" };
 }
 
 /** Android TextToSpeech / iOS AVSpeechSynthesizer / Web Speech 공용 BCP 47 코드 */
@@ -49,11 +52,12 @@ export const TTS_LANGUAGE: Record<locale_code, string> = {
   ja: "ja-JP",
   "zh-TW": "zh-TW",
   "zh-CN": "zh-CN",
+  fil: "fil-PH",
 };
 
-/** 한·중·일은 단어 단위 줄바꿈, 영문은 긴 단어 강제 줄바꿈 */
+/** 한·중·일은 단어 단위 줄바꿈, 영어·필리핀어는 긴 단어 강제 줄바꿈 */
 export function get_line_break_style(locale: locale_code): { word_break: string; overflow_wrap: string } {
-  return locale === "en"
+  return locale === "en" || locale === "fil"
     ? { word_break: "normal", overflow_wrap: "anywhere" }
     : { word_break: "keep-all", overflow_wrap: "anywhere" };
 }
@@ -71,6 +75,7 @@ export const DEFAULT_WELCOME_TEMPLATE: Record<locale_code, string> = {
   ja: "{name}様、ようこそ！",
   "zh-TW": "{name}，歡迎您！",
   "zh-CN": "{name}，欢迎您！",
+  fil: "Maligayang pagdating, {name}!",
 };
 
 /**

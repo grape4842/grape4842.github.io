@@ -38,12 +38,12 @@ describe("생년월일", () => {
     const result = validate_birth_date({ year: "85", month: "13", day: "40" }, true, TODAY);
     expect(result.value).toBeNull();
     expect(result.errors.map((e) => e.part)).toEqual(["year", "month", "day"]);
-    expect(result.errors[1]?.message).toBe("태어난 달은 1부터 12 사이로 적어 주세요.");
+    expect(result.errors[1]?.message).toBe("태어난 달을 골라 주세요.");
   });
 
   it("윤년·달별 마지막 날", () => {
     expect(validate_birth_date({ year: "2000", month: "2", day: "29" }, true, TODAY).value).toBe("2000-02-29");
-    expect(validate_birth_date({ year: "2001", month: "2", day: "29" }, true, TODAY).errors[0]?.message).toContain("1부터 28");
+    expect(validate_birth_date({ year: "2001", month: "2", day: "29" }, true, TODAY).errors[0]?.message).toContain("28일까지");
   });
 
   it("미래 날짜와 빈 값", () => {
@@ -209,5 +209,22 @@ describe("get_theme_alternative_candidates", () => {
     expect(new Set(list).size).toBe(list.length);
     expect(list.some((hex) => pick_text_color(hex).foreground_hex === "#000000")).toBe(true);
     expect(list.some((hex) => pick_text_color(hex).foreground_hex === "#ffffff")).toBe(true);
+  });
+});
+
+describe("validate_birth_date 오류 종류 (다국어 문구용)", () => {
+  const TODAY_2026 = new Date(2026, 5, 1);
+  it("칸별 오류에 code와 limit이 붙는다", () => {
+    const result = validate_birth_date({ year: "19", month: "", day: "31" }, true, TODAY_2026);
+    expect(result.errors.map((e) => e.code)).toEqual(["year_range", "month"]);
+    expect(result.errors[0]?.limit).toBe(2026);
+  });
+  it("2월 30일은 day 오류, limit은 그 달 마지막 날", () => {
+    const result = validate_birth_date({ year: "1975", month: "2", day: "30" }, true, TODAY_2026);
+    expect(result.errors[0]).toMatchObject({ part: "day", code: "day", limit: 28 });
+  });
+  it("빈 값과 미래 날짜", () => {
+    expect(validate_birth_date({ year: "", month: "", day: "" }, true, TODAY_2026).errors[0]?.code).toBe("required");
+    expect(validate_birth_date({ year: "2026", month: "12", day: "1" }, true, TODAY_2026).errors[0]?.code).toBe("future");
   });
 });

@@ -32,10 +32,20 @@ export interface app_state {
   schedules: event_schedule[];
   /** 장소와 장소 QR */
   places: place[];
+  /** 새 휴대폰으로 패스를 옮기는 1회용 코드 (담당자가 만들어 QR로 보여 준다) */
+  pass_claims: pass_claim[];
   current_admin: { id: string; display_name: string; role: admin_role };
 }
 
-export type check_in_status = "ok" | "duplicate" | "not_found";
+/** pending: 본인 등록 후 담당자 확인 전 (출석으로 세지 않고 스캐너에서 바로 승인할 수 있다) */
+export type check_in_status = "ok" | "duplicate" | "not_found" | "pending";
+
+export interface pass_claim {
+  code: string;
+  visitor_id: string;
+  expires_at: string;
+  used_at: string | null;
+}
 
 /** 이 단말이 출석으로 인정할 대상 */
 export type check_in_target =
@@ -44,7 +54,7 @@ export type check_in_target =
   | null;
 
 /** 방문자가 장소 QR을 찍은 결과 */
-export type place_check_in_status = "ok" | "duplicate" | "unknown_place" | "closed" | "stale" | "unknown_visitor";
+export type place_check_in_status = "ok" | "duplicate" | "unknown_place" | "closed" | "stale" | "unknown_visitor" | "pending";
 
 export interface place_check_in_result {
   status: place_check_in_status;

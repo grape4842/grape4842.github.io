@@ -93,6 +93,18 @@ const FLAGS: Record<flag_code, ReactNode> = {
       <polygon points={star_points(10, 9, 1)} fill="#ffde00" />
     </>
   ),
+  // 필리핀: 위 파랑, 아래 빨강, 왼쪽 흰 삼각형 안에 해와 별 셋
+  ph: (
+    <>
+      <rect width="30" height="10" fill="#0038a8" />
+      <rect y="10" width="30" height="10" fill="#ce1126" />
+      <polygon points="0,0 17.3,10 0,20" fill="#fff" />
+      <circle cx="6" cy="10" r="2.2" fill="#fcd116" />
+      <polygon points={star_points(2, 2.4, 1)} fill="#fcd116" />
+      <polygon points={star_points(2, 17.6, 1)} fill="#fcd116" />
+      <polygon points={star_points(14, 10, 1)} fill="#fcd116" />
+    </>
+  ),
 };
 
 export function FlagIcon({ code }: { code: flag_code }) {

@@ -1,290 +1,811 @@
-body:before {
+@charset "utf-8";
+/* ==========================================================================
+   책벌레의 하극상 번역본 (booklove) 전용 스타일
+   - 목차(.gnb_box / .gnb_list)는 2023년 사이트 디자인을 그대로 옮겼습니다.
+     root.css의 details 규칙(overflow: hidden, ::details-content)이 서랍을 잘라내지 않도록 그 부분만 풀었습니다.
+   - 폭: root.css의 .content_width
+   - 색: light-dark()로 라이트·다크를 함께 정의. 화면 모드는 html[data-theme]의 color-scheme으로 바뀝니다.
+   - 글자 크기·줄 간격·글꼴: 보기 설정이 html에 넣는 변수(--reader_*)를 씁니다.
+   ========================================================================== */
+
+:root {
+	/* 보기 설정 기본값 (js/booklove_settings_early.js가 덮어씀) */
+	--reader_font_scale: 1;
+	--reader_line_scale: 1;      /* 보기 설정 "줄 간격": 기본 줄 간격(2)을 더 넓히는 배율 */
+	--reader_letter_spacing: 0;  /* 보기 설정 "글자 간격": em 단위 숫자(0.05 = 5%) */
+	--reader_base_line_height: 2;
+	--reader_font_family: "KoddiUDOnGothic", "Pretendard Variable", "BIZ-UDPGothic", system-ui, sans-serif;
+	--reader_base_size: clamp(1rem, 0.75rem + 0.75vw, 1.5rem);
+
+	/* 색 */
+	/* 라이트: 일반 도서 같은 크림색 종이(아주 옅은 결 + 바깥 그림자). 다크는 아래 다크 블록에서 바꿈 */
+	--paper_bg: light-dark(#f8f1e1, #030201);
+	--paper_text: light-dark(#2b251c, #ece6da);
+	--paper_shadow: light-dark(#d8c9a8, #655);
+	--paper_texture:
+		repeating-linear-gradient(0deg, rgb(90 70 30 / 0.02) 0 1px, transparent 1px 3px),
+		linear-gradient(#fbf6e9, #f4ead3);
+	--paper_box_shadow: 0 0 0 1px rgb(90 70 30 / 0.08), 0 0.25rem 1rem rgb(0 0 0 / 0.3);
+	--wood_filter: brightness(2) contrast(50%) saturate(150%);
+	--panel_text: light-dark(#000, #f3eee6);
+	--panel_line: light-dark(#000, #d8cfc0);
+	--hover_overlay: light-dark(#fff3, #0003);
+	--button_bg: rgb(51 41 23);
+	--button_text: #fff;
+
+	/* 이미지 */
+	--nav_bg_image: url("../img/bookbg.jpg");
+	--nav_lace_image: url("../img/navrace.png");
+	--feather_image: url("../img/hane.png");
+
+	--touch_size: 3rem; /* 48px, WCAG 2.5.5 AAA(44px) 이상 */
+	--bar_bg: rgb(28 20 9 / 0.88);
+
+	/* 위에 붙는 컨트롤바 높이: root.css가 scroll-padding에 써서
+	   앵커 이동·Tab 이동 때 내용이 바 뒤에 가려지지 않게 합니다(WCAG 2.4.11) */
+	--sticky_header_offset: 5rem;
+}
+
+/* 화면 모드: 시스템 / 라이트(크림색 종이) / 다크 / 양피지 */
+:root[data-theme="light"],
+:root[data-theme="parchment"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+/* 양피지: 누런 바탕, 가장자리로 갈수록 짙어지고 결이 비침. 글자는 짙은 갈색(가장자리에서도 대비 6:1 이상) */
+:root[data-theme="parchment"] {
+	--paper_bg: #ecd9ad;
+	--paper_text: #3b2a16;
+	--paper_shadow: #9a6b33;
+	--paper_texture:
+		repeating-linear-gradient(115deg, rgb(139 90 43 / 0.04) 0 2px, transparent 2px 0.5rem),
+		repeating-linear-gradient(25deg, rgb(139 90 43 / 0.03) 0 1px, transparent 1px 0.75rem),
+		radial-gradient(ellipse at 50% 40%, #f6e7c2 0%, #ebd3a2 55%, #d6b277 100%);
+	--paper_box_shadow: 0 0 1.5rem 0.25rem inset rgb(120 72 24 / 0.55), 0 0.25rem 1rem rgb(0 0 0 / 0.35);
+}
+
+/* 다크 모드 이미지·종이 질감 (light-dark()를 못 쓰는 값)
+   양피지는 밝은 화면이라 기기가 다크 모드여도 밝은 이미지를 씀 */
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme="light"], [data-theme="parchment"]) {
+		--paper_texture: none;
+		--paper_box_shadow: 0 0 1rem 0.5rem inset var(--paper_shadow);
+		--wood_filter: brightness(0.3) saturate(100%) hue-rotate(2deg);
+		--nav_bg_image: url("../img/bookbg_dark_puple.webp");
+		--nav_lace_image: url("../img/navrace_dark.png");
+		--feather_image: url("../img/haned.png");
+	}
+}
+:root[data-theme="dark"] {
+	--paper_texture: none;
+	--paper_box_shadow: 0 0 1rem 0.5rem inset var(--paper_shadow);
+	--wood_filter: brightness(0.3) saturate(100%) hue-rotate(2deg);
+	--nav_bg_image: url("../img/bookbg_dark_puple.webp");
+	--nav_lace_image: url("../img/navrace_dark.png");
+	--feather_image: url("../img/haned.png");
+}
+
+/* 보기 설정: 글꼴 */
+:root[data-reader_font="pretendard"] { --reader_font_family: "Pretendard Variable", system-ui, sans-serif; }
+:root[data-reader_font="serif"] { --reader_font_family: "Noto Serif KR", "Nanum Myeongjo", "AppleMyungjo", "Batang", "BIZ-UDPMincho", serif; }
+:root[data-reader_font="system"] { --reader_font_family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+:root[data-reader_font="pretendard_gov"] { --reader_font_family: "PretendardGOV Variable", "Pretendard Variable", sans-serif; }
+:root[data-reader_font="nanum_barun"] { --reader_font_family: "NanumBarunGothic", "KoddiUDOnGothic", sans-serif; }
+:root[data-reader_font="score_dream"] { --reader_font_family: "S-Core Dream", "KoddiUDOnGothic", sans-serif; }
+:root[data-reader_font="kopub_dotum"] { --reader_font_family: "KoPubWorld Dotum", "KoddiUDOnGothic", sans-serif; }
+:root[data-reader_font="spoqa"] { --reader_font_family: "Spoqa Han Sans Neo", "KoddiUDOnGothic", sans-serif; }
+:root[data-reader_font="chosun_gulim"] { --reader_font_family: "Chosun Gulim Thin", "KoddiUDOnGothic", sans-serif; }
+:root[data-reader_font="chosun_gothic"] { --reader_font_family: "Chosun Gothic Bold", "KoddiUDOnGothic", sans-serif; }
+:root[data-reader_font="kopub_batang"] { --reader_font_family: "KoPubWorld Batang", "Noto Serif KR", "AppleMyungjo", "Batang", serif; }
+:root[data-reader_font="chosun_myeongjo"] { --reader_font_family: "Chosun Shin Myeongjo", "Noto Serif KR", "AppleMyungjo", "Batang", serif; }
+:root[data-reader_font="chosun_bold_myeongjo"] { --reader_font_family: "Chosun Bold Myeongjo", "Noto Serif KR", "AppleMyungjo", "Batang", serif; }
+:root[data-reader_font="chosun_gungseo"] { --reader_font_family: "Chosun Gungseo", "Gungsuh", serif; }
+:root[data-reader_font="chosun_centennial"] { --reader_font_family: "Chosun Centennial", "KoddiUDOnGothic", sans-serif; }
+
+/* ==========================================================================
+   바탕
+   ========================================================================== */
+body {
+	color: var(--paper_text);
+}
+body::before {
 	content: "";
 	position: fixed;
-	display: flex;
-	width:100vw;
-	height: 100dvh;
-	filter: brightness(2) contrast(50%) saturate(150%);
-	background-image:url("../img/wood2.jpg");
-	background-attachment:fixed;
-	background-size:cover;
+	inset: 0;
+	z-index: -1;
+	filter: var(--wood_filter);
+	background: url("../img/wood2.jpg") center / cover fixed;
+}
 
-}
-.width_center {
-	width:90vw;
-	margin:0 auto;
-}
 #jumpbook {
 	position: fixed;
-	width: 95vw;
-	margin:0px auto;
-	left:0px; right:0px;
-	text-align:center;
-	padding:0.5rem 0;
-	background-color:rgb(10 100 0);
-	color:white;
-	z-index: 2;
+	inset-inline: 0;
+	top: -100rem;
+	z-index: 30;
+	inline-size: min(95vw, 40rem);
+	margin-inline: auto;
+	padding: 0.5rem 0;
+	border: 0.25rem solid #0a9600;
+	border-block-start: none;
+	border-radius: 0 0 1.25rem 1.25rem;
+	background-color: #0a6400;
+	color: #fff;
+	text-align: center;
 	transition: top 0.3s;
-	border-radius: 0px 0px 20px 20px;
-	border:5px solid rgba(10 150 0 / 1);
-	border-top:none;
-	top:-100rem;
 }
-#jumpbook:focus {top:0;}
-
-/*i {display:block;}*/
-header, footer {
-	display:flex;
-	justify-content:center;
+#jumpbook:focus-visible {
+	top: 0;
 }
-h1, h2, h3 {text-align:center;}
-h1, h2 {padding:1rem 0rem;}
-h3 {font-size:1.5rem;}
 
-.buttonlist {
+header {
 	display: flex;
 	justify-content: center;
-
+	padding-block: 1rem 0.5rem;
+}
+header h1 {
+	font-size: 0.875rem;
+	font-weight: 400;
+	line-height: 1.6;
+	text-align: center;
+	text-shadow: 0 0 0.5rem light-dark(#fff, #000);
+}
+header .pagetitle {
+	display: block;
+	font-size: 1.25rem;
+	font-weight: 700;
 }
 
-main section > div {
-	line-height: 2rem;
-	padding:2rem;
-	box-shadow: 0px 0px 1rem 0.5rem inset #975;
-	background-color:#f0ece3;
-	margin:7rem auto;
+/* ==========================================================================
+   내비게이션 바: [↓] … [이전] [목차] [다음] … [보기 설정]
+   본문 끝에도 같은 [이전] [목차] [다음]을 한 번 더 둡니다.
+   ========================================================================== */
+.buttonlist {
+	display: grid;
+	grid-template-columns: 1fr auto 1fr;
+	align-items: center;
+	gap: 0.75rem;
+	margin-block: 1rem;
 }
-#firstdiv {margin-top:0px;}
-
-main section > div > div {
-	padding:1rem 0px;
+.buttonlist > #gobottom {
+	justify-self: start;
 }
-.gnb_box {
-	width: 100%;
+.buttonlist > .reader_settings_box {
+	justify-self: end;
+}
+/* 위쪽 컨트롤바([↓] [이전] [목차] [다음] [보기 설정])는 스크롤해도 화면 맨 위에 붙어 있음.
+   transform·filter를 주지 않아야 안쪽 목차 서랍(position: fixed)이 화면 기준으로 열립니다. */
+.buttonlist:not(.buttonlist_bottom) {
+	position: sticky;
+	top: 0;
+	z-index: 9; /* 보기 설정 패널(8)·↑ 버튼(7)·옆 목차(5) 위, 서랍은 이 바 안에서 11 */
+	margin-block: 0.5rem 1rem;
+	padding: 0.5rem 0.75rem;
+	border-radius: 0 0 0.75rem 0.75rem;
+	background-color: var(--bar_bg);
+	box-shadow: 0 0.25rem 0.75rem rgb(0 0 0 / 0.35);
+}
+.buttonlist_bottom > .episode_nav {
+	grid-column: 2;
+}
+.episode_nav {
 	display: flex;
-	position: absolute;
-	top:0px;
+	justify-content: center;
+	align-items: center;
+	gap: 1rem;
 }
-.gnb_box h2 {padding:1rem;}
-.gnb_button {
-	position: absolute;
-	right: 0px;
-	display:flex;
-	border:white solid 1px;
-	justify-content:center;
-	align-items:center;
-	z-index:9999;
-	width:3rem; height:3rem;
-	color:#fff;
-	background-color: rgb(51 41 23);
-	box-shadow: rgb(48 27 5) 0px 0px 3px;
+.prefile,
+.nextfile {
+	display: inline-flex;
+	justify-content: center;
+	align-items: center;
+	min-inline-size: 6rem;
+	min-block-size: var(--touch_size);
+	padding: 0.75rem 1.5rem;
+	border-radius: 0.5rem;
+	background-color: rgba(0 0 0 / 0.5);
+	color: #fff;
+	text-decoration: none;
+	transition: background-color 0.2s;
 }
-.gnb_button h2 + ol {
-	flex-wrap:wrap;
-	display:flex;
-	justify-content: space-around;
+.prefile:hover,
+.nextfile:hover,
+.prefile:focus-visible,
+.nextfile:focus-visible {
+	background-color: rgba(0 0 0 / 0.75);
+	text-decoration: underline wavy;
+	text-underline-offset: 4px;
 }
-.gnb_button img {filter: invert(1);}
+.prefile:visited,
+.nextfile:visited {
+	color: #ddf;
+}
+/* 갈 곳이 없는 이전·다음은 자리만 남기고 숨김(버튼 줄의 크기가 바뀌지 않도록) */
+.episode_nav a[aria-disabled="true"] {
+	visibility: hidden;
+}
 
+/* 좁은 화면: 버튼 줄이 넘치지 않게 간격과 버튼 폭을 줄임 */
+@media (width < 36rem) {
+	.buttonlist {
+		gap: 0.25rem;
+	}
+	.episode_nav {
+		gap: 0.25rem;
+	}
+	.prefile,
+	.nextfile {
+		min-inline-size: 3.5rem;
+		padding-inline: 0.75rem;
+	}
+}
+
+/* ==========================================================================
+   본문: 장 = 종이, 덩어리 = <div>, 줄 = <p>
+   ========================================================================== */
+main {
+	font-size: calc(var(--reader_base_size) * var(--reader_font_scale));
+	/* 단위 없는 배수라서 글자 크기를 키우면 줄 간격도 함께 커짐 */
+	line-height: calc(var(--reader_base_line_height) * var(--reader_line_scale));
+	letter-spacing: calc(var(--reader_letter_spacing) * 1em);
+}
+/* 보기 설정 글꼴: 본문 영역에만 주고 자식은 상속(font.css는 :root:lang(ko)에만 글꼴을 걸음) */
+main {
+	font-family: var(--reader_font_family);
+}
+/* root.css가 모든 요소(*)에 line-height를 주므로 본문 문단은 main의 줄 간격을 물려받게 함 */
+main :where(section, div, p) {
+	line-height: inherit;
+	letter-spacing: inherit;
+}
+main h2 {
+	padding-block: 1rem;
+	font-size: 1rem;
+	text-align: center;
+	text-shadow: 0 0 0.5rem light-dark(#fff, #000);
+}
+main section > div {
+	margin-block: 1rem 4rem;
+	padding: clamp(1.5rem, 5vw, 4rem);
+	box-shadow: var(--paper_box_shadow);
+	background-color: var(--paper_bg);
+	background-image: var(--paper_texture);
+	color: var(--paper_text);
+	content-visibility: auto;
+	contain-intrinsic-size: auto 50rem;
+}
+main section > div h3 {
+	margin-block-end: 1lh;
+	font-size: 1.125em;
+	font-weight: 700;
+	line-height: 1.5;
+	text-align: center;
+}
+/* 덩어리 사이는 한 줄(1lh)만 띄움 */
+main section > div > div + div {
+	margin-block-start: 1lh;
+}
+/* 여러 줄로 된 덩어리의 첫 줄은 한 글자 들여쓰기(문단 시작) */
+main section > div > div:has(> p + p) > p:first-child {
+	text-indent: 1em;
+}
+
+/* 역주: 역자가 단 용어 설명(화 끝). 본문과 구분되도록 테두리 상자로 묶음 */
+.translator_note {
+	margin-block-start: 2lh;
+	padding: 1rem 1.5rem;
+	border: 1px solid var(--paper_text);
+	border-radius: 0.5rem;
+}
+.translator_note h4 {
+	margin-block: 0 0.5rem;
+	font-size: 1em;
+	font-weight: 700;
+}
+.translator_note p {
+	text-indent: 0;
+}
+
+/* ==========================================================================
+   목차 (2023년 디자인)
+   .gnb_box: [목차] 버튼(details), .gnb_list: 왼쪽에서 미끄러져 나오는 서랍(booklist.html)
+   ========================================================================== */
+/* root.css의 details 기본 모양·잘림 해제 */
+.gnb_box,
+.reader_settings_box {
+	border: none;
+	border-radius: 0;
+	overflow: visible;
+}
+/* 목록 메뉴는 내용이 떠 있는(absolute) 드롭다운이라 높이 애니메이션 없이 크기는 auto로 고정하고,
+ * 열기·닫기 모션은 root.css의 페이드·슬라이드를 그대로 씁니다. */
+.gnb_box::details-content {
+	block-size: auto;
+	overflow: visible;
+}
+.gnb_button {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	inline-size: var(--touch_size);
+	block-size: var(--touch_size);
+	padding: 0;
+	border: 1px solid #fff;
+	background-color: var(--button_bg);
+	color: #fff;
+	box-shadow: rgb(48 27 5) 0 0 3px;
+}
+.gnb_button::after {
+	content: none;
+}
+.gnb_button img {
+	inline-size: 1.75rem;
+	block-size: 1.75rem;
+	filter: invert(1);
+}
 .gnb_list {
 	position: fixed;
-	height: 100dvh;
-	top:0px; left:0px;
-	z-index: 5;
-	padding:4rem 1.5rem;
-	background-image:url("../img/bookbg.jpg");
+	top: 0;
+	left: 0;
+	z-index: 11; /* 서랍이 [목차] 버튼과 보기 설정 위를 덮음. 닫기는 안쪽 "목차 닫기" 버튼 */
+	display: flex;
+	flex-direction: column;
+	inline-size: min(22rem, 85vw);
+	block-size: 100dvh;
+	padding: 4rem 1.5rem;
+	background-image: var(--nav_bg_image);
+	color: var(--panel_text);
+	box-shadow: 0 0 5px rgba(0 0 0 / 0.5);
 }
 .gnb_box[open] .gnb_list {
-	animation-duration:0.4s;
-	animation-name:load;
-	animation-fill-mode:forwards;
+	animation: gnb_load 0.4s forwards;
+}
+@keyframes gnb_load {
+	from { left: -100%; }
+	to { left: 0; }
+}
+/* 닫을 때도 부드럽게(booklove.js가 data-closing을 붙였다가 300ms 뒤 닫음) */
+.gnb_box[data-closing="true"] .gnb_list {
+	animation: gnb_unload 0.3s forwards;
+}
+@keyframes gnb_unload {
+	from { left: 0; }
+	to { left: -100%; }
+}
+.gnb_list::before,
+.gnb_list::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	z-index: 500;
+	inline-size: 100%;
+	block-size: 50px;
+	background-image: var(--nav_lace_image);
+	pointer-events: none;
+}
+.gnb_list::before { top: 0; }
+.gnb_list::after { bottom: 0; }
+
+.gnb_close {
+	align-self: flex-end;
+	min-block-size: var(--touch_size);
+	margin-block-end: 0.5rem;
+	padding: 0.5rem 1rem;
+	border: 1px solid var(--panel_line);
+	border-radius: 0.5rem;
+	background-color: transparent;
+	color: var(--panel_text);
 }
 .gnb_list > ol {
-	height: 100%;
-	position: relative;
-	padding:0px;
-	width: 100%;
-	overflow-y: scroll;
+	flex: 1;
+	inline-size: 100%;
+	padding: 0;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	scrollbar-width: none;
 }
 .gnb_list > ol::-webkit-scrollbar {
 	display: none;
 }
-.gnb_list > ol > li {
-	border-radius: 1rem;
-}
-@keyframes load {
-	from {left:-100rem;}
-	to {left:0rem;}
-}
-
-.gnb_list::before, .gnb_list::after {
-	content:'';
-	z-index:500;
-	position: absolute;
-	left:0px;
-	display:flex;
-	width:100%; height:50px;
-	background-image:url("../img/navrace.png");
-}
-.gnb_list:before {
-	top:0px;
-}
-.gnb_list:after {
-	bottom:0px;
-}
 .gnb_list li {
-	margin:3px auto;
-}
-.gnb_list a {
-	display:block;
-	vertical-align:middle;
-	border-top:1px solid black;
-	border-bottom:1px solid black;
-	padding:1rem;
+	margin: 3px auto;
+	list-style: none;
 }
 
-a {
-	text-decoration:transparent;
-	background-color:transparent;
-	display:inline-block;
-	transition-property:text-decoration,text-underline-offset, background, opacity;
-	transition-duration:0.2s;
+/* 부(장) 아코디언 */
+.gnb_part {
+	border: none;
+	border-radius: 0;
 }
-.gnb_list a:before {
-	content:'';
-	transition:0.2s;
-	position:absolute;
-	top:0px; left:0px;
-	width:100%; height:100%;
-	background-color:transparent;
-	display:block;
+.gnb_part > summary {
+	padding: 0.75rem 2.5rem 0.75rem 0.75rem;
+	background-color: transparent;
+	color: var(--panel_text);
 }
-.gnb_list a:after {
-	content:'';
+.gnb_part > summary::after {
+	border-color: var(--panel_text);
+}
+/* 부 제목은 제목(h2)이 아니라 접고 펴는 버튼(summary)의 이름으로만 씀 */
+.gnb_part_title {
+	display: block;
+	font-size: 1rem;
+	font-weight: 700;
+	text-align: center;
+}
+
+/* 화(에피소드) 링크: 위아래 줄, 마우스·포커스 시 밝아지고 깃털이 나타남 */
+.gnb_list li ol a {
+	position: relative;
+	display: block;
+	padding: 1rem;
+	border-block: 1px solid var(--panel_line);
+	color: var(--panel_text);
+	text-decoration: transparent;
+	transition-property: text-decoration, text-underline-offset, background, opacity;
+	transition-duration: 0.2s;
+}
+.gnb_list li ol a::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	left: 0;
+	inline-size: 100%;
+	block-size: 100%;
+	background-color: transparent;
+	transition: 0.2s;
+}
+.gnb_list li ol a::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	right: calc(100% - 46px);
+	inline-size: 46px;
+	block-size: 33px;
+	translate: 0 -50%;
+	opacity: 0;
+	background: var(--feather_image) center / 100% no-repeat;
 	transition: opacity 0.6s ease-out, right 0.4s;
-	opacity:0;
-	position:absolute;
-	right:calc(100% - 46px);
-	width:46px; height:33px;
-	background-image:url("../img/hane.png");
-	background-size:100%;
-	background-repeat:no-repeat;
-	background-position: center center;
+}
+.gnb_list li ol a:hover,
+.gnb_list li ol a:focus-visible {
+	text-decoration: underline wavy;
+	text-underline-offset: 4px;
+}
+.gnb_list li ol a:hover::before,
+.gnb_list li ol a:focus-visible::before {
+	background-color: var(--hover_overlay);
+}
+.gnb_list li ol a:hover::after,
+.gnb_list li ol a:focus-visible::after {
+	right: 5px;
+	opacity: 1;
+}
+.gnb_list a[aria-current="page"] {
+	font-weight: 700;
+}
+.gnb_list a[aria-current="page"]::before {
+	background-color: var(--hover_overlay);
 }
 
-.now {
-	opacity:1;
+/* ==========================================================================
+   넓은 화면 옆 목차 (.gnb_list.side_toc, booklove.js가 본문 뒤에 넣음)
+   root.css에서 1400px 이상은 본문 폭이 60dvw라 양옆 여백이 20dvw씩 남습니다.
+   왼쪽 여백 안에서 본문과 2rem 띄워 늘 펼쳐 둡니다. 서랍(z-index 11)이 열리면 그 위를 덮습니다.
+   긴 제목은 한 줄로 줄이고(…), 전체 제목은 본문 제목에서 봅니다.
+   ========================================================================== */
+.side_toc {
+	display: none;
 }
-a:focus,a:hover {
-	opacity:1;
-	text-decoration:underline wavy #000c;
-	text-underline-offset:4px;
+@media screen and (min-width: 1400px) {
+	.side_toc {
+		display: flex;
+		z-index: 5;
+		inline-size: calc(20dvw - 2rem);
+		padding: 3.5rem 0.75rem;
+	}
+	.side_toc li ol a {
+		overflow: hidden;
+		padding: 0.75rem 1rem;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
 }
-.gnb_list a:focus::after, .gnb_list a:hover::after {
-	opacity:1;
-	right:5px;
+
+/* ==========================================================================
+   보기 설정 (내비게이션 바 오른쪽 아코디언)
+   ========================================================================== */
+.reader_settings_box {
+	position: relative;
+	z-index: 8;
 }
-a:focus:before, a:hover:before {
-	background-color:#fff3;
-	filter: saturate(2);
+.reader_settings_box::details-content {
+	overflow: visible;
 }
-.nextfile, .prefile{
-	background-color: rgba(0 0 0 / 0.5);
-	border-radius: .5rem;
-	padding:1rem 2rem;
-	margin:1rem;
-}
-.nextfile:visited,.prefile:visited {color:#ddf;}
-#gobottom, #gotop {
-	width:3rem;
-	height: 3rem;
-	position:sticky;
-	border:white solid 1px;
-	text-align:center;
-	z-index:5;
+/* 보기 설정 버튼: [목차] 버튼과 같은 네모 아이콘(이름은 숨김 글자 "보기 설정") */
+.reader_settings_button {
 	display: flex;
-	align-items: center;
 	justify-content: center;
-	font-weight: 900;
+	align-items: center;
+	inline-size: var(--touch_size);
+	block-size: var(--touch_size);
+	padding: 0;
+	border: 1px solid #fff;
+	background-color: var(--button_bg);
 	color: #fff;
-	background-color: rgb(51, 41, 23);
-	box-shadow: rgb(48, 27, 5) 0px 0px 3px;
+	box-shadow: rgb(48 27 5) 0 0 3px;
+}
+.reader_settings_button::after {
+	content: none;
+}
+.reader_settings_box[open] > .reader_settings_button {
+	background-color: #5a4626;
+}
+/* 아이콘(svg.icon) 크기·색과 새로고침 아이콘 회전은 root.css */
+/* 펼친 패널: 버튼 오른쪽 끝에 맞춰 아래로 (스크립트가 꺼져 있으면 안내 문구가 같은 자리에) */
+.reader_settings_fallback {
+	position: absolute;
+	top: calc(100% + 0.5rem);
+	right: 0;
+	inline-size: min(calc(100vw - 2rem), 20rem);
+	margin: 0;
+	padding: 1rem 1.25rem;
+	border-radius: 0.5rem;
+	background-color: light-dark(#fffdf8, #1b1712);
+	color: var(--panel_text);
+}
+.reader_settings_form {
+	position: absolute;
+	top: calc(100% + 0.5rem);
+	right: 0;
+	display: grid;
+	gap: 0.25rem;
+	inline-size: min(calc(100vw - 2rem), 20rem);
+	padding: 1rem 1.25rem 1.25rem;
+	border-radius: 0.5rem;
+	background-color: light-dark(#fffdf8, #1b1712);
+	color: var(--panel_text);
+	box-shadow: 0 0.5rem 1.5rem #0006;
+	opacity: 1;
+	translate: 0 0;
+	transition: opacity 0.25s, translate 0.25s;
+}
+@starting-style {
+	.reader_settings_box[open] .reader_settings_form {
+		opacity: 0;
+		translate: 0 -0.5rem;
+	}
+}
+.reader_settings_form label {
+	display: block; /* root.css의 label { display: inline-flex } 대신 */
+	margin-block-start: 0.5rem;
+	font-weight: 700;
+}
+.setting_hint {
+	display: block;
+	font-size: 0.8125em;
+	font-weight: 400;
+}
+.setting_range {
+	margin: 0;
+	font-size: 1rem;
+}
+/* [−] [숫자] [+] [초기화 아이콘] */
+.setting_stepper {
+	display: grid;
+	grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem 2.75rem;
+	gap: 0.25rem;
+}
+.stepper_button {
+	min-block-size: 2.75rem;
+	padding: 0;
+	border: 1px solid var(--gray_line_color);
+	border-radius: 0.5rem;
+	background-color: var(--button_bg);
+	color: #fff;
+	font-size: 1.25rem;
+	font-weight: 700;
+	line-height: 1;
+}
+.stepper_reset {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	min-inline-size: 2.75rem;
+	min-block-size: 2.75rem;
+	padding: 0;
+	border: 1px solid var(--panel_line);
+	border-radius: 0.5rem;
+	background-color: transparent;
+	color: var(--panel_text);
+	white-space: nowrap;
+}
+.stepper_reset:hover {
+	background-color: light-dark(#0000000d, #ffffff1a);
+}
+.setting_stepper input {
+	inline-size: 100%;
+	min-inline-size: 0;
+	min-block-size: 2.75rem;
+	padding-inline: 0.5rem;
+	border: 1px solid var(--gray_line_color);
+	border-radius: 0.5rem;
+	background-color: light-dark(#fff, #2a241d);
+	color: var(--panel_text);
+	font-size: 1rem; /* iOS 사파리가 입력할 때 화면을 확대하지 않도록 16px 이상 */
+	text-align: center;
+	font-variant-numeric: tabular-nums;
+	-moz-appearance: textfield;
+	appearance: textfield;
+}
+/* 숫자 칸의 작은 위아래 화살표는 [−][+]와 겹치므로 숨김(키보드 ↑↓는 그대로 동작) */
+.setting_stepper input::-webkit-inner-spin-button,
+.setting_stepper input::-webkit-outer-spin-button {
+	margin: 0;
+	-webkit-appearance: none;
+}
+.reader_settings_form select {
+	inline-size: 100%;
+	min-block-size: 2.75rem;
+	padding-inline: 0.75rem 2.5rem; /* 오른쪽은 root.css 화살표 자리 */
+	border: 1px solid var(--gray_line_color);
+	border-radius: 0.5rem;
+	background-color: light-dark(#fff, #2a241d);
+	color: var(--panel_text);
+}
+/* 모두 기본값으로: 새로고침 아이콘 버튼, 패널 오른쪽 아래 */
+.reader_settings_form .settings_reset_all {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	justify-self: end;
+	margin-block-start: 0.75rem;
+	inline-size: 2.75rem;
+	min-block-size: 2.75rem;
+	padding: 0;
+	border: 1px solid var(--gray_line_color);
+	border-radius: 0.5rem;
+	background-color: var(--button_bg);
+	color: #fff;
 }
 
-#gobottom{
-	top:1rem;
-	left:1rem;
+/* 보기 설정 패널이 길어져 작은 화면에서 넘치면 패널 안에서 스크롤 */
+.reader_settings_form {
+	max-block-size: calc(100dvh - 6rem);
+	overflow-y: auto;
+	overscroll-behavior: contain;
 }
-#gotop{
+
+/* ==========================================================================
+   목차 화 번호 찾기 (booklove.js가 목차 맨 위에 넣음)
+   ========================================================================== */
+.toc_search {
+	display: grid;
+	gap: 0.25rem;
+	margin-block-end: 0.5rem;
+}
+.toc_search label {
+	display: block; /* root.css의 label { display: inline-flex } 대신 */
+	font-weight: 700;
+}
+.toc_search input {
+	inline-size: 100%;
+	min-block-size: 2.75rem;
+	padding-inline: 0.75rem;
+	border: 1px solid var(--panel_line);
+	border-radius: 0.5rem;
+	background-color: light-dark(#fff, #2a241d);
+	color: var(--panel_text);
+	font-size: 1rem;
+}
+.toc_search_status {
+	margin: 0;
+	font-size: 1rem;
+}
+.toc_search_status:empty {
+	display: none;
+}
+
+/* ==========================================================================
+   장·화 바로 가기 (booklove.js가 만듦): [장 ▾][이동] [화 ▾][이동]
+   ========================================================================== */
+.jump_nav {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 0.75rem 1.5rem;
+	margin-block: 0 1rem;
+	padding: 0.75rem 1rem;
+	border-radius: 0.5rem;
+	background-color: light-dark(#fffdf8, #1b1712);
+	color: var(--panel_text);
+	box-shadow: 0 0.25rem 0.75rem #0003;
+}
+.jump_form {
+	display: grid;
+	flex: 1 1 18rem;
+	grid-template-columns: 1.5rem minmax(0, 1fr) auto; /* 이름 칸을 고정해 두 줄이 가지런히 */
+	align-items: center;
+	gap: 0.5rem;
+	min-inline-size: 0;
+	max-inline-size: 32rem;
+}
+.jump_form label {
+	display: block; /* root.css의 label { display: inline-flex } 대신 */
+	font-weight: 700;
+	white-space: nowrap;
+}
+.jump_form select {
+	inline-size: 100%;
+	min-inline-size: 0;
+	min-block-size: 2.75rem;
+	padding-inline: 0.75rem 2.5rem; /* 오른쪽은 root.css 화살표 자리 */
+	border: 1px solid var(--gray_line_color);
+	border-radius: 0.5rem;
+	background-color: light-dark(#fff, #2a241d);
+	color: var(--panel_text);
+}
+.jump_form button {
+	min-block-size: 2.75rem;
+	padding: 0.25rem 1rem;
+	border: 1px solid var(--gray_line_color);
+	border-radius: 0.5rem;
+	background-color: var(--button_bg);
+	color: #fff;
+	white-space: nowrap;
+}
+/* 바로 가기로 도착한 부·화 제목이 화면 맨 위에 딱 붙지 않게 */
+main h2[id],
+main [id^="ep_"] {
+	scroll-margin-block-start: 1rem; /* 컨트롤바 높이(scroll-padding)에 더해 조금 더 띄움 */
+}
+
+/* ==========================================================================
+   ↓(내비게이션 바 왼쪽, 위쪽에서 아래로) · ↑(화면 오른쪽 아래 고정, 아래쪽에서 위로)
+   ========================================================================== */
+#gotop,
+#gobottom {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	inline-size: var(--touch_size);
+	block-size: var(--touch_size);
+	border: 1px solid #fff;
+	background-color: var(--button_bg);
+	color: #fff;
+	font-weight: 900;
+	text-decoration: none;
+	box-shadow: rgb(48 27 5) 0 0 3px;
+}
+#gotop {
 	position: fixed;
-	bottom:1rem;
-	right:1rem;
+	right: 0.75rem;
+	bottom: 0.75rem;
+	z-index: 7;
 }
 
-/*PC*/
-@media screen and (width >= 1400px) {
-	.width_center {
-		width:55vw;
-	}
-	main section > div {
-		line-height: 3rem;
-		font-size: 2rem;
-		padding:2rem 4rem;
-		margin:7rem auto;
-	}
-	main section > div > div {
-		padding:3rem 0px;
-	}
-	main section :where(div, p) {font-size: 1.5rem;}
-
+footer {
+	display: flex;
+	justify-content: center;
+	padding-block: 2rem 8rem;
+}
+.footerbox .original img {
+	max-inline-size: min(80vw, 24rem);
+	block-size: auto;
 }
 
-/*700px〜1200px iPad*/
-@media (700px <= width < 1400px )  {
-	.width_center {
-		width:70vw;
-		max-width: 980px;
+/* 고대비 모드에서 테두리 유지 */
+@media (forced-colors: active) {
+	main section > div,
+	.gnb_list,
+	.side_toc,
+	.reader_settings_form,
+	.jump_nav,
+	.gnb_button {
+		border: 1px solid CanvasText;
 	}
-
 }
 
-
-
-/*Mobile*/
-@media (340px <= width < 700px ) {
-}
-
-/*watch*/
-@media screen and (330px > width) {
-	.width_center {
-		width:95vw;
+/* 인쇄할 때는 옆 목차를 빼고 본문만 */
+@media print {
+	.side_toc {
+		display: none;
 	}
-
-}
-
-/*darkmode*/
-@media (prefers-color-scheme:dark) {
-	body::before {
-		filter: brightness(0.3) saturate(100%) hue-rotate(2deg);
-	}
-	.gnb_list {background-image:url("../img/bookbg_dark_puple.webp");}
-	.gnb_list::before, .gnb_list::after {
-		background-image:url("../img/navrace.png");
-	}
-	header,footer {background-color:#015;}
-	main section>div {
-		box-shadow: 0px 0px 1rem 0.5rem inset #655;
-		background-color:#030201;
-	}
-	a:focus,a:hover {
-		text-decoration:underline wavy #fffd;
-	}
-	.gnb_list a:after {background-image:url("../img/haned.png");}
-	a:focus:before, a:hover:before {background-color:#0003;}
-	.nextfile:visited,.prefile:visited {color:#ddf;}
-}
-/* 화면 밖 장(chapter)은 보일 때까지 렌더링을 미뤄 첫 로딩을 빠르게 */
-main section > div {
-	content-visibility: auto;
-	contain-intrinsic-size: auto 50rem;
 }

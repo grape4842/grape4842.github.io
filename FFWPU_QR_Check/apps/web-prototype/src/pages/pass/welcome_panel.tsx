@@ -57,16 +57,17 @@ export function WelcomePanel({ locale, message, status, attendance_count, on_rep
         </div>
       ) : null}
       <div style={{ position: "relative", zIndex: 1 }}>
-      <div className="welcome_icon" aria-hidden="true">
-        ✓
+      <div className={`welcome_icon${status === "ok" ? "" : " welcome_icon_info"}`} aria-hidden="true">
+        {status === "ok" ? "✓" : "i"}
       </div>
-      <Heading id="welcome_heading" ref={heading_ref} tabIndex={-1} className="welcome_name">
-        {message}
-      </Heading>
-      <p role="status" style={{ fontSize: "1.25rem", fontWeight: 700 }}>
+      {/* 피그마 순서: 결과 → 환영 인사 → 누적 횟수 */}
+      <Heading id="welcome_heading" ref={heading_ref} tabIndex={-1} className={`welcome_result${status === "ok" ? " welcome_result_ok" : ""}`}>
         {status === "ok" ? t("welcome_done") : t("welcome_duplicate")}
+      </Heading>
+      <p role="status" className="welcome_message">
+        {message}
       </p>
-      {status === "ok" ? <p className="muted">{t("welcome_count", { count: attendance_count })}</p> : null}
+      {status === "ok" ? <p className="welcome_count">{t("welcome_count", { count: attendance_count })}</p> : null}
       {note ? (
         <p className="notice" style={{ fontWeight: 700 }}>
           <span aria-hidden="true">👶 </span>
@@ -81,7 +82,8 @@ export function WelcomePanel({ locale, message, status, attendance_count, on_rep
           </button>
         ) : null}
         <button type="button" className="btn btn_primary btn_block" onClick={on_close}>
-          {close_label ?? t("back_to_pass")}
+          <span aria-hidden="true">⌂</span>
+          <span>{close_label ?? t("back_to_pass")}</span>
         </button>
       </div>
       </div>

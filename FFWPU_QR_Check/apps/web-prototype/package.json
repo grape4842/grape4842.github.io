@@ -7,13 +7,11 @@
     "dev": "vite --host",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host",
-    "typecheck": "tsc --noEmit",
-    "sync:site": "node scripts/sync_site_css.mjs"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@qr-attendance/shared-types": "0.1.0",
     "jsqr": "^1.4.0",
-    "pretendard": "^1.3.9",
     "qrcode": "^1.5.4",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
