@@ -94,7 +94,7 @@ table {overflow-x: scroll;}
 
 }
 .board_open {
-	background: var(--default_purple);
+	background: var(--csw_purple);
 	color:var(--pure_white);
 	margin:1rem auto;
 }
@@ -104,7 +104,7 @@ table {overflow-x: scroll;}
 	margin:0rem auto;
 }
 #value_table_list :where(th, .value_number) {
-	background: var(--default_purple);
+	background: var(--csw_purple);
 	color:var(--pure_white);
 	text-align: center;
 	font-size:1rem!important;
@@ -191,7 +191,7 @@ input[type="checkbox"] {
 	background: var(--alpha_gray);
 }
 .value_label:has(.value_item:checked) {
-	box-shadow: 0px 0px 0px 0.25rem var(--default_purple) inset;
+	box-shadow: 0px 0px 0px 0.25rem var(--csw_purple) inset;
 }
 .value_label:has(.value_item:checked)::after {
 	content: '낙찰';
@@ -362,11 +362,11 @@ tr:has(.auction_item_value:checked) .value_number::after {
 
 /* 온라인 게임 시작: 이 페이지에서 가장 중요한 한 가지 행동 */
 .guide_page .entry_links { display:flex; flex-wrap:wrap; gap:0.75rem; margin:0 0 1rem; }
-.guide_page .entry_links a { display:inline-flex; align-items:center; min-height:3.5rem; padding:0.75rem 1.5rem; border-radius:var(--radius_sm); color:var(--pure_white); background:var(--default_purple); font-size:1.25rem; font-weight:700; text-decoration:none; }
+.guide_page .entry_links a { display:inline-flex; align-items:center; min-height:3.5rem; padding:0.75rem 1.5rem; border-radius:var(--radius_sm); color:var(--pure_white); background:var(--csw_purple); font-size:1.25rem; font-weight:700; text-decoration:none; }
 
 /* 보조 버튼: 사회자 준비 내용·소리·가치관 목록 */
 .guide_page main .game_open { display:inline-flex; align-items:center; gap:0.5rem; min-height:3rem; margin:0; padding:0.5rem 1.25rem; border:2px solid var(--variable_invert_purple); border-radius:var(--radius_sm); font-weight:700; }
-.guide_page main .board_open { margin:0; border-color:var(--default_purple); }
+.guide_page main .board_open { margin:0; border-color:var(--csw_purple); }
 .guide_page main .button_area { flex-wrap:wrap; gap:0.75rem; margin-top:1rem; }
 .guide_page main li .game_open { margin-top:0.75rem; }
 .guide_page main #game_ready_open { margin-top:0.5rem; }

@@ -17,8 +17,11 @@
 	--auction_text: var(--invert_pure_mono);
 	--auction_muted: var(--placeholder);
 	--auction_border: var(--gray_line_color);
-	--auction_accent: light-dark(var(--default_purple), var(--light_purple));
-	--auction_accent_text: light-dark(var(--pure_white), var(--pure_black));
+	/* 테마 색: 천심원 보라(colors.css --csw_purple). 바탕·테두리에 쓰고, 위 글자는 흰색(5.3:1) */
+	--auction_accent: var(--csw_purple);
+	--auction_accent_text: var(--pure_white);
+	/* 테마 색 글자: 보라 그대로는 밝은 카드(3.6:1)·어두운 바탕(3.9:1)에서 흐려 같은 색조로 진하게/밝게 (#fff 7.5:1, #dcf 5.1:1 / #000 9.2:1, #203 8.3:1) */
+	--auction_accent_ink: light-dark(#837, #e8d);
 	--auction_error: var(--warning);
 	--auction_sold: var(--warning);
 	/* 글자 크기: 다섯 단계만 씁니다. */
@@ -634,7 +637,7 @@ html:has(> .board_body) { overflow: hidden; scrollbar-width: none; }
 /* 가치관 목록(board.html): 반투명 보라 칸에 보라 안쪽 테두리 */
 .board_grid { gap: clamp(var(--space_2), 1vw, var(--space_4)); border: 0; background: none; }
 .board_card { border-radius: var(--radius_md); background: var(--transparent_purple); box-shadow: inset 0 0 0 var(--space_1) var(--variable_invert_purple); }
-.board_card[data-status="sold"] { background: var(--alpha_gray); box-shadow: inset 0 0 0 var(--space_1) var(--default_purple); }
+.board_card[data-status="sold"] { background: var(--alpha_gray); box-shadow: inset 0 0 0 var(--space_1) var(--auction_accent); }
 .board_card[data-status="sold"]::after { content: none; }
 .board_card[data-status="current"] { box-shadow: inset 0 0 0 var(--space_1) var(--yellow); }
 @media (max-width: 20rem) {
@@ -667,7 +670,7 @@ html:has(> .board_body) { overflow: hidden; scrollbar-width: none; }
 	/* 마지막 10초 */
 	.auction_timer[data-urgent="true"] .auction_timer_count { animation: auction_pulse 1s ease-in-out infinite; }
 	/* 낙찰 축하 색종이: 한 번만 떨어집니다. */
-	.sold_celebration::before, .sold_celebration::after { content: ""; position: absolute; inset-block-start: -1rem; width: 0.5rem; height: 0.75rem; border-radius: 2px; background: var(--auction_sold); box-shadow: 2rem 3rem 0 var(--light_purple), 5rem 1rem 0 var(--auction_sold), 8rem 4rem 0 var(--light_purple), 11rem 2rem 0 var(--auction_sold), 14rem 5rem 0 var(--light_purple); animation: auction_confetti 2.4s ease-in 1 both; pointer-events: none; }
+	.sold_celebration::before, .sold_celebration::after { content: ""; position: absolute; inset-block-start: -1rem; width: 0.5rem; height: 0.75rem; border-radius: 2px; background: var(--auction_sold); box-shadow: 2rem 3rem 0 var(--auction_accent), 5rem 1rem 0 var(--auction_sold), 8rem 4rem 0 var(--auction_accent), 11rem 2rem 0 var(--auction_sold), 14rem 5rem 0 var(--auction_accent); animation: auction_confetti 2.4s ease-in 1 both; pointer-events: none; }
 	.sold_celebration::before { inset-inline-start: 5%; }
 	.sold_celebration::after { inset-inline-end: 40%; animation-delay: 0.3s; }
 }
@@ -712,12 +715,12 @@ html:has(> .board_body) { overflow: hidden; scrollbar-width: none; }
 .display_join_locked[hidden] { display: none; }
 
 /* 별표: 꼭 사고 싶은 가치(4개까지) */
-.star_icon { width: 1.25rem; height: 1.25rem; -webkit-mask-image: url("../icon/star.svg"); mask-image: url("../icon/star.svg"); color: var(--auction_accent); }
+.star_icon { width: 1.25rem; height: 1.25rem; -webkit-mask-image: url("../icon/star.svg"); mask-image: url("../icon/star.svg"); color: var(--auction_accent_ink); }
 .star_toggle { width: 2.75rem; min-width: 2.75rem; min-height: 2.75rem; padding: 0; border-color: transparent; color: var(--auction_muted); background: transparent; }
 .star_toggle .star_icon { width: 1.5rem; height: 1.5rem; color: currentColor; -webkit-mask-image: url("../icon/star_outline.svg"); mask-image: url("../icon/star_outline.svg"); }
-.star_toggle[aria-pressed="true"] { color: var(--auction_accent); }
+.star_toggle[aria-pressed="true"] { color: var(--auction_accent_ink); }
 .star_toggle[aria-pressed="true"] .star_icon { -webkit-mask-image: url("../icon/star.svg"); mask-image: url("../icon/star.svg"); }
-@media (hover: hover) { .star_toggle:hover { border-color: var(--auction_border); color: var(--auction_accent); } }
+@media (hover: hover) { .star_toggle:hover { border-color: var(--auction_border); color: var(--auction_accent_ink); } }
 /* 표 칸(th)은 표 배치를 지키려고 flex로 바꾸지 않고, 별 단추만 줄 가운데에 맞춥니다. */
 .plan_table tbody th :is(.star_toggle, .star_mark) { vertical-align: middle; margin-inline-end: var(--space_1); }
 .star_toggle { display: inline-flex; }
@@ -727,7 +730,7 @@ html:has(> .board_body) { overflow: hidden; scrollbar-width: none; }
 
 /* 게임 중: 내가 낙찰받은 가치 단추와 상세 창 */
 .my_wins_button { justify-self: stretch; }
-.my_wins_button span { color: var(--auction_accent); }
+.my_wins_button span { color: var(--auction_accent_ink); }
 .my_wins_total { font-weight: 700; }
 .win_detail_list { display: grid; gap: var(--space_3); margin: 0; padding: 0; list-style: none; }
 .win_detail { display: grid; gap: var(--space_1); padding: var(--space_3) var(--space_4); border: 1px solid var(--auction_border); border-inline-start: var(--space_1) solid var(--auction_accent); border-radius: var(--radius_sm); background: var(--auction_soft_surface); }
@@ -738,7 +741,7 @@ html:has(> .board_body) { overflow: hidden; scrollbar-width: none; }
 .win_detail_facts div { display: flex; gap: var(--space_2); }
 .win_detail_facts dt { color: var(--auction_muted); }
 .win_detail_facts dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
-.star_result_list li[data-won="true"] > strong { color: var(--auction_accent); }
+.star_result_list li[data-won="true"] > strong { color: var(--auction_accent_ink); }
 
 /* 결과 화면: 한 단어 나눔 */
 .share_panel { padding: var(--space_4); border: 2px solid var(--auction_accent); border-radius: var(--radius_md); background: var(--auction_card_surface); }
@@ -772,7 +775,7 @@ html:has(> .board_body) { overflow: hidden; scrollbar-width: none; }
 .best_list { display: grid; gap: clamp(0.5rem, 1.25vw, 1.25rem); width: min(100%, 60rem); margin: 0 auto; padding: 0; list-style: none; }
 .best_item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space_2) clamp(1rem, 2vw, 2rem); padding: clamp(0.75rem, 1.5vw, 1.5rem) clamp(1rem, 2vw, 2rem); border: 1px solid var(--gray_line_color); border-inline-start: var(--space_2) solid var(--auction_accent); border-radius: var(--radius_md); background: var(--auction_card_surface); }
 .best_item[data-rank="1"] { border-color: var(--yellow); border-inline-start-color: var(--yellow); box-shadow: var(--shadow_md); }
-.best_rank { font-size: clamp(1.5rem, 3vw, 3rem); font-weight: 700; color: var(--auction_accent); font-variant-numeric: tabular-nums; }
+.best_rank { font-size: clamp(1.5rem, 3vw, 3rem); font-weight: 700; color: var(--auction_accent_ink); font-variant-numeric: tabular-nums; }
 .best_item[data-rank="1"] .best_rank { color: var(--auction_sold); }
 .best_body { display: grid; gap: var(--space_1); min-width: 0; }
 .best_lead, .best_winner { color: var(--auction_muted); font-size: clamp(1rem, 1.25vw, 1.25rem); }
@@ -782,7 +785,7 @@ html:has(> .board_body) { overflow: hidden; scrollbar-width: none; }
 /* 한 단어 구름: 많이 나온 단어(--word_scale 1)일수록 크고 진하게 */
 .word_cloud { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; align-content: center; gap: var(--space_2) clamp(1rem, 2vw, 2.5rem); min-height: 0; margin: 0; padding: 0; list-style: none; }
 .word_item { font-size: calc(clamp(1.25rem, 1.75vw, 2rem) + var(--word_scale, 0) * clamp(1.5rem, 4vw, 5rem)); font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
-.word_item[data-tone="0"] { color: var(--auction_accent); }
+.word_item[data-tone="0"] { color: var(--auction_accent_ink); }
 .word_item[data-tone="1"] { color: var(--auction_text); }
 .word_item[data-tone="2"] { color: var(--auction_sold); }
 .word_item[data-tone="3"] { color: light-dark(var(--dark_purple), var(--light_purple)); }
