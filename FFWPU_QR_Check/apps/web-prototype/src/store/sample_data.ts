@@ -9,7 +9,6 @@ import {
   build_occurrence_key,
   derive_theme_tokens,
   fit_stamp_color,
-  get_default_locale_flags,
   get_schedule_window,
   type attendance_event,
   type attendance_log,
@@ -154,7 +153,6 @@ export function create_sample_state(now = new Date()): app_state {
       { id: "stamp_dove", name: "청년대학부", shape: "dove", color_hex: fit_stamp_color("#1565c0") },
       { id: "stamp_heart", name: "영아부", shape: "heart", color_hex: fit_stamp_color("#d81b60") },
     ],
-    locale_flags: get_default_locale_flags(),
     created_at: iso_now,
     updated_at: iso_now,
   };

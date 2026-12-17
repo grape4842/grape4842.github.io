@@ -42,7 +42,7 @@ export function BirthDateInput({ value, on_change, errors, legend, large = false
   if (value.day && !days.includes(String(Number(value.day)))) days.push(value.day);
   const select_props = (part: "month" | "day") => ({
     id: `${base}_${part}`,
-    className: "select birth_date_select",
+    className: "select birth_date_select select_digits_2",
     value: value[part] ? String(Number(value[part])) : "",
     "aria-invalid": has_error(part) ? true : undefined,
     onChange: (e: ChangeEvent<HTMLSelectElement>) => on_change({ ...value, [part]: e.target.value }),
@@ -58,7 +58,7 @@ export function BirthDateInput({ value, on_change, errors, legend, large = false
         <div className="birth_date_part">
           <input
             id={`${base}_year`}
-            className="input"
+            className="input input_digits_4"
             type="text"
             inputMode="numeric"
             pattern="[0-9]*"
@@ -66,7 +66,6 @@ export function BirthDateInput({ value, on_change, errors, legend, large = false
             maxLength={4}
             value={value.year}
             aria-invalid={has_error("year") ? true : undefined}
-            style={{ width: "6rem" }}
             onChange={(e) => on_change({ ...value, year: e.target.value.replace(/\D/g, "").slice(0, 4) })}
           />
           <label htmlFor={`${base}_year`} className="field_label">
@@ -75,7 +74,7 @@ export function BirthDateInput({ value, on_change, errors, legend, large = false
         </div>
         <div className="birth_date_part">
           <select {...select_props("month")} autoComplete="bday-month">
-            <option value="">{rt(locale, "select_placeholder")}</option>
+            <option value="">--</option>
             {MONTHS.map((m) => (
               <option key={m} value={m}>
                 {m}
@@ -88,7 +87,7 @@ export function BirthDateInput({ value, on_change, errors, legend, large = false
         </div>
         <div className="birth_date_part">
           <select {...select_props("day")} autoComplete="bday-day">
-            <option value="">{rt(locale, "select_placeholder")}</option>
+            <option value="">--</option>
             {days.map((d) => (
               <option key={d} value={d}>
                 {d}

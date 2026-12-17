@@ -8,8 +8,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   DEFAULT_THEME_HEX,
-  FLAG_LABELS,
-  LOCALE_FLAG_OPTIONS,
   LOCALE_LABELS,
   STAMP_SHAPES,
   STAMP_SHAPE_LABELS,
@@ -26,7 +24,6 @@ import {
   type stamp_design,
 } from "@qr-attendance/shared-types";
 import { announce } from "../../components/announcer";
-import { FlagIcon } from "../../components/flag_icon";
 import { StampMark } from "../../components/stamp_mark";
 import { Icon, type icon_name } from "../../components/icons";
 import { ThemeBand } from "../../components/theme_band";
@@ -524,7 +521,7 @@ export function StampSection() {
     <section className="card stack" aria-labelledby="stamp_heading">
       <h2 id="stamp_heading">출석 달력 도장</h2>
       <p className="muted">
-        출석한 날 방문자 패스의 달력에 찍히는 도장입니다. 식구는 패스의 설정에서 이 중 하나를 고르고, 행사나 반복 일정에 도장을 정해 두면 그 도장이 먼저 찍힙니다.
+        출석한 날 방문자 패스의 달력에 찍히는 도장입니다. 식구는 패스의 출석 달력 화면에서 이 중 하나를 고르고, 행사나 반복 일정에 도장을 정해 두면 그 도장이 먼저 찍힙니다.
         그림을 올리면(PNG·SVG·WebP·JPG, 300KB 이하) 모양 대신 그림이 찍힙니다. 첫 번째 도장이 기본입니다.
       </p>
       <ul className="stack" style={{ listStyle: "none", padding: 0, margin: 0 }}>
@@ -533,10 +530,7 @@ export function StampSection() {
           return (
             <li key={stamp.id} className="stack list_row">
               <div className="row">
-                <span className="stamp_preview stamp_preview_light">
-                  <StampMark design={stamp} size={2.5} />
-                </span>
-                <span className="stamp_preview stamp_preview_dark">
+                <span className="stamp_preview">
                   <StampMark design={stamp} size={2.5} />
                 </span>
                 <div className="field" style={{ flex: "1 1 10rem" }}>
@@ -658,46 +652,3 @@ export function StampSection() {
 
 /* ---------------- 언어 국기 ---------------- */
 
-export function LocaleFlagSection() {
-  const flags = use_app_state((s) => s.organization.locale_flags);
-  return (
-    <section className="card stack" aria-labelledby="flag_heading">
-      <h2 id="flag_heading">언어 선택에 보이는 국기</h2>
-      <p className="muted">방문자 패스의 언어 목록에서 언어 이름 옆에 보이는 국기입니다. 국기가 여럿인 언어만 고를 수 있습니다.</p>
-      {SUPPORTED_LOCALES.map((code) => {
-        const options = LOCALE_FLAG_OPTIONS[code];
-        if (options.length < 2) {
-          return (
-            <p key={code} className="row" style={{ margin: 0, gap: "0.5rem" }}>
-              <FlagIcon code={flags[code]} />
-              <span lang={code}>{LOCALE_LABELS[code]}</span>
-              <span className="muted">· {FLAG_LABELS[flags[code]]}</span>
-            </p>
-          );
-        }
-        return (
-          <fieldset key={code}>
-            <legend lang={code}>{LOCALE_LABELS[code]}</legend>
-            <div className="choice_list">
-              {options.map((flag) => (
-                <label key={flag} className="choice">
-                  <input
-                    type="radio"
-                    name={`flag_${code}`}
-                    checked={flags[code] === flag}
-                    onChange={() => {
-                      update_organization({ locale_flags: { ...flags, [code]: flag } }, "locale_flag.update");
-                      announce(`${LOCALE_LABELS[code]} 국기를 ${FLAG_LABELS[flag]}(으)로 바꿨습니다.`);
-                    }}
-                  />
-                  <FlagIcon code={flag} />
-                  <span>{FLAG_LABELS[flag]}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-        );
-      })}
-    </section>
-  );
-}

@@ -4,7 +4,7 @@
  */
 
 import type { field_schema, profile_data, terminology } from "./field_schema";
-import type { flag_code, locale_code, welcome_template } from "./locale";
+import type { locale_code, welcome_template } from "./locale";
 import type { seasonal_theme, stamp_design } from "./theme";
 
 export type uuid = string;
@@ -28,9 +28,7 @@ export interface organization {
   /** 계절·행사 테마 (기간에 맞는 테마가 theme_hex를 대신한다) */
   seasonal_themes: seasonal_theme[];
   /** 출석 달력 도장 (첫 번째가 기본) */
-  stamp_designs: stamp_design[];
-  /** 언어 선택에 함께 보여 줄 국기 */
-  locale_flags: Record<locale_code, flag_code>;
+  stamp_designs: stamp_design[];
   created_at: iso_datetime;
   updated_at: iso_datetime;
 }

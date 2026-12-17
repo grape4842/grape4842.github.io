@@ -11,7 +11,7 @@ import react from "@vitejs/plugin-react";
  * - 개발·미리보기 서버: 아래 플러그인이 같은 주소를 사이트 루트 폴더의 파일로 돌려준다.
  */
 const SITE_DIR = process.env.SITE_DIR ?? resolve(fileURLToPath(new URL(".", import.meta.url)), "..", "..", "..");
-const SITE_FILE = /^\/root\/(colors|font|root|map)\.css$|^\/font\/|^\/icon\/country_flags\/[A-Z]{2}\.(gif|png|jpg)$/;
+const SITE_FILE = /^\/root\/(colors|font|root|map)\.css$|^\/font\/|^\/icon\/country_flags\/[A-Z]{2}\.(gif|png|jpg|svg)$/;
 const MIME: Record<string, string> = {
   ".css": "text/css; charset=utf-8",
   ".woff2": "font/woff2",
@@ -19,6 +19,7 @@ const MIME: Record<string, string> = {
   ".ttf": "font/ttf",
   ".otf": "font/otf",
   ".gif": "image/gif",
+  ".svg": "image/svg+xml",
   ".png": "image/png",
   ".jpg": "image/jpeg",
 };

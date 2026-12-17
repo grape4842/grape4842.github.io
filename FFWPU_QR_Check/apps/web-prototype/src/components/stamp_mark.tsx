@@ -60,7 +60,7 @@ export function StampMark({ design, size = 2 }: stamp_mark_props) {
       aria-hidden="true"
       focusable="false"
     >
-      <g transform="rotate(-8 20 20)">{SHAPES[design.shape](design.color_hex)}</g>
+      <g>{SHAPES[design.shape](design.color_hex)}</g>
     </svg>
   );
 }

@@ -93,7 +93,10 @@ describe("필리핀어 지원", () => {
     expect(m.is_supported_locale("fil")).toBe(true);
     expect(m.TTS_LANGUAGE.fil).toBe("fil-PH");
     expect(m.render_welcome_message({}, "fil", { name: "Ana" })).toBe("Maligayang pagdating, Ana!");
-    expect(m.get_default_locale_flags().fil).toBe("ph");
+    expect(m.LOCALE_FLAG.fil).toBe("ph");
+    expect(m.LOCALE_FLAG.en).toBe("us");
+    expect(m.LOCALE_FLAG["zh-TW"]).toBe("tw");
+    expect(m.FLAG_FILES[m.LOCALE_FLAG.ko]).toBe("KR.svg");
     expect(m.get_line_break_style("fil").word_break).toBe("normal");
   });
 });

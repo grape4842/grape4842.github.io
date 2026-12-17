@@ -39,6 +39,9 @@ import { RegistrationWizard } from "../scanner/registration_wizard";
 import { BirthDateInput } from "../../components/birth_date_input";
 import { authenticate_biometric, has_biometric_link, is_biometric_available } from "../../lib/biometric";
 import { Icon } from "../../components/icons";
+import { SettingsLayer } from "../../components/settings_layer";
+import { LanguagePicker } from "../../components/language_picker";
+import { DisplaySettings } from "../../components/display_settings";
 
 type screen = "home" | "find" | "register";
 
@@ -83,24 +86,10 @@ function OnboardingHome({ locale, on_pick, on_demo_pick }: { locale: locale_code
     <div className="page page_narrow onboard">
       <div className="row row_between">
         <p className="onboard_org">{org_name}</p>
-        <div className="row onboard_lang">
-          <label htmlFor={lang_id}>
-            <Icon name="language" />
-            <span className="a11y_txt">Language / 언어</span>
-          </label>
-          <select
-            id={lang_id}
-            className="select select_small"
-            value={locale}
-            onChange={(e) => set_prefs({ onboarding_locale: e.target.value as locale_code })}
-          >
-            {SUPPORTED_LOCALES.map((code) => (
-              <option key={code} value={code} lang={code}>
-                {LOCALE_LABELS[code]}
-              </option>
-            ))}
-          </select>
-        </div>
+        <SettingsLayer label={t("menu_button")}>
+          <LanguagePicker legend="Language / 언어" value={locale} on_change={(next) => set_prefs({ onboarding_locale: next })} />
+          <DisplaySettings locale={locale} />
+        </SettingsLayer>
       </div>
       <p className="onboard_eyebrow">{t("pass_label")}</p>
       <h1 className="onboard_title">{t("onboard_heading")}</h1>
@@ -401,7 +390,7 @@ function FindMyInfo({ locale, on_back, on_register }: find_props) {
             </p>
             <input
               id="find_digits"
-              className="input"
+              className="input input_digits_4"
               inputMode="numeric"
               autoComplete="off"
               maxLength={4}

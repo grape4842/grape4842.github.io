@@ -261,7 +261,7 @@ export function RegistrationWizard({ on_cancel, on_done, mode = "staff", locale 
       </p>
       <div
         aria-hidden="true"
-        style={{ height: "0.5rem", borderRadius: "999px", background: "var(--bg_subtle)", overflow: "hidden" }}
+        style={{ height: "0.5rem", borderRadius: "100vmax", background: "var(--bg_subtle)", overflow: "hidden" }}
       >
         <div style={{ width: `${((index + 1) / steps.length) * 100}%`, height: "100%", background: "var(--theme_bg)" }} />
       </div>

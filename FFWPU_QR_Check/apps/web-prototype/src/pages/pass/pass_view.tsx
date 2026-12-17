@@ -41,7 +41,8 @@ import type { place_check_in_result } from "../../store/types";
 import { CameraScanner } from "../scanner/camera_scanner";
 import { WelcomePanel } from "./welcome_panel";
 import { Icon } from "../../components/icons";
-import { Reveal } from "../../components/reveal";
+import { SettingsLayer } from "../../components/settings_layer";
+import { LanguagePicker } from "../../components/language_picker";
 import { DisplaySettings } from "../../components/display_settings";
 import { StampMark } from "../../components/stamp_mark";
 import { BiometricSetup } from "../../components/biometric_setup";
@@ -70,14 +71,6 @@ export function PassView({ visitor, device_notice }: pass_view_props) {
   const places = use_app_state((s) => s.places);
   const { boost_brightness } = use_prefs();
   const name = get_visitor_name(visitor);
-  const [menu_open, set_menu_open] = useState(false);
-  // 패스가 떠 있는 동안은 이 화면의 설정 레이어 하나만 쓴다 → 머리글 설정 버튼을 숨기는 표시
-  useEffect(() => {
-    document.documentElement.dataset.passSettings = "on";
-    return () => {
-      delete document.documentElement.dataset.passSettings;
-    };
-  }, []);
   const [guardian_open, set_guardian_open] = useState(false);
   const [deletion_open, set_deletion_open] = useState(false);
   const pending = is_pending(visitor);
@@ -86,7 +79,6 @@ export function PassView({ visitor, device_notice }: pass_view_props) {
   const [place_open, set_place_open] = useState(false);
   const [view, set_view] = useState<"pass" | "calendar">("pass");
   const [welcome, set_welcome] = useState<welcome_state | null>(null);
-  const menu_id = useId();
   use_page_title(view === "calendar" ? t("calendar_open") : t("pass_title"));
 
   // QR이 보일 때만 화면 밝게·꺼짐 방지 (배터리 20% 이상)
@@ -133,34 +125,21 @@ export function PassView({ visitor, device_notice }: pass_view_props) {
           {org.logo_url ? <img src={org.logo_url} alt="" style={{ height: "2.5rem", width: "auto" }} /> : null}
           <p style={{ margin: 0, fontWeight: 700 }}>{org.name}</p>
         </div>
-        <button
-          type="button"
-          className="btn btn_icon"
-          aria-expanded={menu_open}
-          aria-controls={menu_id}
-          aria-label={t("menu_button")}
-          title={t("menu_button")}
-          onClick={() => set_menu_open((open) => !open)}
-        >
-          <Icon name={menu_open ? "close" : "settings"} size={1.75} />
-        </button>
+        <SettingsLayer label={t("menu_button")}>
+          <PassMenu locale={locale} on_change_locale={(next) => set_visitor_locale(visitor.id, next)} on_open_guide={() => set_guide_open(true)}>
+            <BiometricSetup visitor_id={visitor.id} display_name={name} org_name={org.name} t={(key) => t(key)} />
+            {visitor.deletion_requested_at ? (
+              <p className="notice" role="status">
+                {t("deletion_requested")}
+              </p>
+            ) : (
+              <button type="button" className="btn btn_block" onClick={() => set_deletion_open(true)}>
+                {t("deletion_request")}
+              </button>
+            )}
+          </PassMenu>
+        </SettingsLayer>
       </div>
-
-      <Reveal id={menu_id} open={menu_open}>
-        <PassMenu locale={locale} on_change_locale={(next) => set_visitor_locale(visitor.id, next)} on_open_guide={() => set_guide_open(true)}>
-          <StampChoice locale={locale} visitor_id={visitor.id} value={visitor.stamp_id ?? null} />
-          <BiometricSetup visitor_id={visitor.id} display_name={name} org_name={org.name} t={(key) => t(key)} />
-          {visitor.deletion_requested_at ? (
-            <p className="notice" role="status">
-              {t("deletion_requested")}
-            </p>
-          ) : (
-            <button type="button" className="btn btn_block" onClick={() => set_deletion_open(true)}>
-              {t("deletion_request")}
-            </button>
-          )}
-        </PassMenu>
-      </Reveal>
 
       {welcome ? (
         <WelcomePanel
@@ -185,6 +164,7 @@ export function PassView({ visitor, device_notice }: pass_view_props) {
             stamps={org.stamp_designs}
             visitor_stamp_id={visitor.stamp_id ?? null}
           />
+          <StampChoice locale={locale} visitor_id={visitor.id} value={visitor.stamp_id ?? null} />
           <button type="button" className="btn btn_block" onClick={() => set_view("pass")}>
             {t("calendar_back")}
           </button>
@@ -381,24 +361,11 @@ const SWITCHES: switch_key[] = ["auto_open_pass", "boost_brightness", "vibration
 
 function PassMenu({ locale, on_change_locale, on_open_guide, children }: pass_menu_props) {
   const prefs = use_prefs();
-  const locale_flags = use_app_state((s) => s.organization.locale_flags);
   const t = (key: message_key) => translate(locale, key);
-  const lang_name = useId();
 
   return (
-    <div className="menu_panel stack">
-      <fieldset>
-        <legend>{t("menu_language")}</legend>
-        <div className="choice_list">
-          {SUPPORTED_LOCALES.map((code) => (
-            <label key={code} className="choice" lang={code}>
-              <input type="radio" name={lang_name} checked={locale === code} onChange={() => on_change_locale(code)} />
-              <FlagIcon code={locale_flags[code]} />
-              <span>{LOCALE_LABELS[code]}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
+    <>
+      <LanguagePicker legend={t("menu_language")} value={locale} on_change={on_change_locale} />
       <DisplaySettings locale={locale} />
       <fieldset>
         <legend>{t("menu_convenience")}</legend>
@@ -415,7 +382,7 @@ function PassMenu({ locale, on_change_locale, on_open_guide, children }: pass_me
       <button type="button" className="btn btn_block" onClick={on_open_guide}>
         {t("menu_guide")}
       </button>
-    </div>
+    </>
   );
 }
 
@@ -530,7 +497,7 @@ function GuardianDialog({ open, child, locale, on_close }: guardian_dialog_props
           </label>
           <input
             id="guardian_digits"
-            className="input"
+            className="input input_digits_4"
             inputMode="numeric"
             autoComplete="off"
             maxLength={4}

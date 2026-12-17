@@ -1,6 +1,6 @@
 /** 앱 뼈대: 상단 이동 메뉴 + 경로별 화면 */
 
-import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo } from "react";
 import { DEFAULT_THEME_HEX, derive_theme_tokens } from "@qr-attendance/shared-types";
 import { Announcer } from "./components/announcer";
 import { focus_main_heading } from "./components/use_page_title";
@@ -8,8 +8,7 @@ import { href, navigate, use_route } from "./lib/router";
 import { get_prefs, use_apply_prefs } from "./store/prefs";
 import { get_active_theme, use_app_state } from "./store/store";
 import { HomePage } from "./pages/home_page";
-import { Icon } from "./components/icons";
-import { Reveal } from "./components/reveal";
+import { SettingsLayer } from "./components/settings_layer";
 import { DisplaySettings } from "./components/display_settings";
 // 화면별로 나눠 내려받는다: 방문자 패스만 쓰는 휴대폰은 관리자·스캐너 코드를 받지 않는다
 const PassPage = lazy(() => import("./pages/pass/pass_page").then((m) => ({ default: m.PassPage })));
@@ -104,7 +103,11 @@ export function App() {
               ))}
             </ul>
           </nav>
-          <HeaderSettings />
+          {section !== "pass" ? (
+            <SettingsLayer label="설정">
+              <DisplaySettings locale="ko" />
+            </SettingsLayer>
+          ) : null}
         </div>
       </header>
       <main id="main" tabIndex={-1}>
@@ -125,55 +128,3 @@ export function App() {
   );
 }
 
-/**
- * 머리글의 설정 아이콘 → 설정 레이어 (글자 크기·글꼴·화면 모드).
- * 방문자 패스가 열려 있으면 패스 자체의 설정 레이어가 같은 항목을 모두 갖고 있으므로 이 버튼은 숨긴다(CSS).
- */
-function HeaderSettings() {
-  const [open, set_open] = useState(false);
-  const panel_id = useId();
-  const box_ref = useRef<HTMLDivElement>(null);
-  const button_ref = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const on_key = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        set_open(false);
-        button_ref.current?.focus();
-      }
-    };
-    const on_pointer = (e: PointerEvent) => {
-      if (box_ref.current && !box_ref.current.contains(e.target as Node)) set_open(false);
-    };
-    document.addEventListener("keydown", on_key);
-    document.addEventListener("pointerdown", on_pointer);
-    return () => {
-      document.removeEventListener("keydown", on_key);
-      document.removeEventListener("pointerdown", on_pointer);
-    };
-  }, [open]);
-
-  return (
-    <div className="header_settings" ref={box_ref}>
-      <button
-        ref={button_ref}
-        type="button"
-        className="btn btn_icon"
-        aria-expanded={open}
-        aria-controls={panel_id}
-        aria-label="설정"
-        title="설정"
-        onClick={() => set_open((v) => !v)}
-      >
-        <Icon name={open ? "close" : "settings"} size={1.75} />
-      </button>
-      <Reveal id={panel_id} open={open} className="header_settings_panel">
-        <div className="menu_panel stack">
-          <h2 className="header_settings_title">설정</h2>
-          <DisplaySettings locale="ko" />
-        </div>
-      </Reveal>
-    </div>
-  );
-}

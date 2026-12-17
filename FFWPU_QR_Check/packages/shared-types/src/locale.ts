@@ -16,34 +16,19 @@ export const LOCALE_LABELS: Record<locale_code, string> = {
   fil: "Filipino",
 };
 
-/** 국기 (언어와 1:1이 아니므로 관리자가 바꿀 수 있다) */
-export const FLAG_CODES = ["kr", "us", "gb", "jp", "tw", "hk", "cn", "ph"] as const;
-export type flag_code = (typeof FLAG_CODES)[number];
+/** 언어마다 국기 하나로 고정 (영어 = 미국, 번체 중국어 = 대만). 그림은 사이트 icon/country_flags 폴더의 파일 */
+export const LOCALE_FLAG = { ko: "kr", en: "us", ja: "jp", "zh-TW": "tw", "zh-CN": "cn", fil: "ph" } as const satisfies Record<locale_code, string>;
+export type flag_code = (typeof LOCALE_FLAG)[locale_code];
 
-export const FLAG_LABELS: Record<flag_code, string> = {
-  kr: "대한민국",
-  us: "미국",
-  gb: "영국",
-  jp: "일본",
-  tw: "대만",
-  hk: "홍콩",
-  cn: "중국",
-  ph: "필리핀",
+/** 사이트 공통 국기 파일 이름 (대한민국·대만은 폴더에 GIF가 없어 SVG로 추가) */
+export const FLAG_FILES: Record<flag_code, string> = {
+  kr: "KR.svg",
+  us: "US.gif",
+  jp: "JP.gif",
+  tw: "TW.svg",
+  cn: "CN.gif",
+  ph: "PH.gif",
 };
-
-/** 언어별로 고를 수 있는 국기 (첫 번째가 기본값) */
-export const LOCALE_FLAG_OPTIONS: Record<locale_code, flag_code[]> = {
-  ko: ["kr"],
-  en: ["us", "gb"],
-  ja: ["jp"],
-  "zh-TW": ["tw", "hk"],
-  "zh-CN": ["cn"],
-  fil: ["ph"],
-};
-
-export function get_default_locale_flags(): Record<locale_code, flag_code> {
-  return { ko: "kr", en: "us", ja: "jp", "zh-TW": "tw", "zh-CN": "cn", fil: "ph" };
-}
 
 /** Android TextToSpeech / iOS AVSpeechSynthesizer / Web Speech 공용 BCP 47 코드 */
 export const TTS_LANGUAGE: Record<locale_code, string> = {

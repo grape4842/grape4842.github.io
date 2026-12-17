@@ -418,7 +418,7 @@ function SchedulesSection() {
             </label>
             <input
               id="sch_before"
-              className="input"
+              className="input input_number input_digits_3"
               type="number"
               inputMode="numeric"
               min={0}
@@ -433,7 +433,7 @@ function SchedulesSection() {
             </label>
             <input
               id="sch_after"
-              className="input"
+              className="input input_number input_digits_3"
               type="number"
               inputMode="numeric"
               min={0}

@@ -17,7 +17,7 @@ import { ModalDialog } from "../../components/modal_dialog";
 import { QrCode } from "../../components/qr_code";
 import { BeforeAfter, PassMock, UsageList } from "../../components/before_after";
 import { reset_demo, update_organization, use_app_state } from "../../store/store";
-import { LocaleFlagSection, SeasonalThemeSection, StampSection } from "./theme_manager";
+import { SeasonalThemeSection, StampSection } from "./theme_manager";
 import { Reveal } from "../../components/reveal";
 
 const ICON_PRESETS = [
@@ -32,7 +32,6 @@ export function BrandingTab() {
       <SeasonalThemeSection />
       <div className="grid">
         <StampSection />
-        <LocaleFlagSection />
       </div>
       <div className="grid">
         <LogoSection />
@@ -335,7 +334,7 @@ function WelcomeSection() {
             value={member_noun}
             onChange={(e) => update_organization({ terminology: { member_noun: e.target.value, org_noun } })}
           />
-          <p className="field_hint">예: 방문자, 식구, 성도, 회원</p>
+          <p className="field_hint">예: 방문자, 식구, 회원</p>
         </div>
         <div className="field">
           <label htmlFor="org_noun" className="field_label">
@@ -389,7 +388,7 @@ function OperationSection() {
           </label>
           <input
             id="dup_minutes"
-            className="input"
+            className="input input_number input_digits_4"
             type="number"
             inputMode="numeric"
             min={0}
@@ -404,7 +403,7 @@ function OperationSection() {
           </label>
           <input
             id="max_passes"
-            className="input"
+            className="input input_number input_digits_2"
             type="number"
             inputMode="numeric"
             min={1}
