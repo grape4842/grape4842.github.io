@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef } from "react";
 import type { locale_code } from "@qr-attendance/shared-types";
 import { translate } from "../../lib/i18n";
 import { is_speech_supported } from "../../lib/speech";
+import { Icon } from "../../components/icons";
 
 interface welcome_panel_props {
   locale: locale_code;
@@ -70,14 +71,14 @@ export function WelcomePanel({ locale, message, status, attendance_count, on_rep
       {status === "ok" ? <p className="welcome_count">{t("welcome_count", { count: attendance_count })}</p> : null}
       {note ? (
         <p className="notice" style={{ fontWeight: 700 }}>
-          <span aria-hidden="true">👶 </span>
+          <Icon name="child" size={1.25} /> 
           {note}
         </p>
       ) : null}
       <div className="stack" style={{ marginTop: "1.5rem" }}>
         {is_speech_supported() ? (
           <button type="button" className="btn btn_block" onClick={on_replay}>
-            <span aria-hidden="true">🔊</span>
+            <Icon name="volume" />
             <span>{t("listen_again")}</span>
           </button>
         ) : null}

@@ -824,3 +824,204 @@ select.input, select.select {
 }
 select[aria-invalid="true"] { border-color: var(--danger); border-width: 3px; }
 select.select_small { padding: 0.25rem 2.5rem 0.25rem 0.75rem; background-position: right 0.75rem center; }
+
+/* =====================================================================
+   One UI 스타일 층 (삼성 One UI 8 느낌: 큰 둥근 카드, 채워진 선택지, 알약 모양 버튼)
+   - 선택지(라디오·체크)는 테두리 대신 배경색이 바뀐다. 고른 칸은 진한 보라(#837, 흰 글자 7.5:1),
+     어두운 화면은 밝은 보라(#e8d, 검정 글자 9.2:1)로 채워 AAA를 맞춘다.
+   - 고르지 않은 칸도 동그라미·네모 표시(테두리 3:1 이상)를 남겨 모양으로도 구분한다.
+   ===================================================================== */
+:root {
+  --surface_container: light-dark(#f3eef6, #1b1220);   /* 카드 안의 칸 바탕 */
+  --surface_container_high: light-dark(#e9e0ee, #2a1d31);
+  --choice_on_bg: light-dark(#837, #e8d);             /* 고른 칸 바탕 */
+  --choice_on_fg: light-dark(#fff, #000);             /* 고른 칸 글자 */
+  --radius_card: 1.75rem;
+  --radius_item: 1.25rem;
+}
+
+body { background: var(--bg_page); }
+
+.app_header { background: var(--bg_page); border-bottom: 0; padding: 1rem; }
+.app_title { font-size: 1.25rem; letter-spacing: -0.01em; }
+
+.card, dialog {
+  border: 0;
+  border-radius: var(--radius_card);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 16px rgb(0 0 0 / 0.04);
+}
+:root[data-theme="dark"] .card, :root[data-theme="dark"] dialog { box-shadow: none; outline: 1px solid var(--border_soft); }
+.card { padding: 1.5rem; }
+h1 { font-size: 2rem; letter-spacing: -0.02em; }
+h2 { letter-spacing: -0.01em; }
+
+/* 버튼: 알약 모양. 기본은 옅은 배경(톤 버튼), 주요 버튼은 보라로 채움 */
+.btn {
+  border-radius: 999px;
+  border-color: transparent;
+  background: var(--surface_container_high);
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+.btn:active:not(:disabled) { transform: scale(0.98); }
+.btn_tonal { background: var(--surface_container_high); border-color: transparent; }
+.btn_primary { background: var(--choice_on_bg); color: var(--choice_on_fg); border-color: transparent; }
+.btn_danger { color: var(--danger); border-color: transparent; }
+.btn:disabled { opacity: 0.55; }
+.btn[aria-pressed="true"], .btn[aria-current="page"] { background: var(--choice_on_bg); color: var(--choice_on_fg); border-color: transparent; }
+/* 아이콘만 있는 버튼 (설정 등): 56px 동그라미 */
+.btn_icon { padding: 0; width: 3.5rem; min-width: 3.5rem; border-radius: 50%; }
+.icon { flex-shrink: 0; display: block; }
+@font-face {
+  font-family: "Material Symbols Rounded";
+  font-style: normal;
+  font-weight: 700;
+  font-display: block; /* 글꼴이 오기 전 빈 칸 (네모 글자 깜박임 방지) */
+  src: url("./assets/fonts/material_symbols_rounded.woff2") format("woff2");
+}
+.material_symbol {
+  font-family: "Material Symbols Rounded";
+  font-weight: 700;
+  font-style: normal;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+/* 언어에 따라 버튼 폭이 달라지지 않게: 묶음 안 버튼은 같은 폭으로 나눈다 */
+.btn_group > .btn { flex: 1 1 9rem; }
+
+.input, .select, .textarea { border-radius: 1rem; background: var(--bg_card); }
+
+/* 선택 칸 (라디오) */
+.choice {
+  border: 0;
+  border-radius: var(--radius_item);
+  background: var(--surface_container);
+  min-height: 3.5rem;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.choice:hover { background: var(--surface_container_high); }
+.choice:has(input:checked) { border: 0; background: var(--choice_on_bg); color: var(--choice_on_fg); }
+.choice:has(input:checked) .muted, .choice:has(input:checked) .choice_hint { color: inherit; }
+.choice:has(input:disabled) { opacity: 0.6; cursor: not-allowed; }
+.choice_list_column { grid-template-columns: minmax(0, 1fr); }
+.choice_hint { opacity: 0.9; }
+
+.choice input[type="radio"], .check:not(.switch) input[type="checkbox"], .segmented_item input {
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 0;
+  flex-shrink: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid var(--border_strong);
+  background: var(--bg_card);
+  display: inline-grid;
+  place-content: center;
+}
+.choice input[type="radio"] { border-radius: 50%; }
+.choice input[type="radio"]:checked { border-color: currentColor; background: var(--choice_on_bg); box-shadow: inset 0 0 0 4px var(--choice_on_bg), inset 0 0 0 12px currentColor; }
+
+/* 체크 칸: 줄 대신 바탕이 바뀌는 칸 */
+.check:not(.switch) {
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius_item);
+  background: var(--surface_container);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.check:not(.switch):has(input:checked) { background: var(--choice_on_bg); color: var(--choice_on_fg); }
+.check:not(.switch):has(input:focus-visible) { outline: 3px solid var(--focus_inner); outline-offset: 2px; box-shadow: 0 0 0 6px var(--focus_outer); }
+.check:not(.switch) input[type="checkbox"] { border-radius: 0.25rem; margin-top: 0.125rem; }
+.check:not(.switch) input[type="checkbox"]::after {
+  content: "";
+  width: 0.5rem;
+  height: 0.75rem;
+  border: solid var(--choice_on_bg);
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg) translate(-1px, -1px);
+  opacity: 0;
+}
+.check:not(.switch) input[type="checkbox"]:checked { background: var(--choice_on_fg); border-color: var(--choice_on_fg); }
+.check:not(.switch) input[type="checkbox"]:checked::after { opacity: 1; }
+.check:not(.switch) input:focus-visible { outline: none; box-shadow: none; }
+
+/* 보기 바꾸기 (출석 기록 전체·구역별…): 한 줄 알약 묶음 */
+.segmented { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.25rem; border-radius: 999px; background: var(--surface_container); width: fit-content; max-width: 100%; }
+.segmented_item { position: relative; display: inline-flex; align-items: center; min-height: 3rem; padding: 0.5rem 1rem; border-radius: 999px; font-weight: 700; cursor: pointer; }
+.segmented_item input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; cursor: pointer; }
+.segmented_item:has(input:checked) { background: var(--choice_on_bg); color: var(--choice_on_fg); }
+.segmented_item:has(input:focus-visible) { outline: 3px solid var(--focus_inner); outline-offset: 2px; box-shadow: 0 0 0 6px var(--focus_outer); }
+.reflow .segmented { border-radius: var(--radius_item); }
+
+/* 알약 정보 (행사별 인원, 축복 목록) */
+.chip_list { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; margin: 0; padding: 0; }
+.chip { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.25rem 0.75rem 0.25rem 1rem; border-radius: 999px; background: var(--surface_container); }
+.chip_remove { all: unset; display: inline-grid; place-content: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; cursor: pointer; }
+.chip_remove:hover { background: var(--surface_container_high); }
+.chip_remove:focus-visible { outline: 3px solid var(--focus_inner); outline-offset: 2px; }
+
+.date_range .row { align-items: flex-end; }
+.table_scroll { border: 0; border-radius: var(--radius_item); background: var(--bg_card); outline: 1px solid var(--border_soft); }
+th { background: var(--surface_container); }
+tr[aria-current="true"] > * { background: var(--surface_container_high); }
+.notice { border: 0; border-left: 0.5rem solid var(--choice_on_bg); border-radius: var(--radius_item); background: var(--surface_container); }
+.notice_danger { border-left-color: var(--danger); }
+.list_row { border-bottom: 1px solid var(--border_soft); }
+
+/* 도장 그림 · 국기 그림 */
+.stamp_mark_image { object-fit: contain; transform: rotate(-8deg); display: block; }
+.flag_icon_image { width: 1.5rem; height: 1rem; object-fit: cover; border-radius: 2px; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.2); flex-shrink: 0; }
+.choice_list_stamps { grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr)); }
+.choice_stamp { flex-wrap: wrap; }
+.file_button { position: relative; }
+.file_button:has(input:focus-visible) { outline: 3px solid var(--focus_inner); outline-offset: 2px; box-shadow: 0 0 0 6px var(--focus_outer); }
+
+/* 강제 색상(고대비) 모드: 직접 그린 표시 대신 기본 컨트롤을 보인다 */
+@media (forced-colors: active) {
+  .choice input[type="radio"], .check:not(.switch) input[type="checkbox"] { appearance: auto; -webkit-appearance: auto; box-shadow: none; }
+  .check:not(.switch) input[type="checkbox"]::after { display: none; }
+  .choice:has(input:checked), .check:not(.switch):has(input:checked), .segmented_item:has(input:checked) { outline: 3px solid Highlight; }
+  .segmented_item input { opacity: 1; position: static; width: 1.25rem; height: 1.25rem; appearance: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn, .choice, .check { transition: none; }
+  .btn:active:not(:disabled) { transform: none; }
+}
+
+/* 쓰이는 곳 · 전후 비교 */
+.usage_box { padding: 1rem 1.25rem; border-radius: var(--radius_item); background: var(--surface_container); }
+.usage_title { margin: 0 0 0.5rem; font-weight: 700; }
+.usage_list { margin: 0; padding-left: 1.25rem; }
+.before_after_grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 0.75rem; }
+.before_after_item { padding: 0.75rem; border-radius: var(--radius_item); background: var(--surface_container); }
+.before_after_item_after { outline: 3px solid var(--choice_on_bg); outline-offset: -3px; }
+.before_after_label { margin: 0 0 0.5rem; font-weight: 700; }
+.pass_mock { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.75rem; border-radius: 1rem; background: var(--bg_card); }
+.pass_mock_head { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; min-height: 2.5rem; }
+.pass_mock_head img { height: 2rem; width: auto; }
+.pass_mock_logo_empty { padding: 0.25rem 0.5rem; border: 1px dashed var(--border_strong); border-radius: 0.5rem; font-size: 1rem; font-weight: 400; }
+.pass_mock_qr { width: 7rem; padding: 0.5rem; border-width: 2px; }
+
+/* 열고 닫히는 영역 공통 모션 (components/reveal.tsx). details·dialog는 root.css가 맡는다 */
+.reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.25s cubic-bezier(0.2, 0, 0, 1), opacity 0.2s ease;
+}
+.reveal_open { grid-template-rows: 1fr; opacity: 1; }
+.reveal_inner { min-height: 0; overflow: hidden; }
+/* 다 펼쳐진 뒤에는 포커스 테두리·그림자가 잘리지 않게 */
+.reveal_settled > .reveal_inner { overflow: visible; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal { transition: opacity 0.15s linear; }
+}

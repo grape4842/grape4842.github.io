@@ -19,9 +19,92 @@ import {
   type locale_code,
 } from "@qr-attendance/shared-types";
 import { announce } from "../../components/announcer";
+import { Icon } from "../../components/icons";
+import { BLESSING_FIELD_KEY, sort_blessing_list } from "../../lib/church_fields";
 import { set_field_schemas, use_app_state } from "../../store/store";
 
 const OTHER_LOCALES: locale_code[] = ["en", "ja", "zh-TW", "zh-CN", "fil"];
+
+/** 축복 목록: 축복가정을 고른 분이 고르는 목록. 연도순으로 정렬해 저장한다 */
+function BlessingListEditor({ list, on_change }: { list: string[]; on_change: (list: string[]) => void }) {
+  const [name, set_name] = useState("");
+  const [error, set_error] = useState("");
+  const sorted = sort_blessing_list(list);
+  const add = () => {
+    const value = normalize_input_value(name);
+    if (!value) {
+      set_error("더할 축복 이름을 적어 주세요. 예: 2027 천주축복");
+      return;
+    }
+    if (sorted.includes(value)) {
+      set_error("이미 목록에 있습니다.");
+      return;
+    }
+    set_error("");
+    on_change(sort_blessing_list([...sorted, value]));
+    set_name("");
+    announce(`${value}을(를) 축복 목록에 더했습니다.`);
+  };
+  return (
+    <div className="stack">
+      <p className="field_hint" style={{ margin: 0 }}>
+        축복가정을 고른 분이 고르는 목록입니다. 오래된 축복부터 보이고, 이름에 연도(숫자 4자리)가 있으면 태어난 해에 맞춰 19살이 되는 해부터 25년 동안의 축복만 보입니다.
+      </p>
+      <div className="row" style={{ alignItems: "flex-end" }}>
+        <div className="field" style={{ flex: "1 1 14rem" }}>
+          <label htmlFor="blessing_add" className="field_label">
+            축복 더하기
+          </label>
+          <input
+            id="blessing_add"
+            className="input"
+            value={name}
+            placeholder="예: 2027 천주축복"
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? "blessing_add_error" : undefined}
+            onChange={(e) => set_name(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                add();
+              }
+            }}
+          />
+        </div>
+        <button type="button" className="btn btn_tonal" onClick={add}>
+          <Icon name="add" />
+          <span>더하기</span>
+        </button>
+      </div>
+      {error ? (
+        <p id="blessing_add_error" className="field_error" style={{ margin: 0 }}>
+          {error}
+        </p>
+      ) : null}
+      <details>
+        <summary>축복 목록 보기 ({sorted.length}개)</summary>
+        <ul className="chip_list" style={{ marginTop: "0.75rem" }}>
+          {sorted.map((item) => (
+            <li key={item} className="chip">
+              <span>{item}</span>
+              <button
+                type="button"
+                className="chip_remove"
+                aria-label={`${item} 삭제`}
+                onClick={() => {
+                  on_change(sorted.filter((x) => x !== item));
+                  announce(`${item}을(를) 목록에서 뺐습니다. 이미 저장된 분의 값은 그대로 남습니다.`);
+                }}
+              >
+                <Icon name="close" size={1.25} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      </details>
+    </div>
+  );
+}
 
 export function FieldsTab() {
   const schemas = use_app_state((s) => s.organization.field_schemas);
@@ -141,7 +224,7 @@ export function FieldsTab() {
                     id={`type_${field.key}`}
                     className="select"
                     value={field.type}
-                    disabled={field.key === "f_name"}
+                    disabled={field.key === "f_name" || field.key === BLESSING_FIELD_KEY}
                     onChange={(e) => update_field(field.key, { type: e.target.value as field_input_type })}
                   >
                     {FIELD_INPUT_TYPES.map((type) => (
@@ -151,10 +234,16 @@ export function FieldsTab() {
                     ))}
                   </select>
                   {field.key === "f_name" ? <p className="field_hint">이름은 직접 입력으로 고정됩니다.</p> : null}
+                  {field.key === BLESSING_FIELD_KEY ? <p className="field_hint">식구 여부는 정해진 선택지(축복가정·식구·평화대사·아직 식구 아님)로 고정됩니다.</p> : null}
                 </div>
               </div>
 
-              {field.type !== "text" ? (
+              {field.key === BLESSING_FIELD_KEY ? (
+                <BlessingListEditor
+                  list={field.options ?? []}
+                  on_change={(options) => update_field(field.key, { options })}
+                />
+              ) : field.type !== "text" ? (
                 <div className="field">
                   <label htmlFor={`options_${field.key}`} className="field_label">
                     선택 버튼 (한 줄에 하나)
@@ -237,7 +326,7 @@ export function FieldsTab() {
       </ol>
 
       <button type="button" className="btn btn_primary btn_block" onClick={add_field}>
-        <span aria-hidden="true">➕</span> 새 항목 추가
+        <Icon name="add" /> 새 항목 추가
       </button>
     </section>
   );

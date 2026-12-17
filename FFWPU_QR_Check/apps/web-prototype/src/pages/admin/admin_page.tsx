@@ -9,6 +9,7 @@ import { FieldsTab } from "./fields_tab";
 import { BrandingTab } from "./branding_tab";
 import { EventsTab } from "./events_tab";
 import { AuditTab } from "./audit_tab";
+import { Icon } from "../../components/icons";
 
 const TABS = [
   { id: "visitors", label: "명단" },
@@ -43,7 +44,7 @@ export function AdminPage({ tab }: { tab: string }) {
         </ul>
       </nav>
       <p className="notice" style={{ marginBottom: "1rem" }}>
-        <span aria-hidden="true">🔒 </span>앱에서는 관리자 화면을 열 때 지문이나 패턴(기기 잠금)으로 본인을 확인합니다. 웹 시제품에서는 생략합니다.
+        <Icon name="lock" size={1.25} /> 앱에서는 관리자 화면을 열 때 지문이나 패턴(기기 잠금)으로 본인을 확인합니다. 웹 시제품에서는 생략합니다.
       </p>
       {active.id === "visitors" ? <VisitorsTab /> : null}
       {active.id === "trash" ? <TrashTab /> : null}

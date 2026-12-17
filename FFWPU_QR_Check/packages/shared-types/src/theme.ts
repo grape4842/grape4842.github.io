@@ -168,6 +168,23 @@ export interface stamp_design {
   name: string;
   shape: stamp_shape;
   color_hex: string;
+  /** 관리자가 올린 도장 그림 (data URL 또는 앱 안 경로). 있으면 shape·color 대신 이 그림을 찍는다 */
+  image_url?: string | null;
+}
+
+/**
+ * 출석 달력에 찍을 도장을 고른다.
+ * 행사에 정한 도장 → 반복 일정에 정한 도장 → 본인이 고른 도장 → 첫 번째(기본) 도장 순서.
+ */
+export function pick_stamp(
+  stamps: readonly stamp_design[],
+  ids: { event_stamp_id?: string | null; schedule_stamp_id?: string | null; visitor_stamp_id?: string | null },
+): stamp_design | null {
+  for (const id of [ids.event_stamp_id, ids.schedule_stamp_id, ids.visitor_stamp_id]) {
+    const found = id ? stamps.find((stamp) => stamp.id === id) : undefined;
+    if (found) return found;
+  }
+  return stamps[0] ?? null;
 }
 
 /** 달력 칸 바탕 (라이트·다크) */

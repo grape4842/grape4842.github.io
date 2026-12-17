@@ -37,3 +37,44 @@ export function shift_month(year: number, month: number, delta: number): { year:
   const date = new Date(year, month + delta, 1);
   return { year: date.getFullYear(), month: date.getMonth() };
 }
+
+/* ---------------- 천력 ---------------- */
+
+/**
+ * 천력: 음력(한국 음력, 단기 달력)과 같은 날짜 기준에 천일국 연호를 붙인다.
+ * 음력 2013년이 천력 1년이므로, 2026년(음력 설 이후)은 천력 14년이다.
+ */
+export const CHEONRYEOK_BASE_YEAR = 2012;
+
+export interface cheonryeok_date {
+  /** 천력 연도 (예: 14) */
+  year: number;
+  month: number;
+  day: number;
+  /** 윤달이면 true */
+  leap: boolean;
+}
+
+/** 양력 날짜 → 천력. 브라우저에 한국 음력(dangi) 달력이 없으면 null */
+export function to_cheonryeok(date: Date): cheonryeok_date | null {
+  try {
+    const parts = new Intl.DateTimeFormat("en-u-ca-dangi", { year: "numeric", month: "numeric", day: "numeric" }).formatToParts(date);
+    const get = (type: string) => parts.find((part) => part.type === type)?.value ?? "";
+    const related = Number(get("relatedYear") || get("year"));
+    const month_text = get("month");
+    const month = Number.parseInt(month_text, 10);
+    const day = Number.parseInt(get("day"), 10);
+    if (!related || !month || !day) return null;
+    return { year: related - CHEONRYEOK_BASE_YEAR, month, day, leap: /bis|L/i.test(month_text) };
+  } catch {
+    return null;
+  }
+}
+
+/** "천력 14년 11월 9일" / 윤달은 "천력 13년 윤6월 1일". 계산할 수 없으면 빈 글자 */
+export function format_cheonryeok(date: Date, options: { with_year?: boolean } = {}): string {
+  const value = to_cheonryeok(date);
+  if (!value) return "";
+  const month = `${value.leap ? "윤" : ""}${value.month}월 ${value.day}일`;
+  return options.with_year === false ? `천력 ${month}` : `천력 ${value.year}년 ${month}`;
+}

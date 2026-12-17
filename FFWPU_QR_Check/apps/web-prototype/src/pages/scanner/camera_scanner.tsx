@@ -6,6 +6,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { is_embedded_preview } from "../../lib/platform";
+import { Icon } from "../../components/icons";
 
 interface camera_scanner_props {
   on_detect: (value: string) => void;
@@ -144,7 +145,7 @@ export function CameraScanner({ on_detect }: camera_scanner_props) {
         </button>
       ) : (
         <button type="button" className="btn btn_primary btn_block" onClick={() => void start()}>
-          <span aria-hidden="true">📷</span>
+          <Icon name="camera" />
           <span>카메라로 자동 스캔 시작</span>
         </button>
       )}

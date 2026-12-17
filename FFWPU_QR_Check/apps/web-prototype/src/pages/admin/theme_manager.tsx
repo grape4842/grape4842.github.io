@@ -28,16 +28,19 @@ import {
 import { announce } from "../../components/announcer";
 import { FlagIcon } from "../../components/flag_icon";
 import { StampMark } from "../../components/stamp_mark";
+import { Icon, type icon_name } from "../../components/icons";
 import { ThemeBand } from "../../components/theme_band";
+import { BeforeAfter, PassMock, UsageList } from "../../components/before_after";
 import { check_band, type band_check } from "../../lib/band_contrast";
 import { ILLUSTRATIONS, default_part_settings, get_illustration, resolve_part_settings } from "../../lib/illustrations";
 import { create_id } from "../../lib/utils";
 import { get_active_theme, set_seasonal_themes, set_stamp_designs, update_organization, use_app_state } from "../../store/store";
+import { Reveal } from "../../components/reveal";
 
-const GRADE_TEXT: Record<contrast_grade, { icon: string; text: string; badge: string }> = {
-  great: { icon: "✔", text: "아주 잘 보임 (7:1 이상)", badge: "badge badge_success" },
-  pass: { icon: "✔", text: "기준 통과 (4.5:1 이상)", badge: "badge badge_success" },
-  fail: { icon: "✖", text: "글자가 잘 안 보임 (4.5:1 미만)", badge: "badge badge_danger" },
+const GRADE_TEXT: Record<contrast_grade, { icon: icon_name; text: string; badge: string }> = {
+  great: { icon: "ok", text: "아주 잘 보임 (7:1 이상)", badge: "badge badge_success" },
+  pass: { icon: "ok", text: "기준 통과 (4.5:1 이상)", badge: "badge badge_success" },
+  fail: { icon: "fail", text: "글자가 잘 안 보임 (4.5:1 미만)", badge: "badge badge_danger" },
 };
 
 const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1);
@@ -107,6 +110,7 @@ export function SeasonalThemeSection() {
       <p className="muted">
         기간마다 테마 색과 배경 그림을 바꿉니다. 그림 일부만 끄거나 색을 바꿀 수 있고, 이름 글자 대비가 4.5:1이 안 되면 저장되지 않으며 대신 쓸 색을 알려 드립니다.
       </p>
+      <UsageList items={["방문자 패스 윗부분의 이름 띠 (배경 그림과 색)", "기간 중 앱 전체의 강조색 (주요 버튼, 고른 선택지, 링크)", "출석 달력에 찍히는 도장 색", "기간이 겹치지 않으면 기본 색(천심원 보라)으로 돌아감"]} />
       <ul className="stack" style={{ listStyle: "none", padding: 0, margin: 0 }}>
         {themes.map((theme) => (
           <li key={theme.id} className="theme_row">
@@ -122,7 +126,9 @@ export function SeasonalThemeSection() {
               </p>
               <div className="btn_group">
                 <button type="button" className="btn btn_small" onClick={() => set_draft(structuredClone(theme))}>
-                  고치기<span className="a11y_txt">: {theme.name}</span>
+                  <Icon name="edit" />
+                      <span>수정</span>
+                      <span className="a11y_txt">: {theme.name}</span>
                 </button>
                 {theme.is_default ? null : (
                   <button
@@ -133,10 +139,12 @@ export function SeasonalThemeSection() {
                         themes.filter((t) => t.id !== theme.id),
                         `${theme.name} 삭제`,
                       );
-                      announce(`${theme.name} 테마를 지웠습니다.`);
+                      announce(`${theme.name} 테마를 삭제했습니다.`);
                     }}
                   >
-                    지우기<span className="a11y_txt">: {theme.name}</span>
+                    <Icon name="delete" />
+                      <span>삭제</span>
+                      <span className="a11y_txt">: {theme.name}</span>
                   </button>
                 )}
               </div>
@@ -146,9 +154,10 @@ export function SeasonalThemeSection() {
       </ul>
       {draft ? null : (
         <button type="button" className="btn" onClick={start_new}>
-          <span aria-hidden="true">➕</span> 새 테마 추가
+          <Icon name="add" /> 새 테마 추가
         </button>
       )}
+      <Reveal open={Boolean(draft)}>
       {draft ? (
         <ThemeEditor
           key={draft.id || "new"}
@@ -163,6 +172,7 @@ export function SeasonalThemeSection() {
           }}
         />
       ) : null}
+      </Reveal>
     </section>
   );
 }
@@ -185,6 +195,9 @@ function ThemeEditor({ initial, on_cancel, on_save }: theme_editor_props) {
   const illustration = get_illustration(draft.illustration_id);
   const parts = illustration ? resolve_part_settings(illustration, draft.parts) : {};
   const tokens = useMemo(() => derive_theme_tokens(draft.theme_hex), [draft.theme_hex]);
+  const org_name = use_app_state((s) => s.organization.name);
+  const logo_url = use_app_state((s) => s.organization.logo_url);
+  const is_changed = JSON.stringify(initial) !== JSON.stringify(draft);
 
   useEffect(() => heading_ref.current?.focus(), []);
 
@@ -248,7 +261,7 @@ function ThemeEditor({ initial, on_cancel, on_save }: theme_editor_props) {
   return (
     <div className="stack theme_editor" role="group" aria-labelledby="theme_editor_heading">
       <h3 id="theme_editor_heading" ref={heading_ref} tabIndex={-1}>
-        {initial.id ? `테마 고치기: ${initial.name}` : "새 테마"}
+        {initial.id ? `테마 수정: ${initial.name}` : "새 테마"}
       </h3>
       <div className="grid">
         <div className="field">
@@ -390,6 +403,13 @@ function ThemeEditor({ initial, on_cancel, on_save }: theme_editor_props) {
         <span>이름 글자 뒤에 테마 색 판 깔기 (그림이 글자와 겹칠 때)</span>
       </label>
 
+      <BeforeAfter
+        changed={is_changed}
+        summary="왼쪽은 편집을 시작할 때의 패스, 오른쪽은 지금 고친 내용이 적용된 패스입니다."
+        before={<PassMock org_name={org_name} logo_url={logo_url} theme={initial} />}
+        after={<PassMock org_name={org_name} logo_url={logo_url} theme={draft} />}
+      />
+
       <div className="grid">
         <figure className="preview_frame preview_light">
           <ThemeBand theme={draft}>
@@ -421,7 +441,7 @@ function ThemeEditor({ initial, on_cancel, on_save }: theme_editor_props) {
         ) : (
           <>
             <p style={{ margin: 0, fontWeight: 700 }}>
-              <span aria-hidden="true">{GRADE_TEXT[grade].icon} </span>이름 글자 대비 {format_ratio(result.worst_ratio)} ·{" "}
+              <Icon name={GRADE_TEXT[grade].icon} size={1.25} /> 이름 글자 대비 {format_ratio(result.worst_ratio)} ·{" "}
               <span className={GRADE_TEXT[grade].badge}>{GRADE_TEXT[grade].text}</span>
             </p>
             <p style={{ margin: 0 }}>
@@ -432,6 +452,7 @@ function ThemeEditor({ initial, on_cancel, on_save }: theme_editor_props) {
         )}
       </div>
 
+      <Reveal open={Boolean(show_alternatives && failed_source)}>
       {show_alternatives && failed_source ? (
         <fieldset>
           <legend>대신 쓸 배경색 (대비가 높은 순)</legend>
@@ -465,6 +486,7 @@ function ThemeEditor({ initial, on_cancel, on_save }: theme_editor_props) {
           </div>
         </fieldset>
       ) : null}
+      </Reveal>
 
       <div className="btn_group">
         <button type="button" className="btn btn_primary" aria-disabled={grade === "fail" || pending ? true : undefined} onClick={save}>
@@ -480,6 +502,15 @@ function ThemeEditor({ initial, on_cancel, on_save }: theme_editor_props) {
 
 /* ---------------- 도장 디자인 ---------------- */
 
+function read_file_as_data_url(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result ?? ""));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+}
+
 export function StampSection() {
   const stamps = use_app_state((s) => s.organization.stamp_designs);
   const [drafts, set_drafts] = useState<stamp_design[]>(stamps);
@@ -492,7 +523,10 @@ export function StampSection() {
   return (
     <section className="card stack" aria-labelledby="stamp_heading">
       <h2 id="stamp_heading">출석 달력 도장</h2>
-      <p className="muted">출석한 날 달력에 찍히는 도장입니다. 반복 일정마다 다른 도장을 고를 수 있습니다. 색은 밝은·어두운 화면 모두에서 3:1 이상 보이도록 자동 조정합니다.</p>
+      <p className="muted">
+        출석한 날 방문자 패스의 달력에 찍히는 도장입니다. 식구는 패스의 설정에서 이 중 하나를 고르고, 행사나 반복 일정에 도장을 정해 두면 그 도장이 먼저 찍힙니다.
+        그림을 올리면(PNG·SVG·WebP·JPG, 300KB 이하) 모양 대신 그림이 찍힙니다. 첫 번째 도장이 기본입니다.
+      </p>
       <ul className="stack" style={{ listStyle: "none", padding: 0, margin: 0 }}>
         {drafts.map((stamp) => {
           const raw = raw_colors[stamp.id];
@@ -511,6 +545,48 @@ export function StampSection() {
                   </label>
                   <input id={`stamp_name_${stamp.id}`} className="input" value={stamp.name} onChange={(e) => update(stamp.id, { name: e.target.value })} />
                 </div>
+              </div>
+              <div className="row">
+                <label className="btn btn_tonal file_button">
+                  <Icon name="image" />
+                  <span>{stamp.image_url ? "그림 바꾸기" : "그림 올리기"}</span>
+                  <span className="a11y_txt"> ({stamp.name})</span>
+                  <input
+                    type="file"
+                    className="a11y_txt"
+                    accept="image/png,image/svg+xml,image/webp,image/jpeg,image/gif"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = "";
+                      if (!file) return;
+                      if (file.size > 300 * 1024) {
+                        announce("그림이 300KB보다 큽니다. 더 작은 그림을 올려 주세요.");
+                        return;
+                      }
+                      if (!/^image\/(png|svg\+xml|webp|jpeg|gif)$/.test(file.type)) {
+                        announce("PNG, SVG, WebP, JPG, GIF 그림만 올릴 수 있습니다.");
+                        return;
+                      }
+                      const data_url = await read_file_as_data_url(file);
+                      update(stamp.id, { image_url: data_url });
+                      announce(`${stamp.name} 도장 그림을 올렸습니다. 도장 저장을 눌러야 반영됩니다.`);
+                    }}
+                  />
+                </label>
+                {stamp.image_url ? (
+                  <button type="button" className="btn btn_tonal" onClick={() => update(stamp.id, { image_url: null })}>
+                    <Icon name="delete" />
+                    <span>그림 삭제</span>
+                    <span className="a11y_txt"> ({stamp.name})</span>
+                  </button>
+                ) : null}
+                {drafts.length > 1 ? (
+                  <button type="button" className="btn btn_tonal btn_danger" onClick={() => set_drafts((list) => list.filter((s) => s.id !== stamp.id))}>
+                    <Icon name="delete" />
+                    <span>도장 삭제</span>
+                    <span className="a11y_txt"> ({stamp.name})</span>
+                  </button>
+                ) : null}
               </div>
               <div className="row">
                 <div className="field">
@@ -562,7 +638,7 @@ export function StampSection() {
           className="btn"
           onClick={() => set_drafts((list) => [...list, { id: create_id(), name: "새 도장", shape: "heart", color_hex: fit_stamp_color("#c2185b") }])}
         >
-          <span aria-hidden="true">➕</span> 도장 추가
+          <Icon name="add" /> 도장 추가
         </button>
         <button
           type="button"

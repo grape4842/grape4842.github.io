@@ -14,10 +14,17 @@ import {
   get_minute_code,
   is_valid_time,
   parse_time,
+  format_cheonryeok,
+  to_local_date_key,
+  type attendance_log,
   type event_schedule,
   type place,
+  type stamp_design,
+  type visitor,
 } from "@qr-attendance/shared-types";
+import { ADULT_ZONES, DEPARTMENTS, ZONE_FIELD_KEY, format_group } from "../../lib/church_fields";
 import { announce } from "../../components/announcer";
+import { Icon } from "../../components/icons";
 import { ModalDialog } from "../../components/modal_dialog";
 import { QrCode } from "../../components/qr_code";
 import { StampMark } from "../../components/stamp_mark";
@@ -33,9 +40,11 @@ import {
   remove_schedule,
   save_place,
   save_schedule,
+  set_event_stamp,
   use_app_state,
 } from "../../store/store";
 import { set_print_job } from "./print_queue";
+import { Reveal } from "../../components/reveal";
 
 const LOG_LIMIT = 100;
 
@@ -125,7 +134,7 @@ function PlacesSection() {
           navigate("/print");
         }}
       >
-        <span aria-hidden="true">🖨️</span> 장소 QR 인쇄 (A4 한 장에 하나)
+        <Icon name="print" /> 장소 QR 인쇄 (A4 한 장에 하나)
       </button>
       <form className="row" onSubmit={submit} noValidate style={{ alignItems: "flex-end" }}>
         <div className="field" style={{ flex: "1 1 12rem" }}>
@@ -268,8 +277,8 @@ function SchedulesSection() {
                 </td>
                 <td>
                   <span className="row" style={{ gap: "0.5rem", flexWrap: "nowrap" }}>
-                    <StampMark design={stamps.find((x) => x.id === s.stamp_id) ?? stamps[0]} size={1.75} />
-                    {(stamps.find((x) => x.id === s.stamp_id) ?? stamps[0])?.name ?? "-"}
+                    <StampMark design={stamps.find((x) => x.id === s.stamp_id)} size={1.75} />
+                    {stamps.find((x) => x.id === s.stamp_id)?.name ?? "식구가 고른 도장"}
                   </span>
                 </td>
                 <td>{s.companion_group ? `가족 중 ${s.companion_group}` : "-"}</td>
@@ -284,17 +293,21 @@ function SchedulesSection() {
                         document.getElementById("sch_name")?.focus();
                       }}
                     >
-                      고치기<span className="a11y_txt">: {s.name}</span>
+                      <Icon name="edit" />
+                      <span>수정</span>
+                      <span className="a11y_txt">: {s.name}</span>
                     </button>
                     <button
                       type="button"
                       className="btn btn_small btn_danger"
                       onClick={() => {
                         remove_schedule(s.id);
-                        announce(`${s.name} 일정을 지웠습니다. 지난 출석 기록은 남아 있습니다.`);
+                        announce(`${s.name} 일정을 삭제했습니다. 지난 출석 기록은 남아 있습니다.`);
                       }}
                     >
-                      지우기<span className="a11y_txt">: {s.name}</span>
+                      <Icon name="delete" />
+                      <span>삭제</span>
+                      <span className="a11y_txt">: {s.name}</span>
                     </button>
                   </div>
                 </td>
@@ -305,7 +318,7 @@ function SchedulesSection() {
       </div>
 
       <form className="stack" onSubmit={submit} noValidate aria-labelledby="schedule_form_heading">
-        <h3 id="schedule_form_heading">{editing ? `일정 고치기: ${draft.name}` : "새 반복 일정"}</h3>
+        <h3 id="schedule_form_heading">{editing ? `일정 수정: ${draft.name}` : "새 반복 일정"}</h3>
         <div className="grid grid_3">
           <div className="field">
             <label htmlFor="sch_name" className="field_label">
@@ -332,7 +345,7 @@ function SchedulesSection() {
               달력 도장
             </label>
             <select id="sch_stamp" className="select" value={draft.stamp_id ?? ""} onChange={(e) => set_draft({ ...draft, stamp_id: e.target.value || null })}>
-              <option value="">기본 도장</option>
+              <option value="">정하지 않음 (식구가 고른 도장)</option>
               {stamps.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name}
@@ -438,6 +451,7 @@ function SchedulesSection() {
           <button type="submit" className="btn btn_primary">
             {editing ? "고친 내용 저장" : "일정 추가"}
           </button>
+          <Reveal open={Boolean(editing)}>
           {editing ? (
             <button
               type="button"
@@ -447,9 +461,10 @@ function SchedulesSection() {
                 set_errors({});
               }}
             >
-              고치기 취소
+              수정 취소
             </button>
           ) : null}
+          </Reveal>
         </div>
       </form>
     </section>
@@ -462,6 +477,8 @@ function OneOffSection() {
   const events = use_app_state((s) => s.events);
   const logs = use_app_state((s) => s.logs);
   const places = use_app_state((s) => s.places);
+  const stamps = use_app_state((s) => s.organization.stamp_designs);
+  const [stamp_id, set_stamp_id] = useState("");
   const [name, set_name] = useState("");
   const [starts_at, set_starts_at] = useState(() => to_local_input_value(new Date().toISOString()));
   const [ends_at, set_ends_at] = useState("");
@@ -483,7 +500,7 @@ function OneOffSection() {
       return;
     }
     set_name_error("");
-    add_event(name, new Date(starts_at).toISOString(), ends_at ? new Date(ends_at).toISOString() : null, place_id || null);
+    add_event(name, new Date(starts_at).toISOString(), ends_at ? new Date(ends_at).toISOString() : null, place_id || null, stamp_id || null);
     announce(`${name.trim()} 행사를 만들었습니다. 스캐너 단말에서 이 행사로 고정하거나, 시간·장소가 맞으면 자동으로 선택됩니다.`);
     set_name("");
   };
@@ -535,6 +552,7 @@ function OneOffSection() {
             ))}
           </select>
         </div>
+        <StampSelect id="event_stamp" stamps={stamps} value={stamp_id} on_change={set_stamp_id} />
         <button type="submit" className="btn btn_primary">
           행사 만들기
         </button>
@@ -542,11 +560,23 @@ function OneOffSection() {
       <h3>최근 일회성 행사</h3>
       <ul className="stack" style={{ listStyle: "none", padding: 0, margin: 0 }}>
         {one_off.slice(0, 6).map((event) => (
-          <li key={event.id} className="list_row">
-            <p style={{ margin: 0, fontWeight: 700 }}>{event.name}</p>
-            <p className="muted" style={{ margin: 0 }}>
-              {format_date_time(event.starts_at)} · {places.find((p) => p.id === event.place_id)?.name ?? "장소 없음"} · 출석 {counts.get(event.id) ?? 0}명
-            </p>
+          <li key={event.id} className="list_row stack">
+            <div>
+              <p style={{ margin: 0, fontWeight: 700 }}>{event.name}</p>
+              <p className="muted" style={{ margin: 0 }}>
+                {format_date_time(event.starts_at)} · {format_cheonryeok(new Date(event.starts_at), { with_year: false })} · {places.find((p) => p.id === event.place_id)?.name ?? "장소 없음"} · 출석 {counts.get(event.id) ?? 0}명
+              </p>
+            </div>
+            <StampSelect
+              id={`event_stamp_${event.id}`}
+              label={`${event.name} 도장`}
+              stamps={stamps}
+              value={event.stamp_id ?? ""}
+              on_change={(next) => {
+                set_event_stamp(event.id, next || null);
+                announce(`${event.name} 행사 도장을 바꿨습니다.`);
+              }}
+            />
           </li>
         ))}
       </ul>
@@ -554,92 +584,358 @@ function OneOffSection() {
   );
 }
 
+/* ---------------- 행사 도장 고르기 ---------------- */
+
+function StampSelect({ id, label = "출석 도장", stamps, value, on_change }: { id: string; label?: string; stamps: stamp_design[]; value: string; on_change: (value: string) => void }) {
+  const picked = stamps.find((s) => s.id === value) ?? null;
+  return (
+    <div className="field">
+      <label htmlFor={id} className="field_label">
+        {label}
+      </label>
+      <div className="row" style={{ flexWrap: "nowrap" }}>
+        <span className="stamp_preview stamp_preview_light" aria-hidden="true">
+          {picked ? <StampMark design={picked} size={2} /> : <span className="muted">본인</span>}
+        </span>
+        <select id={id} className="select" value={value} onChange={(e) => on_change(e.target.value)}>
+          <option value="">정하지 않음 (식구가 고른 도장)</option>
+          {stamps.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.name}
+            </option>
+          ))}
+        </select>
+      </div>
+    </div>
+  );
+}
+
 /* ---------------- 출석 기록 ---------------- */
+
+type log_view = "all" | "zone" | "dept" | "person" | "date" | "event";
+
+const LOG_VIEWS: { value: log_view; label: string }[] = [
+  { value: "all", label: "전체" },
+  { value: "zone", label: "구역별" },
+  { value: "dept", label: "부서별" },
+  { value: "person", label: "개인별" },
+  { value: "date", label: "일자별" },
+  { value: "event", label: "행사별" },
+];
+
+/** 구역: 어른은 소속 구역, 청년대학부·성화는 고른 사는 구역, 없으면 "구역 없음" */
+function get_zone_of(v: visitor | undefined): string {
+  if (!v) return "알 수 없음";
+  const group = v.profile_data[DEPARTMENT_FIELD_KEY] ?? "";
+  if ((ADULT_ZONES as readonly string[]).includes(group)) return group;
+  return v.profile_data[ZONE_FIELD_KEY] || "구역 없음";
+}
+
+/** 부서: 청년대학부·성화·어린이 부서는 그 부서, 구역에 속한 어른은 "장년 (구역)" */
+function get_dept_of(v: visitor | undefined): string {
+  if (!v) return "알 수 없음";
+  const group = v.profile_data[DEPARTMENT_FIELD_KEY] ?? "";
+  if ((DEPARTMENTS as readonly string[]).includes(group)) return group;
+  if ((ADULT_ZONES as readonly string[]).includes(group)) return "장년 (구역)";
+  return group || "소속 없음";
+}
+
+/** 구역·부서를 정해진 순서(나이 많은 순)로 */
+const GROUP_ORDER = ["1구역", "2구역", "3구역", "장년 (구역)", ...DEPARTMENTS, "구역 없음", "소속 없음", "알 수 없음"];
+const group_rank = (key: string) => {
+  const index = GROUP_ORDER.indexOf(key);
+  return index < 0 ? GROUP_ORDER.length : index;
+};
 
 function LogsSection() {
   const events = use_app_state((s) => s.events);
   const logs = use_app_state((s) => s.logs);
   const visitors = use_app_state((s) => s.visitors);
   const places = use_app_state((s) => s.places);
+  const [view, set_view] = useState<log_view>("all");
+  const [from, set_from] = useState(() => to_local_date_key(new Date(Date.now() - 30 * 86_400_000)));
+  const [to, set_to] = useState(() => to_local_date_key(new Date()));
+  const [day, set_day] = useState(() => to_local_date_key(new Date()));
   const [filter_event_id, set_filter_event_id] = useState("");
+  const [focus_key, set_focus_key] = useState("");
 
   const visitor_map = useMemo(() => new Map(visitors.map((v) => [v.id, v])), [visitors]);
   const event_map = useMemo(() => new Map(events.map((e) => [e.id, e])), [events]);
   const sorted_events = useMemo(() => [...events].sort((a, b) => b.starts_at.localeCompare(a.starts_at)), [events]);
-  const filtered_logs = useMemo(
-    () => logs.filter((l) => !filter_event_id || l.event_id === filter_event_id).sort((a, b) => b.checked_in_at.localeCompare(a.checked_in_at)),
-    [logs, filter_event_id],
-  );
+  const sorted_logs = useMemo(() => [...logs].sort((a, b) => b.checked_in_at.localeCompare(a.checked_in_at)), [logs]);
+  const uses_range = view === "all" || view === "zone" || view === "dept" || view === "person";
+  const range_error = uses_range && from && to && from > to ? "시작 날짜가 끝 날짜보다 늦습니다." : "";
+
+  const key_of = (log: attendance_log): string => {
+    const v = visitor_map.get(log.visitor_id);
+    if (view === "zone") return get_zone_of(v);
+    if (view === "dept") return get_dept_of(v);
+    if (view === "person") return log.visitor_id;
+    return "";
+  };
+
+  // 기간·일자·행사로 거른 기록
+  const scoped_logs = useMemo(() => {
+    return sorted_logs.filter((log) => {
+      const date_key = to_local_date_key(new Date(log.checked_in_at));
+      if (view === "date") return date_key === day;
+      if (view === "event") return !!filter_event_id && log.event_id === filter_event_id;
+      if (range_error) return false;
+      return (!from || date_key >= from) && (!to || date_key <= to);
+    });
+  }, [sorted_logs, view, day, filter_event_id, from, to, range_error]);
+
+  // 구역·부서·개인별 묶음 (출석 건수 많은 순, 구역·부서는 정한 순서)
+  const summary = useMemo(() => {
+    if (view !== "zone" && view !== "dept" && view !== "person") return [];
+    const map = new Map<string, { key: string; count: number; people: Set<string>; last: string }>();
+    for (const log of scoped_logs) {
+      const key = key_of(log);
+      const row = map.get(key) ?? { key, count: 0, people: new Set<string>(), last: log.checked_in_at };
+      row.count += 1;
+      row.people.add(log.visitor_id);
+      if (log.checked_in_at > row.last) row.last = log.checked_in_at;
+      map.set(key, row);
+    }
+    const rows = [...map.values()];
+    return view === "person" ? rows.sort((a, b) => b.count - a.count || a.key.localeCompare(b.key)) : rows.sort((a, b) => group_rank(a.key) - group_rank(b.key));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scoped_logs, view, visitor_map]);
+
+  const label_of_key = (key: string) => (view === "person" ? get_visitor_name(visitor_map.get(key)) || "알 수 없음" : key);
+  const detail_logs = useMemo(() => {
+    if (view === "zone" || view === "dept" || view === "person") return focus_key ? scoped_logs.filter((log) => key_of(log) === focus_key) : [];
+    return scoped_logs;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scoped_logs, view, focus_key, visitor_map]);
+
+  // 일자별: 그날 행사별 인원
+  const day_events = useMemo(() => {
+    if (view !== "date") return [];
+    const map = new Map<string, number>();
+    for (const log of scoped_logs) map.set(log.event_id ?? "", (map.get(log.event_id ?? "") ?? 0) + 1);
+    return [...map.entries()].map(([event_id, count]) => ({ name: event_map.get(event_id)?.name ?? "행사 없음", count }));
+  }, [view, scoped_logs, event_map]);
+
   const method_label = (method: string | undefined) => (method === "place_qr" ? "장소 QR" : "담당자 스캔");
+  const view_label = LOG_VIEWS.find((v) => v.value === view)?.label ?? "";
 
   const download_logs = async () => {
-    const rows = [
-      ["출석 시각", "이름", "행사", "장소", "방법"],
-      ...filtered_logs.map((log) => {
-        const event = log.event_id ? event_map.get(log.event_id) : undefined;
-        return [
-          format_date_time(log.checked_in_at),
-          get_visitor_name(visitor_map.get(log.visitor_id)),
-          event?.name ?? "-",
-          places.find((p) => p.id === event?.place_id)?.name ?? "-",
-          method_label(log.method),
+    const show_summary = summary.length > 0 && !focus_key;
+    const rows = show_summary
+      ? [[view === "person" ? "이름" : view_label.replace("별", ""), "출석 건수", "출석한 사람", "마지막 출석"], ...summary.map((row) => [label_of_key(row.key), String(row.count), String(row.people.size), format_date_time(row.last)])]
+      : [
+          ["출석 시각", "천력", "이름", "구역", "부서", "행사", "장소", "방법"],
+          ...detail_logs.map((log) => {
+            const event = log.event_id ? event_map.get(log.event_id) : undefined;
+            const v = visitor_map.get(log.visitor_id);
+            return [
+              format_date_time(log.checked_in_at),
+              format_cheonryeok(new Date(log.checked_in_at)),
+              get_visitor_name(v),
+              get_zone_of(v),
+              get_dept_of(v),
+              event?.name ?? "-",
+              places.find((p) => p.id === event?.place_id)?.name ?? "-",
+              method_label(log.method),
+            ];
+          }),
         ];
-      }),
-    ];
-    const saved = await save_text_file(build_csv(rows), build_csv_filename("출석기록"));
+    const saved = await save_text_file(build_csv(rows), build_csv_filename(`출석기록_${view_label}`));
     if (!saved) {
       announce("파일 저장이 취소되었거나 이 화면에서는 저장할 수 없습니다.");
       return;
     }
-    record_audit("csv.export", `출석 기록 ${filtered_logs.length}건`);
-    announce(`출석 기록 ${filtered_logs.length}건을 CSV로 내려받았습니다.`);
+    record_audit("csv.export", `출석 기록(${view_label}) ${rows.length - 1}줄`);
+    announce(`출석 기록 ${rows.length - 1}줄을 CSV로 내려받았습니다.`);
   };
+
+  const day_date = day ? new Date(`${day}T12:00:00`) : null;
 
   return (
     <section className="card stack" aria-labelledby="log_heading">
       <h2 id="log_heading">출석 기록</h2>
-      <div className="row row_between">
-        <div className="field" style={{ minWidth: "min(100%, 20rem)" }}>
-          <label htmlFor="log_event_filter" className="field_label">
-            행사 선택
-          </label>
-          <select id="log_event_filter" className="select" value={filter_event_id} onChange={(e) => set_filter_event_id(e.target.value)}>
-            <option value="">전체 행사</option>
-            {sorted_events.slice(0, 60).map((event) => (
-              <option key={event.id} value={event.id}>
-                {event.name} · {format_date_time(event.starts_at)}
-              </option>
-            ))}
-          </select>
+      <fieldset>
+        <legend>보는 방법</legend>
+        <div className="segmented">
+          {LOG_VIEWS.map((option) => (
+            <label key={option.value} className="segmented_item">
+              <input
+                type="radio"
+                name="log_view"
+                checked={view === option.value}
+                onChange={() => {
+                  set_view(option.value);
+                  set_focus_key("");
+                }}
+              />
+              <span>{option.label}</span>
+            </label>
+          ))}
         </div>
-        <button type="button" className="btn" onClick={() => void download_logs()}>
-          <span aria-hidden="true">📥</span> 출석 기록 {filtered_logs.length}건 CSV
+      </fieldset>
+
+      <div className="row" style={{ alignItems: "flex-end" }}>
+        <Reveal open={Boolean(uses_range)}>
+        {uses_range ? (
+          <fieldset className="date_range" aria-describedby={range_error ? "log_range_error" : undefined}>
+            <legend>기간</legend>
+            <div className="row">
+              <div className="field">
+                <label htmlFor="log_from" className="field_label">
+                  시작 날짜
+                </label>
+                <input id="log_from" className="input" type="date" value={from} max={to || undefined} onChange={(e) => set_from(e.target.value)} />
+              </div>
+              <div className="field">
+                <label htmlFor="log_to" className="field_label">
+                  끝 날짜
+                </label>
+                <input id="log_to" className="input" type="date" value={to} min={from || undefined} onChange={(e) => set_to(e.target.value)} />
+              </div>
+              <div className="btn_group">
+                {[7, 30, 90].map((days) => (
+                  <button
+                    key={days}
+                    type="button"
+                    className="btn btn_small btn_tonal"
+                    onClick={() => {
+                      set_from(to_local_date_key(new Date(Date.now() - (days - 1) * 86_400_000)));
+                      set_to(to_local_date_key(new Date()));
+                    }}
+                  >
+                    최근 {days}일
+                  </button>
+                ))}
+              </div>
+            </div>
+            {range_error ? (
+              <p id="log_range_error" className="field_error">
+                {range_error}
+              </p>
+            ) : null}
+          </fieldset>
+        ) : null}
+        </Reveal>
+        {view === "date" ? (
+          <div className="field">
+            <label htmlFor="log_day" className="field_label">
+              날짜
+            </label>
+            <input id="log_day" className="input" type="date" value={day} aria-describedby="log_day_cheon" onChange={(e) => set_day(e.target.value)} />
+            <p id="log_day_cheon" className="field_hint">
+              {day_date ? format_cheonryeok(day_date) : ""}
+            </p>
+          </div>
+        ) : null}
+        {view === "event" ? (
+          <div className="field" style={{ minWidth: "min(100%, 20rem)" }}>
+            <label htmlFor="log_event_filter" className="field_label">
+              행사 선택
+            </label>
+            <select id="log_event_filter" className="select" value={filter_event_id} onChange={(e) => set_filter_event_id(e.target.value)}>
+              <option value="">행사를 고르세요</option>
+              {sorted_events.slice(0, 80).map((event) => (
+                <option key={event.id} value={event.id}>
+                  {event.name} · {format_date_time(event.starts_at)}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : null}
+        <button type="button" className="btn btn_tonal" onClick={() => void download_logs()} disabled={!scoped_logs.length}>
+          <Icon name="download" /> CSV로 받기
         </button>
       </div>
-      <div className="table_scroll" role="region" aria-label="출석 기록 표" tabIndex={0}>
-        <table>
-          <caption className="a11y_txt">최근 출석 기록 {Math.min(LOG_LIMIT, filtered_logs.length)}건</caption>
-          <thead>
-            <tr>
-              <th scope="col">출석 시각</th>
-              <th scope="col">이름</th>
-              <th scope="col">행사</th>
-              <th scope="col">방법</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filtered_logs.slice(0, LOG_LIMIT).map((log) => (
-              <tr key={log.id}>
-                <td style={{ whiteSpace: "nowrap" }}>{format_date_time(log.checked_in_at)}</td>
-                <td>{get_visitor_name(visitor_map.get(log.visitor_id))}</td>
-                <td>{(log.event_id && event_map.get(log.event_id)?.name) || "-"}</td>
-                <td>{method_label(log.method)}</td>
+
+      <p className="muted" role="status" style={{ margin: 0 }}>
+        {view_label} · 출석 {scoped_logs.length}건 · {new Set(scoped_logs.map((l) => l.visitor_id)).size}명
+        {view === "event" && !filter_event_id ? " (행사를 고르면 기록이 보입니다)" : ""}
+      </p>
+
+      {view === "date" && day_events.length ? (
+        <ul className="chip_list" aria-label="이날 행사별 인원">
+          {day_events.map((item) => (
+            <li key={item.name} className="chip">
+              {item.name} <strong>{item.count}명</strong>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
+      {summary.length ? (
+        <div className="table_scroll" role="region" aria-label={`${view_label} 출석 요약 표`} tabIndex={0}>
+          <table>
+            <caption className="a11y_txt">{view_label} 출석 요약</caption>
+            <thead>
+              <tr>
+                <th scope="col">{view === "person" ? "이름" : view === "zone" ? "구역" : "부서"}</th>
+                <th scope="col">출석 건수</th>
+                <th scope="col">출석한 사람</th>
+                <th scope="col">마지막 출석</th>
+                <th scope="col">기록</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {filtered_logs.length > LOG_LIMIT ? <p className="muted">화면에는 최근 {LOG_LIMIT}건만 표시합니다. 전체는 CSV로 받으세요.</p> : null}
+            </thead>
+            <tbody>
+              {summary.slice(0, view === "person" ? 200 : undefined).map((row) => (
+                <tr key={row.key} aria-current={focus_key === row.key ? "true" : undefined}>
+                  <th scope="row">{label_of_key(row.key)}</th>
+                  <td>{row.count}건</td>
+                  <td>{row.people.size}명</td>
+                  <td style={{ whiteSpace: "nowrap" }}>{format_date_time(row.last)}</td>
+                  <td>
+                    <button type="button" className="btn btn_small btn_tonal" aria-pressed={focus_key === row.key} onClick={() => set_focus_key(focus_key === row.key ? "" : row.key)}>
+                      {focus_key === row.key ? "닫기" : "기록 보기"}
+                      <span className="a11y_txt"> ({label_of_key(row.key)})</span>
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : null}
+
+      {detail_logs.length ? (
+        <>
+          {focus_key ? <h3>{label_of_key(focus_key)} 출석 기록</h3> : null}
+          <div className="table_scroll" role="region" aria-label="출석 기록 표" tabIndex={0}>
+            <table>
+              <caption className="a11y_txt">출석 기록 {Math.min(LOG_LIMIT, detail_logs.length)}건</caption>
+              <thead>
+                <tr>
+                  <th scope="col">출석 시각</th>
+                  <th scope="col">이름</th>
+                  <th scope="col">구역·부서</th>
+                  <th scope="col">행사</th>
+                  <th scope="col">방법</th>
+                </tr>
+              </thead>
+              <tbody>
+                {detail_logs.slice(0, LOG_LIMIT).map((log) => {
+                  const v = visitor_map.get(log.visitor_id);
+                  return (
+                    <tr key={log.id}>
+                      <td style={{ whiteSpace: "nowrap" }}>
+                        {format_date_time(log.checked_in_at)}
+                        <br />
+                        <span className="muted">{format_cheonryeok(new Date(log.checked_in_at))}</span>
+                      </td>
+                      <td>{get_visitor_name(v)}</td>
+                      <td>{v ? format_group(v.profile_data) || "-" : "-"}</td>
+                      <td>{(log.event_id && event_map.get(log.event_id)?.name) || "-"}</td>
+                      <td>{method_label(log.method)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          {detail_logs.length > LOG_LIMIT ? <p className="muted">화면에는 최근 {LOG_LIMIT}건만 보입니다. 전체는 CSV로 받으세요.</p> : null}
+        </>
+      ) : scoped_logs.length === 0 && !(view === "event" && !filter_event_id) ? (
+        <p className="muted">이 조건에 맞는 출석 기록이 없습니다.</p>
+      ) : null}
     </section>
   );
 }

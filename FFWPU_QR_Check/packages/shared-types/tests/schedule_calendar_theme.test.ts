@@ -15,7 +15,7 @@ import {
   parse_place_qr_value,
   type event_schedule,
 } from "../src/schedule";
-import { build_month_weeks, group_by_local_date, shift_month, to_local_date_key } from "../src/calendar";
+import { build_month_weeks, format_cheonryeok, group_by_local_date, shift_month, to_cheonryeok, to_local_date_key } from "../src/calendar";
 import { fit_lightness, get_contrast_ratio, get_worst_ratio, pick_text_color } from "../src/contrast";
 import {
   derive_theme_tokens,
@@ -25,6 +25,7 @@ import {
   suggest_theme_alternatives,
   get_theme_alternative_candidates,
   type seasonal_theme,
+  pick_stamp,
 } from "../src/theme";
 
 const TODAY = new Date(2026, 11, 15, 10, 0);
@@ -226,5 +227,37 @@ describe("validate_birth_date 오류 종류 (다국어 문구용)", () => {
   it("빈 값과 미래 날짜", () => {
     expect(validate_birth_date({ year: "", month: "", day: "" }, true, TODAY_2026).errors[0]?.code).toBe("required");
     expect(validate_birth_date({ year: "2026", month: "12", day: "1" }, true, TODAY_2026).errors[0]?.code).toBe("future");
+  });
+});
+
+describe("천력", () => {
+  it("2026년 12월 17일은 천력 14년 11월 9일", () => {
+    expect(to_cheonryeok(new Date(2026, 11, 17, 12))).toEqual({ year: 14, month: 11, day: 9, leap: false });
+    expect(format_cheonryeok(new Date(2026, 11, 17, 12))).toBe("천력 14년 11월 9일");
+  });
+  it("음력 설 전날까지는 앞 해", () => {
+    expect(format_cheonryeok(new Date(2026, 1, 16, 12))).toBe("천력 13년 12월 29일");
+    expect(format_cheonryeok(new Date(2026, 1, 17, 12))).toBe("천력 14년 1월 1일");
+  });
+  it("윤달 표시", () => {
+    expect(format_cheonryeok(new Date(2025, 6, 25, 12))).toBe("천력 13년 윤6월 1일");
+  });
+  it("연도 없이", () => {
+    expect(format_cheonryeok(new Date(2026, 11, 17, 12), { with_year: false })).toBe("천력 11월 9일");
+  });
+});
+
+describe("도장 고르기", () => {
+  const stamps = [
+    { id: "a", name: "기본", shape: "seal" as const, color_hex: "#c00" },
+    { id: "b", name: "별", shape: "star" as const, color_hex: "#c00" },
+    { id: "c", name: "해", shape: "sun" as const, color_hex: "#c00" },
+  ];
+  it("행사 → 일정 → 본인 → 기본 순서", () => {
+    expect(pick_stamp(stamps, { event_stamp_id: "c", schedule_stamp_id: "b", visitor_stamp_id: "a" })?.id).toBe("c");
+    expect(pick_stamp(stamps, { schedule_stamp_id: "b", visitor_stamp_id: "c" })?.id).toBe("b");
+    expect(pick_stamp(stamps, { visitor_stamp_id: "c" })?.id).toBe("c");
+    expect(pick_stamp(stamps, { visitor_stamp_id: "없는 도장" })?.id).toBe("a");
+    expect(pick_stamp([], {})).toBeNull();
   });
 });

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { announce } from "./announcer";
 import { has_biometric_link, is_biometric_available, register_biometric } from "../lib/biometric";
 import type { message_key } from "../lib/i18n";
+import { Icon } from "./icons";
 
 interface biometric_setup_props {
   visitor_id: string;
@@ -49,7 +50,7 @@ export function BiometricSetup({ visitor_id, display_name, org_name, t }: biomet
   return (
     <div className="stack">
       <button type="button" className="btn btn_block" onClick={() => void setup()} disabled={busy} aria-describedby={`bio_hint_${visitor_id}`}>
-        <span aria-hidden="true">👆</span>
+        <Icon name="fingerprint" />
         <span>{t("bio_setup")}</span>
       </button>
       <p id={`bio_hint_${visitor_id}`} className="field_hint">

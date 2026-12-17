@@ -11,6 +11,7 @@ import { href } from "../../lib/router";
 import { get_visitor_name, use_app_state } from "../../store/store";
 import { get_print_job, type print_kind } from "./print_queue";
 import { is_embedded_preview } from "../../lib/platform";
+import { Icon } from "../../components/icons";
 
 const KIND_LABELS: Record<print_kind, { title: string; hint: string }> = {
   tags: { title: "QR 명찰", hint: "A4 한 장에 8개(90×64mm)씩 인쇄됩니다." },
@@ -71,7 +72,7 @@ export function PrintTagsPage() {
         ) : null}
         <div className="btn_group">
           <button type="button" className="btn btn_primary" onClick={() => window.print()}>
-            <span aria-hidden="true">🖨️</span> 인쇄하기
+            <Icon name="print" /> 인쇄하기
           </button>
           <a className="btn" href={href(kind === "places" ? "/admin/events" : "/admin/visitors")}>
             관리 화면으로 돌아가기

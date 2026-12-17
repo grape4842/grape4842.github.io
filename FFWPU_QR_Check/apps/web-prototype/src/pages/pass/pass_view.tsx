@@ -36,11 +36,15 @@ import {
   on_check_in,
   set_visitor_locale,
   use_app_state,
+  set_visitor_stamp,
 } from "../../store/store";
 import { set_prefs, use_prefs, type color_mode, type font_family } from "../../store/prefs";
 import type { place_check_in_result } from "../../store/types";
 import { CameraScanner } from "../scanner/camera_scanner";
 import { WelcomePanel } from "./welcome_panel";
+import { Icon } from "../../components/icons";
+import { Reveal } from "../../components/reveal";
+import { StampMark } from "../../components/stamp_mark";
 import { BiometricSetup } from "../../components/biometric_setup";
 import { announce } from "../../components/announcer";
 import { read_storage, write_storage } from "../../lib/utils";
@@ -125,18 +129,20 @@ export function PassView({ visitor, device_notice }: pass_view_props) {
         </div>
         <button
           type="button"
-          className="btn"
+          className="btn btn_icon"
           aria-expanded={menu_open}
           aria-controls={menu_id}
+          aria-label={t("menu_button")}
+          title={t("menu_button")}
           onClick={() => set_menu_open((open) => !open)}
         >
-          <span aria-hidden="true">⋮</span>
-          <span>{t("menu_button")}</span>
+          <Icon name={menu_open ? "close" : "settings"} size={1.75} />
         </button>
       </div>
 
-      <div id={menu_id} hidden={!menu_open}>
+      <Reveal id={menu_id} open={menu_open}>
         <PassMenu locale={locale} on_change_locale={(next) => set_visitor_locale(visitor.id, next)} on_open_guide={() => set_guide_open(true)}>
+          <StampChoice locale={locale} visitor_id={visitor.id} value={visitor.stamp_id ?? null} />
           <BiometricSetup visitor_id={visitor.id} display_name={name} org_name={org.name} t={(key) => t(key)} />
           {visitor.deletion_requested_at ? (
             <p className="notice" role="status">
@@ -148,7 +154,7 @@ export function PassView({ visitor, device_notice }: pass_view_props) {
             </button>
           )}
         </PassMenu>
-      </div>
+      </Reveal>
 
       {welcome ? (
         <WelcomePanel
@@ -171,6 +177,7 @@ export function PassView({ visitor, device_notice }: pass_view_props) {
             schedules={schedules}
             places={places}
             stamps={org.stamp_designs}
+            visitor_stamp_id={visitor.stamp_id ?? null}
           />
           <button type="button" className="btn btn_block" onClick={() => set_view("pass")}>
             {t("calendar_back")}
@@ -192,13 +199,13 @@ export function PassView({ visitor, device_notice }: pass_view_props) {
           {pending ? (
             <div className="notice pending_notice stack" role="status">
               <p style={{ margin: 0, fontWeight: 800 }}>
-                <span aria-hidden="true">⏳ </span>
+                <Icon name="pending" size={1.25} /> 
                 {t("pending_title")}
               </p>
               <p style={{ margin: 0 }}>{visitor.approval_reason === "minor" ? t("pending_minor_body") : t("pending_body")}</p>
               {visitor.approval_reason === "minor" ? (
                 <button type="button" className="btn btn_block" onClick={() => set_guardian_open(true)}>
-                  <span aria-hidden="true">👪</span>
+                  <Icon name="family" />
                   <span>{t("guardian_open")}</span>
                 </button>
               ) : null}
@@ -218,15 +225,15 @@ export function PassView({ visitor, device_notice }: pass_view_props) {
           </div>
           <div className="stack" style={{ padding: "0 1rem 1rem" }}>
             <button type="button" className="btn btn_block" onClick={() => set_view("calendar")}>
-              <span aria-hidden="true">📅</span>
+              <Icon name="calendar" />
               <span>{t("calendar_open")}</span>
             </button>
             <button type="button" className="btn btn_block" onClick={() => set_place_open(true)}>
-              <span aria-hidden="true">📷</span>
+              <Icon name="camera" />
               <span>{t("place_scan")}</span>
             </button>
             <button type="button" className="btn btn_block" onClick={() => set_wallet_open(true)}>
-              <span aria-hidden="true">👛</span>
+              <Icon name="wallet" />
               <span>{t("wallet_add")}</span>
             </button>
             <button type="button" className="btn btn_small" lang="ko" onClick={() => set_prefs({ selected_pass_token: null })}>
@@ -459,6 +466,34 @@ function PassMenu({ locale, on_change_locale, on_open_guide, children }: pass_me
         {t("menu_guide")}
       </button>
     </div>
+  );
+}
+
+/* ---------------- 내 출석 도장 고르기 ---------------- */
+
+function StampChoice({ locale, visitor_id, value }: { locale: locale_code; visitor_id: string; value: string | null }) {
+  const stamps = use_app_state((s) => s.organization.stamp_designs);
+  const name = useId();
+  const hint_id = useId();
+  const t = (key: message_key) => translate(locale, key);
+  if (stamps.length < 2) return null;
+  const current = stamps.find((s) => s.id === value)?.id ?? stamps[0]?.id;
+  return (
+    <fieldset aria-describedby={hint_id}>
+      <legend>{t("menu_stamp")}</legend>
+      <p id={hint_id} className="field_hint">
+        {t("menu_stamp_hint")}
+      </p>
+      <div className="choice_list choice_list_stamps">
+        {stamps.map((stamp) => (
+          <label key={stamp.id} className="choice choice_stamp">
+            <input type="radio" name={name} checked={current === stamp.id} onChange={() => set_visitor_stamp(visitor_id, stamp.id)} />
+            <StampMark design={stamp} size={2.5} />
+            <span>{stamp.name}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }
 

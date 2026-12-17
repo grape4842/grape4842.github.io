@@ -14,6 +14,12 @@ npm install
 npm run dev       # http://localhost:5173 을 브라우저로 열기
 npm run build     # apps/web-prototype/dist 에 정적 파일 생성
 ```
+
+## 온라인 시험판 (GitHub Pages)
+- 주소: https://grape4842.github.io/FFWPU_QR_Check/app/
+- 갱신: `npm run build:pages --workspace apps/web-prototype` → `FFWPU_QR_Check/app/`에 정적 파일 생성 → 커밋 후 master에 push
+- 데이터는 서버 없이 각 브라우저에 저장되는 예시 데이터입니다.
+- 아이콘 글꼴(Material Symbols Rounded, 채움·굵기 700)은 쓰는 기호만 남겨 `apps/web-prototype/scripts/build_icon_font.py`로 만듭니다.
 - 카메라 스캔은 보안상 `localhost` 또는 HTTPS 주소에서만 켜집니다. 휴대폰으로 시험할 때는 Claude에 게시된 링크를 쓰는 편이 간단합니다.
 - 기본 틀은 사이트 공통 CSS(`colors.css → font.css → root.css`)입니다. 사이트(`D:\grape4842.github.io`)의 `root/` 폴더에 한 벌만 두고(글꼴은 `font/`), 앱은 복사본 없이 `/root/colors.css`처럼 사이트 주소로 직접 불러옵니다.
   - 배포(GitHub Pages)에서는 `/`가 곧 사이트 루트라 `/root/…`가 그대로 열립니다.

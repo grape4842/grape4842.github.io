@@ -12,10 +12,13 @@ import {
   type locale_code,
 } from "@qr-attendance/shared-types";
 import { announce } from "../../components/announcer";
+import { Icon } from "../../components/icons";
 import { ModalDialog } from "../../components/modal_dialog";
 import { QrCode } from "../../components/qr_code";
+import { BeforeAfter, PassMock, UsageList } from "../../components/before_after";
 import { reset_demo, update_organization, use_app_state } from "../../store/store";
 import { LocaleFlagSection, SeasonalThemeSection, StampSection } from "./theme_manager";
+import { Reveal } from "../../components/reveal";
 
 const ICON_PRESETS = [
   { id: "rounded", label: "둥근 사각형", radius: "22%" },
@@ -99,6 +102,7 @@ async function run_logo_pipeline(file: File, tolerance: number, remove_backgroun
 
 function LogoSection() {
   const logo_url = use_app_state((s) => s.organization.logo_url);
+  const org_name = use_app_state((s) => s.organization.name);
   const [file, set_file] = useState<File | null>(null);
   const [tolerance, set_tolerance] = useState(42);
   const [remove_background, set_remove_background] = useState(true);
@@ -130,6 +134,7 @@ function LogoSection() {
     <section className="card stack" aria-labelledby="logo_heading">
       <h2 id="logo_heading">로고</h2>
       <p className="muted">올리면 배경을 자동으로 투명하게 하고 바깥 여백을 잘라 QR 가운데에 넣습니다.</p>
+      <UsageList items={["방문자 패스 맨 위 (교회 이름 옆)", "방문자 패스·등록 완료 화면의 QR 가운데", "관리자 화면의 QR 재발급 미리보기", "인쇄용 명찰 (이름 위 로고와 QR 가운데)"]} />
       <div className="field">
         <label htmlFor="logo_file" className="field_label">
           로고 이미지 파일 (PNG·JPG)
@@ -143,12 +148,14 @@ function LogoSection() {
         />
       </div>
 
+      <Reveal open={Boolean(file)}>
       {file ? (
         <>
           <label className="check">
             <input type="checkbox" checked={remove_background} onChange={(e) => set_remove_background(e.target.checked)} />
             <span>배경 투명하게 만들기 (끄면 여백만 자릅니다)</span>
           </label>
+          <Reveal open={Boolean(remove_background)}>
           {remove_background ? (
             <div className="field">
               <label htmlFor="logo_tolerance" className="field_label">
@@ -167,14 +174,17 @@ function LogoSection() {
               <p className="field_hint">로고 가장자리가 지워지면 낮추고, 배경이 남으면 높이세요.</p>
             </div>
           ) : null}
+          </Reveal>
         </>
       ) : null}
+      </Reveal>
 
       <p aria-live="polite" className="muted" style={{ margin: 0 }}>
         {busy ? "처리 중…" : processed ? `처리 완료 (${processed.width}×${processed.height}px)` : ""}
       </p>
       {error ? <p className="field_error">{error}</p> : null}
 
+      <Reveal open={Boolean(processed)}>
       {processed ? (
         <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 10rem), 1fr))" }}>
           <figure style={{ margin: 0 }}>
@@ -191,7 +201,19 @@ function LogoSection() {
           </figure>
         </div>
       ) : null}
+      </Reveal>
 
+      <Reveal open={Boolean(processed)}>
+      {processed ? (
+        <BeforeAfter
+          summary="왼쪽은 지금 패스, 오른쪽은 이 로고를 적용했을 때의 패스입니다."
+          before={<PassMock org_name={org_name} logo_url={logo_url} theme={null} />}
+          after={<PassMock org_name={org_name} logo_url={processed.result_url} theme={null} />}
+        />
+      ) : null}
+      </Reveal>
+
+      <Reveal open={Boolean(processed)}>
       {processed ? (
         <button
           type="button"
@@ -204,6 +226,7 @@ function LogoSection() {
           이 로고 적용하기
         </button>
       ) : null}
+      </Reveal>
 
       <div className="row">
         <div className="qr_box" style={{ width: "9rem", margin: 0 }}>
@@ -215,10 +238,11 @@ function LogoSection() {
             className="btn btn_danger"
             onClick={() => {
               update_organization({ logo_url: null }, "logo.remove");
-              announce("로고를 지웠습니다.");
+              announce("로고를 삭제했습니다.");
             }}
           >
-            로고 지우기
+            <Icon name="delete" />
+            <span>로고 삭제</span>
           </button>
         ) : (
           <p className="muted">현재 로고 없음</p>

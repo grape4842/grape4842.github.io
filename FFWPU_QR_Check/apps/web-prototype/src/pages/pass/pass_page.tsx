@@ -13,6 +13,7 @@ import { collect_device_report } from "../../lib/device_info";
 import { set_prefs, use_prefs } from "../../store/prefs";
 import { PassView } from "./pass_view";
 import { PassOnboarding } from "./pass_onboarding";
+import { Icon } from "../../components/icons";
 
 export function PassPage() {
   const route = use_route();
@@ -108,7 +109,7 @@ function PassPicker({ on_back }: { on_back: () => void }) {
   return (
     <div className="page page_narrow">
       <button type="button" className="btn btn_small" onClick={on_back}>
-        <span aria-hidden="true">‹</span>
+        <Icon name="prev" />
         <span>처음 화면으로</span>
       </button>
       <h1 style={{ marginTop: "1rem" }}>방문자 패스 (데모)</h1>

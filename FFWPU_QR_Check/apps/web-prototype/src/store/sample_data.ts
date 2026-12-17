@@ -52,8 +52,15 @@ import {
   YEARLY_BLESSING_FROM,
   BLESSING_GUEST,
   BLESSING_NONE,
+  BLESSING_PEACE,
   DEPARTMENTS,
+  GENDER_FEMALE,
+  GENDER_FIELD_KEY,
+  GENDER_MALE,
+  GENDER_OPTIONS,
   GROUP_OPTIONS,
+  RELATION_OBJECT,
+  get_default_blessing_list,
 } from "../lib/church_fields";
 
 /** 부서별 예시 나이 범위 (샘플 생년월일용. 실제 기준은 교회가 정한다) */
@@ -68,17 +75,19 @@ const DEPARTMENT_AGES: Record<(typeof DEPARTMENTS)[number], [number, number]> = 
 
 export const CHURCH_FIELD_SCHEMAS: field_schema[] = [
   { key: "f_name", label: "성함", type: "text", required: true, order: 1, active: true },
+  { key: GENDER_FIELD_KEY, label: "성별", type: "select", options: [...GENDER_OPTIONS], required: true, order: 2, active: true },
   {
     key: DEPARTMENT_FIELD_KEY,
     label: "소속 (구역·부서)",
     type: "select",
     options: [...GROUP_OPTIONS],
     required: true,
-    order: 2,
+    order: 3,
     active: true,
   },
-  // 등록 화면에서는 축복가정 / 미축복 / 아직 식구 아님 중에 고르고, 축복가정이면 축복 이름을 적는다
-  { key: BLESSING_FIELD_KEY, label: "축복", type: "text", required: false, order: 3, active: true },
+  // 식구 여부: 축복가정 / 식구(미축복) / 평화대사 / 아직 식구 아님 중에 고르고, 축복가정이면 축복을 목록에서 고른다.
+  // options는 축복 목록 (관리자가 항목 설정에서 더할 수 있다)
+  { key: BLESSING_FIELD_KEY, label: "식구 여부", type: "text", options: get_default_blessing_list(), required: false, order: 4, active: true },
 ];
 const DEVICE_MODELS = ["SM-S938N", "SM-S928N", "SM-S921N", "iPhone", null];
 
@@ -137,7 +146,9 @@ export function create_sample_state(now = new Date()): app_state {
     duplicate_scan_minutes: 30,
     seasonal_themes,
     stamp_designs: [
-      { id: "stamp_seal", name: "기본 도장", shape: "seal", color_hex: fit_stamp_color("#c62828") },
+      // 기본 도장: 가정연합 로고 (FFWPU/img/ffwp-logo.svg를 public/stamps로 복사)
+      { id: "stamp_logo", name: "가정연합 로고", shape: "seal", color_hex: fit_stamp_color(DEFAULT_THEME_HEX), image_url: `${import.meta.env.BASE_URL}stamps/ffwp_logo.svg` },
+      { id: "stamp_seal", name: "동그라미 도장", shape: "seal", color_hex: fit_stamp_color("#c62828") },
       { id: "stamp_sun", name: "주일예배", shape: "sun", color_hex: fit_stamp_color(DEFAULT_THEME_HEX) },
       { id: "stamp_star", name: "훈독회", shape: "star", color_hex: fit_stamp_color("#e6a100") },
       { id: "stamp_dove", name: "청년대학부", shape: "dove", color_hex: fit_stamp_color("#1565c0") },
@@ -157,7 +168,7 @@ export function create_sample_state(now = new Date()): app_state {
   ];
   const base_schedule = { org_id, open_before_minutes: 30, close_after_minutes: 30, active: true };
   const schedules: event_schedule[] = [
-    { ...base_schedule, id: "sch_sun2", name: "주일예배", place_id: "place_main", weekdays: [0], start_time: "11:00", end_time: "12:30", stamp_id: "stamp_sun" },
+    { ...base_schedule, id: "sch_sun2", name: "주일예배", place_id: "place_main", weekdays: [0], start_time: "11:00", end_time: "12:30", stamp_id: null },
     { ...base_schedule, id: "sch_youth", name: "청년대학부 예배", place_id: "place_edu", weekdays: [0], start_time: "11:00", end_time: "12:30", stamp_id: "stamp_dove" },
     // 부모가 출석하면 같은 가족의 영아부 아기도 함께 출석
     { ...base_schedule, id: "sch_infant", name: "영아부 예배", place_id: "place_infant", weekdays: [0], start_time: "11:00", end_time: "12:00", stamp_id: "stamp_heart", companion_group: "영아부" },
@@ -215,7 +226,9 @@ export function create_sample_state(now = new Date()): app_state {
     } else {
       group = DEPARTMENTS[(family_index + member) % 5] as string;
     }
-    const family_relation = family_id ? (["가장", "배우자", "자녀", "자녀"][member] ?? null) : null;
+    // 성별: 가장은 남성, 배우자는 여성, 자녀와 그 밖의 분은 번갈아
+    const gender = family_id ? (member === 0 ? GENDER_MALE : member === 1 ? GENDER_FEMALE : i % 2 ? GENDER_MALE : GENDER_FEMALE) : random() < 0.55 ? GENDER_FEMALE : GENDER_MALE;
+    const family_relation = family_id ? (["가장 (본인)", RELATION_OBJECT][member] ?? (gender === GENDER_MALE ? "아들" : "딸")) : null;
     // 축복: 부부는 같은 축복, 청년·학생은 미축복, 가족 없는 일부 어른은 아직 식구 아님(새로 오신 분). 어린 자녀는 비워 둔다
     const blessing_years = [1992, 1995, 1998, 2000, 2006, 2010, 2015, 2019, 2022, 2025];
     const blessing =
@@ -225,12 +238,15 @@ export function create_sample_state(now = new Date()): app_state {
           ? BLESSING_NONE
           : !family_id && i % 5 === 1
             ? BLESSING_GUEST
+            : !family_id && i % 7 === 3
+              ? BLESSING_PEACE
             : !family_id
               ? BLESSING_NONE
               : "";
     const profile: Record<string, string> = {
       // 같은 가족의 가장·자녀는 성을 같게 (배우자는 따로)
       f_name: `${family_id && member !== 1 ? SURNAMES[family_index % SURNAMES.length] : pick(random, SURNAMES)}${pick(random, GIVEN_NAMES)}`,
+      [GENDER_FIELD_KEY]: gender,
       [DEPARTMENT_FIELD_KEY]: group,
       ...(blessing ? { [BLESSING_FIELD_KEY]: blessing } : {}),
     };

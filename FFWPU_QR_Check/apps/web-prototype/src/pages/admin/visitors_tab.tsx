@@ -14,6 +14,7 @@ import {
   type visitor,
 } from "@qr-attendance/shared-types";
 import { announce } from "../../components/announcer";
+import { Icon } from "../../components/icons";
 import { ModalDialog } from "../../components/modal_dialog";
 import { navigate } from "../../lib/router";
 import { format_date_time } from "../../lib/utils";
@@ -247,15 +248,15 @@ export function VisitorsTab() {
           </label>
           <div className="btn_group">
             <button type="button" className="btn" onClick={() => void download_csv()}>
-              <span aria-hidden="true">📥</span>
+              <Icon name="download" />
               <span>보이는 {filtered.length}명 CSV 다운로드</span>
             </button>
             <button type="button" className="btn" onClick={() => go_print("tags")}>
-              <span aria-hidden="true">🖨️</span>
+              <Icon name="print" />
               <span>보이는 {filtered.length}명 QR 명찰 인쇄</span>
             </button>
             <button type="button" className="btn" onClick={() => go_print("stickers")}>
-              <span aria-hidden="true">🏷️</span>
+              <Icon name="badge" />
               <span>보이는 {filtered.length}명 QR 스티커 인쇄</span>
             </button>
           </div>
@@ -337,10 +338,14 @@ export function VisitorsTab() {
                       <td>
                         <div className="row" style={{ flexWrap: "nowrap" }}>
                           <button type="button" className="btn btn_small" onClick={() => set_editing_id(v.id)}>
-                            수정<span className="a11y_txt">: {name}</span>
+                            <Icon name="edit" />
+                            <span>수정</span>
+                            <span className="a11y_txt">: {name}</span>
                           </button>
                           <button type="button" className="btn btn_small btn_danger" onClick={() => set_deleting(v)}>
-                            삭제<span className="a11y_txt">: {name}</span>
+                            <Icon name="delete" />
+                            <span>삭제</span>
+                            <span className="a11y_txt">: {name}</span>
                           </button>
                         </div>
                       </td>
@@ -396,5 +401,5 @@ export function VisitorsTab() {
 }
 
 function SortMark({ active, direction }: { active: boolean; direction: sort_direction }) {
-  return <span aria-hidden="true">{active ? (direction === "asc" ? "▲" : "▼") : "↕"}</span>;
+  return <Icon name={active ? (direction === "asc" ? "sort_up" : "sort_down") : "sort"} size={1.25} />;
 }

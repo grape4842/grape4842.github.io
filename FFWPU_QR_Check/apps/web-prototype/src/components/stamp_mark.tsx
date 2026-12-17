@@ -39,6 +39,19 @@ interface stamp_mark_props {
 
 export function StampMark({ design, size = 2 }: stamp_mark_props) {
   if (!design) return null;
+  // 관리자가 올린 그림: img로만 그린다 (SVG라도 img 안에서는 스크립트가 돌지 않는다)
+  if (design.image_url) {
+    return (
+      <img
+        className="stamp_mark stamp_mark_image"
+        src={design.image_url}
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        style={{ width: `${size}rem`, height: `${size}rem` }}
+      />
+    );
+  }
   return (
     <svg
       className="stamp_mark"

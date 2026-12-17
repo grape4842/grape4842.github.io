@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { describe_schedule, get_active_fields, parse_place_qr_value, render_welcome_message, type visitor } from "@qr-attendance/shared-types";
 import { announce } from "../../components/announcer";
+import { Icon } from "../../components/icons";
 import { use_page_title } from "../../components/use_page_title";
 import { speak } from "../../lib/speech";
 import { format_date_time, format_time } from "../../lib/utils";
@@ -149,7 +150,7 @@ function ScanResult({ result, on_register, on_clear, on_approve }: scan_result_p
   const clear_button = (
     <button type="button" className="btn btn_small" onClick={on_clear}>
       <span aria-hidden="true">✕</span>
-      <span>결과 지우기</span>
+      <span>결과 비우기</span>
     </button>
   );
 
@@ -180,7 +181,7 @@ function ScanResult({ result, on_register, on_clear, on_approve }: scan_result_p
     return (
       <div className="scan_card scan_card_info">
         <h3 className="scan_card_title">
-          <span aria-hidden="true">⏳ </span>
+          <Icon name="pending" size={1.25} /> 
           {name}님 · 확인이 필요해요
         </h3>
         <p>
@@ -224,12 +225,12 @@ function ScanResult({ result, on_register, on_clear, on_approve }: scan_result_p
       </p>
       {result.companions?.length ? (
         <p className="notice" style={{ fontWeight: 700 }}>
-          <span aria-hidden="true">👶 </span>
+          <Icon name="child" size={1.25} /> 
           가족 {result.companions.map((c) => `${get_visitor_name(c)}(${c.profile_data.f_group ?? "가족"})`).join(", ")}도 함께 출석했습니다.
         </p>
       ) : null}
       <button type="button" className="btn btn_small" onClick={() => speak(render_welcome_message(org.welcome_template, v.preferred_locale, { name }), v.preferred_locale)}>
-        <span aria-hidden="true">🔊</span>
+        <Icon name="volume" />
         <span>환영 인사 다시 듣기</span>
       </button>
       {clear_button}

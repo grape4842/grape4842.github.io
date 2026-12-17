@@ -9,6 +9,7 @@
 import { useMemo, useState } from "react";
 import {
   build_month_weeks,
+  format_cheonryeok,
   group_by_local_date,
   shift_month,
   to_local_date_key,
@@ -18,10 +19,12 @@ import {
   type locale_code,
   type place,
   type stamp_design,
+  pick_stamp,
 } from "@qr-attendance/shared-types";
 import { translate, type message_key } from "../lib/i18n";
 import { ModalDialog } from "./modal_dialog";
 import { StampMark } from "./stamp_mark";
+import { Icon } from "./icons";
 
 interface attendance_calendar_props {
   locale: locale_code;
@@ -30,6 +33,8 @@ interface attendance_calendar_props {
   schedules: event_schedule[];
   places: place[];
   stamps: stamp_design[];
+  /** 본인이 고른 도장 (행사·일정에 도장이 정해져 있지 않을 때 찍는다) */
+  visitor_stamp_id?: string | null;
   /** 제목 수준 (패스 화면은 h2, 관리자 대화상자 안은 h3) */
   heading_tag?: "h2" | "h3";
 }
@@ -41,7 +46,7 @@ interface day_entry {
   place_name: string | null;
 }
 
-export function AttendanceCalendar({ locale, logs, events, schedules, places, stamps, heading_tag = "h2" }: attendance_calendar_props) {
+export function AttendanceCalendar({ locale, logs, events, schedules, places, stamps, visitor_stamp_id = null, heading_tag = "h2" }: attendance_calendar_props) {
   const t = (key: message_key, vars?: Record<string, string | number>) => translate(locale, key, vars);
   const today = new Date();
   const [cursor, set_cursor] = useState({ year: today.getFullYear(), month: today.getMonth() });
@@ -52,23 +57,27 @@ export function AttendanceCalendar({ locale, logs, events, schedules, places, st
   const Heading = heading_tag;
 
   const event_map = useMemo(() => new Map(events.map((e) => [e.id, e])), [events]);
-  const default_stamp = stamps[0] ?? null;
 
   const by_date = useMemo(() => {
     const entries: day_entry[] = logs.map((log) => {
       const event = log.event_id ? event_map.get(log.event_id) ?? null : null;
       const schedule = event?.schedule_id ? schedules.find((s) => s.id === event.schedule_id) : undefined;
-      const stamp = stamps.find((s) => s.id === schedule?.stamp_id) ?? default_stamp;
+      const stamp = pick_stamp(stamps, { event_stamp_id: event?.stamp_id, schedule_stamp_id: schedule?.stamp_id, visitor_stamp_id });
       const place_name = places.find((p) => p.id === event?.place_id)?.name ?? null;
       return { log, event, stamp, place_name };
     });
     return group_by_local_date(entries, (entry) => entry.log.checked_in_at);
-  }, [logs, event_map, schedules, stamps, places, default_stamp]);
+  }, [logs, event_map, schedules, stamps, places, visitor_stamp_id]);
 
   const intl_locale = locale === "zh-TW" ? "zh-TW" : locale === "zh-CN" ? "zh-CN" : locale;
   const month_title = new Date(cursor.year, cursor.month, 1).toLocaleDateString(intl_locale, { year: "numeric", month: "long" });
   const weekday_names = Array.from({ length: 7 }, (_, i) => new Date(2026, 1, 1 + i)); // 2026-02-01은 일요일
-  const format_day = (date: Date) => date.toLocaleDateString(intl_locale, { month: "long", day: "numeric", weekday: "short" });
+  // 한국어 화면은 양력 옆에 천력(음력 기준)을 함께 적는다. 다른 언어는 양력만.
+  const show_cheonryeok = locale === "ko";
+  const format_day = (date: Date) => {
+    const solar = date.toLocaleDateString(intl_locale, { month: "long", day: "numeric", weekday: "short" });
+    return show_cheonryeok ? `${solar} (${format_cheonryeok(date, { with_year: false })})` : solar;
+  };
   const weeks = build_month_weeks(cursor.year, cursor.month);
   const month_keys = weeks.flat().filter((d): d is Date => !!d).map(to_local_date_key);
   const month_count = month_keys.reduce((sum, key) => sum + (by_date.get(key)?.length ?? 0), 0);
@@ -112,15 +121,16 @@ export function AttendanceCalendar({ locale, logs, events, schedules, places, st
       <p style={{ margin: 0, fontWeight: 700 }} aria-live="polite">
         {t("calendar_summary", { month: month_title, count: month_count })}
       </p>
+      {show_cheonryeok ? <p className="muted" style={{ margin: 0 }}>오늘은 {format_cheonryeok(today)}</p> : null}
       <div className="btn_group">
         <button type="button" className="btn btn_small" onClick={() => set_cursor(shift_month(cursor.year, cursor.month, -1))}>
-          <span aria-hidden="true">‹</span> {t("calendar_prev")}
+          <Icon name="prev" /> {t("calendar_prev")}
         </button>
         <button type="button" className="btn btn_small" onClick={() => set_cursor({ year: today.getFullYear(), month: today.getMonth() })}>
           {t("calendar_this_month")}
         </button>
         <button type="button" className="btn btn_small" onClick={() => set_cursor(shift_month(cursor.year, cursor.month, 1))}>
-          {t("calendar_next")} <span aria-hidden="true">›</span>
+          {t("calendar_next")} <Icon name="next" />
         </button>
       </div>
 

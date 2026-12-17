@@ -38,6 +38,7 @@ import { get_visitor_name, use_app_state } from "../../store/store";
 import { RegistrationWizard } from "../scanner/registration_wizard";
 import { BirthDateInput } from "../../components/birth_date_input";
 import { authenticate_biometric, has_biometric_link, is_biometric_available } from "../../lib/biometric";
+import { Icon } from "../../components/icons";
 
 type screen = "home" | "find" | "register";
 
@@ -84,7 +85,7 @@ function OnboardingHome({ locale, on_pick, on_demo_pick }: { locale: locale_code
         <p className="onboard_org">{org_name}</p>
         <div className="row onboard_lang">
           <label htmlFor={lang_id}>
-            <span aria-hidden="true">🌐</span>
+            <Icon name="language" />
             <span className="a11y_txt">Language / 언어</span>
           </label>
           <select
@@ -108,25 +109,25 @@ function OnboardingHome({ locale, on_pick, on_demo_pick }: { locale: locale_code
         <li>
           <button type="button" className="onboard_choice" onClick={() => on_pick("register")}>
             <span className="onboard_choice_icon" aria-hidden="true">
-              👤
+              <Icon name="person_add" />
             </span>
             <span className="onboard_choice_text">
               <strong>{t("onboard_new")}</strong>
               <span>{t("onboard_new_sub")}</span>
             </span>
-            <span aria-hidden="true">›</span>
+            <Icon name="next" />
           </button>
         </li>
         <li>
           <button type="button" className="onboard_choice" onClick={() => on_pick("find")}>
             <span className="onboard_choice_icon" aria-hidden="true">
-              🔍
+              <Icon name="search" />
             </span>
             <span className="onboard_choice_text">
               <strong>{t("onboard_existing")}</strong>
               <span>{t("onboard_existing_sub")}</span>
             </span>
-            <span aria-hidden="true">›</span>
+            <Icon name="next" />
           </button>
         </li>
       </ul>
@@ -285,7 +286,7 @@ function FindMyInfo({ locale, on_back, on_register }: find_props) {
         <p className="muted">{t("lock_body", { count: PASS_LOOKUP_MAX_ATTEMPTS, seconds: PASS_LOOKUP_LOCK_MS / 1000 })}</p>
         <div className="lock_box">
           <span aria-hidden="true" className="lock_icon">
-            ⏱
+            <Icon name="timer" size={2} />
           </span>
           {/* 1초마다 읽어 주지 않도록 숫자는 aria-live 밖에 둔다 */}
           <p className="lock_seconds">{t("lock_seconds", { seconds: seconds_left })}</p>
@@ -296,7 +297,7 @@ function FindMyInfo({ locale, on_back, on_register }: find_props) {
         <p>{t("lock_help")}</p>
         <div className="stack onboard_actions">
           <button type="button" className="btn btn_block btn_waiting" disabled>
-            <span aria-hidden="true">⏱</span>
+            <Icon name="timer" />
             <span>{t("lock_button", { seconds: seconds_left })}</span>
           </button>
           <button type="button" className="btn btn_block" onClick={on_register}>
@@ -334,7 +335,7 @@ function FindMyInfo({ locale, on_back, on_register }: find_props) {
       {bio_ready ? (
         <div className="stack">
           <button type="button" className="btn btn_primary btn_block" onClick={() => void find_by_biometric()} aria-describedby="find_bio_hint">
-            <span aria-hidden="true">👆</span>
+            <Icon name="fingerprint" />
             <span>{t("bio_find")}</span>
           </button>
           <p id="find_bio_hint" className={bio_error ? "field_error" : "field_hint"} role={bio_error ? "alert" : undefined}>
@@ -430,7 +431,7 @@ function FindMyInfo({ locale, on_back, on_register }: find_props) {
         )}
         <div className="stack onboard_actions">
           <button type="submit" className="btn btn_primary btn_block">
-            <span aria-hidden="true">🔍</span>
+            <Icon name="search" />
             <span>{failed ? t("find_retry") : t("find_submit")}</span>
           </button>
           {failed || last_status === "many" ? (
@@ -448,7 +449,7 @@ function FindMyInfo({ locale, on_back, on_register }: find_props) {
 function BackButton({ label, on_click }: { label: string; on_click: () => void }) {
   return (
     <button type="button" className="btn btn_small btn_text" onClick={on_click}>
-      <span aria-hidden="true">‹</span>
+      <Icon name="prev" />
       <span>{label}</span>
     </button>
   );

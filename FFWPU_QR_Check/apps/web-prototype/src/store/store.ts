@@ -48,7 +48,7 @@ import type {
 } from "./types";
 
 /** v2: 일정·장소·가족·생년월일·계절 테마 추가 (v1 저장 데이터는 샘플로 새로 만든다) */
-const STORAGE_KEY = "qr_attendance_proto_state_v8";
+const STORAGE_KEY = "qr_attendance_proto_state_v9";
 const CHANNEL_NAME = "qr_attendance_proto_events";
 
 let state: app_state = load_state();
@@ -581,6 +581,18 @@ export function set_family_relation(visitor_id: string, relation: string): void 
   });
 }
 
+/** 본인이 출석 달력 도장을 고른다 (관리자가 올린 도장 중에서) */
+export function set_visitor_stamp(visitor_id: string, stamp_id: string | null): void {
+  commit({ ...state, visitors: state.visitors.map((v) => (v.id === visitor_id ? { ...v, stamp_id } : v)) });
+}
+
+/** 행사마다 도장을 정한다 (null이면 일정·본인 도장) */
+export function set_event_stamp(event_id: string, stamp_id: string | null): void {
+  const target = state.events.find((e) => e.id === event_id);
+  if (!target) return;
+  commit(with_audit({ ...state, events: state.events.map((e) => (e.id === event_id ? { ...e, stamp_id } : e)) }, "event.stamp", target.name));
+}
+
 /* ---------------- 장소·일정·행사 ---------------- */
 
 export function save_place(input: place): void {
@@ -629,11 +641,11 @@ export function remove_schedule(schedule_id: string): void {
   commit(with_audit({ ...state, schedules: state.schedules.filter((s) => s.id !== schedule_id) }, "schedule.delete", target.name));
 }
 
-export function add_event(name: string, starts_at: string, ends_at: string | null = null, place_id: string | null = null): string {
+export function add_event(name: string, starts_at: string, ends_at: string | null = null, place_id: string | null = null, stamp_id: string | null = null): string {
   const id = create_id();
   commit({
     ...state,
-    events: [{ id, org_id: state.organization.id, name: name.trim(), starts_at, ends_at, place_id, schedule_id: null }, ...state.events],
+    events: [{ id, org_id: state.organization.id, name: name.trim(), starts_at, ends_at, place_id, schedule_id: null, stamp_id }, ...state.events],
   });
   return id;
 }

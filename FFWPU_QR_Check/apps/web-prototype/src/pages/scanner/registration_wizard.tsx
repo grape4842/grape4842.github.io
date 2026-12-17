@@ -23,7 +23,7 @@ import {
   type profile_data,
   type visitor,
 } from "@qr-attendance/shared-types";
-import { BLESSING_FIELD_KEY, ZONE_FIELD_KEY, can_pick_zone, is_blessing_possible } from "../../lib/church_fields";
+import { BLESSING_FIELD_KEY, GENDER_FIELD_KEY, ZONE_FIELD_KEY, can_pick_zone, filter_group_options, is_blessing_possible } from "../../lib/church_fields";
 import { blessing_label, format_birth_for, group_label, rt, type register_key } from "../../lib/register_i18n";
 import { ZoneInput } from "../../components/zone_input";
 import { BlessingInput } from "../../components/blessing_input";
@@ -35,9 +35,11 @@ import { BirthDateInput, focus_birth_date_part } from "../../components/birth_da
 import { birth_error_text } from "../../lib/register_i18n";
 import { QrCode } from "../../components/qr_code";
 import { announce } from "../../components/announcer";
+import { Icon } from "../../components/icons";
 import { navigate } from "../../lib/router";
 import { set_prefs } from "../../store/prefs";
 import { register_visitor, use_app_state } from "../../store/store";
+import { Reveal } from "../../components/reveal";
 
 interface registration_wizard_props {
   on_cancel: () => void;
@@ -53,6 +55,7 @@ function get_question(field: field_schema, locale: locale_code): string {
   if (field.key === "f_name") return rt(locale, "q_name");
   if (field.key === DEPARTMENT_FIELD_KEY) return rt(locale, "q_group");
   if (field.key === BLESSING_FIELD_KEY) return rt(locale, "q_blessing");
+  if (field.key === GENDER_FIELD_KEY) return rt(locale, "q_gender");
   return build_field_question(field.label, field.type);
 }
 
@@ -61,19 +64,21 @@ function get_field_label(field: field_schema, locale: locale_code): string {
   if (field.key === "f_name") return rt(locale, "label_name");
   if (field.key === DEPARTMENT_FIELD_KEY) return rt(locale, "label_group");
   if (field.key === BLESSING_FIELD_KEY) return rt(locale, "label_blessing_status");
+  if (field.key === GENDER_FIELD_KEY) return rt(locale, "label_gender");
   return field.label;
 }
 
 /** 확인 화면에 보일 값: 소속(구역 덧붙임)·축복은 화면 언어로 */
 function get_field_display(field: field_schema, profile: profile_data, locale: locale_code): string {
   const value = profile[field.key] ?? "";
+  if (field.key === GENDER_FIELD_KEY) return group_label(locale, value);
   if (field.key === DEPARTMENT_FIELD_KEY) {
     const zone = profile[ZONE_FIELD_KEY] ?? "";
     return value && can_pick_zone(value) && zone ? `${group_label(locale, value)} · ${group_label(locale, zone)}` : group_label(locale, value);
   }
   if (field.key === BLESSING_FIELD_KEY) {
     if (locale === "ko") return value;
-    const key: Record<string, register_key> = { 미축복: "bless_none", "아직 식구 아님": "bless_guest", 축복가정: "bless_blessed" };
+    const key: Record<string, register_key> = { 미축복: "bless_none", 평화대사: "bless_peace", "아직 식구 아님": "bless_guest", 축복가정: "bless_blessed" };
     return key[value] ? rt(locale, key[value]) : blessing_label(locale, value);
   }
   return value;
@@ -137,6 +142,8 @@ export function RegistrationWizard({ on_cancel, on_done, mode = "staff", locale 
     if (current.kind === "field") {
       const value = normalize_input_value(profile[current.field.key] ?? "");
       if (current.field.required && !value) return get_question(current.field, lang);
+      // 만 14세 미만 체크를 바꿔서 고른 소속이 목록에서 빠졌으면 다시 고르게 한다
+      if (current.field.key === DEPARTMENT_FIELD_KEY && value && !filter_group_options(current.field.options ?? [], consents.is_child).includes(value)) return get_question(current.field, lang);
       if (current.field.key === BLESSING_FIELD_KEY && !value) return t("err_blessing_required");
       if (current.field.key === BLESSING_FIELD_KEY && !is_blessing_possible(value, birth_year)) return t("err_blessing_age");
     }
@@ -295,12 +302,14 @@ export function RegistrationWizard({ on_cancel, on_done, mode = "staff", locale 
             <input type="checkbox" checked={consents.is_child} onChange={(e) => set_consents({ ...consents, is_child: e.target.checked })} />
             <span>{t("consent_child")}</span>
           </label>
+          <Reveal open={Boolean(consents.is_child)}>
           {consents.is_child ? (
             <label className="check">
               <input type="checkbox" checked={consents.guardian} onChange={(e) => set_consents({ ...consents, guardian: e.target.checked })} />
               <span>{t("consent_guardian")}</span>
             </label>
           ) : null}
+          </Reveal>
         </>
       ) : null}
 
@@ -314,6 +323,7 @@ export function RegistrationWizard({ on_cancel, on_done, mode = "staff", locale 
             id_prefix="reg_blessing"
             locale={lang}
             birth_year={birth_year}
+            blessing_list={current.field.options ?? null}
             value={profile[BLESSING_FIELD_KEY] ?? ""}
             on_change={(value) => set_profile((p) => ({ ...p, [BLESSING_FIELD_KEY]: value }))}
           />
@@ -335,7 +345,7 @@ export function RegistrationWizard({ on_cancel, on_done, mode = "staff", locale 
           <div style={{ fontSize: "1.25rem" }}>
             <FieldInput
               key={current.field.key}
-              field={current.field}
+              field={current.field.key === DEPARTMENT_FIELD_KEY ? { ...current.field, options: filter_group_options(current.field.options ?? [], consents.is_child) } : current.field}
               label={get_field_label(current.field, lang)}
               option_label={(option) => group_label(lang, option)}
               required_text={t("required")}
@@ -414,7 +424,7 @@ export function RegistrationWizard({ on_cancel, on_done, mode = "staff", locale 
                   <dd style={{ margin: 0, fontWeight: 700, fontSize: "1.125rem" }}>{get_field_display(field, profile, lang) || "-"}</dd>
                 </div>
                 <button type="button" className="btn btn_small" onClick={() => set_index(steps.findIndex((s) => s.kind === "field" && s.field.key === field.key))}>
-                  <span aria-hidden="true">✎</span>
+                  <Icon name="edit" />
                   <span>{t("edit_item", { label: get_field_label(field, lang) })}</span>
                 </button>
               </div>
@@ -427,7 +437,8 @@ export function RegistrationWizard({ on_cancel, on_done, mode = "staff", locale 
                 </dd>
               </div>
               <button type="button" className="btn btn_small" onClick={() => set_index(steps.findIndex((s) => s.kind === "birth"))}>
-                {t("edit_item", { label: t("label_birth") })}
+                <Icon name="edit" />
+                <span>{t("edit_item", { label: t("label_birth") })}</span>
               </button>
             </div>
             <div className="row row_between">
@@ -436,7 +447,8 @@ export function RegistrationWizard({ on_cancel, on_done, mode = "staff", locale 
                 <dd style={{ margin: 0, fontWeight: 700 }}>{contact.phone || "-"}</dd>
               </div>
               <button type="button" className="btn btn_small" onClick={() => set_index(steps.length - 2)}>
-                {t("edit_item", { label: t("label_contact") })}
+                <Icon name="edit" />
+                <span>{t("edit_item", { label: t("label_contact") })}</span>
               </button>
             </div>
           </dl>
@@ -451,12 +463,12 @@ export function RegistrationWizard({ on_cancel, on_done, mode = "staff", locale 
 
       <div className="btn_group" style={{ marginTop: "0.5rem" }}>
         <button type="button" className="btn" style={{ flex: "1 1 8rem" }} onClick={go_back}>
-          <span aria-hidden="true">‹</span>
+          <Icon name="prev" />
           <span>{index === 0 ? t("btn_cancel") : t("btn_prev")}</span>
         </button>
         <button type="button" className="btn btn_primary" style={{ flex: "2 1 12rem" }} onClick={go_next}>
           <span>{current.kind === "confirm" ? t("btn_submit") : t("btn_next")}</span>
-          <span aria-hidden="true">{current.kind === "confirm" ? "✓" : "›"}</span>
+          <Icon name={current.kind === "confirm" ? "check" : "next"} />
         </button>
       </div>
     </section>

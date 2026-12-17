@@ -65,8 +65,10 @@ export interface visitor {
   birth_date: string | null;
   /** 같은 가족끼리 같은 값. 출석은 사람마다 따로 한다 */
   family_id: uuid | null;
-  /** 가족 안에서의 관계 (선택 입력, 예: "배우자") */
+  /** 가족 안에서의 관계 (가족 대표 기준, 예: "대상 (아내)", "믿음의 자녀") */
   family_relation: string | null;
+  /** 출석 달력에 찍을 도장 (본인이 관리자가 올린 도장 중에 고른다). 없으면 기본 도장 */
+  stamp_id?: string | null;
   created_at: iso_datetime;
   updated_at: iso_datetime;
   /** Soft Delete. 30일 경과 시 파기 배치가 영구 삭제 */
@@ -128,6 +130,8 @@ export interface attendance_event {
   place_id?: uuid | null;
   /** 반복 일정에서 만들어진 회차면 그 일정 id */
   schedule_id?: uuid | null;
+  /** 이 행사 출석에 찍을 도장 (관리자가 고른다). 없으면 일정·본인 도장 */
+  stamp_id?: string | null;
 }
 
 export interface attendance_log {

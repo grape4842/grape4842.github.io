@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { TRASH_RETENTION_DAYS, get_days_until_purge, type visitor } from "@qr-attendance/shared-types";
 import { announce } from "../../components/announcer";
+import { Icon } from "../../components/icons";
 import { ModalDialog } from "../../components/modal_dialog";
 import { format_date_time } from "../../lib/utils";
 import { get_visitor_name, purge_visitor, restore_visitor, use_app_state } from "../../store/store";
@@ -53,7 +54,8 @@ export function TrashTab() {
                             announce(`${name}님을 명단으로 되살렸습니다.`);
                           }}
                         >
-                          되살리기<span className="a11y_txt">: {name}</span>
+                          <Icon name="restore" />
+                          <span>되살리기</span><span className="a11y_txt">: {name}</span>
                         </button>
                         <button type="button" className="btn btn_small btn_danger" onClick={() => set_purging(v)}>
                           지금 영구 삭제<span className="a11y_txt">: {name}</span>
@@ -83,7 +85,8 @@ export function TrashTab() {
               set_purging(null);
             }}
           >
-            영구 삭제
+            <Icon name="delete" />
+            <span>영구 삭제</span>
           </button>
         }
       >

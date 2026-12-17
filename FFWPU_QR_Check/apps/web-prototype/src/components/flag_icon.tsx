@@ -107,7 +107,21 @@ const FLAGS: Record<flag_code, ReactNode> = {
   ),
 };
 
+/**
+ * 사이트 공통 국기 그림 (/icon/country_flags/XX.gif). 그 폴더에 없는 대한민국·대만·홍콩은 아래 SVG를 쓴다.
+ * 사이트 공통 CSS와 같이 "/"로 시작하는 주소라 개발 서버는 vite.config.ts가 사이트 폴더에서 바로 내준다.
+ */
+const SITE_FLAG_FILES: Partial<Record<flag_code, string>> = {
+  us: "/icon/country_flags/US.gif",
+  gb: "/icon/country_flags/GB.gif",
+  jp: "/icon/country_flags/JP.gif",
+  cn: "/icon/country_flags/CN.gif",
+  ph: "/icon/country_flags/PH.gif",
+};
+
 export function FlagIcon({ code }: { code: flag_code }) {
+  const file = SITE_FLAG_FILES[code];
+  if (file) return <img className="flag_icon flag_icon_image" src={file} alt="" aria-hidden="true" width={24} height={16} loading="lazy" decoding="async" />;
   return (
     <svg className="flag_icon" viewBox="0 0 30 20" width="24" height="16" aria-hidden="true" focusable="false">
       {FLAGS[code]}

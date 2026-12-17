@@ -20,7 +20,16 @@ import {
 import { announce } from "../../components/announcer";
 import { FieldInput } from "../../components/field_input";
 import { BlessingInput } from "../../components/blessing_input";
-import { BLESSING_FIELD_KEY, ZONE_FIELD_KEY, can_pick_zone } from "../../lib/church_fields";
+import {
+  BLESSING_FIELD_KEY,
+  FAMILY_RELATION_GROUPS,
+  FAMILY_RELATION_OPTIONS,
+  GENDER_FIELD_KEY,
+  RELATION_SPOUSE,
+  ZONE_FIELD_KEY,
+  can_pick_zone,
+  resolve_family_relation,
+} from "../../lib/church_fields";
 import { ZoneInput } from "../../components/zone_input";
 import { DEPARTMENT_FIELD_KEY } from "@qr-attendance/shared-types";
 import { ModalDialog } from "../../components/modal_dialog";
@@ -28,6 +37,7 @@ import { QrCode } from "../../components/qr_code";
 import { BirthDateInput } from "../../components/birth_date_input";
 import { AttendanceCalendar } from "../../components/attendance_calendar";
 import { format_date_time } from "../../lib/utils";
+import { Icon } from "../../components/icons";
 import {
   PASS_CLAIM_MINUTES,
   approve_visitor,
@@ -42,6 +52,7 @@ import {
   update_visitor,
   use_app_state,
 } from "../../store/store";
+import { Reveal } from "../../components/reveal";
 
 interface visitor_edit_dialog_props {
   visitor_id: string | null;
@@ -133,6 +144,7 @@ export function VisitorEditDialog({ visitor_id, on_close }: visitor_edit_dialog_
               id_prefix="edit_blessing"
               show_legend
               birth_year={birth.year.length === 4 ? Number(birth.year) : null}
+              blessing_list={field.options ?? null}
               value={profile[field.key] ?? ""}
               on_change={(value) => set_profile((p) => ({ ...p, [field.key]: value }))}
               error={errors[field.key] ?? null}
@@ -293,6 +305,7 @@ function PhoneField({ id, label, value, error, on_change }: { id: string; label:
 }
 
 function VisitorCalendar({ visitor_id }: { visitor_id: string }) {
+  const visitor_stamp_id = use_app_state((s) => s.visitors.find((v) => v.id === visitor_id)?.stamp_id ?? null);
   const logs = use_app_state((s) => s.logs);
   const events = use_app_state((s) => s.events);
   const schedules = use_app_state((s) => s.schedules);
@@ -301,12 +314,11 @@ function VisitorCalendar({ visitor_id }: { visitor_id: string }) {
   const mine = useMemo(() => logs.filter((l) => l.visitor_id === visitor_id), [logs, visitor_id]);
   return (
     <div className="card">
-      <AttendanceCalendar locale="ko" logs={mine} events={events} schedules={schedules} places={places} stamps={stamps} heading_tag="h3" />
+      <AttendanceCalendar locale="ko" logs={mine} events={events} schedules={schedules} places={places} stamps={stamps} visitor_stamp_id={visitor_stamp_id} heading_tag="h3" />
     </div>
   );
 }
 
-const RELATION_SUGGESTIONS = ["가장", "배우자", "자녀", "부모", "형제자매", "조부모", "손자녀"];
 
 /** 가족 묶기: 출석은 사람마다 따로, 가족은 명단에서 묶어 보는 연결일 뿐 */
 function FamilySection({ visitor }: { visitor: visitor }) {
@@ -326,20 +338,38 @@ function FamilySection({ visitor }: { visitor: visitor }) {
       </p>
       <div className="field">
         <label htmlFor="family_relation" className="field_label">
-          이 분의 가족 관계
+          이 분의 가족 관계 (가족 대표 기준)
         </label>
-        <input
+        <select
           id="family_relation"
-          className="input"
-          list="family_relation_options"
+          className="select"
+          aria-describedby="family_relation_hint"
           value={visitor.family_relation ?? ""}
-          onChange={(e) => set_family_relation(visitor.id, e.target.value)}
-        />
-        <datalist id="family_relation_options">
-          {RELATION_SUGGESTIONS.map((r) => (
-            <option key={r} value={r} />
+          onChange={(e) => {
+            const head = members.find((m) => m.id !== visitor.id && (m.family_relation ?? "").startsWith("가장"));
+            const next = resolve_family_relation(e.target.value, visitor.profile_data[GENDER_FIELD_KEY], head?.profile_data[GENDER_FIELD_KEY]);
+            set_family_relation(visitor.id, next);
+            announce(next ? `가족 관계를 ${next}(으)로 저장했습니다.` : "가족 관계를 비웠습니다.");
+          }}
+        >
+          <option value="">정하지 않음</option>
+          {visitor.family_relation && !FAMILY_RELATION_OPTIONS.includes(visitor.family_relation) ? (
+            <option value={visitor.family_relation}>{visitor.family_relation} (예전 값)</option>
+          ) : null}
+          <option value={RELATION_SPOUSE}>배우자 (성별에 따라 주체·대상으로 저장)</option>
+          {FAMILY_RELATION_GROUPS.map((group) => (
+            <optgroup key={group.label} label={group.label}>
+              {group.options.map((option) => (
+                <option key={option} value={option}>
+                  {option}
+                </option>
+              ))}
+            </optgroup>
           ))}
-        </datalist>
+        </select>
+        <p id="family_relation_hint" className="field_hint">
+          배우자를 고르면 이 분이 남성일 때 주체(남편), 여성일 때 대상(아내)으로 저장합니다. 믿음의 부모·자녀도 고를 수 있습니다.
+        </p>
       </div>
       {members.length > 1 ? (
         <ul className="stack" style={{ listStyle: "none", padding: 0, margin: 0 }}>
@@ -410,7 +440,7 @@ function StatusNotices({ visitor }: { visitor: visitor }) {
       {is_pending(visitor) ? (
         <div className="notice stack">
           <p style={{ margin: 0, fontWeight: 800 }}>
-            <span aria-hidden="true">⏳ </span>
+            <Icon name="pending" size={1.25} /> 
             {visitor.approval_reason === "minor" ? "만 14세 미만 본인 등록 · 보호자 또는 담당자 승인 필요" : "본인 등록 · 담당자 확인 필요"}
           </p>
           <p style={{ margin: 0 }}>등록한 정보가 맞는지 확인한 뒤 승인해 주세요. 승인 전에는 출석할 수 없습니다.</p>
@@ -478,7 +508,7 @@ function PassTransfer({ visitor }: { visitor: visitor }) {
           announce(`${name}님 패스 옮기기 QR을 만들었습니다. ${PASS_CLAIM_MINUTES}분 안에 찍어 주세요.`);
         }}
       >
-        <span aria-hidden="true">📲</span>
+        <Icon name="send_to_phone" />
         <span>{claim ? "QR 새로 만들기" : "패스 옮기기 QR 만들기"}</span>
       </button>
     </section>
