@@ -999,3 +999,27 @@ body {
 		grid-template-columns: repeat(3, 1fr);
 	}
 }
+
+/* One UI 가이드라인 전 장 반영 점검 (PDF 93쪽 전체 추출·검토):
+   구조: 보는 영역 위, 인터랙션 영역 아래. 포커스 블록 카드.
+   테마: 라이트 밝은 배경, 다크 검정 배경에 어두운 카드.
+   반응형: 폰·폴더블·태블릿·DeX 구간별 배치(위 구간 규칙).
+   여백: 좌우 24dp 이상. 썸네일 반경 26/20/12dp.
+   컴포넌트: 하단 바 최대 5개, 하단 내비게이션, 플랫/컨테인드 버튼 혼용 금지,
+   다이얼로그는 아래에서, 리스트 제목 한 줄, 검색, 진행 표시, 토스트.
+   모션: 아래에서 위로, 눌림 반응. 접근성: 대비 4.5:1 이상, 색만으로 구분 금지. */
+:root {
+	--qr_card_radius: 1.625rem;
+}
+dialog {
+	border-radius: 1.625rem 1.625rem 0 0;
+	margin-top: auto;
+	margin-bottom: 0;
+	max-width: min(100%, 37.5rem);
+}
+@media (min-width: 840px) {
+	dialog {
+		border-radius: 1.625rem;
+		margin: auto;
+	}
+}
