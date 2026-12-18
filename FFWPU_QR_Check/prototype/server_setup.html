@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>서버 초기 설정 · QR 출석 시제품</title>
+		<meta name="description" content="QR 출석 서버의 대표 관리자를 처음 등록합니다.">
+		<link rel="stylesheet" href="../../root/colors.css">
+		<link rel="stylesheet" href="../../root/font.css">
+		<link rel="stylesheet" href="../../root/root.css">
+		<link rel="stylesheet" href="css/common.css">
+		<link rel="stylesheet" href="css/pages.css">
+	</head>
+	<body data-current-page="admin">
+	<noscript><p>이 서비스는 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 허용해 주세요.</p></noscript>
+		<div data-include="header"></div>
+		<main id="main" class="content_width app_main" tabindex="-1">
+			<p class="settings_back_row">
+				<a class="settings_back" href="admin.html"><svg class="material_symbol" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M590-190 310-480l280-290 75 75-215 215 215 215Z"/></svg><span>출석 관리</span></a>
+			</p>
+			<h1>서버 초기 설정</h1>
+			<p class="lead">대표 관리자 계정을 처음 한 번만 등록합니다. 등록이 끝나면 이 화면으로는 다시 만들 수 없습니다.</p>
+			<p class="status_line" role="status" data-status></p>
+			<form id="server_setup_form" class="admin_card">
+				<div class="field">
+					<label for="setup_email">이메일</label>
+					<input type="email" id="setup_email" name="email" autocomplete="username" required>
+				</div>
+				<div class="field">
+					<label for="setup_password">비밀번호</label>
+					<input type="password" id="setup_password" name="password" autocomplete="new-password" minlength="10" required aria-describedby="setup_password_hint">
+					<p class="admin_hint" id="setup_password_hint">10자 이상으로 정해 주세요. 이 비밀번호가 대표 관리자 로그인에 쓰입니다.</p>
+				</div>
+				<div class="button_row">
+					<button type="submit" class="primary_button" id="setup_submit">대표 관리자로 등록하기</button>
+				</div>
+				<p id="setup_result" role="status"></p>
+			</form>
+		</main>
+		<div data-include="footer"></div>
+		<script src="js/config.js"></script>
+		<script src="js/include.js"></script>
+		<script src="js/common.js"></script>
+		<script src="js/server_setup.js"></script>
+	</body>
+</html>
