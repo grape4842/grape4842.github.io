@@ -9,37 +9,6 @@
 	--admin_danger_fg: #FFFFFF;
 }
 
-/* 기능 바로 가기 칩 */
-.admin_nav {
-	margin: 0 0 1rem;
-}
-
-.admin_nav ul {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.5rem;
-	list-style: none;
-	margin: 0;
-	padding: 0;
-}
-
-.admin_nav a {
-	display: inline-flex;
-	align-items: center;
-	min-height: 2.75rem;
-	padding: 0.5rem 1rem;
-	border: 2px solid var(--placeholder);
-	border-radius: var(--qr_chip_radius);
-	background: var(--qr_card_bg);
-	color: var(--invert_pure_mono);
-	font-weight: 700;
-	text-decoration: none;
-}
-
-.admin_nav a:active {
-	transform: scale(var(--qr_pressed_scale));
-}
-
 .admin_card {
 	border-radius: var(--qr_card_radius);
 	background: var(--qr_card_bg);
@@ -506,7 +475,6 @@
 }
 
 @media (forced-colors: active) {
-	.admin_nav a,
 	.choice_item,
 	.weekday_item,
 	.swatch_item,
@@ -563,23 +531,27 @@
 	}
 }
 
-/* One UI 탭: 터치 영역 최소 48dp, 글자가 잘리지 않게 줄바꿈 허용.
-   모바일에서 한 줄에 억지로 넣으면 너비가 눌려 짧아 보이므로,
-   좁은 화면에서는 두 줄로 나눠 각 탭이 넓게 펼쳐지게 합니다. */
+/* One UI 탭: 한 덩어리 구간 선택 막대. 링크·칩과 달리 테두리 없는
+   옅은 배경 위에 선택된 탭만 브랜드 컬러 알약으로 표시합니다.
+   터치 영역 최소 48dp, 모바일에서는 두 줄로 나눕니다. */
 .admin_tabs {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.5rem;
+	gap: 0.25rem;
 	margin: 0 0 1rem;
+	padding: 0.25rem;
+	border-radius: 1.75rem;
+	background: var(--qr_theme_tint);
 }
 .admin_tabs [role="tab"] {
 	flex: 1 1 auto;
 	min-width: max-content;
 	min-height: 3rem;
 	padding: 0.75rem 1.25rem;
+	border: none;
 	border-radius: var(--qr_chip_radius);
-	border: 2px solid var(--placeholder);
-	background: var(--qr_card_bg);
+	background: transparent;
+	color: var(--invert_pure_mono);
 	font-size: 1rem;
 	line-height: 1.5;
 	font-weight: 700;
@@ -591,7 +563,7 @@
 		flex: 0 1 auto;
 	}
 }
-.admin_tabs [aria-selected="true"] { background: var(--qr_theme_strong); color: var(--pure_white); border-color: var(--qr_theme_strong); }
+.admin_tabs [aria-selected="true"] { background: var(--qr_theme_strong); color: var(--pure_white); }
 [data-admin-group][hidden] { display: none; }
 
 /* 도장·계절 띠·앱 아이콘·국기 */
