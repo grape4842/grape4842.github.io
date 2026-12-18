@@ -177,3 +177,78 @@
 	border-top-right-radius: 1rem;
 	border-bottom-right-radius: 1rem;
 }
+
+/* 출석 달력: 출석한 날에 도장이 찍힌 원본 앱 디자인 */
+.calendar_card {
+	padding: 1.25rem;
+	border-radius: var(--qr_card_radius);
+	background: var(--qr_card_bg);
+	box-shadow: var(--qr_card_shadow);
+}
+.calendar_head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+}
+.calendar_title {
+	font-size: 1.25rem;
+	font-weight: 700;
+	margin: 0;
+}
+.calendar_nav {
+	min-width: 3rem;
+	min-height: 3rem;
+	font-size: 1.5rem;
+}
+.calendar_table {
+	width: 100%;
+	border-collapse: collapse;
+	text-align: center;
+}
+.calendar_table th {
+	background: var(--high_variable_purple);
+	color: var(--invert_pure_mono);
+	padding: 0.5rem 0;
+}
+.calendar_day {
+	position: relative;
+	height: 4rem;
+	vertical-align: top;
+	padding: 0.25rem;
+}
+.calendar_date {
+	display: block;
+	font-weight: 700;
+}
+.calendar_day_attended .stamp_mark {
+	width: 2.25rem;
+	height: 2.25rem;
+	color: var(--qr_stamp_color);
+	transform: rotate(-8deg);
+}
+.calendar_badge {
+	position: absolute;
+	top: 0.25rem;
+	right: 0.25rem;
+	min-width: 1.5rem;
+	border-radius: var(--qr_chip_radius);
+	background: var(--default_purple);
+	color: var(--pure_white);
+	font-weight: 700;
+}
+.stamp_choice {
+	border: 0;
+	margin: 1.5rem 0;
+	padding: 0;
+}
+.stamp_chip .stamp_mark {
+	width: 1.75rem;
+	height: 1.75rem;
+}
+.pass_actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	margin: 1.5rem 0;
+}

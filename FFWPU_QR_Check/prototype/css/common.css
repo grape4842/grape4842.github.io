@@ -33,8 +33,10 @@ html[data-theme="dark"] {
 	color-scheme: dark;
 }
 
+/* 글자 크기 기준: 100% = 16px 고정. 기기·브라우저 글자 크기 설정에 따라
+   기준 자체가 흔들리지 않고, 설정한 퍼센트만큼만 확대됩니다. */
 html {
-	font-size: calc(100% * var(--qr_font_scale));
+	font-size: calc(16px * var(--qr_font_scale));
 }
 
 body {

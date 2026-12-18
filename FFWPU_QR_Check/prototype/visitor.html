@@ -32,9 +32,35 @@
 				<canvas id="pass_qr" width="320" height="320" role="img" aria-label="출석 QR 코드"></canvas>
 				<p class="pass_meta" id="pass_meta"></p>
 			</div>
-			<h2 data-i18n="visitor_stamps">출석 도장</h2>
-			<p data-i18n="visitor_stamps_desc">최근 출석을 도장으로 보여 줍니다.</p>
-			<ul class="stamp_list" id="stamp_list"></ul>
+			<h2 data-i18n="visitor_stamps">출석 달력</h2>
+			<p data-i18n="visitor_stamps_desc">출석한 날에 도장이 찍혀 있습니다.</p>
+			<div class="calendar_card">
+				<div class="calendar_head">
+					<button type="button" class="btn calendar_nav" id="calendar_prev" aria-label="이전 달">‹</button>
+					<p class="calendar_title" id="calendar_title" role="status"></p>
+					<button type="button" class="btn calendar_nav" id="calendar_next" aria-label="다음 달">›</button>
+				</div>
+				<table class="calendar_table" id="calendar_table"></table>
+			</div>
+			<fieldset class="stamp_choice">
+				<legend data-i18n="visitor_stamp_choice">출석 도장 고르기</legend>
+				<div class="radio_group" id="stamp_choice_group"></div>
+			</fieldset>
+			<div class="pass_actions">
+				<button type="button" class="btn" id="guide_open">이용 안내</button>
+				<button type="button" class="btn" id="wallet_open">휴대폰 지갑에 넣기</button>
+			</div>
+			<dialog id="guide_dialog" aria-labelledby="guide_title">
+				<h2 id="guide_title">이용 안내</h2>
+				<p>예배당 입구에서 이 QR을 보여 주시면 출석이 기록됩니다.</p>
+				<p>출석한 날은 달력에 도장으로 표시됩니다.</p>
+				<form method="dialog"><button class="btn">닫기</button></form>
+			</dialog>
+			<dialog id="wallet_dialog" aria-labelledby="wallet_title">
+				<h2 id="wallet_title">휴대폰 지갑</h2>
+				<p>앱으로 만들 때 휴대폰 지갑에 패스를 넣을 수 있게 됩니다. 지금은 시제품이라 아직 넣을 수 없습니다.</p>
+				<form method="dialog"><button class="btn">닫기</button></form>
+			</dialog>
 		</main>
 		<!-- 공통 푸터 자리: 실제 마크업은 js/include.js 한 곳에 있습니다. -->
 		<div data-include="footer"></div>

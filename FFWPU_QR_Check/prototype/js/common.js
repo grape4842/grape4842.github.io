@@ -105,7 +105,8 @@ function apply_prefs(prefs) {
 	var dark = prefs.theme === "dark" || (prefs.theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
 	document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
 	document.documentElement.setAttribute("data-font-family", prefs.font_family);
-	/* system이면 배율 1로 두어 브라우저·기기 글자 크기 설정을 그대로 따릅니다. 최소 1rem(100%) 아래로는 줄이지 않습니다. */
+	/* 기준은 100% = 16px 고정입니다. 기기에 맞춤(system)은 이 고정 기준 100%를 뜻합니다.
+	   웹에서는 기기 글자 크기를 읽을 수 없어, 기준이 흔들리지 않도록 고정합니다. */
 	document.documentElement.style.setProperty("--qr_font_scale", prefs.font_scale === "system" ? "1" : String(normalize_font_percent(prefs.font_scale_manual) / 100));
 	var nodes = document.querySelectorAll("[data-i18n]");
 	for (var i = 0; i < nodes.length; i++) {
