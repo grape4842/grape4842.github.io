@@ -8,7 +8,7 @@
 	"use strict";
 
 	var aux_key = app_config.storage_key + "_admin_aux_v1";
-	var default_logo_src = "img/logo_stamp.jpg";
+	var default_logo_src = "img/logo_stamp.svg";
 	var weekday_labels = ["일", "월", "화", "수", "목", "금", "토"];
 	var theme_presets = [
 		{ name: "보라", hex: "#B03A9D" },
@@ -80,10 +80,10 @@
 	];
 	var flag_files = ["KR.svg", "US.gif", "JP.gif", "TW.svg", "CN.gif", "PH.gif"];
 
-	// 기본 도장: 첫째는 첨부 로고(img/logo_stamp.jpg), 나머지는 형제 폴더 FFWPU/img 로고와 원본 모양 도장입니다.
+	// 기본 도장: 첫째는 첨부 로고(img/logo_stamp.svg), 나머지는 형제 폴더 FFWPU/img 로고와 원본 모양 도장입니다.
 	function default_stamps() {
 		return [
-			{ id: "stamp_logo", name: "천원궁 천승대교회 로고", shape: "seal", color_hex: "#B03A9D", image_url: "img/logo_stamp.jpg" },
+			{ id: "stamp_logo", name: "천원궁 천승대교회 로고", shape: "seal", color_hex: "#B03A9D", image_url: "img/logo_stamp.svg" },
 			{ id: "stamp_cheonwongung", name: "천원궁 로고", shape: "seal", color_hex: "#B03A9D", image_url: "../../FFWPU/img/Cheonwongung_Logo.png" },
 			{ id: "stamp_ffwp", name: "가정연합 로고", shape: "seal", color_hex: "#B03A9D", image_url: "../../FFWPU/img/ffwp-logo.svg" },
 			{ id: "stamp_ffwp_gold", name: "가정연합 로고 (금색)", shape: "seal", color_hex: "#7A3B00", image_url: "../../FFWPU/img/ffwp-logo-transparent-gold.png" },

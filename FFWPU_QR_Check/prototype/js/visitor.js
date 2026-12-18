@@ -10,8 +10,8 @@
 		select.appendChild(option);
 	});
 
-	// 초기 도장은 로고 이미지(img/logo_stamp.jpg)이고, 그 외 도장은 기존 5종(seal, sun, heart, star, dove)을 유지합니다.
-	var logo_stamp_src = "img/logo_stamp.jpg";
+	// 초기 도장은 로고 이미지(img/logo_stamp.svg)이고, 그 외 도장은 기존 5종(seal, sun, heart, star, dove)을 유지합니다.
+	var logo_stamp_src = "img/logo_stamp.svg";
 	var stamp_shapes = {
 		seal: '<g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="20" r="16"/><circle cx="20" cy="20" r="12" stroke-width="1.5"/><path d="M13 20.5 L18 25.5 L27.5 15"/></g>',
 		sun: '<g fill="currentColor"><circle cx="20" cy="20" r="9"/></g>',
