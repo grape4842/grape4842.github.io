@@ -168,9 +168,12 @@ html[data-strong-focus="true"] :focus-visible {
 	color: var(--qr_theme_on_tint);
 }
 
-/* 큰 제목 영역: One UI의 큰 제목과 넉넉한 위 여백 */
+/* 기본 레이아웃: One UI Basic layout 문서 반영
+   위쪽은 보는 영역(넓은 여백, 가운데 정렬 제목, 터치 요소 배제),
+   아래쪽은 인터랙션 영역(관련 요소를 포커스 블록으로 묶음)입니다.
+   https://developer.samsung.com/one-ui/layout/basic.html */
 .app_main {
-	padding-top: 1.5rem;
+	padding-top: 2.5rem;
 	padding-bottom: 3rem;
 }
 
@@ -180,6 +183,12 @@ html[data-strong-focus="true"] :focus-visible {
 	line-height: 1.5;
 	font-weight: 700;
 	letter-spacing: 0;
+	text-align: center;
+}
+
+.app_main .lead,
+.app_main .status_line {
+	text-align: center;
 }
 
 .app_main h2 {
@@ -1190,4 +1199,40 @@ select option { padding: 0.5rem 1rem; }
 .button_row .primary_button, .button_row .secondary_button { flex: 0 1 auto; }
 @media (max-width: 37.5rem) {
 	.button_row .primary_button, .button_row .secondary_button { flex: 1 1 10rem; }
+}
+
+/* One UI Basic layout + Designing for foldables 반영
+   - 보는 영역: 넓은 여백, 가운데 정렬 제목, 터치 요소 배제(위 규칙).
+   - 이미지는 직선으로 잘라 인터랙션 영역과 구분합니다(Simple cut out).
+   - 인터랙션 영역: 포커스 블록(카드·목록·단일 콘텐츠)으로 묶고
+     블록 사이 여백을 일정하게 둡니다.
+   - 폴더블: 커버/메인 화면 모두 전체 화면을 채우고(레터박스 없음),
+     가로 방향과 큰 화면 배치를 지원합니다. 접힌 상태(Flex mode)에서는
+     콘텐츠를 위, 조작 요소를 아래에 두고 가운데 접힘선 근처에
+     터치 요소를 두지 않습니다.
+   근거: developer.samsung.com/one-ui/layout/basic.html
+         developer.samsung.com/one-ui/largescreen-and-foldable/designing_for_foldable.html */
+html, body {
+	min-height: 100dvh;
+}
+.home_hero {
+	border-radius: 0;
+}
+.admin_card, .settings_card, .home_card, .pass_card, .calendar_card, .result_card {
+	margin-bottom: 1rem;
+}
+@media (max-width: 25rem) {
+	/* 폴더블 커버 화면처럼 좁은 화면 */
+	.app_main { padding-top: 1.5rem; }
+	.app_main h1 { font-size: 1.75rem; }
+	.menu_link { font-size: 0.8125rem; }
+}
+@media (spanning: single-fold-horizontal) {
+	/* Flex mode: 위 콘텐츠, 아래 조작, 접힘선 근처 터치 요소 회피 */
+	.app_main { padding-bottom: calc(env(viewport-segment-height 0 1, 50dvh) + 2rem); }
+	.button_row, .menu_nav { bottom: 1rem; }
+}
+@media (spanning: single-fold-vertical) {
+	/* 펼친 폴더블 세로 접힘: 접힘선 양쪽 여백 확보 */
+	.app_main { column-gap: 2rem; }
 }
