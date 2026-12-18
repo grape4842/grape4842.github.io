@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>현장 스캐너 · QR 출석 시제품</title>
+		<meta name="description" content="QR 출석 웹 시제품">
+		<!-- 사이트 공통 파일(저장소 root/ 폴더, 수정 금지): colors.css → font.css → root.css → 이 앱 CSS.
+		     배치 위치 FFWPU_QR_Check/prototype/ 기준 상대 경로입니다. 색은 ../../root/colors.css,
+		     글꼴은 ../../root/font.css, 본문 너비(.content_width)는 ../../root/root.css 에서 정합니다. -->
+		<link rel="stylesheet" href="../../root/colors.css">
+		<link rel="stylesheet" href="../../root/font.css">
+		<link rel="stylesheet" href="../../root/root.css">
+		<link rel="stylesheet" href="css/common.css">
+		<link rel="stylesheet" href="css/pages.css">
+	</head>
+	<body data-current-page="scanner">
+		<!-- 공통 헤더와 메뉴 자리: 실제 마크업은 js/include.js 한 곳에 있습니다. -->
+		<div data-include="header"></div>
+		<main id="main" class="content_width app_main" tabindex="-1">
+			<h1 data-i18n="menu_scanner">현장 스캐너</h1>
+			<p class="lead" data-i18n="scanner_lead">예배·모임을 고르고 QR을 스캔하세요. 카메라가 없으면 시험 스캔으로 확인할 수 있습니다.</p>
+			<p class="status_line" role="status" data-status></p>
+			<div class="field">
+				<label for="event_select" data-i18n="scanner_event">행사</label>
+				<select id="event_select"></select>
+			</div>
+			<div class="field">
+				<label for="demo_select" data-i18n="scanner_demo_person">시험 삼아 출석 처리할 분</label>
+				<select id="demo_select"></select>
+			</div>
+			<div class="button_row">
+				<button type="button" class="primary_button" id="demo_scan_button" data-i18n="scanner_demo_button">시험 스캔</button>
+				<button type="button" class="secondary_button" id="camera_button" data-i18n="scanner_camera_button">카메라 켜기</button>
+			</div>
+			<video class="camera_video" id="camera_video" playsinline muted hidden></video>
+			<div class="result_card" id="scan_result" hidden></div>
+		</main>
+		<!-- 공통 푸터 자리: 실제 마크업은 js/include.js 한 곳에 있습니다. -->
+		<div data-include="footer"></div>
+		<script src="js/config.js"></script>
+		<script src="js/include.js"></script>
+		<script src="js/common.js"></script>
+		<script src="js/store.js"></script>
+		<script src="js/scanner.js"></script>
+	</body>
+</html>

@@ -1,0 +1,54 @@
+# Copy to wrangler.toml and replace every placeholder before deploying.
+# Do NOT put secrets in this file. Set the pepper with:
+#   npx wrangler secret put IP_HASH_PEPPER
+# (generate a long random value locally; never commit it.)
+
+name = "ffwpu-qr-check-prototype"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+# Custom domains are recommended so Cloudflare Access can protect the
+# staff hostname while the public endpoints stay reachable.
+# Example layout (replace with real domains you control):
+#   staff.example.org  -> this Worker, Access application covers /*
+#   api.example.org    -> this Worker, no Access application;
+#                         staff routes still refuse this hostname
+#                         because STAFF_HOSTNAME below does not match.
+# routes = [
+#   { pattern = "staff.example.org", custom_domain = true },
+#   { pattern = "api.example.org", custom_domain = true },
+# ]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ffwpu-qr-check-prototype"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+[vars]
+# Cloudflare Access: team domain and the Access application's AUD tag.
+# These are identifiers, not secrets, but keep real values out of git anyway.
+TEAM_DOMAIN = "https://REPLACE_WITH_TEAM_NAME.cloudflareaccess.com"
+POLICY_AUD = "REPLACE_WITH_ACCESS_APPLICATION_AUD_TAG"
+
+# Staff routes only answer on this hostname (the Access-protected one).
+STAFF_HOSTNAME = "staff.example.org"
+
+# Restricted CORS: exactly one frontend origin, never "*".
+# Leave unset (delete the line) for same-origin deployment.
+# ALLOWED_ORIGIN = "https://app.example.org"
+
+# Single-event prototype settings. Flip CHECK_IN_OPEN only during the event.
+EVENT_ID = "prototype-event"
+EVENT_NAME = "QR 출석 프로토타입"
+EVENT_DATE = "2026-12-20"
+CHECK_IN_OPEN = "false"
+PRIVACY_NOTICE_VERSION = "draft-1"
+
+# Token lifetimes (hours). The Worker clamps these to safe ranges:
+# claim codes 1-72 (default 24), QR passes 1-168 (default 12).
+CLAIM_CODE_TTL_HOURS = "24"
+PASS_TTL_HOURS = "12"
+
+[observability]
+enabled = true

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ko">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>설정 · QR 출석 시제품</title>
+		<meta name="description" content="QR 출석 웹 시제품">
+		<!-- 사이트 공통 파일(저장소 root/ 폴더, 수정 금지): colors.css → font.css → root.css → 이 앱 CSS.
+		     배치 위치 FFWPU_QR_Check/prototype/ 기준 상대 경로입니다. 색은 ../../root/colors.css,
+		     글꼴은 ../../root/font.css, 본문 너비(.content_width)는 ../../root/root.css 에서 정합니다. -->
+		<link rel="stylesheet" href="../../root/colors.css">
+		<link rel="stylesheet" href="../../root/font.css">
+		<link rel="stylesheet" href="../../root/root.css">
+		<link rel="stylesheet" href="css/common.css">
+		<link rel="stylesheet" href="css/pages.css">
+	</head>
+	<body data-current-page="settings">
+		<!-- 공통 헤더와 메뉴 자리: 실제 마크업은 js/include.js 한 곳에 있습니다. -->
+		<div data-include="header"></div>
+		<main id="main" class="content_width app_main" tabindex="-1">
+			<h1 data-i18n="menu_settings">설정</h1>
+			<p class="lead" data-i18n="settings_lead">어느 화면에서 열어도 설정 항목과 순서가 같습니다.</p>
+			<p class="status_line" role="status" data-status></p>
+			<!-- 설정 항목 순서: 언어, 글자 크기, 화면 모드, 편의 설정. 순서를 바꾸려면 이 파일에서 옮기면 됩니다. -->
+			<form id="settings_form">
+				<fieldset>
+					<legend data-i18n="settings_language">언어</legend>
+					<div class="radio_group">
+						<label class="radio_chip">
+							<input type="radio" name="language" value="ko">
+							<img class="flag_icon" src="../../icon/country_flags/KR.gif" alt="" width="32" height="24">
+							<span>한국어</span>
+						</label>
+						<label class="radio_chip">
+							<input type="radio" name="language" value="ja">
+							<img class="flag_icon" src="../../icon/country_flags/JP.gif" alt="" width="32" height="24">
+							<span>日本語</span>
+						</label>
+					</div>
+				</fieldset>
+				<fieldset>
+					<legend data-i18n="settings_font">글자 크기</legend>
+					<div class="radio_group">
+						<label class="radio_chip"><input type="radio" name="font_scale" value="1"><span data-i18n="settings_font_normal">보통</span></label>
+						<label class="radio_chip"><input type="radio" name="font_scale" value="1.125"><span data-i18n="settings_font_large">크게</span></label>
+						<label class="radio_chip"><input type="radio" name="font_scale" value="1.25"><span data-i18n="settings_font_xlarge">아주 크게</span></label>
+					</div>
+				</fieldset>
+				<fieldset>
+					<legend data-i18n="settings_mode">화면 모드</legend>
+					<div class="radio_group">
+						<label class="radio_chip"><input type="radio" name="theme" value="light"><span data-i18n="settings_mode_light">밝게</span></label>
+						<label class="radio_chip"><input type="radio" name="theme" value="dark"><span data-i18n="settings_mode_dark">어둡게</span></label>
+					</div>
+				</fieldset>
+				<fieldset>
+					<legend data-i18n="settings_access">편의 설정</legend>
+					<div class="field">
+						<label>
+							<input type="checkbox" id="reduce_motion" name="reduce_motion">
+							<span data-i18n="settings_reduce_motion">움직임 줄이기</span>
+						</label>
+					</div>
+					<div class="field">
+						<label>
+							<input type="checkbox" id="strong_focus" name="strong_focus">
+							<span data-i18n="settings_strong_focus">키보드 초점 더 굵게</span>
+						</label>
+					</div>
+				</fieldset>
+			</form>
+		</main>
+		<!-- 공통 푸터 자리: 실제 마크업은 js/include.js 한 곳에 있습니다. -->
+		<div data-include="footer"></div>
+		<script src="js/config.js"></script>
+		<script src="js/include.js"></script>
+		<script src="js/common.js"></script>
+		<script src="js/settings.js"></script>
+	</body>
+</html>

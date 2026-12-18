@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>방문자 패스 · QR 출석 시제품</title>
+		<meta name="description" content="QR 출석 웹 시제품">
+		<!-- 사이트 공통 파일(저장소 root/ 폴더, 수정 금지): colors.css → font.css → root.css → 이 앱 CSS.
+		     배치 위치 FFWPU_QR_Check/prototype/ 기준 상대 경로입니다. 색은 ../../root/colors.css,
+		     글꼴은 ../../root/font.css, 본문 너비(.content_width)는 ../../root/root.css 에서 정합니다. -->
+		<link rel="stylesheet" href="../../root/colors.css">
+		<link rel="stylesheet" href="../../root/font.css">
+		<link rel="stylesheet" href="../../root/root.css">
+		<link rel="stylesheet" href="css/common.css">
+		<link rel="stylesheet" href="css/pages.css">
+	</head>
+	<body data-current-page="visitor">
+		<!-- 공통 헤더와 메뉴 자리: 실제 마크업은 js/include.js 한 곳에 있습니다. -->
+		<div data-include="header"></div>
+		<main id="main" class="content_width app_main" tabindex="-1">
+			<h1 data-i18n="menu_visitor">방문자 패스</h1>
+			<p class="lead" data-i18n="visitor_lead">예배당 입구에서 아래 QR을 보여 주세요. QR에는 개인정보가 담기지 않고 출석 확인용 토큰만 들어 있습니다.</p>
+			<p class="status_line" role="status" data-status></p>
+			<div class="field">
+				<label for="pass_select" data-i18n="visitor_select">데모 패스 선택</label>
+				<select id="pass_select"></select>
+			</div>
+			<!-- 패스 카드 모양은 css/pages.css 의 .pass_card 에서 바꿉니다. -->
+			<div class="pass_card">
+				<p class="pass_org" data-org-name>세계평화통일가정연합 천원궁 천승대교회</p>
+				<p class="pass_name" id="pass_name"></p>
+				<canvas id="pass_qr" width="320" height="320" role="img" aria-label="출석 QR 코드"></canvas>
+				<p class="pass_meta" id="pass_meta"></p>
+			</div>
+			<h2 data-i18n="visitor_stamps">출석 도장</h2>
+			<p data-i18n="visitor_stamps_desc">최근 출석을 도장으로 보여 줍니다.</p>
+			<ul class="stamp_list" id="stamp_list"></ul>
+		</main>
+		<!-- 공통 푸터 자리: 실제 마크업은 js/include.js 한 곳에 있습니다. -->
+		<div data-include="footer"></div>
+		<script src="js/config.js"></script>
+		<script src="js/include.js"></script>
+		<script src="js/common.js"></script>
+		<script src="js/qr.js"></script>
+		<script src="js/store.js"></script>
+		<script src="js/visitor.js"></script>
+	</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>처음 · QR 출석 시제품</title>
+		<meta name="description" content="QR 출석 웹 시제품">
+		<!-- 사이트 공통 파일(저장소 root/ 폴더, 수정 금지): colors.css → font.css → root.css → 이 앱 CSS.
+		     배치 위치 FFWPU_QR_Check/prototype/ 기준 상대 경로입니다. 색은 ../../root/colors.css,
+		     글꼴은 ../../root/font.css, 본문 너비(.content_width)는 ../../root/root.css 에서 정합니다. -->
+		<link rel="stylesheet" href="../../root/colors.css">
+		<link rel="stylesheet" href="../../root/font.css">
+		<link rel="stylesheet" href="../../root/root.css">
+		<link rel="stylesheet" href="css/common.css">
+		<link rel="stylesheet" href="css/pages.css">
+	</head>
+	<body data-current-page="home">
+		<!-- 공통 헤더와 메뉴 자리: 실제 마크업은 js/include.js 한 곳에 있습니다. -->
+		<div data-include="header"></div>
+		<main id="main" class="content_width app_main" tabindex="-1">
+			<!-- 첫 화면 문구는 이 파일에서 바로 고치면 됩니다. -->
+			<h1 data-i18n="home_title">QR 출석 시제품</h1>
+			<p class="lead" data-i18n="home_lead">식구 패스, 현장 스캐너, 관리자 명단을 한눈에 보여 주는 시제품입니다.</p>
+			<img class="home_hero" src="../../FFWPU/img/cwg_bg1.webp" alt="천원궁 전경" width="1200" height="675">
+			<div class="card_grid">
+				<a class="home_card" href="visitor.html">
+					<span class="material_symbol card_icon" aria-hidden="true">&#xe7fd;</span>
+					<span class="home_card_title" data-i18n="menu_visitor">방문자 패스</span>
+					<span data-i18n="home_visitor_desc">예배당 입구에서 보여 주실 QR과 출석 도장을 확인합니다.</span>
+				</a>
+				<a class="home_card" href="scanner.html">
+					<span class="material_symbol card_icon" aria-hidden="true">&#xf206;</span>
+					<span class="home_card_title" data-i18n="menu_scanner">현장 스캐너</span>
+					<span data-i18n="home_scanner_desc">QR을 읽어 출석을 확인합니다. 시험 스캔도 할 수 있습니다.</span>
+				</a>
+				<a class="home_card" href="admin.html">
+					<span class="material_symbol card_icon" aria-hidden="true">&#xea67;</span>
+					<span class="home_card_title" data-i18n="menu_admin">관리자 명단</span>
+					<span data-i18n="home_admin_desc">등록된 식구분들의 누적 출석을 확인합니다.</span>
+				</a>
+				<a class="home_card" href="settings.html">
+					<span class="material_symbol card_icon" aria-hidden="true">&#xe8b8;</span>
+					<span class="home_card_title" data-i18n="menu_settings">설정</span>
+					<span data-i18n="home_settings_desc">언어, 글자 크기, 화면 모드를 바꿉니다.</span>
+				</a>
+			</div>
+		</main>
+		<!-- 공통 푸터 자리: 실제 마크업은 js/include.js 한 곳에 있습니다. -->
+		<div data-include="footer"></div>
+		<script src="js/config.js"></script>
+		<script src="js/include.js"></script>
+		<script src="js/common.js"></script>
+
+	</body>
+</html>
