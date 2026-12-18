@@ -24,12 +24,12 @@
 	--qr_card_shadow: 0 0.25rem 1.5rem rgba(0, 0, 0, 0.08);
 	--qr_card_shadow: light-dark(0 0.25rem 1.5rem rgba(0, 0, 0, 0.08), 0 0.25rem 1.5rem rgba(0, 0, 0, 0.5));
 	--qr_pressed_scale: 0.98;
-	/* 테마 컬러는 --csw_purple(#B03A9D). 흰 글자와는 5.33:1이라
-	   글자가 올라가는 배경은 80%로 어둡게 한 값을 써 7:1 이상을 지킵니다. */
+	/* 테마 컬러는 --csw_purple(#B03A9D)을 변경하지 않고 그대로 씁니다.
+	   흰 글자와 5.33:1로 4.5:1 이상입니다. */
 	--qr_theme: var(--csw_purple);
-	--qr_theme_strong: color-mix(in srgb, var(--csw_purple) 80%, #000000);
+	--qr_theme_strong: var(--csw_purple);
 	--qr_theme_tint: light-dark(color-mix(in srgb, var(--csw_purple) 14%, #FFFFFF), color-mix(in srgb, var(--csw_purple) 28%, #000000));
-	--qr_theme_on_tint: light-dark(color-mix(in srgb, var(--csw_purple) 55%, #000000), #FFFFFF);
+	--qr_theme_on_tint: light-dark(var(--csw_purple), #FFFFFF);
 }
 
 /* 설정 화면의 화면 모드: 기존 light-dark() 색이 이 값을 따릅니다. */
