@@ -25,8 +25,9 @@
 				<button type="button" class="secondary_button" id="csv_button" data-i18n="admin_csv">CSV 내려받기</button>
 				<button type="button" class="secondary_button" id="reset_button" data-i18n="admin_reset">데모 데이터 초기화</button>
 			</div>
-			<div class="table_wrap">
+			<div class="table_wrap" tabindex="0" role="region" aria-label="등록된 식구 명단 표">
 				<table class="visitor_table">
+					<caption class="a11y-txt">등록된 식구 명단</caption>
 					<thead>
 						<tr>
 							<th scope="col" data-i18n="admin_name">이름</th>
@@ -43,15 +44,15 @@
 			<form id="register_form">
 				<div class="field">
 					<label for="register_name" data-i18n="admin_name">이름</label>
-					<input id="register_name" name="name" required autocomplete="off">
+					<input id="register_name" name="name" required autocomplete="name">
 				</div>
 				<div class="field">
 					<label for="register_birth" data-i18n="admin_birth">생년월일</label>
-					<input id="register_birth" name="birth_date" type="date">
+					<input id="register_birth" name="birth_date" type="date" autocomplete="bday">
 				</div>
 				<div class="field">
 					<label for="register_phone" data-i18n="admin_phone">전화번호</label>
-					<input id="register_phone" name="phone" type="tel" autocomplete="off">
+					<input id="register_phone" name="phone" type="tel" autocomplete="tel" inputmode="tel">
 				</div>
 				<button type="submit" class="primary_button" data-i18n="admin_register_button">등록하기</button>
 			</form>

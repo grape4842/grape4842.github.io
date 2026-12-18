@@ -158,8 +158,22 @@
 	border-bottom: none;
 }
 
-.visitor_table th {
-	color: var(--placeholder);
-	font-size: 0.875rem;
+/* 헤더 셀: 테마 컬러(--default_purple #6600AA)를 옅게 한
+   --high_variable_purple(밝게 #EEDDFF, 어둡게 #220033) 배경.
+   글자는 --invert_pure_mono로, 대비는 밝게 16.42:1, 어둡게 18.82:1입니다. */
+.visitor_table thead th {
+	background: var(--high_variable_purple);
+	color: var(--invert_pure_mono);
+	font-size: 1rem;
 	letter-spacing: 0.02em;
+}
+
+.visitor_table thead th:first-child {
+	border-top-left-radius: 1rem;
+	border-bottom-left-radius: 1rem;
+}
+
+.visitor_table thead th:last-child {
+	border-top-right-radius: 1rem;
+	border-bottom-right-radius: 1rem;
 }
