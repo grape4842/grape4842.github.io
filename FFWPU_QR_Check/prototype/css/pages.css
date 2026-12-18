@@ -3,6 +3,8 @@
    일관된 간격 리듬을 쓰되 삼성 로고·아이콘·이미지는 쓰지 않습니다.
    색은 root/colors.css 의 변수를 우선하고, 도장 색만 이 앱 전용이라 아래에 둡니다. */
 :root {
+	--qr_stamp_bg: #FFF3E0;
+	--qr_stamp_color: #7A3B00;
 	--qr_stamp_bg: light-dark(#FFF3E0, #3A2A12);
 	--qr_stamp_color: light-dark(#7A3B00, #FFD9A0);
 }

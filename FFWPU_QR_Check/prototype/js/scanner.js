@@ -5,7 +5,8 @@
 	var device_event_key = "ffwpu_qr_check_scanner_event_v1";
 	var queue_key = "ffwpu_qr_check_scanner_queue_v1";
 	var sound_key = "ffwpu_qr_check_scanner_sound_v1";
-	var jsqr_cdn_url = "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js";
+	/* Brave Shields 등 외부 CDN 차단에 걸리지 않게 저장소 안 파일을 쓴다. */
+	var jsqr_url = "js/jsqr.min.js";
 
 	var state = get_state();
 	var event_select = document.getElementById("event_select");
@@ -523,7 +524,7 @@
 		}
 		jsqr_loading = new Promise(function (resolve, reject) {
 			var script = document.createElement("script");
-			script.src = jsqr_cdn_url;
+			script.src = jsqr_url;
 			script.async = true;
 			script.onload = function () {
 				if (window.jsQR) {
