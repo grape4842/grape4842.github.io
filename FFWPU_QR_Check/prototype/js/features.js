@@ -94,18 +94,6 @@ function init_field() {
 		try { await navigator.clipboard.writeText(el("register_link").value); el("copy_status").textContent = "링크를 복사했습니다."; }
 		catch { el("register_link").select(); el("copy_status").textContent = "링크를 길게 눌러 복사해 주세요."; }
 	});
-	el("sms_prepare").addEventListener("click", function () {
-		var text = el("sms_text").value.trim(); if (!text) return;
-		feature_data.sms_drafts.unshift({ text: text, created_at: new Date().toISOString() }); save_features(feature_data);
-		el("sms_link").href = "sms:?&body=" + encodeURIComponent(text);
-		el("sms_status").textContent = "문구를 준비했습니다. 문자 앱에서 받는 분을 골라 보내세요. 발송 연동은 서버 단계에서 붙입니다.";
-	});
-	el("push_enable").addEventListener("click", async function () {
-		if (!("Notification" in window)) { el("push_status").textContent = "이 브라우저는 알림을 지원하지 않습니다."; return; }
-		var perm = await Notification.requestPermission();
-		el("push_status").textContent = perm === "granted" ? "알림이 허용됐습니다. 실제 푸시 발송은 서버 단계에서 붙입니다." : "알림이 허용되지 않았습니다.";
-		if (perm === "granted") new Notification("천승대교회", { body: "예배와 행사 소식을 이곳으로 알려 드립니다." });
-	});
 	var vibrate_timer = null;
 	el("vibrate_set").addEventListener("click", function () {
 		var time = el("vibrate_time").value; if (!time) return;
@@ -135,6 +123,24 @@ function init_field() {
 		if (el("big_text").checked) speak("큰 글씨 모드입니다.");
 	});
 	el("voice_read").addEventListener("click", function () { speak(el("voice_text").textContent); });
+}
+
+
+/* 안내 발송(관리자 화면) ------------------------------------------------ */
+function init_notice() {
+	if (!el("sms_prepare")) return;
+	el("sms_prepare").addEventListener("click", function () {
+		var text = el("sms_text").value.trim(); if (!text) return;
+		feature_data.sms_drafts.unshift({ text: text, created_at: new Date().toISOString() }); save_features(feature_data);
+		el("sms_link").href = "sms:?&body=" + encodeURIComponent(text);
+		el("sms_status").textContent = "문구를 준비했습니다. 문자 앱에서 받는 분을 골라 보내세요. 발송 연동은 서버 단계에서 붙입니다.";
+	});
+	el("push_enable").addEventListener("click", async function () {
+		if (!("Notification" in window)) { el("push_status").textContent = "이 브라우저는 알림을 지원하지 않습니다."; return; }
+		var perm = await Notification.requestPermission();
+		el("push_status").textContent = perm === "granted" ? "알림이 허용됐습니다. 실제 푸시 발송은 서버 단계에서 붙입니다." : "알림이 허용되지 않았습니다.";
+		if (perm === "granted") new Notification("천승대교회", { body: "예배와 행사 소식을 이곳으로 알려 드립니다." });
+	});
 }
 
 /* 관리자 돌봄 기능 ------------------------------------------------------ */
@@ -251,4 +257,4 @@ function init_care() {
 		save_features(feature_data); el("delete_status").textContent = "삭제 요청을 접수했습니다. 본인 확인 뒤 처리합니다.";
 	});
 }
-document.addEventListener("DOMContentLoaded", function () { init_field(); init_care(); });
+document.addEventListener("DOMContentLoaded", function () { init_field(); init_notice(); init_care(); });

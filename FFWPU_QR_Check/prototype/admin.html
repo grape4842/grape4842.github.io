@@ -15,6 +15,7 @@
 		<link rel="stylesheet" href="css/common.css">
 		<link rel="stylesheet" href="css/pages.css">
 		<link rel="stylesheet" href="css/admin.css">
+		<link rel="stylesheet" href="css/features.css">
 	</head>
 	<body data-current-page="admin">
 	<noscript><p>이 서비스는 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 허용해 주세요.</p></noscript>
@@ -50,6 +51,48 @@
 					</li>
 					<li>
 						<a href="#print_section">인쇄</a>
+					</li>
+					<li>
+						<a href="#cancel_section">출석 취소 신청</a>
+					</li>
+					<li>
+						<a href="#stage_section">새가족 정착 단계</a>
+					</li>
+					<li>
+						<a href="#absent_section">미출석자 목록</a>
+					</li>
+					<li>
+						<a href="#pattern_section">출석 패턴 감지</a>
+					</li>
+					<li>
+						<a href="#weekly_section">주간 출석표</a>
+					</li>
+					<li>
+						<a href="#stats_section">통계</a>
+					</li>
+					<li>
+						<a href="#birthday_section">생일·기념일 알림</a>
+					</li>
+					<li>
+						<a href="#import_section">엑셀 가져오기</a>
+					</li>
+					<li>
+						<a href="#visit_section">심방 연결</a>
+					</li>
+					<li>
+						<a href="#masking_section">개인정보 가리기 옵션</a>
+					</li>
+					<li>
+						<a href="#approval_section">출석 수정 승인 절차</a>
+					</li>
+					<li>
+						<a href="#backup_section">백업·삭제 요청</a>
+					</li>
+					<li>
+						<a href="#sms_section">문자 안내</a>
+					</li>
+					<li>
+						<a href="#push_section">푸시 공지</a>
 					</li>
 				</ul>
 			</nav>
@@ -436,6 +479,22 @@
 					<p class="admin_hint">아직 만든 미리보기가 없습니다. 종류와 대상을 고른 뒤 「인쇄 미리보기 만들기」를 눌러 주세요.</p>
 				</div>
 			</section>
+
+			<!-- 돌봄·통계와 안내 발송: 확인·관리 성격이라 관리자 화면에 둡니다. -->
+			<section class="feature_section" id="cancel_section" aria-labelledby="cancel_section_title"><h2 id="cancel_section_title">출석 취소 신청</h2><form id="cancel_form"><div class="field"><label for="cancel_visitor">식구</label><select id="cancel_visitor"></select></div><div class="field"><label for="cancel_date">취소할 날짜</label><input type="date" id="cancel_date" required></div><div class="field"><label for="cancel_reason">사유</label><input type="text" id="cancel_reason" required></div><div class="button_row"><button type="submit" class="primary_button">취소 신청</button></div></form><p id="cancel_status" role="status"></p></section>
+			<section class="feature_section" id="stage_section" aria-labelledby="stage_section_title"><h2 id="stage_section_title">새가족 정착 단계</h2><ul class="result_list" id="stage_list"></ul></section>
+			<section class="feature_section" id="absent_section" aria-labelledby="absent_section_title"><h2 id="absent_section_title">미출석자 목록</h2><ul class="result_list" id="absent_list"></ul></section>
+			<section class="feature_section" id="pattern_section" aria-labelledby="pattern_section_title"><h2 id="pattern_section_title">출석 패턴 감지</h2><ul class="result_list" id="pattern_list"></ul></section>
+			<section class="feature_section" id="weekly_section" aria-labelledby="weekly_section_title"><h2 id="weekly_section_title">주간 출석표</h2><div class="table_wrap" id="weekly_table" tabindex="0"></div></section>
+			<section class="feature_section" id="stats_section" aria-labelledby="stats_section_title"><h2 id="stats_section_title">통계</h2><div class="stat_grid" id="stats"></div></section>
+			<section class="feature_section" id="birthday_section" aria-labelledby="birthday_section_title"><h2 id="birthday_section_title">생일·기념일 알림</h2><ul class="result_list" id="birthday_list"></ul></section>
+			<section class="feature_section" id="import_section" aria-labelledby="import_section_title"><h2 id="import_section_title">엑셀 가져오기</h2><p class="feature_note">엑셀에서 CSV로 저장한 파일을 올려 주세요. 이름·생년월일·전화 칸을 자동으로 찾습니다.</p><div class="field"><label for="import_file">CSV 파일</label><input type="file" id="import_file" accept=".csv,text/csv"></div><p id="import_status" role="status"></p></section>
+			<section class="feature_section" id="visit_section" aria-labelledby="visit_section_title"><h2 id="visit_section_title">심방 연결</h2><form id="visit_form"><div class="field"><label for="visit_visitor">식구</label><select id="visit_visitor"></select></div><div class="field"><label for="visit_date">희망 날짜</label><input type="date" id="visit_date" required></div><div class="field"><label for="visit_memo">메모</label><input type="text" id="visit_memo"></div><div class="button_row"><button type="submit" class="primary_button">심방 신청</button></div></form><ul class="result_list" id="visit_list"></ul></section>
+			<section class="feature_section" id="masking_section" aria-labelledby="masking_section_title"><h2 id="masking_section_title">개인정보 가리기 옵션</h2><fieldset><legend>전화번호 표시 수준</legend><div class="field"><label><input type="radio" name="masking" value="full"> 전부 가리기</label></div><div class="field"><label><input type="radio" name="masking" value="partial"> 일부만 보이기</label></div><div class="field"><label><input type="radio" name="masking" value="none"> 그대로 보이기</label></div></fieldset></section>
+			<section class="feature_section" id="approval_section" aria-labelledby="approval_section_title"><h2 id="approval_section_title">출석 수정 승인 절차</h2><ul class="result_list" id="approval_list"></ul></section>
+			<section class="feature_section" id="backup_section" aria-labelledby="backup_section_title"><h2 id="backup_section_title">백업·삭제 요청</h2><div class="button_row"><button type="button" class="secondary_button" id="backup_download">백업 내려받기</button></div><form id="delete_form"><div class="field"><label for="delete_visitor">삭제 요청 식구</label><select id="delete_visitor"></select></div><div class="button_row"><button type="submit" class="primary_button">삭제 요청 접수</button></div></form><p id="delete_status" role="status"></p></section>
+			<section class="feature_section" id="sms_section" aria-labelledby="sms_section_title"><h2 id="sms_section_title">문자 안내</h2><div class="field"><label for="sms_text">안내 문구</label><input type="text" id="sms_text" value="천승대교회 예배 안내입니다."></div><div class="button_row"><button type="button" class="primary_button" id="sms_prepare">문구 준비</button><a class="secondary_button" id="sms_link" href="sms:">문자 앱 열기</a></div><p id="sms_status" role="status"></p></section>
+			<section class="feature_section" id="push_section" aria-labelledby="push_section_title"><h2 id="push_section_title">푸시 공지</h2><p class="feature_note">웹 알림 허용까지 동작합니다. 실제 발송은 서버 단계에서 붙입니다.</p><div class="button_row"><button type="button" class="primary_button" id="push_enable">알림 허용</button></div><p id="push_status" role="status"></p></section>
 		</main>
 		<!-- 공통 푸터 자리: 실제 마크업은 js/include.js 한 곳에 있습니다. -->
 		<div data-include="footer"></div>
@@ -474,5 +533,6 @@
 		<script src="js/store.js"></script>
 		<script src="js/qr.js"></script>
 		<script src="js/admin.js"></script>
+		<script src="js/features.js"></script>
 	</body>
 </html>

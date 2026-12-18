@@ -13,7 +13,6 @@
 :root {
 	--qr_font_scale: 1;
 	--qr_button_height: 3.5rem;
-	--qr_content_padding: 1.5rem;
 	/* One UI 느낌의 층위: 연한 페이지 배경 위에 흰 카드가 떠 있는 구조.
 	   라이트는 연한 회색, 다크는 검정 배경에 어두운 회색 카드입니다. */
 	--qr_page_bg: #F7F7F7;
@@ -51,12 +50,9 @@ body {
 	padding-bottom: 6.5rem;
 }
 
-/* 본문 너비는 root/root.css 의 .content_width 가 정합니다(기본 90dvw, 화면 폭별 60/75/80dvw).
-   여기서는 좌우 여백만 더합니다. 너비 자체를 바꾸려면 root/root.css 를 고치세요. */
-.content_width {
-	padding-left: var(--qr_content_padding);
-	padding-right: var(--qr_content_padding);
-}
+/* 본문 너비는 root/root.css 의 .content_width 영역값을 그대로 따릅니다
+   (기본 90dvw, 화면 폭별 60/75/80dvw). 앱용으로 좁히는 여백이나 너비 제한을
+   여기서 더하지 않습니다. 너비를 바꾸려면 root/root.css 를 고치세요. */
 
 /* .a11y-txt 는 root/root.css 에 이미 있습니다. */
 
