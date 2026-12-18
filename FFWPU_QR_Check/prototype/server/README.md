@@ -1,10 +1,15 @@
-# FFWPU QR 출석 프로토타입 — 서버 설계
+# FFWPU QR 출석 서버
 
-Cloudflare Workers + D1 기준 프로토타입입니다. 실제 가입·배포는 하지 않았으며, 이 폴더의 코드와 문서만 작성했습니다.
+Cloudflare Workers + D1 기준, 실제 배포 가능한 상태의 서버입니다.
+남은 것은 Cloudflare 로그인 등 사람이 해야 하는 단계뿐이며,
+순서는 [DEPLOY.md](DEPLOY.md)에 있습니다.
 
 - `src/index.js` — 의존성 없는 순수 JavaScript Worker (snake_case)
-- `schema.sql` — D1(SQLite) 스키마
-- `wrangler.toml.example` — 설정 예시 (실제 값·비밀 없음)
+- `schema.sql` — D1(SQLite) 스키마 v2 (신규 DB용)
+- `migrations/0002_events_approval.sql` — 구버전 DB 업그레이드용
+- `wrangler.toml` — 실제 배포용 설정 (계정 ID 등은 자리 표시)
+- `test/api.test.mjs` — 로컬 mock D1 + 실제 RS256 JWT API 테스트 (`npm test`)
+- `DEPLOY.md` — 배포 절차 (로그인, D1, Access, 시크릿, 점검)
 
 ## 1. 무료 티어 비교 (2026-12-18 확인)
 
@@ -67,18 +72,36 @@ Cloudflare Workers + D1 기준 프로토타입입니다. 실제 가입·배포�
 
 | 메서드·경로 | 권한 | 설명 |
 |---|---|---|
-| `GET /api/config` | 공개 | 행사명·날짜·출석 개폐·개인정보 고지 버전만 반환 |
+| `GET /api/health` | 공개 | 생존 확인만 반환 |
+| `GET /api/config` | 공개 | `?event_id=` 행사명·장소·출석/신청 개폐·고지 버전만 반환 |
+| `POST /api/registrations` | 공개(속도 제한) | 방문자 자가 신청 → `pending`(승인 대기). 허니팟·Turnstile(시크릿 설정 시) |
 | `POST /api/pass-claims` | 공개(속도 제한) | `{claim_code}` → 일회성 소모 후 QR 토큰 1회 반환 |
-| `POST /api/check-ins` | scanner 이상 | `{qr_token, event_id, idempotency_key}`. 중복 스캔은 `already_checked_in: true` |
-| `GET /api/visitors` | manager 이상 | `q`, `limit`(최대 100), `offset`. 전화는 마스킹, 생년월일은 연도만. `include_sensitive=1`은 owner만, 감사 로그 기록 |
-| `POST /api/visitors` | manager 이상 | `{display_name, birth_date?, phone?, consent_privacy: true}`. 응답에 일회성 `claim_code` 포함 |
+| `POST /api/check-ins` | scanner 이상 | `{qr_token, event_id, idempotency_key}`. 중복은 `already_checked_in: true`, 대기는 409 `waitlisted`+대기 순번, 미승인은 409 `not_approved` |
+| `GET /api/visitors` | manager 이상 | `q`, `status`, `event_id`, `limit`(최대 100), `offset`. 전화 마스킹, 생년월일 연도만. `include_sensitive=1`·`include_deleted=1`은 owner만 |
+| `POST /api/visitors` | manager 이상 | 직접 등록. 즉시 승인(정원 초과 시 대기), 승인 시 응답에 일회성 `claim_code` |
 | `PATCH /api/visitors/:id` | manager 이상 | `display_name`, `birth_date`, `phone`만 수정 가능(허용 목록) |
-| `DELETE /api/visitors/:id` | owner | 개인정보 익명화 + 패스·코드 폐기. 출석 행은 집계용으로 유지 |
-| `POST /api/visitors/:id/claim-codes` | manager 이상 | 수령 코드 재발급(기존 미사용 코드는 폐기) |
-| `GET /api/audit-logs` | owner | 최신순. `ip_hash`는 API로 노출하지 않음 |
+| `POST /api/visitors/:id/approve` | manager 이상 | 승인. 정원 초과면 `waitlisted`+대기 순번 반환 |
+| `POST /api/visitors/:id/reject` | manager 이상 | 반려 + 패스·코드 폐기. 빈자리는 대기자 자동 승격 |
+| `DELETE /api/visitors/:id` | owner | 소프트 삭제(복구 가능) + 패스·코드 폐기 + 대기자 승격 |
+| `POST /api/visitors/:id/restore` | owner | 삭제 복구. 상태는 `pending`으로 돌아가 재승인 필요 |
+| `POST /api/visitors/:id/anonymise` | owner | 개인정보 영구 익명화(파기, 복구 불가). 출석 행은 집계용 유지 |
+| `POST /api/visitors/:id/claim-codes` | manager 이상 | 승인된 방문자에게만 수령 코드 재발급(기존 미사용 코드 폐기) |
+| `GET/POST /api/events`, `PATCH/DELETE /api/events/:id` | 조회 직원, 생성·수정 manager 이상, 삭제 owner | 행사·정원·출석/신청 개폐. 정원 증가 시 대기자 자동 승격 |
+| `GET/POST /api/venues`, `PATCH/DELETE /api/venues/:id` | 조회 직원, 생성·수정 manager 이상, 삭제 owner | 장소 |
+| `GET/POST /api/staff`, `PATCH/DELETE /api/staff/:id` | owner | 관리자 명단. 삭제는 비활성화, 마지막 owner 보호 |
+| `GET /api/audit-logs` | owner | 최신순, `action` 필터. `ip_hash`는 노출하지 않음 |
+| `GET /api/exports/visitors.csv` | manager 이상 | 마스킹 기본, `include_sensitive=1`은 owner+감사 로그 |
+| `GET /api/exports/check-ins.csv` | manager 이상 | 출석 명단 |
+| `GET /api/exports/audit-logs.csv` | owner | 감사 로그 |
 | `GET /api/me` | 직원 | 본인 역할 확인(프런트엔드용 보조) |
 
+방문자 상태 흐름: `pending`(신청) → `approved`(승인) 또는
+`waitlisted`(정원 초과 대기, 신청 순서대로 자동 승격) → `rejected`(반려).
+CSV는 UTF-8 BOM+CRLF이며, `=`, `+`, `-`, `@`로 시작하는 셀은 앞에
+작은따옴표를 붙여 수식 인젝션을 막습니다. 내보내기는 전부 감사 로그에 남습니다.
+
 오류 응답은 `{error: {code, message}}` 형식이며, 토큰·코드가 틀린 경우와 만료·폐기된 경우를 구분해 알려 주지 않습니다.
+Access 미설정(자리 표시 값 포함) 시 직원 API는 503으로 닫힙니다.
 
 ## 5. 토큰 만료와 개인정보 보호
 
@@ -87,31 +110,33 @@ Cloudflare Workers + D1 기준 프로토타입입니다. 실제 가입·배포�
 - **최소 수집**: 이름만 필수입니다. 생년월일·전화는 선택 항목이며, 목적이 동명이인 구분이나 연령대 확인이라면 전체 생년월일 대신 출생 연도나 연령대만 받는 쪽을 권합니다. 자유 서술 메모 칸은 의도적으로 만들지 않았습니다. 등록 시 `consent_privacy: true`와 고지 버전을 기록합니다.
 - **마스킹**: 목록에서는 전화 뒷 4자리와 출생 연도만 보입니다. 전체 조회는 owner 전용이며 감사 로그에 남습니다.
 - **감사 로그**: 등록·수정(변경 필드 이름만)·삭제·민감정보 조회·코드 발급·패스 수령·출석을 기록합니다. IP는 원본이 아니라 `IP_HASH_PEPPER` 비밀값으로 HMAC한 해시만 저장합니다. D1 자체는 변조 방지를 보장하지 않으므로, 필요하면 주기적으로 내보내 별도 보관하세요.
-- **보관·파기**: 행사 종료 후 보관 기간을 정해 두고, 기간이 지나면 방문자 행을 익명화하거나 DB를 내보낸 뒤 삭제하는 절차가 필요합니다(자동화는 미구현). 동의 철회 요청은 owner의 `DELETE`로 처리합니다.
+- **보관·파기**: 삭제는 2단계입니다. `DELETE`는 복구 가능한 소프트 삭제이고, `POST /anonymise`가 영구 파기입니다. 보관 기간을 정해 두고 기간이 지나면 익명화하세요. 동의 철회 요청은 삭제+익명화로 처리합니다(자동화는 미구현).
 - **법적 검토 필요**: 한국 개인정보보호법상 수집 목적·보관 기간·제3자 제공/처리위탁·국외 이전(Cloudflare) 고지 문안은 실제 운영 전에 담당자가 검토해야 합니다. 이 문서는 법률 자문이 아닙니다.
 - 필드 단위 암호화(전화·생년월일 AES-GCM)는 프로토타입에서 구현하지 않았습니다. D1의 저장 시 암호화와 접근 통제·마스킹으로 대신하며, 실운영 전환 시 키 관리·검색 요건과 함께 재검토하세요.
 
 ## 6. 속도 제한
 
-- 코드 내장(D1 고정 윈도우): 패스 수령은 IP 해시 기준 10회/10분, 출석은 직원당 300회/분, 방문자 등록은 직원당 60회/분. `IP_HASH_PEPPER`가 없으면 패스 수령은 503으로 닫힙니다(IPv4 해시는 페퍼 없이는 역추적이 쉬움).
-- 배포 시 추가 권장: Cloudflare 대시보드의 Rate Limiting 규칙을 `POST /api/pass-claims`에 걸고(요금제별 규칙 수 확인 필요), 수령 화면에 Turnstile을 붙이는 것을 검토하세요. 둘 다 이 프로토타입에는 포함하지 않았습니다.
+- 코드 내장(D1 고정 윈도우): 패스 수령·자가 신청은 IP 해시 기준 10회/10분, 출석은 직원당 300회/분, 방문자 등록은 직원당 60회/분. 초과 시 429와 `Retry-After`를 반환합니다. `IP_HASH_PEPPER`가 없으면 패스 수령·신청은 503으로 닫힙니다(IPv4 해시는 페퍼 없이는 역추적이 쉬움).
+- Turnstile: `TURNSTILE_SECRET_KEY` 시크릿을 등록하면 자가 신청에 토큰 검증을 강제합니다(미등록 시 비활성). 배포 시 추가 권장: 대시보드 Rate Limiting 규칙을 `POST /api/pass-claims`와 `POST /api/registrations`에 거세요(요금제별 규칙 수 확인 필요).
 - 요청 본문은 16KB로 제한하고, JSON이 아닌 요청은 거부합니다. 모든 응답에 `no-store`, `nosniff`, `referrer-policy: no-referrer`를 붙입니다.
 
-## 7. 배포 절차 (실행하지 않음 — 순서만 기록)
+## 7. 배포 절차
 
-1. Cloudflare 계정에서 Zero Trust를 활성화하고 팀 도메인을 정합니다. Access 애플리케이션을 `staff.example.org` 전체 경로로 만들고, 직원 이메일/그룹만 허용하는 정책을 겁니다. 애플리케이션의 AUD 태그를 복사합니다.
-2. `wrangler.toml.example`을 `wrangler.toml`로 복사해 도메인·`TEAM_DOMAIN`·`POLICY_AUD`·`STAFF_HOSTNAME`을 채웁니다. 비밀값은 파일에 넣지 않습니다.
-3. D1 데이터베이스를 만들고(`npx wrangler d1 create ...`) 반환된 `database_id`를 설정에 넣은 뒤, `npx wrangler d1 execute <DB명> --remote --file=schema.sql`로 스키마를 적용합니다.
-4. `npx wrangler secret put IP_HASH_PEPPER`로 긴 무작위 비밀값을 등록합니다.
-5. 최초 owner를 직접 등록합니다(예시 이메일은 실제 값으로 교체):
-   `INSERT INTO staff_users (id, email_lower, display_name, role, is_active, created_at, updated_at) VALUES ('owner-1', 'owner@example.org', '관리자', 'owner', 1, '2026-12-18T00:00:00.000Z', '2026-12-18T00:00:00.000Z');`
-6. `npx wrangler deploy` 후, 두 호스트네임을 Worker에 연결합니다. 행사 시간에만 `CHECK_IN_OPEN`을 `"true"`로 바꿔 재배포하거나 대시보드에서 변경합니다.
-7. 점검: 공개 호스트에서 직원 API가 404인지, Access 로그인 후 `/api/me`가 역할을 반환하는지, scanner 계정으로 `GET /api/visitors`가 403인지, 수령 코드 재사용이 거부되는지, 만료 토큰 출석이 거부되는지 확인합니다.
-8. 운영 중: D1 사용량(행 읽기/쓰기)과 Workers CPU 시간을 주기적으로 확인하고, `rate_limit_buckets`의 만료 행과 보관 기간이 지난 개인정보를 정리하는 정기 작업을 마련하세요.
+[DEPLOY.md](DEPLOY.md)에 로그인부터 점검 체크리스트까지 한국어로
+정리했습니다. 요약: `wrangler login` → D1 생성·스키마 적용 →
+Zero Trust/Access 설정과 AUD 복사 → `wrangler.toml` 자리 표시 교체 →
+`IP_HASH_PEPPER` 시크릿 등록 → 최초 owner SQL 등록 → `wrangler deploy`.
+
+로컬 검증은 배포 없이 가능합니다.
+
+```sh
+npm run check   # node 문법 검사
+npm test        # mock D1(node:sqlite) + 실제 RS256 Access JWT로 API 테스트 9건
+```
 
 ## 8. 미구현·주의
 
-- 프런트엔드(스캐너 화면, 수령 화면), Turnstile, 정기 정리/백업 자동화, 필드 암호화는 포함하지 않았습니다.
-- 단일 행사(`EVENT_ID`) 전제입니다. 여러 행사를 동시에 운영하려면 행사 테이블과 행사별 권한이 필요합니다.
+- 프런트엔드(스캐너 화면, 신청·수령 화면), 정기 정리/백업 자동화, 필드 암호화는 포함하지 않았습니다.
+- 행사·장소·승인/대기는 구현됐지만, 행사별 직원 권한(특정 행사만 담당)은 없습니다. 직원 역할은 전 행사 공통입니다.
 - Access 무료 50명·결제수단 요구 여부는 2차 출처 기준이라 가입 시 공식 요금으로 재확인이 필요합니다.
-- 이 코드는 구문 검사만 마쳤고, 실제 Cloudflare 환경에서의 동작 검증은 배포 단계에서 해야 합니다.
+- 로컬 테스트(mock D1)는 통과했지만, 실제 Cloudflare 환경(Access 로그인, D1, CPU 한도) 검증은 배포 단계의 점검 체크리스트로 해야 합니다.

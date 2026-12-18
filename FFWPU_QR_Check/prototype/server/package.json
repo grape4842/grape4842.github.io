@@ -1,0 +1,1 @@
+{"description":"FFWPU QR attendance server: Cloudflare Worker + D1 (no runtime dependencies)","engines":{"node":">=22"},"name":"ffwpu-qr-check-server","private":true,"scripts":{"check":"node --check src/index.js","deploy":"npx wrangler deploy","dev":"npx wrangler dev","test":"node --test \"test/**/*.test.mjs\""},"type":"module","version":"0.2.0"}

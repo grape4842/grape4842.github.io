@@ -1,52 +1,60 @@
-# Copy to wrangler.toml and replace every placeholder before deploying.
-# Do NOT put secrets in this file. Set the pepper with:
-#   npx wrangler secret put IP_HASH_PEPPER
-# (generate a long random value locally; never commit it.)
+# 이 파일은 예시입니다. 실제 배포에는 wrangler.toml 을 사용하세요.
+# (내용은 wrangler.toml 과 동일하게 유지됩니다. 절차: DEPLOY.md)
 
-name = "ffwpu-qr-check-prototype"
+# FFWPU QR 출석 서버 — 실제 배포용 설정 파일.
+# 배포 전에 REPLACE_WITH_... 자리 표시와 example.org 도메인을 전부
+# 실제 값으로 교체하세요. 교체 전에는 직원 API가 503으로 닫혀 있습니다
+# (자리 표시 값을 그대로 배포해도 인증이 열리는 일은 없습니다).
+# 비밀값(IP_HASH_PEPPER 등)은 이 파일에 넣지 마세요. `wrangler secret put`
+# 으로 등록합니다. 절차는 DEPLOY.md를 보세요.
+
+name = "ffwpu-qr-check"
 main = "src/index.js"
 compatibility_date = "2026-12-01"
-workers_dev = false
 
-# Custom domains are recommended so Cloudflare Access can protect the
-# staff hostname while the public endpoints stay reachable.
-# Example layout (replace with real domains you control):
-#   staff.example.org  -> this Worker, Access application covers /*
-#   api.example.org    -> this Worker, no Access application;
-#                         staff routes still refuse this hostname
-#                         because STAFF_HOSTNAME below does not match.
-# routes = [
-#   { pattern = "staff.example.org", custom_domain = true },
-#   { pattern = "api.example.org", custom_domain = true },
-# ]
+# Cloudflare 계정 ID (대시보드 오른쪽 사이드바 또는 `npx wrangler whoami`).
+account_id = "REPLACE_WITH_CLOUDFLARE_ACCOUNT_ID"
+
+# workers.dev 주소는 끕니다. Access 정책을 걸 수 없는 주소로 직원 API가
+# 노출되는 것을 막기 위해서입니다. 커스텀 도메인 두 개를 연결하세요.
+workers_dev = false
+routes = [
+  # 직원 전용: Cloudflare Access 애플리케이션이 전체 경로(/*) 보호
+  { pattern = "staff.example.org", custom_domain = true },
+  # 공개 전용: Access 없음. 직원 API는 STAFF_HOSTNAME 검사로 404 응답
+  { pattern = "api.example.org", custom_domain = true },
+]
 
 [[d1_databases]]
 binding = "DB"
-database_name = "ffwpu-qr-check-prototype"
+database_name = "ffwpu-qr-check"
+# `npx wrangler d1 create ffwpu-qr-check` 출력의 database_id
 database_id = "REPLACE_WITH_D1_DATABASE_ID"
 
 [vars]
-# Cloudflare Access: team domain and the Access application's AUD tag.
-# These are identifiers, not secrets, but keep real values out of git anyway.
+# Cloudflare Access: 팀 도메인과 Access 애플리케이션의 AUD 태그.
+# 비밀값은 아니지만 실제 값은 가능하면 저장소에 올리지 마세요.
 TEAM_DOMAIN = "https://REPLACE_WITH_TEAM_NAME.cloudflareaccess.com"
 POLICY_AUD = "REPLACE_WITH_ACCESS_APPLICATION_AUD_TAG"
 
-# Staff routes only answer on this hostname (the Access-protected one).
+# 직원 API가 응답할 호스트네임 (Access로 보호되는 쪽). 필수입니다.
 STAFF_HOSTNAME = "staff.example.org"
 
-# Restricted CORS: exactly one frontend origin, never "*".
-# Leave unset (delete the line) for same-origin deployment.
+# CORS: 허용할 프런트엔드 출처 정확히 하나. "*" 금지(503 처리됨).
+# 동일 출처 배포면 이 줄을 지우세요.
 # ALLOWED_ORIGIN = "https://app.example.org"
 
-# Single-event prototype settings. Flip CHECK_IN_OPEN only during the event.
+# 행사 행이 없을 때만 쓰는 단일 행사 기본값. 행사·장소는 API로 만들고
+# 행사별 check_in_open / registration_open 으로 개폐하세요.
 EVENT_ID = "prototype-event"
 EVENT_NAME = "QR 출석 프로토타입"
 EVENT_DATE = "2026-12-20"
 CHECK_IN_OPEN = "false"
+REGISTRATION_OPEN = "false"
 PRIVACY_NOTICE_VERSION = "draft-1"
 
-# Token lifetimes (hours). The Worker clamps these to safe ranges:
-# claim codes 1-72 (default 24), QR passes 1-168 (default 12).
+# 토큰 수명(시간). Worker가 안전 범위로 제한합니다:
+# 수령 코드 1~72(기본 24), QR 패스 1~168(기본 12).
 CLAIM_CODE_TTL_HOURS = "24"
 PASS_TTL_HOURS = "12"
 

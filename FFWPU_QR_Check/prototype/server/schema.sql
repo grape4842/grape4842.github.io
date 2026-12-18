@@ -1,5 +1,10 @@
--- FFWPU QR attendance prototype: Cloudflare D1 (SQLite) schema
--- Apply once to a NEW database. This file contains no personal data and no secrets.
+-- FFWPU QR attendance: Cloudflare D1 (SQLite) schema, version 2.
+-- Apply once to a NEW database:
+--   npx wrangler d1 execute ffwpu-qr-check --remote --file=schema.sql
+-- An existing version-1 prototype database must instead run
+-- migrations/0002_events_approval.sql once (this file will NOT add the
+-- new columns to tables that already exist).
+-- This file contains no personal data and no secrets.
 -- All timestamps are ISO 8601 UTC text, e.g. 2026-12-18T09:00:00.000Z.
 -- Personal-data minimisation: no free-text notes column is provided on purpose.
 
@@ -8,6 +13,8 @@ PRAGMA foreign_keys = ON;
 -- Staff who may sign in through Cloudflare Access.
 -- Access proves identity (email); this table decides authorisation (role).
 -- An email that passes Access but is not listed here gets no API access.
+-- Rows are deactivated (is_active = 0), never hard-deleted, so audit-log
+-- and check-in references stay intact.
 CREATE TABLE IF NOT EXISTS staff_users (
   id TEXT PRIMARY KEY,
   email_lower TEXT NOT NULL UNIQUE,
@@ -18,26 +25,81 @@ CREATE TABLE IF NOT EXISTS staff_users (
   updated_at TEXT NOT NULL
 );
 
+-- Venues (장소). Address is a public venue address, not personal data.
+CREATE TABLE IF NOT EXISTS venues (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  address TEXT,
+  capacity INTEGER CHECK (capacity IS NULL OR capacity > 0),
+  created_by_staff_id TEXT REFERENCES staff_users (id),
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  deleted_at TEXT
+);
+
+-- Events (행사). capacity NULL means unlimited. When approved visitors
+-- reach capacity, further approvals become 'waitlisted' (대기) and are
+-- promoted in registration order when a slot frees up.
+-- check_in_open / registration_open are per-event switches; flip them
+-- through the API instead of redeploying the Worker.
+CREATE TABLE IF NOT EXISTS events (
+  id TEXT PRIMARY KEY,
+  venue_id TEXT REFERENCES venues (id),
+  name TEXT NOT NULL,
+  starts_at TEXT,
+  ends_at TEXT,
+  capacity INTEGER CHECK (capacity IS NULL OR capacity > 0),
+  check_in_open INTEGER NOT NULL DEFAULT 0 CHECK (check_in_open IN (0, 1)),
+  registration_open INTEGER NOT NULL DEFAULT 0 CHECK (registration_open IN (0, 1)),
+  created_by_staff_id TEXT REFERENCES staff_users (id),
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  deleted_at TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_events_starts_at
+  ON events (starts_at);
+CREATE INDEX IF NOT EXISTS idx_events_venue_id
+  ON events (venue_id);
+
 -- Visitors / attendees. birth_date and phone are optional and nullable:
 -- collect them only when the stated purpose really needs them.
 -- Prefer birth year / age band over a full birth date where possible
 -- (see README.md, "개인정보 최소 수집").
+--
+-- status flow: pending (승인 대기, self-registration)
+--            -> approved (승인, claim code / QR pass may be issued)
+--            -> waitlisted (정원 초과 대기, auto-promoted in order)
+--            -> rejected (반려)
+-- Manager-created visitors start approved (or waitlisted if full).
+--
+-- Deletion is two-stage:
+--   1. DELETE  = soft delete (deleted_at set, passes/codes revoked).
+--                The row can be restored by the owner (복구).
+--   2. anonymise = personal fields erased permanently (익명화/파기).
+--                Attendance rows remain for counts. Not reversible.
+-- Keep the gap between 1 and 2 within your stated retention period.
 CREATE TABLE IF NOT EXISTS visitors (
   id TEXT PRIMARY KEY,
+  event_id TEXT REFERENCES events (id),
   display_name TEXT NOT NULL,
   birth_date TEXT,
   phone TEXT,
   -- HMAC-SHA256 of the normalised phone number, for duplicate checks only.
   -- NULL when the IP_HASH_PEPPER secret is not configured.
   phone_hash TEXT,
+  status TEXT NOT NULL DEFAULT 'approved'
+    CHECK (status IN ('pending', 'approved', 'waitlisted', 'rejected')),
+  approved_at TEXT,
+  approved_by_staff_id TEXT REFERENCES staff_users (id),
+  waitlisted_at TEXT,
   consent_privacy_at TEXT NOT NULL,
   privacy_notice_version TEXT NOT NULL,
   created_by_staff_id TEXT REFERENCES staff_users (id),
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL,
-  -- Set on DELETE: the row is anonymised, not hard-deleted, so that
-  -- attendance counts stay intact while personal data is erased.
-  deleted_at TEXT
+  deleted_at TEXT,
+  anonymised_at TEXT
 );
 
 CREATE INDEX IF NOT EXISTS idx_visitors_display_name
@@ -46,9 +108,11 @@ CREATE INDEX IF NOT EXISTS idx_visitors_phone_hash
   ON visitors (phone_hash);
 CREATE INDEX IF NOT EXISTS idx_visitors_deleted_at
   ON visitors (deleted_at);
+CREATE INDEX IF NOT EXISTS idx_visitors_event_status_created
+  ON visitors (event_id, status, created_at);
 
--- One-time codes a manager hands to a visitor so the visitor can claim
--- a QR pass. Only the SHA-256 hash of the code is stored.
+-- One-time codes a manager hands to an approved visitor so the visitor can
+-- claim a QR pass. Only the SHA-256 hash of the code is stored.
 CREATE TABLE IF NOT EXISTS claim_codes (
   id TEXT PRIMARY KEY,
   visitor_id TEXT NOT NULL REFERENCES visitors (id),
@@ -126,7 +190,7 @@ CREATE INDEX IF NOT EXISTS idx_audit_logs_target
   ON audit_logs (target_type, target_id, created_at);
 
 -- Fixed-window rate-limit counters. bucket_key is a hash, never a raw IP.
--- Rows are short-lived; delete expired rows on a schedule (see README.md).
+-- Rows are short-lived; delete expired rows on a schedule (see DEPLOY.md).
 CREATE TABLE IF NOT EXISTS rate_limit_buckets (
   bucket_key TEXT PRIMARY KEY,
   window_start TEXT NOT NULL,

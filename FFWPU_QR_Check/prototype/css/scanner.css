@@ -1,0 +1,206 @@
+/* 현장 스캐너 전용 모양: 관리자 인증 자리, 기기 행사 고정, 스캔 방식,
+   큰 결과 표시, 오프라인 대기열, 처음 온 분 등록 단계.
+   색은 root/colors.css 변수와 대비 7:1 이상인 고정 색만 씁니다.
+   터치 영역은 44px(2.75rem) 이상, 주요 버튼은 공통 3.5rem을 따릅니다. */
+
+.scanner_card {
+	margin-bottom: 1rem;
+	padding: 1.25rem;
+	border-radius: var(--qr_card_radius);
+	background: var(--qr_card_bg);
+	color: var(--invert_pure_mono);
+	box-shadow: var(--qr_card_shadow);
+}
+
+.scanner_card h2 {
+	margin-top: 0;
+}
+
+.scanner_card h3 {
+	margin: 0 0 0.75rem;
+	font-size: 1.25rem;
+	line-height: 1.5;
+}
+
+.scanner_note {
+	color: var(--placeholder);
+	overflow-wrap: anywhere;
+}
+
+.scanner_error {
+	padding: 1rem;
+	border: 2px solid #7A0000;
+	border-radius: 1rem;
+	background: #7A0000;
+	color: #FFFFFF;
+	font-weight: 700;
+}
+
+/* 스캔 방식 선택: 행 전체가 터치 영역입니다. */
+.scanner_mode {
+	margin: 0 0 1rem;
+	padding: 0.5rem;
+	background: var(--qr_page_bg);
+	box-shadow: none;
+}
+
+.scanner_mode_option {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	min-height: 3.5rem;
+	padding: 0.75rem 1rem;
+	border-radius: 1.25rem;
+	font-size: 1.125rem;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.scanner_mode_option:has(input:checked) {
+	background: var(--high_variable_purple);
+	color: var(--invert_pure_mono);
+}
+
+.scanner_mode_option:has(input:focus-visible) {
+	outline: 3px solid var(--focus_ring);
+	outline-offset: 2px;
+}
+
+.scanner_mode_option input[type="radio"] {
+	flex: none;
+	width: 1.5rem;
+	height: 1.5rem;
+	margin: 0;
+	accent-color: var(--high_variable_invert_purple);
+}
+
+/* 큰 결과 표시: 상태마다 어두운 배경에 흰 글자로 대비 7:1 이상을 지킵니다.
+   색만으로 구분하지 않고 상태 문구를 함께 크게 보여 줍니다. */
+.scanner_result {
+	margin: 1rem 0;
+	padding: 1.5rem;
+	border-radius: var(--qr_card_radius);
+	background: #003366;
+	color: #FFFFFF;
+	box-shadow: var(--qr_card_shadow);
+	font-size: 1.75rem;
+	line-height: 1.5;
+	font-weight: 700;
+	overflow-wrap: anywhere;
+}
+
+.scanner_result[data-result-kind="ok"] {
+	background: #004D1A;
+}
+
+.scanner_result[data-result-kind="duplicate"] {
+	background: #5C4200;
+}
+
+.scanner_result[data-result-kind="pending"] {
+	background: #4B0082;
+}
+
+.scanner_result[data-result-kind="not_found"],
+.scanner_result[data-result-kind="error"] {
+	background: #7A0000;
+}
+
+.scanner_result[data-result-kind="queued"] {
+	background: #003366;
+}
+
+.scanner_result_detail {
+	display: block;
+	margin-top: 0.5rem;
+	font-size: 1.125rem;
+	font-weight: 400;
+}
+
+/* 동의 체크: 공통 스위치 모양 대신 보통 체크박스로 되돌립니다. */
+.scanner_consent_text {
+	margin-bottom: 1rem;
+	padding: 1rem;
+	border-radius: 1rem;
+	background: var(--qr_page_bg);
+	color: var(--invert_pure_mono);
+}
+
+.field.scanner_consent label {
+	display: flex;
+	align-items: center;
+	justify-content: flex-start;
+	gap: 0.75rem;
+	min-height: 3.5rem;
+	cursor: pointer;
+}
+
+.field.scanner_consent input[type="checkbox"] {
+	appearance: auto;
+	flex: none;
+	width: 1.75rem;
+	height: 1.75rem;
+	margin: 0;
+	border: none;
+	border-radius: 0;
+	background: transparent;
+	accent-color: var(--high_variable_invert_purple);
+}
+
+.field.scanner_consent input[type="checkbox"]::after {
+	content: none;
+}
+
+.scanner_summary {
+	margin: 0 0 1rem;
+}
+
+.scanner_summary div {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1rem;
+	padding: 0.75rem 0;
+	border-bottom: 1px solid var(--gray_line_color);
+}
+
+.scanner_summary dt {
+	flex: 0 0 6rem;
+	font-weight: 700;
+}
+
+.scanner_summary dd {
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+
+.scanner_wizard_buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	margin-top: 1.5rem;
+}
+
+.scanner_wizard_buttons button {
+	flex: 1 1 8rem;
+	min-height: 3.5rem;
+}
+
+.scanner_sound_field {
+	max-width: 28rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.scanner_result,
+	.scanner_mode_option {
+		transition: none;
+	}
+}
+
+/* 강제 색상 모드: 결과와 선택 상태가 테두리로 구분되게 합니다. */
+@media (forced-colors: active) {
+	.scanner_result,
+	.scanner_error,
+	.scanner_mode_option:has(input:checked) {
+		border: 2px solid ButtonText;
+	}
+}
