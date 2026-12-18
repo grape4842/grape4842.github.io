@@ -11,7 +11,7 @@
 	var default_logo_src = "../../FFWPU/img/Cheonwongung_Logo.png";
 	var weekday_labels = ["일", "월", "화", "수", "목", "금", "토"];
 	var theme_presets = [
-		{ name: "보라", hex: "#6600AA" },
+		{ name: "보라", hex: "#B03A9D" },
 		{ name: "남색", hex: "#1B3A6B" },
 		{ name: "청록", hex: "#0B4F6C" },
 		{ name: "초록", hex: "#14532D" },
@@ -59,7 +59,7 @@
 	}
 
 	function default_branding() {
-		return { logo_type: "default", logo_data_url: "", theme_hex: "#6600AA", season: "none" };
+		return { logo_type: "default", logo_data_url: "", theme_hex: "#B03A9D", season: "none" };
 	}
 
 	function default_aux() {
@@ -1272,7 +1272,7 @@
 		if (typeof accessible_theme === "function" && /^#[0-9A-Fa-f]{6}$/.test(hex)) {
 			return accessible_theme(hex.toUpperCase());
 		}
-		return { background_hex: "#6600AA", foreground_hex: "#FFFFFF", ratio: 9.79 };
+		return { background_hex: "#B03A9D", foreground_hex: "#FFFFFF", ratio: 9.79 };
 	}
 
 	function build_branding_choices() {
@@ -1371,6 +1371,7 @@
 	function apply_branding() {
 		var result = theme_result(aux.branding.theme_hex);
 		document.documentElement.style.setProperty("--admin_accent", result.background_hex);
+		document.documentElement.style.setProperty("--qr_theme_base", aux.branding.theme_hex);
 		document.documentElement.style.setProperty("--admin_accent_fg", result.foreground_hex);
 		var header_logo = document.querySelector(".org_logo");
 		if (header_logo) {
@@ -1418,7 +1419,7 @@
 	document.getElementById("theme_hex_input").addEventListener("change", function (event) {
 		var value = event.target.value.trim();
 		if (!/^#[0-9A-Fa-f]{6}$/.test(value)) {
-			set_status("색 코드는 #6600AA처럼 # 뒤에 여섯 자리로 입력해 주세요.");
+			set_status("색 코드는 #B03A9D처럼 # 뒤에 여섯 자리로 입력해 주세요.");
 			event.target.value = branding_draft.theme_hex;
 			return;
 		}
