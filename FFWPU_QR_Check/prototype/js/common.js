@@ -132,3 +132,22 @@ function set_status(message) {
 }
 
 apply_prefs(load_prefs());
+
+/* 실제 서버 연결 상태 확인: 실패하거나 초기화가 안 됐으면 데모 데이터로 동작함을 표시합니다. */
+(function check_api_status() {
+	if (!app_config.api_base_url) return;
+	fetch(app_config.api_base_url + "/api/health", { headers: { "Accept": "application/json" } })
+		.then(function (response) { return response.json(); })
+		.then(function (data) {
+			var badge = document.querySelector(".demo_badge");
+			if (!badge) return;
+			badge.removeAttribute("data-i18n");
+			badge.textContent = data && data.ok && data.initialized
+				? "서버 연결됨 · 실제 데이터"
+				: "서버 연결됨 · 초기 설정 전이라 데모 데이터로 동작합니다";
+		})
+		.catch(function () {
+			var badge = document.querySelector(".demo_badge");
+			if (badge) { badge.removeAttribute("data-i18n"); badge.textContent = "서버 연결 실패 · 데모 데이터로 동작합니다"; }
+		});
+})();
