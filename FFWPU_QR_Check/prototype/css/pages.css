@@ -35,7 +35,7 @@
 	display: block;
 	font-size: 1.375rem;
 	font-weight: 700;
-	letter-spacing: -0.01em;
+	letter-spacing: 0;
 	margin-bottom: 0.5rem;
 }
 
@@ -60,9 +60,9 @@
 .pass_name {
 	margin: 0.5rem 0 1.25rem;
 	font-size: 2rem;
-	line-height: 1.3;
+	line-height: 1.5;
 	font-weight: 700;
-	letter-spacing: -0.02em;
+	letter-spacing: 0;
 }
 
 #pass_qr {
@@ -165,7 +165,7 @@
 	background: var(--high_variable_purple);
 	color: var(--invert_pure_mono);
 	font-size: 1rem;
-	letter-spacing: 0.02em;
+	letter-spacing: 0;
 }
 
 .visitor_table thead th:first-child {
