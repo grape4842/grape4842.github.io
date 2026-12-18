@@ -36,6 +36,7 @@ html {
 
 body {
 	background: var(--qr_page_bg);
+	overflow-x: clip;
 }
 
 /* 본문 너비는 root/root.css 의 .content_width 가 정합니다(기본 90dvw, 화면 폭별 60/75/80dvw).
@@ -305,6 +306,7 @@ html[data-strong-focus="true"] :focus-visible {
 /* 설정 그룹 카드: 테두리 상자 대신 둥근 카드 안에 항목을 모읍니다 */
 fieldset {
 	min-width: 0;
+	max-width: 100%;
 	border: none;
 	border-radius: var(--qr_card_radius);
 	margin: 0 0 1rem;
@@ -314,11 +316,10 @@ fieldset {
 }
 
 legend {
-	float: left;
-	width: 100%;
 	font-weight: 700;
 	font-size: 1.25rem;
-	padding: 0 0 0.75rem;
+	padding: 0;
+	margin-bottom: 0.75rem;
 }
 
 fieldset .field:last-child {
@@ -337,43 +338,23 @@ html[data-reduce-motion="true"] * {
 	transition: none;
 }
 
-/* Material Symbols Rounded: FILL 1, 굵기 700(최대). 원본 글꼴은 기존 앱 자산 참조 */
-@font-face {
-	font-family: "Material Symbols Rounded";
-	font-style: normal;
-	font-weight: 700;
-	font-display: block;
-	src: url("../../apps/web-prototype/src/assets/fonts/material_symbols_rounded.woff2") format("woff2");
-}
+/* 아이콘: Material Symbols Rounded, fill 적용 모양을 인라인 SVG로 넣습니다.
+   아이콘 글꼴(부분집합 woff2)은 메뉴에서 tofu로 깨지는 경우가 있어 쓰지 않습니다.
+   색은 글자색(currentColor)을 따르므로 메뉴 선택 상태에서도 함께 바뀝니다. */
 .material_symbol {
-	font-family: "Material Symbols Rounded";
-	font-weight: 700;
-	font-style: normal;
-	font-variation-settings: "FILL" 1, "wght" 700;
-	font-size: 1.5rem;
-	line-height: 1;
-	letter-spacing: normal;
-	text-transform: none;
-	white-space: nowrap;
-	word-wrap: normal;
-	direction: ltr;
-	display: inline-block;
-	width: 1em;
-	height: 1em;
-	overflow: hidden;
+	width: 1.5rem;
+	height: 1.5rem;
 	flex: none;
-	-webkit-font-smoothing: antialiased;
-	text-rendering: optimizeLegibility;
+	fill: currentColor;
 }
-.org_name { display: flex; align-items: center; gap: 0.75rem; }
+.org_name { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; min-width: 0; }
 .org_logo { width: 3rem; height: 3rem; object-fit: contain; }
 .home_hero { width: 100%; height: auto; border-radius: var(--qr_card_radius); margin-bottom: 1.5rem; }
-.card_icon { font-size: 2rem; display: block; margin-bottom: 0.5rem; }
-.flag_icon { width: 2rem; height: 1.5rem; object-fit: cover; border-radius: 0.25rem; flex: none; }
-.radio_group { clear: both; display: flex; flex-wrap: wrap; gap: 0.75rem; width: 100%; min-width: 0; }
-fieldset .field { clear: both; }
+.card_icon { width: 2rem; height: 2rem; display: block; margin-bottom: 0.5rem; }
+.flag_icon { width: 2rem; height: 1.5rem; object-fit: contain; background: #FFFFFF; border: 1px solid var(--gray_line_color); border-radius: 0.25rem; flex: none; }
+.radio_group { display: flex; flex-wrap: wrap; gap: 0.75rem; min-width: 0; }
 .radio_chip {
-	display: inline-flex; align-items: center; gap: 0.5rem; max-width: 100%; min-width: 0;
+	display: inline-flex; align-items: center; gap: 0.5rem; flex: 1 1 7.5rem; max-width: 100%; min-width: 0;
 	min-height: 3.5rem; padding: 0.75rem 1.25rem;
 	background: var(--qr_card_bg); border: 2px solid transparent;
 	border-radius: var(--qr_chip_radius); box-shadow: var(--qr_card_shadow);
