@@ -6,8 +6,7 @@
 		<title>설정 · QR 출석 시제품</title>
 		<meta name="description" content="QR 출석 웹 시제품">
 		<!-- 사이트 공통 파일(저장소 root/ 폴더, 수정 금지): colors.css → font.css → root.css → 이 앱 CSS.
-		     배치 위치 FFWPU_QR_Check/prototype/ 기준 상대 경로입니다. 색은 ../../root/colors.css,
-		     글꼴은 ../../root/font.css, 본문 너비(.content_width)는 ../../root/root.css 에서 정합니다. -->
+		     배치 위치 FFWPU_QR_Check/prototype/ 기준 상대 경로입니다. -->
 		<link rel="stylesheet" href="../../root/colors.css">
 		<link rel="stylesheet" href="../../root/font.css">
 		<link rel="stylesheet" href="../../root/root.css">
@@ -19,93 +18,62 @@
 		<div data-include="header"></div>
 		<main id="main" class="content_width app_main" tabindex="-1">
 			<h1 data-i18n="menu_settings">설정</h1>
-			<p class="lead" data-i18n="settings_lead">어느 화면에서 열어도 설정 항목과 순서가 같습니다.</p>
-			<p class="status_line" role="status" data-status></p>
-			<!-- 설정 항목 순서: 언어, 글자 크기, 화면 모드, 편의 설정. 순서를 바꾸려면 이 파일에서 옮기면 됩니다. -->
-			<form id="settings_form">
-				<fieldset>
-					<legend data-i18n="settings_language">언어</legend>
-					<div class="radio_group">
-						<label class="radio_chip">
-							<input type="radio" name="language" value="ko">
-							<img class="flag_icon" src="../../icon/country_flags/KR.svg" alt="" width="32" height="24">
-							<span lang="ko">한국어</span>
-						</label>
-						<label class="radio_chip">
-							<input type="radio" name="language" value="en">
-							<img class="flag_icon" src="../../icon/country_flags/US.gif" alt="" width="32" height="24">
-							<span lang="en">English</span>
-						</label>
-						<label class="radio_chip">
-							<input type="radio" name="language" value="ja">
-							<img class="flag_icon" src="../../icon/country_flags/JP.gif" alt="" width="32" height="24">
-							<span lang="ja">日本語</span>
-						</label>
-						<label class="radio_chip">
-							<input type="radio" name="language" value="zh-TW">
-							<img class="flag_icon" src="../../icon/country_flags/TW.svg" alt="" width="32" height="24">
-							<span lang="zh-TW">繁體中文(台灣)</span>
-						</label>
-						<label class="radio_chip">
-							<input type="radio" name="language" value="zh-CN">
-							<img class="flag_icon" src="../../icon/country_flags/CN.gif" alt="" width="32" height="24">
-							<span lang="zh-CN">简体中文</span>
-						</label>
-						<label class="radio_chip">
-							<input type="radio" name="language" value="fil">
-							<img class="flag_icon" src="../../icon/country_flags/PH.gif" alt="" width="32" height="24">
-							<span lang="fil">Filipino</span>
-						</label>
-					</div>
-				</fieldset>
-				<fieldset>
-					<legend data-i18n="settings_font">글자 크기</legend>
-					<div class="radio_group">
-						<label class="radio_chip"><input type="radio" name="font_scale" value="1"><span>100%</span></label>
-						<label class="radio_chip"><input type="radio" name="font_scale" value="1.15"><span>115%</span></label>
-						<label class="radio_chip"><input type="radio" name="font_scale" value="1.3"><span>130%</span></label>
-						<label class="radio_chip"><input type="radio" name="font_scale" value="1.5"><span>150%</span></label>
-						<label class="radio_chip"><input type="radio" name="font_scale" value="1.75"><span>175%</span></label>
-						<label class="radio_chip"><input type="radio" name="font_scale" value="system"><span data-i18n="settings_font_system">기기에 맞춤</span></label>
-					</div>
-				</fieldset>
-				<fieldset>
-					<legend data-i18n="settings_font_family">글꼴</legend>
-					<div class="radio_group">
-						<label class="radio_chip"><input type="radio" name="font_family" value="ud"><span data-i18n="settings_font_ud">KoddiUD 온고딕</span></label>
-						<label class="radio_chip"><input type="radio" name="font_family" value="pretendard"><span>Pretendard</span></label>
-					</div>
-				</fieldset>
-				<fieldset>
-					<legend data-i18n="settings_mode">화면 모드</legend>
-					<div class="radio_group">
-						<label class="radio_chip"><input type="radio" name="theme" value="system"><span data-i18n="settings_mode_system">기기 설정 따르기</span></label>
-						<label class="radio_chip"><input type="radio" name="theme" value="light"><span data-i18n="settings_mode_light">밝게</span></label>
-						<label class="radio_chip"><input type="radio" name="theme" value="dark"><span data-i18n="settings_mode_dark">어둡게</span></label>
-					</div>
-				</fieldset>
-				<fieldset>
-					<legend data-i18n="settings_access">편의 설정</legend>
-					<div class="field">
-						<label>
-							<input type="checkbox" id="auto_open_pass" name="auto_open_pass">
-							<span data-i18n="settings_auto_open">실행 시 QR 바로 보기</span>
-						</label>
-					</div>
-					<div class="field">
-						<label>
-							<input type="checkbox" id="boost_brightness" name="boost_brightness">
-							<span data-i18n="settings_boost">QR 볼 때 화면 밝게</span>
-						</label>
-					</div>
-					<div class="field">
-						<label>
-							<input type="checkbox" id="vibration" name="vibration">
-							<span data-i18n="settings_vibration">출석 시 진동</span>
-						</label>
-					</div>
-				</fieldset>
-			</form>
+			<p class="lead" data-i18n="settings_lead">바꿀 항목을 눌러 주세요.</p>
+			<!-- 앱 설정 방식: 목록에서 항목을 누르면 항목별 페이지로 이동해 바꿉니다. -->
+			<nav aria-label="설정 항목" data-i18n-aria="settings_list_label">
+				<ul class="settings_list">
+					<li>
+						<a class="settings_item" href="settings_language.html">
+							<span class="settings_item_icon"><svg class="material_symbol" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><circle cx="480" cy="-480" r="330" fill="none" stroke="currentColor" stroke-width="80"/><ellipse cx="480" cy="-480" rx="165" ry="330" fill="none" stroke="currentColor" stroke-width="80"/><path d="M150-480h660" fill="none" stroke="currentColor" stroke-width="80"/></svg></span>
+							<span class="settings_item_text">
+								<span class="settings_item_name" data-i18n="settings_language">언어</span>
+								<span class="settings_item_value" data-settings-value="language"></span>
+							</span>
+							<svg class="material_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
+						</a>
+					</li>
+					<li>
+						<a class="settings_item" href="settings_font_size.html">
+							<span class="settings_item_icon"><svg class="material_symbol" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M80-800h460v120H380v500H240v-500H80Z"/><path d="M590-580h310v100H800v300H700v-300H590Z"/></svg></span>
+							<span class="settings_item_text">
+								<span class="settings_item_name" data-i18n="settings_font">글자 크기</span>
+								<span class="settings_item_value" data-settings-value="font_size"></span>
+							</span>
+							<svg class="material_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
+						</a>
+					</li>
+					<li>
+						<a class="settings_item" href="settings_font_family.html">
+							<span class="settings_item_icon"><svg class="material_symbol" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><text x="480" y="-230" text-anchor="middle" font-size="600" font-weight="700" fill="currentColor">Aa</text></svg></span>
+							<span class="settings_item_text">
+								<span class="settings_item_name" data-i18n="settings_font_family">글꼴</span>
+								<span class="settings_item_value" data-settings-value="font_family"></span>
+							</span>
+							<svg class="material_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
+						</a>
+					</li>
+					<li>
+						<a class="settings_item" href="settings_theme.html">
+							<span class="settings_item_icon"><svg class="material_symbol" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><circle cx="480" cy="-480" r="330" fill="none" stroke="currentColor" stroke-width="80"/><path d="M480-810a330 330 0 0 1 0 660Z"/></svg></span>
+							<span class="settings_item_text">
+								<span class="settings_item_name" data-i18n="settings_mode">화면 모드</span>
+								<span class="settings_item_value" data-settings-value="theme"></span>
+							</span>
+							<svg class="material_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
+						</a>
+					</li>
+					<li>
+						<a class="settings_item" href="settings_access.html">
+							<span class="settings_item_icon"><svg class="material_symbol" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M367-527q-47-47-47-113t47-113q47-47 113-47t113 47q47 47 47 113t-47 113q-47 47-113 47t-113-47ZM160-240v-32q0-34 17.5-62.5T224-378q62-31 126-46.5T480-440q66 0 130 15.5T736-378q29 15 46.5 43.5T800-272v32q0 33-23.5 56.5T720-160H240q-33 0-56.5-23.5T160-240Z"/></svg></span>
+							<span class="settings_item_text">
+								<span class="settings_item_name" data-i18n="settings_access">편의 설정</span>
+								<span class="settings_item_value" data-settings-value="access"></span>
+							</span>
+							<svg class="material_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
+						</a>
+					</li>
+				</ul>
+			</nav>
 		</main>
 		<!-- 공통 푸터 자리: 실제 마크업은 js/include.js 한 곳에 있습니다. -->
 		<div data-include="footer"></div>

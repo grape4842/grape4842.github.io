@@ -26,7 +26,8 @@ CSS를 찾지 못해 색과 글꼴과 본문 너비가 깨집니다. 로컬에�
 | `visitor.html` | 방문자 패스 (QR, 출석 도장) |
 | `scanner.html` | 현장 스캐너 (시험 스캔, 카메라) |
 | `admin.html` | 관리자 명단, 등록, CSV |
-| `settings.html` | 설정 (언어, 글자 크기, 화면 모드, 편의 설정) |
+| `settings.html` | 설정 목록 (항목을 누르면 항목별 페이지로 이동) |
+| `settings_language.html` `settings_font_size.html` `settings_font_family.html` `settings_theme.html` `settings_access.html` | 설정 항목별 페이지 (언어, 글자 크기, 글꼴, 화면 모드, 편의 설정) |
 | `../../root/colors.css` `../../root/font.css` `../../root/root.css` | 사이트 공통 파일 (저장소 `root/` 폴더, 이 앱에서 수정하지 않음) |
 | `css/common.css` | 헤더, 메뉴, 버튼, 폼, 푸터 |
 | `css/pages.css` | 화면별 모양 (카드, 패스, 도장, 표) |
@@ -45,8 +46,11 @@ CSS를 찾지 못해 색과 글꼴과 본문 너비가 깨집니다. 로컬에�
 더블클릭해 `file://`로 열어도 동작합니다. 현재 페이지 표시는 각 파일의
 `<body data-current-page="...">` 값으로 정해져, 메뉴의 같은 이름 항목에
 `aria-current="page"`가 붙습니다. 자바스크립트를 끄면 공통 영역이 나오지 않습니다.
-설정은 `settings.html` 한 화면뿐이라, 어느 화면에서 들어가도 언어, 글자 크기,
-화면 모드, 편의 설정이 같은 순서로 나옵니다. 선택은 브라우저에 저장되어
+설정은 앱 방식입니다. `settings.html` 목록에서 항목(아이콘, 이름, 현재 값)을
+누르면 항목별 페이지로 이동해 바꾸고, 뒤로 가기로 목록에 돌아옵니다.
+글자 크기는 100%부터 175%까지 5%씩 마이너스/플러스 버튼이나 직접 입력으로
+조절하며, 기기에 맞춤을 켜면 수동 조절이 비활성화됩니다.
+선택은 브라우저에 저장되어
 전 페이지에 유지됩니다. 언어는 한국어와 일본어 주요 UI 문구가 실제로 바뀝니다.
 데모 데이터의 이름과 행사명은 번역하지 않습니다.
 
@@ -62,7 +66,7 @@ CSS를 찾지 못해 색과 글꼴과 본문 너비가 깨집니다. 로컬에�
 | One UI 느낌의 층위·둥근 정도·그림자 | `css/common.css` 위쪽 `--qr_page_bg`, `--qr_card_bg`, `--qr_card_radius`, `--qr_card_shadow` |
 | 큰 제목 크기 | `css/common.css`의 `.app_main h1` |
 | 아래쪽 고정 조작 바 | `css/common.css`의 `.button_row` (스크롤해도 화면 아래에 붙음) |
-| 설정 그룹 카드·스위치 | `css/common.css`의 `fieldset`, `.field input[type="checkbox"]` |
+| 설정 목록·항목 행·스위치 | `css/common.css`의 `.settings_list`, `.settings_option`, `.field input[type="checkbox"]` |
 | 헤더·메뉴·푸터 마크업 | `js/include.js`의 `header_html`, `footer_html` (전 페이지 공통, 한 곳) |
 | 메뉴 이름·순서·링크 | `js/include.js`의 `header_html` 안 `<nav>` 부분 한 곳, 일본어는 `js/common.js`의 `menu_...` |
 | 버튼 모양 | `css/common.css`의 `.primary_button`, `.secondary_button` |
@@ -73,7 +77,7 @@ CSS를 찾지 못해 색과 글꼴과 본문 너비가 깨집니다. 로컬에�
 | 각 화면 문구 | 해당 `.html` 파일에서 한국어 문구를 직접 수정 (공통 영역 문구는 `js/include.js`), 일본어는 `js/common.js` |
 | 기관 이름 | `js/config.js` 5행 `organization_name` |
 | 서버 주소 | `js/config.js` 4행 `api_base_url` (비우면 데모 모드) |
-| 설정 항목 순서 | `settings.html`의 `fieldset` 순서 이동 |
+| 설정 항목 순서 | `settings.html`의 목록 항목 순서 이동 |
 
 주의: 문구를 바꿀 때 `data-i18n="..."` 속성은 지우지 마세요. 일본어 전환에 쓰입니다.
 
@@ -103,7 +107,7 @@ WCAG 2.2 AAA 우선, 글자 대비 7:1 목표(최소 4.5:1), 정확한 HEX, `sna
 - 자체 `css/root.css`를 제거하고 저장소 `root/colors.css` → `root/font.css` → `root/root.css` 순서로 참조함을 확인
 - 본문 너비는 기존 `root/root.css`의 `.content_width` 값(기본 90dvw, 폭별 60/75/80dvw)이 전 페이지 헤더·메뉴·본문·푸터에 적용됨을 확인
 - 공통 영역 마크업이 `js/include.js` 한 곳에만 있고, 전 페이지에 같은 마크업으로 삽입되며 현재 페이지 표시(`aria-current`)만 다름을 확인
-- 설정 항목이 `settings.html` 한 곳에만 있고 순서가 고정됨을 확인
+- 설정이 목록에서 항목별 페이지로 이동하는 앱 방식임을 확인
 - JS 문법 검사 통과
 - One UI식 디자인 적용 후 대비 재계산: 본문 라이트 19.60:1, 보조 글자 라이트 9.09:1,
   본문 카드 다크 17.01:1, 보조 글자 카드 다크 10.59:1, 선택 칩·기본 버튼 9.79:1,

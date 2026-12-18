@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>편의 설정 · QR 출석 시제품</title>
+		<meta name="description" content="QR 출석 웹 시제품">
+		<!-- 사이트 공통 파일(저장소 root/ 폴더, 수정 금지): colors.css → font.css → root.css → 이 앱 CSS.
+		     배치 위치 FFWPU_QR_Check/prototype/ 기준 상대 경로입니다. -->
+		<link rel="stylesheet" href="../../root/colors.css">
+		<link rel="stylesheet" href="../../root/font.css">
+		<link rel="stylesheet" href="../../root/root.css">
+		<link rel="stylesheet" href="css/common.css">
+		<link rel="stylesheet" href="css/pages.css">
+	</head>
+	<body data-current-page="settings">
+		<!-- 공통 헤더와 메뉴 자리: 실제 마크업은 js/include.js 한 곳에 있습니다. -->
+		<div data-include="header"></div>
+		<main id="main" class="content_width app_main" tabindex="-1">
+			<p class="settings_back_row">
+				<a class="settings_back" href="settings.html"><svg class="material_symbol" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M590-190 310-480l280-290 75 75-215 215 215 215Z"/></svg><span data-i18n="settings_back">설정</span></a>
+			</p>
+			<h1 data-i18n="settings_access">편의 설정</h1>
+			<p class="status_line" role="status" data-status></p>
+			<form id="settings_form">
+				<div class="settings_card">
+					<div class="field settings_switch_row">
+						<label>
+							<span data-i18n="settings_auto_open">실행 시 QR 바로 보기</span>
+							<input type="checkbox" id="auto_open_pass" name="auto_open_pass">
+						</label>
+					</div>
+					<div class="field settings_switch_row">
+						<label>
+							<span data-i18n="settings_boost">QR 볼 때 화면 밝게</span>
+							<input type="checkbox" id="boost_brightness" name="boost_brightness">
+						</label>
+					</div>
+					<div class="field settings_switch_row">
+						<label>
+							<span data-i18n="settings_vibration">출석 시 진동</span>
+							<input type="checkbox" id="vibration" name="vibration">
+						</label>
+					</div>
+				</div>
+			</form>
+		</main>
+		<!-- 공통 푸터 자리: 실제 마크업은 js/include.js 한 곳에 있습니다. -->
+		<div data-include="footer"></div>
+		<script src="js/config.js"></script>
+		<script src="js/include.js"></script>
+		<script src="js/common.js"></script>
+		<script src="js/settings.js"></script>
+	</body>
+</html>

@@ -35,7 +35,9 @@ var i18n_ja = {
 	admin_count: "累計出席",
 	admin_register: "新規登録",
 	admin_register_button: "登録する",
-	settings_lead: "どの画面から入っても同じ設定が同じ順序で出ます。",
+	settings_lead: "変更する項目を押してください。",
+	settings_list_label: "設定項目",
+	settings_back: "設定",
 	settings_language: "言語",
 	settings_language_label: "表示言語",
 	settings_font: "文字サイズ",
@@ -51,11 +53,18 @@ var i18n_ja = {
 	settings_access: "便利設定",
 	settings_auto_open: "起動時にQRをすぐ表示",
 	settings_boost: "QR表示時に画面を明るく",
-	settings_vibration: "出席時に振動"
+	settings_vibration: "出席時に振動",
+	settings_font_hint: "100%から175%まで5%ずつ調整できます。",
+	settings_font_minus: "文字サイズを5%小さく",
+	settings_font_plus: "文字サイズを5%大きく",
+	settings_font_input: "文字サイズ（パーセント）",
+	settings_font_preview: "プレビュー：天苑宮天承大教会 礼拝案内",
+	settings_value_on: "項目中",
+	settings_value_suffix: "個オン"
 };
 
 function load_prefs() {
-	var defaults = { language: "ko", font_scale: "system", font_family: "ud", theme: "system", auto_open_pass: true, boost_brightness: true, vibration: true };
+	var defaults = { language: "ko", font_scale: "system", font_scale_manual: 100, font_family: "ud", theme: "system", auto_open_pass: true, boost_brightness: true, vibration: true };
 	try {
 		var raw = localStorage.getItem(app_config.prefs_key);
 		if (raw) {
@@ -67,7 +76,20 @@ function load_prefs() {
 	} catch (error) {
 		// 저장값이 깨졌으면 기본값을 씁니다.
 	}
+	/* 이전 버전 저장값(배율 숫자)을 수동 퍼센트로 옮깁니다. */
+	if (defaults.font_scale !== "system" && defaults.font_scale !== "manual") {
+		defaults.font_scale_manual = normalize_font_percent(Number(defaults.font_scale) * 100);
+		defaults.font_scale = "manual";
+	}
+	defaults.font_scale_manual = normalize_font_percent(defaults.font_scale_manual);
 	return defaults;
+}
+
+/* 글자 크기 수동값: 100~175%, 5% 단위로 맞춥니다. 최소 1rem(100%) 아래로는 줄이지 않습니다. */
+function normalize_font_percent(value) {
+	var percent = Math.round(Number(value) / 5) * 5;
+	if (!isFinite(percent)) percent = 100;
+	return Math.min(175, Math.max(100, percent));
 }
 
 function save_prefs(prefs) {
@@ -84,7 +106,7 @@ function apply_prefs(prefs) {
 	document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
 	document.documentElement.setAttribute("data-font-family", prefs.font_family);
 	/* system이면 배율 1로 두어 브라우저·기기 글자 크기 설정을 그대로 따릅니다. 최소 1rem(100%) 아래로는 줄이지 않습니다. */
-	document.documentElement.style.setProperty("--qr_font_scale", prefs.font_scale === "system" ? "1" : prefs.font_scale);
+	document.documentElement.style.setProperty("--qr_font_scale", prefs.font_scale === "system" ? "1" : String(normalize_font_percent(prefs.font_scale_manual) / 100));
 	var nodes = document.querySelectorAll("[data-i18n]");
 	for (var i = 0; i < nodes.length; i++) {
 		var key = nodes[i].getAttribute("data-i18n");

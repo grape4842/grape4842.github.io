@@ -352,18 +352,201 @@ html[data-reduce-motion="true"] * {
 .home_hero { width: 100%; height: auto; border-radius: var(--qr_card_radius); margin-bottom: 1.5rem; }
 .card_icon { width: 2rem; height: 2rem; display: block; margin-bottom: 0.5rem; }
 .flag_icon { width: 2rem; height: 1.5rem; object-fit: contain; background: #FFFFFF; border: 1px solid var(--gray_line_color); border-radius: 0.25rem; flex: none; }
-.radio_group { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 0.75rem; min-width: 0; }
-.radio_chip {
-	display: flex; align-items: center; gap: 0.5rem; box-sizing: border-box; width: 100%; min-width: 0;
-	min-height: 3.5rem; padding: 0.75rem 1.25rem;
-	background: var(--qr_card_bg); border: 2px solid transparent;
-	border-radius: var(--qr_chip_radius); box-shadow: var(--qr_card_shadow);
-	font-weight: 700; cursor: pointer;
+/* 앱 설정 방식(One UI 설정 앱): 목록에서 항목을 누르면 항목별 페이지로 이동합니다.
+   행 전체가 터치 영역이고, 선택 상태는 색만 바뀌어 배치가 흔들리지 않습니다. */
+.settings_list {
+	list-style: none;
+	margin: 0;
+	padding: 0.5rem;
+	border-radius: var(--qr_card_radius);
+	background: var(--qr_card_bg);
+	box-shadow: var(--qr_card_shadow);
 }
-.radio_chip:has(input:checked) { background: var(--default_purple); color: var(--pure_white); }
-.radio_chip:has(input:focus-visible) { outline: 3px solid var(--focus_ring); outline-offset: 2px; }
-.radio_chip input { width: 1.25rem; height: 1.25rem; accent-color: var(--default_purple); }
-
-/* 선택 상태는 색만 바뀌고 너비·배치는 고정 그리드라 흔들리지 않습니다. */
-.radio_chip span { min-width: 0; overflow-wrap: anywhere; }
-.radio_chip input { flex: none; margin: 0; }
+.settings_list li + li {
+	border-top: 1px solid var(--gray_line_color);
+}
+.settings_item {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	min-height: 4.5rem;
+	padding: 0.75rem 1rem;
+	border-radius: 1.25rem;
+	color: var(--invert_pure_mono);
+	text-decoration: none;
+	transition: transform 0.15s ease;
+}
+.settings_item:active {
+	transform: scale(var(--qr_pressed_scale));
+}
+.settings_item_icon {
+	flex: none;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 3rem;
+	height: 3rem;
+	border-radius: 50%;
+	background: var(--high_variable_purple);
+	color: var(--default_purple);
+}
+.settings_item_text {
+	flex: 1 1 auto;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+}
+.settings_item_name {
+	font-size: 1.125rem;
+	font-weight: 700;
+	overflow-wrap: anywhere;
+}
+.settings_item_value {
+	color: var(--placeholder);
+	overflow-wrap: anywhere;
+}
+.settings_chevron {
+	flex: none;
+	color: var(--placeholder);
+}
+.settings_back_row {
+	margin: 0 0 0.5rem;
+}
+.settings_back {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25rem;
+	min-height: 3rem;
+	padding: 0.5rem 1rem 0.5rem 0.5rem;
+	border-radius: var(--qr_chip_radius);
+	background: var(--qr_card_bg);
+	color: var(--invert_pure_mono);
+	font-weight: 700;
+	text-decoration: none;
+	box-shadow: var(--qr_card_shadow);
+}
+.settings_card {
+	border-radius: var(--qr_card_radius);
+	background: var(--qr_card_bg);
+	box-shadow: var(--qr_card_shadow);
+	padding: 0.5rem;
+	margin-bottom: 1rem;
+}
+.settings_option {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	min-height: 4rem;
+	padding: 0.75rem 1rem;
+	border-radius: 1.25rem;
+	font-size: 1.125rem;
+	font-weight: 700;
+	cursor: pointer;
+}
+.settings_option + .settings_option {
+	border-top: 1px solid var(--gray_line_color);
+}
+.settings_option_label {
+	flex: 1 1 auto;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+}
+.settings_option_label span {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.settings_option input[type="radio"] {
+	flex: none;
+	width: 1.5rem;
+	height: 1.5rem;
+	margin: 0;
+	accent-color: var(--default_purple);
+}
+.settings_option:has(input:checked) {
+	background: var(--high_variable_purple);
+}
+.settings_option:has(input:focus-visible) {
+	outline: 3px solid var(--focus_ring);
+	outline-offset: 2px;
+}
+.settings_switch_row {
+	margin-bottom: 0;
+	padding: 0.25rem 1rem;
+}
+.settings_switch_row + .settings_switch_row {
+	border-top: 1px solid var(--gray_line_color);
+}
+.settings_switch_row label span {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+/* 글자 크기 조절: 큰 마이너스/플러스 버튼과 가운데 직접 입력 */
+.font_size_card {
+	padding: 1.25rem;
+}
+.font_size_hint {
+	margin: 0 0 1rem;
+	color: var(--placeholder);
+}
+.font_stepper {
+	display: flex;
+	align-items: stretch;
+	gap: 0.75rem;
+}
+.stepper_button {
+	flex: none;
+	width: 4rem;
+	min-height: 4rem;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border: 2px solid transparent;
+	border-radius: 1.25rem;
+	background: var(--high_variable_purple);
+	color: var(--default_purple);
+	cursor: pointer;
+	transition: transform 0.15s ease;
+}
+.stepper_button:active:not(:disabled) {
+	transform: scale(var(--qr_pressed_scale));
+}
+.stepper_button:disabled {
+	opacity: 0.4;
+	cursor: not-allowed;
+}
+.font_percent {
+	flex: 1 1 auto;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.25rem;
+	border-radius: 1.25rem;
+	background: var(--qr_page_bg);
+	font-size: 1.5rem;
+	font-weight: 700;
+}
+.font_percent input {
+	width: 5rem;
+	min-height: 4rem;
+	border: none;
+	background: transparent;
+	color: var(--invert_pure_mono);
+	font-size: 1.5rem;
+	font-weight: 700;
+	text-align: right;
+}
+.font_percent input:disabled {
+	color: var(--placeholder);
+}
+.font_preview {
+	margin: 1rem 0 0;
+	padding: 1rem;
+	border-radius: 1.25rem;
+	background: var(--qr_page_bg);
+	font-size: 1.125rem;
+	overflow-wrap: anywhere;
+}
