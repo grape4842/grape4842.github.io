@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>돌봄·통계 · QR 출석 시제품</title>
+		<link rel="stylesheet" href="../../root/colors.css">
+		<link rel="stylesheet" href="../../root/font.css">
+		<link rel="stylesheet" href="../../root/root.css">
+		<link rel="stylesheet" href="css/common.css">
+		<link rel="stylesheet" href="css/pages.css">
+		<link rel="stylesheet" href="css/features.css">
+	</head>
+	<body data-current-page="admin">
+	<noscript><p>이 서비스는 자바스크립트가 필요합니다.</p></noscript>
+		<div data-include="header"></div>
+		<main id="main" class="content_width app_main" tabindex="-1">
+
+			<h1>돌봄·통계</h1>
+			<p class="lead">서버 초기 설정 전이라 기록은 이 기기에만 저장됩니다.</p>
+			<section class="feature_section"><h2>출석 취소 신청</h2><form id="cancel_form"><div class="field"><label for="cancel_visitor">식구</label><select id="cancel_visitor"></select></div><div class="field"><label for="cancel_date">취소할 날짜</label><input type="date" id="cancel_date" required></div><div class="field"><label for="cancel_reason">사유</label><input type="text" id="cancel_reason" required></div><div class="button_row"><button type="submit" class="primary_button">취소 신청</button></div></form><p id="cancel_status" role="status"></p></section>
+			<section class="feature_section"><h2>새가족 정착 단계</h2><ul class="result_list" id="stage_list"></ul></section>
+			<section class="feature_section"><h2>미출석자 목록</h2><ul class="result_list" id="absent_list"></ul></section>
+			<section class="feature_section"><h2>출석 패턴 감지</h2><ul class="result_list" id="pattern_list"></ul></section>
+			<section class="feature_section"><h2>주간 출석표</h2><div class="table_wrap" id="weekly_table" tabindex="0"></div></section>
+			<section class="feature_section"><h2>통계</h2><div class="stat_grid" id="stats"></div></section>
+			<section class="feature_section"><h2>생일·기념일 알림</h2><ul class="result_list" id="birthday_list"></ul></section>
+			<section class="feature_section"><h2>엑셀 가져오기</h2><p class="feature_note">엑셀에서 CSV로 저장한 파일을 올려 주세요. 이름·생년월일·전화 칸을 자동으로 찾습니다.</p><div class="field"><label for="import_file">CSV 파일</label><input type="file" id="import_file" accept=".csv,text/csv"></div><p id="import_status" role="status"></p></section>
+			<section class="feature_section"><h2>심방 연결</h2><form id="visit_form"><div class="field"><label for="visit_visitor">식구</label><select id="visit_visitor"></select></div><div class="field"><label for="visit_date">희망 날짜</label><input type="date" id="visit_date" required></div><div class="field"><label for="visit_memo">메모</label><input type="text" id="visit_memo"></div><div class="button_row"><button type="submit" class="primary_button">심방 신청</button></div></form><ul class="result_list" id="visit_list"></ul></section>
+			<section class="feature_section"><h2>개인정보 가리기 옵션</h2><fieldset><legend>전화번호 표시 수준</legend><div class="field"><label><input type="radio" name="masking" value="full"> 전부 가리기</label></div><div class="field"><label><input type="radio" name="masking" value="partial"> 일부만 보이기</label></div><div class="field"><label><input type="radio" name="masking" value="none"> 그대로 보이기</label></div></fieldset></section>
+			<section class="feature_section"><h2>출석 수정 승인 절차</h2><ul class="result_list" id="approval_list"></ul></section>
+			<section class="feature_section"><h2>백업·삭제 요청</h2><div class="button_row"><button type="button" class="secondary_button" id="backup_download">백업 내려받기</button></div><form id="delete_form"><div class="field"><label for="delete_visitor">삭제 요청 식구</label><select id="delete_visitor"></select></div><div class="button_row"><button type="submit" class="primary_button">삭제 요청 접수</button></div></form><p id="delete_status" role="status"></p></section>
+		</main>
+		<div data-include="footer"></div>
+		<script src="js/config.js"></script>
+		<script src="js/include.js"></script>
+		<script src="js/common.js"></script>
+		<script src="js/store.js"></script>
+		<script src="js/qr.js"></script>
+		<script src="js/features.js"></script>
+	</body>
+</html>
