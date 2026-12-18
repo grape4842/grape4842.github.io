@@ -5,7 +5,7 @@
 .feature_note { color: var(--placeholder); }
 .qr_canvas { width: min(100%, 20rem); height: auto; background: #FFFFFF; border-radius: 1rem; }
 .qr_canvas_large { width: min(92vw, 42rem); }
-.label_card { border: 2px solid var(--default_purple); border-radius: 1rem; padding: 1rem; text-align: center; background: #FFFFFF; color: #000000; }
+.label_card { border: 2px solid var(--qr_theme_strong); border-radius: 1rem; padding: 1rem; text-align: center; background: #FFFFFF; color: #000000; }
 .barcode { display: flex; gap: 2px; justify-content: center; height: 3rem; margin: 0.75rem 0; }
 .barcode span { background: #000000; width: 3px; }
 .barcode span:nth-child(3n) { width: 6px; }
@@ -17,7 +17,7 @@
 .table_wrap { overflow-x: auto; }
 .table_wrap table { border-collapse: collapse; min-width: 36rem; width: 100%; }
 .table_wrap th, .table_wrap td { border: 1px solid var(--gray_line_color); padding: 0.75rem; text-align: left; }
-.table_wrap th { background: var(--high_variable_purple); }
+.table_wrap th { background: var(--qr_theme_tint); }
 body.big_text_mode { font-size: 125%; }
 body.big_text_mode .primary_button, body.big_text_mode .secondary_button { min-height: 4.5rem; font-size: 1.25rem; }
 @media print {

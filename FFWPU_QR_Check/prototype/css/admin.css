@@ -3,7 +3,7 @@
    관리자 테마 색은 js/admin.js 가 --admin_accent / --admin_accent_fg 로 넣고,
    대비 7:1 이상으로 보정한 값만 들어옵니다(store.js accessible_theme). */
 :root {
-	--admin_accent: var(--default_purple);
+	--admin_accent: var(--qr_theme_strong);
 	--admin_accent_fg: var(--pure_white);
 	--admin_danger_bg: #7A1F1F;
 	--admin_danger_fg: #FFFFFF;
@@ -246,11 +246,10 @@
 	width: 1.5rem;
 	height: 1.5rem;
 	margin: 0;
-	accent-color: var(--high_variable_invert_purple);
 }
 
 .choice_item:has(input:checked) {
-	background: var(--high_variable_purple);
+	background: var(--qr_theme_tint);
 }
 
 .choice_item:has(input:focus-visible) {
@@ -282,13 +281,11 @@
 }
 
 .weekday_item input[type="checkbox"] {
-	appearance: auto;
 	width: 1.5rem;
 	height: 1.5rem;
 	margin: 0;
 	border: none;
 	background: transparent;
-	accent-color: var(--high_variable_invert_purple);
 	cursor: pointer;
 }
 
@@ -297,7 +294,7 @@
 }
 
 .weekday_item:has(input:checked) {
-	background: var(--high_variable_purple);
+	background: var(--qr_theme_tint);
 }
 
 /* 테마 색 견본 */
@@ -333,11 +330,10 @@
 	width: 1.5rem;
 	height: 1.5rem;
 	margin: 0;
-	accent-color: var(--high_variable_invert_purple);
 }
 
 .swatch_item:has(input:checked) {
-	background: var(--high_variable_purple);
+	background: var(--qr_theme_tint);
 }
 
 .swatch_item:has(input:focus-visible) {
@@ -396,15 +392,15 @@
 }
 
 .preview_button {
-	background: var(--admin_preview_accent, var(--default_purple));
+	background: var(--admin_preview_accent, var(--qr_theme_strong));
 	color: var(--admin_preview_accent_fg, var(--pure_white));
-	border: 2px solid var(--admin_preview_accent, var(--default_purple));
+	border: 2px solid var(--admin_preview_accent, var(--qr_theme_strong));
 }
 
 .preview_chip {
 	background: var(--qr_card_bg);
 	color: var(--invert_pure_mono);
-	border: 2px solid var(--admin_preview_accent, var(--default_purple));
+	border: 2px solid var(--admin_preview_accent, var(--qr_theme_strong));
 }
 
 /* 대화상자 */
