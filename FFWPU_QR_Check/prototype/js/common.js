@@ -40,20 +40,22 @@ var i18n_ja = {
 	settings_language_label: "表示言語",
 	settings_font: "文字サイズ",
 	settings_font_label: "文字サイズ段階",
-	settings_font_normal: "普通",
-	settings_font_large: "大きく",
-	settings_font_xlarge: "とても大きく",
+	settings_font_system: "端末に合わせる",
+	settings_font_family: "フォント",
+	settings_font_ud: "KoddiUD オンゴシック",
 	settings_mode: "画面モード",
 	settings_mode_label: "明るい画面と暗い画面",
+	settings_mode_system: "端末の設定に従う",
 	settings_mode_light: "明るく",
 	settings_mode_dark: "暗く",
 	settings_access: "便利設定",
-	settings_reduce_motion: "動きを減らす",
-	settings_strong_focus: "キーボードフォーカスを太く"
+	settings_auto_open: "起動時にQRをすぐ表示",
+	settings_boost: "QR表示時に画面を明るく",
+	settings_vibration: "出席時に振動"
 };
 
 function load_prefs() {
-	var defaults = { language: "ko", font_scale: "1", theme: "light", reduce_motion: false, strong_focus: false };
+	var defaults = { language: "ko", font_scale: "system", font_family: "ud", theme: "system", auto_open_pass: true, boost_brightness: true, vibration: true };
 	try {
 		var raw = localStorage.getItem(app_config.prefs_key);
 		if (raw) {
@@ -78,10 +80,11 @@ function save_prefs(prefs) {
 
 function apply_prefs(prefs) {
 	document.documentElement.lang = prefs.language;
-	document.documentElement.setAttribute("data-theme", prefs.theme);
-	document.documentElement.setAttribute("data-reduce-motion", String(prefs.reduce_motion));
-	document.documentElement.setAttribute("data-strong-focus", String(prefs.strong_focus));
-	document.documentElement.style.setProperty("--qr_font_scale", prefs.font_scale);
+	var dark = prefs.theme === "dark" || (prefs.theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+	document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+	document.documentElement.setAttribute("data-font-family", prefs.font_family);
+	/* system이면 배율 1로 두어 브라우저·기기 글자 크기 설정을 그대로 따릅니다. 최소 1rem(100%) 아래로는 줄이지 않습니다. */
+	document.documentElement.style.setProperty("--qr_font_scale", prefs.font_scale === "system" ? "1" : prefs.font_scale);
 	var nodes = document.querySelectorAll("[data-i18n]");
 	for (var i = 0; i < nodes.length; i++) {
 		var key = nodes[i].getAttribute("data-i18n");

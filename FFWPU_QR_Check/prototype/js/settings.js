@@ -1,8 +1,9 @@
 // 설정 화면 동작. 선택지가 4개 이하인 항목은 라디오 버튼 그룹입니다.
 (function () {
 	var prefs = load_prefs();
-	var reduce_motion = document.getElementById("reduce_motion");
-	var strong_focus = document.getElementById("strong_focus");
+	var auto_open_pass = document.getElementById("auto_open_pass");
+	var boost_brightness = document.getElementById("boost_brightness");
+	var vibration = document.getElementById("vibration");
 	function set_radio(name, value) {
 		var nodes = document.querySelectorAll('input[type="radio"][name="' + name + '"]');
 		nodes.forEach(function (node) { node.checked = node.value === String(value); });
@@ -13,16 +14,20 @@
 	}
 	set_radio("language", prefs.language);
 	set_radio("font_scale", prefs.font_scale);
+	set_radio("font_family", prefs.font_family);
 	set_radio("theme", prefs.theme);
-	reduce_motion.checked = prefs.reduce_motion;
-	strong_focus.checked = prefs.strong_focus;
+	auto_open_pass.checked = prefs.auto_open_pass;
+	boost_brightness.checked = prefs.boost_brightness;
+	vibration.checked = prefs.vibration;
 	function update() {
 		prefs = {
 			language: get_radio("language"),
 			font_scale: get_radio("font_scale"),
+			font_family: get_radio("font_family"),
 			theme: get_radio("theme"),
-			reduce_motion: reduce_motion.checked,
-			strong_focus: strong_focus.checked
+			auto_open_pass: auto_open_pass.checked,
+			boost_brightness: boost_brightness.checked,
+			vibration: vibration.checked
 		};
 		save_prefs(prefs);
 		apply_prefs(prefs);

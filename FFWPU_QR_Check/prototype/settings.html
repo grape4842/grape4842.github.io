@@ -29,26 +29,57 @@
 						<label class="radio_chip">
 							<input type="radio" name="language" value="ko">
 							<img class="flag_icon" src="../../icon/country_flags/KR.svg" alt="" width="32" height="24">
-							<span>한국어</span>
+							<span lang="ko">한국어</span>
+						</label>
+						<label class="radio_chip">
+							<input type="radio" name="language" value="en">
+							<img class="flag_icon" src="../../icon/country_flags/US.gif" alt="" width="32" height="24">
+							<span lang="en">English</span>
 						</label>
 						<label class="radio_chip">
 							<input type="radio" name="language" value="ja">
 							<img class="flag_icon" src="../../icon/country_flags/JP.gif" alt="" width="32" height="24">
-							<span>日本語</span>
+							<span lang="ja">日本語</span>
+						</label>
+						<label class="radio_chip">
+							<input type="radio" name="language" value="zh-TW">
+							<img class="flag_icon" src="../../icon/country_flags/TW.svg" alt="" width="32" height="24">
+							<span lang="zh-TW">繁體中文(台灣)</span>
+						</label>
+						<label class="radio_chip">
+							<input type="radio" name="language" value="zh-CN">
+							<img class="flag_icon" src="../../icon/country_flags/CN.gif" alt="" width="32" height="24">
+							<span lang="zh-CN">简体中文</span>
+						</label>
+						<label class="radio_chip">
+							<input type="radio" name="language" value="fil">
+							<img class="flag_icon" src="../../icon/country_flags/PH.gif" alt="" width="32" height="24">
+							<span lang="fil">Filipino</span>
 						</label>
 					</div>
 				</fieldset>
 				<fieldset>
 					<legend data-i18n="settings_font">글자 크기</legend>
 					<div class="radio_group">
-						<label class="radio_chip"><input type="radio" name="font_scale" value="1"><span data-i18n="settings_font_normal">보통</span></label>
-						<label class="radio_chip"><input type="radio" name="font_scale" value="1.125"><span data-i18n="settings_font_large">크게</span></label>
-						<label class="radio_chip"><input type="radio" name="font_scale" value="1.25"><span data-i18n="settings_font_xlarge">아주 크게</span></label>
+						<label class="radio_chip"><input type="radio" name="font_scale" value="1"><span>100%</span></label>
+						<label class="radio_chip"><input type="radio" name="font_scale" value="1.15"><span>115%</span></label>
+						<label class="radio_chip"><input type="radio" name="font_scale" value="1.3"><span>130%</span></label>
+						<label class="radio_chip"><input type="radio" name="font_scale" value="1.5"><span>150%</span></label>
+						<label class="radio_chip"><input type="radio" name="font_scale" value="1.75"><span>175%</span></label>
+						<label class="radio_chip"><input type="radio" name="font_scale" value="system"><span data-i18n="settings_font_system">기기에 맞춤</span></label>
+					</div>
+				</fieldset>
+				<fieldset>
+					<legend data-i18n="settings_font_family">글꼴</legend>
+					<div class="radio_group">
+						<label class="radio_chip"><input type="radio" name="font_family" value="ud"><span data-i18n="settings_font_ud">KoddiUD 온고딕</span></label>
+						<label class="radio_chip"><input type="radio" name="font_family" value="pretendard"><span>Pretendard</span></label>
 					</div>
 				</fieldset>
 				<fieldset>
 					<legend data-i18n="settings_mode">화면 모드</legend>
 					<div class="radio_group">
+						<label class="radio_chip"><input type="radio" name="theme" value="system"><span data-i18n="settings_mode_system">기기 설정 따르기</span></label>
 						<label class="radio_chip"><input type="radio" name="theme" value="light"><span data-i18n="settings_mode_light">밝게</span></label>
 						<label class="radio_chip"><input type="radio" name="theme" value="dark"><span data-i18n="settings_mode_dark">어둡게</span></label>
 					</div>
@@ -57,14 +88,20 @@
 					<legend data-i18n="settings_access">편의 설정</legend>
 					<div class="field">
 						<label>
-							<input type="checkbox" id="reduce_motion" name="reduce_motion">
-							<span data-i18n="settings_reduce_motion">움직임 줄이기</span>
+							<input type="checkbox" id="auto_open_pass" name="auto_open_pass">
+							<span data-i18n="settings_auto_open">실행 시 QR 바로 보기</span>
 						</label>
 					</div>
 					<div class="field">
 						<label>
-							<input type="checkbox" id="strong_focus" name="strong_focus">
-							<span data-i18n="settings_strong_focus">키보드 초점 더 굵게</span>
+							<input type="checkbox" id="boost_brightness" name="boost_brightness">
+							<span data-i18n="settings_boost">QR 볼 때 화면 밝게</span>
+						</label>
+					</div>
+					<div class="field">
+						<label>
+							<input type="checkbox" id="vibration" name="vibration">
+							<span data-i18n="settings_vibration">출석 시 진동</span>
 						</label>
 					</div>
 				</fieldset>

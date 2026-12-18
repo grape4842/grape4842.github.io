@@ -352,9 +352,9 @@ html[data-reduce-motion="true"] * {
 .home_hero { width: 100%; height: auto; border-radius: var(--qr_card_radius); margin-bottom: 1.5rem; }
 .card_icon { width: 2rem; height: 2rem; display: block; margin-bottom: 0.5rem; }
 .flag_icon { width: 2rem; height: 1.5rem; object-fit: contain; background: #FFFFFF; border: 1px solid var(--gray_line_color); border-radius: 0.25rem; flex: none; }
-.radio_group { display: flex; flex-wrap: wrap; gap: 0.75rem; min-width: 0; }
+.radio_group { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 0.75rem; min-width: 0; }
 .radio_chip {
-	display: inline-flex; align-items: center; gap: 0.5rem; flex: 1 1 7.5rem; max-width: 100%; min-width: 0;
+	display: flex; align-items: center; gap: 0.5rem; box-sizing: border-box; width: 100%; min-width: 0;
 	min-height: 3.5rem; padding: 0.75rem 1.25rem;
 	background: var(--qr_card_bg); border: 2px solid transparent;
 	border-radius: var(--qr_chip_radius); box-shadow: var(--qr_card_shadow);
@@ -364,16 +364,6 @@ html[data-reduce-motion="true"] * {
 .radio_chip:has(input:focus-visible) { outline: 3px solid var(--focus_ring); outline-offset: 2px; }
 .radio_chip input { width: 1.25rem; height: 1.25rem; accent-color: var(--default_purple); }
 
-/* 언어 칩은 라디오 원, 국기, 언어 이름이 함께 들어가 다른 칩보다 넓어야 합니다.
-   내용 너비(max-content)를 최소 너비로 보장해 '한국어'가 잘리지 않게 하고,
-   화면이 좁거나 글자 크기가 아주 클 때는 칩이 한 줄을 다 쓰며 국기만 조금 줄어듭니다. */
-.radio_chip:has(.flag_icon) {
-	box-sizing: border-box;
-	flex: 1 1 10.5rem;
-	min-width: min(100%, max-content);
-	padding-left: 0.75rem;
-	padding-right: 0.75rem;
-}
-.radio_chip:has(.flag_icon) input { flex: none; margin: 0; }
-.radio_chip:has(.flag_icon) .flag_icon { flex: 0 1 auto; min-width: 1.5rem; }
-.radio_chip:has(.flag_icon) span { flex: none; white-space: nowrap; }
+/* 선택 상태는 색만 바뀌고 너비·배치는 고정 그리드라 흔들리지 않습니다. */
+.radio_chip span { min-width: 0; overflow-wrap: anywhere; }
+.radio_chip input { flex: none; margin: 0; }
