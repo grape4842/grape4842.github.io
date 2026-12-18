@@ -664,7 +664,7 @@ async function apply_approval(env, visitor_id, event_id, staff_id) {
 }
 
 // ---------------------------------------------------------------------------
-// Visitors (관리자 명단 / 수정 / 삭제 / 복구 / 승인)
+// Visitors (출석 관리 / 수정 / 삭제 / 복구 / 승인)
 // ---------------------------------------------------------------------------
 
 async function handle_get_visitors(request, env, actor, url) {
@@ -1086,7 +1086,7 @@ async function handle_post_claim_code(request, env, actor, visitor_id) {
 }
 
 // ---------------------------------------------------------------------------
-// Staff administration (관리자 명단, owner only)
+// Staff administration (출석 관리, owner only)
 // ---------------------------------------------------------------------------
 
 async function handle_get_staff(env, actor) {

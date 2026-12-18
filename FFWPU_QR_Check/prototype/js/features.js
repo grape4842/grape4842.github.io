@@ -48,7 +48,7 @@ function speak(text) {
 	if ("speechSynthesis" in window) { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(text)); }
 }
 
-/* 현장 기능 ------------------------------------------------------------ */
+/* 현장 도구 ------------------------------------------------------------ */
 function init_field() {
 	if (!el("place_qr")) return;
 	draw_qr(el("place_qr"), "ffwpu-place:main-hall");
