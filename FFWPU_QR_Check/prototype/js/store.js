@@ -107,8 +107,9 @@ async function check_in(token, event_id) {
 				body: JSON.stringify({ qr_token: token, event_id }),
 			});
 			if (response.ok) return response.json();
+			return { status: "server_error", visitor: null, checked_in_at: new Date().toISOString() };
 		} catch {
-			// 서버 연결 실패 시 아래 데모 데이터로 동작합니다.
+			return { status: "server_error", visitor: null, checked_in_at: new Date().toISOString() };
 		}
 	}
 	const visitor = find_by_token(token);

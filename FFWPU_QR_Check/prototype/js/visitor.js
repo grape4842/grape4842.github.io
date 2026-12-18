@@ -19,8 +19,15 @@
 		dove: '<path d="M5 22 C10 22 13 19 15 15 C16 10 20 7 24 8 C26 6 29 6 31 8 L35 9 L31 11 C31 17 28 24 20 27 L24 33 L19 30 L16 34 L15 28 C10 28 7 26 5 22 Z" fill="currentColor"/>'
 	};
 	var stamp_names = { seal: "도장", sun: "해", heart: "하트", star: "별", dove: "비둘기" };
-	var chosen_stamp = localStorage.getItem("qr_stamp_shape") || "seal";
+	var chosen_stamp = "seal";
+	try { chosen_stamp = localStorage.getItem("qr_stamp_shape") || "seal"; } catch (error) {}
 	if (!stamp_shapes[chosen_stamp]) chosen_stamp = "seal";
+
+	function open_dialog(id) {
+		var dialog = document.getElementById(id);
+		if (typeof dialog.showModal === "function") dialog.showModal();
+		else dialog.setAttribute("open", "");
+	}
 
 	var cursor = new Date();
 	cursor.setDate(1);
@@ -114,10 +121,10 @@
 		render();
 	});
 	document.getElementById("guide_open").addEventListener("click", function () {
-		document.getElementById("guide_dialog").showModal();
+		open_dialog("guide_dialog");
 	});
 	document.getElementById("wallet_open").addEventListener("click", function () {
-		document.getElementById("wallet_dialog").showModal();
+		open_dialog("wallet_dialog");
 	});
 	select.addEventListener("change", render);
 	render_stamp_choice();

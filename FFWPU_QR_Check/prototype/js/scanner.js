@@ -225,6 +225,7 @@
 			pending: ja ? "承認待ちです。" : "아직 승인 대기 중입니다.",
 			not_found: ja ? "登録が見つかりません。" : "등록 정보를 찾지 못했습니다.",
 			queued: "오프라인이라 대기열에 넣었습니다. 다시 연결되면 처리합니다.",
+			server_error: "서버에 기록하지 못했습니다. 연결과 로그인을 확인해 주세요.",
 			error: "처리하지 못했습니다."
 		};
 		var kind = outcome.status || "error";
@@ -535,7 +536,7 @@
 			};
 			script.onerror = function () {
 				jsqr_loading = null;
-				reject(new Error("jsQR을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요."));
+				reject(new Error("QR 인식 파일을 불러오지 못했습니다."));
 			};
 			document.head.appendChild(script);
 		});
