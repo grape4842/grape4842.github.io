@@ -961,3 +961,41 @@ progress::-moz-progress-bar {
 body {
 	padding-bottom: 7.5rem;
 }
+
+/* One UI 화면 크기 구간 (삼성 개발자 문서 large screen layout):
+   Compact <600dp 휴대폰: 하단 탭, 한 열.
+   Medium 600~839dp 폴더블·작은 태블릿: 옆 내비게이션 레일, 두 열.
+   Expanded 840dp 이상 태블릿·노트북·PC: 옆 내비게이션, 넓은 배치.
+   근거: developer.samsung.com/one-ui/largescreen-and-foldable/ */
+@media (min-width: 600px) {
+	.menu_nav {
+		left: 1rem;
+		right: auto;
+		top: 50%;
+		bottom: auto;
+		transform: translateY(-50%);
+		grid-template-columns: 1fr;
+		border-radius: 2rem;
+		padding: 0.5rem;
+	}
+	body {
+		padding-bottom: 2rem;
+		padding-left: 7rem;
+	}
+}
+@media (min-width: 840px) {
+	.app_main h1 {
+		font-size: 2.75rem;
+	}
+	.card_list, .home_cards, .settings_list {
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		gap: 1rem;
+		align-items: start;
+	}
+}
+@media (min-width: 1200px) {
+	.card_list, .home_cards {
+		grid-template-columns: repeat(3, 1fr);
+	}
+}
