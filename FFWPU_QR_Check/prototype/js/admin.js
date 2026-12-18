@@ -1772,18 +1772,51 @@
 		wrap.innerHTML = '<svg viewBox="0 0 40 40" width="56" height="56" focusable="false">' + (shapes[stamp.shape] || shapes.seal) + "</svg>";
 		return wrap;
 	}
+	// 도장에 맞게 자동 편집: 투명 여백 자르기, 가운데 정사각형 맞추기, 256px로 줄이기
+	function auto_edit_stamp_image(data_url, callback) {
+		var img = new Image();
+		img.addEventListener("load", function () {
+			try {
+				var src = document.createElement("canvas");
+				src.width = img.naturalWidth; src.height = img.naturalHeight;
+				var sctx = src.getContext("2d", { willReadFrequently: true });
+				sctx.drawImage(img, 0, 0);
+				var data = sctx.getImageData(0, 0, src.width, src.height).data;
+				var min_x = src.width, min_y = src.height, max_x = -1, max_y = -1;
+				for (var y = 0; y < src.height; y++) for (var x = 0; x < src.width; x++) {
+					if (data[(y * src.width + x) * 4 + 3] > 8) {
+						if (x < min_x) min_x = x; if (x > max_x) max_x = x;
+						if (y < min_y) min_y = y; if (y > max_y) max_y = y;
+					}
+				}
+				if (max_x < 0) { callback(data_url); return; }
+				var w = max_x - min_x + 1, h = max_y - min_y + 1, side = Math.max(w, h);
+				var out = document.createElement("canvas"); out.width = 256; out.height = 256;
+				var octx = out.getContext("2d");
+				var scale = 256 / side;
+				octx.drawImage(src, min_x, min_y, w, h, (256 - w * scale) / 2, (256 - h * scale) / 2, w * scale, h * scale);
+				callback(out.toDataURL("image/png"));
+			} catch (e) { callback(data_url); }
+		});
+		img.addEventListener("error", function () { callback(data_url); });
+		img.src = data_url;
+	}
 	function read_image_file(file, max_bytes, callback) {
 		if (!file) { callback(""); return; }
-		if (!/^image\/(png|svg\+xml)$/.test(file.type) && !/\.(png|svg)$/i.test(file.name)) {
-			set_status("PNG 또는 SVG 그림만 올릴 수 있습니다.");
-			return;
-		}
-		if (file.size > max_bytes) {
-			set_status("그림이 너무 큽니다. " + Math.round(max_bytes / 1024) + "KB 이하로 올려 주세요.");
+		if (!/^image\//.test(file.type) && !/\.(png|svg|jpe?g|webp|gif)$/i.test(file.name)) {
+			set_status("그림 파일만 올릴 수 있습니다.");
 			return;
 		}
 		var reader = new FileReader();
-		reader.addEventListener("load", function () { callback(String(reader.result || "")); });
+		reader.addEventListener("load", function () {
+			var url = String(reader.result || "");
+			if (/svg/i.test(file.type) || /\.svg$/i.test(file.name)) { callback(url); return; }
+			auto_edit_stamp_image(url, function (edited) {
+				if (edited.length > max_bytes * 1.4) { set_status("그림이 너무 큽니다. 더 작은 그림으로 올려 주세요."); return; }
+				set_status("도장에 맞게 여백을 자르고 크기를 맞췄습니다.");
+				callback(edited);
+			});
+		});
 		reader.addEventListener("error", function () { set_status("그림을 읽지 못했습니다. 다른 파일로 다시 시도해 주세요."); });
 		reader.readAsDataURL(file);
 	}
@@ -1841,7 +1874,7 @@
 				});
 				file_input.value = "";
 			});
-			grid.appendChild(field(stamp.image_url ? "그림 바꾸기 (PNG·SVG)" : "그림 올리기 (PNG·SVG)", file_input));
+			grid.appendChild(field(stamp.image_url ? "그림 바꾸기" : "그림 올리기", file_input));
 			item.appendChild(grid);
 			if (stamp.image_url) {
 				item.appendChild(make_button("그림 삭제", "row_button", stamp.name + " 그림 삭제", function () {
