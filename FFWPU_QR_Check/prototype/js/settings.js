@@ -59,21 +59,21 @@
 		});
 	});
 
-	/* 글자 크기: 기기에 맞춤 스위치와 마이너스/플러스, 직접 입력.
-	   100~175%, 5% 단위. 기기에 맞춤을 켜면 수동 조절은 비활성화됩니다. */
+	/* 글자 크기: 기기에 맞춤 스위치와 슬라이더, 초기화 버튼.
+	   100~175%, 5% 단위. 기기에 맞춤을 켜면 슬라이더는 비활성화됩니다. */
 	var font_system = document.getElementById("font_system");
-	var font_input = document.getElementById("font_percent_input");
-	var font_minus = document.getElementById("font_minus");
-	var font_plus = document.getElementById("font_plus");
-	if (font_system && font_input && font_minus && font_plus) {
+	var font_slider = document.getElementById("font_percent_slider");
+	var font_value = document.getElementById("font_percent_value");
+	var font_reset = document.getElementById("font_reset");
+	if (font_system && font_slider) {
 		function render_font_size() {
 			var system = prefs.font_scale === "system";
 			var percent = normalize_font_percent(prefs.font_scale_manual);
 			font_system.checked = system;
-			font_input.value = percent;
-			font_input.disabled = system;
-			font_minus.disabled = system || percent <= 100;
-			font_plus.disabled = system || percent >= 175;
+			font_slider.value = percent;
+			font_slider.disabled = system;
+			if (font_value) font_value.textContent = percent + "%";
+			if (font_reset) font_reset.disabled = system && percent === 100;
 		}
 		function set_percent(percent) {
 			prefs.font_scale = "manual";
@@ -86,15 +86,8 @@
 			save_and_apply();
 			render_font_size();
 		});
-		font_minus.addEventListener("click", function () {
-			set_percent(normalize_font_percent(prefs.font_scale_manual) - 5);
-		});
-		font_plus.addEventListener("click", function () {
-			set_percent(normalize_font_percent(prefs.font_scale_manual) + 5);
-		});
-		font_input.addEventListener("change", function () {
-			set_percent(font_input.value);
-		});
+		font_slider.addEventListener("input", function () { set_percent(font_slider.value); });
+		if (font_reset) font_reset.addEventListener("click", function () { set_percent(100); });
 		render_font_size();
 	}
 })();

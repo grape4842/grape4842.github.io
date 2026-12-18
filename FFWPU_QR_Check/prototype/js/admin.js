@@ -1705,7 +1705,7 @@
 	render_all();
 })();
 
-// 핵심 관리와 꾸밈·부가 기능 탭 분리
+// 목적별 카테고리 탭 (명단·행사·통계·돌봄·꾸미기·운영)
 (function () {
 	function show_group(group) {
 		document.querySelectorAll("[data-admin-tab]").forEach(function (tab) {
@@ -1718,5 +1718,5 @@
 	document.querySelectorAll("[data-admin-tab]").forEach(function (tab) {
 		tab.addEventListener("click", function () { show_group(tab.dataset.adminTab); });
 	});
-	show_group("core");
+	show_group("roster");
 })();

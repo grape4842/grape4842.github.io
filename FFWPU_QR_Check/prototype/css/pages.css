@@ -204,6 +204,7 @@
 }
 .calendar_table {
 	width: 100%;
+	table-layout: fixed;
 	border-collapse: collapse;
 	text-align: center;
 }
@@ -214,7 +215,11 @@
 }
 .calendar_day {
 	position: relative;
-	height: 4rem;
+	width: calc(100% / 7);
+	height: 4.5rem;
+	max-height: 4.5rem;
+	overflow: hidden;
+	box-sizing: border-box;
 	vertical-align: top;
 	padding: 0.25rem;
 }
@@ -226,7 +231,6 @@
 	width: 2.25rem;
 	height: 2.25rem;
 	color: var(--qr_stamp_color);
-	transform: rotate(-8deg);
 }
 .calendar_badge {
 	position: absolute;
