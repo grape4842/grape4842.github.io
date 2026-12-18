@@ -1,0 +1,543 @@
+import {
+  require_admin,
+  require_org,
+  serialize_org,
+  serialize_visitor,
+  visitor_name,
+  write_audit,
+} from "../db";
+import {
+  clean_birth_date,
+  clean_hex,
+  clean_image_data_url,
+  clean_locale,
+  clean_phone,
+  clean_text,
+  create_qr_token,
+  create_short_code,
+  mask_name,
+  read_json_body,
+  sha256_hex,
+} from "../security";
+import { ApiError, type Env, type VisitorRow } from "../types";
+
+export async function handle_admin(request: Request, env: Env, path: string): Promise<Response | null> {
+  if (!path.startsWith("/api/admin/")) return null;
+
+  if (request.method === "GET" && path === "/api/admin/bootstrap") {
+    const admin = await require_admin(request, env, ["owner", "manager"]);
+    const org = await require_org(env.DB);
+    const [visitors, devices, events, logs, consents, audit_logs, schedules, places, scanner_devices] = await Promise.all([
+      env.DB.prepare("SELECT * FROM visitors WHERE org_id = ? ORDER BY created_at DESC").bind(org.id).all<VisitorRow>(),
+      env.DB.prepare("SELECT id, visitor_id, device_id, platform, device_model, device_name, os_version, app_version, last_seen_at, push_token, bound_at, revoked_at FROM visitor_devices WHERE org_id = ? ORDER BY bound_at DESC")
+        .bind(org.id)
+        .all(),
+      env.DB.prepare("SELECT * FROM attendance_events WHERE org_id = ? ORDER BY starts_at DESC LIMIT 300").bind(org.id).all(),
+      env.DB.prepare("SELECT * FROM attendance_logs WHERE org_id = ? ORDER BY checked_in_at DESC LIMIT 1000").bind(org.id).all(),
+      env.DB.prepare(
+        "SELECT c.* FROM consents c JOIN visitors v ON v.id = c.visitor_id WHERE v.org_id = ? ORDER BY c.agreed_at DESC",
+      )
+        .bind(org.id)
+        .all(),
+      env.DB.prepare("SELECT * FROM audit_logs WHERE org_id = ? ORDER BY id DESC LIMIT 500").bind(org.id).all(),
+      env.DB.prepare("SELECT * FROM event_schedules WHERE org_id = ? ORDER BY weekday ASC, start_time ASC").bind(org.id).all(),
+      env.DB.prepare("SELECT * FROM places WHERE org_id = ? ORDER BY created_at ASC").bind(org.id).all(),
+      env.DB.prepare("SELECT id, org_id, name, paired_by, paired_at, last_seen_at, revoked_at FROM scanner_devices WHERE org_id = ? ORDER BY paired_at DESC")
+        .bind(org.id)
+        .all(),
+    ]);
+
+    return Response.json({
+      organization: serialize_org(org),
+      current_admin: { id: admin.admin_id, display_name: admin.display_name, role: admin.role, email: admin.email },
+      visitors: visitors.results.map((v) => serialize_visitor(v, true)),
+      devices: devices.results,
+      events: events.results,
+      logs: logs.results.map((l: Record<string, unknown>) => ({
+        id: l.id,
+        org_id: l.org_id,
+        visitor_id: l.visitor_id,
+        event_id: l.event_id,
+        scanned_by: l.scanned_by,
+        checked_in_at: l.checked_in_at,
+        method: l.method,
+        stamp_id: l.stamp_id,
+        snapshot_data: JSON.parse(String(l.snapshot_data_json ?? "{}")),
+      })),
+      consents: consents.results,
+      audit_logs: audit_logs.results.map((a: Record<string, unknown>) => ({
+        id: String(a.id),
+        actor_name: a.actor_name,
+        action: a.action,
+        target_label: a.target_label,
+        detail: a.detail,
+        created_at: a.created_at,
+      })),
+      schedules: schedules.results,
+      places: places.results.map((p: Record<string, unknown>) => ({
+        id: p.id,
+        org_id: p.org_id,
+        name: p.name,
+        place_token: p.place_token,
+        rotating_qr: Boolean(p.rotating_qr),
+      })),
+      scanner_devices: scanner_devices.results,
+    });
+  }
+
+  if (request.method === "PATCH" && path === "/api/admin/organization") {
+    const admin = await require_admin(request, env, ["owner"]);
+    const org = await require_org(env.DB);
+    const body = await read_json_body(request, 1_500_000);
+    const now = new Date().toISOString();
+
+    const name = body.name !== undefined ? clean_text(body.name, 120) || org.name : org.name;
+    const logo_url = body.logo_url !== undefined ? clean_image_data_url(body.logo_url, 500_000) : org.logo_url;
+    const theme_hex = body.theme_hex !== undefined ? clean_hex(body.theme_hex, org.theme_hex) : org.theme_hex;
+    const accessible_bg_hex = body.accessible_bg_hex !== undefined ? clean_hex(body.accessible_bg_hex, org.accessible_bg_hex) : org.accessible_bg_hex;
+    const accessible_fg_hex = body.accessible_fg_hex !== undefined ? clean_hex(body.accessible_fg_hex, org.accessible_fg_hex) : org.accessible_fg_hex;
+    const app_icon_preset = body.app_icon_preset !== undefined ? clean_text(body.app_icon_preset, 40) : org.app_icon_preset;
+    const welcome_template_json =
+      body.welcome_template !== undefined ? JSON.stringify(body.welcome_template) : org.welcome_template_json;
+    const field_schemas_json = body.field_schemas !== undefined ? JSON.stringify(body.field_schemas) : org.field_schemas_json;
+    const terminology_json = body.terminology !== undefined ? JSON.stringify(body.terminology) : org.terminology_json;
+    const seasonal_themes_json =
+      body.seasonal_themes !== undefined ? JSON.stringify(body.seasonal_themes) : org.seasonal_themes_json;
+    const stamp_designs_json = body.stamp_designs !== undefined ? JSON.stringify(body.stamp_designs) : org.stamp_designs_json;
+    const max_passes_per_device =
+      body.max_passes_per_device !== undefined
+        ? Math.max(1, Math.min(10, Math.floor(Number(body.max_passes_per_device) || 4)))
+        : org.max_passes_per_device;
+    const duplicate_scan_minutes =
+      body.duplicate_scan_minutes !== undefined
+        ? Math.max(0, Math.min(1440, Math.floor(Number(body.duplicate_scan_minutes) || 30)))
+        : org.duplicate_scan_minutes;
+
+    await env.DB.prepare(
+      `UPDATE organizations
+       SET name = ?, logo_url = ?, theme_hex = ?, accessible_bg_hex = ?, accessible_fg_hex = ?, app_icon_preset = ?,
+           welcome_template_json = ?, field_schemas_json = ?, terminology_json = ?, seasonal_themes_json = ?, stamp_designs_json = ?,
+           max_passes_per_device = ?, duplicate_scan_minutes = ?, updated_at = ?
+       WHERE id = ?`,
+    )
+      .bind(
+        name,
+        logo_url,
+        theme_hex,
+        accessible_bg_hex,
+        accessible_fg_hex,
+        app_icon_preset,
+        welcome_template_json,
+        field_schemas_json,
+        terminology_json,
+        seasonal_themes_json,
+        stamp_designs_json,
+        max_passes_per_device,
+        duplicate_scan_minutes,
+        now,
+        org.id,
+      )
+      .run();
+
+    const audit_action = clean_text(body.audit_action, 40);
+    if (audit_action) {
+      await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, audit_action, name, org.id, clean_text(body.audit_detail, 120));
+    }
+    const updated = await require_org(env.DB);
+    return Response.json({ organization: serialize_org(updated) });
+  }
+
+  if (request.method === "POST" && path === "/api/admin/visitors") {
+    const admin = await require_admin(request, env, ["owner", "manager"]);
+    const org = await require_org(env.DB);
+    const body = await read_json_body(request);
+    const profile_raw = body.profile_data && typeof body.profile_data === "object" ? (body.profile_data as Record<string, unknown>) : {};
+    const profile_data: Record<string, string> = {};
+    for (const [k, v] of Object.entries(profile_raw)) {
+      const ck = clean_text(k, 40);
+      const cv = clean_text(v, 120);
+      if (ck && cv) profile_data[ck] = cv;
+    }
+    if (!profile_data.f_name) throw new ApiError(400, "NAME_REQUIRED", "이름을 입력해 주세요.");
+
+    const now = new Date().toISOString();
+    const visitor_id = crypto.randomUUID();
+    const qr_token = create_qr_token();
+    const consents_raw = Array.isArray(body.consents) ? body.consents : [];
+    const consents = consents_raw.filter(
+      (c): c is "personal_info" | "sensitive_info" | "guardian" =>
+        c === "personal_info" || c === "sensitive_info" || c === "guardian",
+    );
+
+    const stmts: D1PreparedStatement[] = [
+      env.DB.prepare(
+        `INSERT INTO visitors (id, org_id, qr_token, qr_token_issued_at, profile_data_json, preferred_locale, contact_phone, contact_phone_alt, contact_note, birth_date, approval_status, approved_by, approved_at, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'approved', ?, ?, ?, ?)`,
+      ).bind(
+        visitor_id,
+        org.id,
+        qr_token,
+        now,
+        JSON.stringify(profile_data),
+        clean_locale(body.preferred_locale),
+        clean_phone(body.contact_phone),
+        clean_phone(body.contact_phone_alt),
+        clean_text(body.contact_note, 60) || null,
+        clean_birth_date(body.birth_date),
+        `admin:${admin.admin_id}`,
+        now,
+        now,
+        now,
+      ),
+    ];
+    for (const c_type of consents) {
+      stmts.push(
+        env.DB.prepare("INSERT INTO consents (id, visitor_id, consent_type, policy_version, agreed_at, collected_by) VALUES (?, ?, ?, ?, ?, ?)")
+          .bind(crypto.randomUUID(), visitor_id, c_type, org.privacy_policy_version, now, admin.admin_id),
+      );
+    }
+    await env.DB.batch(stmts);
+    await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, "visitor.create", mask_name(profile_data.f_name), visitor_id, "관리자 등록");
+    const created = await env.DB.prepare("SELECT * FROM visitors WHERE id = ?").bind(visitor_id).first<VisitorRow>();
+    return Response.json({ visitor: created ? serialize_visitor(created, true) : null }, { status: 201 });
+  }
+
+  // 방문자 정보 수정
+  const visitor_match = /^\/api\/admin\/visitors\/([a-zA-Z0-9-]+)(?:\/([a-z-]+))?$/.exec(path);
+  if (visitor_match) {
+    const admin = await require_admin(request, env, ["owner", "manager"]);
+    const org = await require_org(env.DB);
+    const visitor_id = visitor_match[1]!;
+    const sub = visitor_match[2] ?? "";
+    const target = await env.DB.prepare("SELECT * FROM visitors WHERE id = ? AND org_id = ?")
+      .bind(visitor_id, org.id)
+      .first<VisitorRow>();
+    if (!target) throw new ApiError(404, "VISITOR_NOT_FOUND", "방문자를 찾을 수 없습니다.");
+
+    if (request.method === "PATCH" && !sub) {
+      const body = await read_json_body(request);
+      const now = new Date().toISOString();
+      const changed: string[] = [];
+      let profile_data = JSON.parse(target.profile_data_json) as Record<string, string>;
+      if (body.profile_data && typeof body.profile_data === "object") {
+        const next_prof = { ...profile_data };
+        for (const [k, v] of Object.entries(body.profile_data as Record<string, unknown>)) {
+          const ck = clean_text(k, 40);
+          const cv = clean_text(v, 120);
+          if (!ck) continue;
+          if ((next_prof[ck] ?? "") !== cv) changed.push(ck);
+          if (cv) next_prof[ck] = cv;
+          else delete next_prof[ck];
+        }
+        profile_data = next_prof;
+      }
+      const contact_phone = body.contact_phone !== undefined ? clean_phone(body.contact_phone) : target.contact_phone;
+      if (contact_phone !== target.contact_phone) changed.push("contact_phone");
+      const contact_phone_alt = body.contact_phone_alt !== undefined ? clean_phone(body.contact_phone_alt) : target.contact_phone_alt;
+      if (contact_phone_alt !== target.contact_phone_alt) changed.push("contact_phone_alt");
+      const contact_note = body.contact_note !== undefined ? clean_text(body.contact_note, 60) || null : target.contact_note;
+      if (contact_note !== target.contact_note) changed.push("contact_note");
+      const birth_date = body.birth_date !== undefined ? clean_birth_date(body.birth_date) : target.birth_date;
+      if (birth_date !== target.birth_date) changed.push("birth_date");
+      const preferred_locale = body.preferred_locale !== undefined ? clean_locale(body.preferred_locale) : target.preferred_locale;
+      const family_relation =
+        body.family_relation !== undefined ? clean_text(body.family_relation, 40) || null : target.family_relation;
+
+      await env.DB.prepare(
+        `UPDATE visitors
+         SET profile_data_json = ?, contact_phone = ?, contact_phone_alt = ?, contact_note = ?, birth_date = ?, preferred_locale = ?, family_relation = ?, updated_at = ?
+         WHERE id = ?`,
+      )
+        .bind(JSON.stringify(profile_data), contact_phone, contact_phone_alt, contact_note, birth_date, preferred_locale, family_relation, now, visitor_id)
+        .run();
+
+      if (changed.length) {
+        await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, "visitor.update", mask_name(visitor_name(target)), visitor_id, changed.join(", "));
+      }
+      const updated = await env.DB.prepare("SELECT * FROM visitors WHERE id = ?").bind(visitor_id).first<VisitorRow>();
+      return Response.json({ visitor: updated ? serialize_visitor(updated, true) : null });
+    }
+
+    if (request.method === "POST" && sub === "delete") {
+      const now = new Date().toISOString();
+      await env.DB.prepare("UPDATE visitors SET deleted_at = ?, updated_at = ? WHERE id = ?").bind(now, now, visitor_id).run();
+      await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, "visitor.delete", mask_name(visitor_name(target)), visitor_id, "30일 후 영구 삭제");
+      return Response.json({ ok: true });
+    }
+
+    if (request.method === "POST" && sub === "restore") {
+      const now = new Date().toISOString();
+      await env.DB.prepare("UPDATE visitors SET deleted_at = NULL, updated_at = ? WHERE id = ?").bind(now, visitor_id).run();
+      await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, "visitor.restore", mask_name(visitor_name(target)), visitor_id);
+      return Response.json({ ok: true });
+    }
+
+    if (request.method === "DELETE" && !sub) {
+      await env.DB.prepare("DELETE FROM visitors WHERE id = ?").bind(visitor_id).run();
+      await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, "visitor.purge", mask_name(visitor_name(target)), visitor_id, "즉시 영구 삭제");
+      return Response.json({ ok: true });
+    }
+
+    if (request.method === "POST" && sub === "approve") {
+      const now = new Date().toISOString();
+      await env.DB.prepare(
+        "UPDATE visitors SET approval_status = 'approved', approved_by = ?, approved_at = ?, updated_at = ? WHERE id = ?",
+      )
+        .bind(`admin:${admin.admin_id}`, now, now, visitor_id)
+        .run();
+      await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, "visitor.approve", mask_name(visitor_name(target)), visitor_id, "담당자 승인");
+      return Response.json({ ok: true });
+    }
+
+    if (request.method === "POST" && sub === "reissue-qr") {
+      const now = new Date().toISOString();
+      const qr_token = create_qr_token();
+      await env.DB.batch([
+        env.DB.prepare("UPDATE visitors SET qr_token = ?, qr_token_issued_at = ?, updated_at = ? WHERE id = ?").bind(qr_token, now, now, visitor_id),
+        env.DB.prepare("UPDATE visitor_devices SET revoked_at = ? WHERE visitor_id = ? AND revoked_at IS NULL").bind(now, visitor_id),
+      ]);
+      await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, "qr.reissue", mask_name(visitor_name(target)), visitor_id, "기존 QR·기기 연결 무효화");
+      return Response.json({ ok: true, qr_token });
+    }
+
+    if (request.method === "POST" && sub === "claim") {
+      const code = create_short_code(8);
+      const code_hash = await sha256_hex(code);
+      const expires_at = new Date(Date.now() + 10 * 60_000).toISOString();
+      await env.DB.batch([
+        env.DB.prepare("DELETE FROM pass_claims WHERE visitor_id = ? AND used_at IS NULL").bind(visitor_id),
+        env.DB.prepare("INSERT INTO pass_claims (code_hash, org_id, visitor_id, created_by, expires_at) VALUES (?, ?, ?, ?, ?)")
+          .bind(code_hash, org.id, visitor_id, admin.admin_id, expires_at),
+      ]);
+      await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, "pass.claim_create", mask_name(visitor_name(target)), visitor_id, "새 휴대폰으로 옮기기");
+      return Response.json({ code, visitor_id, expires_at, used_at: null });
+    }
+
+    if (request.method === "POST" && sub === "family") {
+      const body = await read_json_body(request);
+      const other_id = clean_text(body.other_id, 80);
+      const other = await env.DB.prepare("SELECT * FROM visitors WHERE id = ? AND org_id = ?").bind(other_id, org.id).first<VisitorRow>();
+      if (!other || other.id === target.id) throw new ApiError(400, "INVALID_FAMILY_TARGET", "가족으로 묶을 대상을 확인해 주세요.");
+      const family_id = target.family_id ?? other.family_id ?? crypto.randomUUID();
+      const merge_ids = [target.family_id, other.family_id].filter((x): x is string => Boolean(x && x !== family_id));
+      const stmts: D1PreparedStatement[] = [
+        env.DB.prepare("UPDATE visitors SET family_id = ? WHERE id IN (?, ?)").bind(family_id, target.id, other.id),
+      ];
+      for (const old_id of merge_ids) {
+        stmts.push(env.DB.prepare("UPDATE visitors SET family_id = ? WHERE org_id = ? AND family_id = ?").bind(family_id, org.id, old_id));
+      }
+      await env.DB.batch(stmts);
+      await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, "family.link", `${mask_name(visitor_name(target))} · ${mask_name(visitor_name(other))}`);
+      return Response.json({ ok: true, family_id });
+    }
+
+    if (request.method === "DELETE" && sub === "family") {
+      if (target.family_id) {
+        const fid = target.family_id;
+        await env.DB.prepare("UPDATE visitors SET family_id = NULL, family_relation = NULL WHERE id = ?").bind(target.id).run();
+        const left = await env.DB.prepare("SELECT id FROM visitors WHERE org_id = ? AND family_id = ?").bind(org.id, fid).all<{ id: string }>();
+        if (left.results.length === 1) {
+          await env.DB.prepare("UPDATE visitors SET family_id = NULL WHERE id = ?").bind(left.results[0]!.id).run();
+        }
+        await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, "family.unlink", mask_name(visitor_name(target)), visitor_id);
+      }
+      return Response.json({ ok: true });
+    }
+  }
+
+  // 기기 연결 해제
+  const dev_revoke_match = /^\/api\/admin\/devices\/([a-zA-Z0-9-]+)\/revoke$/.exec(path);
+  if (request.method === "POST" && dev_revoke_match) {
+    const admin = await require_admin(request, env, ["owner", "manager"]);
+    const org = await require_org(env.DB);
+    const device_row_id = dev_revoke_match[1]!;
+    const dev = await env.DB.prepare("SELECT id, visitor_id, device_name, device_model, platform FROM visitor_devices WHERE id = ? AND org_id = ?")
+      .bind(device_row_id, org.id)
+      .first<{ id: string; visitor_id: string; device_name: string | null; device_model: string | null; platform: string }>();
+    if (!dev) throw new ApiError(404, "DEVICE_NOT_FOUND", "기기를 찾을 수 없습니다.");
+    await env.DB.prepare("UPDATE visitor_devices SET revoked_at = ? WHERE id = ?").bind(new Date().toISOString(), dev.id).run();
+    await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, "device.revoke", dev.visitor_id, dev.id, dev.device_name ?? dev.device_model ?? dev.platform);
+    return Response.json({ ok: true });
+  }
+
+  // 스캐너 기기 페어링 코드 발급 및 해제
+  if (request.method === "POST" && path === "/api/admin/scanner-pair-code") {
+    const admin = await require_admin(request, env, ["owner", "manager"]);
+    const org = await require_org(env.DB);
+    const body = await read_json_body(request);
+    const device_name = clean_text(body.device_name, 60) || "현장 스캐너";
+    const code = create_short_code(6);
+    const code_hash = await sha256_hex(code);
+    const expires_at = new Date(Date.now() + 10 * 60_000).toISOString();
+    await env.DB.prepare(
+      "INSERT INTO device_pair_codes (code_hash, org_id, device_name, created_by, expires_at) VALUES (?, ?, ?, ?, ?)",
+    )
+      .bind(code_hash, org.id, device_name, admin.admin_id, expires_at)
+      .run();
+    await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, "scanner.pair_code", device_name);
+    return Response.json({ code, device_name, expires_at });
+  }
+
+  const scanner_revoke = /^\/api\/admin\/scanner-devices\/([a-zA-Z0-9-]+)\/revoke$/.exec(path);
+  if (request.method === "POST" && scanner_revoke) {
+    const admin = await require_admin(request, env, ["owner", "manager"]);
+    const org = await require_org(env.DB);
+    const scanner_id = scanner_revoke[1]!;
+    await env.DB.prepare("UPDATE scanner_devices SET revoked_at = ? WHERE id = ? AND org_id = ?")
+      .bind(new Date().toISOString(), scanner_id, org.id)
+      .run();
+    await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, "scanner.revoke", scanner_id, scanner_id);
+    return Response.json({ ok: true });
+  }
+
+  // 장소 저장 및 QR 재발급
+  if (request.method === "POST" && path === "/api/admin/places") {
+    const admin = await require_admin(request, env, ["owner", "manager"]);
+    const org = await require_org(env.DB);
+    const body = await read_json_body(request);
+    const id = clean_text(body.id, 80) || crypto.randomUUID();
+    const name = clean_text(body.name, 80);
+    if (!name) throw new ApiError(400, "INVALID_PLACE", "장소 이름을 입력해 주세요.");
+    const rotating_qr = body.rotating_qr ? 1 : 0;
+    const now = new Date().toISOString();
+    const existing = await env.DB.prepare("SELECT id FROM places WHERE id = ? AND org_id = ?").bind(id, org.id).first();
+    if (existing) {
+      await env.DB.prepare("UPDATE places SET name = ?, rotating_qr = ?, updated_at = ? WHERE id = ?")
+        .bind(name, rotating_qr, now, id)
+        .run();
+    } else {
+      await env.DB.prepare("INSERT INTO places (id, org_id, name, place_token, rotating_qr, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
+        .bind(id, org.id, name, create_qr_token(), rotating_qr, now, now)
+        .run();
+    }
+    await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, existing ? "place.update" : "place.create", name, id);
+    return Response.json({ ok: true, id });
+  }
+
+  const place_reissue = /^\/api\/admin\/places\/([a-zA-Z0-9-]+)\/reissue$/.exec(path);
+  if (request.method === "POST" && place_reissue) {
+    const admin = await require_admin(request, env, ["owner", "manager"]);
+    const org = await require_org(env.DB);
+    const place_id = place_reissue[1]!;
+    const place = await env.DB.prepare("SELECT name FROM places WHERE id = ? AND org_id = ?").bind(place_id, org.id).first<{ name: string }>();
+    if (!place) throw new ApiError(404, "PLACE_NOT_FOUND", "장소를 찾을 수 없습니다.");
+    const place_token = create_qr_token();
+    await env.DB.prepare("UPDATE places SET place_token = ?, updated_at = ? WHERE id = ?")
+      .bind(place_token, new Date().toISOString(), place_id)
+      .run();
+    await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, "place.reissue", place.name, place_id, "기존 장소 QR 무효화");
+    return Response.json({ ok: true, place_token });
+  }
+
+  // 반복 일정
+  if (request.method === "POST" && path === "/api/admin/schedules") {
+    const admin = await require_admin(request, env, ["owner", "manager"]);
+    const org = await require_org(env.DB);
+    const body = await read_json_body(request);
+    const id = clean_text(body.id, 80) || crypto.randomUUID();
+    const name = clean_text(body.name, 80);
+    const weekday = Math.max(0, Math.min(6, Math.floor(Number(body.weekday) || 0)));
+    const start_time = clean_text(body.start_time, 5);
+    const end_time = clean_text(body.end_time, 5);
+    const grace_before_min = Math.max(0, Math.min(240, Math.floor(Number(body.grace_before_min) || 60)));
+    const grace_after_min = Math.max(0, Math.min(240, Math.floor(Number(body.grace_after_min) || 30)));
+    const place_id = body.place_id ? clean_text(body.place_id, 80) : null;
+    const stamp_id = body.stamp_id ? clean_text(body.stamp_id, 80) : null;
+    const companion_group = body.companion_group ? clean_text(body.companion_group, 40) : null;
+    if (!name || !/^\d{2}:\d{2}$/.test(start_time) || !/^\d{2}:\d{2}$/.test(end_time)) {
+      throw new ApiError(400, "INVALID_SCHEDULE", "일정 이름과 시간을 확인해 주세요.");
+    }
+    const now = new Date().toISOString();
+    const existing = await env.DB.prepare("SELECT id FROM event_schedules WHERE id = ? AND org_id = ?").bind(id, org.id).first();
+    if (existing) {
+      await env.DB.prepare(
+        `UPDATE event_schedules
+         SET name = ?, weekday = ?, start_time = ?, end_time = ?, grace_before_min = ?, grace_after_min = ?, place_id = ?, stamp_id = ?, companion_group = ?, updated_at = ?
+         WHERE id = ?`,
+      )
+        .bind(name, weekday, start_time, end_time, grace_before_min, grace_after_min, place_id, stamp_id, companion_group, now, id)
+        .run();
+    } else {
+      await env.DB.prepare(
+        `INSERT INTO event_schedules (id, org_id, name, weekday, start_time, end_time, grace_before_min, grace_after_min, place_id, stamp_id, companion_group, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+        .bind(id, org.id, name, weekday, start_time, end_time, grace_before_min, grace_after_min, place_id, stamp_id, companion_group, now, now)
+        .run();
+    }
+    await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, existing ? "schedule.update" : "schedule.create", name, id);
+    return Response.json({ ok: true, id });
+  }
+
+  const sched_del = /^\/api\/admin\/schedules\/([a-zA-Z0-9-]+)$/.exec(path);
+  if (request.method === "DELETE" && sched_del) {
+    const admin = await require_admin(request, env, ["owner", "manager"]);
+    const org = await require_org(env.DB);
+    const id = sched_del[1]!;
+    const row = await env.DB.prepare("SELECT name FROM event_schedules WHERE id = ? AND org_id = ?").bind(id, org.id).first<{ name: string }>();
+    if (row) {
+      await env.DB.prepare("DELETE FROM event_schedules WHERE id = ?").bind(id).run();
+      await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, "schedule.delete", row.name, id);
+    }
+    return Response.json({ ok: true });
+  }
+
+  // 일회성 행사
+  if (request.method === "POST" && path === "/api/admin/events") {
+    await require_admin(request, env, ["owner", "manager"]);
+    const org = await require_org(env.DB);
+    const body = await read_json_body(request);
+    const id = crypto.randomUUID();
+    const name = clean_text(body.name, 120);
+    const starts_at = clean_text(body.starts_at, 40);
+    if (!name || !starts_at) throw new ApiError(400, "INVALID_EVENT", "행사 이름과 시작 시각이 필요합니다.");
+    await env.DB.prepare(
+      "INSERT INTO attendance_events (id, org_id, name, starts_at, ends_at, place_id, schedule_id, stamp_id) VALUES (?, ?, ?, ?, ?, ?, NULL, ?)",
+    )
+      .bind(
+        id,
+        org.id,
+        name,
+        starts_at,
+        body.ends_at ? clean_text(body.ends_at, 40) : null,
+        body.place_id ? clean_text(body.place_id, 80) : null,
+        body.stamp_id ? clean_text(body.stamp_id, 80) : null,
+      )
+      .run();
+    return Response.json({ ok: true, id }, { status: 201 });
+  }
+
+  const event_stamp = /^\/api\/admin\/events\/([a-zA-Z0-9_-]+)\/stamp$/.exec(path);
+  if (request.method === "PATCH" && event_stamp) {
+    const admin = await require_admin(request, env, ["owner", "manager"]);
+    const org = await require_org(env.DB);
+    const id = event_stamp[1]!;
+    const body = await read_json_body(request);
+    const ev = await env.DB.prepare("SELECT name FROM attendance_events WHERE id = ? AND org_id = ?").bind(id, org.id).first<{ name: string }>();
+    if (!ev) throw new ApiError(404, "EVENT_NOT_FOUND", "행사를 찾을 수 없습니다.");
+    await env.DB.prepare("UPDATE attendance_events SET stamp_id = ? WHERE id = ?")
+      .bind(body.stamp_id ? clean_text(body.stamp_id, 80) : null, id)
+      .run();
+    await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, "event.stamp", ev.name, id);
+    return Response.json({ ok: true });
+  }
+
+  if (request.method === "POST" && path === "/api/admin/audit") {
+    const admin = await require_admin(request, env, ["owner", "manager"]);
+    const org = await require_org(env.DB);
+    const body = await read_json_body(request);
+    await write_audit(
+      env.DB,
+      org.id,
+      admin.admin_id,
+      admin.display_name,
+      clean_text(body.action, 40) || "admin.action",
+      clean_text(body.target_label, 80) || org.name,
+      null,
+      clean_text(body.detail, 200),
+    );
+    return Response.json({ ok: true });
+  }
+
+  return null;
+}

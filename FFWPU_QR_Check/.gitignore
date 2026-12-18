@@ -6,3 +6,5 @@ coverage/
 .env*
 vercel_dist/
 .vercel/
+.wrangler/
+server/dist/

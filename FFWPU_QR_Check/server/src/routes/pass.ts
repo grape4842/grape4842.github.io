@@ -1,0 +1,476 @@
+import {
+  create_visitor_device_binding,
+  ensure_schedule_occurrence,
+  is_schedule_open_now,
+  perform_check_in,
+  require_org,
+  require_visitor_device,
+  serialize_visitor,
+  visitor_name,
+  write_audit,
+} from "../db";
+import {
+  assert_rate_limit,
+  clean_birth_date,
+  clean_locale,
+  clean_phone,
+  clean_text,
+  clear_rate_limit,
+  create_qr_token,
+  get_client_key,
+  mask_name,
+  random_hex,
+  read_json_body,
+  record_rate_failure,
+  sha256_hex,
+} from "../security";
+import { ApiError, type Env, type PlaceRow, type ScheduleRow, type VisitorRow } from "../types";
+
+const LOOKUP_RATE_POLICY = { max_attempts: 5, window_ms: 300_000, lock_ms: 30_000 };
+const CLAIM_RATE_POLICY = { max_attempts: 10, window_ms: 600_000, lock_ms: 600_000 };
+const PLACE_CODE_WINDOW_MS = 120_000;
+
+function normalize_person_name(name: string): string {
+  return name.normalize("NFC").replace(/\s+/g, "").toLowerCase();
+}
+
+function get_last_four_digits(phone: string | null): string {
+  const digits = (phone ?? "").replace(/\D/g, "");
+  return digits.length >= 4 ? digits.slice(-4) : "";
+}
+
+function parse_place_qr(value: string): { place_token: string; minute_code: string | null } | null {
+  const trimmed = value.trim();
+  const match = /^QRCHECK:PLACE:([A-Za-z0-9_-]+)(?::(\d{6,12}))?$/.exec(trimmed);
+  if (!match?.[1]) return null;
+  return { place_token: match[1], minute_code: match[2] ?? null };
+}
+
+function is_minute_code_fresh(minute_code: string | null, now: Date): boolean {
+  if (!minute_code || !/^\d+$/.test(minute_code)) return false;
+  const current = Math.floor(now.getTime() / 60_000);
+  const code_num = Number(minute_code);
+  return Math.abs(current - code_num) <= Math.ceil(PLACE_CODE_WINDOW_MS / 60_000);
+}
+
+export async function handle_pass(request: Request, env: Env, path: string): Promise<Response | null> {
+  if (request.method === "POST" && path === "/api/pass/register") {
+    const org = await require_org(env.DB);
+    const body = await read_json_body(request);
+    const profile_raw = body.profile_data && typeof body.profile_data === "object" ? (body.profile_data as Record<string, unknown>) : {};
+    const profile_data: Record<string, string> = {};
+    for (const [k, v] of Object.entries(profile_raw)) {
+      const clean_k = clean_text(k, 40);
+      const clean_v = clean_text(v, 120);
+      if (clean_k && clean_v) profile_data[clean_k] = clean_v;
+    }
+    if (!profile_data.f_name) throw new ApiError(400, "NAME_REQUIRED", "이름을 입력해 주세요.");
+
+    const contact_phone = clean_phone(body.contact_phone);
+    const contact_phone_alt = clean_phone(body.contact_phone_alt);
+    const contact_note = clean_text(body.contact_note, 60) || null;
+    const birth_date = clean_birth_date(body.birth_date);
+    const preferred_locale = clean_locale(body.preferred_locale);
+    const approval_reason = body.approval_reason === "minor" ? "minor" : "self";
+    const consents_raw = Array.isArray(body.consents) ? body.consents : [];
+    const consents = consents_raw.filter(
+      (c): c is "personal_info" | "sensitive_info" | "guardian" =>
+        c === "personal_info" || c === "sensitive_info" || c === "guardian",
+    );
+    if (!consents.includes("personal_info") || !consents.includes("sensitive_info")) {
+      throw new ApiError(400, "CONSENT_REQUIRED", "필수 개인정보 및 민감정보 동의가 필요합니다.");
+    }
+
+    const now = new Date().toISOString();
+    const visitor_id = crypto.randomUUID();
+    const qr_token = create_qr_token();
+    const stmts: D1PreparedStatement[] = [
+      env.DB.prepare(
+        `INSERT INTO visitors (id, org_id, qr_token, qr_token_issued_at, profile_data_json, preferred_locale, contact_phone, contact_phone_alt, contact_note, birth_date, approval_status, approval_reason, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?)`,
+      ).bind(
+        visitor_id,
+        org.id,
+        qr_token,
+        now,
+        JSON.stringify(profile_data),
+        preferred_locale,
+        contact_phone,
+        contact_phone_alt,
+        contact_note,
+        birth_date,
+        approval_reason,
+        now,
+        now,
+      ),
+    ];
+    for (const c_type of consents) {
+      stmts.push(
+        env.DB.prepare(
+          "INSERT INTO consents (id, visitor_id, consent_type, policy_version, agreed_at) VALUES (?, ?, ?, ?, ?)",
+        ).bind(crypto.randomUUID(), visitor_id, c_type, org.privacy_policy_version, now),
+      );
+    }
+    await env.DB.batch(stmts);
+
+    const device_input = (body.device && typeof body.device === "object" ? body.device : {}) as Record<string, unknown>;
+    const { device_secret } = await create_visitor_device_binding(env.DB, org, visitor_id, device_input);
+    const created = await env.DB.prepare("SELECT * FROM visitors WHERE id = ?").bind(visitor_id).first<VisitorRow>();
+    await write_audit(
+      env.DB,
+      org.id,
+      null,
+      "본인 등록",
+      "visitor.create",
+      mask_name(profile_data.f_name),
+      visitor_id,
+      "본인 등록 (승인 대기)",
+    );
+
+    return Response.json(
+      {
+        device_secret,
+        visitor: created ? serialize_visitor(created, false) : null,
+      },
+      { status: 201 },
+    );
+  }
+
+  if (request.method === "POST" && path === "/api/pass/lookup") {
+    const org = await require_org(env.DB);
+    const client_key = await get_client_key(request, env);
+    const rate_key = `lookup:${client_key}`;
+    await assert_rate_limit(env.DB, rate_key, LOOKUP_RATE_POLICY);
+
+    const body = await read_json_body(request);
+    const name = normalize_person_name(clean_text(body.name, 80));
+    const method = body.method === "birth" ? "birth" : "phone";
+    const last_four = clean_text(body.digits, 4).replace(/\D/g, "");
+    const birth_date = method === "birth" ? clean_birth_date(body.birth_date) : null;
+    if (!name || (method === "phone" && last_four.length !== 4) || (method === "birth" && !birth_date)) {
+      throw new ApiError(400, "INVALID_LOOKUP_INPUT", "이름과 확인 정보를 정확히 입력해 주세요.");
+    }
+
+    const rows = await env.DB.prepare("SELECT * FROM visitors WHERE org_id = ? AND deleted_at IS NULL")
+      .bind(org.id)
+      .all<VisitorRow>();
+
+    const matches = rows.results.filter((row) => {
+      if (normalize_person_name(visitor_name(row)) !== name) return false;
+      if (method === "birth") return row.birth_date === birth_date;
+      return get_last_four_digits(row.contact_phone) === last_four || get_last_four_digits(row.contact_phone_alt) === last_four;
+    });
+
+    if (matches.length === 0) {
+      const fail = await record_rate_failure(env.DB, rate_key, LOOKUP_RATE_POLICY);
+      return Response.json({ status: "none", attempts_left: fail.attempts_left, locked_seconds: fail.locked_seconds });
+    }
+    if (matches.length > 1) {
+      const fail = await record_rate_failure(env.DB, rate_key, LOOKUP_RATE_POLICY);
+      return Response.json({ status: "many", attempts_left: fail.attempts_left, locked_seconds: fail.locked_seconds });
+    }
+
+    const match = matches[0]!;
+    await clear_rate_limit(env.DB, rate_key);
+    const device_input = (body.device && typeof body.device === "object" ? body.device : {}) as Record<string, unknown>;
+    const { device_secret } = await create_visitor_device_binding(env.DB, org, match.id, device_input);
+
+    return Response.json({
+      status: "found",
+      device_secret,
+      visitor: serialize_visitor(match, false),
+    });
+  }
+
+  if (request.method === "POST" && path === "/api/pass/claim") {
+    const org = await require_org(env.DB);
+    const client_key = await get_client_key(request, env);
+    const rate_key = `claim:${client_key}`;
+    await assert_rate_limit(env.DB, rate_key, CLAIM_RATE_POLICY);
+
+    const body = await read_json_body(request);
+    const code = clean_text(body.code, 12).toUpperCase();
+    if (!code) throw new ApiError(400, "INVALID_CODE", "코드를 입력해 주세요.");
+    const code_hash = await sha256_hex(code);
+    const claim = await env.DB.prepare("SELECT * FROM pass_claims WHERE code_hash = ? AND org_id = ?")
+      .bind(code_hash, org.id)
+      .first<{ code_hash: string; visitor_id: string; expires_at: string; used_at: string | null }>();
+
+    if (!claim) {
+      await record_rate_failure(env.DB, rate_key, CLAIM_RATE_POLICY);
+      return Response.json({ status: "unknown" });
+    }
+    if (claim.used_at) return Response.json({ status: "used" });
+    if (new Date(claim.expires_at).getTime() <= Date.now()) return Response.json({ status: "expired" });
+
+    const visitor = await env.DB.prepare("SELECT * FROM visitors WHERE id = ? AND deleted_at IS NULL")
+      .bind(claim.visitor_id)
+      .first<VisitorRow>();
+    if (!visitor) return Response.json({ status: "unknown" });
+
+    await clear_rate_limit(env.DB, rate_key);
+    await env.DB.prepare("UPDATE pass_claims SET used_at = ? WHERE code_hash = ?").bind(new Date().toISOString(), code_hash).run();
+    const device_input = (body.device && typeof body.device === "object" ? body.device : {}) as Record<string, unknown>;
+    const { device_secret } = await create_visitor_device_binding(env.DB, org, visitor.id, device_input);
+    await write_audit(
+      env.DB,
+      org.id,
+      null,
+      "패스 기기",
+      "pass.claim_use",
+      mask_name(visitor_name(visitor)),
+      visitor.id,
+      "새 휴대폰에서 패스 받음",
+    );
+
+    return Response.json({
+      status: "ok",
+      device_secret,
+      visitor: serialize_visitor(visitor, false),
+    });
+  }
+
+  if (request.method === "GET" && path === "/api/pass/me") {
+    const ctx = await require_visitor_device(request, env);
+    const visitor = await env.DB.prepare("SELECT * FROM visitors WHERE id = ? AND deleted_at IS NULL")
+      .bind(ctx.visitor_id)
+      .first<VisitorRow>();
+    if (!visitor) throw new ApiError(404, "VISITOR_NOT_FOUND", "패스를 찾을 수 없습니다.");
+
+    const [logs, family_rows] = await Promise.all([
+      env.DB.prepare("SELECT * FROM attendance_logs WHERE visitor_id = ? ORDER BY checked_in_at DESC LIMIT 200")
+        .bind(ctx.visitor_id)
+        .all(),
+      visitor.family_id
+        ? env.DB.prepare("SELECT id, profile_data_json, family_relation FROM visitors WHERE org_id = ? AND family_id = ? AND deleted_at IS NULL")
+            .bind(ctx.org_id, visitor.family_id)
+            .all<{ id: string; profile_data_json: string; family_relation: string | null }>()
+        : Promise.resolve({ results: [] as Array<{ id: string; profile_data_json: string; family_relation: string | null }> }),
+    ]);
+
+    return Response.json({
+      visitor: serialize_visitor(visitor, false),
+      logs: logs.results.map((l: Record<string, unknown>) => ({
+        id: l.id,
+        org_id: l.org_id,
+        visitor_id: l.visitor_id,
+        event_id: l.event_id,
+        scanned_by: l.scanned_by,
+        checked_in_at: l.checked_in_at,
+        method: l.method,
+        stamp_id: l.stamp_id,
+        snapshot_data: JSON.parse(String(l.snapshot_data_json ?? "{}")),
+      })),
+      family: family_rows.results.map((f) => ({
+        id: f.id,
+        name: JSON.parse(f.profile_data_json || "{}").f_name ?? "(이름 없음)",
+        family_relation: f.family_relation,
+      })),
+    });
+  }
+
+  if (request.method === "PATCH" && path === "/api/pass/me") {
+    const ctx = await require_visitor_device(request, env);
+    const body = await read_json_body(request);
+    const updates: string[] = [];
+    const values: unknown[] = [];
+
+    if (body.preferred_locale !== undefined) {
+      updates.push("preferred_locale = ?");
+      values.push(clean_locale(body.preferred_locale));
+    }
+    if (body.stamp_id !== undefined) {
+      updates.push("stamp_id = ?");
+      values.push(body.stamp_id ? clean_text(body.stamp_id, 80) : null);
+    }
+    if (updates.length > 0) {
+      updates.push("updated_at = ?");
+      values.push(new Date().toISOString());
+      values.push(ctx.visitor_id);
+      await env.DB.prepare(`UPDATE visitors SET ${updates.join(", ")} WHERE id = ?`).bind(...values).run();
+    }
+    const updated = await env.DB.prepare("SELECT * FROM visitors WHERE id = ?").bind(ctx.visitor_id).first<VisitorRow>();
+    return Response.json({ visitor: updated ? serialize_visitor(updated, false) : null });
+  }
+
+  if (request.method === "POST" && path === "/api/pass/guardian-approve") {
+    const ctx = await require_visitor_device(request, env);
+    const org = await require_org(env.DB);
+    const client_key = await get_client_key(request, env);
+    const rate_key = `guardian:${client_key}:${ctx.visitor_id}`;
+    await assert_rate_limit(env.DB, rate_key, LOOKUP_RATE_POLICY);
+
+    const child = await env.DB.prepare("SELECT * FROM visitors WHERE id = ? AND deleted_at IS NULL")
+      .bind(ctx.visitor_id)
+      .first<VisitorRow>();
+    if (!child || child.approval_status !== "pending" || child.approval_reason !== "minor") {
+      throw new ApiError(400, "NOT_MINOR_PENDING", "보호자 승인이 필요한 상태가 아닙니다.");
+    }
+
+    const body = await read_json_body(request);
+    const name = normalize_person_name(clean_text(body.name, 80));
+    const last_four = clean_text(body.digits, 4).replace(/\D/g, "");
+    if (!name || last_four.length !== 4) {
+      throw new ApiError(400, "INVALID_INPUT", "보호자 이름과 번호 끝 4자리를 입력해 주세요.");
+    }
+
+    const adults = await env.DB.prepare(
+      "SELECT * FROM visitors WHERE org_id = ? AND id != ? AND deleted_at IS NULL AND approval_status = 'approved'",
+    )
+      .bind(org.id, child.id)
+      .all<VisitorRow>();
+
+    const matches = adults.results.filter((v) => {
+      if (normalize_person_name(visitor_name(v)) !== name) return false;
+      return get_last_four_digits(v.contact_phone) === last_four || get_last_four_digits(v.contact_phone_alt) === last_four;
+    });
+
+    if (matches.length !== 1) {
+      const fail = await record_rate_failure(env.DB, rate_key, LOOKUP_RATE_POLICY);
+      throw new ApiError(403, "GUARDIAN_NOT_FOUND", "보호자 정보를 찾지 못했습니다.", {
+        attempts_left: fail.attempts_left,
+        locked_seconds: fail.locked_seconds,
+      });
+    }
+
+    await clear_rate_limit(env.DB, rate_key);
+    const guardian = matches[0]!;
+    const family_id = guardian.family_id ?? child.family_id ?? crypto.randomUUID();
+    const now = new Date().toISOString();
+    const stmts: D1PreparedStatement[] = [
+      env.DB.prepare(
+        "UPDATE visitors SET approval_status = 'approved', approved_by = ?, approved_at = ?, family_id = ?, updated_at = ? WHERE id = ?",
+      ).bind(`guardian:${guardian.id}`, now, family_id, now, child.id),
+    ];
+    if (!guardian.family_id) {
+      stmts.push(env.DB.prepare("UPDATE visitors SET family_id = ?, updated_at = ? WHERE id = ?").bind(family_id, now, guardian.id));
+    }
+    await env.DB.batch(stmts);
+    await write_audit(
+      env.DB,
+      org.id,
+      null,
+      "보호자 승인",
+      "visitor.approve",
+      mask_name(visitor_name(child)),
+      child.id,
+      `보호자 승인 (${mask_name(visitor_name(guardian))})`,
+    );
+
+    const updated = await env.DB.prepare("SELECT * FROM visitors WHERE id = ?").bind(child.id).first<VisitorRow>();
+    return Response.json({ ok: true, visitor: updated ? serialize_visitor(updated, false) : null });
+  }
+
+  if (request.method === "POST" && path === "/api/pass/deletion-request") {
+    const ctx = await require_visitor_device(request, env);
+    const visitor = await env.DB.prepare("SELECT * FROM visitors WHERE id = ? AND deleted_at IS NULL")
+      .bind(ctx.visitor_id)
+      .first<VisitorRow>();
+    if (!visitor) throw new ApiError(404, "VISITOR_NOT_FOUND", "패스를 찾을 수 없습니다.");
+    if (!visitor.deletion_requested_at) {
+      const now = new Date().toISOString();
+      await env.DB.prepare("UPDATE visitors SET deletion_requested_at = ?, updated_at = ? WHERE id = ?")
+        .bind(now, now, visitor.id)
+        .run();
+      await write_audit(
+        env.DB,
+        ctx.org_id,
+        null,
+        "방문자 본인",
+        "visitor.deletion_request",
+        mask_name(visitor_name(visitor)),
+        visitor.id,
+        "본인 요청",
+      );
+    }
+    const updated = await env.DB.prepare("SELECT * FROM visitors WHERE id = ?").bind(visitor.id).first<VisitorRow>();
+    return Response.json({ ok: true, visitor: updated ? serialize_visitor(updated, false) : null });
+  }
+
+  if (request.method === "POST" && path === "/api/pass/place-check-in") {
+    const ctx = await require_visitor_device(request, env);
+    const org = await require_org(env.DB);
+    const visitor = await env.DB.prepare("SELECT * FROM visitors WHERE id = ? AND deleted_at IS NULL")
+      .bind(ctx.visitor_id)
+      .first<VisitorRow>();
+    if (!visitor) return Response.json({ status: "unknown_visitor", event_name: null, place_name: null });
+    if (visitor.approval_status === "pending") return Response.json({ status: "pending", event_name: null, place_name: null });
+
+    const body = await read_json_body(request);
+    const parsed = parse_place_qr(clean_text(body.scanned_value, 200));
+    if (!parsed) return Response.json({ status: "unknown_place", event_name: null, place_name: null });
+
+    const place = await env.DB.prepare("SELECT * FROM places WHERE org_id = ? AND place_token = ?")
+      .bind(org.id, parsed.place_token)
+      .first<PlaceRow>();
+    if (!place) return Response.json({ status: "unknown_place", event_name: null, place_name: null });
+
+    const now = new Date();
+    if (place.rotating_qr && !is_minute_code_fresh(parsed.minute_code, now)) {
+      return Response.json({ status: "stale", event_name: null, place_name: place.name });
+    }
+
+    const schedules = await env.DB.prepare("SELECT * FROM event_schedules WHERE org_id = ? AND place_id = ? ORDER BY start_time ASC")
+      .bind(org.id, place.id)
+      .all<ScheduleRow>();
+    const open_schedule = schedules.results.find((s) => is_schedule_open_now(s, now));
+    if (!open_schedule) {
+      return Response.json({ status: "closed", event_name: null, place_name: place.name });
+    }
+
+    const event = await ensure_schedule_occurrence(env.DB, org.id, open_schedule, now);
+    const result = await perform_check_in(env, org, {
+      qr_token: visitor.qr_token,
+      target: { kind: "event", event_id: event.id },
+      method: "place_qr",
+      actor_id: null,
+    });
+
+    return Response.json({
+      status: result.status === "ok" ? "ok" : result.status === "duplicate" ? "duplicate" : "unknown_visitor",
+      event_name: result.event_name ?? null,
+      place_name: place.name,
+      companion_names: (result.companions ?? []).map((c) => c.profile_data.f_name ?? "(이름 없음)"),
+    });
+  }
+
+  // 단기 1회용 WebSocket 티켓 발급 (device_secret을 URL에 넣지 않기 위함)
+  if (request.method === "POST" && path === "/api/pass/ws-ticket") {
+    const ctx = await require_visitor_device(request, env);
+    const ticket = random_hex(24);
+    const ticket_hash = await sha256_hex(`ws:${ticket}`);
+    const expires_at = new Date(Date.now() + 60_000).toISOString();
+    await env.DB.prepare(
+      "INSERT INTO pass_claims (code_hash, org_id, visitor_id, expires_at) VALUES (?, ?, ?, ?)",
+    )
+      .bind(ticket_hash, ctx.org_id, ctx.visitor_id, expires_at)
+      .run();
+    return Response.json({ ticket, expires_at });
+  }
+
+  if (request.method === "GET" && path === "/api/pass/ws") {
+    const url = new URL(request.url);
+    const ticket = clean_text(url.searchParams.get("ticket"), 64);
+    if (!ticket) throw new ApiError(401, "MISSING_TICKET", "실시간 연결 티켓이 필요합니다.");
+    const ticket_hash = await sha256_hex(`ws:${ticket}`);
+    const row = await env.DB.prepare(
+      "SELECT code_hash, org_id, visitor_id, expires_at, used_at FROM pass_claims WHERE code_hash = ?",
+    )
+      .bind(ticket_hash)
+      .first<{ code_hash: string; org_id: string; visitor_id: string; expires_at: string; used_at: string | null }>();
+    if (!row || row.used_at || new Date(row.expires_at).getTime() <= Date.now()) {
+      throw new ApiError(401, "INVALID_TICKET", "만료되었거나 유효하지 않은 연결 티켓입니다.");
+    }
+    await env.DB.prepare("UPDATE pass_claims SET used_at = ? WHERE code_hash = ?")
+      .bind(new Date().toISOString(), ticket_hash)
+      .run();
+
+    const hub = env.ATTENDANCE_HUB.get(env.ATTENDANCE_HUB.idFromName(row.org_id));
+    const headers = new Headers(request.headers);
+    headers.set("x-visitor-id", row.visitor_id);
+    headers.set("x-org-id", row.org_id);
+    return hub.fetch("https://hub.internal/connect", { headers });
+  }
+
+  return null;
+}

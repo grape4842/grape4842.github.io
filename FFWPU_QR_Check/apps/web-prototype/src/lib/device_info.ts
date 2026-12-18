@@ -6,6 +6,7 @@
  */
 
 import { create_id, read_storage, write_storage } from "./utils";
+import { read_native_device_payload } from "./app_bridge";
 
 const DEVICE_ID_KEY = "qr_attendance_device_id";
 
@@ -47,6 +48,16 @@ function guess_os_from_user_agent(ua: string): string | null {
 }
 
 export async function collect_device_report(): Promise<device_report> {
+  const native = read_native_device_payload();
+  if (native) {
+    return {
+      device_id: get_device_id(),
+      platform: native.platform ?? "android",
+      device_model: native.device_model ?? null,
+      os_version: native.os_version ?? null,
+      app_version: native.app_version ?? APP_VERSION,
+    };
+  }
   const ua = navigator.userAgent;
   const ua_data = (navigator as Navigator & { userAgentData?: navigator_ua_data }).userAgentData;
   let device_model: string | null = null;

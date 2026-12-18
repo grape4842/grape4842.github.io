@@ -8,12 +8,14 @@
 
 import { useEffect, useState } from "react";
 import { get_prefs } from "../store/prefs";
+import { native_brightness_boost, native_haptic } from "./app_bridge";
 
 const SUCCESS_PATTERN = [180];
 const FAILURE_PATTERN = [80, 60, 80];
 
-function vibrate(pattern: number[]): void {
+function vibrate(pattern: number[], kind: "success" | "failure"): void {
   if (!get_prefs().vibration) return;
+  if (native_haptic(kind)) return;
   try {
     navigator.vibrate?.(pattern);
   } catch {
@@ -22,12 +24,12 @@ function vibrate(pattern: number[]): void {
 }
 
 export function vibrate_success(): void {
-  vibrate(SUCCESS_PATTERN);
+  vibrate(SUCCESS_PATTERN, "success");
 }
 
 /** 실패(등록 안 됨, 출석 시간 아님)는 짧게 두 번 */
 export function vibrate_failure(): void {
-  vibrate(FAILURE_PATTERN);
+  vibrate(FAILURE_PATTERN, "failure");
 }
 
 export const LOW_BATTERY_LEVEL = 0.2;
@@ -61,6 +63,7 @@ export function use_screen_boost(enabled: boolean): screen_boost_status {
     let battery: battery_like | null = null;
 
     const release = () => {
+      native_brightness_boost(false);
       void lock?.release().catch(() => undefined);
       lock = null;
     };
@@ -70,6 +73,10 @@ export function use_screen_boost(enabled: boolean): screen_boost_status {
       if (battery && battery.level < LOW_BATTERY_LEVEL) {
         release();
         set_status("low_battery");
+        return;
+      }
+      if (document.visibilityState === "visible" && native_brightness_boost(true)) {
+        if (!cancelled) set_status("on");
         return;
       }
       const wake = (navigator as unknown as { wakeLock?: { request: (type: "screen") => Promise<wake_lock_like> } }).wakeLock;

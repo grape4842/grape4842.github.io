@@ -1,0 +1,215 @@
+import { ApiError, type Env } from "./types";
+
+const PBKDF2_ITERATIONS = 100_000;
+const CLAIM_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const LOCALES = new Set(["ko", "en", "ja", "zh-TW", "zh-CN", "fil"]);
+const E164_PATTERN = /^\+[1-9][0-9]{7,14}$/;
+const HEX_PATTERN = /^#[0-9a-fA-F]{6}$/;
+
+function to_hex(buffer: ArrayBuffer | Uint8Array): string {
+  const bytes = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+export function random_hex(byte_count = 32): string {
+  return to_hex(crypto.getRandomValues(new Uint8Array(byte_count)));
+}
+
+export function create_qr_token(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  let binary = "";
+  bytes.forEach((b) => (binary += String.fromCharCode(b)));
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+export function create_short_code(length: number): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(length));
+  return Array.from(bytes, (b) => CLAIM_ALPHABET[b % CLAIM_ALPHABET.length] ?? "A").join("");
+}
+
+export async function sha256_hex(text: string): Promise<string> {
+  const data = new TextEncoder().encode(text);
+  return to_hex(await crypto.subtle.digest("SHA-256", data));
+}
+
+export function timing_safe_equal(left: string, right: string): boolean {
+  const enc = new TextEncoder();
+  const a = enc.encode(left);
+  const b = enc.encode(right);
+  const len = Math.max(a.length, b.length);
+  let diff = a.length ^ b.length;
+  for (let i = 0; i < len; i += 1) {
+    diff |= (a[i] ?? 0) ^ (b[i] ?? 0);
+  }
+  return diff === 0;
+}
+
+export async function hash_password(password: string, existing_salt?: string): Promise<{ salt: string; hash: string }> {
+  const salt = existing_salt ?? random_hex(16);
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
+  const salt_bytes = Uint8Array.from(salt.match(/../g) ?? [], (pair) => parseInt(pair, 16));
+  const bits = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", hash: "SHA-256", salt: salt_bytes, iterations: PBKDF2_ITERATIONS },
+    key,
+    256,
+  );
+  return { salt, hash: to_hex(bits) };
+}
+
+export async function verify_password(password: string, salt: string, expected_hash: string): Promise<boolean> {
+  const { hash } = await hash_password(password, salt);
+  return timing_safe_equal(hash, expected_hash);
+}
+
+/** IP 원문을 저장하지 않고 일별 솔트로 해시한다 (개인정보 최소화) */
+export async function get_client_key(request: Request, env: Env): Promise<string> {
+  const ip = request.headers.get("CF-Connecting-IP") ?? request.headers.get("X-Forwarded-For")?.split(",")[0]?.trim() ?? "unknown";
+  const day = new Date().toISOString().slice(0, 10);
+  const pepper = env.RATE_LIMIT_PEPPER ?? "ffwpu-qr-default-pepper";
+  return sha256_hex(`${day}:${pepper}:${ip}`);
+}
+
+export interface RateLimitPolicy {
+  max_attempts: number;
+  window_ms: number;
+  lock_ms: number;
+}
+
+/** D1 기반 무차별 대입 차단 확인 */
+export async function assert_rate_limit(db: D1Database, key: string, policy: RateLimitPolicy): Promise<void> {
+  const now = Date.now();
+  const row = await db.prepare("SELECT count, window_started_at, locked_until FROM rate_limits WHERE limit_key = ?").bind(key).first<{
+    count: number;
+    window_started_at: number;
+    locked_until: number;
+  }>();
+  if (!row) return;
+  if (row.locked_until > now) {
+    const seconds = Math.ceil((row.locked_until - now) / 1000);
+    throw new ApiError(429, "RATE_LIMITED", `요청이 많아 잠시 잠겼습니다. ${seconds}초 뒤 다시 시도해 주세요.`, {
+      retry_after_seconds: seconds,
+    });
+  }
+  if (now - row.window_started_at < policy.window_ms && row.count >= policy.max_attempts) {
+    const locked_until = now + policy.lock_ms;
+    await db.prepare("UPDATE rate_limits SET locked_until = ? WHERE limit_key = ?").bind(locked_until, key).run();
+    const seconds = Math.ceil(policy.lock_ms / 1000);
+    throw new ApiError(429, "RATE_LIMITED", `시도 횟수를 넘겨 잠시 잠겼습니다. ${seconds}초 뒤 다시 시도해 주세요.`, {
+      retry_after_seconds: seconds,
+    });
+  }
+}
+
+export async function record_rate_failure(db: D1Database, key: string, policy: RateLimitPolicy): Promise<{ attempts_left: number; locked_seconds: number }> {
+  const now = Date.now();
+  const row = await db.prepare("SELECT count, window_started_at, locked_until FROM rate_limits WHERE limit_key = ?").bind(key).first<{
+    count: number;
+    window_started_at: number;
+    locked_until: number;
+  }>();
+  if (!row || now - row.window_started_at >= policy.window_ms) {
+    await db
+      .prepare("INSERT OR REPLACE INTO rate_limits (limit_key, count, window_started_at, locked_until) VALUES (?, 1, ?, 0)")
+      .bind(key, now)
+      .run();
+    return { attempts_left: Math.max(0, policy.max_attempts - 1), locked_seconds: 0 };
+  }
+  const next_count = row.count + 1;
+  const locked_until = next_count >= policy.max_attempts ? now + policy.lock_ms : 0;
+  await db
+    .prepare("UPDATE rate_limits SET count = ?, locked_until = ? WHERE limit_key = ?")
+    .bind(next_count, locked_until, key)
+    .run();
+  return {
+    attempts_left: Math.max(0, policy.max_attempts - next_count),
+    locked_seconds: locked_until > now ? Math.ceil((locked_until - now) / 1000) : 0,
+  };
+}
+
+export async function clear_rate_limit(db: D1Database, key: string): Promise<void> {
+  await db.prepare("DELETE FROM rate_limits WHERE limit_key = ?").bind(key).run();
+}
+
+export function clean_text(value: unknown, max_len = 120): string {
+  return String(value ?? "")
+    .normalize("NFC")
+    .replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, "")
+    .trim()
+    .slice(0, max_len);
+}
+
+export function clean_locale(value: unknown): "ko" | "en" | "ja" | "zh-TW" | "zh-CN" | "fil" {
+  const s = typeof value === "string" ? value.trim() : "";
+  return LOCALES.has(s) ? (s as "ko" | "en" | "ja" | "zh-TW" | "zh-CN" | "fil") : "ko";
+}
+
+export function clean_phone(value: unknown): string | null {
+  const raw = clean_text(value, 24).replace(/[\s\-()]/g, "");
+  if (!raw) return null;
+  let normalized = raw;
+  if (raw.startsWith("01") && /^0\d{8,10}$/.test(raw)) normalized = `+82${raw.slice(1)}`;
+  else if (!raw.startsWith("+") && /^\d{8,15}$/.test(raw)) normalized = `+${raw}`;
+  if (!E164_PATTERN.test(normalized)) throw new ApiError(400, "INVALID_PHONE", "올바른 전화번호 형식이 아닙니다.");
+  return normalized;
+}
+
+export function clean_birth_date(value: unknown): string | null {
+  const raw = clean_text(value, 16);
+  if (!raw) return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) throw new ApiError(400, "INVALID_BIRTH_DATE", "생년월일 형식이 올바르지 않습니다.");
+  const [y, m, d] = raw.split("-").map(Number);
+  const dt = new Date(Date.UTC(y ?? 0, (m ?? 1) - 1, d ?? 1));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== (m ?? 1) - 1 || dt.getUTCDate() !== d) {
+    throw new ApiError(400, "INVALID_BIRTH_DATE", "존재하지 않는 날짜입니다.");
+  }
+  return raw;
+}
+
+export function clean_hex(value: unknown, fallback: string): string {
+  const raw = typeof value === "string" ? value.trim().toLowerCase() : "";
+  return HEX_PATTERN.test(raw) ? raw : fallback;
+}
+
+/** 로고/도장 이미지 URL 검증: 안전한 data:image/(png|jpeg|webp)만 허용 (SVG 스크립트 및 외부 임의 URL 차단) */
+export function clean_image_data_url(value: unknown, max_bytes = 350_000): string | null {
+  if (value === null || value === undefined || value === "") return null;
+  if (typeof value !== "string") throw new ApiError(400, "INVALID_IMAGE", "이미지 형식이 올바르지 않습니다.");
+  const trimmed = value.trim();
+  if (trimmed.length > max_bytes) throw new ApiError(400, "IMAGE_TOO_LARGE", "이미지 크기가 너무 큽니다.");
+  if (!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(trimmed)) {
+    throw new ApiError(400, "INVALID_IMAGE", "PNG, JPG, WebP 이미지만 등록할 수 있습니다.");
+  }
+  return trimmed;
+}
+
+export function mask_name(name: string): string {
+  const chars = [...(name.trim() || "(이름 없음)")];
+  if (chars.length <= 1) return chars[0] ?? "*";
+  if (chars.length === 2) return `${chars[0]}*`;
+  return `${chars[0]}${"*".repeat(chars.length - 2)}${chars[chars.length - 1]}`;
+}
+
+export function read_bearer_token(request: Request): string | null {
+  const auth = request.headers.get("Authorization");
+  if (!auth || !auth.startsWith("Bearer ")) return null;
+  const token = auth.slice(7).trim();
+  return token.length >= 24 && token.length <= 256 ? token : null;
+}
+
+export async function read_json_body<T extends Record<string, unknown>>(request: Request, max_bytes = 512_000): Promise<T> {
+  const content_length = Number(request.headers.get("Content-Length") ?? 0);
+  if (content_length > max_bytes) throw new ApiError(413, "PAYLOAD_TOO_LARGE", "요청 본문이 너무 큽니다.");
+  const text = await request.text();
+  if (text.length > max_bytes) throw new ApiError(413, "PAYLOAD_TOO_LARGE", "요청 본문이 너무 큽니다.");
+  if (!text.trim()) return {} as T;
+  try {
+    const parsed = JSON.parse(text);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      throw new ApiError(400, "INVALID_JSON", "JSON 객체 형식이어야 합니다.");
+    }
+    return parsed as T;
+  } catch (err) {
+    if (err instanceof ApiError) throw err;
+    throw new ApiError(400, "INVALID_JSON", "요청 본문을 해석할 수 없습니다.");
+  }
+}

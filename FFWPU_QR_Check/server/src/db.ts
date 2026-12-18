@@ -1,0 +1,513 @@
+import {
+  clean_text,
+  mask_name,
+  random_hex,
+  read_bearer_token,
+  sha256_hex,
+} from "./security";
+import {
+  ApiError,
+  type AdminContext,
+  type Env,
+  type EventRow,
+  type OrgRow,
+  type ScheduleRow,
+  type ScannerContext,
+  type VisitorDeviceContext,
+  type VisitorRow,
+} from "./types";
+
+function parse_json<T>(raw: string | null | undefined, fallback: T): T {
+  if (!raw) return fallback;
+  try {
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+export async function get_primary_org(db: D1Database): Promise<OrgRow | null> {
+  return db.prepare("SELECT * FROM organizations ORDER BY created_at ASC LIMIT 1").first<OrgRow>();
+}
+
+export async function require_org(db: D1Database): Promise<OrgRow> {
+  const org = await get_primary_org(db);
+  if (!org) throw new ApiError(503, "NOT_INITIALIZED", "서버 초기 설정이 아직 완료되지 않았습니다.");
+  return org;
+}
+
+export function serialize_org(row: OrgRow) {
+  return {
+    id: row.id,
+    name: row.name,
+    logo_url: row.logo_url,
+    theme_hex: row.theme_hex,
+    accessible_bg_hex: row.accessible_bg_hex,
+    accessible_fg_hex: row.accessible_fg_hex,
+    app_icon_preset: row.app_icon_preset,
+    welcome_template: parse_json<Record<string, string>>(row.welcome_template_json, {}),
+    field_schemas: parse_json<Array<Record<string, unknown>>>(row.field_schemas_json, []),
+    terminology: parse_json<{ member_noun: string; org_noun: string }>(row.terminology_json, {
+      member_noun: "방문자",
+      org_noun: "기관",
+    }),
+    seasonal_themes: parse_json<Array<Record<string, unknown>>>(row.seasonal_themes_json, []),
+    stamp_designs: parse_json<Array<Record<string, unknown>>>(row.stamp_designs_json, []),
+    max_passes_per_device: row.max_passes_per_device,
+    duplicate_scan_minutes: row.duplicate_scan_minutes,
+    privacy_policy_version: row.privacy_policy_version,
+    created_at: row.created_at,
+    updated_at: row.updated_at,
+  };
+}
+
+export function serialize_visitor(row: VisitorRow, include_sensitive: boolean) {
+  const profile_data = parse_json<Record<string, string>>(row.profile_data_json, {});
+  return {
+    id: row.id,
+    org_id: row.org_id,
+    qr_token: row.qr_token,
+    profile_data,
+    preferred_locale: row.preferred_locale,
+    attendance_count: row.attendance_count,
+    last_checked_in_at: row.last_checked_in_at,
+    contact_phone: include_sensitive ? row.contact_phone : null,
+    contact_phone_alt: include_sensitive ? row.contact_phone_alt : null,
+    contact_note: include_sensitive ? row.contact_note : null,
+    birth_date: include_sensitive ? row.birth_date : null,
+    family_id: row.family_id,
+    family_relation: row.family_relation,
+    stamp_id: row.stamp_id,
+    created_at: row.created_at,
+    updated_at: row.updated_at,
+    deleted_at: row.deleted_at,
+    approval_status: row.approval_status,
+    approval_reason: row.approval_reason,
+    approved_by: row.approved_by,
+    approved_at: row.approved_at,
+    deletion_requested_at: row.deletion_requested_at,
+  };
+}
+
+export function visitor_name(row: VisitorRow): string {
+  const profile = parse_json<Record<string, string>>(row.profile_data_json, {});
+  return profile.f_name?.trim() || "(이름 없음)";
+}
+
+export async function authenticate_admin(request: Request, env: Env): Promise<AdminContext | null> {
+  const token = read_bearer_token(request);
+  if (!token) return null;
+  const hash = await sha256_hex(token);
+  const now = new Date().toISOString();
+  const row = await env.DB.prepare(
+    `SELECT s.admin_id, s.org_id, s.role, s.expires_at, u.display_name, u.email
+     FROM admin_sessions s
+     JOIN admin_users u ON u.id = s.admin_id
+     WHERE s.token_hash = ? AND s.expires_at > ?`,
+  )
+    .bind(hash, now)
+    .first<{
+      admin_id: string;
+      org_id: string;
+      role: "owner" | "manager" | "scanner";
+      expires_at: string;
+      display_name: string;
+      email: string;
+    }>();
+  if (!row) return null;
+  await env.DB.prepare("UPDATE admin_sessions SET last_seen_at = ? WHERE token_hash = ?").bind(now, hash).run();
+  return {
+    kind: "admin",
+    admin_id: row.admin_id,
+    org_id: row.org_id,
+    role: row.role,
+    display_name: row.display_name,
+    email: row.email,
+  };
+}
+
+export async function require_admin(
+  request: Request,
+  env: Env,
+  allowed_roles: ReadonlyArray<"owner" | "manager" | "scanner"> = ["owner", "manager"],
+): Promise<AdminContext> {
+  const ctx = await authenticate_admin(request, env);
+  if (!ctx) throw new ApiError(401, "UNAUTHORIZED", "관리자 로그인이 필요합니다.");
+  if (!allowed_roles.includes(ctx.role)) {
+    throw new ApiError(403, "FORBIDDEN", "이 작업을 실행할 권한이 없습니다.");
+  }
+  return ctx;
+}
+
+export async function authenticate_scanner(request: Request, env: Env): Promise<ScannerContext | AdminContext> {
+  const admin = await authenticate_admin(request, env);
+  if (admin) return admin;
+  const token = read_bearer_token(request);
+  if (!token) throw new ApiError(401, "UNAUTHORIZED", "스캐너 단말 인증이 필요합니다.");
+  const hash = await sha256_hex(token);
+  const row = await env.DB.prepare(
+    "SELECT id, org_id, name FROM scanner_devices WHERE token_hash = ? AND revoked_at IS NULL",
+  )
+    .bind(hash)
+    .first<{ id: string; org_id: string; name: string }>();
+  if (!row) throw new ApiError(401, "INVALID_SCANNER", "등록이 해제되었거나 유효하지 않은 스캐너입니다.");
+  await env.DB.prepare("UPDATE scanner_devices SET last_seen_at = ? WHERE id = ?")
+    .bind(new Date().toISOString(), row.id)
+    .run();
+  return { kind: "scanner", scanner_id: row.id, org_id: row.org_id, name: row.name };
+}
+
+export async function require_visitor_device(request: Request, env: Env): Promise<VisitorDeviceContext> {
+  const token = read_bearer_token(request);
+  if (!token) throw new ApiError(401, "UNAUTHORIZED", "기기 인증이 필요합니다.");
+  const hash = await sha256_hex(token);
+  const row = await env.DB.prepare(
+    `SELECT vd.id, vd.visitor_id, vd.org_id, vd.device_id
+     FROM visitor_devices vd
+     JOIN visitors v ON v.id = vd.visitor_id
+     WHERE vd.device_token_hash = ? AND vd.revoked_at IS NULL AND v.deleted_at IS NULL`,
+  )
+    .bind(hash)
+    .first<{ id: string; visitor_id: string; org_id: string; device_id: string }>();
+  if (!row) throw new ApiError(401, "INVALID_DEVICE", "기기 연결이 해제되었거나 패스를 찾을 수 없습니다.");
+  await env.DB.prepare("UPDATE visitor_devices SET last_seen_at = ? WHERE id = ?")
+    .bind(new Date().toISOString(), row.id)
+    .run();
+  return {
+    kind: "visitor_device",
+    device_row_id: row.id,
+    visitor_id: row.visitor_id,
+    org_id: row.org_id,
+    device_id: row.device_id,
+  };
+}
+
+export async function write_audit(
+  db: D1Database,
+  org_id: string,
+  actor_id: string | null,
+  actor_name: string,
+  action: string,
+  target_label: string,
+  target_id: string | null = null,
+  detail = "",
+): Promise<void> {
+  await db
+    .prepare(
+      "INSERT INTO audit_logs (org_id, actor_id, actor_name, action, target_label, target_id, detail, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+    )
+    .bind(org_id, actor_id, clean_text(actor_name, 60), clean_text(action, 40), clean_text(target_label, 80), target_id, clean_text(detail, 200), new Date().toISOString())
+    .run();
+}
+
+export async function create_visitor_device_binding(
+  db: D1Database,
+  org: OrgRow,
+  visitor_id: string,
+  device_input: {
+    device_id?: unknown;
+    platform?: unknown;
+    device_model?: unknown;
+    device_name?: unknown;
+    os_version?: unknown;
+    app_version?: unknown;
+  },
+): Promise<{ device_secret: string; device_row_id: string }> {
+  const device_id = clean_text(device_input.device_id, 128) || crypto.randomUUID();
+  const platform_raw = clean_text(device_input.platform, 10);
+  const platform = platform_raw === "android" || platform_raw === "ios" ? platform_raw : "web";
+  const now = new Date().toISOString();
+
+  const existing = await db
+    .prepare("SELECT id FROM visitor_devices WHERE visitor_id = ? AND device_id = ? AND revoked_at IS NULL")
+    .bind(visitor_id, device_id)
+    .first<{ id: string }>();
+
+  const device_secret = random_hex(32);
+  const token_hash = await sha256_hex(device_secret);
+
+  if (existing) {
+    await db
+      .prepare(
+        `UPDATE visitor_devices
+         SET device_token_hash = ?, platform = ?, device_model = ?, device_name = ?, os_version = ?, app_version = ?, last_seen_at = ?
+         WHERE id = ?`,
+      )
+      .bind(
+        token_hash,
+        platform,
+        clean_text(device_input.device_model, 80) || null,
+        clean_text(device_input.device_name, 80) || null,
+        clean_text(device_input.os_version, 40) || null,
+        clean_text(device_input.app_version, 20) || null,
+        now,
+        existing.id,
+      )
+      .run();
+    return { device_secret, device_row_id: existing.id };
+  }
+
+  const count_row = await db
+    .prepare("SELECT COUNT(*) AS cnt FROM visitor_devices WHERE org_id = ? AND device_id = ? AND revoked_at IS NULL")
+    .bind(org.id, device_id)
+    .first<{ cnt: number }>();
+  if ((count_row?.cnt ?? 0) >= org.max_passes_per_device) {
+    throw new ApiError(409, "DEVICE_PASS_LIMIT", "이 기기에 보관할 수 있는 패스 수를 넘었습니다. 담당자에게 문의해 주세요.");
+  }
+
+  const row_id = crypto.randomUUID();
+  await db
+    .prepare(
+      `INSERT INTO visitor_devices (id, visitor_id, org_id, device_id, device_token_hash, platform, device_model, device_name, os_version, app_version, last_seen_at, bound_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+    .bind(
+      row_id,
+      visitor_id,
+      org.id,
+      device_id,
+      token_hash,
+      platform,
+      clean_text(device_input.device_model, 80) || null,
+      clean_text(device_input.device_name, 80) || null,
+      clean_text(device_input.os_version, 40) || null,
+      clean_text(device_input.app_version, 20) || null,
+      now,
+      now,
+    )
+    .run();
+  return { device_secret, device_row_id: row_id };
+}
+
+/** 한국 표준시 기준 YYYY-MM-DD, 요일(0=일), HH:MM 계산 */
+function kst_parts(date: Date) {
+  const kst = new Date(date.getTime() + 9 * 3600_000);
+  const date_key = kst.toISOString().slice(0, 10);
+  const weekday = kst.getUTCDay();
+  const minutes = kst.getUTCHours() * 60 + kst.getUTCMinutes();
+  return { date_key, weekday, minutes };
+}
+
+function parse_hm(hm: string): number {
+  const [h, m] = hm.split(":").map(Number);
+  return (h ?? 0) * 60 + (m ?? 0);
+}
+
+export async function ensure_schedule_occurrence(db: D1Database, org_id: string, schedule: ScheduleRow, now: Date): Promise<EventRow> {
+  const { date_key } = kst_parts(now);
+  const occ_id = `${schedule.id}__${date_key}`;
+  const existing = await db.prepare("SELECT * FROM attendance_events WHERE id = ? AND org_id = ?").bind(occ_id, org_id).first<EventRow>();
+  if (existing) return existing;
+
+  const starts_at = new Date(`${date_key}T${schedule.start_time}:00+09:00`).toISOString();
+  const ends_at = new Date(`${date_key}T${schedule.end_time}:00+09:00`).toISOString();
+  await db
+    .prepare(
+      "INSERT OR IGNORE INTO attendance_events (id, org_id, name, starts_at, ends_at, place_id, schedule_id, stamp_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+    )
+    .bind(occ_id, org_id, schedule.name, starts_at, ends_at, schedule.place_id, schedule.id, schedule.stamp_id)
+    .run();
+  const created = await db.prepare("SELECT * FROM attendance_events WHERE id = ?").bind(occ_id).first<EventRow>();
+  if (!created) throw new ApiError(500, "EVENT_CREATE_FAILED", "행사 회차를 생성할 수 없습니다.");
+  return created;
+}
+
+export function is_schedule_open_now(schedule: ScheduleRow, now: Date): boolean {
+  const { weekday, minutes } = kst_parts(now);
+  if (schedule.weekday !== weekday) return false;
+  const start = parse_hm(schedule.start_time) - schedule.grace_before_min;
+  const end = parse_hm(schedule.end_time) + schedule.grace_after_min;
+  return minutes >= start && minutes <= end;
+}
+
+export async function perform_check_in(
+  env: Env,
+  org: OrgRow,
+  params: {
+    qr_token: string;
+    target: { kind: "schedule"; schedule_id: string } | { kind: "event"; event_id: string } | null;
+    method: "scanner" | "place_qr";
+    actor_id: string | null;
+    checked_in_at?: string;
+  },
+) {
+  const visitor_row = await env.DB.prepare(
+    "SELECT * FROM visitors WHERE org_id = ? AND qr_token = ? AND deleted_at IS NULL",
+  )
+    .bind(org.id, params.qr_token.trim())
+    .first<VisitorRow>();
+
+  const now = params.checked_in_at ? new Date(params.checked_in_at) : new Date();
+  const now_iso = Number.isNaN(now.getTime()) ? new Date().toISOString() : now.toISOString();
+
+  if (!visitor_row) {
+    return { status: "not_found" as const, visitor: null, checked_in_at: now_iso };
+  }
+  if (visitor_row.approval_status === "pending") {
+    return {
+      status: "pending" as const,
+      visitor: serialize_visitor(visitor_row, false),
+      checked_in_at: now_iso,
+    };
+  }
+
+  let event: EventRow | null = null;
+  let schedule: ScheduleRow | null = null;
+  if (params.target?.kind === "schedule") {
+    schedule = await env.DB.prepare("SELECT * FROM event_schedules WHERE id = ? AND org_id = ?")
+      .bind(params.target.schedule_id, org.id)
+      .first<ScheduleRow>();
+    if (schedule) event = await ensure_schedule_occurrence(env.DB, org.id, schedule, now);
+  } else if (params.target?.kind === "event") {
+    event = await env.DB.prepare("SELECT * FROM attendance_events WHERE id = ? AND org_id = ?")
+      .bind(params.target.event_id, org.id)
+      .first<EventRow>();
+    if (event?.schedule_id) {
+      schedule = await env.DB.prepare("SELECT * FROM event_schedules WHERE id = ?").bind(event.schedule_id).first<ScheduleRow>();
+    }
+  }
+
+  const event_id = event?.id ?? null;
+  let previous: { checked_in_at: string } | null = null;
+  if (event_id) {
+    previous = await env.DB.prepare(
+      "SELECT checked_in_at FROM attendance_logs WHERE visitor_id = ? AND event_id = ? LIMIT 1",
+    )
+      .bind(visitor_row.id, event_id)
+      .first<{ checked_in_at: string }>();
+  } else {
+    const window_start = new Date(now.getTime() - org.duplicate_scan_minutes * 60_000).toISOString();
+    previous = await env.DB.prepare(
+      "SELECT checked_in_at FROM attendance_logs WHERE visitor_id = ? AND event_id IS NULL AND checked_in_at >= ? ORDER BY checked_in_at DESC LIMIT 1",
+    )
+      .bind(visitor_row.id, window_start)
+      .first<{ checked_in_at: string }>();
+  }
+
+  const hub_stub = env.ATTENDANCE_HUB.get(env.ATTENDANCE_HUB.idFromName(org.id));
+
+  if (previous) {
+    await (hub_stub as unknown as {
+      notify_check_in: (org_id: string, events: Array<{ visitor_id: string; status: "ok" | "duplicate"; checked_in_at: string; attendance_count: number }>) => Promise<void>;
+    }).notify_check_in(org.id, [
+      {
+        visitor_id: visitor_row.id,
+        status: "duplicate",
+        checked_in_at: previous.checked_in_at,
+        attendance_count: visitor_row.attendance_count,
+      },
+    ]);
+    return {
+      status: "duplicate" as const,
+      visitor: serialize_visitor(visitor_row, false),
+      checked_in_at: now_iso,
+      first_checked_in_at: previous.checked_in_at,
+      event_name: event?.name ?? null,
+    };
+  }
+
+  const field_schemas = parse_json<Array<{ key: string; active?: boolean }>>(org.field_schemas_json, []);
+  const make_snapshot = (v: VisitorRow, extra: Record<string, string> = {}) => {
+    const profile = parse_json<Record<string, string>>(v.profile_data_json, {});
+    const snap: Record<string, string> = { ...(event ? { event_name: event.name } : {}), ...extra };
+    for (const f of field_schemas) {
+      if (f.active && f.key !== "f_name" && profile[f.key]) snap[f.key] = profile[f.key] ?? "";
+    }
+    return JSON.stringify(snap);
+  };
+
+  // 가족 동반 출석 확인
+  let companions: VisitorRow[] = [];
+  if (event_id && visitor_row.family_id && schedule?.companion_group) {
+    const family_rows = await env.DB.prepare(
+      "SELECT * FROM visitors WHERE org_id = ? AND family_id = ? AND id != ? AND deleted_at IS NULL AND approval_status = 'approved'",
+    )
+      .bind(org.id, visitor_row.family_id, visitor_row.id)
+      .all<VisitorRow>();
+    for (const member of family_rows.results) {
+      const prof = parse_json<Record<string, string>>(member.profile_data_json, {});
+      if (prof.f_group === schedule.companion_group) {
+        const already = await env.DB.prepare("SELECT id FROM attendance_logs WHERE visitor_id = ? AND event_id = ? LIMIT 1")
+          .bind(member.id, event_id)
+          .first<{ id: string }>();
+        if (!already) companions.push(member);
+      }
+    }
+  }
+
+  const stamps = parse_json<Array<{ id: string }>>(org.stamp_designs_json, []);
+  const resolve_stamp_id = (v: VisitorRow) => event?.stamp_id ?? schedule?.stamp_id ?? v.stamp_id ?? stamps[0]?.id ?? null;
+
+  const statements: D1PreparedStatement[] = [
+    env.DB.prepare(
+      "INSERT INTO attendance_logs (id, org_id, visitor_id, event_id, scanned_by, checked_in_at, method, stamp_id, snapshot_data_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    ).bind(
+      crypto.randomUUID(),
+      org.id,
+      visitor_row.id,
+      event_id,
+      params.actor_id,
+      now_iso,
+      params.method,
+      resolve_stamp_id(visitor_row),
+      make_snapshot(visitor_row),
+    ),
+    env.DB.prepare(
+      "UPDATE visitors SET attendance_count = attendance_count + 1, last_checked_in_at = ?, updated_at = ? WHERE id = ?",
+    ).bind(now_iso, now_iso, visitor_row.id),
+  ];
+
+  for (const c of companions) {
+    statements.push(
+      env.DB.prepare(
+        "INSERT OR IGNORE INTO attendance_logs (id, org_id, visitor_id, event_id, scanned_by, checked_in_at, method, stamp_id, snapshot_data_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      ).bind(
+        crypto.randomUUID(),
+        org.id,
+        c.id,
+        event_id,
+        params.actor_id,
+        now_iso,
+        params.method,
+        resolve_stamp_id(c),
+        make_snapshot(c, { with_family: "가족 동반" }),
+      ),
+      env.DB.prepare(
+        "UPDATE visitors SET attendance_count = attendance_count + 1, last_checked_in_at = ?, updated_at = ? WHERE id = ?",
+      ).bind(now_iso, now_iso, c.id),
+    );
+  }
+
+  await env.DB.batch(statements);
+
+  const updated_visitor = await env.DB.prepare("SELECT * FROM visitors WHERE id = ?").bind(visitor_row.id).first<VisitorRow>();
+  const companion_ids = companions.map((c) => c.id);
+  const hub_events: Array<{ visitor_id: string; status: "ok" | "duplicate"; checked_in_at: string; attendance_count: number; companion_ids?: string[] }> = [
+    {
+      visitor_id: visitor_row.id,
+      status: "ok",
+      checked_in_at: now_iso,
+      attendance_count: updated_visitor?.attendance_count ?? visitor_row.attendance_count + 1,
+      ...(companion_ids.length ? { companion_ids } : {}),
+    },
+    ...companions.map((c) => ({
+      visitor_id: c.id,
+      status: "ok" as const,
+      checked_in_at: now_iso,
+      attendance_count: c.attendance_count + 1,
+    })),
+  ];
+
+  await (hub_stub as unknown as {
+    notify_check_in: (org_id: string, events: typeof hub_events) => Promise<void>;
+  }).notify_check_in(org.id, hub_events);
+
+  return {
+    status: "ok" as const,
+    visitor: updated_visitor ? serialize_visitor(updated_visitor, false) : serialize_visitor(visitor_row, false),
+    checked_in_at: now_iso,
+    event_name: event?.name ?? null,
+    companions: companions.map((c) => serialize_visitor({ ...c, attendance_count: c.attendance_count + 1 }, false)),
+    masked_name: mask_name(visitor_name(visitor_row)),
+  };
+}

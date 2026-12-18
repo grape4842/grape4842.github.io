@@ -1,0 +1,41 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "ffwpu-qr-check-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "vars": {
+    "ALLOWED_ORIGINS": "https://grape4842.github.io,https://ffwpu-qr-check.vercel.app",
+    "ALLOW_LOCALHOST_DEV": "true"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ffwpu-qr-check-db",
+      "database_id": "db6c2919-5b2d-47a4-a6ae-11245ea31d4d"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "ATTENDANCE_HUB",
+        "class_name": "AttendanceHub"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["AttendanceHub"]
+    }
+  ],
+  "triggers": {
+    "crons": ["0 18 * * *"]
+  },
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  }
+}

@@ -1,0 +1,132 @@
+export interface Env {
+  DB: D1Database;
+  ATTENDANCE_HUB: DurableObjectNamespace;
+  ALLOWED_ORIGINS: string;
+  ALLOW_LOCALHOST_DEV?: string;
+  /** 선택적 초기 설정 보안 키 (설정되어 있으면 /api/auth/setup 시 X-Setup-Secret 또는 body.setup_secret 일치 필요) */
+  BOOTSTRAP_SECRET?: string;
+  /** IP 해시용 서버 솔트 (wrangler secret put RATE_LIMIT_PEPPER 권장) */
+  RATE_LIMIT_PEPPER?: string;
+}
+
+export type AdminRole = "owner" | "manager" | "scanner";
+
+export interface AdminContext {
+  kind: "admin";
+  admin_id: string;
+  org_id: string;
+  role: AdminRole;
+  display_name: string;
+  email: string;
+}
+
+export interface ScannerContext {
+  kind: "scanner";
+  scanner_id: string;
+  org_id: string;
+  name: string;
+}
+
+export interface VisitorDeviceContext {
+  kind: "visitor_device";
+  device_row_id: string;
+  visitor_id: string;
+  org_id: string;
+  device_id: string;
+}
+
+export class ApiError extends Error {
+  readonly status: number;
+  readonly code: string;
+  readonly extra?: Record<string, unknown>;
+
+  constructor(status: number, code: string, message: string, extra?: Record<string, unknown>) {
+    super(message);
+    this.status = status;
+    this.code = code;
+    this.extra = extra;
+  }
+}
+
+export interface OrgRow {
+  id: string;
+  name: string;
+  logo_url: string | null;
+  theme_hex: string;
+  accessible_bg_hex: string;
+  accessible_fg_hex: string;
+  app_icon_preset: string;
+  welcome_template_json: string;
+  field_schemas_json: string;
+  terminology_json: string;
+  seasonal_themes_json: string;
+  stamp_designs_json: string;
+  max_passes_per_device: number;
+  duplicate_scan_minutes: number;
+  privacy_policy_version: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface VisitorRow {
+  id: string;
+  org_id: string;
+  qr_token: string;
+  qr_token_issued_at: string;
+  profile_data_json: string;
+  preferred_locale: "ko" | "en" | "ja" | "zh-TW" | "zh-CN" | "fil";
+  attendance_count: number;
+  last_checked_in_at: string | null;
+  contact_phone: string | null;
+  contact_phone_alt: string | null;
+  contact_note: string | null;
+  birth_date: string | null;
+  family_id: string | null;
+  family_relation: string | null;
+  stamp_id: string | null;
+  approval_status: "approved" | "pending";
+  approval_reason: "self" | "minor" | null;
+  approved_by: string | null;
+  approved_at: string | null;
+  deletion_requested_at: string | null;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+export interface PlaceRow {
+  id: string;
+  org_id: string;
+  name: string;
+  place_token: string;
+  rotating_qr: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ScheduleRow {
+  id: string;
+  org_id: string;
+  name: string;
+  weekday: number;
+  start_time: string;
+  end_time: string;
+  grace_before_min: number;
+  grace_after_min: number;
+  place_id: string | null;
+  stamp_id: string | null;
+  companion_group: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface EventRow {
+  id: string;
+  org_id: string;
+  name: string;
+  starts_at: string;
+  ends_at: string | null;
+  place_id: string | null;
+  schedule_id: string | null;
+  stamp_id: string | null;
+}
