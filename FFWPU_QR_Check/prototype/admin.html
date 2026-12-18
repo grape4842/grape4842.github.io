@@ -426,7 +426,7 @@
 				</div>
 			</section>
 
-			<!-- 돌봄·통계와 안내 발송: 확인·관리 성격이라 관리자 화면에 둡니다. -->
+			<!-- 돌봄·통계: 확인·관리 성격이라 관리자 화면에 둡니다. -->
 			<section class="feature_section" id="cancel_section" data-admin-group="event" aria-labelledby="cancel_section_title"><h2 id="cancel_section_title">출석 취소 신청</h2><form id="cancel_form"><div class="field"><label for="cancel_visitor">식구</label><select id="cancel_visitor"></select></div><div class="field"><label for="cancel_date">취소할 날짜</label><input type="date" id="cancel_date" required></div><div class="field"><label for="cancel_reason">사유</label><input type="text" id="cancel_reason" required></div><div class="button_row"><button type="submit" class="primary_button">취소 신청</button></div></form><p id="cancel_status" role="status"></p></section>
 			<section class="feature_section" id="stage_section" data-admin-group="care" aria-labelledby="stage_section_title"><h2 id="stage_section_title">새가족 정착 단계</h2><ul class="result_list" id="stage_list"></ul></section>
 			<section class="feature_section" id="absent_section" data-admin-group="care" aria-labelledby="absent_section_title"><h2 id="absent_section_title">미출석자 목록</h2><ul class="result_list" id="absent_list"></ul></section>
@@ -439,8 +439,6 @@
 			<section class="feature_section" id="masking_section" data-admin-group="ops" aria-labelledby="masking_section_title"><h2 id="masking_section_title">개인정보 가리기 옵션</h2><fieldset><legend>전화번호 표시 수준</legend><div class="field"><label><input type="radio" name="masking" value="full"> 전부 가리기</label></div><div class="field"><label><input type="radio" name="masking" value="partial"> 일부만 보이기</label></div><div class="field"><label><input type="radio" name="masking" value="none"> 그대로 보이기</label></div></fieldset></section>
 			<section class="feature_section" id="approval_section" data-admin-group="event" aria-labelledby="approval_section_title"><h2 id="approval_section_title">출석 수정 승인 절차</h2><ul class="result_list" id="approval_list"></ul></section>
 			<section class="feature_section" id="backup_section" data-admin-group="ops" aria-labelledby="backup_section_title"><h2 id="backup_section_title">백업·삭제 요청</h2><div class="button_row"><button type="button" class="secondary_button" id="backup_download">백업 내려받기</button></div><form id="delete_form"><div class="field"><label for="delete_visitor">삭제 요청 식구</label><select id="delete_visitor"></select></div><div class="button_row"><button type="submit" class="primary_button">삭제 요청 접수</button></div></form><p id="delete_status" role="status"></p></section>
-			<section class="feature_section" id="sms_section" data-admin-group="ops" aria-labelledby="sms_section_title"><h2 id="sms_section_title">문자 안내</h2><div class="field"><label for="sms_text">안내 문구</label><input type="text" id="sms_text" value="천승대교회 예배 안내입니다."></div><div class="button_row"><button type="button" class="primary_button" id="sms_prepare">문구 준비</button><a class="secondary_button" id="sms_link" href="sms:">문자 앱 열기</a></div><p id="sms_status" role="status"></p></section>
-			<section class="feature_section" id="push_section" data-admin-group="ops" aria-labelledby="push_section_title"><h2 id="push_section_title">푸시 공지</h2><p class="feature_note">웹 알림 허용까지 동작합니다. 실제 발송은 서버 단계에서 붙입니다.</p><div class="button_row"><button type="button" class="primary_button" id="push_enable">알림 허용</button></div><p id="push_status" role="status"></p></section>
 
 			<section id="family_section" data-admin-group="roster" aria-labelledby="family_title">
 				<h2 id="family_title">가족 묶기 관리</h2>

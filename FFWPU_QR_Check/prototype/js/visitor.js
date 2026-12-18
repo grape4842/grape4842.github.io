@@ -131,9 +131,6 @@
 	document.getElementById("guide_open").addEventListener("click", function () {
 		open_dialog("guide_dialog");
 	});
-	document.getElementById("wallet_open").addEventListener("click", function () {
-		open_dialog("wallet_dialog");
-	});
 	select.addEventListener("change", render);
 
 	/* ---------- 축복·구역 입력 (방문자) ---------- */
