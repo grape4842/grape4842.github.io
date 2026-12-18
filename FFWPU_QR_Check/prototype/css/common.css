@@ -1023,3 +1023,148 @@ dialog {
 		margin: auto;
 	}
 }
+
+/* ===== 브랜드 컬러 중심 밝기 단계와 크기 구간 최종 정리 =====
+   중심 색상은 --csw_purple(#B03A9D) 하나입니다. 브랜드 컬러 자체는
+   바꾸지 않고, 흰색·검정과 섞어 밝기만 바꾼 단계만 씁니다.
+   One UI 색상 카테고리(가이드 62쪽)에 맞춘 역할:
+   주요 색상 = 브랜드 컬러 그대로(선택 항목, 주요 버튼, 입력 강조),
+   어두운 주요 색상 = 밝기를 낮춘 단계(라이트 모드 글자 버튼·선택 글자),
+   제어 활성화 색상 = 브랜드 컬러(체크박스·라디오·스위치),
+   다크 모드에서는 밝기를 높인 단계를 글자·제어에 씁니다. */
+:root {
+	--qr_theme: var(--csw_purple);
+	--qr_theme_dark: color-mix(in srgb, var(--csw_purple) 78%, #000000);
+	--qr_theme_light: color-mix(in srgb, var(--csw_purple) 65%, #FFFFFF);
+	--qr_theme_tint: light-dark(color-mix(in srgb, var(--csw_purple) 8%, #FFFFFF), color-mix(in srgb, var(--csw_purple) 35%, #000000));
+	--qr_theme_tint_strong: light-dark(color-mix(in srgb, var(--csw_purple) 22%, #FFFFFF), color-mix(in srgb, var(--csw_purple) 50%, #000000));
+	--qr_theme_on_tint: light-dark(var(--qr_theme_dark), #FFFFFF);
+	--qr_page_bg: light-dark(color-mix(in srgb, var(--csw_purple) 4%, #FFFFFF), #000000);
+	--qr_card_bg: light-dark(#FFFFFF, color-mix(in srgb, var(--csw_purple) 14%, #000000));
+	--qr_line: light-dark(color-mix(in srgb, var(--csw_purple) 22%, #FFFFFF), color-mix(in srgb, var(--csw_purple) 35%, #000000));
+}
+/* 주요 버튼은 브랜드 컬러 그대로, 흰 글자와 5.33:1입니다. */
+.primary_button {
+	background: var(--qr_theme);
+	border-color: var(--qr_theme);
+}
+/* 글자로 쓰는 테마 색은 밝기 단계로 대비 4.5:1 이상을 지킵니다. */
+.settings_item_icon,
+.stepper_button,
+button {
+	color: var(--qr_theme_on_tint);
+}
+input[type="radio"]:checked,
+input[type="checkbox"]:checked,
+.field input[type="checkbox"]:checked,
+.settings_switch_row input[type="checkbox"]:checked {
+	background: var(--qr_theme);
+	border-color: var(--qr_theme);
+}
+input[type="radio"]:checked {
+	background: var(--qr_card_bg);
+}
+input[type="radio"]:checked::after {
+	background: var(--qr_theme);
+}
+:focus-visible {
+	outline-color: var(--qr_theme);
+}
+/* 입력 요소가 부모 너비를 넘지 않게 합니다(관리자 화면 모바일 넘침 수정). */
+input,
+select,
+textarea,
+button {
+	max-width: 100%;
+	min-width: 0;
+}
+.field,
+.settings_option_label,
+.font_percent {
+	min-width: 0;
+}
+/* 다이얼로그: 폰에서는 아래에서 올라오는 시트(가이드 37·40쪽),
+   큰 화면에서는 가운데 팝업입니다. */
+dialog {
+	width: min(100%, 37.5rem);
+	margin-inline: auto;
+	animation: qr_dialog_up 0.2s ease;
+}
+@keyframes qr_dialog_up {
+	from { transform: translateY(1.5rem); opacity: 0; }
+	to { transform: translateY(0); opacity: 1; }
+}
+/* 슬라이더: 누르는 동안 손잡이가 커집니다(가이드 76쪽 Tangible). */
+input[type="range"]:active::-webkit-slider-thumb {
+	width: 2.25rem;
+	height: 2.25rem;
+}
+input[type="range"]:active::-moz-range-thumb {
+	width: 2.25rem;
+	height: 2.25rem;
+}
+/* 크기 구간 최종 규칙(가이드 12쪽 반응형, 29~34쪽 하단 바·탭).
+   Compact 600px 미만: 하단 탭 5개, 한 열.
+   Medium 600~839px(폴더블·패드 세로·모바일 가로): 옆 레일.
+   Expanded 840px 이상(패드 가로·노트북·PC): 옆 레일 + 넓은 배치.
+   옆 레일 너비를 고정합니다. 본문 너비(.content_width)를 레일이
+   그대로 받아 화면을 덮던 문제를 여기서 바로잡습니다. */
+@media (min-width: 600px) {
+	.menu_nav {
+		width: 5.5rem;
+		max-height: calc(100dvh - 2rem);
+		overflow-y: auto;
+	}
+	.menu_link {
+		min-height: 4.5rem;
+		padding: 0.5rem 0.25rem;
+		overflow-wrap: anywhere;
+	}
+	body {
+		padding-left: 7.5rem;
+	}
+	.button_row {
+		bottom: 1rem;
+	}
+}
+@media (min-width: 840px) {
+	.settings_list {
+		display: block;
+	}
+	.card_grid {
+		grid-template-columns: repeat(2, 1fr);
+	}
+	dialog {
+		width: min(60%, 37.5rem);
+	}
+}
+@media (min-width: 1200px) {
+	.card_grid {
+		grid-template-columns: repeat(3, 1fr);
+	}
+}
+/* 모바일 가로처럼 높이가 낮은 화면: 제목 여백을 줄여
+   보는 영역이 인터랙션 영역을 밀어내지 않게 합니다. */
+@media (orientation: landscape) and (max-height: 500px) {
+	.header_inner {
+		padding-top: 0.75rem;
+	}
+	.app_main {
+		padding-top: 0.75rem;
+	}
+	.app_main h1 {
+		font-size: 1.75rem;
+	}
+	.menu_link {
+		min-height: 3.5rem;
+	}
+}
+/* 목록 제목·보조 텍스트는 왼쪽 정렬(가이드 42쪽 리스트). */
+.settings_item_text {
+	align-items: flex-start;
+	text-align: left;
+}
+.field label,
+legend {
+	text-align: left;
+}
