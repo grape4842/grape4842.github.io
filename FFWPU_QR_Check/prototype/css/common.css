@@ -944,3 +944,20 @@ progress::-moz-progress-bar {
 		background: Highlight;
 	}
 }
+
+/* 최신 One UI 반영: 떠 있는 알약형 하단 탭, 포커스 블록 카드,
+   라이트 연회색 배경/흰 카드, 다크 검정 배경/어두운 회색 카드.
+   근거: 삼성 One UI 디자인 가이드 PDF와 developer.samsung.com/one-ui.
+   브랜드 컬러 --csw_purple은 변경하지 않습니다. */
+.menu_nav {
+	bottom: calc(0.75rem + env(safe-area-inset-bottom));
+	border-radius: 2rem;
+	padding-left: 0.5rem;
+	padding-right: 0.5rem;
+}
+.menu_link {
+	border-radius: 1.5rem;
+}
+body {
+	padding-bottom: 7.5rem;
+}
