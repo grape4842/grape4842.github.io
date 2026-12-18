@@ -26,10 +26,16 @@
 	--qr_pressed_scale: 0.98;
 	/* 테마 컬러는 --csw_purple(#B03A9D)을 변경하지 않고 그대로 씁니다.
 	   흰 글자와 5.33:1로 4.5:1 이상입니다. */
-	--qr_theme: var(--csw_purple);
-	--qr_theme_strong: var(--csw_purple);
-	--qr_theme_tint: light-dark(color-mix(in srgb, var(--csw_purple) 14%, #FFFFFF), color-mix(in srgb, var(--csw_purple) 28%, #000000));
-	--qr_theme_on_tint: light-dark(var(--csw_purple), #FFFFFF);
+	/* 테마 색상 하나(--qr_theme_base)를 기준으로 밝기 단계를 자동 계산합니다.
+	   관리자가 관리자 화면에서 색을 바꾸면 이 값 하나만 바뀌고 전체 UI에 반영됩니다.
+	   기본값은 브랜드 컬러 --csw_purple(#B03A9D)입니다. */
+	--qr_theme_base: var(--csw_purple);
+	--qr_theme: var(--qr_theme_base);
+	--qr_theme_strong: var(--qr_theme_base);
+	--qr_theme_dark: color-mix(in srgb, var(--qr_theme_base) 78%, #000000);
+	--qr_theme_light: color-mix(in srgb, var(--qr_theme_base) 62%, #FFFFFF);
+	--qr_theme_tint: light-dark(color-mix(in srgb, var(--qr_theme_base) 14%, #FFFFFF), color-mix(in srgb, var(--qr_theme_base) 28%, #000000));
+	--qr_theme_on_tint: light-dark(var(--qr_theme_base), #FFFFFF);
 }
 
 /* 설정 화면의 화면 모드: 기존 light-dark() 색이 이 값을 따릅니다. */
@@ -1168,3 +1174,6 @@ input[type="range"]:active::-moz-range-thumb {
 legend {
 	text-align: left;
 }
+
+/* One UI 9 경향: 굵은 슬라이더. 떠 있는 알약형 하단 탭은 위에 이미 반영했습니다. */
+input[type="range"] { height: 2.75rem; accent-color: var(--qr_theme_base); }
