@@ -273,3 +273,119 @@
 		grid-template-columns: repeat(3, 1fr);
 	}
 }
+
+/* 천력·밝기 안내 */
+.cheonryeok_line {
+	font-weight: 700;
+	color: var(--placeholder);
+}
+.boost_note {
+	color: var(--placeholder);
+	overflow-wrap: anywhere;
+}
+
+/* 방문자 추가 섹션: 축복·구역, 가족 동반, 내 정보 찾기, 패스 옮기기, 생체인증 */
+.visitor_section {
+	margin: 1.5rem 0;
+	padding: 1.25rem;
+	border-radius: var(--qr_card_radius);
+	background: var(--qr_card_bg);
+	color: var(--invert_pure_mono);
+	box-shadow: var(--qr_card_shadow);
+}
+.visitor_section h2 {
+	margin-top: 0;
+}
+.choice_fieldset {
+	border: 0;
+	margin: 1rem 0;
+	padding: 0;
+}
+.choice_list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+}
+.choice_item {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	min-height: 3rem;
+	padding: 0.5rem 1rem;
+	border-radius: var(--qr_chip_radius);
+	background: var(--qr_page_bg);
+	cursor: pointer;
+}
+.choice_item:has(input:checked) {
+	background: var(--qr_theme_tint);
+}
+.choice_item:has(input:focus-visible) {
+	outline: 3px solid var(--focus_ring);
+	outline-offset: 2px;
+}
+.choice_item input {
+	flex: none;
+	width: 1.5rem;
+	height: 1.5rem;
+	margin: 0;
+}
+.field_hint {
+	color: var(--placeholder);
+}
+.claim_code {
+	font-size: 2rem;
+	font-weight: 700;
+	letter-spacing: 0.25rem;
+	text-align: center;
+	overflow-wrap: anywhere;
+}
+.claim_code:empty {
+	display: none;
+}
+
+/* 초기 도장(로고 이미지): 달력과 도장 고르기에서 동그랗게 보여 줍니다. */
+.stamp_mark_logo {
+	border-radius: 50%;
+	object-fit: cover;
+}
+.calendar_day_attended .stamp_mark_logo {
+	width: 2.25rem;
+	height: 2.25rem;
+}
+.stamp_chip .stamp_mark_logo {
+	width: 1.75rem;
+	height: 1.75rem;
+}
+
+/* 큰 글자(125% 이상) 1열 재배치: 카드·버튼·선택지를 한 열로 쌓아
+   글자가 잘리거나 화면 밖으로 나가지 않게 합니다. */
+html[data-font-large="true"] .card_grid {
+	grid-template-columns: 1fr;
+}
+html[data-font-large="true"] .pass_actions,
+html[data-font-large="true"] .button_row {
+	flex-direction: column;
+	align-items: stretch;
+}
+html[data-font-large="true"] .pass_actions .btn,
+html[data-font-large="true"] .button_row .primary_button,
+html[data-font-large="true"] .button_row .secondary_button {
+	width: 100%;
+}
+html[data-font-large="true"] .choice_list,
+html[data-font-large="true"] .radio_group {
+	flex-direction: column;
+	align-items: stretch;
+}
+html[data-font-large="true"] .calendar_day {
+	height: auto;
+	max-height: none;
+}
+html[data-font-large="true"] .settings_item {
+	flex-wrap: wrap;
+}
+@media (prefers-reduced-motion: reduce) {
+	.home_card {
+		transition: none;
+	}
+}

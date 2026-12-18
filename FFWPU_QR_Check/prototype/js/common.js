@@ -1,67 +1,1055 @@
-// 공통 동작: 언어, 글자 크기, 화면 모드, 편의 설정을 모든 페이지에 똑같이 적용합니다.
-// 문구를 고칠 때는 각 .html 파일(공통 영역은 js/include.js)의 한국어 문구와 아래 ja 번역을 함께 고치세요.
-var i18n_ja = {
-	skip: "本文へ移動",
-	demo_badge: "QR出席試作品・デモデータ",
-	menu_label: "メインメニュー",
-	menu_home: "最初",
-	menu_visitor: "訪問者パス",
-	menu_scanner: "現場スキャナー",
-	menu_admin: "管理者名簿",
-	menu_settings: "設定",
-	footer: "試作品です。実際の個人情報を入れないでください。",
-	home_title: "QR出席試作品",
-	home_lead: "訪問者パス、現場スキャナー、管理者名簿を一度に見せる試作品です。",
-	home_visitor_desc: "入口で見せるQRと出席スタンプを確認します。",
-	home_scanner_desc: "QRを読み取って出席を処理します。デモスキャンもできます。",
-	home_admin_desc: "登録された方と累計出席を確認します。",
-	home_settings_desc: "言語、文字サイズ、画面モードを変更します。",
-	visitor_lead: "入口で下のQRを見せてください。QRには個人情報なしで出席トークンだけが入っています。",
-	visitor_select: "デモパス選択",
-	visitor_stamps: "出席スタンプ",
-	visitor_stamps_desc: "最近の出席をスタンプで表示します。",
-	scanner_lead: "行事を選んでQRをスキャンしてください。カメラがなければデモスキャンで試せます。",
-	scanner_event: "行事",
-	scanner_demo_person: "デモスキャンする方",
-	scanner_demo_button: "デモスキャン",
-	scanner_camera_button: "カメラをオン",
-	admin_lead: "電話番号は隠して表示します。CSVにも電話番号は入れません。",
-	admin_csv: "CSVダウンロード",
-	admin_reset: "デモデータ初期化",
-	admin_name: "名前",
-	admin_birth: "生年月日",
-	admin_phone: "電話番号",
-	admin_status: "状態",
-	admin_count: "累計出席",
-	admin_register: "新規登録",
-	admin_register_button: "登録する",
-	settings_lead: "変更する項目を押してください。",
-	settings_list_label: "設定項目",
-	settings_back: "設定",
-	settings_language: "言語",
-	settings_language_label: "表示言語",
-	settings_font: "文字サイズ",
-	settings_font_label: "文字サイズ段階",
-	settings_font_system: "端末に合わせる",
-	settings_font_family: "フォント",
-	settings_font_ud: "KoddiUD オンゴシック",
-	settings_mode: "画面モード",
-	settings_mode_label: "明るい画面と暗い画面",
-	settings_mode_system: "端末の設定に従う",
-	settings_mode_light: "明るく",
-	settings_mode_dark: "暗く",
-	settings_access: "便利設定",
-	settings_auto_open: "起動時にQRをすぐ表示",
-	settings_boost: "QR表示時に画面を明るく",
-	settings_vibration: "出席時に振動",
-	settings_font_hint: "100%から175%まで5%ずつ調整できます。",
-	settings_font_minus: "文字サイズを5%小さく",
-	settings_font_plus: "文字サイズを5%大きく",
-	settings_font_input: "文字サイズ（パーセント）",
-	settings_font_preview: "プレビュー：天苑宮天承大教会 礼拝案内",
-	settings_value_on: "項目中",
-	settings_value_suffix: "個オン"
+// 공통 동작: 언어(6개), 글자 크기, 화면 모드, 편의 설정, 천력, 환영 음성,
+// 생체인증(WebAuthn) 자리, 축복·구역 선택지를 모든 페이지에 똑같이 적용합니다.
+// 번역 문구는 원본 앱(FFWPU_QR_Check/apps/web-prototype/src/lib/i18n.ts)의
+// 6개 언어 문구를 가져왔고, 홈·스캐너·설정 주요 UI 문구를 같은 형식으로 더했습니다.
+// 한국어(ko)가 기본값이며, 없는 문구는 한국어로 돌아갑니다.
+var i18n = {
+	"ko": {
+		"pass_title": "디지털 출석 패스",
+		"show_qr": "아래 QR 코드를 스캐너에 보여 주세요.",
+		"brightness_hint": "잘 인식되지 않으면 화면 밝기를 높여 주세요.",
+		"qr_label": "{name}님의 출석 QR 코드",
+		"menu_stamp": "출석 도장",
+		"menu_stamp_hint": "출석한 날 달력에 찍히는 도장을 고르세요. 행사에 따로 정해진 도장이 있으면 그 도장이 찍힙니다.",
+		"close": "닫기",
+		"guide_title": "이 앱은 무엇인가요?",
+		"guide_body_1": "줄을 서거나 서명하지 않고, QR 코드만 보여 주면 출석이 끝나는 앱입니다.",
+		"guide_body_2": "스캔이 되면 이 화면이 바뀌고 환영 인사가 소리로 나옵니다.",
+		"guide_body_3": "정보를 고칠 내용이 있으면 담당자에게 말씀해 주세요. 내 정보를 지우고 싶으면 상세 메뉴의 '내 정보 삭제 요청'을 누르면 됩니다.",
+		"guide_body_4": "글자가 작으면 상세 메뉴에서 글자 크기를 키울 수 있습니다.",
+		"welcome_done": "출석이 완료되었습니다.",
+		"welcome_duplicate": "오늘은 이미 출석하셨어요.",
+		"welcome_count": "오늘로 {count}번째 출석입니다.",
+		"listen_again": "환영 인사 다시 듣기",
+		"wallet_add": "휴대폰 지갑에 추가",
+		"wallet_title": "휴대폰 지갑에 패스 넣기",
+		"wallet_body": "앱에서는 이 버튼으로 Apple 지갑이나 Google 지갑에 패스를 넣어, 앱을 열지 않고 잠금 화면에서 바로 QR을 보여 줄 수 있습니다. 이 웹 시제품에서는 동작하지 않습니다.",
+		"calendar_open": "출석 달력",
+		"calendar_prev": "이전 달",
+		"calendar_next": "다음 달",
+		"welcome_companions": "가족 {names}도 함께 출석했어요.",
+		"find_title": "내 정보 찾기",
+		"find_lead": "등록할 때 적은 이름과, 휴대폰 번호 끝 4자리 또는 생년월일을 입력해 주세요.",
+		"find_name": "이름",
+		"find_phone": "휴대폰 번호 끝 4자리",
+		"find_phone_hint": "숫자 4자리 (예: 010-1234-5678이면 5678)",
+		"find_submit": "찾기",
+		"find_error_title": "맞는 정보를 찾지 못했어요.",
+		"find_error_body": "이름과 번호를 다시 확인해 주세요.",
+		"find_attempts_left": "남은 시도 {count}회",
+		"find_method_legend": "어떻게 찾을까요?",
+		"find_method_phone": "휴대폰 번호 끝 4자리",
+		"find_method_birth": "생년월일",
+		"find_birth_legend": "생년월일",
+		"find_birth_invalid": "생년월일을 바르게 입력해 주세요. 예: 1960년 3월 5일",
+		"find_no_phone_hint": "휴대폰이 없으면 생년월일로 찾을 수 있어요.",
+		"bio_find": "지문(얼굴)으로 찾기",
+		"bio_find_hint": "이 휴대폰에서 전에 설정해 두셨다면 손가락이나 얼굴만 대면 돼요.",
+		"bio_failed": "지문(얼굴) 확인이 되지 않았어요. 이름으로 찾아 주세요.",
+		"bio_setup": "다음부터 지문(얼굴)으로 찾기",
+		"bio_setup_hint": "휴대폰을 바꾸거나 패스가 사라졌을 때, 이 휴대폰에서는 지문이나 얼굴만으로 다시 열 수 있어요. 지문 정보는 휴대폰 밖으로 나가지 않아요.",
+		"bio_setup_done": "설정했어요. 다음부터는 지문(얼굴)으로 찾을 수 있어요.",
+		"bio_setup_failed": "설정하지 못했어요. 나중에 상세 메뉴에서 다시 할 수 있어요.",
+		"bio_setup_on": "지문(얼굴)으로 찾기 설정됨",
+		"claim_title": "패스 옮기기",
+		"claim_ok": "패스를 이 휴대폰으로 옮겼어요.",
+		"claim_expired": "시간이 지난 코드예요. 담당자에게 새 QR을 부탁해 주세요.",
+		"claim_used": "이미 쓴 코드예요. 담당자에게 새 QR을 부탁해 주세요.",
+		"claim_unknown": "맞는 코드가 없어요. 담당자에게 다시 부탁해 주세요.",
+		"claim_go_find": "내 정보 찾기로 가기",
+		"find_name_required": "이름을 입력해 주세요.",
+		"find_phone_invalid": "숫자 4자리를 입력해 주세요.",
+		"find_many": "같은 정보로 등록된 분이 여러 명이에요. 안내 데스크 담당자에게 말씀해 주세요.",
+		"label_group": "소속",
+		"label_blessing": "축복",
+		"lock_body": "{count}번 연속 맞지 않아 {seconds}초 동안 찾기를 멈췄어요. 개인정보 보호를 위한 조치입니다.",
+		"attendance_count": "누적 출석 {count}회",
+		"boost_on": "QR을 보는 동안 화면이 꺼지지 않아요.",
+		"boost_low_battery": "배터리가 부족해 밝기를 올리지 않았어요.",
+		"menu_language": "언어",
+		"menu_font_size": "글자 크기",
+		"menu_font_system": "기기에 맞춤",
+		"menu_font_family": "글꼴",
+		"menu_color_mode": "화면 모드",
+		"color_mode_system": "기기 설정 따르기",
+		"color_mode_light": "밝게",
+		"color_mode_dark": "어둡게",
+		"menu_convenience": "편의 설정",
+		"auto_open_pass": "앱을 열면 바로 QR 보기",
+		"boost_brightness": "QR을 볼 때 화면을 가장 밝게 (배터리 20% 이상일 때)",
+		"vibration": "출석되면 진동으로 알리기",
+		"font_family_ud": "알아보기 쉬운 글꼴 (기본)",
+		"font_family_pretendard": "프리텐다드",
+		"back": "이전",
+		"pass_label": "디지털 출석 패스",
+		"greeting": "{name}님",
+		"onboard_heading": "QR 코드만 보여 주면 출석이 끝나요",
+		"onboard_lead": "처음 한 번만 준비하면 됩니다. 어떤 경우인지 골라 주세요.",
+		"skip": "본문으로 건너뛰기",
+		"demo_badge": "QR 출석 시제품 · 데모 데이터",
+		"menu_label": "주 메뉴",
+		"menu_home": "처음",
+		"menu_visitor": "내 출석 QR",
+		"menu_scanner": "QR 스캔",
+		"menu_admin": "출석 관리",
+		"menu_settings": "설정",
+		"footer": "시제품이라 실제 개인정보는 입력하지 마세요.",
+		"home_title": "QR 출석 시제품",
+		"home_lead": "내 출석 QR, QR 스캔, 출석 관리를 한눈에 보여 주는 시제품입니다.",
+		"home_visitor_desc": "예배당 입구에서 보여 주실 QR과 출석 도장을 확인합니다.",
+		"home_scanner_desc": "QR을 읽어 출석을 확인합니다. 시험 스캔도 할 수 있습니다.",
+		"home_admin_desc": "명단, 통계, 미출석자, 주간 출석표와 승인 절차를 확인합니다.",
+		"home_settings_desc": "언어, 글자 크기, 화면 모드를 바꿉니다.",
+		"home_field": "현장 도구",
+		"home_field_desc": "고정 장소 QR, 키오스크, 전화번호 체크인, 큰 글씨 안내를 확인합니다.",
+		"visitor_lead": "예배당 입구에서 아래 QR을 보여 주세요. QR에는 개인정보가 담기지 않고 출석 확인용 토큰만 들어 있습니다.",
+		"visitor_select": "데모 패스 선택",
+		"visitor_stamps": "출석 달력",
+		"visitor_stamps_desc": "출석한 날에 도장이 찍혀 있습니다.",
+		"visitor_stamp_choice": "출석 도장 고르기",
+		"scanner_lead": "예배·모임을 고르고 QR을 스캔하세요. 카메라가 없으면 시험 스캔으로 확인할 수 있습니다.",
+		"scanner_event": "행사",
+		"scanner_demo_person": "시험 삼아 출석 처리할 분",
+		"scanner_demo_button": "시험 스캔",
+		"scanner_camera_button": "카메라 켜기",
+		"scanner_camera_off": "카메라 끄기",
+		"admin_lead": "전화번호는 일부만 보여 줍니다. CSV 파일에도 전화번호는 넣지 않습니다.",
+		"admin_csv": "CSV 내려받기",
+		"admin_reset": "데모 데이터 초기화",
+		"admin_name": "이름",
+		"admin_birth": "생년월일",
+		"admin_phone": "전화번호",
+		"admin_status": "상태",
+		"admin_count": "누적 출석",
+		"admin_register": "새로 등록",
+		"admin_register_button": "등록하기",
+		"settings_lead": "바꿀 항목을 눌러 주세요.",
+		"settings_list_label": "설정 항목",
+		"settings_back": "설정",
+		"settings_language": "언어",
+		"settings_font": "글자 크기",
+		"settings_font_system": "기기에 맞춤",
+		"settings_font_family": "글꼴",
+		"settings_font_ud": "KoddiUD 온고딕",
+		"settings_mode": "화면 모드",
+		"settings_mode_system": "기기 설정 따르기",
+		"settings_mode_light": "밝게",
+		"settings_mode_dark": "어둡게",
+		"settings_access": "편의 설정",
+		"settings_auto_open": "실행 시 QR 바로 보기",
+		"settings_boost": "QR 볼 때 화면 밝게",
+		"settings_vibration": "출석 시 진동",
+		"settings_font_hint": "100%부터 175%까지 5%씩 조절할 수 있습니다.",
+		"settings_font_preview": "미리 보기: 천원궁 천승대교회 예배 안내",
+		"settings_saved": "설정을 저장했습니다.",
+		"font_reset": "글자 크기 초기화",
+		"guide_open": "이용 안내",
+		"wallet_open": "휴대폰 지갑에 넣기",
+		"cheonryeok_today": "오늘은 {date}입니다.",
+		"bio_title": "생체인증",
+		"bio_unregister": "생체인증 해제",
+		"bio_unregistered": "생체인증을 해제했습니다.",
+		"bio_unsupported": "이 기기·브라우저에서는 생체인증을 쓸 수 없습니다. HTTPS(또는 localhost)와 지문·얼굴 인증이 필요합니다. 이름으로 찾기를 이용해 주세요.",
+		"bio_none": "등록된 생체인증이 없습니다.",
+		"find_found": "{name}님의 패스를 찾았습니다.",
+		"claim_issue": "옮기기 코드 발급",
+		"claim_issue_hint": "새 휴대폰에서 아래 코드를 10분 안에 입력하면 패스를 옮길 수 있습니다. 코드는 한 번만 쓸 수 있습니다.",
+		"claim_input_label": "옮기기 코드 입력",
+		"claim_submit": "코드로 패스 옮기기",
+		"claim_issued": "코드를 발급했습니다. {time}까지 유효합니다.",
+		"family_title": "가족 동반 출석",
+		"family_desc": "함께 출석 처리할 가족을 고르면, 내 QR을 스캔할 때 그 가족도 같은 행사에 출석 처리됩니다.",
+		"family_save": "가족 동반 저장",
+		"family_saved": "가족 동반 출석을 저장했습니다.",
+		"blessing_zone_title": "축복·구역 입력",
+		"zone_label": "구역",
+		"zone_none": "구역 안 고름",
+		"blessing_status": "식구 여부",
+		"save": "저장",
+		"saved": "저장했습니다.",
+		"auto_mode": "자동 모드 (연속 스캔)",
+		"auto_mode_hint": "자동 모드에서는 출석 처리 뒤에도 카메라가 켜진 채 다음 QR을 기다립니다. 끄면 한 번 처리한 뒤 카메라가 꺼집니다.",
+		"auto_ready": "다음 QR을 비춰 주세요. (연속 스캔 {count}건 처리)",
+		"stamp_logo": "기본 도장",
+		"field_title": "현장 도구",
+		"big_text": "큰 글씨 모드",
+		"voice_listen": "음성으로 듣기"
+	},
+	"en": {
+		"pass_title": "Digital Attendance Pass",
+		"show_qr": "Please show this QR code to the scanner.",
+		"brightness_hint": "If it doesn't scan, turn up your screen brightness.",
+		"qr_label": "Attendance QR code for {name}",
+		"menu_stamp": "Attendance stamp",
+		"menu_stamp_hint": "Choose the stamp for days you attend. If an event has its own stamp, that one is used.",
+		"close": "Close",
+		"guide_title": "What is this app?",
+		"guide_body_1": "Check in without lining up or signing—just show your QR code.",
+		"guide_body_2": "When scanned, this screen changes and a welcome message is spoken.",
+		"guide_body_3": "To change your information, please ask a staff member. To delete it, tap 'Request deletion of my information' in the menu.",
+		"guide_body_4": "If the text is too small, increase the text size in More options.",
+		"welcome_done": "You're checked in.",
+		"welcome_duplicate": "You've already checked in today.",
+		"welcome_count": "This is check-in number {count}.",
+		"listen_again": "Play welcome message again",
+		"wallet_add": "Add to phone wallet",
+		"wallet_title": "Add your pass to your wallet",
+		"wallet_body": "In the app, this button adds your pass to Apple Wallet or Google Wallet so you can show the QR from the lock screen without opening the app. It doesn't work in this web prototype.",
+		"calendar_open": "Attendance calendar",
+		"calendar_prev": "Previous month",
+		"calendar_next": "Next month",
+		"welcome_companions": "{names} also checked in with you.",
+		"find_title": "Find my info",
+		"find_lead": "Enter the name you registered with, plus the last 4 digits of your phone or your date of birth.",
+		"find_name": "Name",
+		"find_phone": "Last 4 digits of phone",
+		"find_phone_hint": "4 digits (e.g. 5678 for 010-1234-5678)",
+		"find_submit": "Find",
+		"find_error_title": "We couldn't find a match.",
+		"find_error_body": "Please check your name and number.",
+		"find_attempts_left": "{count} tries left",
+		"find_method_legend": "How would you like to find it?",
+		"find_method_phone": "Last 4 digits of your phone",
+		"find_method_birth": "Date of birth",
+		"find_birth_legend": "Date of birth",
+		"find_birth_invalid": "Please enter a valid date of birth.",
+		"find_no_phone_hint": "No phone? You can use your date of birth.",
+		"bio_find": "Find with fingerprint (face)",
+		"bio_find_hint": "If you set it up on this phone before, just use your finger or face.",
+		"bio_failed": "Fingerprint (face) check failed. Please find by name.",
+		"bio_setup": "Use fingerprint (face) next time",
+		"bio_setup_hint": "If your pass disappears, you can open it again on this phone with just your fingerprint or face. Your fingerprint never leaves the phone.",
+		"bio_setup_done": "Done. Next time you can use your fingerprint (face).",
+		"bio_setup_failed": "Couldn't set it up. You can try again later from the menu.",
+		"bio_setup_on": "Fingerprint (face) is set up",
+		"claim_title": "Move pass",
+		"claim_ok": "Your pass is now on this phone.",
+		"claim_expired": "This code has expired. Please ask a staff member for a new QR.",
+		"claim_used": "This code was already used. Please ask a staff member for a new QR.",
+		"claim_unknown": "Code not found. Please ask a staff member again.",
+		"claim_go_find": "Go to find my info",
+		"find_name_required": "Please enter your name.",
+		"find_phone_invalid": "Please enter 4 digits.",
+		"find_many": "More than one person matches. Please ask at the help desk.",
+		"label_group": "Group",
+		"label_blessing": "Blessing",
+		"lock_body": "After {count} misses in a row, search is paused for {seconds} seconds to protect personal information.",
+		"attendance_count": "{count} check-ins so far",
+		"boost_on": "Your screen stays on while the QR is shown.",
+		"boost_low_battery": "Battery is low, so brightness wasn't raised.",
+		"menu_language": "Language",
+		"menu_font_size": "Text size",
+		"menu_font_system": "Match device",
+		"menu_font_family": "Font",
+		"menu_color_mode": "Display mode",
+		"color_mode_system": "Match device",
+		"color_mode_light": "Light",
+		"color_mode_dark": "Dark",
+		"menu_convenience": "Convenience",
+		"auto_open_pass": "Show the QR as soon as the app opens",
+		"boost_brightness": "Max brightness while showing the QR (battery 20% or more)",
+		"vibration": "Vibrate when you're checked in",
+		"font_family_ud": "Easy-to-read font (default)",
+		"font_family_pretendard": "Pretendard",
+		"back": "Back",
+		"pass_label": "Digital Attendance Pass",
+		"greeting": "{name}",
+		"onboard_heading": "Just show your QR code to check in",
+		"onboard_lead": "You only need to set this up once. Choose what fits you.",
+		"skip": "Skip to main content",
+		"demo_badge": "QR attendance prototype · Demo data",
+		"menu_label": "Main menu",
+		"menu_home": "Home",
+		"menu_visitor": "My attendance QR",
+		"menu_scanner": "QR scan",
+		"menu_admin": "Attendance admin",
+		"menu_settings": "Settings",
+		"footer": "Prototype: please do not enter real personal information.",
+		"home_title": "QR Attendance Prototype",
+		"home_lead": "A prototype showing your attendance QR, QR scanning, and attendance admin at a glance.",
+		"home_visitor_desc": "See the QR to show at the entrance and your attendance stamps.",
+		"home_scanner_desc": "Scan a QR to check attendance. Test scans are available.",
+		"home_admin_desc": "See the roster, statistics, absentees, weekly table, and approvals.",
+		"home_settings_desc": "Change language, text size, and display mode.",
+		"home_field": "Field tools",
+		"home_field_desc": "Place QR, kiosk, phone check-in, and large-text guidance.",
+		"visitor_lead": "Please show the QR below at the entrance. It contains only an attendance token, no personal information.",
+		"visitor_select": "Choose a demo pass",
+		"visitor_stamps": "Attendance calendar",
+		"visitor_stamps_desc": "Days you attended are stamped.",
+		"visitor_stamp_choice": "Choose your attendance stamp",
+		"scanner_lead": "Choose a service or meeting and scan a QR. Without a camera, use a test scan.",
+		"scanner_event": "Event",
+		"scanner_demo_person": "Person for a test check-in",
+		"scanner_demo_button": "Test scan",
+		"scanner_camera_button": "Turn camera on",
+		"scanner_camera_off": "Turn camera off",
+		"admin_lead": "Phone numbers are partly hidden and excluded from CSV.",
+		"admin_csv": "Download CSV",
+		"admin_reset": "Reset demo data",
+		"admin_name": "Name",
+		"admin_birth": "Date of birth",
+		"admin_phone": "Phone",
+		"admin_status": "Status",
+		"admin_count": "Total check-ins",
+		"admin_register": "New registration",
+		"admin_register_button": "Register",
+		"settings_lead": "Tap an item to change it.",
+		"settings_list_label": "Settings items",
+		"settings_back": "Settings",
+		"settings_language": "Language",
+		"settings_font": "Text size",
+		"settings_font_system": "Match device",
+		"settings_font_family": "Font",
+		"settings_font_ud": "KoddiUD OnGothic",
+		"settings_mode": "Display mode",
+		"settings_mode_system": "Match device",
+		"settings_mode_light": "Light",
+		"settings_mode_dark": "Dark",
+		"settings_access": "Convenience",
+		"settings_auto_open": "Show QR when the app opens",
+		"settings_boost": "Brighten screen while showing QR",
+		"settings_vibration": "Vibrate on check-in",
+		"settings_font_hint": "Adjust from 100% to 175% in 5% steps.",
+		"settings_font_preview": "Preview: Cheonwon-gung Cheonseungdae Church service guide",
+		"settings_saved": "Settings saved.",
+		"font_reset": "Reset text size",
+		"guide_open": "How to use",
+		"wallet_open": "Add to phone wallet",
+		"cheonryeok_today": "Today is {date}.",
+		"bio_title": "Biometrics",
+		"bio_unregister": "Remove biometrics",
+		"bio_unregistered": "Biometrics removed.",
+		"bio_unsupported": "Biometrics isn't available on this device/browser. It needs HTTPS (or localhost) and fingerprint/face unlock. Please find by name.",
+		"bio_none": "No biometrics registered yet.",
+		"find_found": "Found the pass for {name}.",
+		"claim_issue": "Issue a transfer code",
+		"claim_issue_hint": "Enter this code on the new phone within 10 minutes to move the pass. It can be used once.",
+		"claim_input_label": "Enter transfer code",
+		"claim_submit": "Move pass with code",
+		"claim_issued": "Code issued. Valid until {time}.",
+		"family_title": "Family companion check-in",
+		"family_desc": "Choose family members to check in with you; when your QR is scanned, they are checked in to the same event.",
+		"family_save": "Save family companions",
+		"family_saved": "Family companions saved.",
+		"blessing_zone_title": "Blessing and zone",
+		"zone_label": "Zone",
+		"zone_none": "No zone",
+		"blessing_status": "Membership / blessing",
+		"save": "Save",
+		"saved": "Saved.",
+		"auto_mode": "Auto mode (continuous scan)",
+		"auto_mode_hint": "In auto mode the camera stays on for the next QR after each check-in. When off, the camera stops after one scan.",
+		"auto_ready": "Show the next QR. ({count} scanned in a row)",
+		"stamp_logo": "Default stamp",
+		"field_title": "Field tools",
+		"big_text": "Large text mode",
+		"voice_listen": "Listen"
+	},
+	"ja": {
+		"pass_title": "デジタル出席パス",
+		"show_qr": "下のQRコードをスキャナーにお見せください。",
+		"brightness_hint": "読み取れない場合は画面を明るくしてください。",
+		"qr_label": "{name}様の出席QRコード",
+		"menu_stamp": "出席スタンプ",
+		"menu_stamp_hint": "出席した日にカレンダーに押すスタンプを選んでください。行事に決まったスタンプがあれば、そちらが押されます。",
+		"close": "閉じる",
+		"guide_title": "このアプリについて",
+		"guide_body_1": "列に並んだり署名したりせず、QRコードを見せるだけで出席が完了します。",
+		"guide_body_2": "読み取られるとこの画面が切り替わり、歓迎のあいさつが音声で流れます。",
+		"guide_body_3": "情報の変更は担当者にお申し付けください。削除したい場合はメニューの「自分の情報の削除を依頼」を押してください。",
+		"guide_body_4": "文字が小さい場合は、詳細メニューで文字を大きくできます。",
+		"welcome_done": "出席が完了しました。",
+		"welcome_duplicate": "本日はすでに出席済みです。",
+		"welcome_count": "今回で{count}回目の出席です。",
+		"listen_again": "あいさつをもう一度聞く",
+		"wallet_add": "ウォレットに追加",
+		"wallet_title": "パスをウォレットに追加",
+		"wallet_body": "アプリではこのボタンでApple ウォレットやGoogle ウォレットにパスを追加でき、アプリを開かずにロック画面からQRを見せられます。このウェブ試作品では動作しません。",
+		"calendar_open": "出席カレンダー",
+		"calendar_prev": "前の月",
+		"calendar_next": "次の月",
+		"welcome_companions": "ご家族の{names}さんも一緒に出席しました。",
+		"find_title": "自分の情報を探す",
+		"find_lead": "登録した名前と、携帯番号の下4桁または生年月日を入力してください。",
+		"find_name": "名前",
+		"find_phone": "携帯番号の下4桁",
+		"find_phone_hint": "数字4桁（例：010-1234-5678なら5678）",
+		"find_submit": "探す",
+		"find_error_title": "一致する情報が見つかりませんでした。",
+		"find_error_body": "名前と番号をもう一度確認してください。",
+		"find_attempts_left": "残り{count}回",
+		"find_method_legend": "どの方法で探しますか？",
+		"find_method_phone": "携帯番号の下4桁",
+		"find_method_birth": "生年月日",
+		"find_birth_legend": "生年月日",
+		"find_birth_invalid": "正しい生年月日を入力してください。",
+		"find_no_phone_hint": "携帯電話がない方は生年月日で探せます。",
+		"bio_find": "指紋（顔）で探す",
+		"bio_find_hint": "この携帯で以前設定した方は、指や顔をかざすだけです。",
+		"bio_failed": "指紋（顔）の確認ができませんでした。お名前で探してください。",
+		"bio_setup": "次回から指紋（顔）で探す",
+		"bio_setup_hint": "パスが消えても、この携帯なら指紋や顔だけで再び開けます。指紋情報は携帯の外に出ません。",
+		"bio_setup_done": "設定しました。次回から指紋（顔）で探せます。",
+		"bio_setup_failed": "設定できませんでした。後でメニューから再度お試しください。",
+		"bio_setup_on": "指紋（顔）で探す設定済み",
+		"claim_title": "パスの移動",
+		"claim_ok": "パスをこの携帯に移しました。",
+		"claim_expired": "期限切れのコードです。担当者に新しいQRを依頼してください。",
+		"claim_used": "使用済みのコードです。担当者に新しいQRを依頼してください。",
+		"claim_unknown": "該当するコードがありません。担当者にもう一度依頼してください。",
+		"claim_go_find": "自分の情報を探すへ",
+		"find_name_required": "名前を入力してください。",
+		"find_phone_invalid": "数字4桁を入力してください。",
+		"find_many": "同じ情報の方が複数います。案内デスクの担当者にお声がけください。",
+		"label_group": "所属",
+		"label_blessing": "祝福",
+		"lock_body": "{count}回続けて一致しなかったため、{seconds}秒間検索を止めました。個人情報保護のための措置です。",
+		"attendance_count": "累計出席 {count}回",
+		"boost_on": "QR表示中は画面が消えません。",
+		"boost_low_battery": "バッテリー残量が少ないため、明るさは上げていません。",
+		"menu_language": "言語",
+		"menu_font_size": "文字の大きさ",
+		"menu_font_system": "端末の設定に合わせる",
+		"menu_font_family": "フォント",
+		"menu_color_mode": "画面モード",
+		"color_mode_system": "端末の設定に合わせる",
+		"color_mode_light": "ライト",
+		"color_mode_dark": "ダーク",
+		"menu_convenience": "便利機能",
+		"auto_open_pass": "アプリを開いたらすぐQRを表示",
+		"boost_brightness": "QR表示中は画面を最大の明るさに（バッテリー20%以上のとき）",
+		"vibration": "出席したら振動で知らせる",
+		"font_family_ud": "読みやすいフォント (標準)",
+		"font_family_pretendard": "Pretendard",
+		"back": "戻る",
+		"pass_label": "デジタル出席パス",
+		"greeting": "{name}様",
+		"onboard_heading": "QRコードを見せるだけで出席完了",
+		"onboard_lead": "準備は最初の一度だけです。当てはまるものを選んでください。",
+		"skip": "本文へ移動",
+		"demo_badge": "QR出席試作品・デモデータ",
+		"menu_label": "メインメニュー",
+		"menu_home": "最初",
+		"menu_visitor": "訪問者パス",
+		"menu_scanner": "現場スキャナー",
+		"menu_admin": "管理者名簿",
+		"menu_settings": "設定",
+		"footer": "試作品です。実際の個人情報を入れないでください。",
+		"home_title": "QR出席試作品",
+		"home_lead": "訪問者パス、現場スキャナー、管理者名簿を一度に見せる試作品です。",
+		"home_visitor_desc": "入口で見せるQRと出席スタンプを確認します。",
+		"home_scanner_desc": "QRを読み取って出席を処理します。デモスキャンもできます。",
+		"home_admin_desc": "登録された方と累計出席を確認します。",
+		"home_settings_desc": "言語、文字サイズ、画面モードを変更します。",
+		"home_field": "現場ツール",
+		"home_field_desc": "固定場所QR、キオスク、電話番号チェックイン、大きな文字案内を確認します。",
+		"visitor_lead": "入口で下のQRを見せてください。QRには個人情報なしで出席トークンだけが入っています。",
+		"visitor_select": "デモパス選択",
+		"visitor_stamps": "出席スタンプ",
+		"visitor_stamps_desc": "最近の出席をスタンプで表示します。",
+		"visitor_stamp_choice": "出席スタンプを選ぶ",
+		"scanner_lead": "行事を選んでQRをスキャンしてください。カメラがなければデモスキャンで試せます。",
+		"scanner_event": "行事",
+		"scanner_demo_person": "デモスキャンする方",
+		"scanner_demo_button": "デモスキャン",
+		"scanner_camera_button": "カメラをオン",
+		"scanner_camera_off": "カメラをオフ",
+		"admin_lead": "電話番号は隠して表示します。CSVにも電話番号は入れません。",
+		"admin_csv": "CSVダウンロード",
+		"admin_reset": "デモデータ初期化",
+		"admin_name": "名前",
+		"admin_birth": "生年月日",
+		"admin_phone": "電話番号",
+		"admin_status": "状態",
+		"admin_count": "累計出席",
+		"admin_register": "新規登録",
+		"admin_register_button": "登録する",
+		"settings_lead": "変更する項目を押してください。",
+		"settings_list_label": "設定項目",
+		"settings_back": "設定",
+		"settings_language": "言語",
+		"settings_font": "文字サイズ",
+		"settings_font_system": "端末に合わせる",
+		"settings_font_family": "フォント",
+		"settings_font_ud": "KoddiUD オンゴシック",
+		"settings_mode": "画面モード",
+		"settings_mode_system": "端末の設定に従う",
+		"settings_mode_light": "明るく",
+		"settings_mode_dark": "暗く",
+		"settings_access": "便利設定",
+		"settings_auto_open": "起動時にQRをすぐ表示",
+		"settings_boost": "QR表示時に画面を明るく",
+		"settings_vibration": "出席時に振動",
+		"settings_font_hint": "100%から175%まで5%ずつ調整できます。",
+		"settings_font_preview": "プレビュー：天苑宮天承大教会 礼拝案内",
+		"settings_saved": "設定を保存しました。",
+		"font_reset": "文字サイズを初期化",
+		"guide_open": "利用案内",
+		"wallet_open": "携帯ウォレットに追加",
+		"cheonryeok_today": "今日は{date}です。",
+		"bio_title": "生体認証",
+		"bio_unregister": "生体認証を解除",
+		"bio_unregistered": "生体認証を解除しました。",
+		"bio_unsupported": "この端末・ブラウザでは生体認証を使えません。HTTPS（またはlocalhost）と指紋・顔認証が必要です。名前で探してください。",
+		"bio_none": "登録された生体認証はありません。",
+		"find_found": "{name}さんのパスを見つけました。",
+		"claim_issue": "移行コードを発行",
+		"claim_issue_hint": "新しい携帯で10分以内に下のコードを入力するとパスを移せます。コードは一度だけ使えます。",
+		"claim_input_label": "移行コード入力",
+		"claim_submit": "コードでパスを移す",
+		"claim_issued": "コードを発行しました。{time}まで有効です。",
+		"family_title": "家族同伴出席",
+		"family_desc": "一緒に処理する家族を選ぶと、自分のQRをスキャンしたとき同じ行事に出席処理されます。",
+		"family_save": "家族同伴を保存",
+		"family_saved": "家族同伴出席を保存しました。",
+		"blessing_zone_title": "祝福・区域入力",
+		"zone_label": "区域",
+		"zone_none": "区域を選ばない",
+		"blessing_status": "食口かどうか",
+		"save": "保存",
+		"saved": "保存しました。",
+		"auto_mode": "自動モード（連続スキャン）",
+		"auto_mode_hint": "自動モードでは処理後もカメラが次のQRを待ちます。オフでは一度処理するとカメラが止まります。",
+		"auto_ready": "次のQRをかざしてください。（連続{count}件処理）",
+		"stamp_logo": "基本スタンプ",
+		"field_title": "現場ツール",
+		"big_text": "大きな文字モード",
+		"voice_listen": "音声で聞く"
+	},
+	"zh-TW": {
+		"pass_title": "數位簽到證",
+		"show_qr": "請將下方 QR 碼出示給掃描人員。",
+		"brightness_hint": "若無法辨識，請調高螢幕亮度。",
+		"qr_label": "{name} 的簽到 QR 碼",
+		"menu_stamp": "出席印章",
+		"menu_stamp_hint": "請選擇出席日在月曆上蓋的印章。活動若有指定印章，會使用該印章。",
+		"close": "關閉",
+		"guide_title": "這是什麼應用程式？",
+		"guide_body_1": "不用排隊或簽名，只要出示 QR 碼就能完成簽到。",
+		"guide_body_2": "掃描後畫面會切換，並以語音播放歡迎詞。",
+		"guide_body_3": "如需修改資料，請洽工作人員。若想刪除資料，請在選單中點選「申請刪除我的資料」。",
+		"guide_body_4": "文字太小時，可在更多選項中放大文字。",
+		"welcome_done": "簽到完成。",
+		"welcome_duplicate": "您今天已經簽到過了。",
+		"welcome_count": "這是您第 {count} 次簽到。",
+		"listen_again": "再聽一次歡迎詞",
+		"wallet_add": "加入手機錢包",
+		"wallet_title": "將簽到證加入錢包",
+		"wallet_body": "在應用程式中，按此按鈕可將簽到證加入 Apple 錢包或 Google 錢包，不必開啟應用程式即可在鎖定畫面出示 QR 碼。此網頁試作版無法使用。",
+		"calendar_open": "簽到月曆",
+		"calendar_prev": "上個月",
+		"calendar_next": "下個月",
+		"welcome_companions": "家人 {names} 也一起完成簽到。",
+		"find_title": "尋找我的資料",
+		"find_lead": "請輸入登記時的姓名，以及手機號碼末 4 碼或出生日期。",
+		"find_name": "姓名",
+		"find_phone": "手機號碼末 4 碼",
+		"find_phone_hint": "4 位數字（例：010-1234-5678 請輸入 5678）",
+		"find_submit": "尋找",
+		"find_error_title": "找不到相符的資料。",
+		"find_error_body": "請再次確認姓名與號碼。",
+		"find_attempts_left": "剩餘 {count} 次",
+		"find_method_legend": "要用什麼方式查詢？",
+		"find_method_phone": "手機號碼末4碼",
+		"find_method_birth": "出生日期",
+		"find_birth_legend": "出生日期",
+		"find_birth_invalid": "請輸入正確的出生日期。",
+		"find_no_phone_hint": "沒有手機也可以用出生日期查詢。",
+		"bio_find": "用指紋（臉部）查詢",
+		"bio_find_hint": "如果之前在這支手機設定過，只要用手指或臉部即可。",
+		"bio_failed": "指紋（臉部）驗證失敗，請用姓名查詢。",
+		"bio_setup": "下次用指紋（臉部）查詢",
+		"bio_setup_hint": "通行證不見時，在這支手機上只要用指紋或臉部就能再次開啟。指紋資料不會離開手機。",
+		"bio_setup_done": "已設定。下次可以用指紋（臉部）查詢。",
+		"bio_setup_failed": "無法設定，之後可在選單中再試一次。",
+		"bio_setup_on": "已設定指紋（臉部）查詢",
+		"claim_title": "移動通行證",
+		"claim_ok": "通行證已移到這支手機。",
+		"claim_expired": "此代碼已過期，請向工作人員索取新的 QR 碼。",
+		"claim_used": "此代碼已使用過，請向工作人員索取新的 QR 碼。",
+		"claim_unknown": "找不到此代碼，請再向工作人員索取。",
+		"claim_go_find": "前往查詢我的資料",
+		"find_name_required": "請輸入姓名。",
+		"find_phone_invalid": "請輸入 4 位數字。",
+		"find_many": "有多位相同資料的登記者。請洽詢服務台人員。",
+		"label_group": "所屬",
+		"label_blessing": "祝福",
+		"lock_body": "連續 {count} 次不符，已暫停尋找 {seconds} 秒。這是為了保護個人資料。",
+		"attendance_count": "累計簽到 {count} 次",
+		"boost_on": "顯示 QR 碼時螢幕不會關閉。",
+		"boost_low_battery": "電量不足，未調高亮度。",
+		"menu_language": "語言",
+		"menu_font_size": "文字大小",
+		"menu_font_system": "依裝置設定",
+		"menu_font_family": "字型",
+		"menu_color_mode": "顯示模式",
+		"color_mode_system": "依裝置設定",
+		"color_mode_light": "淺色",
+		"color_mode_dark": "深色",
+		"menu_convenience": "便利設定",
+		"auto_open_pass": "開啟應用程式時直接顯示 QR 碼",
+		"boost_brightness": "顯示 QR 碼時調到最亮（電量 20% 以上時）",
+		"vibration": "簽到完成時震動提示",
+		"font_family_ud": "易讀字型 (預設)",
+		"font_family_pretendard": "Pretendard",
+		"back": "上一步",
+		"pass_label": "數位簽到證",
+		"greeting": "{name}",
+		"onboard_heading": "只要出示 QR 碼就能完成簽到",
+		"onboard_lead": "只需設定一次。請選擇符合您的情況。",
+		"skip": "跳至主要內容",
+		"demo_badge": "QR 出席原型・示範資料",
+		"menu_label": "主選單",
+		"menu_home": "首頁",
+		"menu_visitor": "我的出席 QR",
+		"menu_scanner": "QR 掃描",
+		"menu_admin": "出席管理",
+		"menu_settings": "設定",
+		"footer": "此為原型，請勿輸入真實個人資料。",
+		"home_title": "QR 出席原型",
+		"home_lead": "一次呈現我的出席 QR、QR 掃描與出席管理的原型。",
+		"home_visitor_desc": "查看在入口出示的 QR 與出席印章。",
+		"home_scanner_desc": "掃描 QR 確認出席，也可試掃。",
+		"home_admin_desc": "查看名單、統計、未出席者、週出席表與核准程序。",
+		"home_settings_desc": "變更語言、文字大小與顯示模式。",
+		"home_field": "現場工具",
+		"home_field_desc": "固定地點 QR、自助機、電話號碼簽到與大字指引。",
+		"visitor_lead": "請在入口出示下方 QR。QR 只含出席權杖，不含個人資料。",
+		"visitor_select": "選擇示範通行證",
+		"visitor_stamps": "出席月曆",
+		"visitor_stamps_desc": "出席的日子會蓋上印章。",
+		"visitor_stamp_choice": "選擇出席印章",
+		"scanner_lead": "選擇禮拜或聚會並掃描 QR。沒有相機可用試掃。",
+		"scanner_event": "活動",
+		"scanner_demo_person": "試掃簽到的人",
+		"scanner_demo_button": "試掃",
+		"scanner_camera_button": "開啟相機",
+		"scanner_camera_off": "關閉相機",
+		"admin_lead": "電話號碼部分隱藏，CSV 也不含電話號碼。",
+		"admin_csv": "下載 CSV",
+		"admin_reset": "重設示範資料",
+		"admin_name": "姓名",
+		"admin_birth": "出生日期",
+		"admin_phone": "電話號碼",
+		"admin_status": "狀態",
+		"admin_count": "累計出席",
+		"admin_register": "新登記",
+		"admin_register_button": "登記",
+		"settings_lead": "點按要變更的項目。",
+		"settings_list_label": "設定項目",
+		"settings_back": "設定",
+		"settings_language": "語言",
+		"settings_font": "文字大小",
+		"settings_font_system": "配合裝置",
+		"settings_font_family": "字體",
+		"settings_font_ud": "KoddiUD OnGothic",
+		"settings_mode": "顯示模式",
+		"settings_mode_system": "配合裝置設定",
+		"settings_mode_light": "淺色",
+		"settings_mode_dark": "深色",
+		"settings_access": "便利設定",
+		"settings_auto_open": "開啟時直接顯示 QR",
+		"settings_boost": "顯示 QR 時提高螢幕亮度",
+		"settings_vibration": "出席時震動",
+		"settings_font_hint": "可從 100% 到 175%，每次 5%。",
+		"settings_font_preview": "預覽：天苑宮天承大教會禮拜指引",
+		"settings_saved": "已儲存設定。",
+		"font_reset": "重設文字大小",
+		"guide_open": "使用說明",
+		"wallet_open": "加入手機錢包",
+		"cheonryeok_today": "今天是 {date}。",
+		"bio_title": "生物辨識",
+		"bio_unregister": "解除生物辨識",
+		"bio_unregistered": "已解除生物辨識。",
+		"bio_unsupported": "此裝置・瀏覽器無法使用生物辨識。需要 HTTPS（或 localhost）與指紋・臉部解鎖。請用姓名尋找。",
+		"bio_none": "尚未登記生物辨識。",
+		"find_found": "已找到 {name} 的通行證。",
+		"claim_issue": "發行移轉代碼",
+		"claim_issue_hint": "在新手機 10 分鐘內輸入下方代碼即可移轉通行證。代碼只能用一次。",
+		"claim_input_label": "輸入移轉代碼",
+		"claim_submit": "用代碼移轉通行證",
+		"claim_issued": "已發行代碼，有效至 {time}。",
+		"family_title": "家人陪同出席",
+		"family_desc": "選擇一起簽到的家人；掃描您的 QR 時，他們也會簽到同一活動。",
+		"family_save": "儲存陪同家人",
+		"family_saved": "已儲存陪同家人。",
+		"blessing_zone_title": "祝福・區域輸入",
+		"zone_label": "區域",
+		"zone_none": "不選區域",
+		"blessing_status": "成員／祝福狀態",
+		"save": "儲存",
+		"saved": "已儲存。",
+		"auto_mode": "自動模式（連續掃描）",
+		"auto_mode_hint": "自動模式下處理後相機仍開啟等待下一個 QR。關閉時掃描一次後相機停止。",
+		"auto_ready": "請出示下一個 QR。（已連續處理 {count} 件）",
+		"stamp_logo": "預設印章",
+		"field_title": "現場工具",
+		"big_text": "大字模式",
+		"voice_listen": "語音聆聽"
+	},
+	"zh-CN": {
+		"pass_title": "数字签到证",
+		"show_qr": "请将下方二维码出示给扫描人员。",
+		"brightness_hint": "如无法识别，请调高屏幕亮度。",
+		"qr_label": "{name} 的签到二维码",
+		"menu_stamp": "出席印章",
+		"menu_stamp_hint": "请选择出席日在日历上盖的印章。活动如有指定印章，会使用该印章。",
+		"close": "关闭",
+		"guide_title": "这是什么应用？",
+		"guide_body_1": "无需排队或签名，出示二维码即可完成签到。",
+		"guide_body_2": "扫描后画面会切换，并语音播放欢迎词。",
+		"guide_body_3": "如需修改信息，请联系工作人员。若想删除信息，请在菜单中点击“申请删除我的信息”。",
+		"guide_body_4": "文字太小时，可在更多选项中放大文字。",
+		"welcome_done": "签到完成。",
+		"welcome_duplicate": "您今天已经签到过了。",
+		"welcome_count": "这是您第 {count} 次签到。",
+		"listen_again": "再听一次欢迎词",
+		"wallet_add": "添加到手机钱包",
+		"wallet_title": "将签到证添加到钱包",
+		"wallet_body": "在应用中，按此按钮可将签到证添加到 Apple 钱包或 Google 钱包，无需打开应用即可在锁屏界面出示二维码。此网页试作版无法使用。",
+		"calendar_open": "签到日历",
+		"calendar_prev": "上个月",
+		"calendar_next": "下个月",
+		"welcome_companions": "家人 {names} 也一起完成签到。",
+		"find_title": "查找我的资料",
+		"find_lead": "请输入登记时的姓名，以及手机号码后 4 位或出生日期。",
+		"find_name": "姓名",
+		"find_phone": "手机号码后 4 位",
+		"find_phone_hint": "4 位数字（例：010-1234-5678 请输入 5678）",
+		"find_submit": "查找",
+		"find_error_title": "找不到相符的资料。",
+		"find_error_body": "请再次确认姓名与号码。",
+		"find_attempts_left": "剩余 {count} 次",
+		"find_method_legend": "要用什么方式查找？",
+		"find_method_phone": "手机号码后4位",
+		"find_method_birth": "出生日期",
+		"find_birth_legend": "出生日期",
+		"find_birth_invalid": "请输入正确的出生日期。",
+		"find_no_phone_hint": "没有手机也可以用出生日期查找。",
+		"bio_find": "用指纹（面容）查找",
+		"bio_find_hint": "如果之前在这部手机上设置过，只要用手指或面容即可。",
+		"bio_failed": "指纹（面容）验证失败，请用姓名查找。",
+		"bio_setup": "下次用指纹（面容）查找",
+		"bio_setup_hint": "通行证不见时，在这部手机上只需指纹或面容就能再次打开。指纹信息不会离开手机。",
+		"bio_setup_done": "已设置。下次可以用指纹（面容）查找。",
+		"bio_setup_failed": "无法设置，之后可在菜单中再试一次。",
+		"bio_setup_on": "已设置指纹（面容）查找",
+		"claim_title": "转移通行证",
+		"claim_ok": "通行证已转移到这部手机。",
+		"claim_expired": "此代码已过期，请向工作人员索取新的二维码。",
+		"claim_used": "此代码已使用过，请向工作人员索取新的二维码。",
+		"claim_unknown": "找不到此代码，请再向工作人员索取。",
+		"claim_go_find": "前往查找我的信息",
+		"find_name_required": "请输入姓名。",
+		"find_phone_invalid": "请输入 4 位数字。",
+		"find_many": "有多位相同资料的登记者。请咨询服务台人员。",
+		"label_group": "所属",
+		"label_blessing": "祝福",
+		"lock_body": "连续 {count} 次不符，已暂停查找 {seconds} 秒。这是为了保护个人信息。",
+		"attendance_count": "累计签到 {count} 次",
+		"boost_on": "显示二维码时屏幕不会熄灭。",
+		"boost_low_battery": "电量不足，未调高亮度。",
+		"menu_language": "语言",
+		"menu_font_size": "文字大小",
+		"menu_font_system": "跟随设备",
+		"menu_font_family": "字体",
+		"menu_color_mode": "显示模式",
+		"color_mode_system": "跟随设备",
+		"color_mode_light": "浅色",
+		"color_mode_dark": "深色",
+		"menu_convenience": "便捷设置",
+		"auto_open_pass": "打开应用时直接显示二维码",
+		"boost_brightness": "显示二维码时调到最亮（电量 20% 以上时）",
+		"vibration": "签到完成时振动提示",
+		"font_family_ud": "易读字体 (默认)",
+		"font_family_pretendard": "Pretendard",
+		"back": "上一步",
+		"pass_label": "数字签到证",
+		"greeting": "{name}",
+		"onboard_heading": "只要出示二维码就能完成签到",
+		"onboard_lead": "只需设置一次。请选择符合您的情况。",
+		"skip": "跳至主要内容",
+		"demo_badge": "QR 出席原型・演示数据",
+		"menu_label": "主菜单",
+		"menu_home": "首页",
+		"menu_visitor": "我的出席 QR",
+		"menu_scanner": "QR 扫描",
+		"menu_admin": "出席管理",
+		"menu_settings": "设置",
+		"footer": "此为原型，请勿输入真实个人信息。",
+		"home_title": "QR 出席原型",
+		"home_lead": "一次呈现我的出席 QR、QR 扫描与出席管理的原型。",
+		"home_visitor_desc": "查看在入口出示的 QR 与出席印章。",
+		"home_scanner_desc": "扫描 QR 确认出席，也可试扫。",
+		"home_admin_desc": "查看名单、统计、未出席者、周出席表与审批程序。",
+		"home_settings_desc": "更改语言、文字大小与显示模式。",
+		"home_field": "现场工具",
+		"home_field_desc": "固定地点 QR、自助机、电话号码签到与大字指引。",
+		"visitor_lead": "请在入口出示下方 QR。QR 只含出席令牌，不含个人信息。",
+		"visitor_select": "选择演示通行证",
+		"visitor_stamps": "出席日历",
+		"visitor_stamps_desc": "出席的日子会盖上印章。",
+		"visitor_stamp_choice": "选择出席印章",
+		"scanner_lead": "选择礼拜或聚会并扫描 QR。没有相机可用试扫。",
+		"scanner_event": "活动",
+		"scanner_demo_person": "试扫签到的人",
+		"scanner_demo_button": "试扫",
+		"scanner_camera_button": "开启相机",
+		"scanner_camera_off": "关闭相机",
+		"admin_lead": "电话号码部分隐藏，CSV 也不含电话号码。",
+		"admin_csv": "下载 CSV",
+		"admin_reset": "重置演示数据",
+		"admin_name": "姓名",
+		"admin_birth": "出生日期",
+		"admin_phone": "电话号码",
+		"admin_status": "状态",
+		"admin_count": "累计出席",
+		"admin_register": "新登记",
+		"admin_register_button": "登记",
+		"settings_lead": "点按要更改的项目。",
+		"settings_list_label": "设置项目",
+		"settings_back": "设置",
+		"settings_language": "语言",
+		"settings_font": "文字大小",
+		"settings_font_system": "配合设备",
+		"settings_font_family": "字体",
+		"settings_font_ud": "KoddiUD OnGothic",
+		"settings_mode": "显示模式",
+		"settings_mode_system": "配合设备设置",
+		"settings_mode_light": "浅色",
+		"settings_mode_dark": "深色",
+		"settings_access": "便利设置",
+		"settings_auto_open": "打开时直接显示 QR",
+		"settings_boost": "显示 QR 时提高屏幕亮度",
+		"settings_vibration": "出席时振动",
+		"settings_font_hint": "可从 100% 到 175%，每次 5%。",
+		"settings_font_preview": "预览：天苑宫天承大教会礼拜指南",
+		"settings_saved": "已保存设置。",
+		"font_reset": "重置文字大小",
+		"guide_open": "使用说明",
+		"wallet_open": "加入手机钱包",
+		"cheonryeok_today": "今天是 {date}。",
+		"bio_title": "生物识别",
+		"bio_unregister": "解除生物识别",
+		"bio_unregistered": "已解除生物识别。",
+		"bio_unsupported": "此设备・浏览器无法使用生物识别。需要 HTTPS（或 localhost）与指纹・面部解锁。请用姓名查找。",
+		"bio_none": "尚未登记生物识别。",
+		"find_found": "已找到 {name} 的通行证。",
+		"claim_issue": "发行转移代码",
+		"claim_issue_hint": "在新手机 10 分钟内输入下方代码即可转移通行证。代码只能用一次。",
+		"claim_input_label": "输入转移代码",
+		"claim_submit": "用代码转移通行证",
+		"claim_issued": "已发行代码，有效至 {time}。",
+		"family_title": "家人陪同出席",
+		"family_desc": "选择一起签到的家人；扫描您的 QR 时，他们也会签到同一活动。",
+		"family_save": "保存陪同家人",
+		"family_saved": "已保存陪同家人。",
+		"blessing_zone_title": "祝福・区域输入",
+		"zone_label": "区域",
+		"zone_none": "不选区域",
+		"blessing_status": "成员／祝福状态",
+		"save": "保存",
+		"saved": "已保存。",
+		"auto_mode": "自动模式（连续扫描）",
+		"auto_mode_hint": "自动模式下处理后相机仍开启等待下一个 QR。关闭时扫描一次后相机停止。",
+		"auto_ready": "请出示下一个 QR。（已连续处理 {count} 件）",
+		"stamp_logo": "默认印章",
+		"field_title": "现场工具",
+		"big_text": "大字模式",
+		"voice_listen": "语音聆听"
+	},
+	"fil": {
+		"pass_title": "Digital na Attendance Pass",
+		"show_qr": "Ipakita ang QR code na ito sa scanner.",
+		"brightness_hint": "Kung hindi ma-scan, lakasan ang liwanag ng screen.",
+		"qr_label": "Attendance QR code ni {name}",
+		"menu_stamp": "Tatak ng attendance",
+		"menu_stamp_hint": "Piliin ang tatak sa mga araw na dumalo ka. Kung may sariling tatak ang event, iyon ang gagamitin.",
+		"close": "Isara",
+		"guide_title": "Ano ang app na ito?",
+		"guide_body_1": "Mag-check in nang hindi pumipila o pumipirma. Ipakita lang ang QR code.",
+		"guide_body_2": "Kapag na-scan, magbabago ang screen na ito at may maririnig kang pagbati.",
+		"guide_body_3": "Para baguhin ang iyong impormasyon, magtanong sa staff. Para burahin ito, pindutin ang 'Humiling na burahin ang aking impormasyon' sa menu.",
+		"guide_body_4": "Kung masyadong maliit ang letra, palakihin ito sa Iba pang opsyon.",
+		"welcome_done": "Naka-check in ka na.",
+		"welcome_duplicate": "Naka-check in ka na ngayong araw.",
+		"welcome_count": "Ito ang iyong ika-{count} na check-in.",
+		"listen_again": "Pakinggan muli ang pagbati",
+		"wallet_add": "Idagdag sa wallet ng telepono",
+		"wallet_title": "Idagdag ang pass sa wallet",
+		"wallet_body": "Sa app, idinadagdag ng button na ito ang pass sa Apple Wallet o Google Wallet para maipakita mo ang QR mula sa lock screen nang hindi binubuksan ang app. Hindi ito gumagana sa web prototype na ito.",
+		"calendar_open": "Kalendaryo ng attendance",
+		"calendar_prev": "Nakaraang buwan",
+		"calendar_next": "Susunod na buwan",
+		"welcome_companions": "Kasama mong nag-check in sina {names}.",
+		"find_title": "Hanapin ang aking impormasyon",
+		"find_lead": "Ilagay ang pangalang ginamit mo sa pagpaparehistro, at ang huling 4 na numero ng telepono o ang iyong kaarawan.",
+		"find_name": "Pangalan",
+		"find_phone": "Huling 4 na numero ng telepono",
+		"find_phone_hint": "4 na numero (hal. 5678 para sa 010-1234-5678)",
+		"find_submit": "Hanapin",
+		"find_error_title": "Walang nakitang tugma.",
+		"find_error_body": "Pakisuri ang pangalan at numero.",
+		"find_attempts_left": "{count} subok pa ang natitira",
+		"find_method_legend": "Paano mo ito gustong hanapin?",
+		"find_method_phone": "Huling 4 na numero ng telepono",
+		"find_method_birth": "Kaarawan",
+		"find_birth_legend": "Kaarawan",
+		"find_birth_invalid": "Pakilagay ang tamang kaarawan.",
+		"find_no_phone_hint": "Walang telepono? Puwede ang iyong kaarawan.",
+		"bio_find": "Hanapin gamit ang fingerprint (mukha)",
+		"bio_find_hint": "Kung na-set up mo na ito sa teleponong ito, gamitin lang ang daliri o mukha.",
+		"bio_failed": "Hindi gumana ang fingerprint (mukha). Pakihanap gamit ang pangalan.",
+		"bio_setup": "Gamitin ang fingerprint (mukha) sa susunod",
+		"bio_setup_hint": "Kung mawala ang pass, mabubuksan mo ulit ito sa teleponong ito gamit lang ang fingerprint o mukha. Hindi lumalabas sa telepono ang iyong fingerprint.",
+		"bio_setup_done": "Tapos na. Sa susunod, puwede mo nang gamitin ang fingerprint (mukha).",
+		"bio_setup_failed": "Hindi ito na-set up. Puwede mong subukan ulit mamaya sa menu.",
+		"bio_setup_on": "Naka-set up na ang fingerprint (mukha)",
+		"claim_title": "Ilipat ang pass",
+		"claim_ok": "Nasa teleponong ito na ang iyong pass.",
+		"claim_expired": "Expired na ang code na ito. Humingi ng bagong QR sa staff.",
+		"claim_used": "Nagamit na ang code na ito. Humingi ng bagong QR sa staff.",
+		"claim_unknown": "Hindi nakita ang code. Pakitanong ulit sa staff.",
+		"claim_go_find": "Pumunta sa paghahanap ng aking impormasyon",
+		"find_name_required": "Pakilagay ang iyong pangalan.",
+		"find_phone_invalid": "Pakilagay ang 4 na numero.",
+		"find_many": "Higit sa isang tao ang tugma. Pakitanong sa help desk.",
+		"label_group": "Grupo",
+		"label_blessing": "Blessing",
+		"lock_body": "Pagkatapos ng {count} sunod-sunod na mali, ihihinto muna ang paghahanap nang {seconds} segundo para maprotektahan ang personal na impormasyon.",
+		"attendance_count": "{count} beses ka nang nag-check in",
+		"boost_on": "Mananatiling bukas ang screen habang nakapakita ang QR.",
+		"boost_low_battery": "Mahina ang baterya kaya hindi itinaas ang liwanag.",
+		"menu_language": "Wika",
+		"menu_font_size": "Laki ng letra",
+		"menu_font_system": "Ayon sa device",
+		"menu_font_family": "Font",
+		"menu_color_mode": "Itsura ng screen",
+		"color_mode_system": "Ayon sa device",
+		"color_mode_light": "Maliwanag",
+		"color_mode_dark": "Madilim",
+		"menu_convenience": "Ginhawa",
+		"auto_open_pass": "Ipakita agad ang QR pagbukas ng app",
+		"boost_brightness": "Pinakamaliwanag habang nakapakita ang QR (kung 20% pataas ang baterya)",
+		"vibration": "Mag-vibrate kapag naka-check in",
+		"font_family_ud": "Madaling basahing font (default)",
+		"font_family_pretendard": "Pretendard",
+		"back": "Bumalik",
+		"pass_label": "Digital na Attendance Pass",
+		"greeting": "{name}",
+		"onboard_heading": "Ipakita lang ang QR code para mag-check in",
+		"onboard_lead": "Isang beses mo lang itong ise-set up. Piliin ang bagay sa iyo.",
+		"skip": "Lumaktaw sa pangunahing nilalaman",
+		"demo_badge": "Prototype ng QR attendance · Demo data",
+		"menu_label": "Pangunahing menu",
+		"menu_home": "Home",
+		"menu_visitor": "Aking attendance QR",
+		"menu_scanner": "QR scan",
+		"menu_admin": "Pamamahala ng attendance",
+		"menu_settings": "Mga setting",
+		"footer": "Prototype ito; huwag maglagay ng tunay na personal na impormasyon.",
+		"home_title": "Prototype ng QR Attendance",
+		"home_lead": "Prototype na nagpapakita ng iyong attendance QR, QR scan, at pamamahala ng attendance.",
+		"home_visitor_desc": "Tingnan ang QR na ipapakita sa pasukan at ang iyong attendance stamps.",
+		"home_scanner_desc": "I-scan ang QR para sa attendance. May test scan din.",
+		"home_admin_desc": "Tingnan ang listahan, estadistika, mga absent, lingguhang tala, at approvals.",
+		"home_settings_desc": "Palitan ang wika, laki ng teksto, at display mode.",
+		"home_field": "Mga field tool",
+		"home_field_desc": "Place QR, kiosk, phone check-in, at malaking teksto na gabay.",
+		"visitor_lead": "Ipakita ang QR sa ibaba sa pasukan. Token lang ito para sa attendance, walang personal na impormasyon.",
+		"visitor_select": "Pumili ng demo pass",
+		"visitor_stamps": "Kalendaryo ng attendance",
+		"visitor_stamps_desc": "May stamp ang mga araw na dumalo ka.",
+		"visitor_stamp_choice": "Piliin ang attendance stamp",
+		"scanner_lead": "Pumili ng serbisyo o pulong at i-scan ang QR. Kung walang camera, gumamit ng test scan.",
+		"scanner_event": "Event",
+		"scanner_demo_person": "Tao para sa test check-in",
+		"scanner_demo_button": "Test scan",
+		"scanner_camera_button": "I-on ang camera",
+		"scanner_camera_off": "I-off ang camera",
+		"admin_lead": "Bahagyang nakatago ang numero ng telepono at wala ito sa CSV.",
+		"admin_csv": "I-download ang CSV",
+		"admin_reset": "I-reset ang demo data",
+		"admin_name": "Pangalan",
+		"admin_birth": "Petsa ng kapanganakan",
+		"admin_phone": "Telepono",
+		"admin_status": "Katayuan",
+		"admin_count": "Kabuuang check-in",
+		"admin_register": "Bagong rehistro",
+		"admin_register_button": "Magrehistro",
+		"settings_lead": "I-tap ang item na babaguhin.",
+		"settings_list_label": "Mga item ng setting",
+		"settings_back": "Mga setting",
+		"settings_language": "Wika",
+		"settings_font": "Laki ng teksto",
+		"settings_font_system": "Ayon sa device",
+		"settings_font_family": "Font",
+		"settings_font_ud": "KoddiUD OnGothic",
+		"settings_mode": "Display mode",
+		"settings_mode_system": "Ayon sa device",
+		"settings_mode_light": "Maliwanag",
+		"settings_mode_dark": "Madilim",
+		"settings_access": "Convenience",
+		"settings_auto_open": "Ipakita agad ang QR pagbukas",
+		"settings_boost": "Paliwanagin ang screen habang ipinapakita ang QR",
+		"settings_vibration": "Mag-vibrate sa check-in",
+		"settings_font_hint": "Maaaring ayusin mula 100% hanggang 175%, 5% bawat hakbang.",
+		"settings_font_preview": "Preview: Gabay sa serbisyo ng Cheonwon-gung Cheonseungdae Church",
+		"settings_saved": "Na-save ang mga setting.",
+		"font_reset": "I-reset ang laki ng teksto",
+		"guide_open": "Paano gamitin",
+		"wallet_open": "Idagdag sa phone wallet",
+		"cheonryeok_today": "Ngayon ay {date}.",
+		"bio_title": "Biometrics",
+		"bio_unregister": "Alisin ang biometrics",
+		"bio_unregistered": "Naalis ang biometrics.",
+		"bio_unsupported": "Hindi available ang biometrics sa device/browser na ito. Kailangan ng HTTPS (o localhost) at fingerprint/face unlock. Hanapin gamit ang pangalan.",
+		"bio_none": "Wala pang nakarehistrong biometrics.",
+		"find_found": "Natagpuan ang pass ni {name}.",
+		"claim_issue": "Mag-issue ng transfer code",
+		"claim_issue_hint": "Ilagay ang code sa bagong phone sa loob ng 10 minuto para ilipat ang pass. Isang beses lang ito magagamit.",
+		"claim_input_label": "Ilagay ang transfer code",
+		"claim_submit": "Ilipat ang pass gamit ang code",
+		"claim_issued": "Na-issue ang code. Valid hanggang {time}.",
+		"family_title": "Family companion check-in",
+		"family_desc": "Piliin ang kapamilya na isasama; kapag na-scan ang QR mo, ma-che-check in din sila sa parehong event.",
+		"family_save": "I-save ang family companions",
+		"family_saved": "Na-save ang family companions.",
+		"blessing_zone_title": "Blessing at zone",
+		"zone_label": "Zone",
+		"zone_none": "Walang zone",
+		"blessing_status": "Membership / blessing",
+		"save": "I-save",
+		"saved": "Na-save.",
+		"auto_mode": "Auto mode (tuloy-tuloy na scan)",
+		"auto_mode_hint": "Sa auto mode, mananatiling naka-on ang camera para sa susunod na QR. Kapag naka-off, hihinto ito pagkatapos ng isang scan.",
+		"auto_ready": "Ipakita ang susunod na QR. ({count} ang na-scan)",
+		"stamp_logo": "Default stamp",
+		"field_title": "Mga field tool",
+		"big_text": "Malaking teksto",
+		"voice_listen": "Pakinggan"
+	}
 };
+
+var tts_language = { ko: "ko-KR", en: "en-US", ja: "ja-JP", "zh-TW": "zh-TW", "zh-CN": "zh-CN", fil: "fil-PH" };
+
+function current_language() {
+	var language = load_prefs().language;
+	return i18n[language] ? language : "ko";
+}
+
+/* 번역: t("welcome_count", { count: 3 })처럼 {이름} 자리를 채웁니다. */
+function t(key, vars) {
+	var language = current_language();
+	var text = (i18n[language] && i18n[language][key]) || i18n.ko[key] || key;
+	if (vars) {
+		text = text.replace(/\{(\w+)\}/g, function (match, name) {
+			return vars[name] === undefined ? match : String(vars[name]);
+		});
+	}
+	return text;
+}
 
 function load_prefs() {
 	var defaults = { language: "ko", font_scale: "system", font_scale_manual: 100, font_family: "ud", theme: "system", auto_open_pass: true, boost_brightness: true, vibration: true };
@@ -82,6 +1070,7 @@ function load_prefs() {
 		defaults.font_scale = "manual";
 	}
 	defaults.font_scale_manual = normalize_font_percent(defaults.font_scale_manual);
+	if (!i18n[defaults.language]) defaults.language = "ko";
 	return defaults;
 }
 
@@ -105,24 +1094,34 @@ function apply_prefs(prefs) {
 	var dark = prefs.theme === "dark" || (prefs.theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
 	document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
 	document.documentElement.setAttribute("data-font-family", prefs.font_family);
-	/* 기준은 100% = 16px 고정입니다. 기기에 맞춤(system)은 이 고정 기준 100%를 뜻합니다.
-	   웹에서는 기기 글자 크기를 읽을 수 없어, 기준이 흔들리지 않도록 고정합니다. */
-	document.documentElement.style.setProperty("--qr_font_scale", prefs.font_scale === "system" ? "1" : String(normalize_font_percent(prefs.font_scale_manual) / 100));
+	/* 기준은 100% = 16px 고정입니다. 기기에 맞춤(system)은 이 고정 기준 100%를 뜻합니다. */
+	var percent = prefs.font_scale === "system" ? 100 : normalize_font_percent(prefs.font_scale_manual);
+	document.documentElement.style.setProperty("--qr_font_scale", String(percent / 100));
+	/* 큰 글자(125% 이상)에서는 카드·버튼을 1열로 재배치합니다(css/pages.css 등). */
+	document.documentElement.setAttribute("data-font-large", percent >= 125 ? "true" : "false");
+	var dict = i18n[prefs.language] || i18n.ko;
 	var nodes = document.querySelectorAll("[data-i18n]");
 	for (var i = 0; i < nodes.length; i++) {
 		var key = nodes[i].getAttribute("data-i18n");
 		if (!nodes[i].dataset.ko_text) nodes[i].dataset.ko_text = nodes[i].textContent;
-		nodes[i].textContent = prefs.language === "ja" && i18n_ja[key] ? i18n_ja[key] : nodes[i].dataset.ko_text;
+		nodes[i].textContent = dict[key] || nodes[i].dataset.ko_text;
 	}
 	var aria_nodes = document.querySelectorAll("[data-i18n-aria]");
 	for (var k = 0; k < aria_nodes.length; k++) {
 		var aria_key = aria_nodes[k].getAttribute("data-i18n-aria");
 		if (!aria_nodes[k].dataset.ko_aria) aria_nodes[k].dataset.ko_aria = aria_nodes[k].getAttribute("aria-label");
-		aria_nodes[k].setAttribute("aria-label", prefs.language === "ja" && i18n_ja[aria_key] ? i18n_ja[aria_key] : aria_nodes[k].dataset.ko_aria);
+		aria_nodes[k].setAttribute("aria-label", dict[aria_key] || aria_nodes[k].dataset.ko_aria);
 	}
 	var org_nodes = document.querySelectorAll("[data-org-name]");
 	for (var j = 0; j < org_nodes.length; j++) {
 		org_nodes[j].textContent = app_config.organization_name;
+	}
+	/* 천력 표시 자리: <p data-cheonryeok></p>에 오늘 천력을 채웁니다. */
+	var cheon_nodes = document.querySelectorAll("[data-cheonryeok]");
+	for (var c = 0; c < cheon_nodes.length; c++) {
+		var cheon = format_cheonryeok(new Date());
+		cheon_nodes[c].textContent = cheon ? t("cheonryeok_today", { date: cheon }) : "";
+		cheon_nodes[c].hidden = !cheon;
 	}
 }
 
@@ -131,7 +1130,257 @@ function set_status(message) {
 	if (node) node.textContent = message;
 }
 
+/* ---------- 천력 (원본 packages/shared-types/src/calendar.ts) ----------
+   천력: 한국 음력(dangi)과 같은 날짜 기준에 천일국 연호를 붙입니다.
+   음력 2013년이 천력 1년이므로 기준 연도는 2012입니다. */
+var cheonryeok_base_year = 2012;
+
+function to_cheonryeok(date) {
+	try {
+		var parts = new Intl.DateTimeFormat("en-u-ca-dangi", { year: "numeric", month: "numeric", day: "numeric" }).formatToParts(date);
+		var get = function (type) {
+			var part = parts.find(function (item) { return item.type === type; });
+			return part ? part.value : "";
+		};
+		var related = Number(get("relatedYear") || get("year"));
+		var month_text = get("month");
+		var month = parseInt(month_text, 10);
+		var day = parseInt(get("day"), 10);
+		if (!related || !month || !day) return null;
+		return { year: related - cheonryeok_base_year, month: month, day: day, leap: /bis|L/i.test(month_text) };
+	} catch (error) {
+		return null;
+	}
+}
+
+/* "천력 14년 11월 9일" / 윤달은 "천력 13년 윤6월 1일". 계산할 수 없으면 빈 글자 */
+function format_cheonryeok(date, options) {
+	var value = to_cheonryeok(date);
+	if (!value) return "";
+	var month = (value.leap ? "윤" : "") + value.month + "월 " + value.day + "일";
+	return options && options.with_year === false ? "천력 " + month : "천력 " + value.year + "년 " + month;
+}
+
+/* ---------- 환영 음성 (원본 lib/speech.ts) ----------
+   언어별 음성으로 말합니다. 지원하지 않는 브라우저에서는 조용히 넘어갑니다. */
+function speak_text(text, language) {
+	if (!("speechSynthesis" in window) || !text) return false;
+	var lang = tts_language[language || current_language()] || "ko-KR";
+	window.speechSynthesis.cancel();
+	var utterance = new SpeechSynthesisUtterance(text);
+	utterance.lang = lang;
+	var voices = window.speechSynthesis.getVoices();
+	var lower = lang.toLowerCase();
+	var voice = voices.find(function (v) { return v.lang.toLowerCase() === lower; })
+		|| voices.find(function (v) { return v.lang.toLowerCase().indexOf(lower.slice(0, 2)) === 0; });
+	if (voice) utterance.voice = voice;
+	utterance.rate = 0.9; /* 고령자 배려: 약간 천천히 */
+	window.speechSynthesis.speak(utterance);
+	return true;
+}
+
+/* 출석 환영 인사: 이름 + 완료/중복 + 누적 횟수 (+가족 동반)를 현재 언어로 읽습니다. */
+function speak_welcome(name, count, duplicate, companion_names) {
+	var parts = [];
+	if (name) parts.push(t("greeting", { name: name }));
+	parts.push(t(duplicate ? "welcome_duplicate" : "welcome_done"));
+	if (count) parts.push(t("welcome_count", { count: count }));
+	if (companion_names && companion_names.length) {
+		parts.push(t("welcome_companions", { names: companion_names.join(", ") }));
+	}
+	return speak_text(parts.join(" "));
+}
+
+/* ---------- 축복·구역 선택지 (원본 lib/church_fields.ts) ----------
+   옵션값(저장값)은 언어와 상관없이 한국어 그대로입니다. 바꾸지 마세요. */
+var adult_zones = ["1구역", "2구역", "3구역"];
+var departments = ["청년대학부", "성화", "효동", "유치부", "유아부", "영아부"];
+var child_departments = ["효동", "유치부", "유아부", "영아부"];
+var group_unknown = "잘 모름 (확인 필요)";
+var group_options = adult_zones.concat(departments, [group_unknown]);
+var blessing_none = "미축복";
+var blessing_peace = "평화대사";
+var blessing_guest = "아직 식구 아님";
+var blessing_unnamed = "축복가정";
+var blessing_history = [
+	["36가정", 1961], ["72가정", 1962], ["124가정", 1963], ["430가정", 1968],
+	["777가정", 1970], ["1800가정", 1975], ["6000가정", 1982], ["6500가정", 1988],
+	["3만쌍", 1992], ["36만쌍", 1995], ["360만쌍", 1997], ["3600만쌍", 1998]
+];
+var blessing_min_age = 19;
+var blessing_span_years = 25;
+
+/* 축복 목록: 역대 축복 + 1999년부터 올해까지 천주축복.
+   태어난 해를 주면 19살이 되는 해부터 25년 동안의 축복만 보입니다. */
+function blessing_options(birth_year) {
+	var list = blessing_history.map(function (item) { return item[0] + " (" + item[1] + ")"; });
+	var this_year = new Date().getFullYear();
+	for (var year = 1999; year <= this_year; year++) list.push(year + " 천주축복");
+	if (!birth_year) return list;
+	var first = birth_year + blessing_min_age;
+	var last = Math.min(first + blessing_span_years - 1, this_year);
+	return list.filter(function (value) {
+		var match = /(?:^|\D)((?:19|20)\d{2})(?!\d)/.exec(value);
+		var value_year = match ? Number(match[1]) : null;
+		return value_year === null || (value_year >= first && value_year <= last);
+	});
+}
+
+function blessing_choice_of(value) {
+	var v = String(value || "").trim();
+	if (!v) return "";
+	if (v === blessing_none) return "none";
+	if (v === blessing_peace) return "peace";
+	if (v === blessing_guest) return "guest";
+	return "blessed";
+}
+
+/* 청년대학부·성화는 구역을 따로 고를 수 있습니다. */
+function can_pick_zone(group) {
+	return group === "청년대학부" || group === "성화";
+}
+
+function format_group_label(group, zone) {
+	if (!group) return "";
+	return can_pick_zone(group) && zone ? group + " · " + zone : group;
+}
+
+/* 방문자 객체에서 축복·구역 값을 읽습니다(새 필드와 profile_data 양쪽). */
+function visitor_profile_value(visitor, key) {
+	if (!visitor) return "";
+	if (visitor[key]) return visitor[key];
+	if (visitor.profile_data && visitor.profile_data[key]) return visitor.profile_data[key];
+	return "";
+}
+
+/* ---------- 생체인증 WebAuthn 자리 (원본 lib/biometric.ts) ----------
+   지문·얼굴 정보는 기기 밖으로 나가지 않습니다. 이 기기에는
+   "인증 키 ID → 방문자 ID" 연결만 저장합니다. 시제품이라 서버 검증은 없고,
+   실제 서비스에서는 서버가 challenge를 만들고 서명을 검증해야 합니다.
+   보안 연결(https 또는 localhost)에서만 동작합니다. */
+var biometric_key = "qr_attendance_biometric_v1";
+
+function biometric_links() {
+	try {
+		var parsed = JSON.parse(localStorage.getItem(biometric_key) || "[]");
+		return Array.isArray(parsed) ? parsed : [];
+	} catch (error) {
+		return [];
+	}
+}
+
+function save_biometric_links(links) {
+	try { localStorage.setItem(biometric_key, JSON.stringify(links)); } catch (error) {}
+}
+
+function has_biometric_link(visitor_id) {
+	var links = biometric_links();
+	return visitor_id ? links.some(function (l) { return l.visitor_id === visitor_id; }) : links.length > 0;
+}
+
+function biometric_supported() {
+	return Boolean(window.isSecureContext && window.PublicKeyCredential && navigator.credentials);
+}
+
+function is_biometric_available() {
+	if (!biometric_supported()) return Promise.resolve(false);
+	if (!PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable) return Promise.resolve(false);
+	return PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(function () { return false; });
+}
+
+function biometric_random_bytes(length) {
+	return crypto.getRandomValues(new Uint8Array(length));
+}
+
+function biometric_to_base64url(buffer) {
+	var binary = "";
+	new Uint8Array(buffer).forEach(function (byte) { binary += String.fromCharCode(byte); });
+	return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function biometric_from_base64url(value) {
+	var base64 = value.replace(/-/g, "+").replace(/_/g, "/");
+	while (base64.length % 4) base64 += "=";
+	var binary = atob(base64);
+	var bytes = new Uint8Array(binary.length);
+	for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+	return bytes;
+}
+
+/* 지문·얼굴 등록. 성공하면 true, 미지원·취소·실패면 false */
+function register_biometric(visitor_id, display_name) {
+	if (!biometric_supported()) return Promise.resolve(false);
+	return navigator.credentials.create({
+		publicKey: {
+			challenge: biometric_random_bytes(32),
+			rp: { name: app_config.organization_name },
+			/* user.id에는 개인정보가 아닌 무작위 값을 넣습니다. */
+			user: { id: biometric_random_bytes(16), name: display_name, displayName: display_name },
+			pubKeyCredParams: [
+				{ type: "public-key", alg: -7 },
+				{ type: "public-key", alg: -257 }
+			],
+			authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required", residentKey: "preferred" },
+			attestation: "none",
+			timeout: 60000
+		}
+	}).then(function (credential) {
+		if (!credential) return false;
+		var links = biometric_links().filter(function (l) { return l.visitor_id !== visitor_id; });
+		links.push({ credential_id: biometric_to_base64url(credential.rawId), visitor_id: visitor_id });
+		save_biometric_links(links);
+		return true;
+	}).catch(function () { return false; });
+}
+
+/* 지문·얼굴로 확인하고 연결된 방문자 ID를 돌려줍니다. 실패·취소면 null */
+function authenticate_biometric() {
+	var links = biometric_links();
+	if (!links.length || !biometric_supported()) return Promise.resolve(null);
+	return navigator.credentials.get({
+		publicKey: {
+			challenge: biometric_random_bytes(32),
+			allowCredentials: links.map(function (l) {
+				return { type: "public-key", id: biometric_from_base64url(l.credential_id) };
+			}),
+			userVerification: "required",
+			timeout: 60000
+		}
+	}).then(function (credential) {
+		if (!credential) return null;
+		var id = biometric_to_base64url(credential.rawId);
+		var link = links.find(function (l) { return l.credential_id === id; });
+		return link ? link.visitor_id : null;
+	}).catch(function () { return null; });
+}
+
+/* 생체인증 해제: 이 기기의 연결만 지웁니다(기기 자체의 지문 등록은 그대로). */
+function unregister_biometric(visitor_id) {
+	if (visitor_id) {
+		save_biometric_links(biometric_links().filter(function (l) { return l.visitor_id !== visitor_id; }));
+	} else {
+		save_biometric_links([]);
+	}
+}
+
 apply_prefs(load_prefs());
+
+/* 실행 시 QR 바로 보기: 첫 화면을 열면 한 번만 내 출석 QR로 바로 이동합니다.
+   같은 세션에서 메뉴로 첫 화면에 돌아오면 다시 이동하지 않습니다.
+   ?home=1 로 열면 이동하지 않습니다. */
+(function auto_open_pass() {
+	if (!document.body || document.body.getAttribute("data-current-page") !== "home") return;
+	if (!load_prefs().auto_open_pass) return;
+	if (/[?&]home=1\b/.test(location.search)) return;
+	try {
+		if (sessionStorage.getItem("ffwpu_auto_open_done")) return;
+		sessionStorage.setItem("ffwpu_auto_open_done", "1");
+	} catch (error) {
+		// 세션 저장이 안 되면 이동하지 않아 첫 화면에 갇히지 않게 합니다.
+		return;
+	}
+	location.replace("visitor.html");
+})();
 
 /* 실제 서버 연결 상태 확인: 실패하거나 초기화가 안 됐으면 데모 데이터로 동작함을 표시합니다. */
 (function check_api_status() {

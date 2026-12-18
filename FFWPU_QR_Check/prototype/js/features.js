@@ -45,7 +45,9 @@ function add_local_log(visitor_id) {
 	save_state();
 }
 function speak(text) {
-	if ("speechSynthesis" in window) { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(text)); }
+	// 환영 음성과 같은 언어별 음성(common.js speak_text)을 씁니다.
+	if (typeof speak_text === "function") speak_text(text);
+	else if ("speechSynthesis" in window) { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(text)); }
 }
 
 /* 현장 도구 ------------------------------------------------------------ */
@@ -120,7 +122,9 @@ function init_field() {
 	el("queue_retry").addEventListener("click", render_queue);
 	el("big_text").addEventListener("change", function () {
 		document.body.classList.toggle("big_text_mode", el("big_text").checked);
-		if (el("big_text").checked) speak("큰 글씨 모드입니다.");
+		// 큰 글씨에서는 카드·버튼을 1열로 재배치합니다(css/features.css).
+		document.documentElement.setAttribute("data-font-large", el("big_text").checked ? "true" : "false");
+		if (el("big_text").checked) speak(t("big_text"));
 	});
 	el("voice_read").addEventListener("click", function () { speak(el("voice_text").textContent); });
 }

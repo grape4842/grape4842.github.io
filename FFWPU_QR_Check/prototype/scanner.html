@@ -57,6 +57,14 @@
 					</label>
 				</fieldset>
 				<p class="scanner_note" id="scan_mode_note">방문자 QR을 비추면 그 분의 출석으로 기록합니다.</p>
+				<div class="field scanner_auto_field">
+					<label for="auto_mode_toggle">
+						<span data-i18n="auto_mode">자동 모드 (연속 스캔)</span>
+						<input type="checkbox" id="auto_mode_toggle">
+					</label>
+				</div>
+				<p class="scanner_note" data-i18n="auto_mode_hint">자동 모드에서는 출석 처리 뒤에도 카메라가 켜진 채 다음 QR을 기다립니다. 끄면 한 번 처리한 뒤 카메라가 꺼집니다.</p>
+				<p class="scanner_note" id="auto_mode_status" role="status"></p>
 				<div class="field">
 					<label for="demo_select" data-i18n="scanner_demo_person">시험 삼아 출석 처리할 분</label>
 					<select id="demo_select"></select>
@@ -124,7 +132,7 @@
 						<div class="scanner_consent_text">
 							<p>출석 확인을 위해 이름, 생년월일, 전화번호를 수집·이용합니다.</p>
 							<ul>
-								<li>수집 항목: 이름, 생년월일, 전화번호</li>
+								<li>수집 항목: 이름, 생년월일, 전화번호, 소속(구역·부서), 식구 여부(축복)</li>
 								<li>이용 목적: 행사 출석 확인과 본인 확인</li>
 								<li>보유 기간: 목적 달성 후 기관 방침에 따라 파기합니다. 실제 운영 전 보유 기간을 확정해 안내해야 합니다.</li>
 								<li>동의를 거부할 수 있으나, 거부하면 QR 출석 등록을 할 수 없습니다.</li>
@@ -165,6 +173,26 @@
 					</div>
 
 					<div class="register_step" data-step="5" hidden>
+						<h3 tabindex="-1" data-step-heading>소속과 축복을 알려 주세요</h3>
+						<div class="field">
+							<label for="register_group">소속 (구역·부서)</label>
+							<select id="register_group"></select>
+						</div>
+						<div class="field" id="register_zone_field" hidden>
+							<label for="register_zone">구역 (선택)</label>
+							<select id="register_zone"></select>
+						</div>
+						<fieldset class="scanner_blessing">
+							<legend>식구 여부</legend>
+							<div class="choice_list" id="register_blessing_choices"></div>
+						</fieldset>
+						<div class="field" id="register_blessing_name_field" hidden>
+							<label for="register_blessing_name">축복 (선택)</label>
+							<select id="register_blessing_name"></select>
+						</div>
+					</div>
+
+					<div class="register_step" data-step="6" hidden>
 						<h3 tabindex="-1" data-step-heading>등록 내용을 확인해 주세요</h3>
 						<dl class="scanner_summary">
 							<div>
@@ -178,6 +206,14 @@
 							<div>
 								<dt>전화번호</dt>
 								<dd id="summary_phone"></dd>
+							</div>
+							<div>
+								<dt>소속</dt>
+								<dd id="summary_group"></dd>
+							</div>
+							<div>
+								<dt>축복</dt>
+								<dd id="summary_blessing"></dd>
 							</div>
 							<div>
 								<dt>행사</dt>

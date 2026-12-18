@@ -201,3 +201,58 @@
 		border: 2px solid ButtonText;
 	}
 }
+
+/* 자동 모드(연속 스캔) 토글과 축복 선택 */
+.scanner_auto_field {
+	max-width: 28rem;
+}
+.scanner_blessing {
+	border: 0;
+	margin: 1rem 0;
+	padding: 0;
+}
+.scanner_blessing .choice_list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+}
+.scanner_blessing .choice_item {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	min-height: 3rem;
+	padding: 0.5rem 1rem;
+	border-radius: var(--qr_chip_radius);
+	background: var(--qr_page_bg);
+	cursor: pointer;
+}
+.scanner_blessing .choice_item:has(input:checked) {
+	background: var(--qr_theme_tint);
+}
+.scanner_blessing .choice_item:has(input:focus-visible) {
+	outline: 3px solid var(--focus_ring);
+	outline-offset: 2px;
+}
+.scanner_blessing .choice_item input {
+	flex: none;
+	width: 1.5rem;
+	height: 1.5rem;
+	margin: 0;
+}
+
+/* 큰 글자(125% 이상) 1열 재배치 */
+html[data-font-large="true"] .scanner_wizard_buttons {
+	flex-direction: column;
+	align-items: stretch;
+}
+html[data-font-large="true"] .scanner_wizard_buttons button {
+	width: 100%;
+}
+html[data-font-large="true"] .scanner_blessing .choice_list {
+	flex-direction: column;
+	align-items: stretch;
+}
+html[data-font-large="true"] .scanner_summary div {
+	flex-direction: column;
+	gap: 0.25rem;
+}

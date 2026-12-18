@@ -567,3 +567,23 @@
 .admin_tabs [role="tab"] { min-height: 2.75rem; padding: 0.5rem 1.5rem; border-radius: var(--qr_chip_radius); border: 2px solid var(--placeholder); background: var(--qr_card_bg); font-weight: 700; cursor: pointer; }
 .admin_tabs [aria-selected="true"] { background: var(--qr_theme_strong); color: var(--pure_white); border-color: var(--qr_theme_strong); }
 [data-admin-group][hidden] { display: none; }
+
+/* 도장·계절 띠·앱 아이콘·국기 */
+.stamp_head { display: flex; align-items: center; gap: 1rem; }
+.stamp_preview { display: inline-flex; flex: none; width: 3.5rem; height: 3.5rem; align-items: center; justify-content: center; }
+.stamp_preview_image { width: 3.5rem; height: 3.5rem; object-fit: contain; border-radius: 50%; }
+.event_stamp_field { margin: 0.5rem 0; }
+.event_stamp_field select { width: 100%; min-height: 2.75rem; }
+.season_band_preview { position: relative; overflow: hidden; min-height: 7rem; border-radius: var(--qr_card_radius); display: flex; align-items: center; padding: 1.25rem; }
+.season_band_art, .season_band_art svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.season_band_image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.season_band_text { position: relative; margin: 0; font-size: 1.5rem; font-weight: 700; overflow-wrap: anywhere; }
+.app_icon_preview { display: inline-flex; width: 4.5rem; height: 4.5rem; align-items: center; justify-content: center; flex: none; background: var(--qr_theme_strong); color: var(--pure_white); border: 2px solid var(--placeholder); font-weight: 900; font-size: 1.5rem; }
+.app_icon_rounded { border-radius: 22%; }
+.app_icon_circle { border-radius: 50%; }
+.app_icon_square { border-radius: 0; }
+.flag_item { display: grid; gap: 0.5rem; }
+.flag_preview { width: 3rem; height: 2.25rem; object-fit: cover; border: 2px solid var(--placeholder); }
+@media (forced-colors: active) {
+	.app_icon_preview, .flag_preview, .season_band_preview { border: 2px solid ButtonText; }
+}

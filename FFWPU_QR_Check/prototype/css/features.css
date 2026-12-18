@@ -24,3 +24,22 @@ body.big_text_mode .primary_button, body.big_text_mode .secondary_button { min-h
 	.app_header, .app_footer, .no_print { display: none !important; }
 	.feature_section { box-shadow: none; break-inside: avoid; }
 }
+
+/* 큰 글자 1열 재배치: 큰 글씨 모드와 글자 크기 125% 이상 모두 */
+body.big_text_mode .feature_grid,
+html[data-font-large="true"] .feature_grid,
+body.big_text_mode .stat_grid,
+html[data-font-large="true"] .stat_grid {
+	grid-template-columns: 1fr;
+}
+body.big_text_mode .button_row,
+html[data-font-large="true"] .button_row {
+	flex-direction: column;
+	align-items: stretch;
+}
+body.big_text_mode .button_row .primary_button,
+body.big_text_mode .button_row .secondary_button,
+html[data-font-large="true"] .button_row .primary_button,
+html[data-font-large="true"] .button_row .secondary_button {
+	width: 100%;
+}
