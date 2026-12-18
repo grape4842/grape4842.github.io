@@ -585,3 +585,187 @@
 @media (forced-colors: active) {
 	.app_icon_preview, .flag_preview, .season_band_preview { border: 2px solid ButtonText; }
 }
+
+/* ===== 2026-12-19 출석 관리 레이아웃 리메이크 =====
+   간사님 업무 순서(명단 검색 → 확인 → 등록·내려받기)에 맞춰 검색을 가장 크게,
+   탭은 스크롤해도 붙어 있게, 표는 격자선 없는 목록형으로 바꿉니다.
+   기능·옵션값·문구는 바꾸지 않고 배치와 시각 위계만 조정합니다. */
+
+/* 관리 탭: 스크롤해도 화면 위에 붙어 있어 구역 이동이 빠릅니다. */
+.admin_tabs {
+	position: sticky;
+	top: 0.75rem;
+	z-index: 15;
+	margin-bottom: 0.5rem;
+	padding: 0.375rem;
+	background: var(--qr_card_bg);
+	box-shadow: var(--qr_card_shadow);
+}
+.admin_tabs [role="tab"] {
+	color: var(--placeholder);
+}
+.admin_tabs [aria-selected="true"] {
+	background: var(--csw_purple);
+	color: #FFFFFF;
+	box-shadow: var(--qr_card_shadow);
+}
+
+/* 구역 제목 간격: 탭 바로 아래 첫 구역은 가깝게 둡니다. */
+[data-admin-group] > h2 {
+	margin-top: 1.75rem;
+}
+
+/* 검색·필터: 이름 검색이 주인공이라 넓게, 나머지는 한 줄에 모읍니다. */
+.filter_grid {
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+	gap: 0.25rem 1rem;
+}
+@media (min-width: 700px) {
+	#roster_section .filter_grid .field:first-child {
+		grid-column: span 2;
+	}
+}
+#search_input {
+	min-height: 3.75rem;
+	padding-left: 1.5rem;
+	border: 2px solid var(--csw_purple);
+	border-radius: var(--qr_chip_radius);
+	background: var(--qr_card_bg);
+	font-size: 1.125rem;
+	font-weight: 700;
+}
+label[for="search_input"] {
+	color: var(--qr_theme_on_tint);
+}
+
+/* 결과 건수: 칩으로 보여 검색 결과가 바로 읽힙니다. */
+.result_count:not(:empty) {
+	display: inline-block;
+	margin-top: 0.75rem;
+	padding: 0.375rem 1rem;
+	border-radius: var(--qr_chip_radius);
+	background: var(--qr_theme_tint);
+	color: var(--qr_theme_on_tint);
+}
+
+/* 관리자 화면 버튼 바: 떠 있는 바가 겹치지 않게 제자리에서 오른쪽 정렬합니다.
+   모바일에서는 손가락 영역을 넓게 전체 폭으로 둡니다. */
+body[data-current-page="admin"] .button_row {
+	position: static;
+	justify-content: flex-end;
+	margin: 1rem 0;
+	padding: 0;
+	background: transparent;
+	box-shadow: none;
+}
+.inline_button_row {
+	justify-content: flex-end;
+}
+.inline_button_row .primary_button,
+.inline_button_row .secondary_button,
+.inline_button_row .danger_button {
+	flex: 0 1 auto;
+	min-width: 10rem;
+}
+@media (max-width: 37.5rem) {
+	body[data-current-page="admin"] .button_row .primary_button,
+	body[data-current-page="admin"] .button_row .secondary_button,
+	.inline_button_row .primary_button,
+	.inline_button_row .secondary_button,
+	.inline_button_row .danger_button {
+		flex: 1 1 100%;
+	}
+}
+
+/* 카드 안 입력 칸은 카드와 구분되는 배경으로 */
+.admin_card .field input,
+.admin_card .field select,
+.admin_card .field textarea {
+	background: var(--qr_page_bg);
+	border-color: var(--qr_line);
+}
+.admin_card {
+	padding: 1.5rem;
+}
+
+/* 새로 등록 양식: 넓은 화면에서 두 열로 채워 스크롤을 줄입니다. */
+@media (min-width: 840px) {
+	#register_fields {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+		gap: 0 1.5rem;
+		align-items: start;
+	}
+}
+
+/* 목록 항목: 왼쪽 브랜드 막대로 항목 경계를 또렷하게 */
+.admin_list_item {
+	border-left: 0.375rem solid var(--csw_purple);
+	padding: 1.25rem 1.5rem;
+}
+.admin_list_empty {
+	text-align: center;
+	padding: 2rem 1.25rem;
+}
+
+/* 선택지(라디오): 넓은 화면에서 나란히, 좁은 화면에서 한 열 */
+.choice_list {
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+.choice_item {
+	border-color: var(--qr_line);
+	background: var(--qr_page_bg);
+}
+.choice_item:has(input:checked) {
+	border-color: var(--csw_purple);
+	background: var(--qr_theme_tint);
+}
+
+/* 요일 선택: 고른 요일은 브랜드 컬러로 채워 한눈에 보입니다(흰 글자 5.33:1). */
+.weekday_item {
+	border-color: var(--qr_line);
+	background: var(--qr_page_bg);
+}
+.weekday_item:has(input:checked) {
+	border-color: var(--csw_purple);
+	background: var(--csw_purple);
+	color: #FFFFFF;
+}
+
+/* 표 안 조작 버튼과 상태 칩 */
+.row_button {
+	border-color: var(--qr_line);
+	background: var(--qr_page_bg);
+}
+.status_chip {
+	border-color: var(--qr_line);
+	background: var(--qr_page_bg);
+}
+.status_chip_approved {
+	border-color: var(--csw_purple);
+	background: var(--csw_purple);
+	color: #FFFFFF;
+}
+
+/* 인쇄 미리보기: 빈 상태 문구를 가운데로 */
+.print_area {
+	justify-content: center;
+}
+.print_area .admin_hint {
+	text-align: center;
+}
+
+/* 모바일 가로(높이 낮음): 탭이 화면을 많이 차지하지 않게 */
+@media (orientation: landscape) and (max-height: 500px) {
+	.admin_tabs {
+		top: 0.5rem;
+	}
+	.admin_tabs [role="tab"] {
+		min-height: 2.75rem;
+		padding-top: 0.5rem;
+		padding-bottom: 0.5rem;
+	}
+	.admin_card {
+		padding: 1rem 1.25rem;
+	}
+}

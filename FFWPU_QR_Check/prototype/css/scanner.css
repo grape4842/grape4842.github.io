@@ -256,3 +256,74 @@ html[data-font-large="true"] .scanner_summary div {
 	flex-direction: column;
 	gap: 0.25rem;
 }
+
+/* ===== 2026-12-19 QR 스캔 레이아웃 리메이크 =====
+   현장 순서(행사 확인 → 카메라 켜기 → 결과 확인)에 맞춰 카메라 버튼과
+   결과를 가장 크게 둡니다. 기능·옵션값 무변경. */
+
+.scanner_card {
+	padding: 1.5rem;
+}
+
+/* 스캔 방식: 넓은 화면에서 나란히 골라 한눈에 비교합니다. */
+@media (min-width: 600px) {
+	.scanner_mode {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0.5rem;
+	}
+	.scanner_mode legend {
+		grid-column: 1 / -1;
+	}
+}
+.scanner_mode_option {
+	border: 2px solid var(--qr_line);
+	background: var(--qr_card_bg);
+}
+.scanner_mode_option:has(input:checked) {
+	border-color: var(--csw_purple);
+}
+
+/* 카메라 켜기가 현장의 주요 조작이라 브랜드 컬러로 강조합니다(흰 글자 5.33:1).
+   버튼 순서와 이름은 바꾸지 않습니다. */
+#camera_button {
+	background: var(--csw_purple);
+	border-color: var(--csw_purple);
+	color: #FFFFFF;
+}
+
+/* 카메라 화면: 비율을 고정해 켜고 끌 때 배치가 흔들리지 않게 합니다. */
+.camera_video {
+	aspect-ratio: 4 / 3;
+	object-fit: cover;
+	max-height: 65dvh;
+}
+
+/* 결과: 가운데 정렬 큰 글자로 멀리서도 읽히게 */
+.scanner_result {
+	padding: 2rem 1.5rem;
+	text-align: center;
+	font-size: 2rem;
+}
+
+/* 코드 직접 입력: 입력과 버튼을 한 줄로(좁으면 쌓입니다) */
+@media (min-width: 600px) {
+	.scanner_card .field:has(> input[type="text"]) {
+		max-width: 36rem;
+	}
+}
+
+/* 모바일 가로: 카메라가 화면 높이를 넘지 않게 */
+@media (orientation: landscape) and (max-height: 500px) {
+	.scanner_card {
+		padding: 1rem 1.25rem;
+	}
+	.camera_video {
+		aspect-ratio: 16 / 9;
+		max-height: 72dvh;
+	}
+	.scanner_result {
+		padding: 1.25rem;
+		font-size: 1.625rem;
+	}
+}
