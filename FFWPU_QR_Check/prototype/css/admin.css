@@ -1,0 +1,568 @@
+/* 관리자 화면 전용 모양: 검색·필터, 목록 카드, 대화상자, 미리보기, 인쇄.
+   색은 root/colors.css 변수와 common.css 토큰을 그대로 씁니다.
+   관리자 테마 색은 js/admin.js 가 --admin_accent / --admin_accent_fg 로 넣고,
+   대비 7:1 이상으로 보정한 값만 들어옵니다(store.js accessible_theme). */
+:root {
+	--admin_accent: var(--default_purple);
+	--admin_accent_fg: var(--pure_white);
+	--admin_danger_bg: #7A1F1F;
+	--admin_danger_fg: #FFFFFF;
+}
+
+/* 기능 바로 가기 칩 */
+.admin_nav {
+	margin: 0 0 1rem;
+}
+
+.admin_nav ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.admin_nav a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 2.75rem;
+	padding: 0.5rem 1rem;
+	border: 2px solid var(--placeholder);
+	border-radius: var(--qr_chip_radius);
+	background: var(--qr_card_bg);
+	color: var(--invert_pure_mono);
+	font-weight: 700;
+	text-decoration: none;
+}
+
+.admin_nav a:active {
+	transform: scale(var(--qr_pressed_scale));
+}
+
+.admin_card {
+	border-radius: var(--qr_card_radius);
+	background: var(--qr_card_bg);
+	box-shadow: var(--qr_card_shadow);
+	padding: 1.25rem;
+	margin-bottom: 1rem;
+}
+
+/* fieldset 카드 안쪽 fieldset은 그림자 없이 이어 붙입니다. */
+.admin_card fieldset {
+	box-shadow: none;
+	background: transparent;
+	padding: 0;
+}
+
+.admin_hint {
+	color: var(--placeholder);
+	margin: 0.5rem 0 1rem;
+}
+
+.result_count {
+	font-weight: 700;
+	margin: 0.5rem 0 0;
+}
+
+.filter_grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+	gap: 0 1rem;
+}
+
+.field input[type="search"],
+.field input[type="number"],
+.field input[type="time"],
+.field input[type="color"],
+.field input[type="file"],
+.field textarea {
+	width: 100%;
+	min-height: var(--qr_button_height);
+	padding: 0.75rem 1.25rem;
+	font-size: 1.125rem;
+	color: var(--invert_pure_mono);
+	background: var(--qr_card_bg);
+	border: 2px solid var(--placeholder);
+	border-radius: 1.25rem;
+}
+
+.field input[type="color"] {
+	padding: 0.25rem;
+}
+
+.inline_button_row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	margin-top: 1rem;
+}
+
+.inline_button_row .primary_button,
+.inline_button_row .secondary_button,
+.inline_button_row .danger_button {
+	flex: 1 1 10rem;
+}
+
+.danger_button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: var(--qr_button_height);
+	padding: 0.75rem 1.75rem;
+	font-size: 1.125rem;
+	font-weight: 700;
+	border-radius: var(--qr_chip_radius);
+	border: 2px solid var(--admin_danger_bg);
+	background: var(--admin_danger_bg);
+	color: var(--admin_danger_fg);
+	cursor: pointer;
+}
+
+.danger_button:active {
+	transform: scale(var(--qr_pressed_scale));
+}
+
+/* 표 안 작은 조작 버튼도 터치 영역 44px 이상을 지킵니다. */
+.row_button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 2.75rem;
+	padding: 0.5rem 1rem;
+	margin: 0.25rem 0.25rem 0.25rem 0;
+	border: 2px solid var(--placeholder);
+	border-radius: var(--qr_chip_radius);
+	background: var(--qr_card_bg);
+	color: var(--invert_pure_mono);
+	font-weight: 700;
+	cursor: pointer;
+	white-space: nowrap;
+}
+
+.row_button:active {
+	transform: scale(var(--qr_pressed_scale));
+}
+
+.row_button_danger {
+	border-color: var(--admin_danger_bg);
+	background: var(--admin_danger_bg);
+	color: var(--admin_danger_fg);
+}
+
+.row_button_accent {
+	border-color: var(--admin_accent);
+	background: var(--admin_accent);
+	color: var(--admin_accent_fg);
+}
+
+.status_chip {
+	display: inline-block;
+	padding: 0.25rem 0.75rem;
+	border: 2px solid var(--placeholder);
+	border-radius: var(--qr_chip_radius);
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+.status_chip_approved {
+	border-color: var(--admin_accent);
+	background: var(--admin_accent);
+	color: var(--admin_accent_fg);
+}
+
+/* 행사·장소·등록 항목 목록 */
+.admin_list {
+	list-style: none;
+	margin: 0 0 1.5rem;
+	padding: 0;
+	display: grid;
+	gap: 0.75rem;
+}
+
+.admin_list_item {
+	border-radius: var(--qr_card_radius);
+	background: var(--qr_card_bg);
+	box-shadow: var(--qr_card_shadow);
+	padding: 1rem 1.25rem;
+}
+
+.admin_list_title {
+	font-size: 1.25rem;
+	font-weight: 700;
+	margin: 0 0 0.25rem;
+	overflow-wrap: anywhere;
+}
+
+.admin_list_meta {
+	color: var(--placeholder);
+	margin: 0 0 0.5rem;
+	overflow-wrap: anywhere;
+}
+
+.admin_list_empty {
+	border-radius: var(--qr_card_radius);
+	background: var(--qr_card_bg);
+	box-shadow: var(--qr_card_shadow);
+	padding: 1.25rem;
+	color: var(--placeholder);
+	font-weight: 700;
+}
+
+/* 등록 항목 빌더 한 줄 */
+.field_builder_row {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+	gap: 0 1rem;
+	align-items: end;
+}
+
+.field_builder_row .field {
+	margin-bottom: 0.5rem;
+}
+
+/* 라디오 선택 목록 */
+.choice_list {
+	display: grid;
+	gap: 0.5rem;
+	margin-bottom: 1rem;
+}
+
+.choice_item {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	min-height: 3.5rem;
+	padding: 0.75rem 1rem;
+	border: 2px solid var(--placeholder);
+	border-radius: 1.25rem;
+	font-size: 1.125rem;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.choice_item input[type="radio"] {
+	flex: none;
+	width: 1.5rem;
+	height: 1.5rem;
+	margin: 0;
+	accent-color: var(--high_variable_invert_purple);
+}
+
+.choice_item:has(input:checked) {
+	background: var(--high_variable_purple);
+}
+
+.choice_item:has(input:focus-visible) {
+	outline: 3px solid var(--focus_ring);
+	outline-offset: 2px;
+}
+
+/* 요일 체크박스: common.css 스위치 모양이 아니라 네모 체크박스로 둡니다. */
+.weekday_fieldset {
+	margin-bottom: 0;
+}
+
+.weekday_row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.weekday_item {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	min-height: 2.75rem;
+	padding: 0.5rem 0.75rem;
+	border: 2px solid var(--placeholder);
+	border-radius: var(--qr_chip_radius);
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.weekday_item input[type="checkbox"] {
+	appearance: auto;
+	width: 1.5rem;
+	height: 1.5rem;
+	margin: 0;
+	border: none;
+	background: transparent;
+	accent-color: var(--high_variable_invert_purple);
+	cursor: pointer;
+}
+
+.weekday_item input[type="checkbox"]::after {
+	content: none;
+}
+
+.weekday_item:has(input:checked) {
+	background: var(--high_variable_purple);
+}
+
+/* 테마 색 견본 */
+.swatch_list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	margin-bottom: 1rem;
+}
+
+.swatch_item {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.25rem;
+	min-width: 5rem;
+	min-height: 2.75rem;
+	padding: 0.5rem;
+	border: 2px solid var(--placeholder);
+	border-radius: 1.25rem;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.swatch_color {
+	width: 3rem;
+	height: 3rem;
+	border: 2px solid var(--placeholder);
+	border-radius: 50%;
+}
+
+.swatch_item input[type="radio"] {
+	width: 1.5rem;
+	height: 1.5rem;
+	margin: 0;
+	accent-color: var(--high_variable_invert_purple);
+}
+
+.swatch_item:has(input:checked) {
+	background: var(--high_variable_purple);
+}
+
+.swatch_item:has(input:focus-visible) {
+	outline: 3px solid var(--focus_ring);
+	outline-offset: 2px;
+}
+
+/* 로고·테마 미리보기 */
+.branding_preview {
+	border: 2px solid var(--placeholder);
+	border-radius: var(--qr_card_radius);
+	padding: 1.25rem;
+	background: var(--qr_page_bg);
+	color: var(--invert_pure_mono);
+}
+
+.preview_org {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.75rem;
+	margin: 0 0 1rem;
+	font-size: 1.25rem;
+	font-weight: 700;
+}
+
+.preview_logo {
+	width: 3rem;
+	height: 3rem;
+	object-fit: contain;
+}
+
+.preview_season {
+	padding: 0.25rem 0.75rem;
+	border: 2px solid var(--placeholder);
+	border-radius: var(--qr_chip_radius);
+	background: var(--qr_card_bg);
+	font-size: 1rem;
+}
+
+.preview_actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	margin: 0;
+}
+
+.preview_button,
+.preview_chip {
+	display: inline-flex;
+	align-items: center;
+	min-height: 2.75rem;
+	padding: 0.5rem 1.25rem;
+	border-radius: var(--qr_chip_radius);
+	font-weight: 700;
+}
+
+.preview_button {
+	background: var(--admin_preview_accent, var(--default_purple));
+	color: var(--admin_preview_accent_fg, var(--pure_white));
+	border: 2px solid var(--admin_preview_accent, var(--default_purple));
+}
+
+.preview_chip {
+	background: var(--qr_card_bg);
+	color: var(--invert_pure_mono);
+	border: 2px solid var(--admin_preview_accent, var(--default_purple));
+}
+
+/* 대화상자 */
+.admin_dialog {
+	width: min(36rem, calc(100vw - 2rem));
+	max-height: calc(100vh - 2rem);
+	max-height: calc(100dvh - 2rem);
+	overflow-y: auto;
+	border: none;
+	border-radius: var(--qr_card_radius);
+	background: var(--qr_card_bg);
+	color: var(--invert_pure_mono);
+	box-shadow: var(--qr_card_shadow);
+	padding: 1.5rem;
+}
+
+.admin_dialog::backdrop {
+	background: rgba(0, 0, 0, 0.6);
+}
+
+.admin_dialog h2 {
+	margin-top: 0;
+}
+
+/* 인쇄 미리보기와 인쇄물: 종이에서는 흰 배경에 검은 글자로 고정합니다. */
+.print_area {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1rem;
+	border: 2px dashed var(--placeholder);
+	border-radius: var(--qr_card_radius);
+	padding: 1.25rem;
+	background: var(--qr_card_bg);
+}
+
+.print_card {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.5rem;
+	text-align: center;
+	background: #FFFFFF;
+	color: #000000;
+	border: 2px solid #000000;
+	border-radius: 1rem;
+	padding: 1rem;
+	break-inside: avoid;
+}
+
+.print_name_tag {
+	width: 16rem;
+	min-height: 10rem;
+	justify-content: center;
+}
+
+.print_sticker {
+	width: 10rem;
+	min-height: 10rem;
+	justify-content: center;
+	border-radius: 50%;
+}
+
+.print_place_qr {
+	width: 18rem;
+	min-height: 22rem;
+	justify-content: center;
+}
+
+.print_org {
+	margin: 0;
+	font-weight: 700;
+}
+
+.print_name {
+	margin: 0;
+	font-size: 2rem;
+	line-height: 1.5;
+	font-weight: 700;
+	overflow-wrap: anywhere;
+}
+
+.print_family,
+.print_meta {
+	margin: 0;
+	font-size: 1.125rem;
+	overflow-wrap: anywhere;
+}
+
+.print_qr {
+	width: 7rem;
+	height: 7rem;
+	background: #FFFFFF;
+}
+
+.print_place_qr .print_qr {
+	width: 12rem;
+	height: 12rem;
+}
+
+.print_sticker .print_qr {
+	width: 5rem;
+	height: 5rem;
+}
+
+@media (forced-colors: active) {
+	.admin_nav a,
+	.choice_item,
+	.weekday_item,
+	.swatch_item,
+	.row_button,
+	.danger_button,
+	.status_chip,
+	.print_card {
+		border: 2px solid ButtonText;
+	}
+
+	.choice_item:has(input:checked),
+	.weekday_item:has(input:checked),
+	.swatch_item:has(input:checked) {
+		outline: 3px solid Highlight;
+		outline-offset: -3px;
+	}
+}
+
+/* 인쇄할 때는 인쇄 미리보기 영역만 종이에 나옵니다. */
+@media print {
+	body {
+		background: #FFFFFF;
+		padding-bottom: 0;
+	}
+
+	.app_header,
+	.app_footer,
+	.menu_nav,
+	.skip_link {
+		display: none;
+	}
+
+	.app_main {
+		padding: 0;
+	}
+
+	.app_main > *:not(#print_section) {
+		display: none;
+	}
+
+	#print_section > *:not(#print_area) {
+		display: none;
+	}
+
+	.print_area {
+		border: none;
+		border-radius: 0;
+		padding: 0;
+		background: #FFFFFF;
+	}
+
+	.print_card {
+		box-shadow: none;
+	}
+}

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>언어 · QR 출석 시제품</title>
+		<meta name="description" content="QR 출석 웹 시제품">
+		<!-- 사이트 공통 파일(저장소 root/ 폴더, 수정 금지): colors.css → font.css → root.css → 이 앱 CSS.
+		     배치 위치 FFWPU_QR_Check/prototype/ 기준 상대 경로입니다. -->
+		<link rel="stylesheet" href="../../root/colors.css">
+		<link rel="stylesheet" href="../../root/font.css">
+		<link rel="stylesheet" href="../../root/root.css">
+		<link rel="stylesheet" href="css/common.css">
+		<link rel="stylesheet" href="css/pages.css">
+	</head>
+	<body data-current-page="settings">
+	<noscript><p>이 서비스는 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 허용해 주세요.</p></noscript>
+		<!-- 공통 헤더와 메뉴 자리: 실제 마크업은 js/include.js 한 곳에 있습니다. -->
+		<div data-include="header"></div>
+		<main id="main" class="content_width app_main" tabindex="-1">
+			<p class="settings_back_row">
+				<a class="settings_back" href="settings.html"><svg class="material_symbol" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M590-190 310-480l280-290 75 75-215 215 215 215Z"/></svg><span data-i18n="settings_back">설정</span></a>
+			</p>
+			<h1 data-i18n="settings_language">언어</h1>
+			<p class="status_line" role="status" data-status></p>
+			<form id="settings_form">
+				<div class="settings_card" role="group" aria-label="언어">
+					<label class="settings_option">
+						<span class="settings_option_label"><img class="flag_icon" src="../../icon/country_flags/KR.svg" alt="" width="32" height="24"><span lang="ko">한국어</span></span>
+						<input type="radio" name="language" value="ko">
+					</label>
+					<label class="settings_option">
+						<span class="settings_option_label"><img class="flag_icon" src="../../icon/country_flags/US.gif" alt="" width="32" height="24"><span lang="en">English</span></span>
+						<input type="radio" name="language" value="en">
+					</label>
+					<label class="settings_option">
+						<span class="settings_option_label"><img class="flag_icon" src="../../icon/country_flags/JP.gif" alt="" width="32" height="24"><span lang="ja">日本語</span></span>
+						<input type="radio" name="language" value="ja">
+					</label>
+					<label class="settings_option">
+						<span class="settings_option_label"><img class="flag_icon" src="../../icon/country_flags/TW.svg" alt="" width="32" height="24"><span lang="zh-TW">繁體中文(台灣)</span></span>
+						<input type="radio" name="language" value="zh-TW">
+					</label>
+					<label class="settings_option">
+						<span class="settings_option_label"><img class="flag_icon" src="../../icon/country_flags/CN.gif" alt="" width="32" height="24"><span lang="zh-CN">简体中文</span></span>
+						<input type="radio" name="language" value="zh-CN">
+					</label>
+					<label class="settings_option">
+						<span class="settings_option_label"><img class="flag_icon" src="../../icon/country_flags/PH.gif" alt="" width="32" height="24"><span lang="fil">Filipino</span></span>
+						<input type="radio" name="language" value="fil">
+					</label>
+				</div>
+			</form>
+		</main>
+		<!-- 공통 푸터 자리: 실제 마크업은 js/include.js 한 곳에 있습니다. -->
+		<div data-include="footer"></div>
+		<script src="js/config.js"></script>
+		<script src="js/include.js"></script>
+		<script src="js/common.js"></script>
+		<script src="js/settings.js"></script>
+	</body>
+</html>

@@ -1,0 +1,256 @@
+/* 화면별 모양: 첫 화면 카드, 방문자 패스, 도장, 스캐너, 명단 표.
+   디자인 언어는 최신 One UI를 참고했습니다. 둥근 카드, 부드러운 그림자,
+   일관된 간격 리듬을 쓰되 삼성 로고·아이콘·이미지는 쓰지 않습니다.
+   색은 root/colors.css 의 변수를 우선하고, 도장 색만 이 앱 전용이라 아래에 둡니다. */
+:root {
+	--qr_stamp_bg: #FFF3E0;
+	--qr_stamp_color: #7A3B00;
+	--qr_stamp_bg: light-dark(#FFF3E0, #3A2A12);
+	--qr_stamp_color: light-dark(#7A3B00, #FFD9A0);
+}
+
+/* 첫 화면: 큰 둥근 카드 목록 */
+.card_grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+	gap: 1rem;
+	margin-top: 0.5rem;
+}
+
+.home_card {
+	display: block;
+	min-height: 8rem;
+	padding: 1.5rem;
+	border-radius: var(--qr_card_radius);
+	background: var(--qr_card_bg);
+	color: var(--invert_pure_mono);
+	text-decoration: none;
+	box-shadow: var(--qr_card_shadow);
+	transition: transform 0.15s ease;
+}
+
+.home_card:active {
+	transform: scale(var(--qr_pressed_scale));
+}
+
+.home_card_title {
+	display: block;
+	font-size: 1.375rem;
+	font-weight: 700;
+	letter-spacing: 0;
+	margin-bottom: 0.5rem;
+}
+
+/* 방문자 패스 카드: 지갑 패스처럼 떠 있는 큰 둥근 카드 */
+.pass_card {
+	max-width: 28rem;
+	margin: 1.5rem auto;
+	padding: 2rem 1.5rem;
+	text-align: center;
+	background: var(--high_variable_purple);
+	color: var(--invert_pure_mono);
+	border-radius: 2rem;
+	box-shadow: var(--qr_card_shadow);
+}
+
+.pass_org {
+	margin: 0;
+	color: var(--placeholder);
+	font-weight: 700;
+}
+
+.pass_name {
+	margin: 0.5rem 0 1.25rem;
+	font-size: 2rem;
+	line-height: 1.5;
+	font-weight: 700;
+	letter-spacing: 0;
+}
+
+#pass_qr {
+	width: min(20rem, 100%);
+	height: auto;
+	background: #FFFFFF;
+	padding: 1rem;
+	border-radius: 1.5rem;
+	box-shadow: var(--qr_card_shadow);
+}
+
+.pass_meta {
+	margin: 1.25rem 0 0;
+	font-size: 1.125rem;
+}
+
+/* 출석 도장 */
+.stamp_list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	padding: 1.25rem;
+	margin: 0;
+	list-style: none;
+	border-radius: var(--qr_card_radius);
+	background: var(--qr_card_bg);
+	box-shadow: var(--qr_card_shadow);
+}
+
+.stamp_item {
+	width: 4.5rem;
+	height: 4.5rem;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 50%;
+	border: 3px solid var(--qr_stamp_color);
+	background: var(--qr_stamp_bg);
+	color: var(--qr_stamp_color);
+	font-weight: 700;
+	text-align: center;
+}
+
+.stamp_item_empty {
+	border-style: dashed;
+	background: var(--qr_card_bg);
+	color: var(--placeholder);
+}
+
+/* 스캐너: 카메라 화면도 둥근 카드 층위로 */
+.camera_video {
+	width: 100%;
+	max-height: 24rem;
+	background: #000000;
+	border-radius: var(--qr_card_radius);
+	box-shadow: var(--qr_card_shadow);
+}
+
+.result_card {
+	margin: 1rem 0;
+	padding: 1.5rem;
+	border-radius: var(--qr_card_radius);
+	background: var(--high_variable_purple);
+	color: var(--invert_pure_mono);
+	box-shadow: var(--qr_card_shadow);
+	font-size: 1.25rem;
+	font-weight: 700;
+}
+
+/* 관리자 명단 표: 둥근 카드 안에 행 구분선만 남긴 표 */
+.table_wrap {
+	overflow-x: auto;
+	border-radius: var(--qr_card_radius);
+	background: var(--qr_card_bg);
+	box-shadow: var(--qr_card_shadow);
+	padding: 0.5rem 1rem;
+}
+
+.visitor_table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.visitor_table th,
+.visitor_table td {
+	border-bottom: 1px solid var(--gray_line_color);
+	padding: 1rem 0.75rem;
+	text-align: left;
+	vertical-align: middle;
+}
+
+.visitor_table tbody tr:last-child td {
+	border-bottom: none;
+}
+
+/* 헤더 셀: 테마 컬러(--default_purple #6600AA)를 옅게 한
+   --high_variable_purple(밝게 #EEDDFF, 어둡게 #220033) 배경.
+   글자는 --invert_pure_mono로, 대비는 밝게 16.42:1, 어둡게 18.82:1입니다. */
+.visitor_table thead th {
+	background: var(--high_variable_purple);
+	color: var(--invert_pure_mono);
+	font-size: 1rem;
+	letter-spacing: 0;
+}
+
+.visitor_table thead th:first-child {
+	border-top-left-radius: 1rem;
+	border-bottom-left-radius: 1rem;
+}
+
+.visitor_table thead th:last-child {
+	border-top-right-radius: 1rem;
+	border-bottom-right-radius: 1rem;
+}
+
+/* 출석 달력: 출석한 날에 도장이 찍힌 원본 앱 디자인 */
+.calendar_card {
+	padding: 1.25rem;
+	border-radius: var(--qr_card_radius);
+	background: var(--qr_card_bg);
+	box-shadow: var(--qr_card_shadow);
+}
+.calendar_head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+}
+.calendar_title {
+	font-size: 1.25rem;
+	font-weight: 700;
+	margin: 0;
+}
+.calendar_nav {
+	min-width: 3rem;
+	min-height: 3rem;
+	font-size: 1.5rem;
+}
+.calendar_table {
+	width: 100%;
+	border-collapse: collapse;
+	text-align: center;
+}
+.calendar_table th {
+	background: var(--high_variable_purple);
+	color: var(--invert_pure_mono);
+	padding: 0.5rem 0;
+}
+.calendar_day {
+	position: relative;
+	height: 4rem;
+	vertical-align: top;
+	padding: 0.25rem;
+}
+.calendar_date {
+	display: block;
+	font-weight: 700;
+}
+.calendar_day_attended .stamp_mark {
+	width: 2.25rem;
+	height: 2.25rem;
+	color: var(--qr_stamp_color);
+	transform: rotate(-8deg);
+}
+.calendar_badge {
+	position: absolute;
+	top: 0.25rem;
+	right: 0.25rem;
+	min-width: 1.5rem;
+	border-radius: var(--qr_chip_radius);
+	background: var(--default_purple);
+	color: var(--pure_white);
+	font-weight: 700;
+}
+.stamp_choice {
+	border: 0;
+	margin: 1.5rem 0;
+	padding: 0;
+}
+.stamp_chip .stamp_mark {
+	width: 1.75rem;
+	height: 1.75rem;
+}
+.pass_actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	margin: 1.5rem 0;
+}
