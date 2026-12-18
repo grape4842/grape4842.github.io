@@ -151,3 +151,17 @@ apply_prefs(load_prefs());
 			if (badge) { badge.removeAttribute("data-i18n"); badge.textContent = "서버 연결 실패 · 데모 데이터로 동작합니다"; }
 		});
 })();
+
+/* 관리자가 저장한 테마 색상 하나를 읽어 전체 UI에 반영합니다.
+   밝기 단계는 CSS color-mix가 자동 계산합니다. 기본값은 --csw_purple입니다. */
+(function apply_saved_theme_color() {
+	try {
+		var raw = localStorage.getItem(app_config.storage_key + "_admin_aux_v1");
+		if (!raw) return;
+		var aux = JSON.parse(raw);
+		var hex = aux && aux.branding && aux.branding.theme_hex;
+		if (/^#[0-9A-Fa-f]{6}$/.test(hex || "")) {
+			document.documentElement.style.setProperty("--qr_theme_base", hex.toUpperCase());
+		}
+	} catch (error) { /* 저장값이 깨져 있으면 기본 브랜드 컬러를 씁니다. */ }
+})();
