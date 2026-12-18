@@ -21,11 +21,11 @@ var header_html = `
 				<p class="demo_badge" data-i18n="demo_badge">QR 출석 시제품 · 데모 데이터</p>
 			</div>
 			<nav class="content_width menu_nav" aria-label="주 메뉴" data-i18n-aria="menu_label">
-				<a class="menu_link" href="index.html" data-page="home" data-i18n="menu_home"><span class="material_symbol" aria-hidden="true">&#xea67;</span>처음</a>
-				<a class="menu_link" href="visitor.html" data-page="visitor" data-i18n="menu_visitor"><span class="material_symbol" aria-hidden="true">&#xe7fd;</span>방문자 패스</a>
-				<a class="menu_link" href="scanner.html" data-page="scanner" data-i18n="menu_scanner"><span class="material_symbol" aria-hidden="true">&#xf206;</span>현장 스캐너</a>
-				<a class="menu_link" href="admin.html" data-page="admin" data-i18n="menu_admin"><span class="material_symbol" aria-hidden="true">&#xe7fd;</span>관리자 명단</a>
-				<a class="menu_link" href="settings.html" data-page="settings" data-i18n="menu_settings"><span class="material_symbol" aria-hidden="true">&#xe8b8;</span>설정</a>
+				<a class="menu_link" href="index.html" data-page="home"><span class="material_symbol" aria-hidden="true">&#xea67;</span><span data-i18n="menu_home">처음</span></a>
+				<a class="menu_link" href="visitor.html" data-page="visitor"><span class="material_symbol" aria-hidden="true">&#xe7fd;</span><span data-i18n="menu_visitor">방문자 패스</span></a>
+				<a class="menu_link" href="scanner.html" data-page="scanner"><span class="material_symbol" aria-hidden="true">&#xf206;</span><span data-i18n="menu_scanner">현장 스캐너</span></a>
+				<a class="menu_link" href="admin.html" data-page="admin"><span class="material_symbol" aria-hidden="true">&#xe7fd;</span><span data-i18n="menu_admin">관리자 명단</span></a>
+				<a class="menu_link" href="settings.html" data-page="settings"><span class="material_symbol" aria-hidden="true">&#xe8b8;</span><span data-i18n="menu_settings">설정</span></a>
 			</nav>
 		</header>
 `;

@@ -110,6 +110,7 @@ html[data-strong-focus="true"] :focus-visible {
 .menu_link {
 	display: inline-flex;
 	align-items: center;
+	gap: 0.5rem;
 	min-height: 3rem;
 	padding: 0.5rem 1.25rem;
 	border: 2px solid transparent;
@@ -303,6 +304,7 @@ html[data-strong-focus="true"] :focus-visible {
 
 /* 설정 그룹 카드: 테두리 상자 대신 둥근 카드 안에 항목을 모읍니다 */
 fieldset {
+	min-width: 0;
 	border: none;
 	border-radius: var(--qr_card_radius);
 	margin: 0 0 1rem;
@@ -346,19 +348,32 @@ html[data-reduce-motion="true"] * {
 .material_symbol {
 	font-family: "Material Symbols Rounded";
 	font-weight: 700;
+	font-style: normal;
 	font-variation-settings: "FILL" 1, "wght" 700;
 	font-size: 1.5rem;
 	line-height: 1;
-	margin-right: 0.5rem;
+	letter-spacing: normal;
+	text-transform: none;
+	white-space: nowrap;
+	word-wrap: normal;
+	direction: ltr;
+	display: inline-block;
+	width: 1em;
+	height: 1em;
+	overflow: hidden;
+	flex: none;
+	-webkit-font-smoothing: antialiased;
+	text-rendering: optimizeLegibility;
 }
 .org_name { display: flex; align-items: center; gap: 0.75rem; }
 .org_logo { width: 3rem; height: 3rem; object-fit: contain; }
 .home_hero { width: 100%; height: auto; border-radius: var(--qr_card_radius); margin-bottom: 1.5rem; }
 .card_icon { font-size: 2rem; display: block; margin-bottom: 0.5rem; }
-.flag_icon { width: 2rem; height: 1.5rem; object-fit: cover; border-radius: 0.25rem; }
-.radio_group { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.flag_icon { width: 2rem; height: 1.5rem; object-fit: cover; border-radius: 0.25rem; flex: none; }
+.radio_group { clear: both; display: flex; flex-wrap: wrap; gap: 0.75rem; width: 100%; min-width: 0; }
+fieldset .field { clear: both; }
 .radio_chip {
-	display: inline-flex; align-items: center; gap: 0.5rem;
+	display: inline-flex; align-items: center; gap: 0.5rem; max-width: 100%; min-width: 0;
 	min-height: 3.5rem; padding: 0.75rem 1.25rem;
 	background: var(--qr_card_bg); border: 2px solid transparent;
 	border-radius: var(--qr_chip_radius); box-shadow: var(--qr_card_shadow);
