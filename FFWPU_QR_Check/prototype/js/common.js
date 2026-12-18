@@ -154,7 +154,7 @@ var i18n = {
 		"claim_submit": "코드로 패스 옮기기",
 		"claim_issued": "코드를 발급했습니다. {time}까지 유효합니다.",
 		"family_title": "가족 동반 출석",
-		"family_desc": "함께 출석 처리할 가족을 고르면, 내 QR을 스캔할 때 그 가족도 같은 행사에 출석 처리됩니다.",
+		"family_desc": "아기처럼 혼자 출석하기 어려운 가족을 고르면, 엄마·아빠 QR을 스캔할 때 그 가족도 같은 행사에 출석 처리됩니다.",
 		"family_save": "가족 동반 저장",
 		"family_saved": "가족 동반 출석을 저장했습니다.",
 		"blessing_zone_title": "축복·구역 입력",

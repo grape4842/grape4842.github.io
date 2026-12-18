@@ -1790,10 +1790,22 @@
 					}
 				}
 				if (max_x < 0) { callback(data_url); return; }
+				// 배경 지우기: 모서리 색과 가까운 픽셀을 투명하게
+				var corner = [data[0], data[1], data[2]];
+				if (data[3] > 8) {
+					var img_data = sctx.getImageData(0, 0, src.width, src.height);
+					for (var i = 0; i < img_data.data.length; i += 4) {
+						var dr = img_data.data[i] - corner[0], dg = img_data.data[i + 1] - corner[1], db = img_data.data[i + 2] - corner[2];
+						if (dr * dr + dg * dg + db * db < 1600) img_data.data[i + 3] = 0;
+					}
+					sctx.putImageData(img_data, 0, 0);
+				}
 				var w = max_x - min_x + 1, h = max_y - min_y + 1, side = Math.max(w, h);
 				var out = document.createElement("canvas"); out.width = 256; out.height = 256;
 				var octx = out.getContext("2d");
 				var scale = 256 / side;
+				// 원형으로 자르기
+				octx.beginPath(); octx.arc(128, 128, 128, 0, Math.PI * 2); octx.clip();
 				octx.drawImage(src, min_x, min_y, w, h, (256 - w * scale) / 2, (256 - h * scale) / 2, w * scale, h * scale);
 				callback(out.toDataURL("image/png"));
 			} catch (e) { callback(data_url); }
@@ -1813,7 +1825,7 @@
 			if (/svg/i.test(file.type) || /\.svg$/i.test(file.name)) { callback(url); return; }
 			auto_edit_stamp_image(url, function (edited) {
 				if (edited.length > max_bytes * 1.4) { set_status("그림이 너무 큽니다. 더 작은 그림으로 올려 주세요."); return; }
-				set_status("도장에 맞게 여백을 자르고 크기를 맞췄습니다.");
+				set_status("도장에 맞게 배경을 지우고 원형으로 잘라 크기를 맞췄습니다.");
 				callback(edited);
 			});
 		});

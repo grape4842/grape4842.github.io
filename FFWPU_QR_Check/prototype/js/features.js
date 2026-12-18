@@ -144,7 +144,7 @@ function init_care() {
 		feature_data.cancel_requests.unshift({ id: "cancel_" + Date.now(), visitor_id: el("cancel_visitor").value, date: el("cancel_date").value, reason: el("cancel_reason").value.trim(), status: "대기", created_at: new Date().toISOString() });
 		save_features(feature_data); render_approvals(); el("cancel_status").textContent = "취소 신청을 접수했습니다. 승인 절차에서 처리합니다.";
 	});
-	// 11 새가족 정착 단계
+	// 11 새 식구 정착 단계
 	el("stage_list").innerHTML = visitors().map(function (v) {
 		var stage = feature_data.stages[v.id] || "첫 방문";
 		var opts = ["첫 만남","첫 방문","양육 과정","수료","정착"].map(function (s) { return '<option' + (s === stage ? " selected" : "") + ">" + s + "</option>"; }).join("");
@@ -174,7 +174,7 @@ function init_care() {
 	// 17 통계
 	var ages = { "어린이": 0, "청년": 0, "장년": 0, "어르신": 0 };
 	visitors().forEach(function (v) { var age = new Date().getFullYear() - +v.birth_date.slice(0, 4); ages[age < 14 ? "어린이" : age < 40 ? "청년" : age < 65 ? "장년" : "어르신"]++; });
-	el("stats").innerHTML = [["등록 식구", visitors().length], ["승인 대기", visitors().filter(function (v) { return v.approval_status !== "approved"; }).length], ["누적 출석", visitors().reduce(function (s, v) { return s + v.attendance_count; }, 0)], ["새가족 단계 진행", Object.keys(feature_data.stages).length]]
+	el("stats").innerHTML = [["등록 식구", visitors().length], ["승인 대기", visitors().filter(function (v) { return v.approval_status !== "approved"; }).length], ["누적 출석", visitors().reduce(function (s, v) { return s + v.attendance_count; }, 0)], ["새 식구 단계 진행", Object.keys(feature_data.stages).length]]
 		.concat(Object.entries(ages)).map(function (pair) { return '<div class="stat_box"><strong>' + pair[1] + "</strong>" + esc(pair[0]) + "</div>"; }).join("");
 	// 18 생일
 	var soon = visitors().map(function (v) {
