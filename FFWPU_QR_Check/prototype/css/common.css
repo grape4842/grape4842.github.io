@@ -1177,3 +1177,17 @@ legend {
 
 /* One UI 9 경향: 굵은 슬라이더. 떠 있는 알약형 하단 탭은 위에 이미 반영했습니다. */
 input[type="range"] { height: 2.75rem; accent-color: var(--qr_theme_base); }
+
+/* 고정 자리수 입력: 내용 크기에 맞춤 (생년월일·날짜·전화) */
+.field input[type="date"], input[type="date"] { width: 12.5rem; max-width: 100%; }
+.field input[type="tel"], input[type="tel"] { width: 14rem; max-width: 100%; }
+input[type="number"] { width: 8rem; max-width: 100%; }
+/* option 여백 복구 */
+select option { padding: 0.5rem 1rem; }
+/* 버튼 너비: One UI 우선, Material 3 좌우 여백 24dp·최소 너비 적용.
+   PC에서 불필요하게 길어지지 않게 내용 크기로 둡니다. */
+.primary_button, .secondary_button { padding-left: 1.5rem; padding-right: 1.5rem; min-width: 4rem; width: auto; }
+.button_row .primary_button, .button_row .secondary_button { flex: 0 1 auto; }
+@media (max-width: 37.5rem) {
+	.button_row .primary_button, .button_row .secondary_button { flex: 1 1 10rem; }
+}

@@ -1370,9 +1370,9 @@
 	// 저장된 브랜딩을 이 화면(헤더 로고와 강조 색)에 적용합니다.
 	function apply_branding() {
 		var result = theme_result(aux.branding.theme_hex);
-		document.documentElement.style.setProperty("--admin_accent", result.background_hex);
+		/* 승인 버튼도 다른 주요 버튼과 같은 브랜드 컬러를 씁니다. */
 		document.documentElement.style.setProperty("--qr_theme_base", aux.branding.theme_hex);
-		document.documentElement.style.setProperty("--admin_accent_fg", result.foreground_hex);
+		
 		var header_logo = document.querySelector(".org_logo");
 		if (header_logo) {
 			var src = logo_src_for(aux.branding);
@@ -1703,4 +1703,20 @@
 	apply_branding();
 	render_register_fields();
 	render_all();
+})();
+
+// 핵심 관리와 꾸밈·부가 기능 탭 분리
+(function () {
+	function show_group(group) {
+		document.querySelectorAll("[data-admin-tab]").forEach(function (tab) {
+			tab.setAttribute("aria-selected", tab.dataset.adminTab === group ? "true" : "false");
+		});
+		document.querySelectorAll("[data-admin-group]").forEach(function (section) {
+			section.hidden = section.dataset.adminGroup !== group;
+		});
+	}
+	document.querySelectorAll("[data-admin-tab]").forEach(function (tab) {
+		tab.addEventListener("click", function () { show_group(tab.dataset.adminTab); });
+	});
+	show_group("core");
 })();

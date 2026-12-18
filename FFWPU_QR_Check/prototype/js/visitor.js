@@ -104,7 +104,7 @@
 		var visitor = get_state().visitors.find(function (v) { return v.id === select.value; });
 		if (!visitor) return;
 		document.getElementById("pass_name").textContent = visitor.name;
-		draw_qr(document.getElementById("pass_qr"), visitor.qr_token);
+		draw_qr_with_logo(document.getElementById("pass_qr"), visitor.qr_token, "../../FFWPU/img/Cheonwongung_Logo.png");
 		var ja = load_prefs().language === "ja";
 		document.getElementById("pass_meta").textContent = ja
 			? "累計出席 " + visitor.attendance_count + "回"
