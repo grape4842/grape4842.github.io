@@ -65,6 +65,7 @@
 - 기존 `styles.css` 하단에는 이미 One UI 8 스타일을 참고한 컴포넌트 계층이 있다(카드, 알약 버튼, 선택 타일, segmented control, notice, 표 등).
 - `src/one_ui_components.css`는 기존 계층의 `--surface_container`, `--choice_on_bg`, `--radius_card` 등의 변수를 신규 `--ui-*` 토큰에 연결한다. 두 번째 디자인 계층을 중복해서 덧씌우지 않는다.
 - reduced-motion 환경에서는 환영 애니메이션·confetti 및 공통 전환을 제거하도록 보강했다.
+- 모바일(48rem 이하)에서는 기존 네 개의 주 탐색 링크를 safe-area를 고려한 하단 고정 내비게이션으로 배치한다. 링크 URL과 `aria-current` 로직은 유지한다.
 - 위 변경은 표현 계층에 한정되며 페이지별 세부 레이아웃 전환과 실제 브라우저 렌더링 검증은 남아 있다.
 
 ## 5. 접근성 관련 구현 확인
