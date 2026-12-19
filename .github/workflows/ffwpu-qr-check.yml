@@ -60,3 +60,11 @@ jobs:
 
       - name: Run responsive WCAG 2.2 AA smoke tests
         run: npm run a11y:smoke --workspace apps/web-prototype
+
+      - name: Upload responsive overflow screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: a11y-overflow-screenshots
+          path: FFWPU_QR_Check/apps/web-prototype/a11y-overflow-*.png
+          if-no-files-found: ignore
