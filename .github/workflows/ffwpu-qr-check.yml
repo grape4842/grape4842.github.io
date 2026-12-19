@@ -3,6 +3,7 @@ name: FFWPU QR Check - Quality Checks
 on:
   push:
     branches:
+      - master
       - docs/one-ui-design-system
     paths:
       - "FFWPU_QR_Check/**"
@@ -22,7 +23,7 @@ concurrency:
 
 jobs:
   quality:
-    name: Typecheck, tests, and production build
+    name: Typecheck, tests, build, and accessibility smoke test
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -50,3 +51,12 @@ jobs:
 
       - name: Build web prototype
         run: npm run build
+
+      - name: Install browser audit tools
+        run: npm install --no-save --package-lock=false playwright axe-core
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run responsive WCAG 2.2 AA smoke tests
+        run: npm run a11y:smoke --workspace apps/web-prototype
