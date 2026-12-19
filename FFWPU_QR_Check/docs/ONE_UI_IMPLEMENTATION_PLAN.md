@@ -36,7 +36,7 @@
 
 ### Phase 1 — 디자인 토큰 계층
 
-<badge>초기 토큰 브리지 반영 · 빌드 검증 대기</badge>
+<badge>초기 토큰 브리지 구현 · 빌드 검증 대기</badge>
 
 - `DESIGN_TOKENS.md`에 정의한 토큰을 앱 CSS에 도입.
 - 기존 `--bg_page`, `--bg_card`, `--text_main`, `--theme_bg` 등을 신규 토큰에 매핑.
@@ -44,15 +44,21 @@
 - 색상 조합 자동 대비 테스트 추가.
 - 미지원 CSS 기능의 fallback 제공.
 
-완료 조건: 기존 화면에서 시각적 기능 손실 없이 토큰만으로 테마·표면·간격·모서리를 제어할 수 있다.
+진행 기록: `src/one_ui_tokens.css`를 추가하고 `main.tsx`에서 로드했다. `styles.css`의 body·header·card·button·form controls·focus 등 핵심 공통 스타일을 신규 alias로 연결했다. 사이트 공통 `root.css`의 spacing/radius/motion/elevation 토큰을 재사용한다.
+
+완료 조건: 기존 화면에서 시각적 기능 손실 없이 토큰만으로 테마·표면·간격·모서리를 제어할 수 있다. 현재 구현은 초기 브리지이며 빌드·렌더링 검증이 남아 있다.
 
 ### Phase 2 — 공통 레이아웃과 컴포넌트
+
+<badge>공통 스타일 초안 반영 · 페이지별 검증 대기</badge>
 
 - App header, 페이지 제목, 탐색, 카드, 버튼, 입력, 배지, 탭, 다이얼로그를 우선 정비.
 - 기존 HTML 의미 구조와 ARIA 동작을 유지·개선.
 - 초점 표시, hover, active, pressed, disabled, loading, error 상태를 정의.
 - 하단 내비게이션은 모바일에서만 적용 여부를 판단하고, 데스크톱 탐색은 효율을 유지.
 - 블러·반투명 효과는 읽기성 및 성능 검증 후 적용.
+
+진행 기록: `src/one_ui_components.css`에 공통 헤더·내비게이션·페이지 제목·카드·버튼·폼·선택 타일·알림·다이얼로그·스캐너·패스의 시각 스타일을 추가했다. `prefers-reduced-motion` 대응도 보강했다. 화면별 세부 상태와 보조기기 테스트는 미완료다.
 
 완료 조건: 공통 컴포넌트가 세 화면에서 동일한 규칙을 사용하며 키보드·스크린 리더 조작이 가능하다.
 
