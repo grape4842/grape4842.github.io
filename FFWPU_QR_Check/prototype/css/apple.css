@@ -900,3 +900,311 @@ body a:visited {
 		--apple_placeholder: var(--apple_label_secondary);
 	}
 }
+
+/* iOS 설정 앱식 전 UI 마감 (2026-12-20)
+   근거: Apple HIG Buttons·Menus·Pickers·Text Fields·Search Fields·Sheets·
+   Alerts·Toggles·Sliders·Steppers·Disclosure Controls와 실제 iOS 설정 앱.
+   셀렉트는 메뉴 버튼(값 + 위아래 셰브런), 검색은 알약+돋보기, 버튼은
+   캡슐형 filled/tinted, 수정창은 아래에서 올라오는 시트, 단일 선택은
+   행 오른쪽 체크, 다중 선택은 원형 체크, 켜짐·꺼짐은 스위치입니다.
+   모든 색은 기준점 --csw_purple(#B03A9D)에서 밝기·투명도만 바꿉니다. */
+
+/* 버튼: iOS 캡슐형. 주요=filled, 보조=tinted, 위험=tinted 위험색 */
+body .primary_button, body .secondary_button, body .danger_button,
+body .btn, body .row_button, body .row_button_accent, body .row_button_danger {
+	border-radius: 9999px;
+	min-height: 3.125rem;
+	padding: 0.75rem 1.5rem;
+	font-size: 1.0625rem;
+	font-weight: 600;
+	letter-spacing: -0.01em;
+	transition: opacity 0.2s var(--apple_motion), transform 0.2s var(--apple_motion), background-color 0.2s var(--apple_motion);
+}
+body .danger_button, body .row_button_danger {
+	background: color-mix(in srgb, var(--apple_error) 14%, #FFFFFF);
+	color: var(--apple_error);
+}
+body .primary_button:hover, body .secondary_button:hover,
+body .danger_button:hover, body .btn:hover {
+	opacity: 0.88;
+}
+body button:disabled, body input:disabled, body select:disabled,
+body textarea:disabled {
+	opacity: 0.45;
+}
+
+/* 셀렉트: iOS 메뉴 버튼. 값 오른쪽에 위아래 셰브런 */
+body select {
+	appearance: none;
+	-webkit-appearance: none;
+	background-color: var(--apple_fill);
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='18' viewBox='0 0 12 18'%3E%3Cpath d='M2 7l4-4 4 4M2 11l4 4 4-4' fill='none' stroke='%23B03A9D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-position: right 0.875rem center;
+	border: 1px solid transparent;
+	border-radius: 0.625rem;
+	min-height: 3rem;
+	padding: 0.75rem 2.5rem 0.75rem 1rem;
+	color: var(--apple_label);
+	font-size: 1.0625rem;
+	cursor: pointer;
+}
+body select:active {
+	background-color: var(--apple_tint_bg);
+}
+
+/* 입력·수정창 필드: 채움 배경, 초점 시 안쪽 링으로 자리 이동 없음 */
+body input[type="text"], body input[type="email"], body input[type="password"],
+body input[type="tel"], body input[type="number"], body input[type="date"],
+body input[type="time"], body textarea {
+	background: var(--apple_fill);
+	border: 1px solid transparent;
+	border-radius: 0.625rem;
+	min-height: 3rem;
+	padding: 0.75rem 1rem;
+	color: var(--apple_label);
+	font-size: 1.0625rem;
+	caret-color: var(--apple_brand);
+	transition: box-shadow 0.2s var(--apple_motion), background-color 0.2s var(--apple_motion);
+}
+body textarea {
+	line-height: 1.5;
+	resize: vertical;
+}
+body input:focus, body select:focus, body textarea:focus {
+	background: var(--apple_bg_secondary);
+	border-color: transparent;
+	box-shadow: inset 0 0 0 2px var(--apple_brand);
+	outline: none;
+}
+
+/* 검색: iOS 검색 필드 알약 + 돋보기 */
+body input[type="search"], body .search_input {
+	appearance: none;
+	-webkit-appearance: none;
+	background-color: var(--apple_fill);
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5' fill='none' stroke='%23B03A9D' stroke-width='2.4'/%3E%3Cpath d='M15.5 15.5L21 21' stroke='%23B03A9D' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-position: left 0.875rem center;
+	border: 1px solid transparent;
+	border-radius: 9999px;
+	min-height: 2.75rem;
+	padding: 0.625rem 1rem 0.625rem 2.75rem;
+	font-size: 1.0625rem;
+	caret-color: var(--apple_brand);
+}
+
+/* 날짜·시간·색·파일: iOS 컨트롤처럼 알약·원형 견본 */
+body input[type="color"] {
+	appearance: none;
+	-webkit-appearance: none;
+	width: 3.5rem;
+	height: 3rem;
+	padding: 0.25rem;
+	background: var(--apple_fill);
+	border: 1px solid transparent;
+	border-radius: 9999px;
+	cursor: pointer;
+}
+body input[type="color"]::-webkit-color-swatch-wrapper {
+	padding: 0;
+}
+body input[type="color"]::-webkit-color-swatch {
+	border: 1px solid var(--apple_separator);
+	border-radius: 9999px;
+}
+body input[type="color"]::-moz-color-swatch {
+	border: 1px solid var(--apple_separator);
+	border-radius: 9999px;
+}
+body input[type="file"] {
+	font-size: 1rem;
+	color: var(--apple_label_secondary);
+}
+body input[type="file"]::file-selector-button {
+	margin-right: 0.75rem;
+	padding: 0.625rem 1.25rem;
+	border: 0;
+	border-radius: 9999px;
+	background: var(--apple_tint_bg);
+	color: var(--apple_on_tint);
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+/* 선택 목록: 카드가 아니라 그룹 행. 선택은 체크 표시와 굵기로만 */
+body .choice_item {
+	border: 0;
+	border-bottom: 1px solid var(--apple_separator);
+	border-radius: 0;
+	background: var(--apple_bg_secondary);
+	min-height: 3.5rem;
+}
+body .choice_item:has(input:checked) {
+	background: var(--apple_bg_secondary);
+	color: var(--apple_label);
+}
+body .settings_option {
+	border-bottom: 1px solid var(--apple_separator);
+}
+body .choice_item:active, body .settings_option:active,
+body .settings_item:active, body .admin_list_item:active {
+	background: var(--apple_fill);
+}
+
+/* 스위치 눌림: 손잡이가 살짝 넓어지는 iOS 동작 */
+body .field input[type="checkbox"]:active::after,
+body .settings_switch_row input[type="checkbox"]:active::after {
+	width: 2rem;
+}
+body .field input[type="checkbox"]:checked:active::after,
+body .settings_switch_row input[type="checkbox"]:checked:active::after {
+	transform: translateX(0.9375rem);
+}
+
+/* 슬라이더: 채워진 트랙 느낌, 흰 손잡이 */
+body input[type="range"] {
+	appearance: none;
+	-webkit-appearance: none;
+	background: transparent;
+	min-height: 2.75rem;
+}
+body input[type="range"]::-webkit-slider-runnable-track {
+	height: 0.375rem;
+	border-radius: 9999px;
+	background: var(--apple_separator);
+}
+body input[type="range"]::-webkit-slider-thumb {
+	margin-top: -0.6875rem;
+}
+body input[type="range"]::-moz-range-track {
+	height: 0.375rem;
+	border-radius: 9999px;
+	background: var(--apple_separator);
+}
+body input[type="range"]::-moz-range-progress {
+	height: 0.375rem;
+	border-radius: 9999px;
+	background: var(--apple_brand);
+}
+
+/* 수정창·시트: 모바일은 아래 시트, 넓은 화면은 가운데 시트 */
+body dialog, body .admin_dialog {
+	width: min(34rem, calc(100vw - 2rem));
+	max-height: 92dvh;
+	overflow: auto;
+	border: 0;
+	border-radius: 1.75rem;
+	padding: 1.5rem;
+	box-shadow: var(--apple_shadow);
+}
+body dialog::backdrop {
+	background: color-mix(in srgb, var(--csw_purple) 22%, transparent);
+	-webkit-backdrop-filter: blur(0.25rem);
+	backdrop-filter: blur(0.25rem);
+}
+@media (max-width: 599.98px) {
+	body dialog, body .admin_dialog {
+		width: 100vw;
+		max-width: 100vw;
+		margin: auto 0 0;
+		border-radius: 1.75rem 1.75rem 0 0;
+		padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+	}
+}
+@keyframes apple_sheet_in {
+	from { transform: translateY(2rem); opacity: 0; }
+	to { transform: translateY(0); opacity: 1; }
+}
+body dialog[open], body .admin_dialog[open] {
+	animation: apple_sheet_in 0.35s var(--apple_motion);
+}
+
+/* 펼침·진행·표: iOS 행 구분선 방식 */
+body details > summary {
+	min-height: 3rem;
+	padding: 0.75rem 1rem;
+	font-weight: 600;
+	cursor: pointer;
+	list-style: none;
+}
+body details > summary::-webkit-details-marker {
+	display: none;
+}
+body details > summary::after {
+	content: "";
+	float: right;
+	width: 0.5rem;
+	height: 0.5rem;
+	margin-top: 0.375rem;
+	border: solid var(--apple_label_secondary);
+	border-width: 0 2px 2px 0;
+	transform: rotate(45deg);
+	transition: transform 0.25s var(--apple_motion);
+}
+body details[open] > summary::after {
+	transform: rotate(225deg);
+}
+body progress {
+	appearance: none;
+	-webkit-appearance: none;
+	width: 100%;
+	height: 0.375rem;
+	border: 0;
+	border-radius: 9999px;
+	background: var(--apple_separator);
+	overflow: hidden;
+}
+body progress::-webkit-progress-bar {
+	background: var(--apple_separator);
+}
+body progress::-webkit-progress-value {
+	background: var(--apple_brand);
+	border-radius: 9999px;
+}
+body progress::-moz-progress-bar {
+	background: var(--apple_brand);
+	border-radius: 9999px;
+}
+body .visitor_table th, body .visitor_table td {
+	border: 0;
+	border-bottom: 1px solid var(--apple_separator);
+}
+body .visitor_table th {
+	background: var(--apple_tint_bg);
+	color: var(--apple_on_tint);
+}
+
+/* 뒤로 가기·탭: iOS 내비게이션 셰브런과 선택 알약 */
+body .settings_back::before {
+	content: "";
+	display: inline-block;
+	width: 0.625rem;
+	height: 0.625rem;
+	margin-right: 0.375rem;
+	border: solid var(--apple_brand);
+	border-width: 0 0 3px 3px;
+	transform: rotate(45deg);
+	vertical-align: 0.0625rem;
+}
+body .menu_link[aria-current="page"] {
+	background: var(--apple_tint_bg);
+	color: var(--apple_on_tint);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	body dialog[open], body .admin_dialog[open] {
+		animation: none;
+	}
+	body .primary_button, body .secondary_button, body .danger_button,
+	body .btn, body details > summary::after {
+		transition: none;
+	}
+}
+@media (prefers-reduced-transparency: reduce) {
+	body dialog::backdrop {
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+	}
+}
