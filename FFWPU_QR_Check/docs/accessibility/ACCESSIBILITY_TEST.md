@@ -45,10 +45,20 @@
 
 루트 `npm run typecheck`는 공통 타입 패키지만 검사하므로 웹 앱 타입 검사를 대신하지 않는다.
 
-2026-12-19 GitHub Actions run #11 (`50462616976`)에서 공통 타입 테스트, 웹 앱 TypeScript 검사, 프로덕션 빌드가 모두 통과했다. 같은 실행에서 Playwright Chromium + axe-core로 9개 화면 경로 × 2개 뷰포트(320px·1280px) × 2개 테마(라이트·다크), 총 36개 상태를 검사했다. WCAG 2.0 A/AA, 2.1 A/AA, 2.2 AA axe 검사 위반은 0건이었고 수평 페이지 넘침도 0건이었다.
+2026-12-19 GitHub Actions quality run #31 (`50468607321`)에서 공통 타입 테스트, 웹 앱 TypeScript 검사, 프로덕션 빌드가 모두 통과했다. 같은 실행에서 Playwright + axe-core로 Chromium·Firefox·WebKit 엔진을 검사했다.
 
-초기 검사에서 발견한 관리자 로고 파일 입력의 모바일 가로 넘침은 `one_ui_admin.css`에서 최소 너비를 제한해 수정한 뒤 재검사로 통과했다. 이는 Chromium 자동 검사 결과이며 실제 화면낭독기·키보드·카메라 및 Safari·Firefox·Edge·Samsung Internet 테스트를 대신하지 않는다. 아래 결과 기록 양식에 자동 검사와 실기기 검증을 별도로 기록한다.
+- 9개 기본 경로 × 3개 뷰포트(320px, 640px·앱 글자 배율 200%, 1280px) × 2개 테마(라이트·다크)
+- 방문자 등록 동의·패스 조회, 스캐너 등록 동의, 테마 편집기·초기화 대화상자 상호작용 상태 추가
+- 총 174개 페이지 상태 검사
+- WCAG 2.0 A/AA, 2.1 A/AA, 2.2 AA axe 규칙 위반 0건
+- 중대·심각 차단 항목 0건, 중간·경미 경고 0건
+- 수평 페이지 넘침 0건
 
+검사 중 발견한 관리자 파일 입력의 모바일 가로 넘침과 비활성 선택 항목의 글자 대비 문제를 수정한 뒤 통과했다. 정적 대비 검사는 전환 애니메이션 중간 프레임을 배제하고 안정된 화면 상태에서 수행한다.
+
+GitHub Pages 게시 workflow와 Pages 배포도 성공했다. 실제 배포 주소는 `https://grape4842.github.io/FFWPU_QR_Check/app/`이다.
+
+이는 Chromium·Firefox·WebKit 엔진 기반 자동 검사이며 WCAG 2.2 AA 전체 적합성 인증은 아니다. Playwright WebKit은 Safari 실브라우저를 대체하지 않는다. 실제 화면낭독기·키보드·카메라·실기기 테스트와 Safari·Edge·Samsung Internet 검증은 별도로 수행하고 이 표에 기록한다.
 ## 5. 결과 기록 양식
 
 | 항목 | 기록 |
