@@ -152,7 +152,6 @@
 .visitor_table td {
 	border-bottom: 1px solid var(--gray_line_color);
 	padding: 1rem 0.75rem;
-	text-align: left;
 	vertical-align: middle;
 }
 

@@ -398,3 +398,53 @@ body .settings_item:last-child, body .admin_list_item:last-child,
 body .result_list li:last-child {
 	border-bottom: 0;
 }
+
+/* 개발용 바: 정식 서비스 화면이 아닙니다. 최상단에서 식구님용·스캐너·관리용을
+   오가며 확인하는 시제품 전용 영역이라, 정식 화면(아래 헤더부터)과 색·모양을
+   확실히 다르게 둡니다. 정식 배포 때는 이 바와 .dev_* 규칙을 빼면 됩니다. */
+.dev_bar {
+	position: sticky;
+	top: 0;
+	z-index: 30;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.5rem 1rem;
+	background: #1C1C1E;
+	color: #FFFFFF;
+	border-bottom: 2px dashed #FFD60A;
+	font-size: 0.875rem;
+}
+.dev_bar_label {
+	padding: 0.125rem 0.5rem;
+	border: 1px solid #FFD60A;
+	border-radius: 0.25rem;
+	color: #FFD60A;
+	font-weight: 700;
+	letter-spacing: 0.05em;
+}
+.dev_link {
+	display: inline-flex;
+	align-items: center;
+	min-height: 2.75rem;
+	padding: 0.25rem 0.875rem;
+	border: 1px solid rgba(255, 255, 255, 0.45);
+	border-radius: 9999px;
+	color: #FFFFFF;
+	font-weight: 600;
+	text-decoration: none;
+}
+.dev_link[aria-current="true"] {
+	background: #FFFFFF;
+	border-color: #FFFFFF;
+	color: #1C1C1E;
+}
+/* 정식 하단 탭은 앱마다 3개입니다. 항목 수만큼 칸을 나눕니다. */
+@media (max-width: 599.98px) {
+	body .menu_nav {
+		grid-auto-flow: column;
+		grid-auto-columns: minmax(0, 1fr);
+		grid-template-columns: none;
+	}
+}

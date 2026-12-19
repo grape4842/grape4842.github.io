@@ -16,7 +16,7 @@
 .stat_box strong { display: block; font-size: 1.75rem; }
 .table_wrap { overflow-x: auto; }
 .table_wrap table { border-collapse: collapse; min-width: 36rem; width: 100%; }
-.table_wrap th, .table_wrap td { border: 1px solid var(--gray_line_color); padding: 0.75rem; text-align: left; }
+.table_wrap th, .table_wrap td { border: 1px solid var(--gray_line_color); padding: 0.75rem; }
 .table_wrap th { background: var(--qr_theme_tint); }
 body.big_text_mode { font-size: 125%; }
 body.big_text_mode .primary_button, body.big_text_mode .secondary_button { min-height: 4.5rem; font-size: 1.25rem; }

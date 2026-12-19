@@ -196,13 +196,8 @@ html[data-strong-focus="true"] :focus-visible {
 	line-height: 1.5;
 	font-weight: 700;
 	letter-spacing: 0;
-	text-align: center;
 }
 
-.app_main .lead,
-.app_main .status_line {
-	text-align: center;
-}
 
 .app_main h2 {
 	margin: 2rem 0 0.75rem;
@@ -882,7 +877,7 @@ th {
 	background: var(--qr_theme_tint);
 	color: var(--qr_theme_on_tint);
 	padding: 0.75rem 1rem;
-	text-align: left;
+
 }
 
 td {
@@ -1192,11 +1187,6 @@ input[type="range"]:active::-moz-range-thumb {
 	align-items: flex-start;
 	text-align: left;
 }
-.field label,
-legend {
-	text-align: left;
-}
-
 /* One UI 9 경향: 굵은 슬라이더. 떠 있는 알약형 하단 탭은 위에 이미 반영했습니다. */
 input[type="range"] { height: 2.75rem; accent-color: var(--qr_theme_base); }
 
@@ -1289,12 +1279,7 @@ html, body {
 	margin-bottom: 0.5rem;
 	font-size: 2rem;
 	line-height: 1.35;
-	text-align: left;
 	overflow-wrap: anywhere;
-}
-.app_main .lead,
-.app_main .status_line {
-	text-align: left;
 }
 .lead {
 	margin-bottom: 1.25rem;
