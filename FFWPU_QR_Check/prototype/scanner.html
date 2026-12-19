@@ -78,8 +78,10 @@
 			<div class="button_row screen_block screen_scan">
 				<button type="button" class="primary_button" id="demo_scan_button" data-i18n="scanner_demo_button">시험 스캔</button>
 				<button type="button" class="secondary_button" id="camera_button" aria-pressed="false" data-i18n="scanner_camera_button">카메라 켜기</button>
+				<button type="button" class="secondary_button" id="camera_app_button">카메라 앱으로 찍어 스캔</button>
+				<input type="file" id="camera_app_input" accept="image/*" capture="environment" hidden aria-label="카메라 앱으로 QR 찍기">
 			</div>
-			<video class="camera_video screen_block screen_scan" id="camera_video" playsinline muted hidden aria-label="QR 스캔 카메라 화면"></video>
+			<video class="camera_video screen_block screen_scan" id="camera_video" autoplay playsinline muted hidden aria-label="QR 스캔 카메라 화면"></video>
 			<canvas id="scan_canvas" hidden aria-hidden="true"></canvas>
 
 			<section class="scanner_card screen_block screen_manual" aria-labelledby="manual_heading">

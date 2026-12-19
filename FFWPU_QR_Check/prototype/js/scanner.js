@@ -21,6 +21,7 @@
 	var sound_toggle = document.getElementById("sound_toggle");
 
 	var camera_stream = null;
+	var camera_starting = false;
 	var scan_timer = null;
 	var barcode_detector = null;
 	var jsqr_loading = null;
@@ -661,6 +662,8 @@
 	}
 
 	function stop_camera() {
+		camera_starting = false;
+		camera_button.disabled = false;
 		if (scan_timer) {
 			clearTimeout(scan_timer);
 			scan_timer = null;
@@ -675,35 +678,131 @@
 		camera_button.setAttribute("aria-pressed", "false");
 	}
 
+	function request_camera_stream() {
+		return navigator.mediaDevices.getUserMedia({
+			video: { facingMode: { ideal: "environment" } },
+			audio: false
+		}).catch(function (error) {
+			var name = error && error.name ? error.name : "";
+			if (name === "OverconstrainedError" || name === "NotFoundError" || name === "NotReadableError") {
+				return navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+			}
+			throw error;
+		});
+	}
+
 	function start_camera() {
-		if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-			show_result({ status: "error", visitor: null }, "이 브라우저에서는 카메라를 쓸 수 없습니다. 코드 직접 입력을 이용해 주세요.");
+		if (camera_stream || camera_starting) {
 			return;
 		}
-		set_status("카메라와 QR 인식을 준비하고 있습니다.");
-		prepare_detector().then(function (detector_kind) {
-			return navigator.mediaDevices.getUserMedia({
-				video: { facingMode: "environment" },
-				audio: false
-			}).then(function (stream) {
-				camera_stream = stream;
-				video.srcObject = stream;
-				video.hidden = false;
-				return video.play().then(function () {
-					camera_button.textContent = t("scanner_camera_off");
-					camera_button.setAttribute("aria-pressed", "true");
-					set_status(detector_kind === "barcode_detector"
-						? "카메라를 켰습니다. QR을 비춰 주세요."
-						: "카메라를 켰습니다. jsQR로 QR을 인식합니다. QR을 비춰 주세요.");
-					scan_loop();
-				});
+		if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+			show_result({ status: "error", visitor: null }, "이 브라우저에서는 화면 안 카메라를 쓸 수 없습니다. 카메라 앱으로 찍어 스캔을 이용해 주세요.");
+			return;
+		}
+		/* 중요: 인식기(jsQR) 준비를 먼저 기다리면 클릭 직후의 사용자 동작이
+		   만료되어 일부 모바일 브라우저가 권한 창을 띄우지 않습니다.
+		   그래서 카메라 요청을 클릭 처리 안에서 바로 먼저 보냅니다. */
+		camera_starting = true;
+		camera_button.disabled = true;
+		set_status("카메라를 여는 중입니다. 권한 창이 뜨면 허용해 주세요.");
+		request_camera_stream().then(function (stream) {
+			camera_stream = stream;
+			video.muted = true;
+			video.setAttribute("playsinline", "");
+			video.srcObject = stream;
+			video.hidden = false;
+			/* play()가 거부되어도 스트림 자체는 유지합니다. */
+			return Promise.resolve(video.play()).catch(function () {}).then(function () {
+				return prepare_detector();
+			}).then(function (detector_kind) {
+				camera_starting = false;
+				camera_button.disabled = false;
+				camera_button.textContent = t("scanner_camera_off");
+				camera_button.setAttribute("aria-pressed", "true");
+				set_status(detector_kind === "barcode_detector"
+					? "카메라를 켰습니다. QR을 비춰 주세요."
+					: "카메라를 켰습니다. jsQR로 QR을 인식합니다. QR을 비춰 주세요.");
+				video.scrollIntoView({ block: "nearest" });
+				scan_loop();
 			});
 		}).catch(function (error) {
 			stop_camera();
-			var message = error && error.name === "NotAllowedError"
-				? "카메라 권한이 필요합니다. 브라우저에서 카메라를 허용해 주세요."
-				: "카메라를 켜지 못했습니다. " + (error && error.message ? error.message : "");
+			var name = error && error.name ? error.name : "";
+			var message = name === "NotAllowedError" || name === "SecurityError"
+				? "카메라 권한이 필요합니다. 브라우저 주소창의 사이트 설정에서 카메라를 허용한 뒤 다시 눌러 주세요. 카메라 앱으로 찍어 스캔도 쓸 수 있습니다."
+				: name === "NotFoundError"
+					? "쓸 수 있는 카메라를 찾지 못했습니다. 카메라 앱으로 찍어 스캔을 이용해 주세요."
+					: "카메라를 켜지 못했습니다. 카메라 앱으로 찍어 스캔을 이용해 주세요. " + (error && error.message ? error.message : "");
 			show_result({ status: "error", visitor: null }, message);
+			result.scrollIntoView({ block: "nearest" });
+		});
+	}
+
+	/* 카메라 앱으로 찍어 스캔: 화면 안 카메라(getUserMedia)가 막힌
+	   브라우저·인앱 화면에서도 기본 카메라 앱이 열리도록 하는 대체 경로입니다. */
+	var camera_app_button = document.getElementById("camera_app_button");
+	var camera_app_input = document.getElementById("camera_app_input");
+
+	function decode_qr_image(file) {
+		return load_jsqr().then(function () {
+			var draw_and_decode = function (source, width, height) {
+				var scale = Math.min(1, 1600 / Math.max(width, height));
+				scan_canvas.width = Math.max(1, Math.round(width * scale));
+				scan_canvas.height = Math.max(1, Math.round(height * scale));
+				var context = scan_canvas.getContext("2d", { willReadFrequently: true });
+				context.drawImage(source, 0, 0, scan_canvas.width, scan_canvas.height);
+				var image_data = context.getImageData(0, 0, scan_canvas.width, scan_canvas.height);
+				var decoded = window.jsQR(image_data.data, image_data.width, image_data.height, {
+					inversionAttempts: "attemptBoth"
+				});
+				return decoded && decoded.data ? decoded.data : "";
+			};
+			if (window.createImageBitmap) {
+				return window.createImageBitmap(file).then(function (bitmap) {
+					var text = draw_and_decode(bitmap, bitmap.width, bitmap.height);
+					if (bitmap.close) bitmap.close();
+					return text;
+				});
+			}
+			return new Promise(function (resolve, reject) {
+				var image = new Image();
+				var object_url = URL.createObjectURL(file);
+				image.onload = function () {
+					var text = draw_and_decode(image, image.naturalWidth, image.naturalHeight);
+					URL.revokeObjectURL(object_url);
+					resolve(text);
+				};
+				image.onerror = function () {
+					URL.revokeObjectURL(object_url);
+					reject(new Error("찍은 사진을 열지 못했습니다."));
+				};
+				image.src = object_url;
+			});
+		});
+	}
+
+	if (camera_app_button && camera_app_input) {
+		camera_app_button.addEventListener("click", function () {
+			unlock_audio();
+			camera_app_input.value = "";
+			camera_app_input.click();
+		});
+		camera_app_input.addEventListener("change", function () {
+			var file = camera_app_input.files && camera_app_input.files[0];
+			camera_app_input.value = "";
+			if (!file) {
+				return;
+			}
+			set_status("찍은 사진에서 QR을 읽고 있습니다.");
+			decode_qr_image(file).then(function (text) {
+				if (!text) {
+					show_result({ status: "error", visitor: null }, "사진에서 QR을 찾지 못했습니다. QR이 크게 나오게 다시 찍어 주세요.");
+					return null;
+				}
+				return process_qr_text(text);
+			}).catch(function (error) {
+				show_result({ status: "error", visitor: null }, "사진에서 QR을 읽지 못했습니다. " + (error && error.message ? error.message : ""));
+			});
 		});
 	}
 
