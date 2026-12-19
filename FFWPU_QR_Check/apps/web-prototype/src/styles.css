@@ -168,11 +168,11 @@ a { color: inherit; text-underline-offset: 0.25em; }
 .btn_primary { background: var(--ui-color-primary-action); color: var(--ui-color-on-primary-action); border-color: var(--ui-color-primary-action); }
 .btn_danger { color: var(--danger); border-color: var(--danger); }
 .btn_block { width: 100%; }
-.btn_small { min-height: 2.75rem; padding: 0.5rem 0.75rem; }
+.btn_small { min-height: var(--ui-control-compact-min-height); padding: 0.5rem 0.75rem; }
 .btn[aria-pressed="true"], .btn[aria-current="page"] {
-  background: var(--theme_bg);
-  color: var(--theme_fg);
-  border-color: var(--theme_bg);
+  background: var(--ui-color-primary-action);
+  color: var(--ui-color-on-primary-action);
+  border-color: var(--ui-color-primary-action);
 }
 .btn:disabled { cursor: not-allowed; }
 .btn_group { display: flex; flex-wrap: wrap; gap: 0.75rem; }
@@ -182,14 +182,14 @@ a { color: inherit; text-underline-offset: 0.25em; }
 .field_label { font-weight: 700; }
 .field_hint { color: var(--text_muted); font-size: 1rem; }
 .field_error { color: var(--danger); font-weight: 700; }
- .input, .select, .textarea {
+.input, .select, .textarea {
   width: 100%;
   min-height: var(--ui-control-min-height);
   padding: 0.75rem 1rem;
   font: inherit;
-  color: var(--text_main);
-  background: var(--bg_card);
-  border: 2px solid var(--border_strong);
+  color: var(--ui-color-on-surface);
+  background: var(--ui-color-surface-container);
+  border: 2px solid var(--ui-color-outline);
   border-radius: var(--ui-radius-control);
 }
 .textarea { min-height: 7rem; resize: vertical; }
