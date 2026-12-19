@@ -94,7 +94,7 @@ try {
   let scanned = 0;
 
   for (const [engineName, engine] of engines) {
-    activeBrowser = await engine.launch({ headless: true, args: ["--no-sandbox"] });
+    activeBrowser = await engine.launch({ headless: true, args: engineName === "chromium" ? ["--no-sandbox"] : [] });
     const page = await activeBrowser.newPage();
 
     for (const [routeName, hash] of routes) {
