@@ -123,3 +123,64 @@ html[data-theme="dark"] .app_header .btn_small[aria-current="page"] {
   text-decoration-thickness: 2px;
   text-underline-offset: 0.25rem;
 }
+
+
+/* ===== One UI surface refinement shared by visitor, scanner and admin ===== */
+body {
+  background: var(--ui-color-surface, var(--bg_page));
+}
+.app_header {
+  background: var(--ui-color-surface, var(--bg_page));
+  border-bottom: 1px solid var(--ui-color-outline-variant, var(--border_soft));
+}
+.app_header_inner {
+  min-height: 4rem;
+  padding-inline: clamp(1rem, 3vw, 2rem);
+}
+.app_title {
+  letter-spacing: -0.02em;
+}
+.page {
+  width: min(100%, 80rem);
+  padding-inline: clamp(1rem, 3vw, 2rem);
+}
+.card,
+.pass_ticket,
+.onboard,
+.admin_page .notice {
+  box-shadow: 0 0.25rem 1.25rem rgb(0 0 0 / 0.06);
+}
+.card {
+  border: 1px solid var(--ui-color-outline-variant, var(--border_soft));
+}
+.btn,
+.input,
+.select,
+.textarea {
+  border-radius: 1rem;
+}
+.btn_primary {
+  border-radius: 100vmax;
+}
+.field > label,
+.field_label,
+fieldset > legend {
+  line-height: 1.5;
+}
+@media (min-width: 48.0625rem) {
+  .app_nav {
+    padding: 0.75rem;
+    border-radius: 1.5rem;
+    background: var(--ui-color-surface-container, var(--bg_card));
+    border: 1px solid var(--ui-color-outline-variant, var(--border_soft));
+  }
+}
+@media (forced-colors: active) {
+  .card,
+  .pass_ticket,
+  .onboard,
+  .app_nav {
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+}
