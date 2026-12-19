@@ -1,0 +1,155 @@
+/**
+ * Shared One UI-inspired component treatment.
+ *
+ * Layout and application behavior remain owned by the existing React pages.
+ * This file changes presentation only and keeps existing semantic selectors.
+ */
+.app_header {
+  padding: 1rem 1.25rem 0.75rem;
+  border-bottom: 1px solid var(--ui-color-outline-variant);
+  background: var(--ui-color-surface);
+}
+
+.app_header_inner {
+  gap: 1rem;
+}
+
+.app_title {
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+}
+
+.app_nav ul {
+  gap: 0.5rem;
+}
+
+.app_nav .btn {
+  border-color: transparent;
+  border-radius: var(--ui-radius-pill);
+  background: transparent;
+}
+
+.app_nav .btn[aria-current="page"] {
+  background: var(--ui-color-primary-action);
+  color: var(--ui-color-on-primary-action);
+  border-color: var(--ui-color-primary-action);
+}
+
+.page {
+  margin-top: 1.75rem;
+}
+
+.page > h1,
+.page > .stack > h1 {
+  font-size: 2rem;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  margin-bottom: 1rem;
+}
+
+.card {
+  border-width: 1px;
+  border-radius: 1.5rem;
+  padding: 1.5rem;
+}
+
+.btn {
+  border-width: 1px;
+  border-radius: var(--ui-radius-pill);
+}
+
+.btn_primary {
+  border-width: 1px;
+}
+
+.input,
+.select,
+.textarea {
+  border-width: 1px;
+  border-radius: 1rem;
+}
+
+.choice {
+  border-width: 1px;
+  border-radius: 1rem;
+}
+
+.choice:has(input:checked) {
+  border-width: 2px;
+}
+
+.notice {
+  border-radius: 1rem;
+}
+
+.menu_panel {
+  border-radius: 1.25rem;
+}
+
+dialog {
+  border-radius: 1.5rem;
+}
+
+.scanner_view,
+.pass_ticket {
+  border-radius: 1.5rem;
+}
+
+.tab_list {
+  gap: 0.5rem;
+}
+
+@media (max-width: 48rem) {
+  .app_header {
+    padding: 0.75rem 1rem;
+  }
+
+  .app_header_inner {
+    align-items: flex-start;
+  }
+
+  .page {
+    margin-top: 1.25rem;
+  }
+
+  .page > h1,
+  .page > .stack > h1 {
+    font-size: 1.75rem;
+  }
+
+  .card {
+    padding: 1.25rem;
+    border-radius: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn,
+  .choice,
+  .onboard_choice,
+  .cal_day_attended {
+    transition:
+      background-color var(--ui-motion-duration-fast) var(--ui-motion-easing-standard),
+      border-color var(--ui-motion-duration-fast) var(--ui-motion-easing-standard),
+      color var(--ui-motion-duration-fast) var(--ui-motion-easing-standard),
+      transform var(--ui-motion-duration-fast) var(--ui-motion-easing-standard);
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome,
+  .confetti {
+    animation: none !important;
+  }
+
+  .btn,
+  .choice,
+  .onboard_choice,
+  .cal_day_attended {
+    transition: none !important;
+  }
+}
