@@ -1372,3 +1372,35 @@ body .settings_list .settings_item_value {
 	display: block;
 	line-height: 1.35;
 }
+
+/* 출석 달력: 출석 여부와 상관없이 모든 셀 크기 동일 */
+body .calendar_table {
+	table-layout: fixed;
+	width: 100%;
+}
+body .calendar_table th, body .calendar_table td {
+	width: calc(100% / 7);
+	box-sizing: border-box;
+}
+body .calendar_day {
+	height: 4.75rem;
+	min-height: 4.75rem;
+	max-height: 4.75rem;
+	padding: 0.25rem;
+	vertical-align: top;
+	overflow: hidden;
+}
+html[data-font-large="true"] body .calendar_day {
+	height: 5.5rem;
+	min-height: 5.5rem;
+	max-height: 5.5rem;
+}
+body .calendar_day .stamp_mark,
+body .calendar_day .stamp_mark_logo,
+body .calendar_day .stamp_mark_image {
+	display: block;
+	width: 2rem;
+	height: 2rem;
+	margin: 0.25rem auto 0;
+	object-fit: contain;
+}

@@ -85,6 +85,7 @@
 	function default_stamps() {
 		return [
 			{ id: "stamp_logo", name: "천원궁 천승대교회 로고", shape: "seal", color_hex: "#B03A9D", image_url: "img/logo_stamp.svg" },
+			{ id: "stamp_cheonilguk", name: "천일국 로고", shape: "seal", color_hex: "#B03A9D", image_url: "../../FFWPU/img/CHEON-IL-GUK-LOGO_TPurple.png" },
 			{ id: "stamp_cheonwongung", name: "천원궁 로고", shape: "seal", color_hex: "#B03A9D", image_url: "../../FFWPU/img/Cheonwongung_Logo.png" },
 			{ id: "stamp_ffwp", name: "가정연합 로고", shape: "seal", color_hex: "#B03A9D", image_url: "../../FFWPU/img/ffwp-logo.svg" },
 			{ id: "stamp_ffwp_gold", name: "가정연합 로고 (금색)", shape: "seal", color_hex: "#7A3B00", image_url: "../../FFWPU/img/ffwp-logo-transparent-gold.png" },
@@ -142,7 +143,12 @@
 					if (Array.isArray(parsed.events)) base.events = parsed.events;
 					if (Array.isArray(parsed.places)) base.places = parsed.places;
 					if (Array.isArray(parsed.fields) && parsed.fields.length) base.fields = parsed.fields;
-					if (Array.isArray(parsed.stamps) && parsed.stamps.length) base.stamps = parsed.stamps;
+					if (Array.isArray(parsed.stamps) && parsed.stamps.length) {
+				base.stamps = parsed.stamps;
+				default_stamps().forEach(function (item) {
+					if (!base.stamps.some(function (saved) { return saved.id === item.id; })) base.stamps.push(item);
+				});
+			}
 					if (parsed.season_band) { for (var bk in base.season_band) if (parsed.season_band[bk] !== undefined) base.season_band[bk] = parsed.season_band[bk]; }
 					if (parsed.app_icon_preset) base.app_icon_preset = parsed.app_icon_preset;
 					if (Array.isArray(parsed.flags) && parsed.flags.length) base.flags = parsed.flags;
