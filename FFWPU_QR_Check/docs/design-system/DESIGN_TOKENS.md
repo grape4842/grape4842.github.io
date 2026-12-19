@@ -1,0 +1,92 @@
+# 디자인 토큰
+
+## 1. 원칙
+
+토큰은 화면별 CSS에 중복 선언하지 않고 앱 공통 레이어에서 관리한다. 현재 구현된 토큰과 제안 토큰을 구분한다. 아래 제안 토큰은 코드 적용 및 대비 검증 전까지 확정된 구현값이 아니다.
+
+## 2. 기존 토큰·기반
+
+| 토큰/기반 | 현재 확인된 의미 | 변경 정책 |
+|---|---|---|
+| `--csw_purple` | 교회 브랜드 보라, `#B03A9D` | 브랜드 기준색으로 보존 |
+| `--bg_page` | 페이지 배경 | Light/Dark별 대비 검증 |
+| `--bg_card` | 카드 표면 | 표면 위계에 맞춰 확장 |
+| `--text_main` | 기본 본문 | AAA 7:1 목표 |
+| `--text_muted` | 보조 본문 | AAA 목표, 최소 AA |
+| `--border_strong` | 입력 경계 | 비텍스트 대비 3:1 이상 |
+| `--border_soft` | 장식 구분선 | 정보 전달에 단독 사용 금지 |
+| `--theme_bg`, `--theme_fg` | 테마 강조 배경·전경 | 대비 계산 결과 사용 |
+| `--focus_inner`, `--focus_outer` | 이중 초점 표시 | 모든 배경에서 식별 가능 |
+| `--font_scale` | 사용자 글자 크기 배율 | 기존 설정 유지 |
+| `--accent` | 행사·선택 강조 | 상태 의미를 색만으로 전달하지 않음 |
+
+기반 파일: `apps/web-prototype/src/styles.css`, `apps/web-prototype/src/app.tsx`, `packages/shared-types/src/contrast.ts`, 사이트 공통 `root/colors.css` 등.
+
+## 3. 제안 토큰 네임스페이스
+
+기존 변수명을 즉시 제거하지 않는다. 새 토큰을 추가할 경우 아래 네임스페이스를 기준으로 기존 변수를 매핑하고 점진적으로 이전한다.
+
+### 색상
+
+- `--ui-color-brand`
+- `--ui-color-on-brand`
+- `--ui-color-brand-container`
+- `--ui-color-on-brand-container`
+- `--ui-color-surface`
+- `--ui-color-surface-low`
+- `--ui-color-surface-raised`
+- `--ui-color-surface-high`
+- `--ui-color-on-surface`
+- `--ui-color-on-surface-muted`
+- `--ui-color-outline`
+- `--ui-color-outline-variant`
+- `--ui-color-success`, `--ui-color-warning`, `--ui-color-danger`
+- `--ui-color-focus`, `--ui-color-focus-halo`
+
+각 색상은 Light/Dark 쌍으로 정의하고 실제 전경·배경 조합의 대비를 테스트한다. 반투명 색상은 합성된 최종 배경을 기준으로 대비를 계산한다.
+
+### 모서리
+
+- `--ui-radius-xs`: 보조 배지·작은 요소
+- `--ui-radius-sm`: 입력 필드·작은 컨트롤
+- `--ui-radius-md`: 버튼·일반 카드
+- `--ui-radius-lg`: 주요 카드·패널
+- `--ui-radius-xl`: 다이얼로그·큰 시트
+- `--ui-radius-pill`: 칩·알약형 컨트롤
+
+초기 제안값(확정 전): 0.25rem, 0.5rem, 0.75rem, 1rem, 1.5rem, 9999px. 기존 디자인 및 화면 밀도와 비교해 검증한다.
+
+### 간격
+
+- `--ui-space-1`부터 `--ui-space-8`까지 0.25rem 배수로 정의한다.
+- 기존 코드의 0.25rem 단위 규칙을 유지한다.
+- 0.25rem 미만의 미세 조정만 px를 허용한다.
+
+### 타이포그래피
+
+- `--ui-type-label`, `--ui-type-body`, `--ui-type-title`, `--ui-type-display`
+- 실제 크기는 rem 기반으로 정의하고 사용자 브라우저 글자 크기 설정을 존중한다.
+- 본문 최소 크기는 현재 프로젝트 기준 1rem을 유지한다.
+- 한국어·일본어·영어 글꼴 fallback과 줄바꿈 정책을 유지한다.
+
+### 높이·터치
+
+- `--ui-control-min-height: 3.5rem`을 기본 조작 높이로 사용한다.
+- 핵심 터치 대상은 최소 56px을 유지한다.
+- 아이콘 단독 버튼에도 접근 가능한 이름과 충분한 터치 영역을 제공한다.
+
+## 4. 색상 계산·브랜드 보존
+
+1. 브랜드 원본 `#B03A9D`와 적용 가능한 테마 배경색을 별도 보관한다.
+2. 본문·버튼 전경색은 고정 흰색으로 가정하지 않는다.
+3. `get_accessible_contrast_color()` 결과의 `background_hex`와 `foreground_hex`를 사용한다.
+4. 카드·표면색을 브랜드색에서 파생하는 경우도 텍스트·경계 대비를 별도로 검사한다.
+5. 그라데이션·이미지·반투명 레이어 위 텍스트는 최악의 지점에서 대비를 확인한다.
+6. 대비를 맞추기 위해 브랜드 원본 자체를 덮어쓰지 않는다.
+
+## 5. 구현 전 검증
+
+- 토큰별 Light/Dark 대비표 자동 생성.
+- 색상 조합별 WCAG 2.2 AA/AAA 계산 테스트.
+- Windows 고대비/강제 색상 모드에서 포커스·경계·상태 확인.
+- 토큰 미지원 브라우저에서도 기본 배경·글자색으로 읽을 수 있는 fallback 제공.
