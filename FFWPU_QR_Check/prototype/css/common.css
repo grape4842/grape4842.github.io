@@ -1406,3 +1406,69 @@ textarea:focus-visible {
 		padding: 0;
 	}
 }
+
+
+/* ===== One UI 공통 마감: visitor.html과 React 앱의 표면·간격 통일 ===== */
+:root {
+	--qr_surface_low: light-dark(#F1F1F6, #171719);
+	--qr_surface_high: light-dark(#FFFFFF, #242427);
+	--qr_outline: light-dark(#767676, #AFAFB4);
+	--qr_outline_soft: light-dark(#D4D4DA, #444449);
+}
+body {
+	background: var(--qr_surface_low);
+	color: light-dark(#17171A, #F5F5F7);
+}
+.app_header {
+	background: var(--qr_surface_low);
+}
+.app_main {
+	max-width: 52rem;
+	padding-inline: clamp(1rem, 4vw, 1.5rem);
+}
+.app_main > .field {
+	padding: 1rem;
+	border: 1px solid var(--qr_outline_soft);
+	border-radius: 1.5rem;
+	background: var(--qr_surface_high);
+}
+.btn,
+.primary_button,
+.secondary_button {
+	min-height: 3.5rem;
+	border-radius: 100vmax;
+	font-weight: 700;
+}
+.btn {
+	border: 2px solid var(--qr_outline);
+	background: var(--qr_surface_high);
+	color: light-dark(#17171A, #FFFFFF);
+}
+.btn:focus-visible,
+.primary_button:focus-visible,
+.secondary_button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+	outline: 3px solid var(--qr_theme_strong);
+	outline-offset: 3px;
+}
+.menu_nav {
+	border: 1px solid var(--qr_outline_soft);
+}
+@media (max-width: 37.5rem) {
+	.app_main {
+		padding-top: 1.25rem;
+	}
+	.app_main h1 {
+		font-size: clamp(1.75rem, 7vw, 2rem);
+	}
+}
+@media (forced-colors: active) {
+	.btn,
+	.primary_button,
+	.secondary_button,
+	.menu_nav {
+		border: 2px solid ButtonText;
+	}
+}
