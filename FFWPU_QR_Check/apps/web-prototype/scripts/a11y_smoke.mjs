@@ -80,22 +80,32 @@ async function scanState(page, label, failures, warnings) {
   }));
   for (const violation of report.violations) {
     const summary = `${label}: [${violation.impact}] ${violation.id} — ${violation.help} (${violation.nodes.length} node(s))`;
-    const sample = await Promise.all(violation.nodes.slice(0, 3).map(async (node) => {
+    const sample = await Promise.all(violation.nodes.map(async (node) => {
       const selector = node.target[0];
       const computed = await page.evaluate((target) => {
         const element = target ? document.querySelector(target) : null;
         if (!element) return null;
         const style = getComputedStyle(element);
         const parentStyle = element.parentElement ? getComputedStyle(element.parentElement) : null;
+        const root = document.documentElement;
         return {
           color: style.color,
           backgroundColor: style.backgroundColor,
           backgroundImage: style.backgroundImage,
           parentBackground: parentStyle?.backgroundColor ?? null,
-          rootColorScheme: getComputedStyle(document.documentElement).colorScheme,
-          rootTheme: document.documentElement.dataset.theme ?? null,
-          uiSurface: getComputedStyle(document.documentElement).getPropertyValue("--ui-color-surface-container").trim(),
-          uiText: getComputedStyle(document.documentElement).getPropertyValue("--ui-color-on-surface").trim(),
+          rootColorScheme: getComputedStyle(root).colorScheme,
+          rootTheme: root.dataset.theme ?? null,
+          rootMatchesDark: root.matches('html[data-theme="dark"]'),
+          headerCount: document.querySelectorAll(".app_header").length,
+          navCount: document.querySelectorAll(".app_nav").length,
+          closestHeader: Boolean(element.closest(".app_header")),
+          closestNav: Boolean(element.closest(".app_nav")),
+          navDarkSelectorMatches: element.matches('html[data-theme="dark"] .app_header .btn_small'),
+          inlineBackground: element.style.backgroundColor || element.style.background || null,
+          uiSurface: getComputedStyle(root).getPropertyValue("--ui-color-surface-container").trim(),
+          uiSurfaceHigh: getComputedStyle(root).getPropertyValue("--ui-color-surface-container-high").trim(),
+          legacySurfaceHigh: getComputedStyle(root).getPropertyValue("--surface_container_high").trim(),
+          uiText: getComputedStyle(root).getPropertyValue("--ui-color-on-surface").trim(),
         };
       }, selector);
       return `${selector} ${JSON.stringify(computed)} ${node.failureSummary ?? ""}`;
