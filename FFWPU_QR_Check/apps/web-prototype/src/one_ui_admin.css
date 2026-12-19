@@ -1,0 +1,188 @@
+/* 관리자 전용 One UI 계층 — 업무 로직과 DOM 의미 구조는 변경하지 않는다. */
+.admin_page {
+  --admin-content-gap: 1.25rem;
+}
+.admin_page > h1 {
+  margin-block-end: 1.25rem;
+  letter-spacing: -0.035em;
+}
+.admin_page > nav {
+  margin-block: 1rem 1.25rem;
+}
+.admin_page .tab_list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.25rem;
+  list-style: none;
+  border-radius: 1.5rem;
+  background: var(--ui-color-surface-container, var(--surface_container));
+}
+.admin_page .tab_list a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding-inline: 1.125rem;
+  border: 1px solid transparent;
+  border-radius: 100vmax;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.admin_page .tab_list a[aria-current="page"] {
+  background: var(--ui-color-selected-bg, var(--choice_on_bg));
+  color: var(--ui-color-on-selected, var(--choice_on_fg));
+  font-weight: 750;
+}
+.admin_page .notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1rem 1.125rem;
+}
+.admin_page .stack {
+  row-gap: 1rem;
+}
+.admin_page .card {
+  border-radius: var(--ui-radius-card, var(--radius_card));
+}
+.admin_page .grid {
+  min-width: 0;
+  align-items: start;
+}
+.admin_page .field {
+  min-width: 0;
+}
+.admin_page .input,
+.admin_page .select,
+.admin_page .textarea {
+  max-width: 100%;
+}
+.admin_page .btn_group {
+  align-items: stretch;
+}
+.admin_page .table_scroll {
+  max-width: 100%;
+  overflow: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-gutter: stable;
+  -webkit-overflow-scrolling: touch;
+}
+.admin_page .table_scroll:focus-visible {
+  outline: 3px solid var(--ui-color-focus, var(--focus_inner));
+  outline-offset: 3px;
+}
+.admin_page table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.admin_page th,
+.admin_page td {
+  vertical-align: middle;
+}
+.admin_page thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--ui-color-surface-container, var(--surface_container));
+}
+.admin_page .th_sort {
+  min-height: 2.75rem;
+  border-radius: 0.75rem;
+}
+.admin_page .badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.75rem;
+  margin-inline-start: 0.375rem;
+  padding-inline: 0.625rem;
+  border-radius: 100vmax;
+  font-weight: 700;
+}
+.admin_page details > summary {
+  min-height: 3rem;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+.admin_page button,
+.admin_page a,
+.admin_page input,
+.admin_page select,
+.admin_page textarea {
+  scroll-margin-block: 6rem;
+}
+.admin_page :focus-visible {
+  outline-offset: 3px;
+}
+@media (max-width: 48rem) {
+  .admin_page {
+    --admin-content-gap: 1rem;
+  }
+  .admin_page > nav {
+    max-width: calc(100vw - 2rem);
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+  }
+  .admin_page .tab_list {
+    width: max-content;
+    min-width: 100%;
+    flex-wrap: nowrap;
+  }
+  .admin_page .tab_list a {
+    min-height: 3rem;
+    padding-inline: 1rem;
+  }
+  .admin_page .row.row_between {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .admin_page .btn_group {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+  }
+  .admin_page .btn_group > .btn {
+    width: 100%;
+  }
+  .admin_page .table_scroll {
+    max-width: calc(100vw - 2.5rem);
+    border-radius: 1rem;
+  }
+  .admin_page .table_scroll table {
+    min-width: 42rem;
+  }
+  .admin_page .grid.grid_3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admin_page .card {
+    padding: 1rem;
+  }
+}
+@media (max-width: 22rem) {
+  .admin_page .table_scroll {
+    max-width: calc(100vw - 2rem);
+  }
+}
+@media (forced-colors: active) {
+  .admin_page .tab_list a[aria-current="page"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  .admin_page .table_scroll:focus-visible {
+    outline-color: Highlight;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin_page *,
+  .admin_page *::before,
+  .admin_page *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

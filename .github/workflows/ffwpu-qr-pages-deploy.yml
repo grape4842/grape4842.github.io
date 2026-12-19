@@ -1,0 +1,61 @@
+name: FFWPU QR Check - GitHub Pages Deploy
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - "FFWPU_QR_Check/apps/web-prototype/**"
+      - "FFWPU_QR_Check/packages/**"
+      - "FFWPU_QR_Check/package.json"
+      - "FFWPU_QR_Check/package-lock.json"
+      - ".github/workflows/ffwpu-qr-pages-deploy.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ffwpu-qr-pages-deploy
+  cancel-in-progress: false
+
+jobs:
+  build-and-publish:
+    name: Build and publish GitHub Pages app
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: FFWPU_QR_Check
+
+    steps:
+      - name: Check out master
+        uses: actions/checkout@v4
+        with:
+          ref: master
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.14.0"
+          cache: npm
+          cache-dependency-path: FFWPU_QR_Check/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build GitHub Pages output
+        run: npm run build:pages --workspace apps/web-prototype
+
+      - name: Commit generated site
+        working-directory: .
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f FFWPU_QR_Check/app
+          if git diff --cached --quiet; then
+            echo "No generated site changes to publish."
+            exit 0
+          fi
+          git commit -m "chore(qr-check): publish GitHub Pages build"
+          git push origin HEAD:master

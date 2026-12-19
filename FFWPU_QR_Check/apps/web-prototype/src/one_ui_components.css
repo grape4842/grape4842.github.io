@@ -1,0 +1,83 @@
+/**
+ * One UI token adapter for the existing shared component layer.
+ *
+ * The original One UI-inspired component rules live at the end of styles.css.
+ * This file maps their legacy custom properties to the shared token bridge
+ * instead of layering a second, competing component design over them.
+ */
+:root {
+  --surface_container: var(--ui-color-surface-container-low);
+  --surface_container_high: var(--ui-color-surface-container-high);
+  --choice_on_bg: var(--ui-color-selected-bg);
+  --choice_on_fg: var(--ui-color-on-selected);
+  --radius_card: var(--ui-radius-card);
+  --radius_item: var(--ui-radius-item);
+}
+
+/*
+ * Mobile navigation: move the existing primary navigation into thumb reach.
+ * The same links and aria-current state are retained; only their placement changes.
+ */
+@media (max-width: 48rem) {
+  html {
+    scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  body {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .app_nav {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 60;
+    padding: 0.5rem 1rem;
+    padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--border_soft);
+    background: var(--bg_card);
+  }
+
+  .app_nav ul {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.25rem;
+    max-width: 40rem;
+    margin-inline: auto;
+  }
+
+  .app_nav li {
+    min-width: 0;
+  }
+
+  .app_nav .btn {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    min-height: 3.5rem;
+    padding: 0.5rem 0.25rem;
+    border-radius: 1rem;
+    font-size: 1rem;
+    line-height: 1.25;
+    white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome,
+  .confetti {
+    animation: none !important;
+  }
+
+  .btn,
+  .choice,
+  .check,
+  .onboard_choice,
+  .cal_day_attended {
+    transition: none !important;
+  }
+
+  .btn:active:not(:disabled) {
+    transform: none;
+  }
+}
