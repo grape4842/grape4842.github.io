@@ -37,6 +37,25 @@
 			node.checked = node.value === String(prefs[name]);
 			node.addEventListener("change", function () {
 				if (!node.checked) return;
+				// 언어는 iOS 순정 설정처럼 한 번 더 묻고 바꿉니다.
+				if (name === "language" && node.value !== prefs.language) {
+					var dialog = document.getElementById("language_confirm");
+					var text = document.getElementById("language_confirm_text");
+					if (dialog && text) {
+						text.textContent = language_names[node.value] + "로 변경하시겠습니까?";
+						dialog.showModal();
+						document.getElementById("language_cancel").onclick = function () {
+							dialog.close();
+							nodes.forEach(function (n) { n.checked = n.value === String(prefs.language); });
+						};
+						document.getElementById("language_apply").onclick = function () {
+							dialog.close();
+							prefs.language = node.value;
+							save_and_apply();
+						};
+						return;
+					}
+				}
 				prefs[name] = node.value;
 				save_and_apply();
 			});

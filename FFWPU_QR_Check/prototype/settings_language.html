@@ -14,6 +14,7 @@
 		<link rel="stylesheet" href="css/pages.css">
 		<link rel="stylesheet" href="css/material.css">
 			<link rel="stylesheet" href="css/controls-one-ui.css">
+		<link rel="stylesheet" href="css/apple.css">
 	</head>
 	<body data-current-page="settings">
 	<noscript><p>이 서비스는 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 허용해 주세요.</p></noscript>
@@ -53,7 +54,15 @@
 					</label>
 				</div>
 			</form>
-		</main>
+				<dialog id="language_confirm" aria-labelledby="language_confirm_title">
+				<h2 id="language_confirm_title">언어를 변경하시겠습니까?</h2>
+				<p id="language_confirm_text"></p>
+				<div class="button_row">
+					<button type="button" class="secondary_button" id="language_cancel">취소</button>
+					<button type="button" class="primary_button" id="language_apply">변경</button>
+				</div>
+			</dialog>
+	</main>
 		<!-- 공통 푸터 자리: 실제 마크업은 js/include.js 한 곳에 있습니다. -->
 		<div data-include="footer"></div>
 		<script src="js/config.js"></script>
