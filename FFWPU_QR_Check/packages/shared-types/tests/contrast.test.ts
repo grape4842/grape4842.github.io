@@ -45,7 +45,7 @@ describe("get_wcag_level / format_ratio", () => {
 describe("get_accessible_contrast_color", () => {
   const samples = [
     "#1d4ed8", "#047857", "#facc15", "#f00", "#0f0", "#00f", "#808080",
-    "#e11d48", "#7c3aed", "#f97316", "#14b8a6", "#fff", "#000", "#a7f",
+    "#e11d48", "#7c3aed", "#f97316", "#14b8a6", "#B03A9D", "#fff", "#000", "#a7f",
   ];
 
   it.each(samples)("%s: 어떤 색이든 7:1 이상 보장", (hex) => {
