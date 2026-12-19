@@ -19,9 +19,10 @@
 	color:var(--naver_green);
 	font-weight: 900;
 }
-#statement_jump {
-	margin:auto 1rem;
-	background-color: var(--variable_purple);
+.mother_word a {
+	margin:auto 0.5rem;
+	padding:0.25rem 0.5rem;
+	background-color: var(--default_purple);
 	font-weight: 900;
 }
 .app_list h3 {

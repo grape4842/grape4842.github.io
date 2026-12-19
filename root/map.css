@@ -7,6 +7,7 @@
 .root_daum_roughmap {
 	width: 100% !important;
 	display: flex;
+	outline: :inherit!important;
 	flex-direction: column;
 	border: solid 1px var(--kakao_yellow);
 }
@@ -14,7 +15,7 @@
 .root_daum_roughmap .wrap_map {
 	flex-grow: 1;
 	width: 100% !important;
-	min-height: 40rem;
+	min-height: 60vh;
 	max-height: 80dvh;
 	border-bottom: 1px solid var(--kakao_yellow);
 }
@@ -24,7 +25,10 @@
 
 .root_daum_roughmap .wrap_btn_zoom button {
 	background-color: var(--variable_purple) !important;
+	display: flex!important;
 	aspect-ratio: 1/1;
+	justify-content: center;
+	align-items: center;
 	border: 1px solid var(--default_purple);
 	padding: 0 !important;
 	transition: transform 0.2s ease, filter 0.2s ease;
