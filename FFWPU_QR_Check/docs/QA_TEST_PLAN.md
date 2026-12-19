@@ -56,7 +56,17 @@ One UI 스타일 적용 전후에 기존 출석 업무 기능, 데이터, 권한
 - 200% 확대·320 CSS px Reflow 확인.
 - 인쇄 CSS가 앱 화면 스타일에 영향받지 않는지 확인.
 
-## 5. 완료 조건
+## 5. 실행 명령과 현재 검증 상태
+
+루트 기준:
+
+- `npm test`: 공통 타입 패키지 테스트.
+- `npm run typecheck --workspace apps/web-prototype`: 웹 앱 TypeScript 검사.
+- `npm run build`: 웹 앱 TypeScript 검사 및 Vite 빌드.
+
+현재 작업 환경에서는 GitHub 파일 변경은 가능하지만 npm 실행·실제 브라우저 렌더링은 수행하지 못했다. 따라서 위 명령은 실행 전이며 통과로 보고하지 않는다. GitHub Actions workflow도 저장소에서 확인되지 않았다.
+
+## 6. 완료 조건
 
 - 공통 타입 테스트(`npm test`), 웹 앱 타입 검사(`npm run typecheck --workspace apps/web-prototype`), 웹 앱 빌드(`npm run build`) 통과.
 - 핵심 기능 회귀 시나리오 통과.
