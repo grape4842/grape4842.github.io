@@ -1,0 +1,174 @@
+/* 현장 스캐너 전용 One UI 계층 — 스캔 로직과 카메라 권한 흐름은 변경하지 않는다. */
+
+.scanner_banner {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--ui-color-outline-variant, var(--border_soft));
+  border-radius: 1.5rem;
+  background: var(--ui-color-surface-container, var(--surface_container));
+  color: var(--ui-color-on-surface, var(--text_main));
+}
+
+.scanner_banner_none {
+  border-inline-start: 0.375rem solid var(--ui-color-danger, var(--danger));
+}
+
+.scanner_banner_label {
+  margin: 0;
+  color: var(--ui-color-on-surface-variant, var(--text_muted));
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.scanner_banner_name {
+  margin: 0;
+  font-size: clamp(1.125rem, 3vw, 1.5rem);
+  font-weight: 800;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.scanner_view {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  min-height: 15rem;
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--ui-color-outline, var(--border_strong));
+  border-radius: 1.5rem;
+  background: #111;
+  isolation: isolate;
+}
+
+.scanner_view[hidden] {
+  display: none;
+}
+
+.scanner_view video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 15rem;
+  object-fit: cover;
+}
+
+.scanner_frame {
+  position: absolute;
+  inset: 15%;
+  border: 0.2rem solid #fff;
+  border-radius: 1.25rem;
+  box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.28);
+  pointer-events: none;
+}
+
+.scanner_frame::before,
+.scanner_frame::after {
+  position: absolute;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-color: #fff;
+  border-style: solid;
+  content: "";
+}
+
+.scanner_frame::before {
+  inset: -0.2rem auto auto -0.2rem;
+  border-width: 0.3rem 0 0 0.3rem;
+  border-start-start-radius: 0.5rem;
+}
+
+.scanner_frame::after {
+  inset: auto -0.2rem -0.2rem auto;
+  border-width: 0 0.3rem 0.3rem 0;
+  border-end-end-radius: 0.5rem;
+}
+
+.grid > .card {
+  min-width: 0;
+}
+
+.scan_card {
+  border-radius: 1.5rem;
+  background: var(--ui-color-surface-container, var(--surface_container));
+  line-height: 1.6;
+}
+
+.scan_card_ok {
+  border-color: var(--ui-color-success, var(--success));
+}
+
+.scan_card_info {
+  border-color: var(--ui-color-outline, var(--border_strong));
+}
+
+.scan_card_danger {
+  border-color: var(--ui-color-danger, var(--danger));
+}
+
+.scan_card_title {
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.scanner_page .card,
+details.card {
+  border-radius: 1.5rem;
+}
+
+.scanner_view + .center {
+  padding: 0.75rem 1rem;
+  border-radius: 1rem;
+  background: var(--ui-color-surface-container, var(--surface_container));
+  line-height: 1.6;
+}
+
+@media (max-width: 48rem) {
+  .scanner_banner {
+    padding: 1rem 1.125rem;
+    border-radius: 1.25rem;
+  }
+
+  .scanner_view {
+    min-height: 13rem;
+    border-radius: 1.25rem;
+  }
+
+  .scanner_view video {
+    min-height: 13rem;
+  }
+
+  .scanner_frame {
+    inset: 12%;
+  }
+
+  .scan_card {
+    padding: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scanner_view *,
+  .scan_card * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .scanner_banner,
+  .scanner_view,
+  .scan_card {
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+
+  .scanner_frame {
+    border-color: Highlight;
+  }
+
+  .scanner_frame::before,
+  .scanner_frame::after {
+    border-color: Highlight;
+  }
+}
