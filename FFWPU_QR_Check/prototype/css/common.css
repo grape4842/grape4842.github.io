@@ -67,6 +67,19 @@ body {
    여기서 더하지 않습니다. 너비를 바꾸려면 root/root.css 를 고치세요. */
 
 /* .a11y-txt 는 root/root.css 에 이미 있습니다. */
+/* 스크린리더 라이브 안내(announcer)는 root.css 없이 열어도 보이지 않게 합니다. */
+#sr_announcer_polite,
+#sr_announcer_assertive {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+}
 
 .skip_link {
 	position: absolute;

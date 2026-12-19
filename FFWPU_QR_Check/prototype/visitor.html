@@ -13,6 +13,7 @@
 		<link rel="stylesheet" href="../../root/root.css">
 		<link rel="stylesheet" href="css/common.css">
 		<link rel="stylesheet" href="css/pages.css">
+		<link rel="stylesheet" href="css/material.css">
 	</head>
 	<body data-current-page="visitor">
 	<noscript><p>이 서비스는 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 허용해 주세요.</p></noscript>
@@ -22,6 +23,20 @@
 			<h1 data-i18n="menu_visitor">내 출석 QR</h1>
 			<p class="lead" data-i18n="visitor_lead">예배당 입구에서 아래 QR을 보여 주세요. QR에는 개인정보가 담기지 않고 출석 확인용 토큰만 들어 있습니다.</p>
 			<p class="status_line" role="status" data-status></p>
+			<!-- 패스 온보딩: 처음 방문했을 때만 보이는 간단한 안내 흐름 -->
+			<section class="visitor_section onboarding" id="onboarding" aria-labelledby="onboarding_title" hidden>
+				<h2 id="onboarding_title">처음 오셨나요?</h2>
+				<ol class="onboarding_steps">
+					<li>이미 등록하셨다면 아래에서 내 패스를 골라 QR을 보여 주세요.</li>
+					<li>처음 오셨다면 신규 방문자 등록을 먼저 해 주세요. 등록하면 바로 QR을 쓸 수 있습니다.</li>
+					<li>패스를 잃어버리셨다면 내 정보 찾기에서 이름과 전화번호 끝 4자리로 다시 찾을 수 있습니다.</li>
+				</ol>
+				<div class="pass_actions">
+					<button type="button" class="primary_button" id="onboarding_register">신규 등록하기</button>
+					<button type="button" class="btn" id="onboarding_find">내 정보 찾기</button>
+					<button type="button" class="btn" id="onboarding_close">안내 닫기</button>
+				</div>
+			</section>
 			<div class="field">
 				<label for="pass_select" data-i18n="visitor_select">데모 패스 선택</label>
 				<select id="pass_select"></select>
@@ -31,6 +46,8 @@
 			<p class="cheonryeok_line" data-cheonryeok role="status"></p>
 			<p class="boost_note" id="boost_note" role="status"></p>
 			<div class="pass_card">
+				<!-- 계절 테마 띠: 관리자가 저장한 띠(season_band)를 패스 상단에 표시합니다. -->
+				<div class="season_band" id="season_band" hidden></div>
 				<p class="pass_org" data-org-name>세계평화통일가정연합 천원궁 천승대교회</p>
 				<p class="pass_name" id="pass_name"></p>
 				<canvas id="pass_qr" width="320" height="320" role="img" aria-label="출석 QR 코드"></canvas>
@@ -100,7 +117,7 @@
 			</section>
 
 			<!-- 신규 방문자 등록: 처음 오신 분이 직접 등록합니다. -->
-			<section class="visitor_section" aria-labelledby="new_visitor_heading">
+			<section class="visitor_section" id="new_visitor_section" aria-labelledby="new_visitor_heading">
 				<h2 id="new_visitor_heading">신규 방문자 등록</h2>
 				<p>처음 오신 분은 아래를 입력해 등록해 주세요. 등록하면 출석 QR을 바로 쓸 수 있습니다.</p>
 				<form id="new_visitor_form">

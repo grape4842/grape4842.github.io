@@ -120,9 +120,24 @@ async function check_in(token, event_id) {
 	if (visitor.approval_status !== "approved") {
 		return { status: "pending", visitor, checked_in_at: now.toISOString() };
 	}
-	const existing = state.logs.find(
-		(log) => log.visitor_id === visitor.id && log.event_id === event_id,
-	);
+	/* 운영 설정의 중복 시간(분)을 실제 판정에 적용합니다.
+	   우선순위: 관리자 운영 설정(aux) > 기관 설정 > 기본 설정.
+	   같은 행사(행사를 안 골랐으면 행사 무관) 출석이 이 시간 안에 있으면
+	   중복으로 보고, 시간이 지났으면 새 출석으로 기록합니다(반복 행사 대응).
+	   0분이면 중복으로 보지 않습니다. 취소된 로그는 판정에서 뺍니다. */
+	const aux = typeof load_admin_aux === "function" ? load_admin_aux() : {};
+	const dup_setting = aux.operation && aux.operation.duplicate_scan_minutes !== undefined
+		? aux.operation.duplicate_scan_minutes
+		: (state.organization && state.organization.duplicate_scan_minutes !== undefined
+			? state.organization.duplicate_scan_minutes
+			: app_config.duplicate_scan_minutes);
+	const duplicate_minutes = Math.max(0, Math.min(1440, Number(dup_setting) || 0));
+	const existing = duplicate_minutes > 0 ? state.logs.find((log) => {
+		if (log.visitor_id !== visitor.id || log.cancelled_at) return false;
+		if (event_id && log.event_id !== event_id) return false;
+		const at = new Date(log.checked_in_at || log.checked_at || log.created_at || "");
+		return !isNaN(at.getTime()) && now.getTime() - at.getTime() < duplicate_minutes * 60000;
+	}) : null;
 	if (existing) {
 		return {
 			status: "duplicate",
@@ -131,25 +146,31 @@ async function check_in(token, event_id) {
 			first_checked_in_at: existing.checked_in_at,
 		};
 	}
+	/* 행사별 도장: 행사의 stamp_id를 출석 로그에 함께 기록합니다.
+	   행사 목록은 store 상태와 관리자 보조 설정 양쪽에서 찾습니다. */
+	const event_item = (state.events || []).find((item) => item.id === event_id)
+		|| (Array.isArray(aux.events) ? aux.events.find((item) => item.id === event_id) : null);
+	const stamp_id = event_item && event_item.stamp_id ? event_item.stamp_id : "";
 	visitor.attendance_count += 1;
 	const log = {
 		id: `log_${Date.now()}`,
 		visitor_id: visitor.id,
 		event_id,
+		stamp_id,
 		checked_in_at: now.toISOString(),
 	};
 	state.logs.unshift(log);
 	save_state();
-	return { status: "ok", visitor, checked_in_at: log.checked_in_at };
+	return { status: "ok", visitor, checked_in_at: log.checked_in_at, stamp_id };
 }
 
-function register_visitor({ name, birth_date, phone }) {
+function register_visitor({ name, birth_date, phone, approval_status }) {
 	const visitor = {
-		id: `visitor_${Date.now()}`,
+		id: `visitor_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
 		name: name.trim(),
 		birth_date,
-		phone: phone.trim(),
-		approval_status: "approved",
+		phone: (phone || "").trim(),
+		approval_status: approval_status === "pending" ? "pending" : "approved",
 		qr_token: `demo-token-${Math.random().toString(36).slice(2, 10)}`,
 		attendance_count: 0,
 		deleted_at: null,
@@ -269,3 +290,57 @@ function accessible_theme(theme_hex) {
 	const background = rgb_to_hex(rgb);
 	return { background_hex: background, foreground_hex: foreground, ratio: contrast_ratio(background, foreground) };
 }
+
+// 출석 취소 승인 반영: 그 날짜 로그를 취소 표시하고 누적 횟수를 그만큼 줄인다.
+// 맞는 로그가 없으면(데모 누적분 등) 누적 횟수만 1회 줄이고 취소 기록을 남긴다.
+function cancel_attendance(visitor_id, date) {
+	const visitor = state.visitors.find((item) => item.id === visitor_id);
+	if (!visitor) return { removed: 0, decremented: 0 };
+	const day = String(date || "").slice(0, 10);
+	let removed = 0;
+	state.logs.forEach((log) => {
+		/* 취소 날짜는 현지 날짜 기준이므로 로그 시각도 현지 날짜로 바꿔 비교합니다. */
+		const when = new Date(log.checked_in_at || log.checked_at || log.created_at || "");
+		const at = isNaN(when.getTime()) ? "" : `${when.getFullYear()}-${String(when.getMonth() + 1).padStart(2, "0")}-${String(when.getDate()).padStart(2, "0")}`;
+		if (log.visitor_id === visitor_id && !log.cancelled_at && (!day || at === day)) {
+			log.cancelled_at = new Date().toISOString();
+			removed += 1;
+		}
+	});
+	let decremented = removed;
+	if (!removed && visitor.attendance_count > 0) {
+		decremented = 1;
+		state.logs.unshift({
+			id: `log_cancel_${Date.now()}`,
+			visitor_id,
+			event_id: "",
+			stamp_id: "",
+			checked_in_at: day ? `${day}T00:00:00.000Z` : new Date().toISOString(),
+			cancelled_at: new Date().toISOString(),
+		});
+	}
+	visitor.attendance_count = Math.max(0, visitor.attendance_count - decremented);
+	add_audit("attendance.cancel", visitor.name);
+	save_state();
+	return { removed, decremented };
+}
+
+/* 예전 신규 등록(qr_new_visitors에만 쌓이던 값)을 실제 명단으로 옮깁니다.
+   이름+전화(또는 생년월일)가 같은 분이 이미 있으면 건너뛰고, 옮긴 뒤에는 지웁니다. */
+(function import_legacy_new_visitors() {
+	let list = [];
+	try { list = JSON.parse(localStorage.getItem("qr_new_visitors") || "[]"); } catch { list = []; }
+	if (!Array.isArray(list) || !list.length) return;
+	list.forEach((entry) => {
+		const name = String((entry && entry.name) || "").trim();
+		if (!name) return;
+		const phone = String(entry.phone || "").trim();
+		const birth_date = String(entry.birth || entry.birth_date || "");
+		const exists = state.visitors.some((visitor) => !visitor.deleted_at
+			&& visitor.name === name
+			&& ((phone && String(visitor.phone || "").replace(/\D/g, "") === phone.replace(/\D/g, ""))
+				|| (!phone && birth_date && visitor.birth_date === birth_date)));
+		if (!exists) register_visitor({ name, birth_date, phone });
+	});
+	try { localStorage.removeItem("qr_new_visitors"); } catch { /* 지우지 못해도 명단 반영은 끝났습니다. */ }
+})();

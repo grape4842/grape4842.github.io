@@ -26,7 +26,7 @@ function fill_visitor_select(id, filter_fn) {
 	}).join("");
 }
 function demo_logs() {
-	var logs = get_state().logs.slice();
+	var logs = get_state().logs.filter(function (l) { return !l.cancelled_at; });
 	if (logs.length) return logs;
 	// 데모: 누적 횟수를 지난 주일·수요일 기록으로 펼쳐 통계 화면을 보여 줍니다.
 	visitors().forEach(function (v) {
@@ -39,7 +39,8 @@ function demo_logs() {
 }
 function add_local_log(visitor_id) {
 	var state = get_state();
-	state.logs.unshift({ id: "log_" + Date.now(), visitor_id: visitor_id, event_id: "event_1", checked_in_at: new Date().toISOString() });
+	var event_item = (state.events || []).find(function (item) { return item.id === "event_1"; });
+	state.logs.unshift({ id: "log_" + Date.now(), visitor_id: visitor_id, event_id: "event_1", stamp_id: event_item && event_item.stamp_id ? event_item.stamp_id : "", checked_in_at: new Date().toISOString() });
 	var v = state.visitors.find(function (x) { return x.id === visitor_id; });
 	if (v) v.attendance_count += 1;
 	save_state();
@@ -202,7 +203,23 @@ function init_care() {
 	}
 	el("approval_list").addEventListener("click", function (e) {
 		var ai = e.target.getAttribute("data-approve"), ri = e.target.getAttribute("data-reject");
-		if (ai !== null) { feature_data.cancel_requests[+ai].status = "승인됨"; }
+		if (ai !== null) {
+			var request = feature_data.cancel_requests[+ai];
+			request.status = "승인됨";
+			/* 승인하면 실제 출석 로그 취소와 누적 횟수 차감까지 반영합니다(한 번만). */
+			if (!request.applied_at && typeof cancel_attendance === "function") {
+				var result = cancel_attendance(request.visitor_id, request.date);
+				request.applied_at = new Date().toISOString();
+				request.applied_removed = result.removed;
+				request.applied_decremented = result.decremented;
+				var target = visitors().find(function (x) { return x.id === request.visitor_id; });
+				var message = (target ? target.name + " 님 " : "") + request.date + " 출석 취소를 승인했습니다. "
+					+ "로그 " + result.removed + "건 취소, 누적 횟수 " + result.decremented + "회 차감"
+					+ (target ? " (지금 " + target.attendance_count + "회)" : "") + ".";
+				if (el("cancel_status")) el("cancel_status").textContent = message;
+				if (typeof announce === "function") announce(message);
+			}
+		}
 		if (ri !== null) { feature_data.cancel_requests[+ri].status = "반려됨"; }
 		if (ai !== null || ri !== null) { save_features(feature_data); render_approvals(); }
 	});

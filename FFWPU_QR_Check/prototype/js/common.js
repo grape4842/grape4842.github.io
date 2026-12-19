@@ -1101,9 +1101,89 @@ function apply_prefs(prefs) {
 	}
 }
 
+var status_token = 0;
 function set_status(message) {
 	var node = document.querySelector("[data-status]");
-	if (node) node.textContent = message;
+	if (node) {
+		/* 같은 문구를 다시 넣어도 스크린리더가 다시 읽도록 비웠다가 채웁니다. */
+		var token = ++status_token;
+		node.textContent = "";
+		window.setTimeout(function () {
+			if (token === status_token) node.textContent = message;
+		}, 30);
+	} else {
+		announce(message);
+	}
+}
+
+/* ---------- 스크린리더 라이브 안내(announcer) ----------
+   화면에 보이는 상태 문구(role="status")와 별개로, 초점 이동 없이
+   결과만 알려야 할 때 쓰는 숨은 라이브 영역입니다. polite와 assertive를
+   따로 두어 급한 오류(assertive)가 일반 안내에 묻히지 않게 합니다. */
+function announcer_node(assertive) {
+	var id = assertive ? "sr_announcer_assertive" : "sr_announcer_polite";
+	var node = document.getElementById(id);
+	if (!node && document.body) {
+		node = document.createElement("p");
+		node.id = id;
+		node.className = "a11y-txt";
+		node.setAttribute("aria-live", assertive ? "assertive" : "polite");
+		node.setAttribute("aria-atomic", "true");
+		document.body.appendChild(node);
+	}
+	return node;
+}
+
+function announce(message, assertive) {
+	if (!message) return;
+	var node = announcer_node(assertive);
+	if (!node) return;
+	node.textContent = "";
+	window.setTimeout(function () { node.textContent = message; }, 30);
+}
+
+/* 라이브 영역은 첫 안내 전에 미리 만들어 둬야 스크린리더가 변화를 놓치지 않습니다. */
+if (document.body) {
+	announcer_node(false);
+	announcer_node(true);
+} else {
+	document.addEventListener("DOMContentLoaded", function () {
+		announcer_node(false);
+		announcer_node(true);
+	});
+}
+
+/* ---------- 관리자 보조 설정 읽기 ----------
+   계절 테마 띠·도장 목록·운영 설정은 관리자 화면이
+   localStorage(<storage_key>_admin_aux_v1)에 저장합니다.
+   방문자 패스·출석 처리도 같은 값을 읽어 실제로 반영합니다. */
+function load_admin_aux() {
+	try {
+		var parsed = JSON.parse(localStorage.getItem(app_config.storage_key + "_admin_aux_v1") || "null");
+		return parsed && typeof parsed === "object" ? parsed : {};
+	} catch (error) {
+		return {};
+	}
+}
+
+/* 개인정보 가리기 수준(features.js의 masking 옵션과 같은 저장값):
+   full=전부 가림, partial=일부만, none=그대로. 기본은 partial입니다. */
+function load_masking_level() {
+	try {
+		var parsed = JSON.parse(localStorage.getItem("ffwpu_qr_check_features_v1") || "null");
+		if (parsed && ["full", "partial", "none"].indexOf(parsed.masking) !== -1) return parsed.masking;
+	} catch (error) { /* 깨진 저장값이면 기본값 */ }
+	return "partial";
+}
+
+function mask_phone_by_level(phone) {
+	if (!phone) return "";
+	var level = load_masking_level();
+	if (level === "full") return "전화번호 가림";
+	if (level === "none") return phone;
+	if (typeof mask_phone === "function") return mask_phone(phone);
+	var digits = String(phone).replace(/\D/g, "");
+	return digits.length >= 8 ? digits.slice(0, 3) + "-****-" + digits.slice(-4) : phone;
 }
 
 /* ---------- 천력 (원본 packages/shared-types/src/calendar.ts) ----------
