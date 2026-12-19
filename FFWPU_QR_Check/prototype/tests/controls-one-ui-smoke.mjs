@@ -46,6 +46,11 @@ const cases = [
 	{ page: "demo-open.html", selector: "#reduce_motion", width: 56, height: 32 }
 ];
 
+
+const targetCases = [
+	{ page: "admin.html", selector: '.field label:has(> input[name="masking"])', minHeight: 44 }
+];
+
 let browser;
 try {
 	await new Promise((resolveListen, reject) => {
@@ -74,11 +79,25 @@ try {
 		}
 	}
 
+
+	for (const test of targetCases) {
+		await page.goto(`http://127.0.0.1:${address.port}/${test.page}`, { waitUntil: "load" });
+		const locator = page.locator(test.selector).first();
+		if (!(await page.locator(test.selector).count())) {
+			failures.push(`${test.page} ${test.selector}: touch target not found`);
+			continue;
+		}
+		const height = await locator.evaluate((element) => Math.round(element.getBoundingClientRect().height));
+		if (height < test.minHeight) {
+			failures.push(`${test.page} ${test.selector}: expected at least ${test.minHeight}px target height, got ${height}px`);
+		}
+	}
+
 	if (failures.length) {
 		console.error(failures.join("\n"));
 		process.exitCode = 1;
 	} else {
-		console.log(`Passed ${cases.length} One UI radio/checkbox geometry checks.`);
+		console.log(`Passed ${cases.length} One UI radio/checkbox geometry checks and ${targetCases.length} touch-target checks.`);
 	}
 } finally {
 	if (browser) await browser.close();
