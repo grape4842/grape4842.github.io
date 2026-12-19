@@ -9,6 +9,10 @@
 		option.textContent = visitor.name;
 		select.appendChild(option);
 	});
+	try {
+		var my_pass_id = localStorage.getItem("my_pass_id");
+		if (my_pass_id && select.querySelector('option[value="' + my_pass_id + '"]')) select.value = my_pass_id;
+	} catch (error) {}
 
 	// 초기 도장은 로고 이미지(img/logo_stamp.svg)이고, 그 외 도장은 기존 5종(seal, sun, heart, star, dove)을 유지합니다.
 	var logo_stamp_src = "img/logo_stamp.svg";
@@ -587,97 +591,11 @@
 	});
 
 	/* 신규 방문자 등록: store 명단에 실제로 등록하고, 그 패스를 바로 보여 줍니다. */
-	var new_form = document.getElementById("new_visitor_form");
-	if (new_form) new_form.addEventListener("submit", function (event) {
-		event.preventDefault();
-		var name = document.getElementById("new_name").value.trim();
-		var status = document.getElementById("new_visitor_status");
-		if (!name) {
-			status.textContent = "이름을 입력해 주세요.";
-			announce("이름을 입력해 주세요.", true);
-			document.getElementById("new_name").focus();
-			return;
-		}
-		var phone = document.getElementById("new_phone").value.trim();
-		var digits = phone.replace(/\D/g, "");
-		var existing = digits ? get_state().visitors.find(function (v) {
-			return !v.deleted_at && String(v.phone || "").replace(/\D/g, "") === digits;
-		}) : null;
-		if (existing) {
-			select.value = existing.id;
-			render();
-			status.textContent = "이미 등록된 전화번호입니다. " + existing.name + " 님의 패스를 보여 줍니다.";
-			announce(status.textContent);
-			document.getElementById("pass_qr").scrollIntoView({ block: "center" });
-			return;
-		}
-		var visitor = register_visitor({
-			name: name,
-			birth_date: document.getElementById("new_birth").value,
-			phone: phone
-		});
-		var option = document.createElement("option");
-		option.value = visitor.id;
-		option.textContent = visitor.name;
-		select.appendChild(option);
-		select.value = visitor.id;
-		render();
-		status.textContent = name + "님, 등록됐습니다. 위 패스의 QR을 입구에서 보여 주세요.";
-		announce(status.textContent);
-		new_form.reset();
-		document.getElementById("pass_qr").scrollIntoView({ block: "center" });
-	});
-
-	/* ---------- 패스 온보딩 + ?register=1 ----------
-	   처음 방문이면 안내 흐름을 보여 주고, 등록 링크(register=1)로 오면
-	   신규 등록 폼으로 이동해 이름 칸에 초점을 둡니다. */
-	var onboarding_key = "ffwpu_qr_check_pass_onboarding_v1";
-	function onboarding_done() {
-		try { return !!localStorage.getItem(onboarding_key); } catch (error) { return true; }
-	}
-	function finish_onboarding() {
-		try { localStorage.setItem(onboarding_key, "1"); } catch (error) {}
-		var node = document.getElementById("onboarding");
-		if (node) node.hidden = true;
-	}
-	function goto_new_visitor() {
-		var section = document.getElementById("new_visitor_section");
-		if (section) section.scrollIntoView({ block: "start" });
-		var name_input = document.getElementById("new_name");
-		if (name_input) name_input.focus({ preventScroll: true });
-		announce("신규 방문자 등록 양식입니다. 이름부터 입력해 주세요.");
-	}
-	var onboarding = document.getElementById("onboarding");
-	if (onboarding) {
-		document.getElementById("onboarding_register").addEventListener("click", function () {
-			finish_onboarding();
-			goto_new_visitor();
-		});
-		document.getElementById("onboarding_find").addEventListener("click", function () {
-			finish_onboarding();
-			var find_name = document.getElementById("find_name");
-			if (find_name) {
-				find_name.scrollIntoView({ block: "center" });
-				find_name.focus({ preventScroll: true });
-			}
-			announce("내 정보 찾기 양식입니다. 이름과 전화번호 끝 4자리를 입력해 주세요.");
-		});
-		document.getElementById("onboarding_close").addEventListener("click", function () {
-			finish_onboarding();
-			announce("안내를 닫았습니다. 이용 안내 버튼에서 다시 볼 수 있습니다.");
-			document.getElementById("guide_open").focus();
-		});
-	}
-
 	render_stamp_choice();
 	render();
 
 	var params = new URLSearchParams(location.search);
 	if (params.get("register") === "1") {
-		finish_onboarding();
-		goto_new_visitor();
-	} else if (onboarding && !onboarding_done()) {
-		onboarding.hidden = false;
-		announce("처음 오셨나요? 패스 이용 안내가 화면 위에 있습니다.");
+		location.replace("register.html");
 	}
 })();

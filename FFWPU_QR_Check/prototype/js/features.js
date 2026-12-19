@@ -55,9 +55,9 @@ function speak(text) {
 function init_field() {
 	if (!el("place_qr")) return;
 	draw_qr(el("place_qr"), "ffwpu-place:main-hall");
-	draw_qr(el("display_qr"), new URL("visitor.html?register=1", location.href).href);
-	draw_qr(el("register_qr"), new URL("visitor.html?register=1", location.href).href);
-	el("register_link").value = new URL("visitor.html?register=1", location.href).href;
+	draw_qr(el("display_qr"), new URL("register.html", location.href).href);
+	draw_qr(el("register_qr"), new URL("register.html", location.href).href);
+	el("register_link").value = new URL("register.html", location.href).href;
 	var today_event = get_state().events[0];
 	el("place_match").textContent = "오늘 날짜와 맞는 예배: " + (today_event ? today_event.name : "없음");
 

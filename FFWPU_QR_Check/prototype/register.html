@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>신규 등록 · QR 출석 시제품</title>
+		<meta name="description" content="QR 출석 웹 시제품">
+		<!-- 사이트 공통 파일(저장소 root/ 폴더, 수정 금지): colors.css → font.css → root.css → 이 앱 CSS.
+		     배치 위치 FFWPU_QR_Check/prototype/ 기준 상대 경로입니다. 색은 ../../root/colors.css,
+		     글꼴은 ../../root/font.css, 본문 너비(.content_width)는 ../../root/root.css 에서 정합니다. -->
+		<link rel="stylesheet" href="../../root/colors.css">
+		<link rel="stylesheet" href="../../root/font.css">
+		<link rel="stylesheet" href="../../root/root.css">
+		<link rel="stylesheet" href="css/common.css">
+		<link rel="stylesheet" href="css/pages.css">
+		<link rel="stylesheet" href="css/material.css">
+		<link rel="stylesheet" href="css/visitor-one-ui.css">
+			<link rel="stylesheet" href="css/controls-one-ui.css">
+		</head>
+	<body data-current-page="register" data-app="member">
+	<noscript><p>이 서비스는 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 허용해 주세요.</p></noscript>
+		<div data-include="header"></div>
+		<main id="main" class="content_width app_main" tabindex="-1">
+			<h1>신규 등록</h1>
+			<p class="lead">처음 오신 분은 아래를 입력해 등록해 주세요. 등록하면 출석 QR을 바로 쓸 수 있습니다.</p>
+			<p class="status_line" role="status" data-status></p>
+			<section class="visitor_section" id="new_visitor_section" aria-labelledby="new_visitor_heading">
+				<h2 id="new_visitor_heading">신규 방문자 등록</h2>
+				<form id="new_visitor_form">
+					<div class="field"><label for="new_name">이름</label><input type="text" id="new_name" autocomplete="name" required></div>
+					<div class="field"><label for="new_birth">생년월일</label><input type="date" id="new_birth" autocomplete="bday"></div>
+					<div class="field"><label for="new_phone">휴대폰 번호</label><input type="tel" id="new_phone" autocomplete="tel" inputmode="tel"></div>
+					<label class="choice_item"><input type="checkbox" id="new_consent" required><span>출석 확인을 위한 개인정보 수집·이용에 동의합니다.</span></label>
+					<div class="pass_actions"><button type="submit" class="primary_button">등록하고 QR 받기</button></div>
+				</form>
+				<p role="status" id="new_visitor_status"></p>
+			</section>
+			<p class="lead">이미 QR이 있으시면 <a href="visitor.html">내 출석 QR</a>로 가 주세요.</p>
+		</main>
+		<div data-include="footer"></div>
+		<script src="js/config.js"></script>
+		<script src="js/include.js"></script>
+		<script src="js/common.js"></script>
+		<script src="js/store.js"></script>
+		<script src="js/register.js"></script>
+	</body>
+</html>
