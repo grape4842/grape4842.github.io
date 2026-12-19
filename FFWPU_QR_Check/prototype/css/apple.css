@@ -1208,3 +1208,167 @@ body .menu_link[aria-current="page"] {
 		backdrop-filter: none;
 	}
 }
+
+/* 간격·중첩 정리 (2026-12-20): iOS 설정 앱과 HIG Layout·Lists 기준.
+   그룹은 하나의 둥근 컨테이너, 행은 구분선으로만 나눕니다. 행마다 카드,
+   카드 안 카드, 과한 제목·탭 높이를 없앱니다. 행 높이 44~56pt, 아이콘
+   29pt, 화면 여백 16pt, 그룹 간격 24pt, 구분선은 아이콘 뒤에서 시작. */
+body .app_main {
+	padding-top: 1rem;
+	padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+}
+body .app_main h1 {
+	margin: 0.5rem 0 0.25rem;
+}
+body .app_main .lead {
+	margin: 0 0 1.5rem;
+}
+body .app_main > section {
+	margin: 0 0 1.5rem;
+}
+body .app_main h2 {
+	margin: 1.5rem 0 0.5rem;
+	padding: 0 1rem;
+	border: 0;
+	font-size: 0.9375rem;
+	font-weight: 600;
+	color: var(--apple_label_secondary);
+	text-transform: none;
+}
+body .app_header {
+	padding: 0.5rem 1rem;
+}
+body .dev_bar {
+	padding: 0.25rem 0.75rem;
+}
+body .dev_link {
+	min-height: 2.25rem;
+	padding: 0.25rem 0.75rem;
+}
+
+/* 그룹 목록: 컨테이너 하나, 행은 붙이고 구분선만 */
+body .settings_list, body .admin_list, body .result_list {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 1rem;
+	overflow: hidden;
+	background: var(--apple_bg_secondary);
+	list-style: none;
+}
+body .settings_list li, body .admin_list li {
+	margin: 0;
+	padding: 0;
+}
+body .settings_item, body .admin_list_item {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	min-height: 3.5rem;
+	margin: 0;
+	padding: 0.5rem 1rem;
+	border: 0;
+	border-bottom: 1px solid var(--apple_separator);
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
+}
+body .settings_list li:last-child .settings_item,
+body .admin_list li:last-child .admin_list_item {
+	border-bottom: 0;
+}
+body .settings_item_icon {
+	width: 1.875rem;
+	height: 1.875rem;
+	min-width: 1.875rem;
+	border-radius: 0.4375rem;
+}
+body .settings_item_icon .material_symbol {
+	width: 1.125rem;
+	height: 1.125rem;
+}
+body .settings_item_text {
+	display: flex;
+	flex: 1;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 1rem;
+	min-width: 0;
+}
+body .settings_item_name {
+	font-size: 1.0625rem;
+	font-weight: 400;
+}
+body .settings_item_value {
+	font-size: 1.0625rem;
+	color: var(--apple_label_secondary);
+	text-align: right;
+	white-space: nowrap;
+}
+body .settings_chevron {
+	width: 0.875rem;
+	height: 0.875rem;
+	flex: none;
+	color: var(--apple_separator_opaque);
+}
+
+/* 카드 안 카드 제거: 카드 안 필드·선택은 상자 없이 행으로 */
+body .home_card, body .settings_card, body .admin_card, body .pass_card,
+body .scanner_card, body .result_card, body .calendar_card,
+body .feature_section, body .visitor_section, body .font_size_card {
+	border: 0;
+	border-radius: 1rem;
+	padding: 1rem;
+	margin: 0 0 1.5rem;
+	box-shadow: none;
+}
+body .home_card .home_card, body .settings_card .settings_card,
+body .admin_card .admin_card, body .visitor_section .visitor_section,
+body .feature_section .feature_section, body .pass_card .pass_card {
+	border: 0;
+	border-radius: 0;
+	padding: 0;
+	margin: 0;
+	background: transparent;
+}
+body .field {
+	margin: 0 0 1rem;
+}
+body .field:last-child {
+	margin-bottom: 0;
+}
+body .field label, body .field legend {
+	margin-bottom: 0.375rem;
+	font-size: 0.9375rem;
+	font-weight: 600;
+	color: var(--apple_label_secondary);
+}
+
+/* 탭 바: iOS 높이로 축소, 선택 알약은 행 안에 맞춤 */
+body .menu_nav {
+	padding: 0.25rem;
+	margin-bottom: calc(0.5rem + env(safe-area-inset-bottom));
+}
+body .menu_link {
+	min-height: 3rem;
+	padding: 0.25rem 0.5rem;
+	gap: 0.125rem;
+	font-size: 0.75rem;
+}
+body .menu_link .material_symbol {
+	width: 1.375rem;
+	height: 1.375rem;
+}
+body .settings_list .settings_item, body .admin_list .admin_list_item {
+	min-height: 3.25rem;
+	padding: 0.375rem 1rem;
+}
+body .settings_list .settings_item_text {
+	flex-direction: row;
+	align-items: center;
+}
+body .settings_list .settings_item_name,
+body .settings_list .settings_item_value {
+	display: block;
+	line-height: 1.35;
+}
