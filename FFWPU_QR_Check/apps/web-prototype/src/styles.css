@@ -1107,3 +1107,17 @@ tr[aria-current="true"] > * { background: var(--surface_container_high); }
   text-decoration-thickness: 2px;
   text-underline-offset: 0.25rem;
 }
+
+
+/* Theme alternative labels use a neutral surface so explanatory text
+   remains readable regardless of the currently selected organization color. */
+.choice.alt_choice {
+  color: #000;
+}
+.alt_choice > span {
+  display: block;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  color: #000;
+  background-color: #fff;
+}
