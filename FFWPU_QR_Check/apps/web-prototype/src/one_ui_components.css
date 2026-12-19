@@ -108,3 +108,18 @@
   text-decoration-thickness: 2px;
   text-underline-offset: 0.25rem;
 }
+
+
+/* WebKit dark mode: use the shared header as the stable scope for compact navigation actions. */
+html[data-theme="dark"] .app_header .btn_small {
+  color: #fff !important;
+  background-color: #000 !important;
+  border-color: #999 !important;
+}
+
+html[data-theme="dark"] .app_header .btn_small[aria-current="page"] {
+  border-color: #fff !important;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25rem;
+}
