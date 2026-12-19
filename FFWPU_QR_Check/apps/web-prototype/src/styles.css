@@ -1113,8 +1113,11 @@ tr[aria-current="true"] > * { background: var(--surface_container_high); }
    remains readable regardless of the currently selected organization color. */
 .choice.alt_choice {
   color: #000;
-  background-color: #fff;
 }
 .alt_choice > span {
+  display: block;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
   color: #000;
+  background-color: #fff;
 }
