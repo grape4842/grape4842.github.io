@@ -90,3 +90,12 @@
 - 색상 조합별 WCAG 2.2 AA/AAA 계산 테스트.
 - Windows 고대비/강제 색상 모드에서 포커스·경계·상태 확인.
 - 토큰 미지원 브라우저에서도 기본 배경·글자색으로 읽을 수 있는 fallback 제공.
+
+## 6. 코드 반영 상태
+
+- `apps/web-prototype/src/one_ui_tokens.css`에 초기 토큰 브리지를 추가했다.
+- 이 브리지는 `/root/root.css`의 `--space_*`, `--radius_*`, `--duration_*`, `--ease_*`, `--shadow_md`와 앱의 기존 색상·대비 변수를 참조한다.
+- `src/main.tsx`에서 `styles.css` 다음에 불러온다.
+- body, header, card, button, form control, focus, selected/pressed control에 일부 적용했다.
+- 아직 화면 전반의 One UI 시각 전환이 완료된 것은 아니다. 이후 컴포넌트별로 토큰을 확대 적용한다.
+- 현재 브리지 추가는 기존 값에 대한 alias이므로 의도된 시각 변경은 없다. 실제 빌드와 렌더링 비교가 끝나기 전까지 무회귀를 확정하지 않는다.
