@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import "./styles.css";
 import "./one_ui_tokens.css";
 import "./one_ui_components.css";
+import "./one_ui_pass.css";
 import { App } from "./app";
 
 const root = document.getElementById("root");
