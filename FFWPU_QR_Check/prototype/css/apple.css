@@ -1,23 +1,39 @@
 /* Apple 디자인 시스템 전면 적용 레이어 (One UI·Material 폐기).
-   근거: 첨부 인수인계서와 Apple HIG(Foundations, Tab Bars, Sidebars, Toolbars,
-   Buttons, Text Fields, Toggles, Segmented Controls, Sheets, Materials/Liquid Glass).
-   브랜드 컬러 --csw_purple(#B03A9D)은 절대 변경하지 않습니다. 주요 액션·선택
-   강조에만 쓰고, 표면·글자·구분선은 그 색을 아주 옅게 섞은 중립색으로 파생합니다.
+   근거: 첨부 인수인계서와 Apple HIG Color·Materials·Components.
+   색 체계(2026-12-20): 사이트 공통 root/colors.css를 이 서비스에서는 불러오지
+   않습니다. 그 파일의 purple 시리즈(#6600AA 계열)와 메인 컬러가 어울리지 않기
+   때문입니다. 메인 컬러는 --csw_purple(#B03A9D) 하나이며 절대 변경하지
+   않습니다. Apple HIG Color의 의미 기반 동적 색상 구조(systemGroupedBackground
+   계층, label/secondaryLabel, separator, link, fill)를 그대로 따르되, 각 값은
+   메인 컬러에 흰색·검정을 섞은 밝기 단계나 투명도로만 파생합니다. 관리자
+   테마 변경 시 --qr_theme_base 하나가 바뀌어 전체가 따라갑니다.
+   상태 색(오류·성공)만 의미 전달을 위해 Apple 시스템 red·green 계열의
+   고대비 값을 씁니다(HIG: 같은 색을 다른 의미로 쓰지 않음).
    SF Symbols·SF Pro는 웹 재배포 권한이 명확하지 않아 내려받아 쓰지 않습니다.
    아이콘은 기존 인라인 SVG를 유지하고 크기·정렬만 SF Symbols 비례에 맞춥니다. */
 :root {
-	--apple_brand: var(--qr_theme_base);
-	--apple_bg: light-dark(color-mix(in srgb, var(--apple_brand) 3%, #F2F2F7), #000000);
-	--apple_bg_secondary: light-dark(#FFFFFF, color-mix(in srgb, var(--apple_brand) 6%, #1C1C1E));
-	--apple_bg_tertiary: light-dark(color-mix(in srgb, var(--apple_brand) 3%, #F2F2F7), color-mix(in srgb, var(--apple_brand) 10%, #2C2C2E));
+	color-scheme: light dark;
+	--csw_purple: #B03A9D;
+	--apple_brand: var(--qr_theme_base, var(--csw_purple));
+	--apple_accent: var(--apple_brand);
+	--apple_accent_dark: color-mix(in srgb, var(--apple_brand) 72%, #000000);
+	--apple_accent_light: color-mix(in srgb, var(--apple_brand) 55%, #FFFFFF);
+	/* grouped background 계층: 전체 → 그룹 → 그룹 안 그룹 */
+	--apple_bg: light-dark(color-mix(in srgb, var(--apple_brand) 5%, #FFFFFF), #000000);
+	--apple_bg_secondary: light-dark(#FFFFFF, color-mix(in srgb, var(--apple_brand) 10%, #000000));
+	--apple_bg_tertiary: light-dark(color-mix(in srgb, var(--apple_brand) 5%, #FFFFFF), color-mix(in srgb, var(--apple_brand) 18%, #000000));
+	/* label 계층: 본문·보조 모두 배경 대비 7:1 이상 */
 	--apple_label: light-dark(color-mix(in srgb, var(--apple_brand) 8%, #000000), #FFFFFF);
-	--apple_label_secondary: light-dark(color-mix(in srgb, var(--apple_brand) 18%, #3C3C43), color-mix(in srgb, var(--apple_brand) 12%, #EBEBF5));
-	--apple_separator: light-dark(color-mix(in srgb, var(--apple_brand) 16%, #C6C6C8), color-mix(in srgb, var(--apple_brand) 22%, #38383A));
-	--apple_fill: light-dark(color-mix(in srgb, var(--apple_brand) 8%, #E9E9EB), color-mix(in srgb, var(--apple_brand) 16%, #2C2C2E));
+	--apple_label_secondary: light-dark(color-mix(in srgb, var(--apple_brand) 30%, #000000), color-mix(in srgb, var(--apple_brand) 18%, #FFFFFF));
+	--apple_placeholder: light-dark(color-mix(in srgb, var(--apple_brand) 45%, #000000), color-mix(in srgb, var(--apple_brand) 35%, #FFFFFF));
+	--apple_separator: light-dark(color-mix(in srgb, var(--apple_brand) 24%, #FFFFFF), color-mix(in srgb, var(--apple_brand) 34%, #000000));
+	--apple_separator_opaque: light-dark(color-mix(in srgb, var(--apple_brand) 38%, #FFFFFF), color-mix(in srgb, var(--apple_brand) 48%, #000000));
+	--apple_fill: light-dark(color-mix(in srgb, var(--apple_brand) 10%, #FFFFFF), color-mix(in srgb, var(--apple_brand) 20%, #000000));
+	--apple_link: light-dark(var(--apple_accent_dark), var(--apple_accent_light));
 	--apple_tint_bg: light-dark(color-mix(in srgb, var(--apple_brand) 12%, #FFFFFF), color-mix(in srgb, var(--apple_brand) 32%, #000000));
-	--apple_on_tint: light-dark(color-mix(in srgb, var(--apple_brand) 78%, #000000), #FFFFFF);
+	--apple_on_tint: light-dark(var(--apple_accent_dark), #FFFFFF);
 	--apple_error: light-dark(#B00020, #FFB4AB);
-	--apple_success: light-dark(#146B2E, #7EE2A0);
+	--apple_success: light-dark(#0E5A26, #7EE2A0);
 	--apple_radius_card: 1rem;
 	--apple_radius_group: 0.75rem;
 	--apple_radius_control: 0.75rem;
@@ -823,4 +839,65 @@ body[data-scanner-screen="manual"] .screen_block:not(.screen_manual),
 body[data-scanner-screen="queue"] .screen_block:not(.screen_queue),
 body[data-scanner-screen="register"] .screen_block:not(.screen_register) {
 	display: none;
+}
+
+/* 색 체계 연결 (2026-12-20): colors.css를 불러오지 않으므로, 기존 CSS와
+   root.css가 참조하던 색 변수를 전부 위 Apple 의미 토큰으로 연결합니다.
+   purple 시리즈 값은 어디에도 남지 않습니다. */
+:root {
+	--pure_mono: var(--apple_bg_secondary);
+	--invert_pure_mono: var(--apple_label);
+	--pure_white: #FFFFFF;
+	--pure_black: #000000;
+	--alpha_gray: light-dark(color-mix(in srgb, #FFFFFF 66%, transparent), color-mix(in srgb, #000000 66%, transparent));
+	--gray_line_color: var(--apple_separator);
+	--placeholder: var(--apple_placeholder);
+	--warning: var(--apple_error);
+	--focus_ring: var(--apple_accent);
+	--focus_ring_halo: var(--apple_bg_secondary);
+	--default_purple: var(--apple_accent);
+	--transparent_purple: color-mix(in srgb, var(--apple_brand) 40%, transparent);
+	--border_purple: var(--apple_separator_opaque);
+	--light_purple: var(--apple_tint_bg);
+	--dark_purple: var(--apple_accent_dark);
+	--variable_purple: light-dark(var(--apple_tint_bg), var(--apple_accent_dark));
+	--variable_invert_purple: var(--apple_link);
+	--high_variable_purple: var(--apple_tint_bg);
+	--high_variable_invert_purple: var(--apple_on_tint);
+	--qr_theme: var(--apple_accent);
+	--qr_theme_dark: var(--apple_accent_dark);
+	--qr_theme_light: var(--apple_accent_light);
+	--qr_theme_strong: var(--apple_accent);
+	--qr_theme_tint: var(--apple_tint_bg);
+	--qr_theme_tint_strong: light-dark(color-mix(in srgb, var(--apple_brand) 22%, #FFFFFF), color-mix(in srgb, var(--apple_brand) 45%, #000000));
+	--qr_theme_on_tint: var(--apple_on_tint);
+	--qr_line: var(--apple_separator);
+	--qr_surface_low: var(--apple_bg);
+	--qr_surface_high: var(--apple_bg_secondary);
+	--qr_outline: var(--apple_separator_opaque);
+	--qr_outline_soft: var(--apple_separator);
+	--admin_accent: var(--apple_accent);
+	--admin_accent_fg: #FFFFFF;
+	--admin_danger_bg: var(--apple_error);
+	--admin_danger_fg: light-dark(#FFFFFF, #2B0005);
+}
+::selection {
+	background: var(--apple_tint_bg);
+	color: var(--apple_label);
+}
+body a {
+	color: var(--apple_link);
+}
+body a:visited {
+	color: var(--apple_link);
+}
+* {
+	scrollbar-color: var(--apple_separator_opaque) transparent;
+}
+@media (prefers-contrast: more) {
+	:root {
+		--apple_separator: var(--apple_separator_opaque);
+		--apple_label_secondary: var(--apple_label);
+		--apple_placeholder: var(--apple_label_secondary);
+	}
 }

@@ -60,3 +60,24 @@ https://developer.apple.com/design/human-interface-guidelines/buttons ,
 https://developer.apple.com/design/human-interface-guidelines/segmented-controls ,
 https://developer.apple.com/design/human-interface-guidelines/materials ,
 https://developer.apple.com/design/human-interface-guidelines/accessibility
+
+## 색 체계 (2026-12-20)
+
+사이트 공통 `root/colors.css`는 이 서비스에서 불러오지 않습니다. 그 파일의
+purple 시리즈(#6600AA 계열)가 메인 컬러와 어울리지 않기 때문입니다.
+메인 컬러는 `--csw_purple` `#B03A9D` 하나이며 절대 변경하지 않습니다.
+
+Apple HIG Color의 의미 기반 동적 색상 구조를 그대로 따릅니다.
+
+- 배경: grouped 계층(전체 → 그룹 → 그룹 안 그룹), 라이트·다크 자동 전환
+- 글자: label / secondaryLabel / placeholder, 배경 대비 7:1 이상
+- 구분선: separator / opaqueSeparator, 채움: fill, 링크: link
+- 강조: accent(메인 컬러), 주요 버튼·선택·스위치 켜짐·초점 표시
+- 각 값은 메인 컬러에 흰색·검정을 섞은 밝기 단계나 투명도로만 파생합니다.
+  관리자 테마 변경 시 `--qr_theme_base` 하나가 바뀌어 전체가 따라갑니다.
+- 오류·성공만 의미 전달을 위해 Apple 시스템 red·green 계열 고대비 값을 씁니다.
+- 기존 CSS와 root.css가 참조하던 색 변수(--placeholder, --focus_ring,
+  --default_purple 등)는 전부 위 의미 토큰으로 연결했습니다.
+- 고대비 설정(prefers-contrast: more)에서는 구분선과 보조 글자를 진하게 합니다.
+
+참고: https://developer.apple.com/design/human-interface-guidelines/color
