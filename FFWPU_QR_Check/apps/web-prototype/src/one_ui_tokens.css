@@ -13,6 +13,10 @@
   --ui-color-surface: var(--bg_page);
   --ui-color-surface-container: var(--bg_card);
   --ui-color-surface-subtle: var(--bg_subtle);
+  --ui-color-surface-container-low: light-dark(#f3eef6, #1b1220);
+  --ui-color-surface-container-high: light-dark(#e9e0ee, #2a1d31);
+  --ui-color-selected-bg: var(--theme_bg);
+  --ui-color-on-selected: var(--theme_fg);
   --ui-color-on-surface: var(--text_main);
   --ui-color-on-surface-variant: var(--text_muted);
   --ui-color-outline: var(--border_strong);
@@ -25,8 +29,10 @@
 
   /* Shape and spacing: reuse the site's established scale */
   --ui-radius-control: var(--radius_md);
-  --ui-radius-card: 1rem;
-  --ui-radius-dialog: 1rem;
+  --ui-radius-card: 1.75rem;
+  --ui-radius-dialog: 1.75rem;
+  --ui-radius-item: 1.25rem;
+  --ui-radius-field: 1rem;
   --ui-radius-pill: var(--radius_full);
   --ui-space-1: var(--space_1);
   --ui-space-2: var(--space_2);
