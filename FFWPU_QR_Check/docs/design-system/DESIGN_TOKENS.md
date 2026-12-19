@@ -93,6 +93,12 @@
 
 ## 6. 코드 반영 상태
 
+실제 초기 토큰 브리지(`src/one_ui_tokens.css`)에서 사용 중인 이름은 다음과 같다.
+
+- 색상: `--ui-color-brand`, `--ui-color-primary-action`, `--ui-color-on-primary-action`, `--ui-color-surface`, `--ui-color-surface-container`, `--ui-color-surface-subtle`, `--ui-color-on-surface`, `--ui-color-on-surface-variant`, `--ui-color-outline`, `--ui-color-outline-variant`, `--ui-color-focus`, `--ui-color-focus-halo`, `--ui-color-danger`, `--ui-color-success`, `--ui-color-accent`.
+- 모서리·간격: `--ui-radius-control`, `--ui-radius-card`, `--ui-radius-dialog`, `--ui-radius-pill`, `--ui-space-1`~`--ui-space-8`(실제 정의는 1, 2, 3, 4, 6, 8).
+- 조작·모션: `--ui-control-min-height`, `--ui-control-compact-min-height`, `--ui-motion-duration-fast`, `--ui-motion-duration-normal`, `--ui-motion-easing-standard`, `--ui-motion-easing-emphasized`, `--ui-elevation-shadow`.
+
 - `apps/web-prototype/src/one_ui_tokens.css`에 초기 토큰 브리지를 추가했다.
 - 이 브리지는 `/root/root.css`의 `--space_*`, `--radius_*`, `--duration_*`, `--ease_*`, `--shadow_md`와 앱의 기존 색상·대비 변수를 참조한다.
 - `src/main.tsx`에서 `styles.css` 다음에 불러온다.
