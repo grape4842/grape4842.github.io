@@ -49,6 +49,18 @@ async function waitForServer() {
 }
 
 async function scanState(page, label, failures, warnings) {
+  // Audit the settled visual state, not the transient midpoint of theme/reveal transitions.
+  await page.evaluate(() => {
+    for (const animation of document.getAnimations({ subtree: true })) {
+      try {
+        animation.finish();
+      } catch {
+        // Some infinite or non-finishable animations are left untouched.
+      }
+    }
+  });
+  await page.waitForTimeout(50);
+
   const dimensions = await page.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,
     clientWidth: document.documentElement.clientWidth,
