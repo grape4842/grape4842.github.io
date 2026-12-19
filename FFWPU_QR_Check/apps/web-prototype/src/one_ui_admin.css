@@ -186,3 +186,13 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* Native file controls can retain a UA min-content width on narrow screens. */
+.admin_page input[type="file"] {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
