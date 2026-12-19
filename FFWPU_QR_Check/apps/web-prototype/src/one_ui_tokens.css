@@ -1,0 +1,46 @@
+/**
+ * One UI-inspired app token bridge.
+ *
+ * This layer maps the app to the shared site tokens in /root/root.css and the
+ * existing accessibility-aware variables in styles.css. It intentionally
+ * does not introduce a second palette or change the current rendered values.
+ */
+:root {
+  /* Brand and semantic colors */
+  --ui-color-brand: var(--csw_purple);
+  --ui-color-primary-action: var(--theme_bg);
+  --ui-color-on-primary-action: var(--theme_fg);
+  --ui-color-surface: var(--bg_page);
+  --ui-color-surface-container: var(--bg_card);
+  --ui-color-surface-subtle: var(--bg_subtle);
+  --ui-color-on-surface: var(--text_main);
+  --ui-color-on-surface-variant: var(--text_muted);
+  --ui-color-outline: var(--border_strong);
+  --ui-color-outline-variant: var(--border_soft);
+  --ui-color-focus: var(--focus_inner);
+  --ui-color-focus-halo: var(--focus_outer);
+  --ui-color-danger: var(--danger);
+  --ui-color-success: var(--success);
+  --ui-color-accent: var(--accent, var(--csw_purple));
+
+  /* Shape and spacing: reuse the site's established scale */
+  --ui-radius-control: var(--radius_md);
+  --ui-radius-card: 1rem;
+  --ui-radius-dialog: 1rem;
+  --ui-radius-pill: var(--radius_full);
+  --ui-space-1: var(--space_1);
+  --ui-space-2: var(--space_2);
+  --ui-space-3: var(--space_3);
+  --ui-space-4: var(--space_4);
+  --ui-space-6: var(--space_6);
+  --ui-space-8: var(--space_8);
+
+  /* Interaction and motion */
+  --ui-control-min-height: 3.5rem;
+  --ui-control-compact-min-height: 2.75rem;
+  --ui-motion-duration-fast: var(--duration_fast);
+  --ui-motion-duration-normal: var(--duration_base);
+  --ui-motion-easing-standard: var(--ease_standard);
+  --ui-motion-easing-emphasized: var(--ease_spring);
+  --ui-elevation-shadow: var(--shadow_md);
+}
