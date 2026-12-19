@@ -81,3 +81,11 @@
     transform: none;
   }
 }
+
+
+/* Keep inactive navigation links legible in dark mode across WebKit variants. */
+:root[data-theme="dark"] .app_nav .btn:not([aria-current="page"]) {
+  color: #fff;
+  background-color: #000;
+  border-color: #999;
+}
