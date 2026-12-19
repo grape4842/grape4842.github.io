@@ -1092,3 +1092,11 @@ tr[aria-current="true"] > * { background: var(--surface_container_high); }
 .input_digits_2, .input_digits_3, .input_digits_4 { font-variant-numeric: tabular-nums; text-align: center; }
 /* 날짜·시간 입력은 브라우저가 그린 칸 너비만큼만 */
 .input[type="time"], .input[type="date"], .input[type="datetime-local"] { width: auto; max-width: 100%; }
+
+
+/* Keep inactive primary navigation links readable in WebKit dark mode. */
+:root[data-theme="dark"] header.app_header nav.app_nav a.btn.btn_small:not([aria-current="page"]) {
+  color: #fff !important;
+  background: #000 !important;
+  border-color: #999 !important;
+}
