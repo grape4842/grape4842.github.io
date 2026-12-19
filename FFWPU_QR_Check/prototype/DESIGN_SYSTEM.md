@@ -81,3 +81,20 @@ Apple HIG Color의 의미 기반 동적 색상 구조를 그대로 따릅니다.
 - 고대비 설정(prefers-contrast: more)에서는 구분선과 보조 글자를 진하게 합니다.
 
 참고: https://developer.apple.com/design/human-interface-guidelines/color
+
+## DESIGN-apple.md 반영 (2026-12-20)
+
+getdesign.md의 Apple DESIGN.md를 참조했습니다. 문서의 Action Blue
+자리는 메인 컬러 `--csw_purple` `#B03A9D`가 대신하며, 파랑으로
+바꾸지 않습니다. 문서는 마케팅 웹 기준이라 전면 타일·히어로 배치는 앱에
+맞지 않아 가져오지 않고 다음만 반영했습니다.
+
+- 모서리: 카드 rounded.lg 18px, 버튼·검색 알약형
+- 간격 토큰 4·8·12·17·24·32·48px, 카드 안쪽 여백 24px
+- 제목 weight 600, 음수 자간
+- 보조 버튼 투명 배경 + 메인 컬러 테두리
+- 그림자는 QR 패스에만 문서의 단일 그림자, 크롬(탭 바·버튼 행·
+  다이얼로그)에는 그림자 없음, 장식 그라데이션 없음
+- 버튼 누름 scale(0.95), 움직임 감소 설정에서는 제거
+- 본문 17px·행간 1.47은 글자 크기 옵션과 행간 150% 규칙 때문에 유지
+- 전 페이지 파비콘·apple-touch-icon: 천원궁 로고
