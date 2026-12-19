@@ -5,6 +5,7 @@ import "./styles.css";
 import "./one_ui_tokens.css";
 import "./one_ui_components.css";
 import "./one_ui_pass.css";
+import "./one_ui_scanner.css";
 import { App } from "./app";
 
 const root = document.getElementById("root");
