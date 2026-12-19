@@ -810,3 +810,17 @@ body input[type="range"]::-moz-range-thumb {
 		border: 2px solid ButtonText;
 	}
 }
+
+/* 기능별 화면 분리: 관리자·스캐너는 목록에서 골라 들어가는 화면마다
+   해당 기능 하나만 보여 줍니다. 다른 기능은 그 화면에 나오지 않습니다. */
+body[data-admin-screen] .admin_tabs,
+body[data-admin-screen] main > section[data-admin-group]:not(.screen_only) {
+	display: none;
+}
+body[data-scanner-screen="scan"] .screen_block:not(.screen_scan),
+body[data-scanner-screen="auth"] .screen_block:not(.screen_auth),
+body[data-scanner-screen="manual"] .screen_block:not(.screen_manual),
+body[data-scanner-screen="queue"] .screen_block:not(.screen_queue),
+body[data-scanner-screen="register"] .screen_block:not(.screen_register) {
+	display: none;
+}

@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="ko">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>인쇄 · QR 출석 시제품</title>
+		<meta name="description" content="QR 출석 웹 시제품">
+		<!-- 사이트 공통 파일(저장소 root/ 폴더, 수정 금지): colors.css → font.css → root.css → 이 앱 CSS.
+		     배치 위치 FFWPU_QR_Check/prototype/ 기준 상대 경로입니다. 색은 ../../root/colors.css,
+		     글꼴은 ../../root/font.css, 본문 너비(.content_width)는 ../../root/root.css 에서 정합니다.
+		     관리자 화면 전용 모양은 css/admin.css 에 있습니다. -->
+		<link rel="stylesheet" href="../../root/colors.css">
+		<link rel="stylesheet" href="../../root/font.css">
+		<link rel="stylesheet" href="../../root/root.css">
+		<link rel="stylesheet" href="css/common.css">
+		<link rel="stylesheet" href="css/pages.css">
+		<link rel="stylesheet" href="css/admin.css">
+		<link rel="stylesheet" href="css/features.css">
+		<link rel="stylesheet" href="css/material.css">
+			<link rel="stylesheet" href="css/controls-one-ui.css">
+		<link rel="stylesheet" href="css/apple.css">
+	</head>
+	<body data-current-page="admin" data-app="admin" data-admin-screen="print_section">
+	<noscript><p>이 서비스는 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 허용해 주세요.</p></noscript>
+		<!-- 공통 헤더와 메뉴 자리: 실제 마크업은 js/include.js 한 곳에 있습니다. -->
+		<div data-include="header"></div>
+		<main id="main" class="content_width app_main" tabindex="-1">
+			<p><a class="settings_back" href="admin.html">← 출석 관리</a></p>
+			<h1>인쇄</h1>
+			<p class="lead" data-i18n="admin_lead">전화번호는 일부만 보여 줍니다. CSV 파일에도 전화번호는 넣지 않습니다.</p>
+			<p class="status_line" role="status" data-status></p>
+
+			<div class="admin_tabs" role="tablist" aria-label="관리 기능 구분">
+								<button type="button" role="tab" aria-selected="true" data-admin-tab="roster">명단</button>
+				<button type="button" role="tab" aria-selected="false" data-admin-tab="event">행사</button>
+				<button type="button" role="tab" aria-selected="false" data-admin-tab="care">통계·돌봄</button>
+				<button type="button" role="tab" aria-selected="false" data-admin-tab="design">꾸미기</button>
+				<button type="button" role="tab" aria-selected="false" data-admin-tab="ops">운영</button>
+			</div>
+
+			<section id="roster_section" data-admin-group="roster" aria-labelledby="roster_title">
+				<h2 id="roster_title">식구 명단</h2>
+				<fieldset class="admin_card">
+					<legend>명단 검색과 거르기</legend>
+					<div class="filter_grid">
+						<div class="field">
+							<label for="search_input">이름·전화번호·가정명 검색</label>
+							<input id="search_input" type="search" autocomplete="off" placeholder="예: 김민준, 1001, 김민준 가정">
+						</div>
+						<div class="field">
+							<label for="status_filter">승인 상태</label>
+							<select id="status_filter">
+								<option value="all">전체</option>
+								<option value="approved">승인</option>
+								<option value="pending">승인 대기</option>
+							</select>
+						</div>
+						<div class="field">
+							<label for="birthday_filter">생일</label>
+							<select id="birthday_filter">
+								<option value="all">전체</option>
+								<option value="today">오늘 생일</option>
+								<option value="this_month">이번 달 생일</option>
+								<option value="next_30">앞으로 30일 이내 생일</option>
+								<option value="missing">생년월일 미입력</option>
+							</select>
+						</div>
+						<div class="field">
+							<label for="family_filter">구역</label>
+							<select id="family_filter">
+								<option value="all">전체 구역</option>
+							</select>
+						</div>
+						<div class="field">
+							<label for="sort_select">정렬</label>
+							<select id="sort_select">
+								<option value="name_asc">이름 가나다순</option>
+								<option value="name_desc">이름 역순</option>
+								<option value="birth_asc">생년월일 빠른 순</option>
+								<option value="birth_desc">생년월일 늦은 순</option>
+								<option value="birthday_soon">다가오는 생일 순</option>
+								<option value="attendance_desc">누적 출석 많은 순</option>
+								<option value="attendance_asc">누적 출석 적은 순</option>
+								<option value="status">승인 대기 먼저</option>
+							</select>
+						</div>
+					</div>
+					<div class="inline_button_row">
+						<button type="button" class="secondary_button" id="filter_reset_button">검색·필터 초기화</button>
+					</div>
+					<p class="result_count" id="result_count" aria-live="polite" tabindex="-1"></p>
+					<div class="button_row"><button type="button" class="secondary_button" id="roster_prev">이전 50명</button><button type="button" class="secondary_button" id="roster_next">다음 50명</button></div>
+				</fieldset>
+				<div class="button_row">
+					<button type="button" class="secondary_button" id="csv_button" data-i18n="admin_csv">CSV 내려받기</button>
+					<button type="button" class="secondary_button" id="reset_button" data-i18n="admin_reset">데모 데이터 초기화</button>
+				</div>
+				<p class="admin_hint">CSV에는 지금 검색·필터로 보이는 명단만 들어갑니다. 전화번호는 넣지 않습니다.</p>
+				<div class="table_wrap" tabindex="0" role="region" aria-label="등록된 식구 명단 표">
+					<table class="visitor_table">
+						<caption class="a11y-txt">등록된 식구 명단</caption>
+						<thead>
+							<tr>
+								<th scope="col" data-i18n="admin_name">이름</th>
+								<th scope="col" data-i18n="admin_birth">생년월일</th>
+								<th scope="col" data-i18n="admin_phone">전화번호</th>
+								<th scope="col">가정</th>
+								<th scope="col" data-i18n="admin_status">상태</th>
+								<th scope="col" data-i18n="admin_count">누적 출석</th>
+								<th scope="col">관리</th>
+							</tr>
+						</thead>
+						<tbody id="visitor_rows"></tbody>
+					</table>
+				</div>
+			</section>
+
+			<section id="register_section" data-admin-group="roster" aria-labelledby="register_title">
+				<h2 id="register_title" data-i18n="admin_register">새로 등록</h2>
+				<p class="admin_hint">아래 항목은 「등록 항목」에서 바꾼 내용이 그대로 반영됩니다.</p>
+				<form id="register_form">
+					<div id="register_fields"></div>
+					<button type="submit" class="primary_button" data-i18n="admin_register_button">등록하기</button>
+				</form>
+			</section>
+
+			<section id="trash_section" data-admin-group="roster" aria-labelledby="trash_title">
+				<h2 id="trash_title">휴지통</h2>
+				<p class="admin_hint">삭제한 식구는 여기서 되돌릴 수 있습니다. 완전 삭제하면 되돌릴 수 없습니다.</p>
+				<div class="table_wrap" tabindex="0" role="region" aria-label="삭제된 식구 표">
+					<table class="visitor_table">
+						<caption class="a11y-txt">삭제된 식구</caption>
+						<thead>
+							<tr>
+								<th scope="col">이름</th>
+								<th scope="col">가정</th>
+								<th scope="col">삭제한 날</th>
+								<th scope="col">관리</th>
+							</tr>
+						</thead>
+						<tbody id="trash_rows"></tbody>
+					</table>
+				</div>
+			</section>
+
+			<section id="audit_section" data-admin-group="ops" aria-labelledby="audit_title">
+				<h2 id="audit_title">감사 로그</h2>
+				<p class="admin_hint">등록·수정·삭제·승인 등 관리자 작업 기록입니다. 최신 기록이 위에 옵니다.</p>
+				<div class="filter_grid">
+					<div class="field">
+						<label for="audit_filter">작업 종류</label>
+						<select id="audit_filter">
+							<option value="all">전체 작업</option>
+							<option value="visitor">식구 등록·수정·삭제</option>
+							<option value="approval">승인 처리</option>
+							<option value="event">행사·장소</option>
+							<option value="field">등록 항목</option>
+							<option value="branding">로고·테마</option>
+							<option value="print">인쇄</option>
+							<option value="csv">CSV 내려받기</option>
+						</select>
+					</div>
+					<div class="field">
+						<label for="audit_search">대상 검색</label>
+						<input id="audit_search" type="search" autocomplete="off" placeholder="예: 김민준">
+					</div>
+				</div>
+				<p class="result_count" id="audit_count" aria-live="polite"></p>
+				<div class="table_wrap" tabindex="0" role="region" aria-label="감사 로그 표">
+					<table class="visitor_table">
+						<caption class="a11y-txt">감사 로그</caption>
+						<thead>
+							<tr>
+								<th scope="col">시각</th>
+								<th scope="col">작업</th>
+								<th scope="col">대상</th>
+								<th scope="col">작업자</th>
+							</tr>
+						</thead>
+						<tbody id="audit_rows"></tbody>
+					</table>
+				</div>
+			</section>
+
+			<section id="event_section" data-admin-group="event" aria-labelledby="event_title">
+				<h2 id="event_title">행사·장소·반복 일정</h2>
+				<form id="event_form" class="admin_card">
+					<fieldset>
+						<legend id="event_form_legend">행사 추가</legend>
+						<div class="filter_grid">
+							<div class="field">
+								<label for="event_name">행사 이름 (필수)</label>
+								<input id="event_name" name="event_name" required autocomplete="off" placeholder="예: 주일예배">
+							</div>
+							<div class="field">
+								<label for="event_date">날짜 (필수)</label>
+								<input id="event_date" name="event_date" type="date" required>
+							</div>
+							<div class="field">
+								<label for="event_time">시작 시각</label>
+								<input id="event_time" name="event_time" type="time">
+							</div>
+							<div class="field">
+								<label for="event_place">장소</label>
+								<select id="event_place" name="event_place">
+									<option value="">장소 미지정</option>
+								</select>
+							</div>
+							<div class="field">
+								<label for="event_stamp">출석 도장</label>
+								<select id="event_stamp" name="event_stamp">
+									<option value="">정하지 않음 (식구가 고른 도장)</option>
+								</select>
+							</div>
+							<div class="field">
+								<label for="event_repeat">반복</label>
+								<select id="event_repeat" name="event_repeat">
+									<option value="none">반복 없음</option>
+									<option value="daily">매일</option>
+									<option value="weekly">매주</option>
+									<option value="monthly">매월 같은 날</option>
+								</select>
+							</div>
+							<div class="field">
+								<label for="event_repeat_until">반복 종료일</label>
+								<input id="event_repeat_until" name="event_repeat_until" type="date">
+							</div>
+						</div>
+						<fieldset class="weekday_fieldset" id="weekday_fieldset">
+							<legend>반복 요일 (매주 반복일 때)</legend>
+							<div class="weekday_row" id="weekday_row"></div>
+						</fieldset>
+						<div class="inline_button_row">
+							<button type="submit" class="primary_button" id="event_submit_button">행사 추가하기</button>
+							<button type="button" class="secondary_button" id="event_cancel_button" hidden>수정 취소</button>
+						</div>
+					</fieldset>
+				</form>
+				<ul class="admin_list" id="event_list"></ul>
+
+				<h3>장소 관리</h3>
+				<form id="place_form" class="admin_card">
+					<fieldset>
+						<legend id="place_form_legend">장소 추가</legend>
+						<div class="filter_grid">
+							<div class="field">
+								<label for="place_name">장소 이름 (필수)</label>
+								<input id="place_name" name="place_name" required autocomplete="off" placeholder="예: 본당">
+							</div>
+							<div class="field">
+								<label for="place_address">주소</label>
+								<input id="place_address" name="place_address" autocomplete="off" placeholder="예: 서울특별시 용산구 서빙고로 39">
+							</div>
+							<div class="field">
+								<label for="place_note">메모</label>
+								<input id="place_note" name="place_note" autocomplete="off" placeholder="예: 2층 입구">
+							</div>
+						</div>
+						<div class="inline_button_row">
+							<button type="submit" class="primary_button" id="place_submit_button">장소 추가하기</button>
+							<button type="button" class="secondary_button" id="place_cancel_button" hidden>수정 취소</button>
+						</div>
+					</fieldset>
+				</form>
+				<ul class="admin_list" id="place_list"></ul>
+			</section>
+
+			<section id="field_section" data-admin-group="design" aria-labelledby="field_title">
+				<h2 id="field_title">등록 항목 빌더</h2>
+				<p class="admin_hint">항목을 추가·삭제하고 필수 여부를 정하면 위 「새로 등록」 양식에 바로 반영됩니다. 이름 항목은 명단의 기준이라 지울 수 없습니다.</p>
+				<ul class="admin_list" id="field_list"></ul>
+				<form id="field_form" class="admin_card">
+					<fieldset>
+						<legend>새 항목 추가</legend>
+						<div class="filter_grid">
+							<div class="field">
+								<label for="new_field_label">항목 이름 (필수)</label>
+								<input id="new_field_label" required autocomplete="off" placeholder="예: 소속 부서">
+							</div>
+							<div class="field">
+								<label for="new_field_type">입력 방식</label>
+								<select id="new_field_type">
+									<option value="text">한 줄 글자</option>
+									<option value="tel">전화번호</option>
+									<option value="date">날짜</option>
+									<option value="select">목록에서 고르기</option>
+									<option value="checkbox">예·아니요 (스위치)</option>
+								</select>
+							</div>
+							<div class="field" id="new_field_options_field">
+								<label for="new_field_options">목록 선택지 (쉼표로 구분)</label>
+								<input id="new_field_options" autocomplete="off" placeholder="예: 청년부, 장년부, 부인부">
+							</div>
+							<div class="field">
+								<label>
+									<span>필수 항목으로 하기</span>
+									<input id="new_field_required" type="checkbox">
+								</label>
+							</div>
+						</div>
+						<div class="inline_button_row">
+							<button type="submit" class="primary_button">항목 추가하기</button>
+							<button type="button" class="secondary_button" id="field_reset_button">기본 항목으로 되돌리기</button>
+						</div>
+					</fieldset>
+				</form>
+			</section>
+
+			<section id="branding_section" data-admin-group="design" aria-labelledby="branding_title">
+				<h2 id="branding_title">로고·테마·계절 테마</h2>
+				<p class="admin_hint">고른 내용은 이 브라우저에 저장되고, 이 관리자 화면에 바로 적용됩니다. 다른 화면 적용은 공통 파일 통합이 필요합니다.</p>
+				<form id="branding_form" class="admin_card">
+					<fieldset>
+						<legend>로고</legend>
+						<div class="choice_list">
+							<label class="choice_item">
+								<input type="radio" name="logo_type" value="default">
+								<span>기본 로고 쓰기</span>
+							</label>
+							<label class="choice_item">
+								<input type="radio" name="logo_type" value="none">
+								<span>로고 없이 기관 이름만</span>
+							</label>
+							<label class="choice_item">
+								<input type="radio" name="logo_type" value="custom">
+								<span>직접 올린 이미지 쓰기</span>
+							</label>
+						</div>
+						<div class="field">
+							<label for="logo_file">로고 이미지 파일 (1MB 이하)</label>
+							<input id="logo_file" type="file" accept="image/*">
+						</div>
+					</fieldset>
+					<fieldset>
+						<legend>테마 색</legend>
+						<div class="swatch_list" id="theme_swatch_list"></div>
+						<div class="filter_grid">
+							<div class="field">
+								<label for="theme_color_input">직접 고른 색</label>
+								<input id="theme_color_input" type="color" value="#B03A9D">
+							</div>
+							<div class="field">
+								<label for="theme_hex_input">색 코드 (HEX)</label>
+								<input id="theme_hex_input" autocomplete="off" spellcheck="false" value="#B03A9D" pattern="#[0-9A-Fa-f]{6}">
+							</div>
+						</div>
+						<p class="admin_hint" id="theme_contrast_text" aria-live="polite"></p>
+					</fieldset>
+					<fieldset>
+						<legend>계절 테마</legend>
+						<div class="choice_list" id="season_choice_list"></div>
+						<p class="admin_hint">계절을 고르면 그 계절에 어울리는 테마 색으로 함께 바뀝니다.</p>
+					</fieldset>
+					<fieldset>
+						<legend>미리보기</legend>
+						<div class="branding_preview" id="branding_preview">
+							<p class="preview_org">
+								<img class="preview_logo" id="preview_logo" src="img/logo_stamp.svg" alt="" width="48" height="48">
+								<span id="preview_org_name"></span>
+								<span class="preview_season" id="preview_season" hidden></span>
+							</p>
+							<p class="preview_actions">
+								<span class="preview_button" id="preview_button">주요 버튼</span>
+								<span class="preview_chip" id="preview_chip">선택 칩</span>
+							</p>
+						</div>
+					</fieldset>
+					<div class="inline_button_row">
+						<button type="submit" class="primary_button">로고·테마 저장하기</button>
+						<button type="button" class="secondary_button" id="branding_reset_button">기본값으로 되돌리기</button>
+					</div>
+				</form>
+			</section>
+
+			<section id="print_section" data-admin-group="design" aria-labelledby="print_title" class="screen_only">
+				<h2 id="print_title">인쇄</h2>
+				<p class="admin_hint">이름표의 QR에는 출석 토큰만 들어가고 개인정보는 들어가지 않습니다.</p>
+				<form id="print_form" class="admin_card">
+					<fieldset>
+						<legend>인쇄 종류</legend>
+						<div class="choice_list">
+							<label class="choice_item">
+								<input type="radio" name="print_kind" value="name_tag" checked>
+								<span>이름표 (이름·가정·QR)</span>
+							</label>
+							<label class="choice_item">
+								<input type="radio" name="print_kind" value="place_qr">
+								<span>장소 QR (입구에 붙이기)</span>
+							</label>
+						</div>
+					</fieldset>
+					<div class="filter_grid">
+						<div class="field" id="print_target_field">
+							<label for="print_target">대상</label>
+							<select id="print_target">
+								<option value="filtered">지금 명단에 보이는 전체</option>
+								<option value="single">한 명만</option>
+							</select>
+						</div>
+						<div class="field" id="print_visitor_field">
+							<label for="print_visitor">인쇄할 식구</label>
+							<select id="print_visitor"></select>
+						</div>
+						<div class="field" id="print_place_field" hidden>
+							<label for="print_place">장소</label>
+							<select id="print_place"></select>
+						</div>
+						<div class="field" id="print_event_field" hidden>
+							<label for="print_event">행사 (선택)</label>
+							<select id="print_event">
+								<option value="">행사 표시 없음</option>
+							</select>
+						</div>
+						<div class="field">
+							<label for="print_copies">장수 (한 대상당)</label>
+							<input id="print_copies" type="number" min="1" max="50" step="1" value="1" inputmode="numeric">
+						</div>
+					</div>
+					<div class="inline_button_row">
+						<button type="submit" class="secondary_button">인쇄 미리보기 만들기</button>
+						<button type="button" class="primary_button" id="print_button">인쇄하기</button>
+					</div>
+				</form>
+				<h3>인쇄 미리보기</h3>
+				<div id="print_area" class="print_area" aria-label="인쇄 미리보기 영역">
+					<p class="admin_hint">아직 만든 미리보기가 없습니다. 종류와 대상을 고른 뒤 「인쇄 미리보기 만들기」를 눌러 주세요.</p>
+				</div>
+			</section>
+
+			<!-- 돌봄·통계: 확인·관리 성격이라 관리자 화면에 둡니다. -->
+			<section class="feature_section" id="cancel_section" data-admin-group="event" aria-labelledby="cancel_section_title"><h2 id="cancel_section_title">출석 취소 신청</h2><form id="cancel_form"><div class="field"><label for="cancel_visitor">식구</label><select id="cancel_visitor"></select></div><div class="field"><label for="cancel_date">취소할 날짜</label><input type="date" id="cancel_date" required></div><div class="field"><label for="cancel_reason">사유</label><input type="text" id="cancel_reason" required></div><div class="button_row"><button type="submit" class="primary_button">취소 신청</button></div></form><p id="cancel_status" role="status"></p></section>
+			<section class="feature_section" id="stage_section" data-admin-group="care" aria-labelledby="stage_section_title"><h2 id="stage_section_title">새 식구 정착 단계</h2><ul class="result_list" id="stage_list"></ul></section>
+			<section class="feature_section" id="absent_section" data-admin-group="care" aria-labelledby="absent_section_title"><h2 id="absent_section_title">미출석자 목록</h2><ul class="result_list" id="absent_list"></ul></section>
+			<section class="feature_section" id="pattern_section" data-admin-group="care" aria-labelledby="pattern_section_title"><h2 id="pattern_section_title">출석 패턴 감지</h2><ul class="result_list" id="pattern_list"></ul></section>
+			<section class="feature_section" id="weekly_section" data-admin-group="care" aria-labelledby="weekly_section_title"><h2 id="weekly_section_title">주간 출석표</h2><div class="table_wrap" id="weekly_table" tabindex="0"></div></section>
+			<section class="feature_section" id="stats_section" data-admin-group="care" aria-labelledby="stats_section_title"><h2 id="stats_section_title">통계</h2><div class="stat_grid" id="stats"></div></section>
+			<section class="feature_section" id="birthday_section" data-admin-group="care" aria-labelledby="birthday_section_title"><h2 id="birthday_section_title">생일·기념일 알림</h2><ul class="result_list" id="birthday_list"></ul></section>
+			<section class="feature_section" id="import_section" data-admin-group="ops" aria-labelledby="import_section_title"><h2 id="import_section_title">엑셀 가져오기</h2><p class="feature_note">엑셀에서 CSV로 저장한 파일을 올려 주세요. 이름·생년월일·전화 칸을 자동으로 찾습니다.</p><div class="field"><label for="import_file">CSV 파일</label><input type="file" id="import_file" accept=".csv,text/csv"></div><p id="import_status" role="status"></p></section>
+			<section class="feature_section" id="visit_section" data-admin-group="care" aria-labelledby="visit_section_title"><h2 id="visit_section_title">심방 연결</h2><form id="visit_form"><div class="field"><label for="visit_visitor">식구</label><select id="visit_visitor"></select></div><div class="field"><label for="visit_date">희망 날짜</label><input type="date" id="visit_date" required></div><div class="field"><label for="visit_memo">메모</label><input type="text" id="visit_memo"></div><div class="button_row"><button type="submit" class="primary_button">심방 신청</button></div></form><ul class="result_list" id="visit_list"></ul></section>
+			<section class="feature_section" id="masking_section" data-admin-group="ops" aria-labelledby="masking_section_title"><h2 id="masking_section_title">개인정보 가리기 옵션</h2><fieldset><legend>전화번호 표시 수준</legend><div class="field"><label><input type="radio" name="masking" value="full"> 전부 가리기</label></div><div class="field"><label><input type="radio" name="masking" value="partial"> 일부만 보이기</label></div><div class="field"><label><input type="radio" name="masking" value="none"> 그대로 보이기</label></div></fieldset></section>
+			<section class="feature_section" id="approval_section" data-admin-group="event" aria-labelledby="approval_section_title"><h2 id="approval_section_title">출석 수정 승인 절차</h2><ul class="result_list" id="approval_list"></ul></section>
+			<section class="feature_section" id="backup_section" data-admin-group="ops" aria-labelledby="backup_section_title"><h2 id="backup_section_title">백업·삭제 요청</h2><div class="button_row"><button type="button" class="secondary_button" id="backup_download">백업 내려받기</button></div><form id="delete_form"><div class="field"><label for="delete_visitor">삭제 요청 식구</label><select id="delete_visitor"></select></div><div class="button_row"><button type="submit" class="primary_button">삭제 요청 접수</button></div></form><p id="delete_status" role="status"></p></section>
+
+			<section id="family_section" data-admin-group="roster" aria-labelledby="family_title">
+				<h2 id="family_title">가족 묶기 관리</h2>
+				<p class="admin_hint">출석은 한 분씩 따로 기록됩니다. 가족으로 묶으면 명단에서 같은 가정으로 함께 볼 수 있습니다.</p>
+				<div class="admin_card">
+					<div class="filter_grid">
+						<div class="field"><label for="family_base_visitor">기준 식구</label><select id="family_base_visitor"></select></div>
+						<div class="field"><label for="family_name_input">가정명</label><input id="family_name_input" autocomplete="off" placeholder="예: 김민준 가정"></div>
+						<div class="field"><label for="family_relation">기준 식구의 가족 관계</label>
+							<select id="family_relation">
+								<option value="">정하지 않음</option><option value="가장">가장</option><option value="배우자">배우자</option>
+								<option value="아들">아들</option><option value="딸">딸</option><option value="부모">부모</option>
+								<option value="형제자매">형제자매</option><option value="믿음의 부모">믿음의 부모</option>
+								<option value="믿음의 자녀">믿음의 자녀</option><option value="기타">기타</option>
+							</select>
+						</div>
+						<div class="field"><label for="family_search">가족으로 묶을 분 이름 검색</label><input id="family_search" type="search" autocomplete="off" placeholder="이름을 입력하세요"></div>
+					</div>
+					<div class="inline_button_row"><button type="button" class="primary_button" id="family_save_button">가정명·관계 저장하기</button></div>
+					<h3>지금 묶인 가족</h3>
+					<ul class="admin_list" id="family_member_list"></ul>
+					<h3>검색 결과</h3>
+					<ul class="admin_list" id="family_candidate_list" aria-label="가족으로 묶을 분 검색 결과"></ul>
+				</div>
+			</section>
+
+			<section id="consent_section" data-admin-group="roster" aria-labelledby="consent_title">
+				<h2 id="consent_title">동의 현황</h2>
+				<p class="admin_hint">개인정보·민감정보·보호자 동의 기록입니다. 기록이 없는 분은 다음 방문 때 동의를 받아 주세요.</p>
+				<p class="result_count" id="consent_summary" aria-live="polite"></p>
+				<form id="consent_form" class="admin_card"><fieldset><legend>동의 기록·철회</legend>
+					<div class="filter_grid">
+						<div class="field"><label for="consent_visitor">식구</label><select id="consent_visitor"></select></div>
+						<div class="field"><label for="consent_type">동의 종류</label>
+							<select id="consent_type"><option value="personal_info">개인정보</option><option value="sensitive_info">민감정보</option><option value="guardian">보호자</option></select></div>
+					</div>
+					<div class="inline_button_row">
+						<button type="submit" class="primary_button">동의 기록하기</button>
+						<button type="button" class="secondary_button" id="consent_withdraw_button">동의 철회하기</button>
+					</div>
+				</fieldset></form>
+				<div class="table_wrap" tabindex="0" role="region" aria-label="동의 현황 표"><table class="visitor_table">
+					<caption class="a11y-txt">식구별 동의 현황</caption>
+					<thead><tr><th scope="col">이름</th><th scope="col">개인정보</th><th scope="col">민감정보</th><th scope="col">보호자</th></tr></thead>
+					<tbody id="consent_rows"></tbody></table></div>
+			</section>
+
+			<section id="device_section" data-admin-group="roster" aria-labelledby="device_title">
+				<h2 id="device_title">연결 기기 목록</h2>
+				<p class="admin_hint">패스와 연결된 기기입니다. 휴대폰을 바꾸거나 잃어버리면 연결을 해제해 주세요.</p>
+				<p class="result_count" id="device_summary" aria-live="polite"></p>
+				<div class="table_wrap" tabindex="0" role="region" aria-label="연결 기기 표"><table class="visitor_table">
+					<caption class="a11y-txt">연결된 기기 목록</caption>
+					<thead><tr><th scope="col">식구</th><th scope="col">기기</th><th scope="col">운영체제·앱</th><th scope="col">최근 사용</th><th scope="col">관리</th></tr></thead>
+					<tbody id="device_rows"></tbody></table></div>
+			</section>
+
+			<section id="stamp_section" data-admin-group="design" aria-labelledby="stamp_title">
+				<h2 id="stamp_title">출석 달력 도장</h2>
+				<p class="admin_hint">출석한 날 달력에 찍히는 도장입니다. 그림을 올리면 여백을 자르고 도장 크기에 맞게 자동 편집되어 찍히고, 이 브라우저에 저장됩니다. 첫 번째 도장이 기본입니다. 행사에 도장을 정해 두면 그 도장이 먼저 찍힙니다.</p>
+				<form id="stamp_form" class="admin_card"><fieldset><legend>도장 추가</legend>
+					<div class="filter_grid">
+						<div class="field"><label for="stamp_name">도장 이름 (필수)</label><input id="stamp_name" required autocomplete="off" placeholder="예: 주일예배"></div>
+						<div class="field"><label for="stamp_shape">모양</label>
+							<select id="stamp_shape"><option value="seal">원형 도장</option><option value="sun">해</option><option value="heart">하트</option><option value="star">별</option><option value="dove">비둘기</option></select></div>
+						<div class="field"><label for="stamp_color">색</label><input id="stamp_color" type="color" value="#C2185B"></div>
+						<div class="field"><label for="stamp_file">그림 파일 (자동 편집)</label><input id="stamp_file" type="file" accept="image/*"></div>
+					</div>
+					<div class="inline_button_row"><button type="submit" class="primary_button">도장 추가하기</button></div>
+				</fieldset></form>
+				<ul class="admin_list" id="stamp_list"></ul>
+			</section>
+
+			<section id="season_band_section" data-admin-group="design" aria-labelledby="season_band_title">
+				<h2 id="season_band_title">계절 테마 띠와 일러스트</h2>
+				<p class="admin_hint">방문자 패스 윗부분 이름 띠의 문구·색·일러스트를 바꿉니다. 버튼 같은 앱 기본 색은 브랜드 컬러로 고정됩니다.</p>
+				<form id="season_band_form" class="admin_card"><fieldset><legend>띠 편집</legend>
+					<div class="filter_grid">
+						<div class="field"><label for="band_text">띠 문구</label><input id="band_text" autocomplete="off" placeholder="예: 봄맞이 예배"></div>
+						<div class="field"><label for="band_color">띠 색</label><input id="band_color" type="color" value="#B03A9D"></div>
+						<div class="field"><label for="band_illustration">일러스트</label>
+							<select id="band_illustration"><option value="none">그림 없음 (단색)</option><option value="hills">언덕</option><option value="blossom">꽃</option><option value="leaves">낙엽</option><option value="snow">눈</option><option value="stars">별</option></select></div>
+						<div class="field"><label for="band_illustration_color">일러스트 색</label><input id="band_illustration_color" type="color" value="#FFFFFF"></div>
+						<div class="field"><label for="band_file">띠 이미지 파일 (PNG·SVG, 1MB 이하)</label><input id="band_file" type="file" accept="image/*"></div>
+					</div>
+					<fieldset><legend>미리보기</legend><div class="season_band_preview" id="season_band_preview"></div></fieldset>
+					<div class="inline_button_row">
+						<button type="submit" class="primary_button">계절 테마 띠 저장하기</button>
+						<button type="button" class="secondary_button" id="band_image_remove_button">띠 이미지 삭제</button>
+					</div>
+				</fieldset></form>
+			</section>
+
+			<section id="icon_flag_section" data-admin-group="design" aria-labelledby="icon_flag_title">
+				<h2 id="icon_flag_title">앱 아이콘 모양·국기 관리</h2>
+				<form id="icon_flag_form" class="admin_card">
+					<fieldset><legend>앱 아이콘 모양</legend>
+						<div class="choice_list" id="app_icon_choice_list">
+							<label class="choice_item"><input type="radio" name="app_icon_preset" value="rounded"><span class="app_icon_preview app_icon_rounded" aria-hidden="true">QR</span><span>둥근 사각형</span></label>
+							<label class="choice_item"><input type="radio" name="app_icon_preset" value="circle"><span class="app_icon_preview app_icon_circle" aria-hidden="true">QR</span><span>원형</span></label>
+							<label class="choice_item"><input type="radio" name="app_icon_preset" value="square"><span class="app_icon_preview app_icon_square" aria-hidden="true">QR</span><span>사각형</span></label>
+						</div>
+						<p class="admin_hint">실제 앱 아이콘은 스토어 앱 업데이트 때 반영됩니다.</p>
+					</fieldset>
+					<fieldset><legend>언어 국기</legend>
+						<p class="admin_hint">언어 선택에 보여 줄 국기와 표시 여부를 정합니다. 국기만으로 언어를 알리지 않고 언어 이름도 함께 보여 줍니다.</p>
+						<ul class="admin_list" id="flag_list"></ul>
+					</fieldset>
+					<div class="inline_button_row"><button type="submit" class="primary_button">앱 아이콘·국기 저장하기</button></div>
+				</form>
+			</section>
+
+			<section id="server_setup_section" data-admin-group="ops" aria-labelledby="server_setup_title">
+				<h2 id="server_setup_title">서버 초기 설정</h2>
+				<p class="feature_note">서버를 처음 쓸 때 대표 관리자 계정을 한 번만 등록합니다.</p>
+				<div class="button_row"><a class="primary_button" href="server_setup.html">서버 초기 설정 열기</a></div>
+			</section>
+
+			<section id="operation_section" data-admin-group="ops" aria-labelledby="operation_title">
+				<h2 id="operation_title">운영 설정</h2>
+				<form id="operation_form" class="admin_card"><fieldset><legend>출석 운영</legend>
+					<div class="filter_grid">
+						<div class="field"><label for="duplicate_scan_minutes">행사를 지정하지 않았을 때 중복 출석으로 볼 시간 (분)</label>
+							<input id="duplicate_scan_minutes" type="number" min="0" max="1440" step="1" inputmode="numeric"></div>
+						<div class="field"><label for="max_passes_per_device">휴대폰 한 대에 보관할 수 있는 패스 수</label>
+							<input id="max_passes_per_device" type="number" min="1" max="10" step="1" inputmode="numeric" aria-describedby="max_passes_hint">
+							<p class="admin_hint" id="max_passes_hint">1이면 1인 1기기. 2 이상이면 부부·가족이 휴대폰 하나를 같이 쓸 수 있습니다.</p></div>
+					</div>
+					<div class="inline_button_row"><button type="submit" class="primary_button">운영 설정 저장하기</button></div>
+				</fieldset></form>
+			</section>
+		</main>
+		<!-- 공통 푸터 자리: 실제 마크업은 js/include.js 한 곳에 있습니다. -->
+		<div data-include="footer"></div>
+
+		<dialog id="edit_dialog" class="admin_dialog" aria-labelledby="edit_dialog_title">
+			<form id="edit_form">
+				<h2 id="edit_dialog_title">식구 정보 수정</h2>
+				<div id="edit_fields"></div>
+				<div class="field">
+					<label for="edit_status">승인 상태</label>
+					<select id="edit_status">
+						<option value="approved">승인</option>
+						<option value="pending">승인 대기</option>
+					</select>
+				</div>
+				<div class="inline_button_row">
+					<button type="submit" class="primary_button">수정 저장하기</button>
+					<button type="button" class="secondary_button" id="edit_cancel_button">취소</button>
+					<button type="button" class="secondary_button" id="edit_reissue_button">QR 다시 발급하기</button>
+				</div>
+			</form>
+		</dialog>
+
+		<dialog id="confirm_dialog" class="admin_dialog" aria-labelledby="confirm_dialog_title" aria-describedby="confirm_message">
+			<h2 id="confirm_dialog_title">확인해 주세요</h2>
+			<p id="confirm_message"></p>
+			<div class="inline_button_row">
+				<button type="button" class="danger_button" id="confirm_yes_button">네, 진행합니다</button>
+				<button type="button" class="secondary_button" id="confirm_no_button">취소</button>
+			</div>
+		</dialog>
+
+		<script src="js/config.js"></script>
+		<script src="js/include.js"></script>
+		<script src="js/common.js"></script>
+		<script src="js/store.js"></script>
+		<script src="js/qr.js"></script>
+		<script src="js/admin.js"></script>
+		<script src="js/features.js"></script>
+	</body>
+</html>
