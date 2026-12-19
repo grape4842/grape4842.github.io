@@ -49,8 +49,14 @@ async function waitForServer() {
 }
 
 async function scanState(page, label, failures, warnings) {
-  // Audit the settled visual state, not the transient midpoint of theme/reveal transitions.
+  // Contrast/layout audits must inspect settled states, not intermediate transition frames.
   await page.evaluate(() => {
+    if (!document.getElementById("a11y-test-settled-styles")) {
+      const style = document.createElement("style");
+      style.id = "a11y-test-settled-styles";
+      style.textContent = "*, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }";
+      document.head.append(style);
+    }
     for (const animation of document.getAnimations({ subtree: true })) {
       try {
         animation.finish();
