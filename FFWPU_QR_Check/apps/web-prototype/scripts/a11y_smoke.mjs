@@ -80,8 +80,28 @@ async function scanState(page, label, failures, warnings) {
   }));
   for (const violation of report.violations) {
     const summary = `${label}: [${violation.impact}] ${violation.id} — ${violation.help} (${violation.nodes.length} node(s))`;
-    const sample = violation.nodes.slice(0, 3).map((node) => node.target.join(" ")).join("; ");
-    const message = sample ? `${summary}; target: ${sample}` : summary;
+    const sample = await Promise.all(violation.nodes.slice(0, 3).map(async (node) => {
+      const selector = node.target[0];
+      const computed = await page.evaluate((target) => {
+        const element = target ? document.querySelector(target) : null;
+        if (!element) return null;
+        const style = getComputedStyle(element);
+        const parentStyle = element.parentElement ? getComputedStyle(element.parentElement) : null;
+        return {
+          color: style.color,
+          backgroundColor: style.backgroundColor,
+          backgroundImage: style.backgroundImage,
+          parentBackground: parentStyle?.backgroundColor ?? null,
+          rootColorScheme: getComputedStyle(document.documentElement).colorScheme,
+          rootTheme: document.documentElement.dataset.theme ?? null,
+          uiSurface: getComputedStyle(document.documentElement).getPropertyValue("--ui-color-surface-container").trim(),
+          uiText: getComputedStyle(document.documentElement).getPropertyValue("--ui-color-on-surface").trim(),
+        };
+      }, selector);
+      return `${selector} ${JSON.stringify(computed)} ${node.failureSummary ?? ""}`;
+    }));
+    const message = `${summary}; ${sample.join(" | ")}`;
+    await page.screenshot({ path: `a11y-violation-${label.replace(/[^a-z0-9-]/gi, "-")}.png`, fullPage: true });
     if (violation.impact === "critical" || violation.impact === "serious") failures.push(message);
     else warnings.push(message);
   }
