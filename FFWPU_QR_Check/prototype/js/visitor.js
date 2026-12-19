@@ -449,6 +449,18 @@
 		if (wake_lock) wake_lock.release().catch(function () {});
 	});
 
+	var new_form = document.getElementById("new_visitor_form");
+	if (new_form) new_form.addEventListener("submit", function (event) {
+		event.preventDefault();
+		var name = document.getElementById("new_name").value.trim();
+		if (!name) return;
+		var list = [];
+		try { list = JSON.parse(localStorage.getItem("qr_new_visitors") || "[]"); } catch (e) {}
+		list.push({ name: name, birth: document.getElementById("new_birth").value, phone: document.getElementById("new_phone").value.trim(), at: new Date().toISOString() });
+		localStorage.setItem("qr_new_visitors", JSON.stringify(list));
+		document.getElementById("new_visitor_status").textContent = name + "님, 등록됐습니다. 담당자 확인 후 출석 QR을 쓰실 수 있습니다.";
+		new_form.reset();
+	});
 	render_stamp_choice();
 	render();
 })();

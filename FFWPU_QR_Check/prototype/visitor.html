@@ -99,7 +99,21 @@
 				<p role="status" id="family_status"></p>
 			</section>
 
-			<!-- 내 정보 찾기: 이름 + 전화번호 끝 4자리 또는 생년월일, 지문(얼굴) -->
+			<!-- 신규 방문자 등록: 처음 오신 분이 직접 등록합니다. -->
+			<section class="visitor_section" aria-labelledby="new_visitor_heading">
+				<h2 id="new_visitor_heading">신규 방문자 등록</h2>
+				<p>처음 오신 분은 아래를 입력해 등록해 주세요. 등록하면 출석 QR을 바로 쓸 수 있습니다.</p>
+				<form id="new_visitor_form">
+					<div class="field"><label for="new_name">이름</label><input type="text" id="new_name" autocomplete="name" required></div>
+					<div class="field"><label for="new_birth">생년월일</label><input type="date" id="new_birth" autocomplete="bday"></div>
+					<div class="field"><label for="new_phone">휴대폰 번호</label><input type="tel" id="new_phone" autocomplete="tel" inputmode="tel"></div>
+					<label class="choice_item"><input type="checkbox" id="new_consent" required><span>출석 확인을 위한 개인정보 수집·이용에 동의합니다.</span></label>
+					<div class="pass_actions"><button type="submit" class="primary_button">등록하고 QR 받기</button></div>
+				</form>
+				<p role="status" id="new_visitor_status"></p>
+			</section>
+
+			<!-- 내 정보 찾기: 이름 + 전화번호 끝 4자리 또는 생년월일, 지문 -->
 			<section class="visitor_section" aria-labelledby="find_heading">
 				<h2 id="find_heading" data-i18n="find_title">내 정보 찾기</h2>
 				<p data-i18n="find_lead">등록할 때 적은 이름과, 휴대폰 번호 끝 4자리 또는 생년월일을 입력해 주세요.</p>
@@ -126,7 +140,7 @@
 					</div>
 					<div class="pass_actions">
 						<button type="submit" class="btn" id="find_submit" data-i18n="find_submit">찾기</button>
-						<button type="button" class="btn" id="bio_find" data-i18n="bio_find">지문(얼굴)으로 찾기</button>
+						<button type="button" class="btn" id="bio_find" data-i18n="bio_find">지문으로 찾기</button>
 					</div>
 				</form>
 				<p class="field_hint" data-i18n="find_no_phone_hint">휴대폰이 없으면 생년월일로 찾을 수 있어요.</p>
@@ -156,10 +170,10 @@
 			<!-- 생체인증 WebAuthn 자리: 등록/해제, 미지원 안내 -->
 			<section class="visitor_section" aria-labelledby="bio_heading">
 				<h2 id="bio_heading" data-i18n="bio_title">생체인증</h2>
-				<p data-i18n="bio_setup_hint">휴대폰을 바꾸거나 패스가 사라졌을 때, 이 휴대폰에서는 지문이나 얼굴만으로 다시 열 수 있어요. 지문 정보는 휴대폰 밖으로 나가지 않아요.</p>
+				<p data-i18n="bio_setup_hint">휴대폰을 바꾸거나 패스가 사라졌을 때, 이 휴대폰에서는 지문만으로 다시 열 수 있어요. 지문 정보는 휴대폰 밖으로 나가지 않아요.</p>
 				<p role="status" id="bio_status"></p>
 				<div class="pass_actions">
-					<button type="button" class="btn" id="bio_register" data-i18n="bio_setup">다음부터 지문(얼굴)으로 찾기</button>
+					<button type="button" class="btn" id="bio_register" data-i18n="bio_setup">다음부터 지문으로 찾기</button>
 					<button type="button" class="btn" id="bio_unregister" data-i18n="bio_unregister">생체인증 해제</button>
 				</div>
 			</section>

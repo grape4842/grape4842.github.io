@@ -40,14 +40,14 @@ var i18n = {
 		"find_birth_legend": "생년월일",
 		"find_birth_invalid": "생년월일을 바르게 입력해 주세요. 예: 1960년 3월 5일",
 		"find_no_phone_hint": "휴대폰이 없으면 생년월일로 찾을 수 있어요.",
-		"bio_find": "지문(얼굴)으로 찾기",
-		"bio_find_hint": "이 휴대폰에서 전에 설정해 두셨다면 손가락이나 얼굴만 대면 돼요.",
-		"bio_failed": "지문(얼굴) 확인이 되지 않았어요. 이름으로 찾아 주세요.",
-		"bio_setup": "다음부터 지문(얼굴)으로 찾기",
-		"bio_setup_hint": "휴대폰을 바꾸거나 패스가 사라졌을 때, 이 휴대폰에서는 지문이나 얼굴만으로 다시 열 수 있어요. 지문 정보는 휴대폰 밖으로 나가지 않아요.",
-		"bio_setup_done": "설정했어요. 다음부터는 지문(얼굴)으로 찾을 수 있어요.",
+		"bio_find": "지문으로 찾기",
+		"bio_find_hint": "이 휴대폰에서 전에 설정해 두셨다면 손가락만 대면 돼요.",
+		"bio_failed": "지문 확인이 되지 않았어요. 이름으로 찾아 주세요.",
+		"bio_setup": "다음부터 지문으로 찾기",
+		"bio_setup_hint": "휴대폰을 바꾸거나 패스가 사라졌을 때, 이 휴대폰에서는 지문만으로 다시 열 수 있어요. 지문 정보는 휴대폰 밖으로 나가지 않아요.",
+		"bio_setup_done": "설정했어요. 다음부터는 지문으로 찾을 수 있어요.",
 		"bio_setup_failed": "설정하지 못했어요. 나중에 상세 메뉴에서 다시 할 수 있어요.",
-		"bio_setup_on": "지문(얼굴)으로 찾기 설정됨",
+		"bio_setup_on": "지문으로 찾기 설정됨",
 		"claim_title": "패스 옮기기",
 		"claim_ok": "패스를 이 휴대폰으로 옮겼어요.",
 		"claim_expired": "시간이 지난 코드예요. 담당자에게 새 QR을 부탁해 주세요.",
@@ -145,7 +145,7 @@ var i18n = {
 		"bio_title": "생체인증",
 		"bio_unregister": "생체인증 해제",
 		"bio_unregistered": "생체인증을 해제했습니다.",
-		"bio_unsupported": "이 기기·브라우저에서는 생체인증을 쓸 수 없습니다. HTTPS(또는 localhost)와 지문·얼굴 인증이 필요합니다. 이름으로 찾기를 이용해 주세요.",
+		"bio_unsupported": "이 기기·브라우저에서는 생체인증을 쓸 수 없습니다. HTTPS(또는 localhost)와 지문 인증이 필요합니다. 이름으로 찾기를 이용해 주세요.",
 		"bio_none": "등록된 생체인증이 없습니다.",
 		"find_found": "{name}님의 패스를 찾았습니다.",
 		"claim_issue": "옮기기 코드 발급",
@@ -207,14 +207,14 @@ var i18n = {
 		"find_birth_legend": "Date of birth",
 		"find_birth_invalid": "Please enter a valid date of birth.",
 		"find_no_phone_hint": "No phone? You can use your date of birth.",
-		"bio_find": "Find with fingerprint (face)",
-		"bio_find_hint": "If you set it up on this phone before, just use your finger or face.",
-		"bio_failed": "Fingerprint (face) check failed. Please find by name.",
-		"bio_setup": "Use fingerprint (face) next time",
+		"bio_find": "Find with fingerprint",
+		"bio_find_hint": "If you set it up on this phone before, just use your finger.",
+		"bio_failed": "Fingerprint check failed. Please find by name.",
+		"bio_setup": "Use fingerprint next time",
 		"bio_setup_hint": "If your pass disappears, you can open it again on this phone with just your fingerprint or face. Your fingerprint never leaves the phone.",
-		"bio_setup_done": "Done. Next time you can use your fingerprint (face).",
+		"bio_setup_done": "Done. Next time you can use your fingerprint.",
 		"bio_setup_failed": "Couldn't set it up. You can try again later from the menu.",
-		"bio_setup_on": "Fingerprint (face) is set up",
+		"bio_setup_on": "Fingerprint is set up",
 		"claim_title": "Move pass",
 		"claim_ok": "Your pass is now on this phone.",
 		"claim_expired": "This code has expired. Please ask a staff member for a new QR.",
@@ -312,7 +312,7 @@ var i18n = {
 		"bio_title": "Biometrics",
 		"bio_unregister": "Remove biometrics",
 		"bio_unregistered": "Biometrics removed.",
-		"bio_unsupported": "Biometrics isn't available on this device/browser. It needs HTTPS (or localhost) and fingerprint/face unlock. Please find by name.",
+		"bio_unsupported": "Biometrics isn't available on this device/browser. It needs HTTPS (or localhost) and fingerprint unlock. Please find by name.",
 		"bio_none": "No biometrics registered yet.",
 		"find_found": "Found the pass for {name}.",
 		"claim_issue": "Issue a transfer code",
@@ -980,7 +980,7 @@ var i18n = {
 		"bio_title": "Biometrics",
 		"bio_unregister": "Alisin ang biometrics",
 		"bio_unregistered": "Naalis ang biometrics.",
-		"bio_unsupported": "Hindi available ang biometrics sa device/browser na ito. Kailangan ng HTTPS (o localhost) at fingerprint/face unlock. Hanapin gamit ang pangalan.",
+		"bio_unsupported": "Hindi available ang biometrics sa device/browser na ito. Kailangan ng HTTPS (o localhost) at fingerprint unlock. Hanapin gamit ang pangalan.",
 		"bio_none": "Wala pang nakarehistrong biometrics.",
 		"find_found": "Natagpuan ang pass ni {name}.",
 		"claim_issue": "Mag-issue ng transfer code",
@@ -1230,7 +1230,7 @@ function visitor_profile_value(visitor, key) {
 }
 
 /* ---------- 생체인증 WebAuthn 자리 (원본 lib/biometric.ts) ----------
-   지문·얼굴 정보는 기기 밖으로 나가지 않습니다. 이 기기에는
+   지문 정보는 기기 밖으로 나가지 않습니다. 이 기기에는
    "인증 키 ID → 방문자 ID" 연결만 저장합니다. 시제품이라 서버 검증은 없고,
    실제 서비스에서는 서버가 challenge를 만들고 서명을 검증해야 합니다.
    보안 연결(https 또는 localhost)에서만 동작합니다. */
@@ -1283,7 +1283,7 @@ function biometric_from_base64url(value) {
 	return bytes;
 }
 
-/* 지문·얼굴 등록. 성공하면 true, 미지원·취소·실패면 false */
+/* 지문 등록. 성공하면 true, 미지원·취소·실패면 false */
 function register_biometric(visitor_id, display_name) {
 	if (!biometric_supported()) return Promise.resolve(false);
 	return navigator.credentials.create({
@@ -1309,7 +1309,7 @@ function register_biometric(visitor_id, display_name) {
 	}).catch(function () { return false; });
 }
 
-/* 지문·얼굴로 확인하고 연결된 방문자 ID를 돌려줍니다. 실패·취소면 null */
+/* 지문로 확인하고 연결된 방문자 ID를 돌려줍니다. 실패·취소면 null */
 function authenticate_biometric() {
 	var links = biometric_links();
 	if (!links.length || !biometric_supported()) return Promise.resolve(null);
