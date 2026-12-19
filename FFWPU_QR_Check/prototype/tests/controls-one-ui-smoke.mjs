@@ -1,10 +1,24 @@
-import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";
 import { chromium } from "playwright";
 
 const root = resolve(process.cwd(), "prototype");
+const pages = [
+	"admin.html",
+	"field.html",
+	"index.html",
+	"scanner.html",
+	"server_setup.html",
+	"settings.html",
+	"settings_access.html",
+	"settings_font_family.html",
+	"settings_font_size.html",
+	"settings_language.html",
+	"settings_theme.html",
+	"visitor.html",
+	"demo-open.html#settings"
+];
 const mime = {
 	".html": "text/html; charset=utf-8",
 	".css": "text/css; charset=utf-8",
@@ -29,28 +43,6 @@ const server = createServer(async (request, response) => {
 	}
 });
 
-const cases = [
-	{ page: "visitor.html", selector: 'input[name="find_method"]', width: 24, height: 24 },
-	{ page: "visitor.html", selector: "#new_consent", width: 24, height: 24 },
-	{ page: "scanner.html", selector: 'input[name="scan_mode"]', width: 24, height: 24 },
-	{ page: "scanner.html", selector: "#auto_mode_toggle", width: 56, height: 32 },
-	{ page: "scanner.html", selector: "#sound_toggle", width: 56, height: 32 },
-	{ page: "scanner.html", selector: "#consent_checkbox", width: 24, height: 24 },
-	{ page: "admin.html", selector: 'input[name="logo_type"]', width: 24, height: 24 },
-	{ page: "admin.html", selector: 'input[name="masking"]', width: 24, height: 24 },
-	{ page: "settings_language.html", selector: 'input[name="language"]', width: 24, height: 24 },
-	{ page: "settings_theme.html", selector: 'input[name="theme"]', width: 24, height: 24 },
-	{ page: "settings_font_family.html", selector: 'input[name="font_family"]', width: 24, height: 24 },
-	{ page: "settings_access.html", selector: "#auto_open_pass", width: 56, height: 32 },
-	{ page: "field.html", selector: "#big_text", width: 56, height: 32 },
-	{ page: "demo-open.html#settings", selector: "#reduce_motion", width: 56, height: 32 }
-];
-
-
-const targetCases = [
-	{ page: "admin.html", selector: '.field label:has(> input[name="masking"])', minHeight: 44 }
-];
-
 let browser;
 try {
 	await new Promise((resolveListen, reject) => {
@@ -61,35 +53,48 @@ try {
 	browser = await chromium.launch({ headless: true });
 	const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
 	const failures = [];
+	let controlsChecked = 0;
+	let labelsChecked = 0;
 
-	for (const test of cases) {
-		await page.goto(`http://127.0.0.1:${address.port}/${test.page}`, { waitUntil: "load" });
-		const locator = page.locator(test.selector).first();
-		const count = await page.locator(test.selector).count();
-		if (!count) {
-			failures.push(`${test.page} ${test.selector}: control not found`);
-			continue;
-		}
-		const size = await locator.evaluate((element) => {
-			const style = getComputedStyle(element);
-			return { width: Math.round(parseFloat(style.width)), height: Math.round(parseFloat(style.height)) };
-		});
-		if (size.width !== test.width || size.height !== test.height) {
-			failures.push(`${test.page} ${test.selector}: expected ${test.width}×${test.height}px, got ${size.width}×${size.height}px`);
-		}
-	}
+	for (const route of pages) {
+		await page.goto(`http://127.0.0.1:${address.port}/${route}`, { waitUntil: "load" });
+		const controls = await page.locator('input[type="radio"], input[type="checkbox"]').evaluateAll((elements) =>
+			elements.map((element) => {
+				const style = getComputedStyle(element);
+				const labelElements = element.labels ? Array.from(element.labels) : [];
+				return {
+					type: element.type,
+					id: element.id || element.name || "(unnamed)",
+					width: Math.round(parseFloat(style.width)),
+					height: Math.round(parseFloat(style.height)),
+					isSwitch: element.type === "checkbox" && Boolean(element.closest(".field")) && !element.closest(".scanner_consent"),
+					labels: labelElements.map((label) => {
+						const labelStyle = getComputedStyle(label);
+						return {
+							minBlockSize: Math.round(parseFloat(labelStyle.minBlockSize)),
+							display: labelStyle.display
+						};
+					})
+				};
+			})
+		);
 
-
-	for (const test of targetCases) {
-		await page.goto(`http://127.0.0.1:${address.port}/${test.page}`, { waitUntil: "load" });
-		const locator = page.locator(test.selector).first();
-		if (!(await page.locator(test.selector).count())) {
-			failures.push(`${test.page} ${test.selector}: touch target not found`);
-			continue;
-		}
-		const height = await locator.evaluate((element) => Math.round(parseFloat(getComputedStyle(element).minBlockSize)));
-		if (height < test.minHeight) {
-			failures.push(`${test.page} ${test.selector}: expected at least ${test.minHeight}px target height, got ${height}px`);
+		for (const control of controls) {
+			controlsChecked++;
+			const expected = control.isSwitch ? { width: 56, height: 32 } : { width: 24, height: 24 };
+			if (control.width !== expected.width || control.height !== expected.height) {
+				failures.push(`${route} ${control.id}: expected ${expected.width}×${expected.height}px, got ${control.width}×${control.height}px`);
+			}
+			if (!control.labels.length) {
+				failures.push(`${route} ${control.id}: missing programmatic label`);
+				continue;
+			}
+			for (const label of control.labels) {
+				labelsChecked++;
+				if (label.minBlockSize < 44) {
+					failures.push(`${route} ${control.id}: label touch target min-block-size is ${label.minBlockSize}px (expected ≥44px)`);
+				}
+			}
 		}
 	}
 
@@ -97,7 +102,7 @@ try {
 		console.error(failures.join("\n"));
 		process.exitCode = 1;
 	} else {
-		console.log(`Passed ${cases.length} One UI radio/checkbox geometry checks and ${targetCases.length} touch-target checks.`);
+		console.log(`Passed: ${controlsChecked} radio/checkbox controls and ${labelsChecked} associated label touch targets across ${pages.length} prototype pages.`);
 	}
 } finally {
 	if (browser) await browser.close();
