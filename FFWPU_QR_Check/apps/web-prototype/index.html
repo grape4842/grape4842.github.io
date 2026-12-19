@@ -4,6 +4,25 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
+    <script>
+      // 첫 페인트 전에 저장된 화면 모드를 적용해 라이트↔다크 플래시를 방지한다.
+      (function () {
+        var theme = "light";
+        try {
+          var raw = window.localStorage.getItem("qr_attendance_proto_prefs_v1");
+          var prefs = raw ? JSON.parse(raw) : null;
+          var mode = prefs && (prefs.color_mode === "light" || prefs.color_mode === "dark" || prefs.color_mode === "system")
+            ? prefs.color_mode
+            : "system";
+          var systemDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+          theme = mode === "dark" || (mode === "system" && systemDark) ? "dark" : "light";
+        } catch (error) {
+          theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+      })();
+    </script>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23B03A9D'/%3E%3Cpath d='M4 8l3 3 5-6' stroke='%23fff' stroke-width='2' fill='none'/%3E%3C/svg%3E" />
     <!-- 기본 틀: 사이트 공통 CSS (불러오는 순서 colors → font → root, 앱 스타일은 그 뒤) -->
     <link rel="stylesheet" href="/root/colors.css" />
