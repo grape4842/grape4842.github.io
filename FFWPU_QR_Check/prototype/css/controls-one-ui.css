@@ -41,8 +41,13 @@ input[type="checkbox"] {
 	flex: 0 0 var(--qr_choice_control_size);
 }
 
-/* 필드 안의 단독 라디오 항목도 44px 높이의 선택 행으로 만듭니다 */
-.field label:has(> input[type="radio"]) {
+/* 라디오·체크박스의 연결 라벨 전체를 최소 44px 터치 영역으로 확보 */
+:where(
+	label:has(> input[type="radio"]),
+	label:has(> input[type="checkbox"]),
+	input[type="radio"] + label,
+	input[type="checkbox"] + label
+) {
 	display: flex;
 	align-items: center;
 	gap: 0.75rem;
