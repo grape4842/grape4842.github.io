@@ -10,29 +10,37 @@
   /* 기본 틀: 사이트 공통 CSS (/root/colors.css → /root/font.css → /root/root.css, 복사본 없이 직접 연결. vite.config.ts 참고)
    * 이 파일은 그 위에 덮는 앱 전용 스타일이다. 색은 colors.css 이름을 가져다 쓰고,
    * AAA(7:1)를 못 채우는 곳만 앱 값으로 따로 둔다. light-dark()는 아래 color-scheme을 따른다. */
-  --bg_page: var(--high_variable_purple);  /* #edf / #203 */
-  --bg_card: var(--pure_mono);             /* #fff / #000 */
-  --bg_subtle: var(--high_variable_purple);
-  --text_main: var(--invert_pure_mono);    /* #000 / #fff */
-  --text_muted: var(--placeholder);        /* #444 / #ccc: #edf 위 8.6:1, #203 위 11:1 */
-  /* 기본값은 light 테마다. light-dark() 미지원 브라우저에서도 유효한 색을 보장한다. */
+  /* Light theme fallback. Explicit values also protect browsers with partial light-dark() support. */
+  --bg_page: #edf;
+  --bg_card: #fff;
+  --bg_subtle: #edf;
+  --text_main: #000;
+  --text_muted: #444;
   --border_strong: #666;                  /* 입력 테두리 3:1 이상 */
-  --border_soft: var(--gray_line_color);  /* 장식용 구분선 */
+  --border_soft: rgba(0, 0, 0, 0.3);
   --danger: #900;                         /* colors.css --warning(6.4:1)은 AAA 미달이라 앱 값 */
   --success: #050;                        /* #edf 위 8.4:1, #000 위 13:1 */
   --theme_bg: #933083;                     /* --csw_purple에서 파생한 AAA 조작 배경(흰 글자 7.02:1) */
   --theme_fg: #fff;
-  --focus_inner: var(--focus_ring);        /* #60a / #dcf */
-  --focus_outer: var(--focus_ring_halo);   /* #fff / #000 */
+  --focus_inner: #60a;
+  --focus_outer: #fff;
   color-scheme: light;
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  /* light-dark() 미지원 브라우저용 다크 테마 대체값 */
+  /* Explicit dark values avoid relying on light-dark() in partially supported engines. */
+  --bg_page: #203;
+  --bg_card: #000;
+  --bg_subtle: #203;
+  --text_main: #fff;
+  --text_muted: #ccc;
   --border_strong: #999;
+  --border_soft: rgba(255, 255, 255, 0.3);
   --danger: #f99;
   --success: #8e8;
+  --focus_inner: #dcf;
+  --focus_outer: #000;
 }
 
 /* 글꼴 선택: 기본은 font.css(KoddiUD 온고딕). Pretendard를 고르면 한국어·영어에 적용하고 일본어는 BIZ UD를 그대로 쓴다 */
