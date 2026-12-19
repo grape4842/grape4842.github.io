@@ -112,7 +112,7 @@
 }
 
 .scanner_page .card,
-details.card {
+.scanner_page details.card {
   border-radius: 1.5rem;
 }
 
