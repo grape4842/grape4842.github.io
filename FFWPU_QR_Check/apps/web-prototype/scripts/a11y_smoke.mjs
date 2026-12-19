@@ -130,7 +130,7 @@ try {
 
           // Audit the self-registration and lookup flows, not only their entry screen.
           if (routeName === "pass" && viewport.name === "mobile-320" && theme === "light") {
-            await page.getByRole("button").nth(0).click().catch(() => {});
+            await page.locator(".onboard_choice").first().click().catch(() => {});
             await page.waitForTimeout(100);
             if (await page.locator("#wizard_heading").count()) {
               await scanState(page, `${label} / registration-consent`, failures, warnings);
