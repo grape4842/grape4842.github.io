@@ -43,7 +43,7 @@ const cases = [
 	{ page: "settings_font_family.html", selector: 'input[name="font_family"]', width: 24, height: 24 },
 	{ page: "settings_access.html", selector: "#auto_open_pass", width: 56, height: 32 },
 	{ page: "field.html", selector: "#big_text", width: 56, height: 32 },
-	{ page: "demo-open.html", selector: "#reduce_motion", width: 56, height: 32 }
+	{ page: "demo-open.html#settings", selector: "#reduce_motion", width: 56, height: 32 }
 ];
 
 
