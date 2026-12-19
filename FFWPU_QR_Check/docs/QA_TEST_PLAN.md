@@ -66,20 +66,21 @@ One UI 스타일 적용 전후에 기존 출석 업무 기능, 데이터, 권한
 - `npm run typecheck --workspace apps/web-prototype`: 웹 앱 TypeScript 검사.
 - `npm run build`: 웹 앱 TypeScript 검사 및 Vite 빌드.
 
-로컬 PC에서 직접 실행한 검증과 GitHub Actions 검증은 구분한다. 2026-12-19 GitHub Actions run #11 (`50462616976`)에서 다음 항목이 성공했다.
+로컬 PC에서 직접 실행한 검증과 GitHub Actions 검증은 구분한다. 2026-12-19 GitHub Actions quality run #31 (`50468607321`)에서 다음 항목이 모두 성공했다.
 
-- `npm ci` 의존성 설치
-- `npm test` 공통 타입 테스트
-- `npm run typecheck --workspace apps/web-prototype` 웹 앱 TypeScript 검사
-- `npm run build` 프로덕션 빌드
-- Playwright Chromium + axe-core 기반 자동 접근성 검사
+- `npm ci`: 의존성 설치
+- `npm test`: 공통 타입 패키지 테스트
+- `npm run typecheck --workspace apps/web-prototype`: 웹 앱 TypeScript 검사
+- `npm run build`: 프로덕션 빌드
+- Playwright + axe-core: Chromium·Firefox·WebKit 자동 접근성 검사
 
-자동 브라우저 검사는 9개 경로(홈, 방문자 패스, 스캐너, 관리자 6개 탭)를 320px·1280px 뷰포트와 라이트·다크 테마 조합으로 총 36개 상태 검사했다. WCAG 2.0 A/AA, 2.1 A/AA, 2.2 AA axe 규칙에서 위반 0건, 중대·심각 차단 항목 0건, 수평 페이지 넘침 0건이었다.
+자동 브라우저 검사는 9개 기본 경로(홈, 방문자 패스, 스캐너, 관리자 6개 탭)를 3개 뷰포트(320px, 640px·앱 글자 배율 200%, 1280px)와 라이트·다크 테마 조합으로 검사했다. 방문자 등록 동의·패스 조회, 스캐너 등록 동의, 테마 편집기·초기화 대화상자 상호작용 상태를 추가해 총 174개 상태를 검사했다. WCAG 2.0 A/AA, 2.1 A/AA, 2.2 AA axe 규칙 위반 0건, 중대·심각 차단 항목 0건, 중간·경미 경고 0건, 수평 페이지 넘침 0건으로 통과했다.
 
-첫 검사에서는 관리자 > 로고·테마 화면의 파일 입력 컨트롤이 320px 화면에서 가로 넘침을 일으켰다. `one_ui_admin.css`에 파일 입력의 최소 너비와 최대 너비를 제한하는 규칙을 추가했고, 재검사에서 36개 상태 모두 통과했다.
+검사 과정에서 확인된 모바일 파일 입력 넘침은 `one_ui_admin.css`에서 너비 제한으로 수정했다. 비활성 선택 항목의 전체 불투명도 적용으로 글자 대비가 낮아지던 문제도 수정해 레이블 가독성을 유지했다. 자동 검사는 전환 애니메이션 중간 프레임이 아닌 정지 상태에서 수행한다.
 
-이 결과는 Chromium 자동 스모크 테스트이며 WCAG 2.2 AA 적합성 전체 인증을 의미하지 않는다. 실제 NVDA·TalkBack·VoiceOver, 카메라, 키보드 전수 테스트, 200% 확대 및 Safari·Firefox·Edge·Samsung Internet 실기기 검증은 별도로 남아 있다.
+GitHub Pages 빌드·게시 workflow도 성공했다. 앱 소스는 `master`에 반영되었으며, 생성된 정적 사이트는 `FFWPU_QR_Check/app/`에 게시됐다.
 
+이 결과는 세 브라우저 엔진의 자동 스모크 테스트이며 WCAG 2.2 AA 적합성 전체 인증을 의미하지 않는다. Playwright WebKit은 Safari 실브라우저나 iOS Safari와 동일하지 않다. 실제 NVDA·TalkBack·VoiceOver, 카메라, 키보드 전수 테스트, 실제 Safari·Edge·Samsung Internet 및 Android/iOS 실기기 검증은 별도로 남아 있다.
 ## 6. 완료 조건
 
 - 공통 타입 테스트(`npm test`), 웹 앱 타입 검사(`npm run typecheck --workspace apps/web-prototype`), 웹 앱 빌드(`npm run build`) 통과.
