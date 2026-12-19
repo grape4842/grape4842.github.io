@@ -631,3 +631,133 @@ html[data-font-large="true"] .settings_item {
 	padding-left: 1.5rem;
 	line-height: 1.7;
 }
+
+
+/* ===== 방문자 화면 One UI 정리: QR 우선, 설정은 그룹 카드 ===== */
+.visitor_section,
+#onboarding {
+	margin: 1.25rem 0;
+	padding: clamp(1rem, 4vw, 1.5rem);
+	border: 1px solid var(--qr_outline_soft, var(--qr_line));
+	border-radius: 1.75rem;
+	background: var(--qr_surface_high, var(--qr_card_bg));
+	box-shadow: var(--qr_card_shadow);
+}
+.visitor_section h2,
+#onboarding h2 {
+	margin-top: 0;
+	padding-left: 0;
+	border: 0;
+	font-size: 1.375rem;
+}
+.visitor_section > p,
+#onboarding > p {
+	line-height: 1.65;
+}
+.visitor_section .field {
+	margin-block: 1rem;
+}
+.visitor_section .field input,
+.visitor_section .field select,
+#onboarding input,
+#onboarding select {
+	min-height: 3.5rem;
+	border: 2px solid var(--qr_outline, var(--qr_line));
+	border-radius: 1rem;
+	background: var(--qr_surface_low, var(--qr_page_bg));
+	color: light-dark(#17171A, #FFFFFF);
+	font: inherit;
+	padding: 0.75rem 1rem;
+}
+.visitor_section .choice_item {
+	min-height: 3.5rem;
+	border-radius: 1rem;
+	background: var(--qr_surface_low, var(--qr_page_bg));
+}
+.visitor_section .choice_item:has(input:checked) {
+	border: 2px solid var(--qr_theme_strong);
+	background: var(--qr_theme_tint);
+}
+#onboarding {
+	border-color: var(--qr_theme_strong);
+}
+#onboarding .onboarding_steps {
+	padding-left: 1.5rem;
+	line-height: 1.75;
+}
+#onboarding .pass_actions,
+.visitor_section .pass_actions {
+	gap: 0.75rem;
+}
+.pass_card {
+	border: 1px solid var(--qr_outline_soft, var(--qr_line));
+	border-top: 0.5rem solid var(--csw_purple);
+	border-radius: 2rem;
+	background: var(--qr_surface_high, var(--qr_card_bg));
+	box-shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.1);
+}
+.pass_org {
+	color: light-dark(#29242B, #F4F0F5);
+}
+.pass_name {
+	letter-spacing: -0.025em;
+}
+.calendar_card {
+	border: 1px solid var(--qr_outline_soft, var(--qr_line));
+	border-radius: 1.75rem;
+	background: var(--qr_surface_high, var(--qr_card_bg));
+	box-shadow: var(--qr_card_shadow);
+}
+.calendar_table th {
+	padding-block: 0.75rem;
+}
+.calendar_day {
+	border-radius: 1rem;
+}
+.calendar_day_attended {
+	background: var(--qr_theme_tint);
+}
+dialog {
+	padding: clamp(1.25rem, 4vw, 1.75rem);
+	border: 1px solid var(--qr_outline);
+	border-radius: 1.75rem 1.75rem 0.5rem 0.5rem;
+	background: var(--qr_surface_high, var(--qr_card_bg));
+	color: light-dark(#17171A, #FFFFFF);
+}
+dialog form[method="dialog"] {
+	display: flex;
+	justify-content: flex-end;
+	margin-top: 1.25rem;
+}
+@media (min-width: 48rem) {
+	dialog {
+		border-radius: 1.75rem;
+	}
+}
+@media (max-width: 37.5rem) {
+	.visitor_section,
+	#onboarding {
+		border-radius: 1.5rem;
+		padding: 1rem;
+	}
+	.pass_card {
+		border-radius: 1.5rem;
+	}
+	.visitor_section .pass_actions {
+		flex-direction: column;
+		align-items: stretch;
+	}
+	.visitor_section .pass_actions > button {
+		width: 100%;
+	}
+}
+@media (forced-colors: active) {
+	.visitor_section,
+	#onboarding,
+	.pass_card,
+	.calendar_card,
+	dialog {
+		border: 2px solid CanvasText;
+		box-shadow: none;
+	}
+}
