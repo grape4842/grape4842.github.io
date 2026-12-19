@@ -42,3 +42,21 @@ SF Symbols 앱은 macOS 전용이고 웹 재배포 권한이 명확하지 않아
   일반 .btn 규격 누락, 그룹 목록 마지막 구분선 겹침을 수정했습니다.
 - 선택 컨트롤은 Apple 규격(라디오·체크 22px, 스위치 51×31px)으로
   맞췄습니다. 파일명 controls-one-ui.css는 기존 링크 유지를 위해 그대로입니다.
+
+## 선택 컨트롤 정정 (2026-12-20)
+
+Apple HIG Toggles 문서 기준, 체크박스와 라디오 버튼은 macOS 컴포넌트입니다.
+iOS·iPadOS에서는 켜짐·꺼짐을 목록 행의 스위치(51×31px, 손잡이 27px)로,
+단일 선택을 목록 오른쪽 체크 표시로, 다중 선택을 원형 체크 표시로 보여 줍니다.
+이전의 22px 라디오·체크 상자는 이 기준과 달라 폐기했습니다. 실제 input과
+name/value, 키보드·스크린리더 동작은 그대로 두고 보이는 모양만 바꿨습니다.
+스위치 켜짐 색은 기본 초록 대신 앱 강조색인 브랜드 컬러를 씁니다.
+스캔 방식 2개와 관리자 탭은 세그먼티드 컨트롤, 요일 선택은 알약 토글로 둡니다.
+
+참고: https://developer.apple.com/design/ ,
+https://developer.apple.com/design/human-interface-guidelines/components ,
+https://developer.apple.com/design/human-interface-guidelines/toggles ,
+https://developer.apple.com/design/human-interface-guidelines/buttons ,
+https://developer.apple.com/design/human-interface-guidelines/segmented-controls ,
+https://developer.apple.com/design/human-interface-guidelines/materials ,
+https://developer.apple.com/design/human-interface-guidelines/accessibility
