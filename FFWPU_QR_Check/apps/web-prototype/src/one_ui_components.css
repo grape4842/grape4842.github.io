@@ -89,3 +89,22 @@
   background-color: var(--ui-color-surface-container) !important;
   border-color: var(--ui-color-outline) !important;
 }
+
+
+/* Explicitly protect the three compact primary-navigation links in WebKit dark mode. */
+:root[data-theme="dark"] .app_nav a[href$="#pass"],
+:root[data-theme="dark"] .app_nav a[href$="#scanner"],
+:root[data-theme="dark"] .app_nav a[href$="#admin-visitors"] {
+  color: #fff !important;
+  background-color: #000 !important;
+  border-color: #999 !important;
+}
+
+:root[data-theme="dark"] .app_nav a[aria-current="page"][href$="#pass"],
+:root[data-theme="dark"] .app_nav a[aria-current="page"][href$="#scanner"],
+:root[data-theme="dark"] .app_nav a[aria-current="page"][href$="#admin-visitors"] {
+  border-color: #fff !important;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25rem;
+}
