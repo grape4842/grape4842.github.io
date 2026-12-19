@@ -6,8 +6,6 @@
 		<title>개인정보 가리기 옵션 · QR 출석 시제품</title>
 		<meta name="description" content="QR 출석 웹 시제품">
 		<meta property="og:image" content="https://grape4842.github.io/FFWPU/img/Cheonwongung_Logo.png">
-		<link rel="icon" type="image/png" href="https://grape4842.github.io/FFWPU/img/Cheonwongung_Logo.png">
-		<link rel="apple-touch-icon" href="https://grape4842.github.io/FFWPU/img/Cheonwongung_Logo.png">
 		<!-- 사이트 공통 파일(저장소 root/ 폴더, 수정 금지): font.css → root.css → 이 앱 CSS(색은 css/apple.css).
 		     배치 위치 FFWPU_QR_Check/prototype/ 기준 상대 경로입니다. 색은 css/apple.css,
 		     글꼴은 ../../root/font.css, 본문 너비(.content_width)는 ../../root/root.css 에서 정합니다.
@@ -343,7 +341,7 @@
 							</div>
 							<div class="field">
 								<label for="theme_hex_input">색 코드 (HEX)</label>
-								<input id="theme_hex_input" autocomplete="off" spellcheck="false" value="#B03A9D" pattern="#[0-9A-Fa-f]{6}">
+								<input id="theme_hex_input" autocomplete="off" spellcheck="false" value="#B03A9D" pattern="#[0-9A-Fa-f]{6}" placeholder="예: #B03A9D">
 							</div>
 						</div>
 						<p class="admin_hint" id="theme_contrast_text" aria-live="polite"></p>
@@ -415,7 +413,7 @@
 						</div>
 						<div class="field">
 							<label for="print_copies">장수 (한 대상당)</label>
-							<input id="print_copies" type="number" min="1" max="50" step="1" value="1" inputmode="numeric">
+							<input id="print_copies" type="number" min="1" max="50" step="1" value="1" inputmode="numeric" placeholder="예: 1">
 						</div>
 					</div>
 					<div class="inline_button_row">
@@ -430,7 +428,7 @@
 			</section>
 
 			<!-- 돌봄·통계: 확인·관리 성격이라 관리자 화면에 둡니다. -->
-			<section class="feature_section" id="cancel_section" data-admin-group="event" aria-labelledby="cancel_section_title"><h2 id="cancel_section_title">출석 취소 신청</h2><form id="cancel_form"><div class="field"><label for="cancel_visitor">식구</label><select id="cancel_visitor"></select></div><div class="field"><label for="cancel_date">취소할 날짜</label><input type="date" id="cancel_date" required></div><div class="field"><label for="cancel_reason">사유</label><input type="text" id="cancel_reason" required></div><div class="button_row"><button type="submit" class="primary_button">취소 신청</button></div></form><p id="cancel_status" role="status"></p></section>
+			<section class="feature_section" id="cancel_section" data-admin-group="event" aria-labelledby="cancel_section_title"><h2 id="cancel_section_title">출석 취소 신청</h2><form id="cancel_form"><div class="field"><label for="cancel_visitor">식구</label><select id="cancel_visitor"></select></div><div class="field"><label for="cancel_date">취소할 날짜</label><input type="date" id="cancel_date" required></div><div class="field"><label for="cancel_reason">사유</label><input type="text" id="cancel_reason" required placeholder="예: 개인 사정으로 참석하지 못했습니다"></div><div class="button_row"><button type="submit" class="primary_button">취소 신청</button></div></form><p id="cancel_status" role="status"></p></section>
 			<section class="feature_section" id="stage_section" data-admin-group="care" aria-labelledby="stage_section_title"><h2 id="stage_section_title">새 식구 정착 단계</h2><ul class="result_list" id="stage_list"></ul></section>
 			<section class="feature_section" id="absent_section" data-admin-group="care" aria-labelledby="absent_section_title"><h2 id="absent_section_title">미출석자 목록</h2><ul class="result_list" id="absent_list"></ul></section>
 			<section class="feature_section" id="pattern_section" data-admin-group="care" aria-labelledby="pattern_section_title"><h2 id="pattern_section_title">출석 패턴 감지</h2><ul class="result_list" id="pattern_list"></ul></section>
@@ -438,7 +436,7 @@
 			<section class="feature_section" id="stats_section" data-admin-group="care" aria-labelledby="stats_section_title"><h2 id="stats_section_title">통계</h2><div class="stat_grid" id="stats"></div></section>
 			<section class="feature_section" id="birthday_section" data-admin-group="care" aria-labelledby="birthday_section_title"><h2 id="birthday_section_title">생일·기념일 알림</h2><ul class="result_list" id="birthday_list"></ul></section>
 			<section class="feature_section" id="import_section" data-admin-group="ops" aria-labelledby="import_section_title"><h2 id="import_section_title">엑셀 가져오기</h2><p class="feature_note">엑셀에서 CSV로 저장한 파일을 올려 주세요. 이름·생년월일·전화 칸을 자동으로 찾습니다.</p><div class="field"><label for="import_file">CSV 파일</label><input type="file" id="import_file" accept=".csv,text/csv"></div><p id="import_status" role="status"></p></section>
-			<section class="feature_section" id="visit_section" data-admin-group="care" aria-labelledby="visit_section_title"><h2 id="visit_section_title">심방 연결</h2><form id="visit_form"><div class="field"><label for="visit_visitor">식구</label><select id="visit_visitor"></select></div><div class="field"><label for="visit_date">희망 날짜</label><input type="date" id="visit_date" required></div><div class="field"><label for="visit_memo">메모</label><input type="text" id="visit_memo"></div><div class="button_row"><button type="submit" class="primary_button">심방 신청</button></div></form><ul class="result_list" id="visit_list"></ul></section>
+			<section class="feature_section" id="visit_section" data-admin-group="care" aria-labelledby="visit_section_title"><h2 id="visit_section_title">심방 연결</h2><form id="visit_form"><div class="field"><label for="visit_visitor">식구</label><select id="visit_visitor"></select></div><div class="field"><label for="visit_date">희망 날짜</label><input type="date" id="visit_date" required></div><div class="field"><label for="visit_memo">메모</label><input type="text" id="visit_memo" placeholder="예: 저녁 시간에 연락 부탁드립니다"></div><div class="button_row"><button type="submit" class="primary_button">심방 신청</button></div></form><ul class="result_list" id="visit_list"></ul></section>
 			<section class="feature_section screen_only" id="masking_section" data-admin-group="ops" aria-labelledby="masking_section_title"><h2 id="masking_section_title">개인정보 가리기 옵션</h2><fieldset><legend>전화번호 표시 수준</legend><div class="field"><label><input type="radio" name="masking" value="full"> 전부 가리기</label></div><div class="field"><label><input type="radio" name="masking" value="partial"> 일부만 보이기</label></div><div class="field"><label><input type="radio" name="masking" value="none"> 그대로 보이기</label></div></fieldset></section>
 			<section class="feature_section" id="approval_section" data-admin-group="event" aria-labelledby="approval_section_title"><h2 id="approval_section_title">출석 수정 승인 절차</h2><ul class="result_list" id="approval_list"></ul></section>
 			<section class="feature_section" id="backup_section" data-admin-group="ops" aria-labelledby="backup_section_title"><h2 id="backup_section_title">백업·삭제 요청</h2><div class="button_row"><button type="button" class="secondary_button" id="backup_download">백업 내려받기</button></div><form id="delete_form"><div class="field"><label for="delete_visitor">삭제 요청 식구</label><select id="delete_visitor"></select></div><div class="button_row"><button type="submit" class="primary_button">삭제 요청 접수</button></div></form><p id="delete_status" role="status"></p></section>
@@ -458,7 +456,7 @@
 								<option value="믿음의 자녀">믿음의 자녀</option><option value="기타">기타</option>
 							</select>
 						</div>
-						<div class="field"><label for="family_search">가족으로 묶을 분 이름 검색</label><input id="family_search" type="search" autocomplete="off" placeholder="이름을 입력하세요"></div>
+						<div class="field"><label for="family_search">가족으로 묶을 분 이름 검색</label><input id="family_search" type="search" autocomplete="off" placeholder="예: 김민준"></div>
 					</div>
 					<div class="inline_button_row"><button type="button" class="primary_button" id="family_save_button">가정명·관계 저장하기</button></div>
 					<h3>지금 묶인 가족</h3>
@@ -565,9 +563,9 @@
 				<form id="operation_form" class="admin_card"><fieldset><legend>출석 운영</legend>
 					<div class="filter_grid">
 						<div class="field"><label for="duplicate_scan_minutes">행사를 지정하지 않았을 때 중복 출석으로 볼 시간 (분)</label>
-							<input id="duplicate_scan_minutes" type="number" min="0" max="1440" step="1" inputmode="numeric"></div>
+							<input id="duplicate_scan_minutes" type="number" min="0" max="1440" step="1" inputmode="numeric" placeholder="예: 60"></div>
 						<div class="field"><label for="max_passes_per_device">휴대폰 한 대에 보관할 수 있는 패스 수</label>
-							<input id="max_passes_per_device" type="number" min="1" max="10" step="1" inputmode="numeric" aria-describedby="max_passes_hint">
+							<input id="max_passes_per_device" type="number" min="1" max="10" step="1" inputmode="numeric" aria-describedby="max_passes_hint" placeholder="예: 2">
 							<p class="admin_hint" id="max_passes_hint">1이면 1인 1기기. 2 이상이면 부부·가족이 휴대폰 하나를 같이 쓸 수 있습니다.</p></div>
 					</div>
 					<div class="inline_button_row"><button type="submit" class="primary_button">운영 설정 저장하기</button></div>

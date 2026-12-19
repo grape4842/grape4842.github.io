@@ -6,8 +6,6 @@
 		<title>서버 초기 설정 · QR 출석 시제품</title>
 		<meta name="description" content="QR 출석 서버의 대표 관리자를 처음 등록합니다.">
 		<meta property="og:image" content="https://grape4842.github.io/FFWPU/img/Cheonwongung_Logo.png">
-		<link rel="icon" type="image/png" href="https://grape4842.github.io/FFWPU/img/Cheonwongung_Logo.png">
-		<link rel="apple-touch-icon" href="https://grape4842.github.io/FFWPU/img/Cheonwongung_Logo.png">
 		<link rel="stylesheet" href="../../root/font.css">
 		<link rel="stylesheet" href="../../root/root.css">
 		<link rel="stylesheet" href="css/common.css">
@@ -29,11 +27,11 @@
 			<form id="server_setup_form" class="admin_card">
 				<div class="field">
 					<label for="setup_email">이메일</label>
-					<input type="email" id="setup_email" name="email" autocomplete="username" required>
+					<input type="email" id="setup_email" name="email" autocomplete="username" required placeholder="예: name@example.com">
 				</div>
 				<div class="field">
 					<label for="setup_password">비밀번호</label>
-					<input type="password" id="setup_password" name="password" autocomplete="new-password" minlength="10" required aria-describedby="setup_password_hint">
+					<input type="password" id="setup_password" name="password" autocomplete="new-password" minlength="10" required aria-describedby="setup_password_hint" placeholder="예: 영문·숫자 포함 10자 이상">
 					<p class="admin_hint" id="setup_password_hint">10자 이상으로 정해 주세요. 이 비밀번호가 대표 관리자 로그인에 쓰입니다.</p>
 				</div>
 				<div class="button_row">
