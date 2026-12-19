@@ -27,7 +27,7 @@ export function AdminPage({ tab }: { tab: string }) {
   use_page_title(`관리자 · ${active.label}`);
 
   return (
-    <div className="page">
+    <div className="page admin_page">
       <h1>
         관리자 웹 <span className="muted" style={{ fontSize: "1.125rem" }}>· {active.label}</span>
       </h1>
