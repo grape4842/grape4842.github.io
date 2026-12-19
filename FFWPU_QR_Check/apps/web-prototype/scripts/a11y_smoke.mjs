@@ -91,7 +91,7 @@ try {
   }
 
   console.log(`Axe WCAG 2.2 AA smoke test: ${routes.length * viewports.length * 2} page states scanned.`);
-  console.log(`Serious/critical violations: ${failures.length}; moderate/minor warnings: ${warnings.length}.`);
+  console.log(`Blocking findings: ${failures.length}; moderate/minor warnings: ${warnings.length}.`);
   for (const warning of warnings) console.warn(`WARNING: ${warning}`);
   for (const failure of failures) console.error(`FAIL: ${failure}`);
   if (failures.length) process.exitCode = 1;
