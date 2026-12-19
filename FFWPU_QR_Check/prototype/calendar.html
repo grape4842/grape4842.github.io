@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>출석 달력 · QR 출석 시제품</title>
+		<meta name="description" content="QR 출석 웹 시제품">
+		<!-- 사이트 공통 파일(저장소 root/ 폴더, 수정 금지): colors.css → font.css → root.css → 이 앱 CSS.
+		     배치 위치 FFWPU_QR_Check/prototype/ 기준 상대 경로입니다. 색은 ../../root/colors.css,
+		     글꼴은 ../../root/font.css, 본문 너비(.content_width)는 ../../root/root.css 에서 정합니다. -->
+		<link rel="stylesheet" href="../../root/colors.css">
+		<link rel="stylesheet" href="../../root/font.css">
+		<link rel="stylesheet" href="../../root/root.css">
+		<link rel="stylesheet" href="css/common.css">
+		<link rel="stylesheet" href="css/pages.css">
+		<link rel="stylesheet" href="css/material.css">
+			<link rel="stylesheet" href="css/controls-one-ui.css">
+		<link rel="stylesheet" href="css/apple.css">
+	</head>
+	<body data-current-page="calendar" data-app="member">
+	<noscript><p>이 서비스는 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 허용해 주세요.</p></noscript>
+		<!-- 공통 헤더와 메뉴 자리: 실제 마크업은 js/include.js 한 곳에 있습니다. -->
+		<div data-include="header"></div>
+		<main id="main" class="content_width app_main" tabindex="-1">
+			<h1 data-i18n="visitor_stamps">출석 달력</h1>
+			<p data-i18n="visitor_stamps_desc">출석한 날에 도장이 찍혀 있습니다.</p>
+			<div class="calendar_card">
+				<div class="calendar_head">
+					<button type="button" class="btn calendar_nav" id="calendar_prev" aria-label="이전 달">‹</button>
+					<p class="calendar_title" id="calendar_title" role="status"></p>
+					<button type="button" class="btn calendar_nav" id="calendar_next" aria-label="다음 달">›</button>
+				</div>
+				<table class="calendar_table" id="calendar_table"></table>
+			</div>
+			<fieldset class="stamp_choice">
+				<legend data-i18n="visitor_stamp_choice">출석 도장 고르기</legend>
+				<div class="radio_group" id="stamp_choice_group"></div>
+			</fieldset>
+		</main>
+		<div data-include="footer"></div>
+		<script src="js/config.js"></script>
+		<script src="js/include.js"></script>
+		<script src="js/common.js"></script>
+		<script src="js/qr.js"></script>
+		<script src="js/store.js"></script>
+		<script src="js/visitor.js"></script>
+	</body>
+</html>

@@ -1,7 +1,12 @@
 // 내 출석 QR 화면 동작. 화면 문구와 모양은 visitor.html 과 css/pages.css 에서 고칩니다.
 // 출석 기록은 원본 앱처럼 달력 형태에 도장이 찍힌 디자인으로 보여 줍니다.
 (function () {
-	var select = document.getElementById("pass_select");
+	// 화면이 나뉘어 패스 선택이 없는 화면에서는, 보이지 않는 선택 요소로 현재 패스만 정합니다.
+	var select = document.getElementById("pass_select") || document.createElement("select");
+	function on(id, event_name, handler) {
+		var node = document.getElementById(id);
+		if (node) node.addEventListener(event_name, handler);
+	}
 	var state = get_state();
 	state.visitors.filter(function (v) { return !v.deleted_at; }).forEach(function (visitor) {
 		var option = document.createElement("option");
@@ -156,6 +161,7 @@
 	}
 
 	function render_calendar(visitor) {
+		if (!document.getElementById("calendar_table")) return;
 		var year = cursor.getFullYear();
 		var month = cursor.getMonth();
 		document.getElementById("calendar_title").textContent =
@@ -187,6 +193,7 @@
 
 	function render_stamp_choice() {
 		var group = document.getElementById("stamp_choice_group");
+		if (!group) return;
 		group.innerHTML = ["logo"].concat(Object.keys(stamp_shapes)).map(function (shape) {
 			return "<label class=\"radio_chip stamp_chip\"><input type=\"radio\" name=\"stamp_shape\" value=\"" + shape + "\""
 				+ (shape === chosen_stamp ? " checked" : "") + ">" + stamp_svg(shape)
@@ -205,11 +212,11 @@
 	function render() {
 		var visitor = get_state().visitors.find(function (v) { return v.id === select.value; });
 		if (!visitor) return;
-		document.getElementById("pass_name").textContent = visitor.name;
-		draw_qr_with_logo(document.getElementById("pass_qr"), visitor.qr_token, logo_stamp_src);
+		if (document.getElementById("pass_name")) document.getElementById("pass_name").textContent = visitor.name;
+		if (document.getElementById("pass_qr")) draw_qr_with_logo(document.getElementById("pass_qr"), visitor.qr_token, logo_stamp_src);
 		var group_label = format_group_label(visitor_profile_value(visitor, "f_group"), visitor_profile_value(visitor, "f_zone"));
 		var blessing_label = visitor_profile_value(visitor, "f_blessing");
-		document.getElementById("pass_meta").textContent = t("attendance_count", { count: visitor.attendance_count })
+		if (document.getElementById("pass_meta")) document.getElementById("pass_meta").textContent = t("attendance_count", { count: visitor.attendance_count })
 			+ (group_label ? " · " + group_label : "")
 			+ (blessing_label ? " · " + blessing_label : "");
 		render_season_band();
@@ -219,17 +226,17 @@
 		render_bio_status(visitor);
 	}
 
-	document.getElementById("calendar_prev").addEventListener("click", function () {
+	on("calendar_prev","click", function () {
 		cursor.setMonth(cursor.getMonth() - 1);
 		render();
 		announce(document.getElementById("calendar_title").textContent + " 달력을 보여 줍니다.");
 	});
-	document.getElementById("calendar_next").addEventListener("click", function () {
+	on("calendar_next","click", function () {
 		cursor.setMonth(cursor.getMonth() + 1);
 		render();
 		announce(document.getElementById("calendar_title").textContent + " 달력을 보여 줍니다.");
 	});
-	document.getElementById("guide_open").addEventListener("click", function () {
+	on("guide_open","click", function () {
 		open_dialog("guide_dialog");
 	});
 	select.addEventListener("change", function () {
@@ -295,11 +302,11 @@
 		});
 	}
 
-	document.getElementById("profile_group").addEventListener("change", function (event) {
+	on("profile_group","change", function (event) {
 		document.getElementById("profile_zone_field").hidden = !can_pick_zone(event.target.value);
 	});
 
-	document.getElementById("profile_save").addEventListener("click", function () {
+	on("profile_save","click", function () {
 		var visitor = current_visitor();
 		if (!visitor) return;
 		var checked = document.querySelector('input[name="profile_blessing_choice"]:checked');
@@ -341,7 +348,7 @@
 		}).join("");
 	}
 
-	document.getElementById("family_save").addEventListener("click", function () {
+	on("family_save","click", function () {
 		var visitor = current_visitor();
 		if (!visitor) return;
 		var ids = [];
@@ -408,10 +415,11 @@
 		render();
 		document.getElementById("find_status").textContent = t("find_found", { name: visitor.name });
 		announce(t("find_found", { name: visitor.name }));
-		document.getElementById("pass_qr").scrollIntoView({ block: "center" });
+		try { localStorage.setItem("my_pass_id", visitor.id); } catch (error) {}
+		location.href = "visitor.html";
 	}
 
-	document.getElementById("find_form").addEventListener("submit", function (event) {
+	on("find_form","submit", function (event) {
 		event.preventDefault();
 		var status = document.getElementById("find_status");
 		var guard = load_find_guard();
@@ -463,7 +471,7 @@
 		try { localStorage.setItem(claim_key, JSON.stringify(claims)); } catch (error) {}
 	}
 
-	document.getElementById("claim_issue").addEventListener("click", function () {
+	on("claim_issue","click", function () {
 		var visitor = current_visitor();
 		if (!visitor) return;
 		var alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -481,7 +489,7 @@
 		});
 	});
 
-	document.getElementById("claim_form").addEventListener("submit", function (event) {
+	on("claim_form","submit", function (event) {
 		event.preventDefault();
 		var status = document.getElementById("claim_status");
 		var input = document.getElementById("claim_input").value.trim().toUpperCase().replace(/\s+/g, "");
@@ -516,7 +524,7 @@
 		});
 	}
 
-	document.getElementById("bio_register").addEventListener("click", function () {
+	on("bio_register","click", function () {
 		var visitor = current_visitor();
 		var status = document.getElementById("bio_status");
 		if (!visitor) return;
@@ -529,13 +537,13 @@
 		});
 	});
 
-	document.getElementById("bio_unregister").addEventListener("click", function () {
+	on("bio_unregister","click", function () {
 		var visitor = current_visitor();
 		unregister_biometric(visitor ? visitor.id : null);
 		document.getElementById("bio_status").textContent = t("bio_unregistered");
 	});
 
-	document.getElementById("bio_find").addEventListener("click", function () {
+	on("bio_find","click", function () {
 		var status = document.getElementById("find_status");
 		if (!has_biometric_link()) { status.textContent = t("bio_none") + " " + t("bio_failed"); return; }
 		authenticate_biometric().then(function (visitor_id) {
@@ -546,7 +554,7 @@
 	});
 
 	/* ---------- 환영 음성 다시 듣기 ---------- */
-	document.getElementById("welcome_listen").addEventListener("click", function () {
+	on("welcome_listen","click", function () {
 		var visitor = current_visitor();
 		if (visitor) speak_welcome(visitor.name, visitor.attendance_count, false, []);
 	});
@@ -582,7 +590,7 @@
 			apply();
 		}
 	}
-	request_wake_lock();
+	if (document.getElementById("pass_qr")) request_wake_lock();
 	document.addEventListener("visibilitychange", function () {
 		if (document.visibilityState === "visible") request_wake_lock();
 	});

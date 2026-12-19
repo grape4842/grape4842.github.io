@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>이용 안내 · QR 출석 시제품</title>
+		<meta name="description" content="QR 출석 웹 시제품">
+		<!-- 사이트 공통 파일(저장소 root/ 폴더, 수정 금지): colors.css → font.css → root.css → 이 앱 CSS.
+		     배치 위치 FFWPU_QR_Check/prototype/ 기준 상대 경로입니다. 색은 ../../root/colors.css,
+		     글꼴은 ../../root/font.css, 본문 너비(.content_width)는 ../../root/root.css 에서 정합니다. -->
+		<link rel="stylesheet" href="../../root/colors.css">
+		<link rel="stylesheet" href="../../root/font.css">
+		<link rel="stylesheet" href="../../root/root.css">
+		<link rel="stylesheet" href="css/common.css">
+		<link rel="stylesheet" href="css/pages.css">
+		<link rel="stylesheet" href="css/material.css">
+			<link rel="stylesheet" href="css/controls-one-ui.css">
+		<link rel="stylesheet" href="css/apple.css">
+	</head>
+	<body data-current-page="my" data-app="member">
+	<noscript><p>이 서비스는 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 허용해 주세요.</p></noscript>
+		<!-- 공통 헤더와 메뉴 자리: 실제 마크업은 js/include.js 한 곳에 있습니다. -->
+		<div data-include="header"></div>
+		<main id="main" class="content_width app_main" tabindex="-1">
+			<p><a href="my.html">← 내 정보</a></p>
+				<h1 data-i18n="guide_title">이 앱은 무엇인가요?</h1>
+				<p data-i18n="guide_body_1">줄을 서거나 서명하지 않고, QR 코드만 보여 주면 출석이 끝나는 앱입니다.</p>
+				<p data-i18n="guide_body_2">스캔이 되면 이 화면이 바뀌고 환영 인사가 소리로 나옵니다.</p>
+				<p data-i18n="guide_body_3">정보를 고칠 내용이 있으면 담당자에게 말씀해 주세요.</p>
+				<p data-i18n="guide_body_4">글자가 작으면 상세 메뉴에서 글자 크기를 키울 수 있습니다.</p>
+		</main>
+		<div data-include="footer"></div>
+		<script src="js/config.js"></script>
+		<script src="js/include.js"></script>
+		<script src="js/common.js"></script>
+		<script src="js/qr.js"></script>
+		<script src="js/store.js"></script>
+		<script src="js/visitor.js"></script>
+	</body>
+</html>

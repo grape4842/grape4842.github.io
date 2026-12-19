@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ko">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>새 식구 등록 링크·QR · QR 출석 시제품</title>
+		<link rel="stylesheet" href="../../root/colors.css">
+		<link rel="stylesheet" href="../../root/font.css">
+		<link rel="stylesheet" href="../../root/root.css">
+		<link rel="stylesheet" href="css/common.css">
+		<link rel="stylesheet" href="css/pages.css">
+		<link rel="stylesheet" href="css/features.css">
+		<link rel="stylesheet" href="css/material.css">
+			<link rel="stylesheet" href="css/controls-one-ui.css">
+		<link rel="stylesheet" href="css/apple.css">
+	</head>
+	<body data-current-page="field" data-app="admin">
+	<noscript><p>이 서비스는 자바스크립트가 필요합니다.</p></noscript>
+		<div data-include="header"></div>
+		<main id="main" class="content_width app_main" tabindex="-1">
+			<p><a href="field.html">← 현장 도구</a></p>
+			<section class="feature_section"><h1>새 식구 등록 링크·QR</h1><canvas id="register_qr" class="qr_canvas" width="480" height="480" role="img" aria-label="새 식구 등록 QR"></canvas><div class="field"><label for="register_link">등록 링크</label><input type="text" id="register_link" readonly></div><div class="button_row"><button type="button" class="secondary_button" id="copy_register">링크 복사</button></div><p id="copy_status" role="status"></p></section>
+		</main>
+		<div data-include="footer"></div>
+		<script src="js/config.js"></script>
+		<script src="js/include.js"></script>
+		<script src="js/common.js"></script>
+		<script src="js/store.js"></script>
+		<script src="js/qr.js"></script>
+		<script src="js/features.js"></script>
+	</body>
+</html>

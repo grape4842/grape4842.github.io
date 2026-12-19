@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>내 정보 찾기 · QR 출석 시제품</title>
+		<meta name="description" content="QR 출석 웹 시제품">
+		<!-- 사이트 공통 파일(저장소 root/ 폴더, 수정 금지): colors.css → font.css → root.css → 이 앱 CSS.
+		     배치 위치 FFWPU_QR_Check/prototype/ 기준 상대 경로입니다. 색은 ../../root/colors.css,
+		     글꼴은 ../../root/font.css, 본문 너비(.content_width)는 ../../root/root.css 에서 정합니다. -->
+		<link rel="stylesheet" href="../../root/colors.css">
+		<link rel="stylesheet" href="../../root/font.css">
+		<link rel="stylesheet" href="../../root/root.css">
+		<link rel="stylesheet" href="css/common.css">
+		<link rel="stylesheet" href="css/pages.css">
+		<link rel="stylesheet" href="css/material.css">
+			<link rel="stylesheet" href="css/controls-one-ui.css">
+		<link rel="stylesheet" href="css/apple.css">
+	</head>
+	<body data-current-page="my" data-app="member">
+	<noscript><p>이 서비스는 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 허용해 주세요.</p></noscript>
+		<!-- 공통 헤더와 메뉴 자리: 실제 마크업은 js/include.js 한 곳에 있습니다. -->
+		<div data-include="header"></div>
+		<main id="main" class="content_width app_main" tabindex="-1">
+			<p><a href="my.html">← 내 정보</a></p>
+							<h1 id="find_heading" data-i18n="find_title">내 정보 찾기</h1>
+				<p data-i18n="find_lead">등록할 때 적은 이름과, 휴대폰 번호 끝 4자리 또는 생년월일을 입력해 주세요.</p>
+				<form id="find_form">
+					<div class="field">
+						<label for="find_name" data-i18n="find_name">이름</label>
+						<input type="text" id="find_name" autocomplete="name">
+					</div>
+					<fieldset class="choice_fieldset">
+						<legend data-i18n="find_method_legend">어떻게 찾을까요?</legend>
+						<div class="choice_list">
+							<label class="choice_item"><input type="radio" name="find_method" value="phone" checked><span data-i18n="find_method_phone">휴대폰 번호 끝 4자리</span></label>
+							<label class="choice_item"><input type="radio" name="find_method" value="birth"><span data-i18n="find_method_birth">생년월일</span></label>
+						</div>
+					</fieldset>
+					<div class="field" id="find_phone_field">
+						<label for="find_phone" data-i18n="find_phone">휴대폰 번호 끝 4자리</label>
+						<input type="tel" id="find_phone" inputmode="numeric" autocomplete="off" maxlength="4" aria-describedby="find_phone_hint">
+						<p class="field_hint" id="find_phone_hint" data-i18n="find_phone_hint">숫자 4자리 (예: 010-1234-5678이면 5678)</p>
+					</div>
+					<div class="field" id="find_birth_field" hidden>
+						<label for="find_birth" data-i18n="find_birth_legend">생년월일</label>
+						<input type="date" id="find_birth" autocomplete="bday">
+					</div>
+					<div class="pass_actions">
+						<button type="submit" class="btn" id="find_submit" data-i18n="find_submit">찾기</button>
+						<button type="button" class="btn" id="bio_find" data-i18n="bio_find">지문으로 찾기</button>
+					</div>
+				</form>
+				<p class="field_hint" data-i18n="find_no_phone_hint">휴대폰이 없으면 생년월일로 찾을 수 있어요.</p>
+				<p role="status" id="find_status"></p>
+		</main>
+		<div data-include="footer"></div>
+		<script src="js/config.js"></script>
+		<script src="js/include.js"></script>
+		<script src="js/common.js"></script>
+		<script src="js/qr.js"></script>
+		<script src="js/store.js"></script>
+		<script src="js/visitor.js"></script>
+	</body>
+</html>

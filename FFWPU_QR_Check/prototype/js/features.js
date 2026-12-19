@@ -53,25 +53,26 @@ function speak(text) {
 
 /* 현장 도구 ------------------------------------------------------------ */
 function init_field() {
-	if (!el("place_qr")) return;
-	draw_qr(el("place_qr"), "ffwpu-place:main-hall");
-	draw_qr(el("display_qr"), new URL("register.html", location.href).href);
-	draw_qr(el("register_qr"), new URL("register.html", location.href).href);
-	el("register_link").value = new URL("register.html", location.href).href;
+	// 도구마다 화면이 나뉘어 있어, 있는 요소만 초기화합니다.
+	if (el("place_qr")) draw_qr(el("place_qr"), "ffwpu-place:main-hall");
+	if (el("display_qr")) draw_qr(el("display_qr"), new URL("register.html", location.href).href);
+	if (el("register_qr")) draw_qr(el("register_qr"), new URL("register.html", location.href).href);
+	if (el("register_link")) el("register_link").value = new URL("register.html", location.href).href;
 	var today_event = get_state().events[0];
-	el("place_match").textContent = "오늘 날짜와 맞는 예배: " + (today_event ? today_event.name : "없음");
+	if (el("place_match")) el("place_match").textContent = "오늘 날짜와 맞는 예배: " + (today_event ? today_event.name : "없음");
+	function on(id, event_name, handler) { if (el(id)) el(id).addEventListener(event_name, handler); }
 
-	el("display_full").addEventListener("click", async function () {
+	on("display_full","click", async function () {
 		try { await document.documentElement.requestFullscreen(); } catch {}
 		try { if ("wakeLock" in navigator) await navigator.wakeLock.request("screen"); } catch {}
 		el("display_status").textContent = "전체 화면입니다. 화면 밝기는 기기 설정에서 최대로 올려 주세요.";
 	});
-	el("copy_register").addEventListener("click", async function () {
+	on("copy_register","click", async function () {
 		try { await navigator.clipboard.writeText(el("register_link").value); el("copy_status").textContent = "링크를 복사했습니다."; }
 		catch { el("register_link").select(); el("copy_status").textContent = "링크를 길게 눌러 복사해 주세요."; }
 	});
 	var vibrate_timer = null;
-	el("vibrate_set").addEventListener("click", function () {
+	on("vibrate_set","click", function () {
 		var time = el("vibrate_time").value; if (!time) return;
 		var target = new Date(); var parts = time.split(":"); target.setHours(+parts[0], +parts[1], 0, 0);
 		if (target < new Date()) target.setDate(target.getDate() + 1);
@@ -80,27 +81,28 @@ function init_field() {
 		el("vibrate_status").textContent = time + "에 진동으로 알려 드립니다. 이 화면을 열어 두세요.";
 	});
 	fill_visitor_select("guardian_child", function (v) { return new Date().getFullYear() - +v.birth_date.slice(0, 4) < 14; });
-	el("guardian_check").addEventListener("click", function () {
+	on("guardian_check","click", function () {
 		var name = el("guardian_name").value.trim(); var last4 = el("guardian_phone").value.replace(/\D/g, "").slice(-4);
 		if (!name || last4.length < 4) { el("guardian_status").textContent = "보호자 이름과 전화번호 뒤 4자리를 입력해 주세요."; return; }
 		feature_data.guardian_checks.unshift({ child_id: el("guardian_child").value, guardian_name: name, phone_last4: last4, created_at: new Date().toISOString() });
 		save_features(feature_data); el("guardian_status").textContent = "보호자 확인을 기록했습니다.";
 	});
 	function render_queue() {
+		if (!el("queue_status")) return;
 		var queue = [];
 		try { queue = JSON.parse(localStorage.getItem("ffwpu_qr_check_scanner_queue_v1") || "[]"); } catch {}
 		el("queue_status").textContent = "동기화 대기 " + queue.length + "건" + (navigator.onLine ? " · 온라인" : " · 오프라인");
 		el("queue_list").innerHTML = queue.map(function (q) { return "<li>" + esc(q.queued_at || q.checked_in_at || "") + " 대기 중</li>"; }).join("");
 	}
 	render_queue(); window.addEventListener("online", render_queue); window.addEventListener("offline", render_queue);
-	el("queue_retry").addEventListener("click", render_queue);
-	el("big_text").addEventListener("change", function () {
+	on("queue_retry","click", render_queue);
+	on("big_text","change", function () {
 		document.body.classList.toggle("big_text_mode", el("big_text").checked);
 		// 큰 글씨에서는 카드·버튼을 1열로 재배치합니다(css/features.css).
 		document.documentElement.setAttribute("data-font-large", el("big_text").checked ? "true" : "false");
 		if (el("big_text").checked) speak(t("big_text"));
 	});
-	el("voice_read").addEventListener("click", function () { speak(el("voice_text").textContent); });
+	on("voice_read","click", function () { speak(el("voice_text").textContent); });
 }
 
 

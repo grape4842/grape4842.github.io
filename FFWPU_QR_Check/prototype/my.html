@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ko">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>내 정보 · QR 출석 시제품</title>
+		<meta name="description" content="QR 출석 웹 시제품">
+		<!-- 사이트 공통 파일(저장소 root/ 폴더, 수정 금지): colors.css → font.css → root.css → 이 앱 CSS.
+		     배치 위치 FFWPU_QR_Check/prototype/ 기준 상대 경로입니다. 색은 ../../root/colors.css,
+		     글꼴은 ../../root/font.css, 본문 너비(.content_width)는 ../../root/root.css 에서 정합니다. -->
+		<link rel="stylesheet" href="../../root/colors.css">
+		<link rel="stylesheet" href="../../root/font.css">
+		<link rel="stylesheet" href="../../root/root.css">
+		<link rel="stylesheet" href="css/common.css">
+		<link rel="stylesheet" href="css/pages.css">
+		<link rel="stylesheet" href="css/material.css">
+			<link rel="stylesheet" href="css/controls-one-ui.css">
+		<link rel="stylesheet" href="css/apple.css">
+	</head>
+	<body data-current-page="my" data-app="member">
+	<noscript><p>이 서비스는 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 허용해 주세요.</p></noscript>
+		<!-- 공통 헤더와 메뉴 자리: 실제 마크업은 js/include.js 한 곳에 있습니다. -->
+		<div data-include="header"></div>
+		<main id="main" class="content_width app_main" tabindex="-1">
+			<h1>내 정보</h1>
+			<div class="settings_list">
+				<a class="settings_item" href="find.html"><span class="settings_item_text"><span>내 정보 찾기</span><span class="settings_item_value">이름과 휴대폰 번호 끝 4자리 또는 생년월일로 내 패스를 찾습니다.</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
+				<a class="settings_item" href="profile.html"><span class="settings_item_text"><span>축복·구역 입력</span><span class="settings_item_value">소속·구역·축복을 고쳐 저장합니다.</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
+				<a class="settings_item" href="family.html"><span class="settings_item_text"><span>가족 동반 출석</span><span class="settings_item_value">내 QR을 스캔할 때 함께 출석 처리할 가족을 고릅니다.</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
+				<a class="settings_item" href="claim.html"><span class="settings_item_text"><span>패스 옮기기</span><span class="settings_item_value">새 휴대폰으로 패스를 옮기는 코드를 발급·입력합니다.</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
+				<a class="settings_item" href="bio.html"><span class="settings_item_text"><span>생체인증</span><span class="settings_item_value">지문으로 내 패스를 다시 열 수 있게 합니다.</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
+				<a class="settings_item" href="guide.html"><span class="settings_item_text"><span>이용 안내</span><span class="settings_item_value">이 앱은 무엇인지 안내합니다.</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
+			</div>
+		</main>
+		<div data-include="footer"></div>
+		<script src="js/config.js"></script>
+		<script src="js/include.js"></script>
+		<script src="js/common.js"></script>
+		<script src="js/qr.js"></script>
+		<script src="js/store.js"></script>
+		<script src="js/visitor.js"></script>
+	</body>
+</html>

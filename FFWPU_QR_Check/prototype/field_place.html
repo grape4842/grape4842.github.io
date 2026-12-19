@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ko">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>고정 장소 QR · QR 출석 시제품</title>
+		<link rel="stylesheet" href="../../root/colors.css">
+		<link rel="stylesheet" href="../../root/font.css">
+		<link rel="stylesheet" href="../../root/root.css">
+		<link rel="stylesheet" href="css/common.css">
+		<link rel="stylesheet" href="css/pages.css">
+		<link rel="stylesheet" href="css/features.css">
+		<link rel="stylesheet" href="css/material.css">
+			<link rel="stylesheet" href="css/controls-one-ui.css">
+		<link rel="stylesheet" href="css/apple.css">
+	</head>
+	<body data-current-page="field" data-app="admin">
+	<noscript><p>이 서비스는 자바스크립트가 필요합니다.</p></noscript>
+		<div data-include="header"></div>
+		<main id="main" class="content_width app_main" tabindex="-1">
+			<p><a href="field.html">← 현장 도구</a></p>
+			<section class="feature_section"><h1>고정 장소 QR</h1><p id="place_match"></p><canvas id="place_qr" class="qr_canvas" width="480" height="480" role="img" aria-label="예배당 입구 고정 장소 QR"></canvas><div class="button_row no_print"><button type="button" class="secondary_button" onclick="window.print()">인쇄</button></div></section>
+		</main>
+		<div data-include="footer"></div>
+		<script src="js/config.js"></script>
+		<script src="js/include.js"></script>
+		<script src="js/common.js"></script>
+		<script src="js/store.js"></script>
+		<script src="js/qr.js"></script>
+		<script src="js/features.js"></script>
+	</body>
+</html>
