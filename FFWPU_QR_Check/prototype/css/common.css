@@ -1472,3 +1472,49 @@ textarea:focus-visible {
 		border: 2px solid ButtonText;
 	}
 }
+
+
+/* ===== Navigation layout hotfix =====
+   Keep the compact five-item bottom bar on phones and the vertical rail on
+   medium/large screens. These final rules intentionally override earlier
+   generic .content_width and .menu_nav declarations. */
+.menu_nav {
+	box-sizing: border-box;
+	width: min(calc(100% - 1rem), 36rem);
+	max-width: none;
+	grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.menu_link {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+@media (min-width: 600px) {
+	.menu_nav {
+		width: 5.5rem;
+		left: 1rem;
+		right: auto;
+		top: 50%;
+		bottom: auto;
+		transform: translateY(-50%);
+		grid-template-columns: minmax(0, 1fr);
+		border-radius: 2rem;
+		padding: 0.5rem;
+	}
+	body {
+		padding-bottom: 2rem;
+		padding-left: 7.5rem;
+	}
+}
+@media (max-width: 599.98px) {
+	.menu_nav {
+		left: 50%;
+		right: auto;
+		top: auto;
+		bottom: calc(0.75rem + env(safe-area-inset-bottom));
+		transform: translateX(-50%);
+	}
+	body {
+		padding-left: 0;
+		padding-bottom: calc(7.5rem + env(safe-area-inset-bottom));
+	}
+}
