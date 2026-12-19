@@ -66,7 +66,19 @@ One UI 스타일 적용 전후에 기존 출석 업무 기능, 데이터, 권한
 - `npm run typecheck --workspace apps/web-prototype`: 웹 앱 TypeScript 검사.
 - `npm run build`: 웹 앱 TypeScript 검사 및 Vite 빌드.
 
-현재 작업 환경에서는 로컬 npm 실행과 실제 브라우저 렌더링을 수행하지 못한다. 이를 보완하기 위해 `.github/workflows/ffwpu-qr-check.yml`에 GitHub Actions 검증 workflow를 추가했다. 작업 브랜치 push, pull request, 수동 실행 시 의존성 설치·공통 타입 테스트·웹 앱 타입 검사·프로덕션 빌드를 순서대로 수행한다. workflow가 실제 실행되어 결과가 확인되기 전까지는 통과로 보고하지 않는다.
+로컬 PC에서 직접 실행한 검증과 GitHub Actions 검증은 구분한다. 2026-12-19 GitHub Actions run #11 (`50462616976`)에서 다음 항목이 성공했다.
+
+- `npm ci` 의존성 설치
+- `npm test` 공통 타입 테스트
+- `npm run typecheck --workspace apps/web-prototype` 웹 앱 TypeScript 검사
+- `npm run build` 프로덕션 빌드
+- Playwright Chromium + axe-core 기반 자동 접근성 검사
+
+자동 브라우저 검사는 9개 경로(홈, 방문자 패스, 스캐너, 관리자 6개 탭)를 320px·1280px 뷰포트와 라이트·다크 테마 조합으로 총 36개 상태 검사했다. WCAG 2.0 A/AA, 2.1 A/AA, 2.2 AA axe 규칙에서 위반 0건, 중대·심각 차단 항목 0건, 수평 페이지 넘침 0건이었다.
+
+첫 검사에서는 관리자 > 로고·테마 화면의 파일 입력 컨트롤이 320px 화면에서 가로 넘침을 일으켰다. `one_ui_admin.css`에 파일 입력의 최소 너비와 최대 너비를 제한하는 규칙을 추가했고, 재검사에서 36개 상태 모두 통과했다.
+
+이 결과는 Chromium 자동 스모크 테스트이며 WCAG 2.2 AA 적합성 전체 인증을 의미하지 않는다. 실제 NVDA·TalkBack·VoiceOver, 카메라, 키보드 전수 테스트, 200% 확대 및 Safari·Firefox·Edge·Samsung Internet 실기기 검증은 별도로 남아 있다.
 
 ## 6. 완료 조건
 
