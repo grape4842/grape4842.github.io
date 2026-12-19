@@ -44,7 +44,7 @@
 - 색상 조합 자동 대비 테스트 추가.
 - 미지원 CSS 기능의 fallback 제공.
 
-진행 기록: `src/one_ui_tokens.css`를 추가하고 `main.tsx`에서 로드했다. `styles.css`의 body·header·card·button·form controls·focus 등 핵심 공통 스타일을 신규 alias로 연결했다. 사이트 공통 `root.css`의 spacing/radius/motion/elevation 토큰을 재사용한다.
+진행 기록: `src/one_ui_tokens.css`를 추가하고 `main.tsx`에서 로드했다. `styles.css`의 body·header·card·button·form controls·focus 등 핵심 공통 스타일을 신규 alias로 연결했다. 사이트 공통 `root.css`의 spacing/radius/motion/elevation 토큰을 재사용한다. 기본 주요 조작 색은 `get_accessible_contrast_color()`로 보정하고 첫 렌더링 fallback도 AAA 7:1 이상으로 조정했다.
 
 완료 조건: 기존 화면에서 시각적 기능 손실 없이 토큰만으로 테마·표면·간격·모서리를 제어할 수 있다. 현재 구현은 초기 브리지이며 빌드·렌더링 검증이 남아 있다.
 
