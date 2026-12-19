@@ -68,7 +68,21 @@ try {
           clientWidth: document.documentElement.clientWidth,
         }));
         if (dimensions.scrollWidth > dimensions.clientWidth + 2) {
-          failures.push(`${routeName} / ${viewport.name} / ${theme}: horizontal page overflow (${dimensions.scrollWidth}px > ${dimensions.clientWidth}px)`);
+          const offenders = await page.evaluate(() => Array.from(document.body.querySelectorAll("*")).map((element) => {
+            const rect = element.getBoundingClientRect();
+            return {
+              element: element.tagName.toLowerCase(),
+              id: element.id,
+              className: typeof element.className === "string" ? element.className : "",
+              right: Math.round(rect.right),
+              left: Math.round(rect.left),
+              width: Math.round(rect.width),
+              text: (element.textContent ?? "").trim().replace(/\\s+/g, " ").slice(0, 70),
+            };
+          }).filter((item) => item.width > 0 && (item.right > window.innerWidth + 2 || item.left < -2))
+            .sort((a, b) => b.right - a.right).slice(0, 12));
+          failures.push(`${routeName} / ${viewport.name} / ${theme}: horizontal page overflow (${dimensions.scrollWidth}px > ${dimensions.clientWidth}px); offenders=${JSON.stringify(offenders)}`);
+          await page.screenshot({ path: `a11y-overflow-${routeName}-${viewport.name}-${theme}.png`, fullPage: true });
         }
 
         await page.addScriptTag({ content: axeSource });
