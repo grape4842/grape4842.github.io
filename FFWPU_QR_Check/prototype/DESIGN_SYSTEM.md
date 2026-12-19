@@ -1,0 +1,30 @@
+# 디자인 시스템 (Apple)
+
+One UI와 Material 디자인은 폐기했습니다. Apple HIG와 Liquid Glass 원칙을 웹으로
+재해석한 `css/apple.css`가 단일 기준입니다. Apple 공식 앱이 아닙니다.
+
+## 토큰
+
+- 브랜드: `--csw_purple` `#B03A9D` 절대 유지. 주요 버튼·선택·아이콘 배경에만 사용.
+  관리자 테마 변경 시 `--qr_theme_base` 하나로 전체가 따라갑니다.
+- 배경: 그룹형 배경(옅은 회색/검정), 카드·목록은 불투명 표면.
+- 글자: 본문 라벨과 보조 라벨 모두 대비 7:1 이상을 목표로 한 고체 색.
+- 모서리: 카드 1rem, 그룹·컨트롤 0.75rem, 탭 바 알약형.
+- 재질: Liquid Glass 근사는 헤더·하단 탭·버튼 행·관리자 탭에만.
+  `backdrop-filter` 미지원과 투명도 감소 설정에서는 불투명 배경으로 대체.
+- 타이포그래피: Large Title 2.125rem/700, Title 1.375rem/700, 본문 1rem.
+  글꼴 선택 옵션(KoddiUD 온고딕·Pretendard)은 유지.
+- 모션: 0.2~0.25초, `prefers-reduced-motion`에서 제거.
+
+## 아이콘·글꼴 라이선스
+
+SF Symbols 앱은 macOS 전용이고 웹 재배포 권한이 명확하지 않아 내려받아 쓰지
+않았습니다. SF Pro도 웹 서버에 올리지 않았습니다. 기존 인라인 SVG 아이콘을
+유지하고 크기·정렬만 맞췄습니다.
+
+## 참고
+
+- https://developer.apple.com/design/human-interface-guidelines/
+- https://developer.apple.com/design/human-interface-guidelines/materials
+- https://developer.apple.com/sf-symbols/
+- 첨부 인수인계서 `FFWPU_QR_Check_Apple_Design_System_Full_Handover.docx`

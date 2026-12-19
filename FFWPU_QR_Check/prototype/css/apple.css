@@ -1,0 +1,353 @@
+/* Apple 디자인 시스템 전면 적용 레이어 (One UI·Material 폐기).
+   근거: 첨부 인수인계서와 Apple HIG(Foundations, Tab Bars, Sidebars, Toolbars,
+   Buttons, Text Fields, Toggles, Segmented Controls, Sheets, Materials/Liquid Glass).
+   브랜드 컬러 --csw_purple(#B03A9D)은 절대 변경하지 않습니다. 주요 액션·선택
+   강조에만 쓰고, 표면·글자·구분선은 그 색을 아주 옅게 섞은 중립색으로 파생합니다.
+   SF Symbols·SF Pro는 웹 재배포 권한이 명확하지 않아 내려받아 쓰지 않습니다.
+   아이콘은 기존 인라인 SVG를 유지하고 크기·정렬만 SF Symbols 비례에 맞춥니다. */
+:root {
+	--apple_brand: var(--qr_theme_base);
+	--apple_bg: light-dark(color-mix(in srgb, var(--apple_brand) 3%, #F2F2F7), #000000);
+	--apple_bg_secondary: light-dark(#FFFFFF, color-mix(in srgb, var(--apple_brand) 6%, #1C1C1E));
+	--apple_bg_tertiary: light-dark(color-mix(in srgb, var(--apple_brand) 3%, #F2F2F7), color-mix(in srgb, var(--apple_brand) 10%, #2C2C2E));
+	--apple_label: light-dark(color-mix(in srgb, var(--apple_brand) 8%, #000000), #FFFFFF);
+	--apple_label_secondary: light-dark(color-mix(in srgb, var(--apple_brand) 18%, #3C3C43), color-mix(in srgb, var(--apple_brand) 12%, #EBEBF5));
+	--apple_separator: light-dark(color-mix(in srgb, var(--apple_brand) 16%, #C6C6C8), color-mix(in srgb, var(--apple_brand) 22%, #38383A));
+	--apple_fill: light-dark(color-mix(in srgb, var(--apple_brand) 8%, #E9E9EB), color-mix(in srgb, var(--apple_brand) 16%, #2C2C2E));
+	--apple_tint_bg: light-dark(color-mix(in srgb, var(--apple_brand) 12%, #FFFFFF), color-mix(in srgb, var(--apple_brand) 32%, #000000));
+	--apple_on_tint: light-dark(color-mix(in srgb, var(--apple_brand) 78%, #000000), #FFFFFF);
+	--apple_error: light-dark(#B00020, #FFB4AB);
+	--apple_success: light-dark(#146B2E, #7EE2A0);
+	--apple_radius_card: 1rem;
+	--apple_radius_group: 0.75rem;
+	--apple_radius_control: 0.75rem;
+	--apple_glass: light-dark(color-mix(in srgb, #FFFFFF 72%, transparent), color-mix(in srgb, #1C1C1E 68%, transparent));
+	--apple_glass_border: light-dark(color-mix(in srgb, #FFFFFF 65%, transparent), color-mix(in srgb, #FFFFFF 18%, transparent));
+	--apple_shadow: light-dark(0 0.5rem 2rem rgba(0, 0, 0, 0.12), 0 0.5rem 2rem rgba(0, 0, 0, 0.55));
+	--apple_motion: cubic-bezier(0.32, 0.72, 0, 1);
+	--qr_page_bg: var(--apple_bg);
+	--qr_card_bg: var(--apple_bg_secondary);
+	--qr_card_radius: var(--apple_radius_card);
+	--qr_card_shadow: none;
+	--qr_chip_radius: 9999px;
+}
+body {
+	background: var(--apple_bg);
+	color: var(--apple_label);
+	line-height: 1.5;
+	letter-spacing: -0.01em;
+}
+/* 타이포그래피: HIG Large Title / Title / Headline / Body 계층.
+   글꼴 선택 옵션(KoddiUD 온고딕·Pretendard)은 그대로 둡니다. */
+.app_main h1 {
+	font-size: 2.125rem;
+	line-height: 1.25;
+	font-weight: 700;
+	letter-spacing: -0.02em;
+}
+.app_main h2 {
+	font-size: 1.375rem;
+	line-height: 1.25;
+	font-weight: 700;
+	letter-spacing: -0.01em;
+}
+.app_main h3 {
+	font-size: 1.0625rem;
+	line-height: 1.5;
+	font-weight: 600;
+}
+.lead, .admin_hint, .field_hint, .scanner_note, .feature_note, .font_size_hint {
+	color: var(--apple_label_secondary);
+	font-size: 1rem;
+	line-height: 1.5;
+}
+/* Liquid Glass: 내비게이션·컨트롤 계층에만. 콘텐츠 카드는 불투명 표면. */
+.app_header {
+	background: var(--apple_glass);
+	-webkit-backdrop-filter: blur(1.25rem) saturate(1.8);
+	backdrop-filter: blur(1.25rem) saturate(1.8);
+	border-bottom: 1px solid var(--apple_separator);
+}
+@supports not (backdrop-filter: blur(1px)) {
+	.app_header, .menu_nav, .button_row, .admin_tabs {
+		background: var(--apple_bg_secondary);
+	}
+}
+.menu_nav {
+	background: var(--apple_glass);
+	-webkit-backdrop-filter: blur(1.5rem) saturate(1.8);
+	backdrop-filter: blur(1.5rem) saturate(1.8);
+	border: 1px solid var(--apple_glass_border);
+	border-radius: 9999px;
+	box-shadow: var(--apple_shadow);
+	margin-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+}
+.menu_link {
+	color: var(--apple_label_secondary);
+	border-radius: 9999px;
+	font-weight: 600;
+	min-height: 3rem;
+	transition: background-color 0.25s var(--apple_motion), color 0.25s var(--apple_motion);
+}
+.menu_link[aria-current="page"] {
+	background: var(--apple_tint_bg);
+	color: var(--apple_on_tint);
+}
+.menu_link .material_symbol, .card_icon .material_symbol, .settings_item_icon .material_symbol {
+	width: 1.5rem;
+	height: 1.5rem;
+}
+/* 그룹형 목록·카드: iOS Settings식 둥근 그룹, 구분선은 안쪽으로 들여씀 */
+.home_card, .settings_card, .admin_card, .pass_card, .scanner_card, .result_card,
+.calendar_card, .feature_section, .visitor_section, .stat_box, .label_card, .font_size_card {
+	background: var(--apple_bg_secondary);
+	border: 1px solid var(--apple_separator);
+	border-radius: var(--apple_radius_card);
+	box-shadow: none;
+}
+.home_card {
+	transition: background-color 0.2s var(--apple_motion), transform 0.2s var(--apple_motion);
+}
+.home_card:active {
+	transform: scale(0.98);
+	background: var(--apple_fill);
+}
+.card_icon, .settings_item_icon, .app_icon_circle {
+	background: var(--apple_brand);
+	color: #FFFFFF;
+	border-radius: 0.625rem;
+}
+.settings_list, .admin_list, .result_list {
+	background: var(--apple_bg_secondary);
+	border-radius: var(--apple_radius_group);
+}
+.settings_item, .admin_list_item, .result_list li {
+	border-bottom: 1px solid var(--apple_separator);
+	min-height: 3.5rem;
+}
+.settings_chevron {
+	color: var(--apple_label_secondary);
+}
+.settings_item_value {
+	color: var(--apple_label_secondary);
+}
+/* 버튼: HIG filled / tinted / plain. 주요 버튼만 브랜드 컬러. */
+.primary_button, .row_button_accent {
+	background: var(--apple_brand);
+	color: #FFFFFF;
+	border: 0;
+	border-radius: var(--apple_radius_control);
+	min-height: 3rem;
+	padding: 0.75rem 1.5rem;
+	font-weight: 600;
+	box-shadow: none;
+	transition: opacity 0.2s var(--apple_motion), transform 0.2s var(--apple_motion);
+}
+.primary_button:active, .row_button_accent:active {
+	opacity: 0.75;
+	transform: scale(0.98);
+}
+.secondary_button, .row_button {
+	background: var(--apple_tint_bg);
+	color: var(--apple_on_tint);
+	border: 0;
+	border-radius: var(--apple_radius_control);
+	min-height: 3rem;
+	padding: 0.75rem 1.5rem;
+	font-weight: 600;
+}
+.danger_button, .row_button_danger {
+	background: var(--apple_error);
+	color: light-dark(#FFFFFF, #2B0005);
+	border: 0;
+	border-radius: var(--apple_radius_control);
+	min-height: 3rem;
+	font-weight: 600;
+}
+.button_row {
+	background: var(--apple_glass);
+	-webkit-backdrop-filter: blur(1.25rem) saturate(1.8);
+	backdrop-filter: blur(1.25rem) saturate(1.8);
+	border: 1px solid var(--apple_glass_border);
+	border-radius: 1.5rem;
+	box-shadow: var(--apple_shadow);
+}
+.settings_back {
+	color: var(--apple_on_tint);
+	font-weight: 600;
+}
+/* 입력: 채워진 둥근 필드, 포커스 시 브랜드 테두리 */
+input[type="text"], input[type="email"], input[type="password"], input[type="tel"],
+input[type="number"], input[type="date"], input[type="search"], select, textarea {
+	background: var(--apple_fill);
+	border: 1px solid transparent;
+	border-radius: 0.625rem;
+	min-height: 3rem;
+	padding: 0.75rem 1rem;
+	color: var(--apple_label);
+	font-size: 1rem;
+}
+input:focus, select:focus, textarea:focus {
+	border-color: var(--apple_brand);
+	background: var(--apple_bg_secondary);
+	outline: none;
+}
+:focus-visible {
+	outline: 3px solid var(--apple_brand);
+	outline-offset: 2px;
+}
+/* 선택 컨트롤 */
+input[type="checkbox"], input[type="radio"] {
+	accent-color: var(--apple_brand);
+	width: 1.375rem;
+	height: 1.375rem;
+}
+.choice_item, .settings_option, .stamp_chip, .status_chip, .preview_chip,
+.weekday_item, .scanner_mode_option {
+	background: var(--apple_bg_secondary);
+	border: 1px solid var(--apple_separator);
+	border-radius: var(--apple_radius_group);
+}
+.choice_item:has(input:checked), .settings_option:has(input:checked),
+.weekday_item:has(input:checked), .scanner_mode_option:has(input:checked) {
+	background: var(--apple_tint_bg);
+	border-color: var(--apple_brand);
+	color: var(--apple_on_tint);
+}
+/* 토글: iOS 스위치 비례. 켜짐 색은 브랜드 컬러 유지 */
+.settings_switch_row input[type="checkbox"] {
+	width: 3.25rem;
+	height: 2rem;
+	border-radius: 9999px;
+	background: var(--apple_fill);
+	border: 1px solid var(--apple_separator);
+}
+.settings_switch_row input[type="checkbox"]:checked {
+	background: var(--apple_brand);
+	border-color: var(--apple_brand);
+}
+/* 슬라이더: 얇은 트랙, 큰 흰 손잡이 */
+input[type="range"] {
+	accent-color: var(--apple_brand);
+	height: 2.75rem;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+	height: 0.25rem;
+	border-radius: 9999px;
+	background: var(--apple_fill);
+}
+input[type="range"]::-webkit-slider-thumb {
+	width: 1.75rem;
+	height: 1.75rem;
+	margin-top: -0.75rem;
+	border-radius: 9999px;
+	background: #FFFFFF;
+	border: 1px solid var(--apple_separator);
+	box-shadow: 0 0.125rem 0.5rem rgba(0, 0, 0, 0.25);
+	-webkit-appearance: none;
+	appearance: none;
+}
+input[type="range"]::-moz-range-track {
+	height: 0.25rem;
+	border-radius: 9999px;
+	background: var(--apple_fill);
+}
+input[type="range"]::-moz-range-thumb {
+	width: 1.75rem;
+	height: 1.75rem;
+	border-radius: 9999px;
+	background: #FFFFFF;
+	border: 1px solid var(--apple_separator);
+	box-shadow: 0 0.125rem 0.5rem rgba(0, 0, 0, 0.25);
+}
+/* 세그먼티드 컨트롤: 관리자 탭 */
+.admin_tabs {
+	background: var(--apple_fill);
+	-webkit-backdrop-filter: blur(1.25rem) saturate(1.8);
+	backdrop-filter: blur(1.25rem) saturate(1.8);
+	border-radius: 0.75rem;
+	padding: 0.25rem;
+}
+.admin_tabs button, .admin_tabs a {
+	border-radius: 0.5rem;
+	min-height: 3rem;
+	color: var(--apple_label);
+	font-weight: 600;
+}
+.admin_tabs [aria-selected="true"], .admin_tabs .is_active, .admin_tabs button[aria-pressed="true"] {
+	background: var(--apple_bg_secondary);
+	color: var(--apple_on_tint);
+	box-shadow: 0 0.125rem 0.5rem rgba(0, 0, 0, 0.15);
+}
+/* 표 */
+.visitor_table th {
+	background: var(--apple_tint_bg);
+	color: var(--apple_on_tint);
+}
+.visitor_table td, .visitor_table th {
+	border-color: var(--apple_separator);
+}
+.table_wrap {
+	border: 1px solid var(--apple_separator);
+	border-radius: var(--apple_radius_group);
+	background: var(--apple_bg_secondary);
+}
+/* 시트·다이얼로그 */
+dialog, .admin_dialog {
+	background: var(--apple_bg_secondary);
+	color: var(--apple_label);
+	border: 1px solid var(--apple_separator);
+	border-radius: 1.25rem;
+	box-shadow: var(--apple_shadow);
+	padding: 1.5rem;
+}
+dialog::backdrop {
+	background: rgba(0, 0, 0, 0.4);
+}
+/* 상태·배지 */
+.demo_badge, .status_chip_approved {
+	background: var(--apple_tint_bg);
+	color: var(--apple_on_tint);
+	border-radius: 9999px;
+	font-weight: 600;
+}
+.scanner_error {
+	color: var(--apple_error);
+	font-weight: 600;
+}
+.calendar_day_attended {
+	background: var(--apple_tint_bg);
+	color: var(--apple_on_tint);
+	border-radius: 0.5rem;
+}
+.qr_canvas, .camera_video {
+	border-radius: var(--apple_radius_card);
+}
+.app_footer {
+	color: var(--apple_label_secondary);
+}
+@media (prefers-reduced-motion: reduce) {
+	.home_card, .menu_link, .primary_button, .row_button_accent {
+		transition: none;
+	}
+	.home_card:active, .primary_button:active, .row_button_accent:active {
+		transform: none;
+	}
+}
+@media (prefers-reduced-transparency: reduce) {
+	.app_header, .menu_nav, .button_row, .admin_tabs {
+		background: var(--apple_bg_secondary);
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+	}
+}
+@media (forced-colors: active) {
+	.home_card, .settings_card, .admin_card, .pass_card, .scanner_card,
+	.result_card, .calendar_card, .feature_section, .visitor_section,
+	.menu_nav, .button_row, dialog, .admin_dialog {
+		border: 1px solid CanvasText;
+	}
+	.menu_link[aria-current="page"] {
+		outline: 2px solid Highlight;
+	}
+}
