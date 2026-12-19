@@ -28,7 +28,10 @@
 ## 3. 자동 검사
 
 - 프로젝트에 이미 설정된 테스트 명령을 사용한다.
-- 기본 회귀: `npm test`, `npm run typecheck`, `npm run build`.
+- 공통 타입 테스트: 루트 `npm test` (packages/shared-types만 실행).
+- 웹 앱 타입 검사: `npm run typecheck --workspace apps/web-prototype`.
+- 웹 앱 빌드: 루트 `npm run build` (TypeScript 검사 + Vite build).
+- 루트 `npm run typecheck`는 웹 앱이 아닌 shared-types 패키지만 검사한다.
 - axe-core 등 자동 검사 도구는 보조 수단으로 사용하고 수동 검사를 대체하지 않는다.
 - 자동 검사 결과가 0건이어도 키보드·스크린 리더·확대 검증이 완료된 것은 아니다.
 
