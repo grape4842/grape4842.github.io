@@ -941,7 +941,7 @@ h2 { letter-spacing: -0.01em; }
 .choice:hover { background: var(--surface_container_high); }
 .choice:has(input:checked) { border: 0; background: var(--choice_on_bg); color: var(--choice_on_fg); }
 .choice:has(input:checked) .muted, .choice:has(input:checked) .choice_hint { color: inherit; }
-.choice:has(input:disabled) { opacity: 0.6; cursor: not-allowed; }
+.choice:has(input:disabled) { cursor: not-allowed; }
 .choice_list_column { grid-template-columns: minmax(0, 1fr); }
 .choice_hint { opacity: 0.9; }
 
