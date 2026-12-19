@@ -62,7 +62,7 @@
 - `src/one_ui_tokens.css`는 사이트 공통 토큰과 기존 앱 접근성 변수를 `--ui-*` 이름으로 연결하는 브리지다. 별도 색상 팔레트를 중복 생성하지 않는다.
 - `main.tsx`가 이 브리지를 `styles.css` 다음에 로드한다.
 - 초기 매핑은 body, header, card, button, input/select/textarea, focus, selected/pressed controls에 적용했다.
-- `app.tsx`의 기본 주요 조작 색은 `get_accessible_contrast_color()`로 보정해 AAA 7:1 이상을 확보하도록 수정했다. `styles.css`에도 첫 렌더링용 보정 보라 `#933083` fallback을 지정했다. 원본 브랜드 `--csw_purple: #B03A9D`는 별도로 보존한다.
+- `app.tsx`의 기본 주요 조작 색은 `get_accessible_contrast_color()`로 보정해 AAA 7:1 이상을 확보하도록 수정했다. `styles.css`에도 첫 렌더링용 보정 보라 `#933083` fallback을 지정했다. 원본 브랜드 `--csw_purple: #B03A9D`는 별도로 보존한다. 공통 대비 테스트 샘플에도 `#B03A9D`를 추가했으며 테스트 실행은 미완료다.
 - 기존 `styles.css` 하단에는 이미 One UI 8 스타일을 참고한 컴포넌트 계층이 있다(카드, 알약 버튼, 선택 타일, segmented control, notice, 표 등).
 - `src/one_ui_components.css`는 기존 계층의 `--surface_container`, `--choice_on_bg`, `--radius_card` 등의 변수를 신규 `--ui-*` 토큰에 연결한다. 두 번째 디자인 계층을 중복해서 덧씌우지 않는다.
 - reduced-motion 환경에서는 환영 애니메이션·confetti 및 공통 전환을 제거하도록 보강했다.
