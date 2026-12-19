@@ -59,3 +59,20 @@
     --ui-color-surface-container-high: light-dark(#e9e0ee, #2a1d31);
   }
 }
+
+
+/* WebKit may resolve light-dark() in root custom properties against the initial scheme.
+   Keep the app's explicit dark token set deterministic when the user selects dark mode. */
+:root[data-theme="dark"] {
+  --ui-color-surface: #203;
+  --ui-color-surface-container: #000;
+  --ui-color-surface-subtle: #203;
+  --ui-color-surface-container-low: #1b1220;
+  --ui-color-surface-container-high: #2a1d31;
+  --ui-color-on-surface: #fff;
+  --ui-color-on-surface-variant: #ccc;
+  --ui-color-outline: #999;
+  --ui-color-outline-variant: rgba(255, 255, 255, 0.3);
+  --ui-color-focus: #dcf;
+  --ui-color-focus-halo: #000;
+}
