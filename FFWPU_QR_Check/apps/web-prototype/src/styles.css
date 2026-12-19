@@ -1121,3 +1121,10 @@ tr[aria-current="true"] > * { background: var(--surface_container_high); }
   color: #000;
   background-color: #fff;
 }
+
+
+/* 선택된 테마 색상 견본 위의 설명 문구는 선택 배경에서도 AA 대비를 유지한다. */
+:root .choice.alt_choice:has(input:checked) > span {
+  color: #fff;
+  background: transparent;
+}
