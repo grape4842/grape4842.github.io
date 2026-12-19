@@ -43,7 +43,11 @@
 - `npm run typecheck --workspace apps/web-prototype`: 웹 앱 TypeScript 검사.
 - `npm run build`: 웹 앱 TypeScript 검사 및 Vite 빌드.
 
-루트 `npm run typecheck`는 공통 타입 패키지만 검사하므로 웹 앱 타입 검사를 대신하지 않는다. 현재 작업에서 이 명령들은 아직 실행되지 않았다.
+루트 `npm run typecheck`는 공통 타입 패키지만 검사하므로 웹 앱 타입 검사를 대신하지 않는다.
+
+2026-12-19 GitHub Actions run #11 (`50462616976`)에서 공통 타입 테스트, 웹 앱 TypeScript 검사, 프로덕션 빌드가 모두 통과했다. 같은 실행에서 Playwright Chromium + axe-core로 9개 화면 경로 × 2개 뷰포트(320px·1280px) × 2개 테마(라이트·다크), 총 36개 상태를 검사했다. WCAG 2.0 A/AA, 2.1 A/AA, 2.2 AA axe 검사 위반은 0건이었고 수평 페이지 넘침도 0건이었다.
+
+초기 검사에서 발견한 관리자 로고 파일 입력의 모바일 가로 넘침은 `one_ui_admin.css`에서 최소 너비를 제한해 수정한 뒤 재검사로 통과했다. 이는 Chromium 자동 검사 결과이며 실제 화면낭독기·키보드·카메라 및 Safari·Firefox·Edge·Samsung Internet 테스트를 대신하지 않는다. 아래 결과 기록 양식에 자동 검사와 실기기 검증을 별도로 기록한다.
 
 ## 5. 결과 기록 양식
 
