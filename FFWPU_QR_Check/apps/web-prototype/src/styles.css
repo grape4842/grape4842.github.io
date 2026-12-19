@@ -19,7 +19,7 @@
   --border_soft: var(--gray_line_color);   /* 장식용 구분선 */
   --danger: light-dark(#900, #f99);        /* colors.css --warning(6.4:1)은 AAA 미달이라 앱 값 */
   --success: light-dark(#050, #8e8);       /* #edf 위 8.4:1, #000 위 13:1 */
-  --theme_bg: var(--csw_purple);           /* 천심원 보라. JS가 7:1 보정값으로 덮어씀 */
+  --theme_bg: #933083;                     /* --csw_purple에서 파생한 AAA 조작 배경(흰 글자 7.02:1) */
   --theme_fg: #fff;
   --focus_inner: var(--focus_ring);        /* #60a / #dcf */
   --focus_outer: var(--focus_ring_halo);   /* #fff / #000 */
@@ -831,8 +831,8 @@ select.select_small { padding: 0.25rem 2.5rem 0.25rem 0.75rem; background-positi
 :root {
   --surface_container: light-dark(#f3eef6, #1b1220);   /* 카드 안의 칸 바탕 */
   --surface_container_high: light-dark(#e9e0ee, #2a1d31);
-  /* 고른 칸·주요 버튼 바탕은 테마 색 그대로 (기본 = 천심원 보라 --csw_purple #B03A9D, 흰 글자 5.3:1).
-     계절·행사 테마로 바뀌면 같이 바뀐다 (store/prefs.ts가 --theme_bg·--theme_fg를 넣는다) */
+  /* 고른 칸·주요 버튼은 브랜드 원본 --csw_purple에서 대비 7:1 이상으로 보정한 조작 색을 쓴다.
+     계절·행사 테마의 색도 use_apply_prefs에서 대비 보정한 뒤 --theme_bg·--theme_fg에 넣는다. */
   --choice_on_bg: var(--theme_bg);
   --choice_on_fg: var(--theme_fg);
   --radius_card: 1.75rem;
