@@ -11,14 +11,17 @@
    44px 이상, 좌우 여백 24dp 이상, 하단 내비게이션 5개, 다크 모드를 맞췄습니다.
    모서리 둥글기는 KRDS 표준형 최대 12px보다 One UI 앱 방식을 우선했습니다. */
 :root {
+	/* 컬러 기준점은 --csw_purple(#B03A9D) 하나입니다. 다른 색을 기준으로
+	   잡지 않으며, 모든 색은 이 색에서 밝기·투명도만 바꿔 파생합니다. */
+	--csw_purple: #B03A9D;
 	--qr_font_scale: 1;
 	--qr_button_height: 3.5rem;
 	/* One UI 느낌의 층위: 연한 페이지 배경 위에 흰 카드가 떠 있는 구조.
 	   라이트는 연한 회색, 다크는 검정 배경에 어두운 회색 카드입니다. */
-	--qr_page_bg: #F7F7F7;
+	--qr_page_bg: color-mix(in srgb, var(--csw_purple) 4%, #FFFFFF);
 	--qr_card_bg: #FFFFFF;
-	--qr_page_bg: light-dark(#F7F7F7, #000000);
-	--qr_card_bg: light-dark(#FFFFFF, #1C1C1E);
+	--qr_page_bg: light-dark(color-mix(in srgb, var(--csw_purple) 4%, #FFFFFF), #000000);
+	--qr_card_bg: light-dark(#FFFFFF, color-mix(in srgb, var(--csw_purple) 14%, #000000));
 	--qr_card_radius: 1.75rem;
 	--qr_chip_radius: 10rem;
 	--qr_card_shadow: 0 0.25rem 1.5rem rgba(0, 0, 0, 0.08);
@@ -27,8 +30,7 @@
 	/* 테마 컬러는 --csw_purple(#B03A9D)을 변경하지 않고 그대로 씁니다.
 	   흰 글자와 5.33:1로 4.5:1 이상입니다. */
 	/* 테마 색상 하나(--qr_theme_base)를 기준으로 밝기 단계를 자동 계산합니다.
-	   관리자가 관리자 화면에서 색을 바꾸면 이 값 하나만 바뀌고 전체 UI에 반영됩니다.
-	   기본값은 브랜드 컬러 --csw_purple(#B03A9D)입니다. */
+	   기준점은 브랜드 컬러 --csw_purple(#B03A9D) 하나로 고정합니다. */
 	--qr_theme_base: var(--csw_purple);
 	--qr_theme: var(--qr_theme_base);
 	--qr_theme_strong: var(--qr_theme_base);
@@ -1395,14 +1397,14 @@ textarea:focus-visible {
 
 /* ===== One UI 공통 마감: visitor.html과 React 앱의 표면·간격 통일 ===== */
 :root {
-	--qr_surface_low: light-dark(#F1F1F6, #171719);
-	--qr_surface_high: light-dark(#FFFFFF, #242427);
-	--qr_outline: light-dark(#767676, #AFAFB4);
-	--qr_outline_soft: light-dark(#D4D4DA, #444449);
+	--qr_surface_low: light-dark(color-mix(in srgb, var(--csw_purple) 6%, #FFFFFF), color-mix(in srgb, var(--csw_purple) 12%, #000000));
+	--qr_surface_high: light-dark(#FFFFFF, color-mix(in srgb, var(--csw_purple) 20%, #000000));
+	--qr_outline: light-dark(color-mix(in srgb, var(--csw_purple) 52%, #000000), color-mix(in srgb, var(--csw_purple) 34%, #FFFFFF));
+	--qr_outline_soft: light-dark(color-mix(in srgb, var(--csw_purple) 18%, #FFFFFF), color-mix(in srgb, var(--csw_purple) 38%, #000000));
 }
 body {
 	background: var(--qr_surface_low);
-	color: light-dark(#17171A, #F5F5F7);
+	color: light-dark(color-mix(in srgb, var(--csw_purple) 10%, #000000), color-mix(in srgb, var(--csw_purple) 5%, #FFFFFF));
 }
 .app_header {
 	background: var(--qr_surface_low);
@@ -1427,7 +1429,7 @@ body {
 .btn {
 	border: 2px solid var(--qr_outline);
 	background: var(--qr_surface_high);
-	color: light-dark(#17171A, #FFFFFF);
+	color: light-dark(color-mix(in srgb, var(--csw_purple) 10%, #000000), #FFFFFF);
 }
 .btn:focus-visible,
 .primary_button:focus-visible,

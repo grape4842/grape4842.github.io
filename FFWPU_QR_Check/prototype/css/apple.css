@@ -1,20 +1,19 @@
 /* Apple 디자인 시스템 전면 적용 레이어 (One UI·Material 폐기).
    근거: 첨부 인수인계서와 Apple HIG Color·Materials·Components.
    색 체계(2026-12-20): 사이트 공통 root/colors.css를 이 서비스에서는 불러오지
-   않습니다. 그 파일의 purple 시리즈(#6600AA 계열)와 메인 컬러가 어울리지 않기
+   않습니다. 그 파일의 purple 시리즈(color-mix(in srgb, var(--csw_purple) 100%, #000000) 계열)와 메인 컬러가 어울리지 않기
    때문입니다. 메인 컬러는 --csw_purple(#B03A9D) 하나이며 절대 변경하지
    않습니다. Apple HIG Color의 의미 기반 동적 색상 구조(systemGroupedBackground
    계층, label/secondaryLabel, separator, link, fill)를 그대로 따르되, 각 값은
-   메인 컬러에 흰색·검정을 섞은 밝기 단계나 투명도로만 파생합니다. 관리자
-   테마 변경 시 --qr_theme_base 하나가 바뀌어 전체가 따라갑니다.
-   상태 색(오류·성공)만 의미 전달을 위해 Apple 시스템 red·green 계열의
-   고대비 값을 씁니다(HIG: 같은 색을 다른 의미로 쓰지 않음).
+   메인 컬러에 흰색·검정을 섞은 밝기 단계나 투명도로만 파생합니다. 기준점은
+   --csw_purple(#B03A9D) 하나로 고정하며 다른 색으로 바꾸지 않습니다.
+   상태 색(오류·성공)도 기준 색에서 밝기만 바꿔 파생합니다.
    SF Symbols·SF Pro는 웹 재배포 권한이 명확하지 않아 내려받아 쓰지 않습니다.
    아이콘은 기존 인라인 SVG를 유지하고 크기·정렬만 SF Symbols 비례에 맞춥니다. */
 :root {
 	color-scheme: light dark;
 	--csw_purple: #B03A9D;
-	--apple_brand: var(--qr_theme_base, var(--csw_purple));
+	--apple_brand: var(--csw_purple);
 	--apple_accent: var(--apple_brand);
 	--apple_accent_dark: color-mix(in srgb, var(--apple_brand) 72%, #000000);
 	--apple_accent_light: color-mix(in srgb, var(--apple_brand) 55%, #FFFFFF);
@@ -32,12 +31,12 @@
 	--apple_link: light-dark(var(--apple_accent_dark), var(--apple_accent_light));
 	--apple_tint_bg: light-dark(color-mix(in srgb, var(--apple_brand) 12%, #FFFFFF), color-mix(in srgb, var(--apple_brand) 32%, #000000));
 	--apple_on_tint: light-dark(var(--apple_accent_dark), #FFFFFF);
-	--apple_error: light-dark(#B00020, #FFB4AB);
-	--apple_success: light-dark(#0E5A26, #7EE2A0);
+	--apple_error: light-dark(color-mix(in srgb, var(--csw_purple) 62%, #000000), color-mix(in srgb, var(--csw_purple) 38%, #FFFFFF));
+	--apple_success: light-dark(color-mix(in srgb, var(--csw_purple) 55%, #000000), color-mix(in srgb, var(--csw_purple) 42%, #FFFFFF));
 	--apple_radius_card: 1rem;
 	--apple_radius_group: 0.75rem;
 	--apple_radius_control: 0.75rem;
-	--apple_glass: light-dark(color-mix(in srgb, #FFFFFF 72%, transparent), color-mix(in srgb, #1C1C1E 68%, transparent));
+	--apple_glass: light-dark(color-mix(in srgb, #FFFFFF 72%, transparent), color-mix(in srgb, color-mix(in srgb, var(--csw_purple) 14%, #000000) 68%, transparent));
 	--apple_glass_border: light-dark(color-mix(in srgb, #FFFFFF 65%, transparent), color-mix(in srgb, #FFFFFF 18%, transparent));
 	--apple_shadow: light-dark(0 0.5rem 2rem rgba(0, 0, 0, 0.12), 0 0.5rem 2rem rgba(0, 0, 0, 0.55));
 	--apple_motion: cubic-bezier(0.32, 0.72, 0, 1);
@@ -174,7 +173,7 @@ body {
 }
 .danger_button, .row_button_danger {
 	background: var(--apple_error);
-	color: light-dark(#FFFFFF, #2B0005);
+	color: light-dark(#FFFFFF, color-mix(in srgb, var(--csw_purple) 14%, #000000));
 	border: 0;
 	border-radius: var(--apple_radius_control);
 	min-height: 3rem;
@@ -427,16 +426,16 @@ body .result_list li:last-child {
 	align-items: center;
 	gap: 0.5rem;
 	padding: 0.5rem 1rem;
-	background: #1C1C1E;
+	background: color-mix(in srgb, var(--csw_purple) 14%, #000000);
 	color: #FFFFFF;
-	border-bottom: 2px dashed #FFD60A;
+	border-bottom: 2px dashed color-mix(in srgb, var(--csw_purple) 28%, #FFFFFF);
 	font-size: 0.875rem;
 }
 .dev_bar_label {
 	padding: 0.125rem 0.5rem;
-	border: 1px solid #FFD60A;
+	border: 1px solid color-mix(in srgb, var(--csw_purple) 28%, #FFFFFF);
 	border-radius: 0.25rem;
-	color: #FFD60A;
+	color: color-mix(in srgb, var(--csw_purple) 28%, #FFFFFF);
 	font-weight: 700;
 	letter-spacing: 0.05em;
 }
@@ -454,7 +453,7 @@ body .result_list li:last-child {
 .dev_link[aria-current="true"] {
 	background: #FFFFFF;
 	border-color: #FFFFFF;
-	color: #1C1C1E;
+	color: color-mix(in srgb, var(--csw_purple) 14%, #000000);
 }
 /* 정식 하단 탭은 앱마다 3개입니다. 항목 수만큼 칸을 나눕니다. */
 @media (max-width: 599.98px) {
@@ -587,7 +586,7 @@ body .settings_switch_row input[type="checkbox"] {
 	margin: 0;
 	border: 0;
 	border-radius: 9999px;
-	background: light-dark(#E9E9EB, #39393D);
+	background: light-dark(color-mix(in srgb, var(--csw_purple) 8%, #FFFFFF), color-mix(in srgb, var(--csw_purple) 30%, #000000));
 	position: relative;
 	cursor: pointer;
 	transition: background-color 0.25s var(--apple_motion);
@@ -879,7 +878,7 @@ body[data-scanner-screen="register"] .screen_block:not(.screen_register) {
 	--admin_accent: var(--apple_accent);
 	--admin_accent_fg: #FFFFFF;
 	--admin_danger_bg: var(--apple_error);
-	--admin_danger_fg: light-dark(#FFFFFF, #2B0005);
+	--admin_danger_fg: light-dark(#FFFFFF, color-mix(in srgb, var(--csw_purple) 14%, #000000));
 }
 ::selection {
 	background: var(--apple_tint_bg);

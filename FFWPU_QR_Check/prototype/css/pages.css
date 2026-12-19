@@ -3,10 +3,10 @@
    일관된 간격 리듬을 쓰되 삼성 로고·아이콘·이미지는 쓰지 않습니다.
    색은 css/apple.css 토큰을 우선하고, 도장 색만 이 앱 전용이라 아래에 둡니다. */
 :root {
-	--qr_stamp_bg: #FFF3E0;
-	--qr_stamp_color: #7A3B00;
-	--qr_stamp_bg: light-dark(#FFF3E0, #3A2A12);
-	--qr_stamp_color: light-dark(#7A3B00, #FFD9A0);
+	--qr_stamp_bg: color-mix(in srgb, var(--csw_purple) 10%, #FFFFFF);
+	--qr_stamp_color: color-mix(in srgb, var(--csw_purple) 58%, #000000);
+	--qr_stamp_bg: light-dark(color-mix(in srgb, var(--csw_purple) 10%, #FFFFFF), color-mix(in srgb, var(--csw_purple) 26%, #000000));
+	--qr_stamp_color: light-dark(color-mix(in srgb, var(--csw_purple) 58%, #000000), color-mix(in srgb, var(--csw_purple) 30%, #FFFFFF));
 }
 
 /* 첫 화면: 큰 둥근 카드 목록 */
@@ -664,7 +664,7 @@ html[data-font-large="true"] .settings_item {
 	border: 2px solid var(--qr_outline, var(--qr_line));
 	border-radius: 1rem;
 	background: var(--qr_surface_low, var(--qr_page_bg));
-	color: light-dark(#17171A, #FFFFFF);
+	color: light-dark(color-mix(in srgb, var(--csw_purple) 10%, #000000), #FFFFFF);
 	font: inherit;
 	padding: 0.75rem 1rem;
 }
@@ -696,7 +696,7 @@ html[data-font-large="true"] .settings_item {
 	box-shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.1);
 }
 .pass_org {
-	color: light-dark(#29242B, #F4F0F5);
+	color: light-dark(color-mix(in srgb, var(--csw_purple) 16%, #000000), color-mix(in srgb, var(--csw_purple) 7%, #FFFFFF));
 }
 .pass_name {
 	letter-spacing: -0.025em;
@@ -721,7 +721,7 @@ dialog {
 	border: 1px solid var(--qr_outline);
 	border-radius: 1.75rem 1.75rem 0.5rem 0.5rem;
 	background: var(--qr_surface_high, var(--qr_card_bg));
-	color: light-dark(#17171A, #FFFFFF);
+	color: light-dark(color-mix(in srgb, var(--csw_purple) 10%, #000000), #FFFFFF);
 }
 dialog form[method="dialog"] {
 	display: flex;

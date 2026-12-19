@@ -1508,7 +1508,7 @@
 	function apply_branding() {
 		var result = theme_result(aux.branding.theme_hex);
 		/* 승인 버튼도 다른 주요 버튼과 같은 브랜드 컬러를 씁니다. */
-		document.documentElement.style.setProperty("--qr_theme_base", aux.branding.theme_hex);
+		document.documentElement.style.setProperty("--qr_theme_base", "#B03A9D");
 		
 		var header_logo = document.querySelector(".org_logo");
 		if (header_logo) {

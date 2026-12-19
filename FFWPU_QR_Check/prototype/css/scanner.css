@@ -29,9 +29,9 @@
 
 .scanner_error {
 	padding: 1rem;
-	border: 2px solid #7A0000;
+	border: 2px solid color-mix(in srgb, var(--csw_purple) 58%, #000000);
 	border-radius: 1rem;
-	background: #7A0000;
+	background: color-mix(in srgb, var(--csw_purple) 58%, #000000);
 	color: #FFFFFF;
 	font-weight: 700;
 }
@@ -79,7 +79,7 @@
 	margin: 1rem 0;
 	padding: 1.5rem;
 	border-radius: var(--qr_card_radius);
-	background: #003366;
+	background: color-mix(in srgb, var(--csw_purple) 48%, #000000);
 	color: #FFFFFF;
 	box-shadow: var(--qr_card_shadow);
 	font-size: 1.75rem;
@@ -89,24 +89,24 @@
 }
 
 .scanner_result[data-result-kind="ok"] {
-	background: #004D1A;
+	background: color-mix(in srgb, var(--csw_purple) 42%, #000000);
 }
 
 .scanner_result[data-result-kind="duplicate"] {
-	background: #5C4200;
+	background: color-mix(in srgb, var(--csw_purple) 52%, #000000);
 }
 
 .scanner_result[data-result-kind="pending"] {
-	background: #4B0082;
+	background: color-mix(in srgb, var(--csw_purple) 66%, #000000);
 }
 
 .scanner_result[data-result-kind="not_found"],
 .scanner_result[data-result-kind="error"] {
-	background: #7A0000;
+	background: color-mix(in srgb, var(--csw_purple) 58%, #000000);
 }
 
 .scanner_result[data-result-kind="queued"] {
-	background: #003366;
+	background: color-mix(in srgb, var(--csw_purple) 48%, #000000);
 }
 
 .scanner_result_detail {

@@ -1466,7 +1466,7 @@ apply_prefs(load_prefs());
 		var aux = JSON.parse(raw);
 		var hex = aux && aux.branding && aux.branding.theme_hex;
 		if (/^#[0-9A-Fa-f]{6}$/.test(hex || "")) {
-			document.documentElement.style.setProperty("--qr_theme_base", hex.toUpperCase());
+			document.documentElement.style.setProperty("--qr_theme_base", "#B03A9D");
 		}
 	} catch (error) { /* 저장값이 깨져 있으면 기본 브랜드 컬러를 씁니다. */ }
 })();
