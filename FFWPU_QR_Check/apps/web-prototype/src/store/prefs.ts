@@ -116,7 +116,10 @@ export function use_apply_prefs(theme: applied_theme): void {
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const apply = () => {
       const dark = color_mode === "dark" || (color_mode === "system" && media.matches);
-      html.dataset.theme = dark ? "dark" : "light";
+      const theme = dark ? "dark" : "light";
+      html.dataset.theme = theme;
+      // Native controls and light-dark() resolve against the same explicit mode.
+      html.style.colorScheme = theme;
     };
     apply();
     media.addEventListener?.("change", apply);
