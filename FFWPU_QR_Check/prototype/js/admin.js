@@ -1589,7 +1589,7 @@
 			});
 	});
 
-	// 8. 인쇄: 이름표·스티커·장소 QR ------------------------------------------
+	// 8. 인쇄: 이름표·장소 QR ------------------------------------------
 	function print_kind() {
 		var checked = document.querySelector("input[name='print_kind']:checked");
 		return checked ? checked.value : "name_tag";
@@ -1690,7 +1690,7 @@
 			targets.forEach(function (visitor) {
 				for (var copy = 0; copy < copies; copy++) {
 					var card = el("article",
-						"print_card " + (kind === "sticker" ? "print_sticker" : "print_name_tag"));
+						"print_card print_name_tag");
 					if (kind === "name_tag") {
 						card.appendChild(el("p", "print_org", app_config.organization_name));
 					}
@@ -1705,7 +1705,7 @@
 				}
 			});
 			log_admin("print.create",
-				(kind === "sticker" ? "스티커" : "이름표") + " " + made + "장");
+				"이름표 " + made + "장");
 		}
 		print_ready = made > 0;
 		set_status("인쇄 미리보기 " + made + "장을 만들었습니다. 인쇄하기를 누르면 이 영역만 인쇄됩니다.");

@@ -65,33 +65,6 @@ function init_field() {
 		try { if ("wakeLock" in navigator) await navigator.wakeLock.request("screen"); } catch {}
 		el("display_status").textContent = "전체 화면입니다. 화면 밝기는 기기 설정에서 최대로 올려 주세요.";
 	});
-	fill_visitor_select("label_visitor");
-	function render_label() {
-		var v = visitors().find(function (x) { return x.id === el("label_visitor").value; });
-		if (!v) return;
-		el("label_name").textContent = v.name;
-		draw_qr(el("label_qr"), v.qr_token);
-		el("label_barcode").innerHTML = v.qr_token.split("").map(function () { return "<span></span>"; }).join("");
-	}
-	el("label_visitor").addEventListener("change", render_label); render_label();
-	el("label_print").addEventListener("click", function () { window.print(); });
-
-	el("kiosk_search").addEventListener("input", function () {
-		var q = el("kiosk_search").value.trim();
-		el("kiosk_results").innerHTML = q ? visitors().filter(function (v) { return v.name.includes(q); }).map(function (v) {
-			return '<li>' + esc(v.name) + ' <button type="button" class="primary_button" data-kiosk="' + esc(v.id) + '">출석</button></li>';
-		}).join("") : "";
-	});
-	el("kiosk_results").addEventListener("click", function (e) {
-		var id = e.target.getAttribute("data-kiosk"); if (!id) return;
-		add_local_log(id); el("kiosk_status").textContent = "출석했습니다. 서버 초기 설정 전이라 이 기기에만 기록됩니다.";
-	});
-	el("phone_check").addEventListener("click", function () {
-		var digits = el("phone_input").value.replace(/\D/g, "");
-		var v = visitors().find(function (x) { return x.phone.replace(/\D/g, "").endsWith(digits) && digits.length >= 4; });
-		if (!v) { el("phone_status").textContent = "등록 정보를 찾지 못했습니다. 안내 데스크에 문의해 주세요."; return; }
-		add_local_log(v.id); el("phone_status").textContent = v.name + "님, 출석했습니다.";
-	});
 	el("copy_register").addEventListener("click", async function () {
 		try { await navigator.clipboard.writeText(el("register_link").value); el("copy_status").textContent = "링크를 복사했습니다."; }
 		catch { el("register_link").select(); el("copy_status").textContent = "링크를 길게 눌러 복사해 주세요."; }
