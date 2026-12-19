@@ -58,7 +58,7 @@
 - 하단 내비게이션은 모바일에서만 적용 여부를 판단하고, 데스크톱 탐색은 효율을 유지.
 - 블러·반투명 효과는 읽기성 및 성능 검증 후 적용.
 
-진행 기록: 기존 `styles.css` 하단에 One UI 8 스타일을 참고한 공통 컴포넌트 계층이 이미 있음을 확인했다. `src/one_ui_components.css`는 기존 `--surface_container`, `--choice_on_bg`, `--radius_card` 등 legacy token을 신규 `--ui-*` 토큰에 연결하고, `prefers-reduced-motion` 대응을 보강한다. 별도의 중복 컴포넌트 테마는 추가하지 않았다. 화면별 세부 상태와 보조기기 테스트는 미완료다.
+진행 기록: 기존 `styles.css` 하단에 One UI 8 스타일을 참고한 공통 컴포넌트 계층이 이미 있음을 확인했다. `src/one_ui_components.css`는 기존 `--surface_container`, `--choice_on_bg`, `--radius_card` 등 legacy token을 신규 `--ui-*` 토큰에 연결한다. 모바일 48rem 이하에서는 기존 주 탐색 링크를 하단 고정 내비게이션으로 재배치하고 safe area·초점 스크롤 여백을 확보한다. reduced-motion 대응도 보강했다. 화면별 세부 상태와 보조기기 테스트는 미완료다.
 
 완료 조건: 공통 컴포넌트가 세 화면에서 동일한 규칙을 사용하며 키보드·스크린 리더 조작이 가능하다.
 
