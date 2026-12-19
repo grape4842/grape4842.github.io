@@ -307,7 +307,7 @@ function make_qr_matrix(text) {
 	return best;
 }
 
-function draw_qr(canvas, text) {
+function draw_qr(canvas, text, center_logo_src) {
 	const modules = make_qr_matrix(text);
 	const size = modules.length;
 	const quiet = 4;
@@ -325,4 +325,20 @@ function draw_qr(canvas, text) {
 			}
 		}
 	}
+}
+
+// QR 가운데 로고: 원본 앱처럼 가운데에 로고를 얹습니다(흰 바탕 포함).
+function draw_qr_with_logo(canvas, text, logo_src) {
+	draw_qr(canvas, text);
+	if (!logo_src) return;
+	var img = new Image();
+	img.onload = function () {
+		var ctx = canvas.getContext("2d");
+		var box = Math.floor(canvas.width * 0.22);
+		var x = Math.floor((canvas.width - box) / 2);
+		ctx.fillStyle = "#FFFFFF";
+		ctx.fillRect(x - 4, x - 4, box + 8, box + 8);
+		ctx.drawImage(img, x, x, box, box);
+	};
+	img.src = logo_src;
 }

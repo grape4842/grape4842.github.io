@@ -3,31 +3,29 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1">
-		<title>현장 기능 · QR 출석 시제품</title>
+		<title>현장 도구 · QR 출석 시제품</title>
 		<link rel="stylesheet" href="../../root/colors.css">
 		<link rel="stylesheet" href="../../root/font.css">
 		<link rel="stylesheet" href="../../root/root.css">
 		<link rel="stylesheet" href="css/common.css">
 		<link rel="stylesheet" href="css/pages.css">
 		<link rel="stylesheet" href="css/features.css">
+		<link rel="stylesheet" href="css/material.css">
 	</head>
 	<body data-current-page="admin">
 	<noscript><p>이 서비스는 자바스크립트가 필요합니다.</p></noscript>
 		<div data-include="header"></div>
 		<main id="main" class="content_width app_main" tabindex="-1">
 
-			<h1>현장 기능</h1>
+			<h1 data-i18n="field_title">현장 도구</h1>
 			<p class="lead">서버 초기 설정 전이라 기록은 이 기기에만 저장됩니다. 실제 개인정보는 입력하지 마세요.</p>
 			<section class="feature_section"><h2>고정 장소 QR</h2><p id="place_match"></p><canvas id="place_qr" class="qr_canvas" width="480" height="480" role="img" aria-label="예배당 입구 고정 장소 QR"></canvas><div class="button_row no_print"><button type="button" class="secondary_button" onclick="window.print()">인쇄</button></div></section>
-			<section class="feature_section"><h2>대형 QR 표시</h2><canvas id="display_qr" class="qr_canvas qr_canvas_large" width="720" height="720" role="img" aria-label="새가족 등록 대형 QR"></canvas><p id="display_status" role="status"></p><div class="button_row no_print"><button type="button" class="primary_button" id="display_full">전체 화면으로 표시</button></div></section>
-			<section class="feature_section"><h2>교인증·바코드 라벨</h2><div class="field"><label for="label_visitor">식구 선택</label><select id="label_visitor"></select></div><div class="label_card"><p id="label_name"></p><canvas id="label_qr" class="qr_canvas" width="360" height="360" role="img" aria-label="교인증 QR"></canvas><div class="barcode" id="label_barcode" aria-hidden="true"></div></div><div class="button_row no_print"><button type="button" class="secondary_button" id="label_print">라벨 인쇄</button></div></section>
-			<section class="feature_section"><h2>키오스크 셀프 체크인</h2><div class="field"><label for="kiosk_search">이름 검색</label><input type="text" id="kiosk_search" autocomplete="off"></div><ul class="result_list" id="kiosk_results"></ul><p id="kiosk_status" role="status"></p></section>
-			<section class="feature_section"><h2>전화번호로 체크인</h2><div class="field"><label for="phone_input">전화번호 뒤 4자리 이상</label><input type="tel" id="phone_input" inputmode="numeric" autocomplete="off"></div><div class="button_row"><button type="button" class="primary_button" id="phone_check">출석</button></div><p id="phone_status" role="status"></p></section>
-			<section class="feature_section"><h2>새가족 등록 링크·QR</h2><canvas id="register_qr" class="qr_canvas" width="480" height="480" role="img" aria-label="새가족 등록 QR"></canvas><div class="field"><label for="register_link">등록 링크</label><input type="text" id="register_link" readonly></div><div class="button_row"><button type="button" class="secondary_button" id="copy_register">링크 복사</button></div><p id="copy_status" role="status"></p></section>
+			<section class="feature_section"><h2>대형 QR 표시</h2><canvas id="display_qr" class="qr_canvas qr_canvas_large" width="720" height="720" role="img" aria-label="새 식구 등록 대형 QR"></canvas><p id="display_status" role="status"></p><div class="button_row no_print"><button type="button" class="primary_button" id="display_full">전체 화면으로 표시</button></div></section>
+			<section class="feature_section"><h2>새 식구 등록 링크·QR</h2><canvas id="register_qr" class="qr_canvas" width="480" height="480" role="img" aria-label="새 식구 등록 QR"></canvas><div class="field"><label for="register_link">등록 링크</label><input type="text" id="register_link" readonly></div><div class="button_row"><button type="button" class="secondary_button" id="copy_register">링크 복사</button></div><p id="copy_status" role="status"></p></section>
 			<section class="feature_section"><h2>예배 시간 진동 안내</h2><div class="field"><label for="vibrate_time">알릴 시간</label><input type="time" id="vibrate_time"></div><div class="button_row"><button type="button" class="primary_button" id="vibrate_set">진동 예약</button></div><p id="vibrate_status" role="status"></p></section>
 			<section class="feature_section"><h2>어린이 보호자 확인</h2><div class="field"><label for="guardian_child">어린이</label><select id="guardian_child"></select></div><div class="field"><label for="guardian_name">보호자 이름</label><input type="text" id="guardian_name" autocomplete="off"></div><div class="field"><label for="guardian_phone">보호자 전화번호 뒤 4자리</label><input type="tel" id="guardian_phone" inputmode="numeric" autocomplete="off"></div><div class="button_row"><button type="button" class="primary_button" id="guardian_check">확인 기록</button></div><p id="guardian_status" role="status"></p></section>
 			<section class="feature_section"><h2>오프라인 동기화 상태</h2><p id="queue_status" role="status"></p><ul class="result_list" id="queue_list"></ul><div class="button_row"><button type="button" class="secondary_button" id="queue_retry">상태 다시 확인</button></div></section>
-			<section class="feature_section"><h2>큰 글씨·음성 안내</h2><div class="field"><label><input type="checkbox" id="big_text"> 큰 글씨 모드</label></div><p id="voice_text">예배당 입구에서 QR을 보여 주시거나, 이름 검색으로 출석하실 수 있습니다.</p><div class="button_row"><button type="button" class="secondary_button" id="voice_read">음성으로 듣기</button></div></section>
+			<section class="feature_section"><h2>큰 글씨·음성 안내</h2><div class="field"><label><input type="checkbox" id="big_text"> <span data-i18n="big_text">큰 글씨 모드</span></label></div><p id="voice_text">예배당 입구에서 QR을 보여 주시거나, 이름 검색으로 출석하실 수 있습니다.</p><div class="button_row"><button type="button" class="secondary_button" id="voice_read" data-i18n="voice_listen">음성으로 듣기</button></div></section>
 		</main>
 		<div data-include="footer"></div>
 		<script src="js/config.js"></script>

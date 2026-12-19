@@ -1,0 +1,379 @@
+/* 방문자 패스 화면 전용 One UI 레이아웃 계층
+   기존 DOM·상태·업무 로직을 변경하지 않고 시각적 위계만 정리한다. */
+
+.pass_ticket {
+  overflow: hidden;
+  border: 1px solid var(--ui-color-outline-variant, var(--border_soft));
+  border-radius: 2rem;
+  background: var(--ui-color-surface, var(--bg_card));
+  box-shadow: 0 0.25rem 1.5rem rgb(0 0 0 / 0.07);
+}
+
+.pass_ticket > .pass_label,
+.pass_ticket > .pass_name,
+.pass_ticket > .pass_count {
+  margin-inline: 1.5rem;
+}
+
+.pass_ticket .pass_label {
+  padding-top: 1.5rem;
+  color: inherit;
+  opacity: 0.92;
+}
+
+.pass_ticket .pass_name {
+  margin-top: 0.5rem;
+  margin-bottom: 0.75rem;
+  font-size: clamp(1.5rem, 5vw, 2rem);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.pass_ticket .pass_count {
+  margin-top: 0;
+  padding-bottom: 1.5rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.pass_ticket > h1 {
+  margin: 0;
+  padding: 1.5rem;
+  background: var(--ui-color-surface-container, var(--surface_container));
+  overflow-wrap: anywhere;
+}
+
+.pass_ticket .pending_notice {
+  margin: 1rem;
+}
+
+.pass_qr_card {
+  gap: 1rem;
+  margin: 1rem;
+  padding: clamp(1rem, 4vw, 1.75rem);
+  border: 1px solid var(--ui-color-outline-variant, var(--border_soft));
+  border-radius: 1.5rem;
+  background: var(--ui-color-surface-container-low, var(--surface_container));
+}
+
+.pass_qr_card > p:first-child {
+  font-size: clamp(1.125rem, 4vw, 1.375rem) !important;
+  line-height: 1.4;
+}
+
+.pass_qr_card .qr_box {
+  display: grid;
+  place-items: center;
+  width: min(100%, 22rem);
+  min-width: 0;
+  margin-inline: auto;
+  padding: clamp(0.75rem, 4vw, 1.5rem);
+  border: 1px solid var(--ui-color-outline-variant, var(--border_soft));
+  border-radius: 1.25rem;
+  background: #fff;
+  color: #111;
+}
+
+.pass_qr_card .qr_box > * {
+  max-width: 100%;
+}
+
+.pass_qr_card .muted {
+  max-width: 38rem;
+  line-height: 1.6;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.pass_ticket > .stack:last-child {
+  padding: 0 1rem 1.25rem !important;
+  gap: 0.75rem;
+}
+
+.pass_ticket .pending_notice,
+.pass_ticket .notice_danger {
+  line-height: 1.6;
+}
+
+.onboard {
+  gap: 1rem;
+  padding: clamp(1rem, 4vw, 1.75rem);
+  border: 1px solid var(--ui-color-outline-variant, var(--border_soft));
+  border-radius: 2rem;
+  background: var(--ui-color-surface, var(--bg_card));
+  box-shadow: 0 0.25rem 1.5rem rgb(0 0 0 / 0.06);
+}
+
+.onboard_org {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.onboard_eyebrow {
+  margin-top: 1.5rem;
+  color: var(--ui-color-on-surface-variant, var(--text_muted));
+  letter-spacing: 0.02em;
+}
+
+.onboard_title {
+  font-size: clamp(1.5rem, 5vw, 2rem);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.onboard_choice {
+  min-height: 5rem;
+  padding: 1rem 1.125rem;
+  border: 1px solid var(--ui-color-outline-variant, var(--border_soft));
+  border-radius: 1.5rem;
+  background: var(--ui-color-surface-container, var(--surface_container));
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.onboard_choice:hover {
+  border-color: var(--ui-color-outline, var(--border_strong));
+  background: var(--ui-color-surface-container-high, var(--surface_container_high));
+}
+
+.onboard_choice:focus-visible {
+  outline: 3px solid var(--ui-color-focus, var(--focus_inner));
+  outline-offset: 3px;
+  box-shadow: 0 0 0 0.25rem var(--ui-color-focus-halo, var(--focus_outer));
+}
+
+.onboard_choice_icon {
+  width: 3rem;
+  height: 3rem;
+  background: var(--ui-color-surface, var(--bg_card));
+}
+
+.onboard_choice_text {
+  gap: 0.25rem;
+}
+
+.onboard_choice_text strong {
+  line-height: 1.4;
+}
+
+.onboard_choice_text span {
+  color: var(--ui-color-on-surface-variant, var(--text_muted));
+  line-height: 1.45;
+}
+
+.confirm_box,
+.lock_box,
+.welcome_count {
+  border-radius: 1.25rem;
+  background: var(--ui-color-surface-container, var(--surface_container));
+}
+
+.welcome {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(1.25rem, 5vw, 2rem);
+  border: 1px solid var(--ui-color-outline-variant, var(--border_soft));
+  border-radius: 2rem;
+  background: var(--ui-color-surface, var(--bg_card));
+  box-shadow: 0 0.25rem 1.5rem rgb(0 0 0 / 0.06);
+  text-align: center;
+}
+
+.welcome_icon {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  margin: 0 auto 1rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ui-color-surface-container, var(--surface_container));
+  color: var(--ui-color-success, var(--success));
+  font-size: 2rem;
+  font-weight: 800;
+}
+
+.welcome_icon_info {
+  color: var(--ui-color-on-surface-variant, var(--text_muted));
+}
+
+.welcome_result {
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.welcome_message {
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.welcome_count {
+  padding: 1rem;
+  line-height: 1.5;
+}
+
+.cal {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0.25rem;
+}
+
+.cal th {
+  padding: 0.5rem 0.125rem;
+  border-radius: 0.75rem;
+  text-align: center;
+}
+
+.cal td {
+  height: 3.75rem;
+  padding: 0.125rem;
+  border-radius: 1rem;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.cal_day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  width: 100%;
+  min-width: 0;
+  min-height: 3.5rem;
+  border-radius: 0.875rem;
+  color: var(--ui-color-on-surface, var(--text_main));
+}
+
+.cal_day_attended {
+  position: relative;
+  border: 2px solid var(--ui-color-outline, var(--border_strong));
+  background: var(--ui-color-surface-container, var(--surface_container));
+  font: inherit;
+  cursor: pointer;
+}
+
+.cal_day_attended:hover {
+  background: var(--ui-color-surface-container-high, var(--surface_container_high));
+}
+
+.cal_day_attended:focus-visible {
+  outline: 3px solid var(--ui-color-focus, var(--focus_inner));
+  outline-offset: 2px;
+}
+
+.cal_day_number {
+  font-size: 0.875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.cal_count {
+  position: absolute;
+  top: 0.125rem;
+  right: 0.125rem;
+  display: grid;
+  place-items: center;
+  min-width: 1.25rem;
+  min-height: 1.25rem;
+  padding-inline: 0.125rem;
+  border-radius: 100vmax;
+  background: var(--ui-color-primary-action, var(--theme_bg));
+  color: var(--ui-color-on-primary-action, var(--theme_fg));
+  font-size: 0.75rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.cal_today {
+  outline: 2px solid var(--ui-color-focus, var(--focus_inner));
+  outline-offset: -2px;
+}
+
+.cal_list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.cal_list_item {
+  justify-content: flex-start;
+  min-height: 3.5rem;
+  text-align: left;
+}
+
+@media (max-width: 48rem) {
+  .pass_ticket {
+    border-radius: 1.5rem;
+  }
+
+  .pass_qr_card {
+    margin: 0.75rem;
+    border-radius: 1.25rem;
+  }
+
+  .pass_ticket > .stack:last-child {
+    padding-inline: 0.75rem !important;
+  }
+
+  .onboard {
+    border-radius: 1.5rem;
+  }
+
+  .cal {
+    border-spacing: 0.125rem;
+  }
+
+  .cal td {
+    height: 3.25rem;
+  }
+
+  .cal_day,
+  .cal_day_attended {
+    min-height: 3rem;
+  }
+}
+
+@media (max-width: 22rem) {
+  .pass_ticket .pass_label,
+  .pass_ticket .pass_name,
+  .pass_ticket .pass_count {
+    margin-inline: 1rem;
+  }
+
+  .pass_qr_card {
+    margin: 0.5rem;
+    padding: 0.75rem;
+  }
+
+  .cal_count {
+    position: static;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .onboard_choice {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .pass_ticket,
+  .pass_qr_card,
+  .onboard,
+  .onboard_choice,
+  .welcome {
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+
+  .onboard_choice:focus-visible,
+  .cal_day_attended:focus-visible {
+    outline: 3px solid Highlight;
+  }
+
+  .cal_count {
+    border: 1px solid CanvasText;
+  }
+}

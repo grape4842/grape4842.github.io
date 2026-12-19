@@ -6,7 +6,7 @@ function load_features() {
 }
 function save_features(data) { try { localStorage.setItem(feature_key, JSON.stringify(data)); } catch {} }
 var feature_data = load_features();
-["cancel_requests","visit_requests","deletion_requests","guardian_checks","sms_drafts"].forEach(function (k) {
+["cancel_requests","visit_requests","deletion_requests","guardian_checks"].forEach(function (k) {
 	if (!Array.isArray(feature_data[k])) feature_data[k] = [];
 });
 if (!feature_data.stages) feature_data.stages = {};
@@ -26,7 +26,7 @@ function fill_visitor_select(id, filter_fn) {
 	}).join("");
 }
 function demo_logs() {
-	var logs = get_state().logs.slice();
+	var logs = get_state().logs.filter(function (l) { return !l.cancelled_at; });
 	if (logs.length) return logs;
 	// 데모: 누적 횟수를 지난 주일·수요일 기록으로 펼쳐 통계 화면을 보여 줍니다.
 	visitors().forEach(function (v) {
@@ -39,16 +39,19 @@ function demo_logs() {
 }
 function add_local_log(visitor_id) {
 	var state = get_state();
-	state.logs.unshift({ id: "log_" + Date.now(), visitor_id: visitor_id, event_id: "event_1", checked_in_at: new Date().toISOString() });
+	var event_item = (state.events || []).find(function (item) { return item.id === "event_1"; });
+	state.logs.unshift({ id: "log_" + Date.now(), visitor_id: visitor_id, event_id: "event_1", stamp_id: event_item && event_item.stamp_id ? event_item.stamp_id : "", checked_in_at: new Date().toISOString() });
 	var v = state.visitors.find(function (x) { return x.id === visitor_id; });
 	if (v) v.attendance_count += 1;
 	save_state();
 }
 function speak(text) {
-	if ("speechSynthesis" in window) { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(text)); }
+	// 환영 음성과 같은 언어별 음성(common.js speak_text)을 씁니다.
+	if (typeof speak_text === "function") speak_text(text);
+	else if ("speechSynthesis" in window) { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(text)); }
 }
 
-/* 현장 기능 ------------------------------------------------------------ */
+/* 현장 도구 ------------------------------------------------------------ */
 function init_field() {
 	if (!el("place_qr")) return;
 	draw_qr(el("place_qr"), "ffwpu-place:main-hall");
@@ -62,33 +65,6 @@ function init_field() {
 		try { await document.documentElement.requestFullscreen(); } catch {}
 		try { if ("wakeLock" in navigator) await navigator.wakeLock.request("screen"); } catch {}
 		el("display_status").textContent = "전체 화면입니다. 화면 밝기는 기기 설정에서 최대로 올려 주세요.";
-	});
-	fill_visitor_select("label_visitor");
-	function render_label() {
-		var v = visitors().find(function (x) { return x.id === el("label_visitor").value; });
-		if (!v) return;
-		el("label_name").textContent = v.name;
-		draw_qr(el("label_qr"), v.qr_token);
-		el("label_barcode").innerHTML = v.qr_token.split("").map(function () { return "<span></span>"; }).join("");
-	}
-	el("label_visitor").addEventListener("change", render_label); render_label();
-	el("label_print").addEventListener("click", function () { window.print(); });
-
-	el("kiosk_search").addEventListener("input", function () {
-		var q = el("kiosk_search").value.trim();
-		el("kiosk_results").innerHTML = q ? visitors().filter(function (v) { return v.name.includes(q); }).map(function (v) {
-			return '<li>' + esc(v.name) + ' <button type="button" class="primary_button" data-kiosk="' + esc(v.id) + '">출석</button></li>';
-		}).join("") : "";
-	});
-	el("kiosk_results").addEventListener("click", function (e) {
-		var id = e.target.getAttribute("data-kiosk"); if (!id) return;
-		add_local_log(id); el("kiosk_status").textContent = "출석했습니다. 서버 초기 설정 전이라 이 기기에만 기록됩니다.";
-	});
-	el("phone_check").addEventListener("click", function () {
-		var digits = el("phone_input").value.replace(/\D/g, "");
-		var v = visitors().find(function (x) { return x.phone.replace(/\D/g, "").endsWith(digits) && digits.length >= 4; });
-		if (!v) { el("phone_status").textContent = "등록 정보를 찾지 못했습니다. 안내 데스크에 문의해 주세요."; return; }
-		add_local_log(v.id); el("phone_status").textContent = v.name + "님, 출석했습니다.";
 	});
 	el("copy_register").addEventListener("click", async function () {
 		try { await navigator.clipboard.writeText(el("register_link").value); el("copy_status").textContent = "링크를 복사했습니다."; }
@@ -120,28 +96,14 @@ function init_field() {
 	el("queue_retry").addEventListener("click", render_queue);
 	el("big_text").addEventListener("change", function () {
 		document.body.classList.toggle("big_text_mode", el("big_text").checked);
-		if (el("big_text").checked) speak("큰 글씨 모드입니다.");
+		// 큰 글씨에서는 카드·버튼을 1열로 재배치합니다(css/features.css).
+		document.documentElement.setAttribute("data-font-large", el("big_text").checked ? "true" : "false");
+		if (el("big_text").checked) speak(t("big_text"));
 	});
 	el("voice_read").addEventListener("click", function () { speak(el("voice_text").textContent); });
 }
 
 
-/* 안내 발송(관리자 화면) ------------------------------------------------ */
-function init_notice() {
-	if (!el("sms_prepare")) return;
-	el("sms_prepare").addEventListener("click", function () {
-		var text = el("sms_text").value.trim(); if (!text) return;
-		feature_data.sms_drafts.unshift({ text: text, created_at: new Date().toISOString() }); save_features(feature_data);
-		el("sms_link").href = "sms:?&body=" + encodeURIComponent(text);
-		el("sms_status").textContent = "문구를 준비했습니다. 문자 앱에서 받는 분을 골라 보내세요. 발송 연동은 서버 단계에서 붙입니다.";
-	});
-	el("push_enable").addEventListener("click", async function () {
-		if (!("Notification" in window)) { el("push_status").textContent = "이 브라우저는 알림을 지원하지 않습니다."; return; }
-		var perm = await Notification.requestPermission();
-		el("push_status").textContent = perm === "granted" ? "알림이 허용됐습니다. 실제 푸시 발송은 서버 단계에서 붙입니다." : "알림이 허용되지 않았습니다.";
-		if (perm === "granted") new Notification("천승대교회", { body: "예배와 행사 소식을 이곳으로 알려 드립니다." });
-	});
-}
 
 /* 관리자 돌봄 기능 ------------------------------------------------------ */
 function init_care() {
@@ -156,7 +118,7 @@ function init_care() {
 		feature_data.cancel_requests.unshift({ id: "cancel_" + Date.now(), visitor_id: el("cancel_visitor").value, date: el("cancel_date").value, reason: el("cancel_reason").value.trim(), status: "대기", created_at: new Date().toISOString() });
 		save_features(feature_data); render_approvals(); el("cancel_status").textContent = "취소 신청을 접수했습니다. 승인 절차에서 처리합니다.";
 	});
-	// 11 새가족 정착 단계
+	// 11 새 식구 정착 단계
 	el("stage_list").innerHTML = visitors().map(function (v) {
 		var stage = feature_data.stages[v.id] || "첫 방문";
 		var opts = ["첫 만남","첫 방문","양육 과정","수료","정착"].map(function (s) { return '<option' + (s === stage ? " selected" : "") + ">" + s + "</option>"; }).join("");
@@ -186,7 +148,7 @@ function init_care() {
 	// 17 통계
 	var ages = { "어린이": 0, "청년": 0, "장년": 0, "어르신": 0 };
 	visitors().forEach(function (v) { var age = new Date().getFullYear() - +v.birth_date.slice(0, 4); ages[age < 14 ? "어린이" : age < 40 ? "청년" : age < 65 ? "장년" : "어르신"]++; });
-	el("stats").innerHTML = [["등록 식구", visitors().length], ["승인 대기", visitors().filter(function (v) { return v.approval_status !== "approved"; }).length], ["누적 출석", visitors().reduce(function (s, v) { return s + v.attendance_count; }, 0)], ["새가족 단계 진행", Object.keys(feature_data.stages).length]]
+	el("stats").innerHTML = [["등록 식구", visitors().length], ["승인 대기", visitors().filter(function (v) { return v.approval_status !== "approved"; }).length], ["누적 출석", visitors().reduce(function (s, v) { return s + v.attendance_count; }, 0)], ["새 식구 단계 진행", Object.keys(feature_data.stages).length]]
 		.concat(Object.entries(ages)).map(function (pair) { return '<div class="stat_box"><strong>' + pair[1] + "</strong>" + esc(pair[0]) + "</div>"; }).join("");
 	// 18 생일
 	var soon = visitors().map(function (v) {
@@ -241,7 +203,23 @@ function init_care() {
 	}
 	el("approval_list").addEventListener("click", function (e) {
 		var ai = e.target.getAttribute("data-approve"), ri = e.target.getAttribute("data-reject");
-		if (ai !== null) { feature_data.cancel_requests[+ai].status = "승인됨"; }
+		if (ai !== null) {
+			var request = feature_data.cancel_requests[+ai];
+			request.status = "승인됨";
+			/* 승인하면 실제 출석 로그 취소와 누적 횟수 차감까지 반영합니다(한 번만). */
+			if (!request.applied_at && typeof cancel_attendance === "function") {
+				var result = cancel_attendance(request.visitor_id, request.date);
+				request.applied_at = new Date().toISOString();
+				request.applied_removed = result.removed;
+				request.applied_decremented = result.decremented;
+				var target = visitors().find(function (x) { return x.id === request.visitor_id; });
+				var message = (target ? target.name + " 님 " : "") + request.date + " 출석 취소를 승인했습니다. "
+					+ "로그 " + result.removed + "건 취소, 누적 횟수 " + result.decremented + "회 차감"
+					+ (target ? " (지금 " + target.attendance_count + "회)" : "") + ".";
+				if (el("cancel_status")) el("cancel_status").textContent = message;
+				if (typeof announce === "function") announce(message);
+			}
+		}
 		if (ri !== null) { feature_data.cancel_requests[+ri].status = "반려됨"; }
 		if (ai !== null || ri !== null) { save_features(feature_data); render_approvals(); }
 	});
@@ -257,4 +235,4 @@ function init_care() {
 		save_features(feature_data); el("delete_status").textContent = "삭제 요청을 접수했습니다. 본인 확인 뒤 처리합니다.";
 	});
 }
-document.addEventListener("DOMContentLoaded", function () { init_field(); init_notice(); init_care(); });
+document.addEventListener("DOMContentLoaded", function () { init_field(); init_care(); });

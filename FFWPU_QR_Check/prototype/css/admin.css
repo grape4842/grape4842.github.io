@@ -3,41 +3,10 @@
    관리자 테마 색은 js/admin.js 가 --admin_accent / --admin_accent_fg 로 넣고,
    대비 7:1 이상으로 보정한 값만 들어옵니다(store.js accessible_theme). */
 :root {
-	--admin_accent: var(--default_purple);
+	--admin_accent: var(--qr_theme_strong);
 	--admin_accent_fg: var(--pure_white);
 	--admin_danger_bg: #7A1F1F;
 	--admin_danger_fg: #FFFFFF;
-}
-
-/* 기능 바로 가기 칩 */
-.admin_nav {
-	margin: 0 0 1rem;
-}
-
-.admin_nav ul {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.5rem;
-	list-style: none;
-	margin: 0;
-	padding: 0;
-}
-
-.admin_nav a {
-	display: inline-flex;
-	align-items: center;
-	min-height: 2.75rem;
-	padding: 0.5rem 1rem;
-	border: 2px solid var(--placeholder);
-	border-radius: var(--qr_chip_radius);
-	background: var(--qr_card_bg);
-	color: var(--invert_pure_mono);
-	font-weight: 700;
-	text-decoration: none;
-}
-
-.admin_nav a:active {
-	transform: scale(var(--qr_pressed_scale));
 }
 
 .admin_card {
@@ -246,11 +215,10 @@
 	width: 1.5rem;
 	height: 1.5rem;
 	margin: 0;
-	accent-color: var(--high_variable_invert_purple);
 }
 
 .choice_item:has(input:checked) {
-	background: var(--high_variable_purple);
+	background: var(--qr_theme_tint);
 }
 
 .choice_item:has(input:focus-visible) {
@@ -282,13 +250,11 @@
 }
 
 .weekday_item input[type="checkbox"] {
-	appearance: auto;
 	width: 1.5rem;
 	height: 1.5rem;
 	margin: 0;
 	border: none;
 	background: transparent;
-	accent-color: var(--high_variable_invert_purple);
 	cursor: pointer;
 }
 
@@ -297,7 +263,7 @@
 }
 
 .weekday_item:has(input:checked) {
-	background: var(--high_variable_purple);
+	background: var(--qr_theme_tint);
 }
 
 /* 테마 색 견본 */
@@ -333,11 +299,10 @@
 	width: 1.5rem;
 	height: 1.5rem;
 	margin: 0;
-	accent-color: var(--high_variable_invert_purple);
 }
 
 .swatch_item:has(input:checked) {
-	background: var(--high_variable_purple);
+	background: var(--qr_theme_tint);
 }
 
 .swatch_item:has(input:focus-visible) {
@@ -396,15 +361,15 @@
 }
 
 .preview_button {
-	background: var(--admin_preview_accent, var(--default_purple));
+	background: var(--admin_preview_accent, var(--qr_theme_strong));
 	color: var(--admin_preview_accent_fg, var(--pure_white));
-	border: 2px solid var(--admin_preview_accent, var(--default_purple));
+	border: 2px solid var(--admin_preview_accent, var(--qr_theme_strong));
 }
 
 .preview_chip {
 	background: var(--qr_card_bg);
 	color: var(--invert_pure_mono);
-	border: 2px solid var(--admin_preview_accent, var(--default_purple));
+	border: 2px solid var(--admin_preview_accent, var(--qr_theme_strong));
 }
 
 /* 대화상자 */
@@ -510,7 +475,6 @@
 }
 
 @media (forced-colors: active) {
-	.admin_nav a,
 	.choice_item,
 	.weekday_item,
 	.swatch_item,
@@ -564,5 +528,244 @@
 
 	.print_card {
 		box-shadow: none;
+	}
+}
+
+/* One UI 탭: 한 덩어리 구간 선택 막대. 링크·칩과 달리 테두리 없는
+   옅은 배경 위에 선택된 탭만 브랜드 컬러 알약으로 표시합니다.
+   터치 영역 최소 48dp, 모바일에서는 두 줄로 나눕니다. */
+.admin_tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem;
+	margin: 0 0 1rem;
+	padding: 0.25rem;
+	border-radius: 1.75rem;
+	background: var(--qr_theme_tint);
+}
+.admin_tabs [role="tab"] {
+	flex: 1 1 auto;
+	min-width: max-content;
+	min-height: 3rem;
+	padding: 0.75rem 1.25rem;
+	border: none;
+	border-radius: var(--qr_chip_radius);
+	background: transparent;
+	color: var(--invert_pure_mono);
+	font-size: 1rem;
+	line-height: 1.5;
+	font-weight: 700;
+	white-space: nowrap;
+	cursor: pointer;
+}
+@media (min-width: 43.75rem) {
+	.admin_tabs [role="tab"] {
+		flex: 0 1 auto;
+	}
+}
+.admin_tabs [aria-selected="true"] { background: var(--qr_theme_strong); color: var(--pure_white); }
+[data-admin-group][hidden] { display: none; }
+
+/* 도장·계절 띠·앱 아이콘·국기 */
+.stamp_head { display: flex; align-items: center; gap: 1rem; }
+.stamp_preview { display: inline-flex; flex: none; width: 3.5rem; height: 3.5rem; align-items: center; justify-content: center; }
+.stamp_preview_image { width: 3.5rem; height: 3.5rem; object-fit: contain; border-radius: 50%; }
+.event_stamp_field { margin: 0.5rem 0; }
+.event_stamp_field select { width: 100%; min-height: 2.75rem; }
+.season_band_preview { position: relative; overflow: hidden; min-height: 7rem; border-radius: var(--qr_card_radius); display: flex; align-items: center; padding: 1.25rem; }
+.season_band_art, .season_band_art svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.season_band_image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.season_band_text { position: relative; margin: 0; font-size: 1.5rem; font-weight: 700; overflow-wrap: anywhere; }
+.app_icon_preview { display: inline-flex; width: 4.5rem; height: 4.5rem; align-items: center; justify-content: center; flex: none; background: var(--qr_theme_strong); color: var(--pure_white); border: 2px solid var(--placeholder); font-weight: 900; font-size: 1.5rem; }
+.app_icon_rounded { border-radius: 22%; }
+.app_icon_circle { border-radius: 50%; }
+.app_icon_square { border-radius: 0; }
+.flag_item { display: grid; gap: 0.5rem; }
+.flag_preview { width: 3rem; height: 2.25rem; object-fit: cover; border: 2px solid var(--placeholder); }
+@media (forced-colors: active) {
+	.app_icon_preview, .flag_preview, .season_band_preview { border: 2px solid ButtonText; }
+}
+
+/* ===== 2026-12-19 출석 관리 레이아웃 리메이크 =====
+   간사님 업무 순서(명단 검색 → 확인 → 등록·내려받기)에 맞춰 검색을 가장 크게,
+   탭은 스크롤해도 붙어 있게, 표는 격자선 없는 목록형으로 바꿉니다.
+   기능·옵션값·문구는 바꾸지 않고 배치와 시각 위계만 조정합니다. */
+
+/* 관리 탭: 스크롤해도 화면 위에 붙어 있어 구역 이동이 빠릅니다. */
+.admin_tabs {
+	position: sticky;
+	top: 0.75rem;
+	z-index: 15;
+	margin-bottom: 0.5rem;
+	padding: 0.375rem;
+	background: var(--qr_card_bg);
+	box-shadow: var(--qr_card_shadow);
+}
+.admin_tabs [role="tab"] {
+	color: var(--placeholder);
+}
+.admin_tabs [aria-selected="true"] {
+	background: var(--csw_purple);
+	color: #FFFFFF;
+	box-shadow: var(--qr_card_shadow);
+}
+
+/* 구역 제목 간격: 탭 바로 아래 첫 구역은 가깝게 둡니다. */
+[data-admin-group] > h2 {
+	margin-top: 1.75rem;
+}
+
+/* 검색·필터: 이름 검색이 주인공이라 넓게, 나머지는 한 줄에 모읍니다. */
+.filter_grid {
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+	gap: 0.25rem 1rem;
+}
+@media (min-width: 700px) {
+	#roster_section .filter_grid .field:first-child {
+		grid-column: span 2;
+	}
+}
+#search_input {
+	min-height: 3.75rem;
+	padding-left: 1.5rem;
+	border: 2px solid var(--csw_purple);
+	border-radius: var(--qr_chip_radius);
+	background: var(--qr_card_bg);
+	font-size: 1.125rem;
+	font-weight: 700;
+}
+label[for="search_input"] {
+	color: var(--qr_theme_on_tint);
+}
+
+/* 결과 건수: 칩으로 보여 검색 결과가 바로 읽힙니다. */
+.result_count:not(:empty) {
+	display: inline-block;
+	margin-top: 0.75rem;
+	padding: 0.375rem 1rem;
+	border-radius: var(--qr_chip_radius);
+	background: var(--qr_theme_tint);
+	color: var(--qr_theme_on_tint);
+}
+
+/* 관리자 화면 버튼 바: 떠 있는 바가 겹치지 않게 제자리에서 오른쪽 정렬합니다.
+   모바일에서는 손가락 영역을 넓게 전체 폭으로 둡니다. */
+body[data-current-page="admin"] .button_row {
+	position: static;
+	justify-content: flex-end;
+	margin: 1rem 0;
+	padding: 0;
+	background: transparent;
+	box-shadow: none;
+}
+.inline_button_row {
+	justify-content: flex-end;
+}
+.inline_button_row .primary_button,
+.inline_button_row .secondary_button,
+.inline_button_row .danger_button {
+	flex: 0 1 auto;
+	min-width: 10rem;
+}
+@media (max-width: 37.5rem) {
+	body[data-current-page="admin"] .button_row .primary_button,
+	body[data-current-page="admin"] .button_row .secondary_button,
+	.inline_button_row .primary_button,
+	.inline_button_row .secondary_button,
+	.inline_button_row .danger_button {
+		flex: 1 1 100%;
+	}
+}
+
+/* 카드 안 입력 칸은 카드와 구분되는 배경으로 */
+.admin_card .field input,
+.admin_card .field select,
+.admin_card .field textarea {
+	background: var(--qr_page_bg);
+	border-color: var(--qr_line);
+}
+.admin_card {
+	padding: 1.5rem;
+}
+
+/* 새로 등록 양식: 넓은 화면에서 두 열로 채워 스크롤을 줄입니다. */
+@media (min-width: 840px) {
+	#register_fields {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+		gap: 0 1.5rem;
+		align-items: start;
+	}
+}
+
+/* 목록 항목: 왼쪽 브랜드 막대로 항목 경계를 또렷하게 */
+.admin_list_item {
+	border-left: 0.375rem solid var(--csw_purple);
+	padding: 1.25rem 1.5rem;
+}
+.admin_list_empty {
+	text-align: center;
+	padding: 2rem 1.25rem;
+}
+
+/* 선택지(라디오): 넓은 화면에서 나란히, 좁은 화면에서 한 열 */
+.choice_list {
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+.choice_item {
+	border-color: var(--qr_line);
+	background: var(--qr_page_bg);
+}
+.choice_item:has(input:checked) {
+	border-color: var(--csw_purple);
+	background: var(--qr_theme_tint);
+}
+
+/* 요일 선택: 고른 요일은 브랜드 컬러로 채워 한눈에 보입니다(흰 글자 5.33:1). */
+.weekday_item {
+	border-color: var(--qr_line);
+	background: var(--qr_page_bg);
+}
+.weekday_item:has(input:checked) {
+	border-color: var(--csw_purple);
+	background: var(--csw_purple);
+	color: #FFFFFF;
+}
+
+/* 표 안 조작 버튼과 상태 칩 */
+.row_button {
+	border-color: var(--qr_line);
+	background: var(--qr_page_bg);
+}
+.status_chip {
+	border-color: var(--qr_line);
+	background: var(--qr_page_bg);
+}
+.status_chip_approved {
+	border-color: var(--csw_purple);
+	background: var(--csw_purple);
+	color: #FFFFFF;
+}
+
+/* 인쇄 미리보기: 빈 상태 문구를 가운데로 */
+.print_area {
+	justify-content: center;
+}
+.print_area .admin_hint {
+	text-align: center;
+}
+
+/* 모바일 가로(높이 낮음): 탭이 화면을 많이 차지하지 않게 */
+@media (orientation: landscape) and (max-height: 500px) {
+	.admin_tabs {
+		top: 0.5rem;
+	}
+	.admin_tabs [role="tab"] {
+		min-height: 2.75rem;
+		padding-top: 0.5rem;
+		padding-bottom: 0.5rem;
+	}
+	.admin_card {
+		padding: 1rem 1.25rem;
 	}
 }

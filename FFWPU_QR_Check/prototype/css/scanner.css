@@ -57,7 +57,7 @@
 }
 
 .scanner_mode_option:has(input:checked) {
-	background: var(--high_variable_purple);
+	background: var(--qr_theme_tint);
 	color: var(--invert_pure_mono);
 }
 
@@ -71,7 +71,6 @@
 	width: 1.5rem;
 	height: 1.5rem;
 	margin: 0;
-	accent-color: var(--high_variable_invert_purple);
 }
 
 /* 큰 결과 표시: 상태마다 어두운 배경에 흰 글자로 대비 7:1 이상을 지킵니다.
@@ -136,7 +135,6 @@
 }
 
 .field.scanner_consent input[type="checkbox"] {
-	appearance: auto;
 	flex: none;
 	width: 1.75rem;
 	height: 1.75rem;
@@ -144,7 +142,6 @@
 	border: none;
 	border-radius: 0;
 	background: transparent;
-	accent-color: var(--high_variable_invert_purple);
 }
 
 .field.scanner_consent input[type="checkbox"]::after {
@@ -202,5 +199,131 @@
 	.scanner_error,
 	.scanner_mode_option:has(input:checked) {
 		border: 2px solid ButtonText;
+	}
+}
+
+/* 자동 모드(연속 스캔) 토글과 축복 선택 */
+.scanner_auto_field {
+	max-width: 28rem;
+}
+.scanner_blessing {
+	border: 0;
+	margin: 1rem 0;
+	padding: 0;
+}
+.scanner_blessing .choice_list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+}
+.scanner_blessing .choice_item {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	min-height: 3rem;
+	padding: 0.5rem 1rem;
+	border-radius: var(--qr_chip_radius);
+	background: var(--qr_page_bg);
+	cursor: pointer;
+}
+.scanner_blessing .choice_item:has(input:checked) {
+	background: var(--qr_theme_tint);
+}
+.scanner_blessing .choice_item:has(input:focus-visible) {
+	outline: 3px solid var(--focus_ring);
+	outline-offset: 2px;
+}
+.scanner_blessing .choice_item input {
+	flex: none;
+	width: 1.5rem;
+	height: 1.5rem;
+	margin: 0;
+}
+
+/* 큰 글자(125% 이상) 1열 재배치 */
+html[data-font-large="true"] .scanner_wizard_buttons {
+	flex-direction: column;
+	align-items: stretch;
+}
+html[data-font-large="true"] .scanner_wizard_buttons button {
+	width: 100%;
+}
+html[data-font-large="true"] .scanner_blessing .choice_list {
+	flex-direction: column;
+	align-items: stretch;
+}
+html[data-font-large="true"] .scanner_summary div {
+	flex-direction: column;
+	gap: 0.25rem;
+}
+
+/* ===== 2026-12-19 QR 스캔 레이아웃 리메이크 =====
+   현장 순서(행사 확인 → 카메라 켜기 → 결과 확인)에 맞춰 카메라 버튼과
+   결과를 가장 크게 둡니다. 기능·옵션값 무변경. */
+
+.scanner_card {
+	padding: 1.5rem;
+}
+
+/* 스캔 방식: 넓은 화면에서 나란히 골라 한눈에 비교합니다. */
+@media (min-width: 600px) {
+	.scanner_mode {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0.5rem;
+	}
+	.scanner_mode legend {
+		grid-column: 1 / -1;
+	}
+}
+.scanner_mode_option {
+	border: 2px solid var(--qr_line);
+	background: var(--qr_card_bg);
+}
+.scanner_mode_option:has(input:checked) {
+	border-color: var(--csw_purple);
+}
+
+/* 카메라 켜기가 현장의 주요 조작이라 브랜드 컬러로 강조합니다(흰 글자 5.33:1).
+   버튼 순서와 이름은 바꾸지 않습니다. */
+#camera_button {
+	background: var(--csw_purple);
+	border-color: var(--csw_purple);
+	color: #FFFFFF;
+}
+
+/* 카메라 화면: 비율을 고정해 켜고 끌 때 배치가 흔들리지 않게 합니다. */
+.camera_video {
+	aspect-ratio: 4 / 3;
+	object-fit: cover;
+	max-height: 65dvh;
+}
+
+/* 결과: 가운데 정렬 큰 글자로 멀리서도 읽히게 */
+.scanner_result {
+	padding: 2rem 1.5rem;
+	text-align: center;
+	font-size: 2rem;
+}
+
+/* 코드 직접 입력: 입력과 버튼을 한 줄로(좁으면 쌓입니다) */
+@media (min-width: 600px) {
+	.scanner_card .field:has(> input[type="text"]) {
+		max-width: 36rem;
+	}
+}
+
+/* 모바일 가로: 카메라가 화면 높이를 넘지 않게 */
+@media (orientation: landscape) and (max-height: 500px) {
+	.scanner_card {
+		padding: 1rem 1.25rem;
+	}
+	.camera_video {
+		aspect-ratio: 16 / 9;
+		max-height: 72dvh;
+	}
+	.scanner_result {
+		padding: 1.25rem;
+		font-size: 1.625rem;
 	}
 }

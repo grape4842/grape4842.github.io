@@ -1,0 +1,110 @@
+/* Material Design 3 (M3 Expressive) 전면 적용 레이어.
+   근거: https://m3.material.io/get-started 및 M3 foundations/styles/components.
+   씨앗 색은 브랜드 컬러 --csw_purple(#B03A9D, 관리자 변경 시 --qr_theme_base)이며
+   변경하지 않고 색 역할(primary/container/surface 등)로만 파생합니다.
+   최신 Galaxy(One UI 9 계열)의 떠 있는 알약형 하단 탭, 반투명 유리 질감,
+   굵은 슬라이더, 큰 둥근 모서리를 함께 반영합니다. */
+:root {
+	--md-sys-color-primary: var(--qr_theme_base);
+	--md-sys-color-on-primary: #FFFFFF;
+	--md-sys-color-primary-container: light-dark(color-mix(in srgb, var(--qr_theme_base) 16%, #FFFFFF), color-mix(in srgb, var(--qr_theme_base) 34%, #000000));
+	--md-sys-color-on-primary-container: light-dark(color-mix(in srgb, var(--qr_theme_base) 72%, #000000), #FFFFFF);
+	--md-sys-color-secondary-container: light-dark(color-mix(in srgb, var(--qr_theme_base) 10%, #FFFFFF), color-mix(in srgb, var(--qr_theme_base) 22%, #000000));
+	--md-sys-color-surface: light-dark(color-mix(in srgb, var(--qr_theme_base) 4%, #FFFFFF), #000000);
+	--md-sys-color-surface-container-lowest: light-dark(#FFFFFF, color-mix(in srgb, var(--qr_theme_base) 10%, #000000));
+	--md-sys-color-surface-container-low: light-dark(color-mix(in srgb, var(--qr_theme_base) 6%, #FFFFFF), color-mix(in srgb, var(--qr_theme_base) 14%, #000000));
+	--md-sys-color-surface-container: light-dark(color-mix(in srgb, var(--qr_theme_base) 8%, #FFFFFF), color-mix(in srgb, var(--qr_theme_base) 18%, #000000));
+	--md-sys-color-surface-container-high: light-dark(color-mix(in srgb, var(--qr_theme_base) 12%, #FFFFFF), color-mix(in srgb, var(--qr_theme_base) 24%, #000000));
+	--md-sys-color-surface-container-highest: light-dark(color-mix(in srgb, var(--qr_theme_base) 16%, #FFFFFF), color-mix(in srgb, var(--qr_theme_base) 32%, #000000));
+	--md-sys-color-on-surface: light-dark(color-mix(in srgb, var(--qr_theme_base) 12%, #000000), #FFFFFF);
+	--md-sys-color-on-surface-variant: light-dark(color-mix(in srgb, var(--qr_theme_base) 35%, #000000), color-mix(in srgb, var(--qr_theme_base) 30%, #FFFFFF));
+	--md-sys-color-outline: light-dark(color-mix(in srgb, var(--qr_theme_base) 45%, #000000), color-mix(in srgb, var(--qr_theme_base) 45%, #FFFFFF));
+	--md-sys-color-outline-variant: light-dark(color-mix(in srgb, var(--qr_theme_base) 22%, #FFFFFF), color-mix(in srgb, var(--qr_theme_base) 35%, #000000));
+	--md-sys-color-error: light-dark(#B3261E, #F2B8B5);
+	--md-sys-shape-corner-extra-small: 0.25rem;
+	--md-sys-shape-corner-small: 0.5rem;
+	--md-sys-shape-corner-medium: 0.75rem;
+	--md-sys-shape-corner-large: 1rem;
+	--md-sys-shape-corner-extra-large: 1.75rem;
+	--md-sys-shape-corner-full: 9999px;
+	--md-sys-elevation-1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px 1px rgba(0, 0, 0, 0.15);
+	--md-sys-elevation-2: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 6px 2px rgba(0, 0, 0, 0.15);
+	--md-sys-elevation-3: 0 4px 8px 3px rgba(0, 0, 0, 0.15), 0 1px 3px rgba(0, 0, 0, 0.3);
+	--md-sys-motion-easing-emphasized: cubic-bezier(0.2, 0, 0, 1);
+	--qr_page_bg: var(--md-sys-color-surface);
+	--qr_card_bg: var(--md-sys-color-surface-container-lowest);
+	--qr_card_radius: var(--md-sys-shape-corner-large);
+	--qr_card_shadow: var(--md-sys-elevation-1);
+}
+body { background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); }
+.app_header { background: color-mix(in srgb, var(--md-sys-color-surface) 82%, transparent); backdrop-filter: blur(1.25rem) saturate(1.4); -webkit-backdrop-filter: blur(1.25rem) saturate(1.4); }
+.app_main h1 { font-size: 2rem; line-height: 1.25; font-weight: 500; letter-spacing: 0; }
+.app_main h2 { font-size: 1.375rem; line-height: 1.27; font-weight: 500; }
+.lead { color: var(--md-sys-color-on-surface-variant); font-size: 1rem; line-height: 1.5; }
+/* 카드: M3 filled/elevated card, medium corner, tonal surface */
+.home_card, .settings_card, .admin_card, .pass_card, .scanner_card, .result_card, .calendar_card, .feature_section, .visitor_section, .stat_box, .label_card, .font_size_card {
+	background: var(--md-sys-color-surface-container-low);
+	border: 1px solid var(--md-sys-color-outline-variant);
+	border-radius: var(--md-sys-shape-corner-large);
+	box-shadow: none;
+}
+.home_card { transition: background-color 0.2s var(--md-sys-motion-easing-emphasized), transform 0.2s var(--md-sys-motion-easing-emphasized); }
+.home_card:active { transform: scale(0.98); background: var(--md-sys-color-surface-container); }
+.card_icon, .settings_item_icon, .app_icon_circle { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); border-radius: var(--md-sys-shape-corner-full); }
+/* 버튼: M3 filled / filled-tonal / outlined, full corner, 48dp 터치 */
+.primary_button, .row_button_accent { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); border: 0; border-radius: var(--md-sys-shape-corner-full); min-height: 3rem; padding: 0.75rem 1.5rem; font-weight: 500; box-shadow: var(--md-sys-elevation-1); }
+.secondary_button, .row_button { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-primary-container); border: 0; border-radius: var(--md-sys-shape-corner-full); min-height: 3rem; padding: 0.75rem 1.5rem; font-weight: 500; }
+.danger_button, .row_button_danger { background: var(--md-sys-color-error); color: light-dark(#FFFFFF, #601410); border: 0; border-radius: var(--md-sys-shape-corner-full); min-height: 3rem; }
+.button_row { background: color-mix(in srgb, var(--md-sys-color-surface-container) 88%, transparent); backdrop-filter: blur(1.25rem); -webkit-backdrop-filter: blur(1.25rem); border-radius: var(--md-sys-shape-corner-extra-large); box-shadow: var(--md-sys-elevation-2); }
+/* 하단 내비게이션: M3 navigation bar + Galaxy 떠 있는 알약형, 유리 질감 */
+.menu_nav { background: color-mix(in srgb, var(--md-sys-color-surface-container) 86%, transparent); backdrop-filter: blur(1.5rem) saturate(1.5); -webkit-backdrop-filter: blur(1.5rem) saturate(1.5); border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--md-sys-shape-corner-full); box-shadow: var(--md-sys-elevation-2); margin-bottom: calc(0.75rem + env(safe-area-inset-bottom)); }
+.menu_link { color: var(--md-sys-color-on-surface-variant); border-radius: var(--md-sys-shape-corner-full); font-weight: 500; }
+.menu_link[aria-current="page"] { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-primary-container); }
+@media (min-width: 600px) { .menu_nav { border-radius: var(--md-sys-shape-corner-extra-large); } }
+/* 입력: M3 outlined text field, small corner, 56dp */
+input[type="text"], input[type="email"], input[type="password"], input[type="tel"], input[type="number"], input[type="date"], input[type="search"], select, textarea {
+	background: var(--md-sys-color-surface-container-lowest);
+	border: 1px solid var(--md-sys-color-outline);
+	border-radius: var(--md-sys-shape-corner-small);
+	min-height: 3.5rem;
+	padding: 1rem;
+	color: var(--md-sys-color-on-surface);
+}
+input:focus, select:focus, textarea:focus { border-color: var(--md-sys-color-primary); border-width: 2px; outline: none; }
+:focus-visible { outline: 3px solid var(--md-sys-color-primary); outline-offset: 2px; }
+/* 선택 컨트롤: M3 checkbox/radio/switch/chip, primary 채움 */
+input[type="checkbox"], input[type="radio"] { accent-color: var(--md-sys-color-primary); width: 1.25rem; height: 1.25rem; }
+.choice_item, .settings_option, .stamp_chip, .status_chip, .preview_chip, .weekday_item, .scanner_mode_option {
+	background: var(--md-sys-color-surface-container-low);
+	border: 1px solid var(--md-sys-color-outline-variant);
+	border-radius: var(--md-sys-shape-corner-small);
+}
+.choice_item:has(input:checked), .settings_option:has(input:checked), .weekday_item:has(input:checked), .scanner_mode_option:has(input:checked) {
+	background: var(--md-sys-color-secondary-container);
+	border-color: transparent;
+	color: var(--md-sys-color-on-primary-container);
+}
+/* 슬라이더: Galaxy 굵은 트랙 */
+input[type="range"] { accent-color: var(--md-sys-color-primary); height: 2.75rem; }
+input[type="range"]::-webkit-slider-runnable-track { height: 1rem; border-radius: var(--md-sys-shape-corner-full); background: var(--md-sys-color-surface-container-highest); }
+input[type="range"]::-webkit-slider-thumb { width: 1.5rem; height: 1.5rem; margin-top: -0.25rem; border-radius: var(--md-sys-shape-corner-full); background: var(--md-sys-color-primary); }
+input[type="range"]::-moz-range-track { height: 1rem; border-radius: var(--md-sys-shape-corner-full); background: var(--md-sys-color-surface-container-highest); }
+input[type="range"]::-moz-range-thumb { width: 1.5rem; height: 1.5rem; border: 0; border-radius: var(--md-sys-shape-corner-full); background: var(--md-sys-color-primary); }
+/* 리스트·표·탭: M3 list / segmented button */
+.settings_item, .admin_list_item, .result_list li { border-bottom: 1px solid var(--md-sys-color-outline-variant); min-height: 3.5rem; }
+.admin_tabs { background: var(--md-sys-color-surface-container); border-radius: var(--md-sys-shape-corner-full); padding: 0.25rem; }
+.admin_tabs button, .admin_tabs a { border-radius: var(--md-sys-shape-corner-full); min-height: 3rem; }
+.visitor_table th { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+.visitor_table td, .visitor_table th { border-color: var(--md-sys-color-outline-variant); }
+.table_wrap { border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--md-sys-shape-corner-medium); }
+/* 다이얼로그: M3 extra-large corner, elevation 3 */
+dialog, .admin_dialog { background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface); border: 0; border-radius: var(--md-sys-shape-corner-extra-large); box-shadow: var(--md-sys-elevation-3); padding: 1.5rem; }
+dialog::backdrop { background: rgba(0, 0, 0, 0.4); }
+/* 달력·도장·QR */
+.calendar_day { border-radius: var(--md-sys-shape-corner-full); }
+.calendar_day_attended { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+.qr_canvas, .qr_canvas_large, .camera_video { border-radius: var(--md-sys-shape-corner-large); }
+.season_band { border-radius: var(--md-sys-shape-corner-large); overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+@media (forced-colors: active) { .home_card, .settings_card, .admin_card, .menu_nav, dialog { border: 1px solid CanvasText; } }
+@media print { .menu_nav { display: none; } }

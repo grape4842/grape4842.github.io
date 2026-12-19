@@ -13,6 +13,7 @@
 		<link rel="stylesheet" href="../../root/root.css">
 		<link rel="stylesheet" href="css/common.css">
 		<link rel="stylesheet" href="css/pages.css">
+		<link rel="stylesheet" href="css/material.css">
 	</head>
 	<body data-current-page="home">
 	<noscript><p>이 서비스는 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 허용해 주세요.</p></noscript>
@@ -21,22 +22,23 @@
 		<main id="main" class="content_width app_main" tabindex="-1">
 			<!-- 첫 화면 문구는 이 파일에서 바로 고치면 됩니다. -->
 			<h1 data-i18n="home_title">QR 출석 시제품</h1>
-			<p class="lead" data-i18n="home_lead">식구 패스, 현장 스캐너, 관리자 명단을 한눈에 보여 주는 시제품입니다.</p>
+			<p class="lead" data-i18n="home_lead">내 출석 QR, QR 스캔, 출석 관리을 한눈에 보여 주는 시제품입니다.</p>
+			<p class="cheonryeok_line" data-cheonryeok role="status"></p>
 			<img class="home_hero" src="../../FFWPU/img/cwg_bg1.webp" alt="천원궁 전경" width="1200" height="675">
 			<div class="card_grid">
 				<a class="home_card" href="visitor.html">
 					<svg class="material_symbol card_icon" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M367-527q-47-47-47-113t47-113q47-47 113-47t113 47q47 47 47 113t-47 113q-47 47-113 47t-113-47ZM160-240v-32q0-34 17.5-62.5T224-378q62-31 126-46.5T480-440q66 0 130 15.5T736-378q29 15 46.5 43.5T800-272v32q0 33-23.5 56.5T720-160H240q-33 0-56.5-23.5T160-240Z"/></svg>
-					<span class="home_card_title" data-i18n="menu_visitor">방문자 패스</span>
+					<span class="home_card_title" data-i18n="menu_visitor">내 출석 QR</span>
 					<span data-i18n="home_visitor_desc">예배당 입구에서 보여 주실 QR과 출석 도장을 확인합니다.</span>
 				</a>
 				<a class="home_card" href="scanner.html">
 					<svg class="material_symbol card_icon" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M120-680q-17 0-28.5-11.5T80-720v-120q0-17 11.5-28.5T120-880h120q17 0 28.5 11.5T280-840q0 17-11.5 28.5T240-800h-80v80q0 17-11.5 28.5T120-680Zm0 600q-17 0-28.5-11.5T80-120v-120q0-17 11.5-28.5T120-280q17 0 28.5 11.5T160-240v80h80q17 0 28.5 11.5T280-120q0 17-11.5 28.5T240-80H120Zm600 0q-17 0-28.5-11.5T680-120q0-17 11.5-28.5T720-160h80v-80q0-17 11.5-28.5T840-280q17 0 28.5 11.5T880-240v120q0 17-11.5 28.5T840-80H720Zm91.5-611.5Q800-703 800-720v-80h-80q-17 0-28.5-11.5T680-840q0-17 11.5-28.5T720-880h120q17 0 28.5 11.5T880-840v120q0 17-11.5 28.5T840-680q-17 0-28.5-11.5ZM700-200v-60h60v60h-60Zm0-120v-60h60v60h-60Zm-60 60v-60h60v60h-60Zm-60 60v-60h60v60h-60Zm-60-60v-60h60v60h-60Zm120-120v-60h60v60h-60Zm-60 60v-60h60v60h-60Zm-60-60v-60h60v60h-60Zm40-140q-17 0-28.5-11.5T520-560v-160q0-17 11.5-28.5T560-760h160q17 0 28.5 11.5T760-720v160q0 17-11.5 28.5T720-520H560ZM240-200q-17 0-28.5-11.5T200-240v-160q0-17 11.5-28.5T240-440h160q17 0 28.5 11.5T440-400v160q0 17-11.5 28.5T400-200H240Zm0-320q-17 0-28.5-11.5T200-560v-160q0-17 11.5-28.5T240-760h160q17 0 28.5 11.5T440-720v160q0 17-11.5 28.5T400-520H240Zm20 260h120v-120H260v120Zm0-320h120v-120H260v120Zm320 0h120v-120H580v120Z"/></svg>
-					<span class="home_card_title" data-i18n="menu_scanner">현장 스캐너</span>
+					<span class="home_card_title" data-i18n="menu_scanner">QR 스캔</span>
 					<span data-i18n="home_scanner_desc">QR을 읽어 출석을 확인합니다. 시험 스캔도 할 수 있습니다.</span>
 				</a>
 				<a class="home_card" href="admin.html">
 					<svg class="material_symbol card_icon" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M40-272q0-34 17.5-62.5T104-378q62-31 126-46.5T360-440q66 0 130 15.5T616-378q29 15 46.5 43.5T680-272v32q0 33-23.5 56.5T600-160H120q-33 0-56.5-23.5T40-240v-32Zm698 112q11-18 16.5-38.5T760-240v-40q0-44-24.5-84.5T666-434q51 6 96 20.5t84 35.5q36 20 55 44.5t19 53.5v40q0 33-23.5 56.5T840-160H738ZM247-527q-47-47-47-113t47-113q47-47 113-47t113 47q47 47 47 113t-47 113q-47 47-113 47t-113-47Zm466 0q-47 47-113 47-11 0-28-2.5t-28-5.5q27-32 41.5-71t14.5-81q0-42-14.5-81T544-792q14-5 28-6.5t28-1.5q66 0 113 47t47 113q0 66-47 113Z"/></svg>
-					<span class="home_card_title" data-i18n="menu_admin">관리자 명단</span>
+					<span class="home_card_title" data-i18n="menu_admin">출석 관리</span>
 					<span data-i18n="home_admin_desc">명단, 통계, 미출석자, 주간 출석표와 승인 절차를 확인합니다.</span>
 				</a>
 				<a class="home_card" href="settings.html">
@@ -44,7 +46,7 @@
 					<span class="home_card_title" data-i18n="menu_settings">설정</span>
 					<span data-i18n="home_settings_desc">언어, 글자 크기, 화면 모드를 바꿉니다.</span>
 				</a>
-				<a class="home_card" href="field.html"><span class="home_card_title">현장 기능</span><span>고정 장소 QR, 키오스크, 전화번호 체크인, 큰 글씨 안내를 확인합니다.</span></a>
+				<a class="home_card" href="field.html"><span class="home_card_title" data-i18n="home_field">현장 도구</span><span data-i18n="home_field_desc">고정 장소 QR과 큰 글씨 안내를 확인합니다.</span></a>
 			</div>
 		</main>
 		<!-- 공통 푸터 자리: 실제 마크업은 js/include.js 한 곳에 있습니다. -->

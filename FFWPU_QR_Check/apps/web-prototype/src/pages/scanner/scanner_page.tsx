@@ -87,7 +87,7 @@ export function ScannerPage() {
   }
 
   return (
-    <div className="page">
+    <div className="page scanner_page">
       <h1>현장 스캐너</h1>
       <div className={resolved.target ? "scanner_banner" : "scanner_banner scanner_banner_none"} role="status">
         <p className="scanner_banner_label">이 단말이 지금 출석으로 인정하는 행사</p>

@@ -12,6 +12,7 @@
 		<link rel="stylesheet" href="../../root/root.css">
 		<link rel="stylesheet" href="css/common.css">
 		<link rel="stylesheet" href="css/pages.css">
+		<link rel="stylesheet" href="css/material.css">
 	</head>
 	<body data-current-page="settings">
 	<noscript><p>이 서비스는 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 허용해 주세요.</p></noscript>
@@ -34,14 +35,13 @@
 				</div>
 				<div class="settings_card font_size_card">
 					<p class="font_size_hint" data-i18n="settings_font_hint">100%부터 175%까지 5%씩 조절할 수 있습니다.</p>
-					<div class="font_stepper">
-						<button type="button" class="stepper_button" id="font_minus" aria-label="글자 크기 5% 줄이기" data-i18n-aria="settings_font_minus"><svg class="material_symbol" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M200-440h560v80H200Z"/></svg></button>
-						<span class="font_percent">
-							<label class="a11y-txt" for="font_percent_input" data-i18n="settings_font_input">글자 크기 퍼센트</label>
-							<input type="number" id="font_percent_input" name="font_percent" min="100" max="175" step="5" inputmode="numeric" autocomplete="off">
-							<span aria-hidden="true">%</span>
-						</span>
-						<button type="button" class="stepper_button" id="font_plus" aria-label="글자 크기 5% 키우기" data-i18n-aria="settings_font_plus"><svg class="material_symbol" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M440-200v-240H200v-80h240v-240h80v240h240v80H520v240Z"/></svg></button>
+					<div class="font_slider_row">
+						<label for="font_percent_slider" data-i18n="settings_font">글자 크기</label>
+						<input type="range" id="font_percent_slider" name="font_percent" min="100" max="175" step="5" value="100" aria-describedby="font_percent_value">
+						<output id="font_percent_value" for="font_percent_slider">100%</output>
+					</div>
+					<div class="button_row">
+						<button type="button" class="secondary_button" id="font_reset" data-i18n="font_reset">글자 크기 초기화</button>
 					</div>
 					<p class="font_preview" data-i18n="settings_font_preview">미리 보기: 천원궁 천승대교회 예배 안내</p>
 				</div>

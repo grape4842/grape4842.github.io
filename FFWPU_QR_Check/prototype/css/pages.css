@@ -47,7 +47,7 @@
 	margin: 1.5rem auto;
 	padding: 2rem 1.5rem;
 	text-align: center;
-	background: var(--high_variable_purple);
+	background: var(--qr_theme_tint);
 	color: var(--invert_pure_mono);
 	border-radius: 2rem;
 	box-shadow: var(--qr_card_shadow);
@@ -127,7 +127,7 @@
 	margin: 1rem 0;
 	padding: 1.5rem;
 	border-radius: var(--qr_card_radius);
-	background: var(--high_variable_purple);
+	background: var(--qr_theme_tint);
 	color: var(--invert_pure_mono);
 	box-shadow: var(--qr_card_shadow);
 	font-size: 1.25rem;
@@ -160,11 +160,10 @@
 	border-bottom: none;
 }
 
-/* 헤더 셀: 테마 컬러(--default_purple #6600AA)를 옅게 한
-   --high_variable_purple(밝게 #EEDDFF, 어둡게 #220033) 배경.
+/* 헤더 셀: 테마 컬러 --csw_purple(#B03A9D)를 옅게 한 색 배경.
    글자는 --invert_pure_mono로, 대비는 밝게 16.42:1, 어둡게 18.82:1입니다. */
 .visitor_table thead th {
-	background: var(--high_variable_purple);
+	background: var(--qr_theme_tint);
 	color: var(--invert_pure_mono);
 	font-size: 1rem;
 	letter-spacing: 0;
@@ -205,17 +204,22 @@
 }
 .calendar_table {
 	width: 100%;
+	table-layout: fixed;
 	border-collapse: collapse;
 	text-align: center;
 }
 .calendar_table th {
-	background: var(--high_variable_purple);
+	background: var(--qr_theme_tint);
 	color: var(--invert_pure_mono);
 	padding: 0.5rem 0;
 }
 .calendar_day {
 	position: relative;
-	height: 4rem;
+	width: calc(100% / 7);
+	height: 4.5rem;
+	max-height: 4.5rem;
+	overflow: hidden;
+	box-sizing: border-box;
 	vertical-align: top;
 	padding: 0.25rem;
 }
@@ -227,7 +231,6 @@
 	width: 2.25rem;
 	height: 2.25rem;
 	color: var(--qr_stamp_color);
-	transform: rotate(-8deg);
 }
 .calendar_badge {
 	position: absolute;
@@ -235,7 +238,7 @@
 	right: 0.25rem;
 	min-width: 1.5rem;
 	border-radius: var(--qr_chip_radius);
-	background: var(--default_purple);
+	background: var(--qr_theme_strong);
 	color: var(--pure_white);
 	font-weight: 700;
 }
@@ -253,4 +256,378 @@
 	flex-wrap: wrap;
 	gap: 0.75rem;
 	margin: 1.5rem 0;
+}
+
+/* 카드 최소 너비가 본문보다 커지지 않게 합니다.
+   글자 크기를 크게 키워도 카드가 화면 밖으로 나가지 않습니다. */
+.card_grid {
+	grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+}
+@media (min-width: 840px) {
+	.card_grid {
+		grid-template-columns: repeat(2, 1fr);
+	}
+}
+@media (min-width: 1200px) {
+	.card_grid {
+		grid-template-columns: repeat(3, 1fr);
+	}
+}
+
+/* 천력·밝기 안내 */
+.cheonryeok_line {
+	font-weight: 700;
+	color: var(--placeholder);
+}
+.boost_note {
+	color: var(--placeholder);
+	overflow-wrap: anywhere;
+}
+
+/* 방문자 추가 섹션: 축복·구역, 가족 동반, 내 정보 찾기, 패스 옮기기, 생체인증 */
+.visitor_section {
+	margin: 1.5rem 0;
+	padding: 1.25rem;
+	border-radius: var(--qr_card_radius);
+	background: var(--qr_card_bg);
+	color: var(--invert_pure_mono);
+	box-shadow: var(--qr_card_shadow);
+}
+.visitor_section h2 {
+	margin-top: 0;
+}
+.choice_fieldset {
+	border: 0;
+	margin: 1rem 0;
+	padding: 0;
+}
+.choice_list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+}
+.choice_item {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	min-height: 3rem;
+	padding: 0.5rem 1rem;
+	border-radius: var(--qr_chip_radius);
+	background: var(--qr_page_bg);
+	cursor: pointer;
+}
+.choice_item:has(input:checked) {
+	background: var(--qr_theme_tint);
+}
+.choice_item:has(input:focus-visible) {
+	outline: 3px solid var(--focus_ring);
+	outline-offset: 2px;
+}
+.choice_item input {
+	flex: none;
+	width: 1.5rem;
+	height: 1.5rem;
+	margin: 0;
+}
+.field_hint {
+	color: var(--placeholder);
+}
+.claim_code {
+	font-size: 2rem;
+	font-weight: 700;
+	letter-spacing: 0.25rem;
+	text-align: center;
+	overflow-wrap: anywhere;
+}
+.claim_code:empty {
+	display: none;
+}
+
+/* 초기 도장(로고 이미지): 달력과 도장 고르기에서 동그랗게 보여 줍니다. */
+.stamp_mark_logo {
+	border-radius: 50%;
+	object-fit: cover;
+}
+.calendar_day_attended .stamp_mark_logo {
+	width: 2.25rem;
+	height: 2.25rem;
+}
+.stamp_chip .stamp_mark_logo {
+	width: 1.75rem;
+	height: 1.75rem;
+}
+
+/* 큰 글자(125% 이상) 1열 재배치: 카드·버튼·선택지를 한 열로 쌓아
+   글자가 잘리거나 화면 밖으로 나가지 않게 합니다. */
+html[data-font-large="true"] .card_grid {
+	grid-template-columns: 1fr;
+}
+html[data-font-large="true"] .pass_actions,
+html[data-font-large="true"] .button_row {
+	flex-direction: column;
+	align-items: stretch;
+}
+html[data-font-large="true"] .pass_actions .btn,
+html[data-font-large="true"] .button_row .primary_button,
+html[data-font-large="true"] .button_row .secondary_button {
+	width: 100%;
+}
+html[data-font-large="true"] .choice_list,
+html[data-font-large="true"] .radio_group {
+	flex-direction: column;
+	align-items: stretch;
+}
+html[data-font-large="true"] .calendar_day {
+	height: auto;
+	max-height: none;
+}
+html[data-font-large="true"] .settings_item {
+	flex-wrap: wrap;
+}
+@media (prefers-reduced-motion: reduce) {
+	.home_card {
+		transition: none;
+	}
+}
+
+/* ===== 2026-12-19 화면별 레이아웃 리메이크 =====
+   첫 화면은 QR 제시(내 출석 QR)와 QR 스캔이 주인공이라 크게, 나머지는 작게.
+   방문자 패스는 QR이 가장 크게 보이게 합니다. 기능·옵션값 무변경. */
+
+/* 천력 안내: 칩으로 */
+.cheonryeok_line:not(:empty) {
+	display: inline-block;
+	margin: 0 0 1rem;
+	padding: 0.375rem 1rem;
+	border-radius: var(--qr_chip_radius);
+	background: var(--qr_theme_tint);
+	color: var(--qr_theme_on_tint);
+}
+
+/* 첫 화면 대표 이미지: 둥근 카드 비율로 잘라 제목 아래에 둡니다. */
+.home_hero {
+	aspect-ratio: 21 / 9;
+	object-fit: cover;
+	border-radius: var(--qr_card_radius);
+	margin-bottom: 1.25rem;
+}
+@media (max-width: 37.5rem) {
+	.home_hero {
+		aspect-ratio: 16 / 9;
+	}
+}
+
+/* 첫 화면 카드: 아이콘 칩 + 제목 + 설명. QR 제시·스캔 카드가 한 단계 큽니다. */
+.home_card {
+	display: flex;
+	flex-direction: column;
+	gap: 0.375rem;
+	min-height: 0;
+	padding: 1.5rem;
+}
+.home_card .card_icon {
+	width: 2rem;
+	height: 2rem;
+	padding: 0.75rem;
+	margin-bottom: 0.5rem;
+	border-radius: 50%;
+	background: var(--qr_theme_tint);
+	color: var(--qr_theme_on_tint);
+	box-sizing: content-box;
+}
+.home_card_title {
+	margin-bottom: 0;
+}
+.home_card > span:last-child {
+	color: var(--placeholder);
+}
+/* 내 출석 QR: 브랜드 컬러 카드(흰 글자 5.33:1) */
+.card_grid .home_card:first-child {
+	background: var(--csw_purple);
+	color: #FFFFFF;
+}
+.card_grid .home_card:first-child .card_icon {
+	background: #FFFFFF;
+	color: var(--csw_purple);
+}
+.card_grid .home_card:first-child > span:last-child {
+	color: #FFFFFF;
+}
+/* QR 스캔: 브랜드 옅은 단계 카드(어두운 글자 5.6:1 이상) */
+.card_grid .home_card:nth-child(2) {
+	background: var(--qr_theme_tint_strong, var(--qr_theme_tint));
+	color: var(--qr_theme_on_tint);
+}
+.card_grid .home_card:nth-child(2) .card_icon {
+	background: var(--qr_card_bg);
+	color: var(--qr_theme_on_tint);
+}
+.card_grid .home_card:nth-child(2) > span:last-child {
+	color: var(--qr_theme_on_tint);
+}
+/* 넓은 화면: 위 줄 QR 제시·스캔 2장, 아래 줄 나머지 3장 */
+@media (min-width: 840px) {
+	.card_grid {
+		grid-template-columns: repeat(6, 1fr);
+	}
+	.card_grid .home_card {
+		grid-column: span 2;
+	}
+	.card_grid .home_card:first-child,
+	.card_grid .home_card:nth-child(2) {
+		grid-column: span 3;
+		padding: 2rem;
+	}
+	.card_grid .home_card:first-child .home_card_title,
+	.card_grid .home_card:nth-child(2) .home_card_title {
+		font-size: 1.625rem;
+	}
+}
+
+/* 방문자 패스: 흰 카드에 브랜드 띠, 이름과 QR을 가장 크게 */
+.pass_card {
+	max-width: 30rem;
+	padding: 0 1.5rem 2rem;
+	background: var(--qr_card_bg);
+	border-top: 0.75rem solid var(--csw_purple);
+	overflow: hidden;
+}
+.pass_org {
+	margin-top: 1.5rem;
+	color: var(--qr_theme_on_tint);
+	letter-spacing: 0;
+}
+.pass_name {
+	font-size: 2.25rem;
+}
+#pass_qr {
+	width: min(22rem, 100%);
+	border: 2px solid var(--qr_line);
+	box-shadow: none;
+}
+.pass_meta {
+	color: var(--placeholder);
+	font-weight: 700;
+}
+/* 패스 아래 조작 버튼은 가운데 모아 엄지 영역에 둡니다. */
+.pass_actions {
+	justify-content: center;
+}
+
+/* 출석 달력: 날짜 칸 높이를 내용에 맞추고 머리글을 둥글게 */
+.calendar_day {
+	height: auto;
+	min-height: 3.75rem;
+}
+.calendar_table th:first-child {
+	border-top-left-radius: 1rem;
+	border-bottom-left-radius: 1rem;
+}
+.calendar_table th:last-child {
+	border-top-right-radius: 1rem;
+	border-bottom-right-radius: 1rem;
+}
+
+/* 명단 표: 격자선 없는 목록형. 머리글 고정, 이름 열 강조, 행 구분선만. */
+.table_wrap {
+	padding: 0;
+}
+.visitor_table {
+	min-width: 38rem;
+}
+.visitor_table th,
+.visitor_table td {
+	border-bottom: none;
+	border-top: 1px solid var(--qr_line);
+	padding: 0.875rem 1rem;
+}
+.visitor_table thead th {
+	position: sticky;
+	top: 0;
+	border-top: none;
+	z-index: 1;
+}
+.visitor_table tbody tr:hover {
+	background: var(--qr_theme_tint);
+}
+.visitor_table tbody td:first-child {
+	font-size: 1.125rem;
+	font-weight: 700;
+}
+
+/* 방문자 추가 구역 선택 칩 경계 */
+.visitor_section .choice_item {
+	border: 2px solid var(--qr_line);
+}
+.visitor_section .choice_item:has(input:checked) {
+	border-color: var(--csw_purple);
+}
+
+/* 모바일 가로: 패스와 QR이 화면 높이에 맞게 */
+@media (orientation: landscape) and (max-height: 500px) {
+	.pass_card {
+		max-width: 36rem;
+	}
+	#pass_qr {
+		width: min(16rem, 100%);
+	}
+	.home_hero {
+		aspect-ratio: 21 / 6;
+	}
+}
+
+/* 계절 테마 띠: 패스 카드 상단을 가로로 채우는 띠(관리자 season_band) */
+.season_band {
+	position: relative;
+	overflow: hidden;
+	margin: 0 -1.5rem 1rem;
+	min-height: 4.5rem;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+.season_band[hidden] {
+	display: none;
+}
+.season_band_image {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+.season_band_art,
+.season_band_art svg {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+.season_band_text {
+	position: relative;
+	margin: 0;
+	padding: 1rem 1.5rem;
+	font-size: 1.25rem;
+	font-weight: 700;
+	overflow-wrap: anywhere;
+}
+/* 띠 이미지 위 글자는 어두운 바탕을 깔아 대비를 지킵니다. */
+.season_band:has(.season_band_image) .season_band_text {
+	background: rgb(0 0 0 / 0.55);
+	color: #FFFFFF;
+	border-radius: var(--qr_chip_radius);
+}
+
+/* 행사 도장 이미지: 달력 칸 안에서 비율 그대로 보여 줍니다. */
+.calendar_day_attended .stamp_mark_image {
+	width: 2.25rem;
+	height: 2.25rem;
+	object-fit: contain;
+}
+
+/* 패스 온보딩 단계 목록 */
+.onboarding_steps {
+	margin: 0.5rem 0 1rem;
+	padding-left: 1.5rem;
+	line-height: 1.7;
 }

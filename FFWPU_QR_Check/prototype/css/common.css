@@ -24,6 +24,18 @@
 	--qr_card_shadow: 0 0.25rem 1.5rem rgba(0, 0, 0, 0.08);
 	--qr_card_shadow: light-dark(0 0.25rem 1.5rem rgba(0, 0, 0, 0.08), 0 0.25rem 1.5rem rgba(0, 0, 0, 0.5));
 	--qr_pressed_scale: 0.98;
+	/* 테마 컬러는 --csw_purple(#B03A9D)을 변경하지 않고 그대로 씁니다.
+	   흰 글자와 5.33:1로 4.5:1 이상입니다. */
+	/* 테마 색상 하나(--qr_theme_base)를 기준으로 밝기 단계를 자동 계산합니다.
+	   관리자가 관리자 화면에서 색을 바꾸면 이 값 하나만 바뀌고 전체 UI에 반영됩니다.
+	   기본값은 브랜드 컬러 --csw_purple(#B03A9D)입니다. */
+	--qr_theme_base: var(--csw_purple);
+	--qr_theme: var(--qr_theme_base);
+	--qr_theme_strong: var(--qr_theme_base);
+	--qr_theme_dark: color-mix(in srgb, var(--qr_theme_base) 78%, #000000);
+	--qr_theme_light: color-mix(in srgb, var(--qr_theme_base) 62%, #FFFFFF);
+	--qr_theme_tint: light-dark(color-mix(in srgb, var(--qr_theme_base) 14%, #FFFFFF), color-mix(in srgb, var(--qr_theme_base) 28%, #000000));
+	--qr_theme_on_tint: light-dark(var(--qr_theme_base), #FFFFFF);
 }
 
 /* 설정 화면의 화면 모드: 기존 light-dark() 색이 이 값을 따릅니다. */
@@ -55,12 +67,25 @@ body {
    여기서 더하지 않습니다. 너비를 바꾸려면 root/root.css 를 고치세요. */
 
 /* .a11y-txt 는 root/root.css 에 이미 있습니다. */
+/* 스크린리더 라이브 안내(announcer)는 root.css 없이 열어도 보이지 않게 합니다. */
+#sr_announcer_polite,
+#sr_announcer_assertive {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+}
 
 .skip_link {
 	position: absolute;
 	left: 1rem;
 	top: -4rem;
-	background: var(--default_purple);
+	background: var(--qr_theme_strong);
 	color: var(--pure_white);
 	padding: 0.75rem 1rem;
 	border-radius: var(--qr_chip_radius);
@@ -152,13 +177,16 @@ html[data-strong-focus="true"] :focus-visible {
 }
 
 .menu_link[aria-current="page"] {
-	background: var(--high_variable_purple);
-	color: var(--high_variable_invert_purple);
+	background: var(--qr_theme_tint);
+	color: var(--qr_theme_on_tint);
 }
 
-/* 큰 제목 영역: One UI의 큰 제목과 넉넉한 위 여백 */
+/* 기본 레이아웃: One UI Basic layout 문서 반영
+   위쪽은 보는 영역(넓은 여백, 가운데 정렬 제목, 터치 요소 배제),
+   아래쪽은 인터랙션 영역(관련 요소를 포커스 블록으로 묶음)입니다.
+   https://developer.samsung.com/one-ui/layout/basic.html */
 .app_main {
-	padding-top: 1.5rem;
+	padding-top: 2.5rem;
 	padding-bottom: 3rem;
 }
 
@@ -168,6 +196,12 @@ html[data-strong-focus="true"] :focus-visible {
 	line-height: 1.5;
 	font-weight: 700;
 	letter-spacing: 0;
+	text-align: center;
+}
+
+.app_main .lead,
+.app_main .status_line {
+	text-align: center;
 }
 
 .app_main h2 {
@@ -262,7 +296,7 @@ html[data-strong-focus="true"] :focus-visible {
 }
 
 .field input[type="checkbox"]:checked {
-	background: var(--default_purple);
+	background: var(--qr_theme_strong);
 	border-color: var(--placeholder);
 }
 
@@ -292,9 +326,9 @@ html[data-strong-focus="true"] :focus-visible {
 }
 
 .primary_button {
-	background: var(--default_purple);
+	background: var(--qr_theme_strong);
 	color: var(--pure_white);
-	border: 2px solid var(--default_purple);
+	border: 2px solid var(--qr_theme_strong);
 	box-shadow: var(--qr_card_shadow);
 }
 
@@ -409,8 +443,8 @@ html[data-reduce-motion="true"] * {
 	width: 3rem;
 	height: 3rem;
 	border-radius: 50%;
-	background: var(--high_variable_purple);
-	color: var(--high_variable_invert_purple);
+	background: var(--qr_theme_tint);
+	color: var(--qr_theme_on_tint);
 }
 .settings_item_text {
 	flex: 1 1 auto;
@@ -485,10 +519,9 @@ html[data-reduce-motion="true"] * {
 	width: 1.5rem;
 	height: 1.5rem;
 	margin: 0;
-	accent-color: var(--high_variable_invert_purple);
 }
 .settings_option:has(input:checked) {
-	background: var(--high_variable_purple);
+	background: var(--qr_theme_tint);
 }
 .settings_option:has(input:focus-visible) {
 	outline: 3px solid var(--focus_ring);
@@ -527,8 +560,8 @@ html[data-reduce-motion="true"] * {
 	justify-content: center;
 	border: 2px solid transparent;
 	border-radius: 1.25rem;
-	background: var(--high_variable_purple);
-	color: var(--high_variable_invert_purple);
+	background: var(--qr_theme_tint);
+	color: var(--qr_theme_on_tint);
 	cursor: pointer;
 	transition: transform 0.15s ease;
 }
@@ -590,5 +623,786 @@ html[data-reduce-motion="true"] * {
 	.settings_option:has(input:checked) {
 		outline: 3px solid Highlight;
 		outline-offset: -3px;
+	}
+}
+
+/* ===== One UI 커스텀: 모든 폼 요소와 화면 요소 =====
+   기본 브라우저 모양을 남기지 않습니다. 실제 input/button/select를 그대로
+   써서 키보드·스크린리더 동작은 유지하고 모양만 바꿉니다.
+   테마 컬러는 --csw_purple 기준입니다. */
+button,
+input,
+select,
+textarea {
+	font: inherit;
+	color: inherit;
+}
+
+button {
+	appearance: none;
+	-webkit-appearance: none;
+	border: 2px solid transparent;
+	border-radius: var(--qr_chip_radius);
+	background: var(--qr_theme_tint);
+	color: var(--qr_theme_on_tint);
+	min-height: 3.5rem;
+	padding: 0.75rem 1.5rem;
+	font-weight: 700;
+	cursor: pointer;
+	transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+button:active:not(:disabled) {
+	transform: scale(var(--qr_pressed_scale));
+}
+
+button:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled {
+	background: var(--qr_page_bg);
+	color: var(--placeholder);
+	border-color: var(--gray_line_color);
+	cursor: not-allowed;
+}
+
+input[type="text"],
+input[type="search"],
+input[type="number"],
+input[type="tel"],
+input[type="date"],
+input[type="time"],
+input[type="email"],
+input[type="password"],
+input:not([type]),
+select,
+textarea {
+	appearance: none;
+	-webkit-appearance: none;
+	width: 100%;
+	min-height: 3.5rem;
+	padding: 0.75rem 1.25rem;
+	border: 2px solid var(--gray_line_color);
+	border-radius: 1.25rem;
+	background: var(--qr_page_bg);
+	color: var(--invert_pure_mono);
+}
+
+select {
+	padding-right: 3rem;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath fill='%23B03A9D' d='M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-position: right 1rem center;
+	background-size: 1.5rem;
+}
+
+textarea {
+	min-height: 7rem;
+	resize: vertical;
+}
+
+input[type="color"] {
+	appearance: none;
+	-webkit-appearance: none;
+	width: 4rem;
+	height: 3.5rem;
+	padding: 0.25rem;
+	border: 2px solid var(--gray_line_color);
+	border-radius: 1.25rem;
+	background: var(--qr_card_bg);
+	cursor: pointer;
+}
+
+input[type="file"] {
+	width: 100%;
+	min-height: 3.5rem;
+	padding: 0.5rem;
+	border: 2px dashed var(--qr_theme);
+	border-radius: 1.25rem;
+	background: var(--qr_theme_tint);
+	color: var(--qr_theme_on_tint);
+}
+
+input[type="file"]::file-selector-button {
+	appearance: none;
+	border: none;
+	border-radius: var(--qr_chip_radius);
+	background: var(--qr_theme_strong);
+	color: var(--pure_white);
+	min-height: 2.75rem;
+	padding: 0.5rem 1.25rem;
+	margin-right: 0.75rem;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+input[type="range"] {
+	appearance: none;
+	-webkit-appearance: none;
+	width: 100%;
+	height: 0.5rem;
+	border-radius: var(--qr_chip_radius);
+	background: var(--qr_theme_tint);
+	cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+	appearance: none;
+	-webkit-appearance: none;
+	width: 1.75rem;
+	height: 1.75rem;
+	border-radius: 50%;
+	border: 3px solid var(--pure_white);
+	background: var(--qr_theme);
+	box-shadow: var(--qr_card_shadow);
+}
+
+input[type="range"]::-moz-range-thumb {
+	width: 1.75rem;
+	height: 1.75rem;
+	border-radius: 50%;
+	border: 3px solid var(--pure_white);
+	background: var(--qr_theme);
+	box-shadow: var(--qr_card_shadow);
+}
+
+/* 라디오: One UI 원형 선택 */
+input[type="radio"] {
+	appearance: none;
+	-webkit-appearance: none;
+	flex: none;
+	width: 1.75rem;
+	height: 1.75rem;
+	margin: 0;
+	border: 2px solid var(--placeholder);
+	border-radius: 50%;
+	background: var(--qr_card_bg);
+	position: relative;
+	cursor: pointer;
+	vertical-align: middle;
+}
+
+input[type="radio"]:checked {
+	border-color: var(--qr_theme);
+}
+
+input[type="radio"]:checked::after {
+	content: "";
+	position: absolute;
+	inset: 0.25rem;
+	border-radius: 50%;
+	background: var(--qr_theme);
+}
+
+/* 체크박스: 스위치가 아닌 곳은 One UI 둥근 체크 상자.
+   편의 설정 스위치(.field 안)는 기존 스위치 모양을 유지합니다. */
+input[type="checkbox"] {
+	appearance: none;
+	-webkit-appearance: none;
+	flex: none;
+	width: 1.75rem;
+	height: 1.75rem;
+	margin: 0;
+	border: 2px solid var(--placeholder);
+	border-radius: 0.5rem;
+	background: var(--qr_card_bg);
+	position: relative;
+	cursor: pointer;
+	vertical-align: middle;
+}
+
+input[type="checkbox"]:checked {
+	background: var(--qr_theme);
+	border-color: var(--qr_theme);
+}
+
+input[type="checkbox"]:checked::after {
+	content: "";
+	position: absolute;
+	left: 0.5rem;
+	top: 0.2rem;
+	width: 0.45rem;
+	height: 0.85rem;
+	border: solid var(--pure_white);
+	border-width: 0 3px 3px 0;
+	transform: rotate(45deg);
+}
+
+/* 스위치 복원: 설정 편의 항목은 알약 스위치 */
+.field input[type="checkbox"],
+.settings_switch_row input[type="checkbox"] {
+	width: 3.5rem;
+	height: 2rem;
+	border-radius: var(--qr_chip_radius);
+}
+
+.field input[type="checkbox"]::after,
+.settings_switch_row input[type="checkbox"]::after {
+	left: 0.25rem;
+	top: 50%;
+	width: 1.25rem;
+	height: 1.25rem;
+	border: none;
+	border-radius: 50%;
+	background: var(--placeholder);
+	transform: translateY(-50%);
+	transition: left 0.15s ease, background-color 0.15s ease;
+}
+
+.field input[type="checkbox"]:checked,
+.settings_switch_row input[type="checkbox"]:checked {
+	background: var(--qr_theme);
+	border-color: var(--qr_theme);
+}
+
+.field input[type="checkbox"]:checked::after,
+.settings_switch_row input[type="checkbox"]:checked::after {
+	left: 1.75rem;
+	background: var(--pure_white);
+}
+
+input[type="radio"]:disabled,
+input[type="checkbox"]:disabled {
+	border-color: var(--gray_line_color);
+	background: var(--qr_page_bg);
+	cursor: not-allowed;
+}
+
+/* 표 */
+table {
+	width: 100%;
+	border-collapse: separate;
+	border-spacing: 0;
+	background: var(--qr_card_bg);
+	border-radius: 1.25rem;
+	overflow: hidden;
+}
+
+th {
+	background: var(--qr_theme_tint);
+	color: var(--qr_theme_on_tint);
+	padding: 0.75rem 1rem;
+	text-align: left;
+}
+
+td {
+	padding: 0.75rem 1rem;
+	border-top: 1px solid var(--gray_line_color);
+}
+
+/* 대화상자 */
+dialog {
+	border: none;
+	border-radius: 1.75rem;
+	background: var(--qr_card_bg);
+	color: var(--invert_pure_mono);
+	padding: 1.5rem;
+	max-width: min(92dvw, 34rem);
+	box-shadow: var(--qr_card_shadow);
+}
+
+dialog::backdrop {
+	background: rgba(0, 0, 0, 0.45);
+}
+
+/* 펼침 */
+details {
+	background: var(--qr_card_bg);
+	border-radius: 1.25rem;
+	padding: 1rem 1.25rem;
+}
+
+summary {
+	font-weight: 700;
+	cursor: pointer;
+	min-height: 2.75rem;
+	list-style: none;
+}
+
+summary::-webkit-details-marker {
+	display: none;
+}
+
+/* 진행 막대 */
+progress {
+	appearance: none;
+	-webkit-appearance: none;
+	width: 100%;
+	height: 0.75rem;
+	border: none;
+	border-radius: var(--qr_chip_radius);
+	background: var(--qr_theme_tint);
+	overflow: hidden;
+}
+
+progress::-webkit-progress-bar {
+	background: var(--qr_theme_tint);
+}
+
+progress::-webkit-progress-value {
+	background: var(--qr_theme);
+	border-radius: var(--qr_chip_radius);
+}
+
+progress::-moz-progress-bar {
+	background: var(--qr_theme);
+	border-radius: var(--qr_chip_radius);
+}
+
+/* 강제 색상 모드: 커스텀 컨트롤도 구분되게 */
+@media (forced-colors: active) {
+	button,
+	input,
+	select,
+	textarea,
+	dialog,
+	details,
+	table {
+		border: 2px solid ButtonText;
+	}
+
+	input[type="radio"]:checked::after,
+	input[type="checkbox"]:checked::after {
+		background: Highlight;
+		border-color: Highlight;
+	}
+
+	input[type="checkbox"]:checked,
+	.field input[type="checkbox"]:checked {
+		background: Highlight;
+	}
+}
+
+/* 최신 One UI 반영: 떠 있는 알약형 하단 탭, 포커스 블록 카드,
+   라이트 연회색 배경/흰 카드, 다크 검정 배경/어두운 회색 카드.
+   근거: 삼성 One UI 디자인 가이드 PDF와 developer.samsung.com/one-ui.
+   브랜드 컬러 --csw_purple은 변경하지 않습니다. */
+.menu_nav {
+	bottom: calc(0.75rem + env(safe-area-inset-bottom));
+	border-radius: 2rem;
+	padding-left: 0.5rem;
+	padding-right: 0.5rem;
+}
+.menu_link {
+	border-radius: 1.5rem;
+}
+body {
+	padding-bottom: 7.5rem;
+}
+
+/* One UI 화면 크기 구간 (삼성 개발자 문서 large screen layout):
+   Compact <600dp 휴대폰: 하단 탭, 한 열.
+   Medium 600~839dp 폴더블·작은 태블릿: 옆 내비게이션 레일, 두 열.
+   Expanded 840dp 이상 태블릿·노트북·PC: 옆 내비게이션, 넓은 배치.
+   근거: developer.samsung.com/one-ui/largescreen-and-foldable/ */
+@media (min-width: 600px) {
+	.menu_nav {
+		left: 1rem;
+		right: auto;
+		top: 50%;
+		bottom: auto;
+		transform: translateY(-50%);
+		grid-template-columns: 1fr;
+		border-radius: 2rem;
+		padding: 0.5rem;
+	}
+	body {
+		padding-bottom: 2rem;
+		padding-left: 7rem;
+	}
+}
+@media (min-width: 840px) {
+	.app_main h1 {
+		font-size: 2.75rem;
+	}
+	.card_list, .home_cards, .settings_list {
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		gap: 1rem;
+		align-items: start;
+	}
+}
+@media (min-width: 1200px) {
+	.card_list, .home_cards {
+		grid-template-columns: repeat(3, 1fr);
+	}
+}
+
+/* One UI 가이드라인 전 장 반영 점검 (PDF 93쪽 전체 추출·검토):
+   구조: 보는 영역 위, 인터랙션 영역 아래. 포커스 블록 카드.
+   테마: 라이트 밝은 배경, 다크 검정 배경에 어두운 카드.
+   반응형: 폰·폴더블·태블릿·DeX 구간별 배치(위 구간 규칙).
+   여백: 좌우 24dp 이상. 썸네일 반경 26/20/12dp.
+   컴포넌트: 하단 바 최대 5개, 하단 내비게이션, 플랫/컨테인드 버튼 혼용 금지,
+   다이얼로그는 아래에서, 리스트 제목 한 줄, 검색, 진행 표시, 토스트.
+   모션: 아래에서 위로, 눌림 반응. 접근성: 대비 4.5:1 이상, 색만으로 구분 금지. */
+:root {
+	--qr_card_radius: 1.625rem;
+}
+dialog {
+	border-radius: 1.625rem 1.625rem 0 0;
+	margin-top: auto;
+	margin-bottom: 0;
+	max-width: min(100%, 37.5rem);
+}
+@media (min-width: 840px) {
+	dialog {
+		border-radius: 1.625rem;
+		margin: auto;
+	}
+}
+
+/* ===== 브랜드 컬러 중심 밝기 단계와 크기 구간 최종 정리 =====
+   중심 색상은 --csw_purple(#B03A9D) 하나입니다. 브랜드 컬러 자체는
+   바꾸지 않고, 흰색·검정과 섞어 밝기만 바꾼 단계만 씁니다.
+   One UI 색상 카테고리(가이드 62쪽)에 맞춘 역할:
+   주요 색상 = 브랜드 컬러 그대로(선택 항목, 주요 버튼, 입력 강조),
+   어두운 주요 색상 = 밝기를 낮춘 단계(라이트 모드 글자 버튼·선택 글자),
+   제어 활성화 색상 = 브랜드 컬러(체크박스·라디오·스위치),
+   다크 모드에서는 밝기를 높인 단계를 글자·제어에 씁니다. */
+:root {
+	--qr_theme: var(--csw_purple);
+	--qr_theme_dark: color-mix(in srgb, var(--csw_purple) 78%, #000000);
+	--qr_theme_light: color-mix(in srgb, var(--csw_purple) 65%, #FFFFFF);
+	--qr_theme_tint: light-dark(color-mix(in srgb, var(--csw_purple) 8%, #FFFFFF), color-mix(in srgb, var(--csw_purple) 35%, #000000));
+	--qr_theme_tint_strong: light-dark(color-mix(in srgb, var(--csw_purple) 22%, #FFFFFF), color-mix(in srgb, var(--csw_purple) 50%, #000000));
+	--qr_theme_on_tint: light-dark(var(--qr_theme_dark), #FFFFFF);
+	--qr_page_bg: light-dark(color-mix(in srgb, var(--csw_purple) 4%, #FFFFFF), #000000);
+	--qr_card_bg: light-dark(#FFFFFF, color-mix(in srgb, var(--csw_purple) 14%, #000000));
+	--qr_line: light-dark(color-mix(in srgb, var(--csw_purple) 22%, #FFFFFF), color-mix(in srgb, var(--csw_purple) 35%, #000000));
+}
+/* 주요 버튼은 브랜드 컬러 그대로, 흰 글자와 5.33:1입니다. */
+.primary_button {
+	background: var(--qr_theme);
+	border-color: var(--qr_theme);
+}
+/* 글자로 쓰는 테마 색은 밝기 단계로 대비 4.5:1 이상을 지킵니다. */
+.settings_item_icon,
+.stepper_button,
+button {
+	color: var(--qr_theme_on_tint);
+}
+input[type="radio"]:checked,
+input[type="checkbox"]:checked,
+.field input[type="checkbox"]:checked,
+.settings_switch_row input[type="checkbox"]:checked {
+	background: var(--qr_theme);
+	border-color: var(--qr_theme);
+}
+input[type="radio"]:checked {
+	background: var(--qr_card_bg);
+}
+input[type="radio"]:checked::after {
+	background: var(--qr_theme);
+}
+:focus-visible {
+	outline-color: var(--qr_theme);
+}
+/* 입력 요소가 부모 너비를 넘지 않게 합니다(관리자 화면 모바일 넘침 수정). */
+input,
+select,
+textarea,
+button {
+	max-width: 100%;
+	min-width: 0;
+}
+.field,
+.settings_option_label,
+.font_percent {
+	min-width: 0;
+}
+/* 다이얼로그: 폰에서는 아래에서 올라오는 시트(가이드 37·40쪽),
+   큰 화면에서는 가운데 팝업입니다. */
+dialog {
+	width: min(100%, 37.5rem);
+	margin-inline: auto;
+	animation: qr_dialog_up 0.2s ease;
+}
+@keyframes qr_dialog_up {
+	from { transform: translateY(1.5rem); opacity: 0; }
+	to { transform: translateY(0); opacity: 1; }
+}
+/* 슬라이더: 누르는 동안 손잡이가 커집니다(가이드 76쪽 Tangible). */
+input[type="range"]:active::-webkit-slider-thumb {
+	width: 2.25rem;
+	height: 2.25rem;
+}
+input[type="range"]:active::-moz-range-thumb {
+	width: 2.25rem;
+	height: 2.25rem;
+}
+/* 크기 구간 최종 규칙(가이드 12쪽 반응형, 29~34쪽 하단 바·탭).
+   Compact 600px 미만: 하단 탭 5개, 한 열.
+   Medium 600~839px(폴더블·패드 세로·모바일 가로): 옆 레일.
+   Expanded 840px 이상(패드 가로·노트북·PC): 옆 레일 + 넓은 배치.
+   옆 레일 너비를 고정합니다. 본문 너비(.content_width)를 레일이
+   그대로 받아 화면을 덮던 문제를 여기서 바로잡습니다. */
+@media (min-width: 600px) {
+	.menu_nav {
+		width: 5.5rem;
+		max-height: calc(100dvh - 2rem);
+		overflow-y: auto;
+	}
+	.menu_link {
+		min-height: 4.5rem;
+		padding: 0.5rem 0.25rem;
+		overflow-wrap: anywhere;
+	}
+	body {
+		padding-left: 7.5rem;
+	}
+	.button_row {
+		bottom: 1rem;
+	}
+}
+@media (min-width: 840px) {
+	.settings_list {
+		display: block;
+	}
+	.card_grid {
+		grid-template-columns: repeat(2, 1fr);
+	}
+	dialog {
+		width: min(60%, 37.5rem);
+	}
+}
+@media (min-width: 1200px) {
+	.card_grid {
+		grid-template-columns: repeat(3, 1fr);
+	}
+}
+/* 모바일 가로처럼 높이가 낮은 화면: 제목 여백을 줄여
+   보는 영역이 인터랙션 영역을 밀어내지 않게 합니다. */
+@media (orientation: landscape) and (max-height: 500px) {
+	.header_inner {
+		padding-top: 0.75rem;
+	}
+	.app_main {
+		padding-top: 0.75rem;
+	}
+	.app_main h1 {
+		font-size: 1.75rem;
+	}
+	.menu_link {
+		min-height: 3.5rem;
+	}
+}
+/* 목록 제목·보조 텍스트는 왼쪽 정렬(가이드 42쪽 리스트). */
+.settings_item_text {
+	align-items: flex-start;
+	text-align: left;
+}
+.field label,
+legend {
+	text-align: left;
+}
+
+/* One UI 9 경향: 굵은 슬라이더. 떠 있는 알약형 하단 탭은 위에 이미 반영했습니다. */
+input[type="range"] { height: 2.75rem; accent-color: var(--qr_theme_base); }
+
+/* 고정 자리수 입력: 내용 크기에 맞춤 (생년월일·날짜·전화) */
+.field input[type="date"], input[type="date"] { width: 12.5rem; max-width: 100%; }
+.field input[type="tel"], input[type="tel"] { width: 14rem; max-width: 100%; }
+input[type="number"] { width: 8rem; max-width: 100%; }
+/* option 여백 복구 */
+select option { padding: 0.5rem 1rem; }
+/* 버튼 너비: One UI 우선, Material 3 좌우 여백 24dp·최소 너비 적용.
+   PC에서 불필요하게 길어지지 않게 내용 크기로 둡니다. */
+.primary_button, .secondary_button { padding-left: 1.5rem; padding-right: 1.5rem; min-width: 4rem; width: auto; }
+.button_row .primary_button, .button_row .secondary_button { flex: 0 1 auto; }
+@media (max-width: 37.5rem) {
+	.button_row .primary_button, .button_row .secondary_button { flex: 1 1 10rem; }
+}
+
+/* One UI Basic layout + Designing for foldables 반영
+   - 보는 영역: 넓은 여백, 가운데 정렬 제목, 터치 요소 배제(위 규칙).
+   - 이미지는 직선으로 잘라 인터랙션 영역과 구분합니다(Simple cut out).
+   - 인터랙션 영역: 포커스 블록(카드·목록·단일 콘텐츠)으로 묶고
+     블록 사이 여백을 일정하게 둡니다.
+   - 폴더블: 커버/메인 화면 모두 전체 화면을 채우고(레터박스 없음),
+     가로 방향과 큰 화면 배치를 지원합니다. 접힌 상태(Flex mode)에서는
+     콘텐츠를 위, 조작 요소를 아래에 두고 가운데 접힘선 근처에
+     터치 요소를 두지 않습니다.
+   근거: developer.samsung.com/one-ui/layout/basic.html
+         developer.samsung.com/one-ui/largescreen-and-foldable/designing_for_foldable.html */
+html, body {
+	min-height: 100dvh;
+}
+.home_hero {
+	border-radius: 0;
+}
+.admin_card, .settings_card, .home_card, .pass_card, .calendar_card, .result_card {
+	margin-bottom: 1rem;
+}
+@media (max-width: 25rem) {
+	/* 폴더블 커버 화면처럼 좁은 화면 */
+	.app_main { padding-top: 1.5rem; }
+	.app_main h1 { font-size: 1.75rem; }
+	.menu_link { font-size: 0.8125rem; }
+}
+@media (spanning: single-fold-horizontal) {
+	/* Flex mode: 위 콘텐츠, 아래 조작, 접힘선 근처 터치 요소 회피 */
+	.app_main { padding-bottom: calc(env(viewport-segment-height 0 1, 50dvh) + 2rem); }
+	.button_row, .menu_nav { bottom: 1rem; }
+}
+@media (spanning: single-fold-vertical) {
+	/* 펼친 폴더블 세로 접힘: 접힘선 양쪽 여백 확보 */
+	.app_main { column-gap: 2rem; }
+}
+
+/* ===== 2026-12-19 레이아웃 리메이크 (배치·시각 위계만, 기능·옵션값 무변경) =====
+   참조: 지저스온(검색 먼저, 스캔 즉시 처리, 현황 한눈에), 디모데QR 등 교회
+   출석 서비스의 공통 패턴과 One UI(큰 제목, 포커스 블록 카드, 하단 탭/옆 레일,
+   알약 버튼). 최우선 목적은 QR 제시·스캔으로 수기 출석부를 대체해 간사님
+   업무를 줄이는 것이므로, 보는 영역(제목·설명)은 짧게, 조작 영역(검색·버튼·
+   목록)은 크고 가깝게 둡니다. 브랜드 컬러 --csw_purple(#B03A9D)은 그대로이며
+   흰 글자와 5.33:1, 어두운 단계 글자는 옅은 배경과 5.6:1 이상입니다. */
+
+/* 헤더: 기관명은 한 줄로 작게, 데모 표시는 칩으로. 본문이 빨리 시작됩니다. */
+.header_inner {
+	align-items: center;
+	padding-top: 1.25rem;
+	padding-bottom: 0;
+}
+.org_name {
+	font-size: 1.25rem;
+	gap: 0.5rem;
+}
+.org_logo {
+	width: 2.5rem;
+	height: 2.5rem;
+}
+.demo_badge {
+	padding: 0.25rem 0.75rem;
+	border-radius: var(--qr_chip_radius);
+	background: var(--qr_theme_tint);
+	color: var(--qr_theme_on_tint);
+	font-size: 1rem;
+	white-space: nowrap;
+}
+
+/* 제목·설명: 가운데 정렬 큰 제목 대신 왼쪽 정렬로 업무 화면처럼 읽히게 합니다. */
+.app_main {
+	padding-top: 1.5rem;
+}
+.app_main h1 {
+	margin-bottom: 0.5rem;
+	font-size: 2rem;
+	line-height: 1.35;
+	text-align: left;
+	overflow-wrap: anywhere;
+}
+.app_main .lead,
+.app_main .status_line {
+	text-align: left;
+}
+.lead {
+	margin-bottom: 1.25rem;
+	font-size: 1.125rem;
+}
+@media (min-width: 840px) {
+	.app_main h1 {
+		font-size: 2.5rem;
+	}
+	.lead {
+		max-width: 48rem;
+	}
+}
+
+/* 상태 문구: 비어 있으면 자리를 차지하지 않고, 내용이 있으면 칩으로 눈에 띕니다. */
+.status_line:empty {
+	min-height: 0;
+	margin: 0;
+}
+.status_line:not(:empty) {
+	display: inline-block;
+	min-height: 0;
+	margin: 0 0 1rem;
+	padding: 0.5rem 1rem;
+	border-radius: var(--qr_chip_radius);
+	background: var(--qr_theme_tint);
+	color: var(--qr_theme_on_tint);
+}
+
+/* 구역 제목: 브랜드 컬러 막대로 구역 시작을 한눈에 구분합니다. */
+.app_main h2 {
+	margin: 2.25rem 0 1rem;
+	padding-left: 0.75rem;
+	border-left: 0.375rem solid var(--csw_purple);
+	font-size: 1.375rem;
+	line-height: 1.4;
+}
+.app_main > section {
+	margin-bottom: 2rem;
+}
+
+/* 입력 칸: 카드 위에서도 경계가 보이게 페이지 배경색 + 옅은 테두리,
+   포커스 때만 브랜드 컬러로 또렷해집니다. */
+.field input[type="text"],
+.field input:not([type]),
+.field input[type="date"],
+.field input[type="tel"],
+.field select {
+	background: var(--qr_page_bg);
+	border-color: var(--qr_line);
+}
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+	border-color: var(--csw_purple);
+}
+.field label {
+	font-size: 1rem;
+}
+
+/* 하단 탭: 모바일에서 화면 폭을 다 쓰지 않는 떠 있는 알약 바 */
+.menu_nav {
+	width: min(100%, 36rem);
+}
+@media (min-width: 600px) {
+	.menu_nav {
+		width: 5.5rem;
+	}
+}
+
+/* 주요 버튼 바: 그림자를 줄이고 버튼이 내용 크기만큼만 차지하게 합니다. */
+.button_row {
+	padding: 0.5rem;
+	border-radius: 1.75rem;
+}
+
+/* 모바일 가로처럼 높이가 낮은 화면: 헤더·제목을 더 줄여 조작 영역을 확보합니다. */
+@media (orientation: landscape) and (max-height: 500px) {
+	.header_inner {
+		padding-top: 0.5rem;
+	}
+	.org_logo {
+		width: 2rem;
+		height: 2rem;
+	}
+	.app_main {
+		padding-top: 0.75rem;
+	}
+	.app_main h1 {
+		font-size: 1.5rem;
+	}
+	.lead {
+		margin-bottom: 0.75rem;
+		font-size: 1rem;
+	}
+	.app_main h2 {
+		margin-top: 1.25rem;
+	}
+}
+
+@media print {
+	.menu_nav,
+	.app_header,
+	.app_footer,
+	.skip_link {
+		display: none;
+	}
+	body {
+		padding: 0;
 	}
 }

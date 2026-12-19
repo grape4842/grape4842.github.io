@@ -8,10 +8,10 @@
 	"use strict";
 
 	var aux_key = app_config.storage_key + "_admin_aux_v1";
-	var default_logo_src = "../../FFWPU/img/Cheonwongung_Logo.png";
+	var default_logo_src = "img/logo_stamp.svg";
 	var weekday_labels = ["일", "월", "화", "수", "목", "금", "토"];
 	var theme_presets = [
-		{ name: "보라", hex: "#6600AA" },
+		{ name: "보라", hex: "#B03A9D" },
 		{ name: "남색", hex: "#1B3A6B" },
 		{ name: "청록", hex: "#0B4F6C" },
 		{ name: "초록", hex: "#14532D" },
@@ -46,7 +46,13 @@
 		"place.delete": "장소 삭제",
 		"field.update": "등록 항목 변경",
 		"branding.update": "로고·테마 저장",
-		"print.create": "인쇄 미리보기 만들기"
+		"print.create": "인쇄 미리보기 만들기",
+		"stamp.create": "도장 추가", "stamp.update": "도장 수정", "stamp.delete": "도장 삭제",
+		"event.stamp": "행사 도장 지정", "family.link": "가족 묶기", "family.unlink": "가족 묶음에서 빼기",
+		"consent.record": "동의 기록", "consent.withdraw": "동의 철회", "device.revoke": "기기 연결 해제",
+		"season_band.update": "계절 테마 띠 저장", "icon.update": "앱 아이콘 모양 변경",
+		"flag.update": "국기 관리 변경", "operation.update": "운영 설정 저장",
+		"attendance.cancel": "출석 취소 승인"
 	};
 
 	function default_fields() {
@@ -59,7 +65,44 @@
 	}
 
 	function default_branding() {
-		return { logo_type: "default", logo_data_url: "", theme_hex: "#6600AA", season: "none" };
+		return { logo_type: "default", logo_data_url: "", theme_hex: "#B03A9D", season: "none" };
+	}
+
+
+	var stamp_shape_labels = { seal: "원형 도장", sun: "해", heart: "하트", star: "별", dove: "비둘기" };
+	var consent_labels = { personal_info: "개인정보", sensitive_info: "민감정보", guardian: "보호자" };
+	var flag_defaults = [
+		{ code: "ko", label: "한국어", file: "KR.svg", enabled: true },
+		{ code: "en", label: "English", file: "US.gif", enabled: true },
+		{ code: "ja", label: "日本語", file: "JP.gif", enabled: true },
+		{ code: "zh-TW", label: "繁體中文(台灣)", file: "TW.svg", enabled: true },
+		{ code: "zh-CN", label: "简体中文", file: "CN.gif", enabled: true },
+		{ code: "fil", label: "Filipino", file: "PH.gif", enabled: true }
+	];
+	var flag_files = ["KR.svg", "US.gif", "JP.gif", "TW.svg", "CN.gif", "PH.gif"];
+
+	// 기본 도장: 첫째는 첨부 로고(img/logo_stamp.svg), 나머지는 형제 폴더 FFWPU/img 로고와 원본 모양 도장입니다.
+	function default_stamps() {
+		return [
+			{ id: "stamp_logo", name: "천원궁 천승대교회 로고", shape: "seal", color_hex: "#B03A9D", image_url: "img/logo_stamp.svg" },
+			{ id: "stamp_cheonwongung", name: "천원궁 로고", shape: "seal", color_hex: "#B03A9D", image_url: "../../FFWPU/img/Cheonwongung_Logo.png" },
+			{ id: "stamp_ffwp", name: "가정연합 로고", shape: "seal", color_hex: "#B03A9D", image_url: "../../FFWPU/img/ffwp-logo.svg" },
+			{ id: "stamp_ffwp_gold", name: "가정연합 로고 (금색)", shape: "seal", color_hex: "#7A3B00", image_url: "../../FFWPU/img/ffwp-logo-transparent-gold.png" },
+			{ id: "stamp_ffwp_purple", name: "가정연합 로고 (보라)", shape: "seal", color_hex: "#B03A9D", image_url: "../../FFWPU/img/ffwp-logo-transparent-purple-gradient.png" },
+			{ id: "stamp_tongil", name: "통일 마크", shape: "seal", color_hex: "#C62828", image_url: "../../FFWPU/img/tongil-mark-red.svg" },
+			{ id: "stamp_ilhwa", name: "일화 로고", shape: "seal", color_hex: "#C62828", image_url: "../../FFWPU/img/ilshinstone-logo-red.png" },
+			{ id: "stamp_seal", name: "동그라미 도장", shape: "seal", color_hex: "#C62828", image_url: "" },
+			{ id: "stamp_sun", name: "주일예배", shape: "sun", color_hex: "#B03A9D", image_url: "" },
+			{ id: "stamp_star", name: "훈독회", shape: "star", color_hex: "#7A3B00", image_url: "" },
+			{ id: "stamp_dove", name: "청년대학부", shape: "dove", color_hex: "#1565C0", image_url: "" },
+			{ id: "stamp_heart", name: "영아부", shape: "heart", color_hex: "#C2185B", image_url: "" }
+		];
+	}
+	function default_season_band() {
+		return { text: "", color_hex: "#B03A9D", illustration: "hills", illustration_color: "#FFFFFF", image_url: "" };
+	}
+	function default_operation() {
+		return { duplicate_scan_minutes: app_config.duplicate_scan_minutes || 30, max_passes_per_device: 4 };
 	}
 
 	function default_aux() {
@@ -68,7 +111,15 @@
 			events: [],
 			places: [{ id: "place_1", name: "본당", address: "", note: "데모 장소입니다. 실제 장소로 바꿔 주세요." }],
 			fields: default_fields(),
-			branding: default_branding()
+			branding: default_branding(),
+			stamps: default_stamps(),
+			season_band: default_season_band(),
+			app_icon_preset: "rounded",
+			flags: JSON.parse(JSON.stringify(flag_defaults)),
+			operation: default_operation(),
+			consents: [],
+			devices: [],
+			demo_seeded: false
 		};
 	}
 
@@ -91,6 +142,14 @@
 					if (Array.isArray(parsed.events)) base.events = parsed.events;
 					if (Array.isArray(parsed.places)) base.places = parsed.places;
 					if (Array.isArray(parsed.fields) && parsed.fields.length) base.fields = parsed.fields;
+					if (Array.isArray(parsed.stamps) && parsed.stamps.length) base.stamps = parsed.stamps;
+					if (parsed.season_band) { for (var bk in base.season_band) if (parsed.season_band[bk] !== undefined) base.season_band[bk] = parsed.season_band[bk]; }
+					if (parsed.app_icon_preset) base.app_icon_preset = parsed.app_icon_preset;
+					if (Array.isArray(parsed.flags) && parsed.flags.length) base.flags = parsed.flags;
+					if (parsed.operation) { for (var ok in base.operation) if (parsed.operation[ok] !== undefined) base.operation[ok] = parsed.operation[ok]; }
+					if (Array.isArray(parsed.consents)) base.consents = parsed.consents;
+					if (Array.isArray(parsed.devices)) base.devices = parsed.devices;
+					base.demo_seeded = !!parsed.demo_seeded;
 					if (parsed.branding) {
 						for (var key in base.branding) {
 							if (parsed.branding[key] !== undefined) base.branding[key] = parsed.branding[key];
@@ -132,6 +191,42 @@
 			}
 		});
 		if (changed) save_aux();
+	}
+
+
+	// 동의·기기 데모 기록을 한 번만 채웁니다. 실제 상태(state)에 기록이 있으면 그쪽을 씁니다.
+	function seed_consent_devices() {
+		if (aux.demo_seeded) return;
+		aux.demo_seeded = true;
+		var now = new Date().toISOString();
+		get_state().visitors.forEach(function (visitor, index) {
+			if (visitor.deleted_at) return;
+			if (index !== 5) {
+				aux.consents.push({ id: "consent_" + visitor.id + "_personal", visitor_id: visitor.id, consent_type: "personal_info", policy_version: "2026-12-01", agreed_at: now, withdrawn_at: null });
+				aux.consents.push({ id: "consent_" + visitor.id + "_sensitive", visitor_id: visitor.id, consent_type: "sensitive_info", policy_version: "2026-12-01", agreed_at: now, withdrawn_at: null });
+			}
+			if (visitor.birth_date && new Date().getFullYear() - Number(visitor.birth_date.slice(0, 4)) < 14) {
+				aux.consents.push({ id: "consent_" + visitor.id + "_guardian", visitor_id: visitor.id, consent_type: "guardian", policy_version: "2026-12-01", agreed_at: now, withdrawn_at: null });
+			}
+		});
+		aux.devices = [
+			{ id: "device_1", visitor_id: "visitor_1", device_name: "Galaxy S25 Ultra", platform: "android", os_version: "Android 16", app_version: "1.0.0", last_seen_at: now, revoked_at: null },
+			{ id: "device_2", visitor_id: "visitor_2", device_name: "iPhone 15 Pro Max", platform: "ios", os_version: "iOS 26.1", app_version: "1.0.0", last_seen_at: now, revoked_at: null },
+			{ id: "device_3", visitor_id: "visitor_5", device_name: "Galaxy S24", platform: "android", os_version: "Android 16", app_version: "1.0.0", last_seen_at: now, revoked_at: null }
+		];
+		save_aux();
+	}
+	function consent_source() {
+		var state = get_state();
+		return Array.isArray(state.consents) && state.consents.length ? state.consents : aux.consents;
+	}
+	function device_source() {
+		var state = get_state();
+		return Array.isArray(state.devices) && state.devices.length ? state.devices : aux.devices;
+	}
+	function visitor_name(visitor_id) {
+		var visitor = get_state().visitors.find(function (item) { return item.id === visitor_id; });
+		return visitor ? visitor.name : "(삭제된 식구)";
 	}
 
 	function meta_of(visitor_id) {
@@ -224,31 +319,36 @@
 	var family_filter = document.getElementById("family_filter");
 	var sort_select = document.getElementById("sort_select");
 
+	var roster_page = 0;
+	var roster_page_size = 50;
+	/* 구역은 실제 저장 필드(f_zone, 없으면 소속 f_group 자체가 구역인 경우,
+	   profile_data 안의 값)에서 읽습니다. 예전 zone/area 필드는 마지막 폴백입니다. */
+	function zone_of(visitor) {
+		var zone = visitor_profile_value(visitor, "f_zone");
+		if (zone) return zone;
+		var group = visitor_profile_value(visitor, "f_group");
+		if (adult_zones.indexOf(group) !== -1) return group;
+		return visitor.zone || visitor.area || "";
+	}
 	function refresh_family_options() {
 		var selected = family_filter.value;
-		var families = [];
+		var counts = {};
 		get_state().visitors.forEach(function (visitor) {
-			var family = family_of(visitor);
-			if (family && families.indexOf(family) === -1) families.push(family);
+			if (visitor.deleted_at) return;
+			var zone = zone_of(visitor) || "__none__";
+			counts[zone] = (counts[zone] || 0) + 1;
 		});
-		families.sort(function (a, b) { return a.localeCompare(b, "ko"); });
 		family_filter.innerHTML = "";
-		var all_option = el("option", "", "전체 가정");
+		var all_option = el("option", "", "전체 구역");
 		all_option.value = "all";
 		family_filter.appendChild(all_option);
-		var none_option = el("option", "", "가정 미지정");
-		none_option.value = "__none__";
-		family_filter.appendChild(none_option);
-		families.forEach(function (family) {
-			var option = el("option", "", family);
-			option.value = family;
+		Object.keys(counts).sort().forEach(function (zone) {
+			var label = zone === "__none__" ? "구역 미지정" : zone;
+			var option = el("option", "", label + " (" + counts[zone] + "명)");
+			option.value = zone;
 			family_filter.appendChild(option);
 		});
-		var exists = false;
-		for (var i = 0; i < family_filter.options.length; i++) {
-			if (family_filter.options[i].value === selected) exists = true;
-		}
-		family_filter.value = exists ? selected : "all";
+		family_filter.value = counts[selected] || selected === "all" ? selected : "all";
 	}
 
 	function filtered_visitors() {
@@ -259,8 +359,8 @@
 			if (visitor.deleted_at) return false;
 			if (status_filter.value !== "all" && visitor.approval_status !== status_filter.value) return false;
 			var family = family_of(visitor);
-			if (family_filter.value === "__none__" && family) return false;
-			if (family_filter.value !== "all" && family_filter.value !== "__none__" && family !== family_filter.value) return false;
+			var zone = zone_of(visitor) || "__none__";
+			if (family_filter.value !== "all" && zone !== family_filter.value) return false;
 			var birth = parse_date_parts(visitor.birth_date);
 			if (birthday_filter.value === "today") {
 				if (!birth || birth.month !== today.month || birth.day !== today.day) return false;
@@ -275,6 +375,8 @@
 				var phone_digits = String(visitor.phone || "").replace(/\D/g, "");
 				var matched = visitor.name.toLowerCase().indexOf(query) !== -1 ||
 					family.toLowerCase().indexOf(query) !== -1 ||
+					zone_of(visitor).toLowerCase().indexOf(query) !== -1 ||
+					visitor_profile_value(visitor, "f_group").toLowerCase().indexOf(query) !== -1 ||
 					(query_digits && phone_digits.indexOf(query_digits) !== -1);
 				if (!matched) return false;
 			}
@@ -311,8 +413,16 @@
 		var tbody = document.getElementById("visitor_rows");
 		var list = filtered_visitors();
 		var total = get_state().visitors.filter(function (v) { return !v.deleted_at; }).length;
+		var page_count = Math.max(1, Math.ceil(list.length / roster_page_size));
+		if (roster_page >= page_count) roster_page = page_count - 1;
+		if (roster_page < 0) roster_page = 0;
+		var page_list = list.slice(roster_page * roster_page_size, (roster_page + 1) * roster_page_size);
 		document.getElementById("result_count").textContent =
-			"전체 " + total + "명 중 " + list.length + "명을 보여 줍니다.";
+			"전체 " + total + "명 중 " + list.length + "명, " + (roster_page + 1) + "/" + page_count + "쪽을 보여 줍니다.";
+		var prev_button = document.getElementById("roster_prev");
+		var next_button = document.getElementById("roster_next");
+		if (prev_button) prev_button.disabled = roster_page === 0;
+		if (next_button) next_button.disabled = roster_page >= page_count - 1;
 		tbody.innerHTML = "";
 		if (!list.length) {
 			var empty_row = el("tr");
@@ -322,13 +432,14 @@
 			tbody.appendChild(empty_row);
 			return;
 		}
-		list.forEach(function (visitor) {
+		page_list.forEach(function (visitor) {
 			var row = el("tr");
 			var name_cell = el("th", "", visitor.name);
 			name_cell.scope = "row";
 			row.appendChild(name_cell);
 			row.appendChild(el("td", "", visitor.birth_date ? format_date_ko(visitor.birth_date) : "미입력"));
-			row.appendChild(el("td", "", mask_phone(visitor.phone) || "미입력"));
+			/* 개인정보 가리기 옵션(전부/일부/그대로)을 관리자 명단에도 적용합니다. */
+			row.appendChild(el("td", "", mask_phone_by_level(visitor.phone) || "미입력"));
 			row.appendChild(el("td", "", family_of(visitor) || "미지정"));
 			var status_cell = el("td");
 			var chip = el("span",
@@ -667,7 +778,7 @@
 	function audit_group(action) {
 		if (action.indexOf("event.") === 0 || action.indexOf("place.") === 0) return "event";
 		if (action.indexOf("field.") === 0) return "field";
-		if (action.indexOf("branding.") === 0 || action === "organization.update") return "branding";
+		if (action.indexOf("branding.") === 0 || action.indexOf("stamp.") === 0 || action.indexOf("season_band.") === 0 || action.indexOf("icon.") === 0 || action.indexOf("flag.") === 0 || action.indexOf("operation.") === 0 || action === "organization.update") return "branding";
 		if (action.indexOf("print.") === 0) return "print";
 		if (action.indexOf("csv.") === 0) return "csv";
 		if (action === "visitor.approve" || action === "visitor.unapprove") return "approval";
@@ -709,7 +820,7 @@
 	function sync_events_to_store() {
 		var state = get_state();
 		state.events = aux.events.map(function (event_item) {
-			return { id: event_item.id, name: event_item.name, date: event_item.date };
+			return { id: event_item.id, name: event_item.name, date: event_item.date, stamp_id: event_item.stamp_id || "" };
 		});
 		if (typeof save_state === "function") save_state();
 	}
@@ -727,7 +838,8 @@
 					place_id: aux.places.length ? aux.places[0].id : "",
 					repeat: "none",
 					repeat_until: "",
-					weekdays: []
+					weekdays: [],
+					stamp_id: event_item.stamp_id || ""
 				});
 			}
 		});
@@ -843,6 +955,24 @@
 					return format_occurrence(date, event_item.time);
 				}).join(", ")
 				: "다음 일정: 없습니다. 날짜나 반복 종료일을 확인해 주세요."));
+			var stamp_wrap = el("div", "field event_stamp_field");
+			var stamp_label = el("label", "", event_item.name + " 출석 도장");
+			stamp_label.htmlFor = "event_stamp_" + event_item.id;
+			stamp_wrap.appendChild(stamp_label);
+			var stamp_select = el("select");
+			stamp_select.id = "event_stamp_" + event_item.id;
+			fill_stamp_options(stamp_select, event_item.stamp_id || "");
+			stamp_select.addEventListener("change", function () {
+				event_item.stamp_id = stamp_select.value;
+				save_aux(); sync_events_to_store();
+				log_admin("event.stamp", event_item.name + " · " + stamp_name(stamp_select.value));
+				set_status("「" + event_item.name + "」 행사 도장을 " + stamp_name(stamp_select.value) + "(으)로 정했습니다.");
+				render_events();
+			});
+			stamp_wrap.appendChild(stamp_select);
+			var picked_stamp = aux.stamps.find(function (item2) { return item2.id === event_item.stamp_id; });
+			if (picked_stamp) stamp_wrap.appendChild(stamp_preview(picked_stamp));
+			item.appendChild(stamp_wrap);
 			item.appendChild(make_button("수정", "row_button",
 				event_item.name + " 행사 수정", function () { start_edit_event(event_item.id); }));
 			item.appendChild(make_button("삭제", "row_button row_button_danger",
@@ -885,6 +1015,7 @@
 		document.getElementById("event_form_legend").textContent = "행사 추가";
 		document.getElementById("event_submit_button").textContent = "행사 추가하기";
 		document.getElementById("event_cancel_button").hidden = true;
+		fill_stamp_options(document.getElementById("event_stamp"), "");
 	}
 
 	function start_edit_event(event_id) {
@@ -896,6 +1027,7 @@
 		document.getElementById("event_time").value = event_item.time || "";
 		document.getElementById("event_place").value = event_item.place_id || "";
 		document.getElementById("event_repeat").value = event_item.repeat || "none";
+		fill_stamp_options(document.getElementById("event_stamp"), event_item.stamp_id || "");
 		document.getElementById("event_repeat_until").value = event_item.repeat_until || "";
 		document.querySelectorAll("input[name='event_weekday']").forEach(function (checkbox) {
 			checkbox.checked = (event_item.weekdays || []).indexOf(Number(checkbox.value)) !== -1;
@@ -936,7 +1068,8 @@
 			place_id: document.getElementById("event_place").value,
 			repeat: repeat,
 			repeat_until: repeat === "none" ? "" : repeat_until,
-			weekdays: repeat === "weekly" ? weekdays : []
+			weekdays: repeat === "weekly" ? weekdays : [],
+			stamp_id: document.getElementById("event_stamp").value
 		};
 		if (editing_event_id) {
 			var target = aux.events.find(function (item) { return item.id === editing_event_id; });
@@ -1272,7 +1405,7 @@
 		if (typeof accessible_theme === "function" && /^#[0-9A-Fa-f]{6}$/.test(hex)) {
 			return accessible_theme(hex.toUpperCase());
 		}
-		return { background_hex: "#6600AA", foreground_hex: "#FFFFFF", ratio: 9.79 };
+		return { background_hex: "#B03A9D", foreground_hex: "#FFFFFF", ratio: 9.79 };
 	}
 
 	function build_branding_choices() {
@@ -1370,8 +1503,9 @@
 	// 저장된 브랜딩을 이 화면(헤더 로고와 강조 색)에 적용합니다.
 	function apply_branding() {
 		var result = theme_result(aux.branding.theme_hex);
-		document.documentElement.style.setProperty("--admin_accent", result.background_hex);
-		document.documentElement.style.setProperty("--admin_accent_fg", result.foreground_hex);
+		/* 승인 버튼도 다른 주요 버튼과 같은 브랜드 컬러를 씁니다. */
+		document.documentElement.style.setProperty("--qr_theme_base", aux.branding.theme_hex);
+		
 		var header_logo = document.querySelector(".org_logo");
 		if (header_logo) {
 			var src = logo_src_for(aux.branding);
@@ -1418,7 +1552,7 @@
 	document.getElementById("theme_hex_input").addEventListener("change", function (event) {
 		var value = event.target.value.trim();
 		if (!/^#[0-9A-Fa-f]{6}$/.test(value)) {
-			set_status("색 코드는 #6600AA처럼 # 뒤에 여섯 자리로 입력해 주세요.");
+			set_status("색 코드는 #B03A9D처럼 # 뒤에 여섯 자리로 입력해 주세요.");
 			event.target.value = branding_draft.theme_hex;
 			return;
 		}
@@ -1472,7 +1606,7 @@
 			});
 	});
 
-	// 8. 인쇄: 이름표·스티커·장소 QR ------------------------------------------
+	// 8. 인쇄: 이름표·장소 QR ------------------------------------------
 	function print_kind() {
 		var checked = document.querySelector("input[name='print_kind']:checked");
 		return checked ? checked.value : "name_tag";
@@ -1573,7 +1707,7 @@
 			targets.forEach(function (visitor) {
 				for (var copy = 0; copy < copies; copy++) {
 					var card = el("article",
-						"print_card " + (kind === "sticker" ? "print_sticker" : "print_name_tag"));
+						"print_card print_name_tag");
 					if (kind === "name_tag") {
 						card.appendChild(el("p", "print_org", app_config.organization_name));
 					}
@@ -1588,7 +1722,7 @@
 				}
 			});
 			log_admin("print.create",
-				(kind === "sticker" ? "스티커" : "이름표") + " " + made + "장");
+				"이름표 " + made + "장");
 		}
 		print_ready = made > 0;
 		set_status("인쇄 미리보기 " + made + "장을 만들었습니다. 인쇄하기를 누르면 이 영역만 인쇄됩니다.");
@@ -1607,6 +1741,597 @@
 	document.getElementById("print_button").addEventListener("click", function () {
 		if (!print_ready) build_print_preview();
 		if (print_ready) window.print();
+	});
+
+	// 9. 도장·계절 띠·아이콘·국기·운영·동의·기기·가족 -------------------------
+	function stamp_name(stamp_id) {
+		var stamp = aux.stamps.find(function (item) { return item.id === stamp_id; });
+		return stamp ? stamp.name : "정하지 않음 (식구가 고른 도장)";
+	}
+	function fill_stamp_options(select, selected) {
+		if (!select) return;
+		select.innerHTML = "";
+		var blank = el("option", "", "정하지 않음 (식구가 고른 도장)");
+		blank.value = "";
+		select.appendChild(blank);
+		aux.stamps.forEach(function (stamp) {
+			var option = el("option", "", stamp.name);
+			option.value = stamp.id;
+			select.appendChild(option);
+		});
+		select.value = selected || "";
+		if (select.value !== (selected || "")) select.value = "";
+	}
+	function stamp_preview(stamp) {
+		var wrap = el("span", "stamp_preview");
+		wrap.setAttribute("aria-hidden", "true");
+		if (stamp.image_url) {
+			var img = el("img", "stamp_preview_image");
+			img.src = stamp.image_url;
+			img.alt = "";
+			img.width = 56; img.height = 56;
+			wrap.appendChild(img);
+			return wrap;
+		}
+		var color = /^#[0-9A-Fa-f]{6}$/.test(stamp.color_hex || "") ? stamp.color_hex : "#B03A9D";
+		var shapes = {
+			seal: '<g fill="none" stroke="' + color + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="20" r="16"/><circle cx="20" cy="20" r="12" stroke-width="1.5"/><path d="M13 20.5 L18 25.5 L27.5 15"/></g>',
+			sun: '<g fill="' + color + '"><circle cx="20" cy="20" r="9"/></g>',
+			heart: '<path d="M20 34 C8 25 4 19 4 13 C4 8 8 5 12.5 5 C16 5 18.5 7 20 9.5 C21.5 7 24 5 27.5 5 C32 5 36 8 36 13 C36 19 32 25 20 34 Z" fill="' + color + '"/>',
+			star: '<polygon points="20,3 24.7,14.5 37,15.3 27.5,23.2 30.5,35.3 20,28.7 9.5,35.3 12.5,23.2 3,15.3 15.3,14.5" fill="' + color + '"/>',
+			dove: '<path d="M5 22 C10 22 13 19 15 15 C16 10 20 7 24 8 C26 6 29 6 31 8 L35 9 L31 11 C31 17 28 24 20 27 L24 33 L19 30 L16 34 L15 28 C10 28 7 26 5 22 Z" fill="' + color + '"/>'
+		};
+		if (stamp.shape === "sun") {
+			var rays = "";
+			for (var i = 0; i < 12; i++) rays += '<rect x="18.5" y="2" width="3" height="7" rx="1.5" transform="rotate(' + (i * 30) + ' 20 20)"/>';
+			shapes.sun = '<g fill="' + color + '"><circle cx="20" cy="20" r="9"/>' + rays + "</g>";
+		}
+		wrap.innerHTML = '<svg viewBox="0 0 40 40" width="56" height="56" focusable="false">' + (shapes[stamp.shape] || shapes.seal) + "</svg>";
+		return wrap;
+	}
+	// 도장에 맞게 자동 편집: 투명 여백 자르기, 가운데 정사각형 맞추기, 256px로 줄이기.
+	// 띠 이미지(options.wide)는 원형으로 자르지 않고 가로 비율 그대로 줄이기만 합니다.
+	function auto_edit_stamp_image(data_url, callback, options) {
+		var img = new Image();
+		img.addEventListener("load", function () {
+			try {
+				if (options && options.wide) {
+					var max_w = 1200, max_h = 600;
+					var ratio = Math.min(1, max_w / img.naturalWidth, max_h / img.naturalHeight);
+					var wide = document.createElement("canvas");
+					wide.width = Math.max(1, Math.round(img.naturalWidth * ratio));
+					wide.height = Math.max(1, Math.round(img.naturalHeight * ratio));
+					wide.getContext("2d").drawImage(img, 0, 0, wide.width, wide.height);
+					callback(wide.toDataURL("image/png"));
+					return;
+				}
+				var src = document.createElement("canvas");
+				src.width = img.naturalWidth; src.height = img.naturalHeight;
+				var sctx = src.getContext("2d", { willReadFrequently: true });
+				sctx.drawImage(img, 0, 0);
+				var data = sctx.getImageData(0, 0, src.width, src.height).data;
+				var min_x = src.width, min_y = src.height, max_x = -1, max_y = -1;
+				for (var y = 0; y < src.height; y++) for (var x = 0; x < src.width; x++) {
+					if (data[(y * src.width + x) * 4 + 3] > 8) {
+						if (x < min_x) min_x = x; if (x > max_x) max_x = x;
+						if (y < min_y) min_y = y; if (y > max_y) max_y = y;
+					}
+				}
+				if (max_x < 0) { callback(data_url); return; }
+				// 배경 지우기: 모서리 색과 가까운 픽셀을 투명하게
+				var corner = [data[0], data[1], data[2]];
+				if (data[3] > 8) {
+					var img_data = sctx.getImageData(0, 0, src.width, src.height);
+					for (var i = 0; i < img_data.data.length; i += 4) {
+						var dr = img_data.data[i] - corner[0], dg = img_data.data[i + 1] - corner[1], db = img_data.data[i + 2] - corner[2];
+						if (dr * dr + dg * dg + db * db < 1600) img_data.data[i + 3] = 0;
+					}
+					sctx.putImageData(img_data, 0, 0);
+				}
+				var w = max_x - min_x + 1, h = max_y - min_y + 1, side = Math.max(w, h);
+				var out = document.createElement("canvas"); out.width = 256; out.height = 256;
+				var octx = out.getContext("2d");
+				var scale = 256 / side;
+				// 원형으로 자르기
+				octx.beginPath(); octx.arc(128, 128, 128, 0, Math.PI * 2); octx.clip();
+				octx.drawImage(src, min_x, min_y, w, h, (256 - w * scale) / 2, (256 - h * scale) / 2, w * scale, h * scale);
+				callback(out.toDataURL("image/png"));
+			} catch (e) { callback(data_url); }
+		});
+		img.addEventListener("error", function () { callback(data_url); });
+		img.src = data_url;
+	}
+	function read_image_file(file, max_bytes, callback, options) {
+		if (!file) { callback(""); return; }
+		if (!/^image\//.test(file.type) && !/\.(png|svg|jpe?g|webp|gif)$/i.test(file.name)) {
+			set_status("그림 파일만 올릴 수 있습니다.");
+			return;
+		}
+		var reader = new FileReader();
+		reader.addEventListener("load", function () {
+			var url = String(reader.result || "");
+			if (/svg/i.test(file.type) || /\.svg$/i.test(file.name)) { callback(url); return; }
+			auto_edit_stamp_image(url, function (edited) {
+				if (edited.length > max_bytes * 1.4) { set_status("그림이 너무 큽니다. 더 작은 그림으로 올려 주세요."); return; }
+				set_status(options && options.wide
+					? "띠 이미지를 가로 비율 그대로 크기를 맞췄습니다."
+					: "도장에 맞게 배경을 지우고 원형으로 잘라 크기를 맞췄습니다.");
+				callback(edited);
+			}, options);
+		});
+		reader.addEventListener("error", function () { set_status("그림을 읽지 못했습니다. 다른 파일로 다시 시도해 주세요."); });
+		reader.readAsDataURL(file);
+	}
+	function render_stamps() {
+		fill_stamp_options(document.getElementById("event_stamp"), document.getElementById("event_stamp").value);
+		var list = document.getElementById("stamp_list");
+		if (!list) return;
+		list.innerHTML = "";
+		aux.stamps.forEach(function (stamp, index) {
+			var item = el("li", "admin_list_item stamp_item");
+			var head = el("div", "stamp_head");
+			head.appendChild(stamp_preview(stamp));
+			head.appendChild(el("p", "admin_list_title", stamp.name + (index === 0 ? " (기본 도장)" : "")));
+			item.appendChild(head);
+			var grid = el("div", "filter_grid");
+			function field(label_text, control) {
+				var wrap = el("div", "field");
+				var label = el("label", "", label_text);
+				label.htmlFor = control.id;
+				wrap.appendChild(label); wrap.appendChild(control);
+				return wrap;
+			}
+			var name_input = el("input"); name_input.id = "stamp_name_" + stamp.id; name_input.value = stamp.name;
+			name_input.addEventListener("change", function () {
+				stamp.name = name_input.value.trim() || stamp_shape_labels[stamp.shape] || "도장";
+				save_aux(); log_admin("stamp.update", stamp.name); render_stamps(); render_events();
+				set_status("도장 이름을 저장했습니다.");
+			});
+			grid.appendChild(field("이름", name_input));
+			var shape_select = el("select"); shape_select.id = "stamp_shape_" + stamp.id;
+			Object.keys(stamp_shape_labels).forEach(function (shape) {
+				var option = el("option", "", stamp_shape_labels[shape]); option.value = shape; shape_select.appendChild(option);
+			});
+			shape_select.value = stamp.shape;
+			shape_select.addEventListener("change", function () {
+				stamp.shape = shape_select.value; save_aux(); log_admin("stamp.update", stamp.name); render_stamps();
+			});
+			grid.appendChild(field("모양", shape_select));
+			var color_input = el("input"); color_input.type = "color"; color_input.id = "stamp_color_" + stamp.id;
+			color_input.value = /^#[0-9A-Fa-f]{6}$/.test(stamp.color_hex || "") ? stamp.color_hex : "#B03A9D";
+			color_input.addEventListener("change", function () {
+				stamp.color_hex = color_input.value.toUpperCase(); save_aux(); log_admin("stamp.update", stamp.name); render_stamps();
+			});
+			grid.appendChild(field("색", color_input));
+			var file_input = el("input"); file_input.type = "file"; file_input.id = "stamp_file_" + stamp.id;
+			file_input.accept = "image/png,image/svg+xml,.png,.svg";
+			file_input.addEventListener("change", function () {
+				var file = file_input.files && file_input.files[0];
+				read_image_file(file, 300 * 1024, function (data_url) {
+					if (!data_url) return;
+					stamp.image_url = data_url; save_aux();
+					log_admin("stamp.update", stamp.name + " 그림");
+					render_stamps(); render_events();
+					set_status("「" + stamp.name + "」 도장 그림을 저장했습니다.");
+				});
+				file_input.value = "";
+			});
+			grid.appendChild(field(stamp.image_url ? "그림 바꾸기" : "그림 올리기", file_input));
+			item.appendChild(grid);
+			if (stamp.image_url) {
+				item.appendChild(make_button("그림 삭제", "row_button", stamp.name + " 그림 삭제", function () {
+					stamp.image_url = ""; save_aux(); log_admin("stamp.update", stamp.name + " 그림 삭제");
+					render_stamps(); render_events(); set_status("도장 그림을 삭제했습니다. 모양 도장으로 찍힙니다.");
+				}));
+			}
+			if (aux.stamps.length > 1) {
+				item.appendChild(make_button("도장 삭제", "row_button row_button_danger", stamp.name + " 도장 삭제", function (event) {
+					ask_confirm("「" + stamp.name + "」 도장을 삭제할까요? 이 도장을 정한 행사는 도장 미지정이 됩니다.", "도장 삭제하기", event.currentTarget, function () {
+						aux.stamps = aux.stamps.filter(function (item2) { return item2.id !== stamp.id; });
+						aux.events.forEach(function (event_item) { if (event_item.stamp_id === stamp.id) event_item.stamp_id = ""; });
+						save_aux(); sync_events_to_store(); log_admin("stamp.delete", stamp.name);
+						render_stamps(); render_events(); set_status("「" + stamp.name + "」 도장을 삭제했습니다.");
+					});
+				}));
+			}
+			list.appendChild(item);
+		});
+	}
+	document.getElementById("stamp_form").addEventListener("submit", function (event) {
+		event.preventDefault();
+		var name = document.getElementById("stamp_name").value.trim();
+		if (!name) { set_status("도장 이름을 입력해 주세요."); return; }
+		var file_input = document.getElementById("stamp_file");
+		var file = file_input.files && file_input.files[0];
+		read_image_file(file, 300 * 1024, function (data_url) {
+			aux.stamps.push({
+				id: "stamp_" + Date.now(), name: name,
+				shape: document.getElementById("stamp_shape").value,
+				color_hex: document.getElementById("stamp_color").value.toUpperCase(),
+				image_url: data_url || ""
+			});
+			save_aux(); log_admin("stamp.create", name);
+			document.getElementById("stamp_form").reset();
+			document.getElementById("stamp_color").value = "#C2185B";
+			render_stamps(); render_events();
+			set_status("「" + name + "」 도장을 추가했습니다.");
+		});
+	});
+
+	// 계절 테마 띠
+	var band_draft = null;
+	function band_preview_html(band) {
+		var result = theme_result(band.color_hex);
+		var preview = document.getElementById("season_band_preview");
+		preview.style.background = band.color_hex;
+		preview.style.color = result.foreground_hex;
+		preview.innerHTML = "";
+		if (band.image_url) {
+			var img = el("img", "season_band_image"); img.src = band.image_url; img.alt = "";
+			preview.appendChild(img);
+		} else if (band.illustration !== "none") {
+			var c = band.illustration_color;
+			var art = {
+				hills: '<ellipse cx="60" cy="105" rx="90" ry="45" fill="' + c + '" opacity="0.55"/><ellipse cx="260" cy="110" rx="110" ry="50" fill="' + c + '" opacity="0.4"/>',
+				blossom: '<g fill="' + c + '"><circle cx="40" cy="30" r="12"/><circle cx="90" cy="55" r="9"/><circle cx="280" cy="35" r="12"/><circle cx="240" cy="65" r="8"/></g>',
+				leaves: '<g fill="' + c + '"><ellipse cx="45" cy="35" rx="16" ry="8" transform="rotate(-30 45 35)"/><ellipse cx="275" cy="45" rx="16" ry="8" transform="rotate(25 275 45)"/><ellipse cx="120" cy="75" rx="14" ry="7" transform="rotate(-15 120 75)"/></g>',
+				snow: '<g fill="' + c + '"><circle cx="40" cy="25" r="6"/><circle cx="110" cy="50" r="5"/><circle cx="210" cy="30" r="6"/><circle cx="290" cy="60" r="5"/><ellipse cx="160" cy="112" rx="190" ry="28" opacity="0.6"/></g>',
+				stars: '<g fill="' + c + '"><polygon points="45,15 50,30 65,30 53,39 57,54 45,45 33,54 37,39 25,30 40,30"/><polygon points="275,20 279,32 292,32 282,40 285,52 275,44 265,52 268,40 258,32 271,32"/></g>'
+			};
+			var svg_wrap = el("span", "season_band_art");
+			svg_wrap.setAttribute("aria-hidden", "true");
+			svg_wrap.innerHTML = '<svg viewBox="0 0 320 110" preserveAspectRatio="none" focusable="false">' + (art[band.illustration] || "") + "</svg>";
+			preview.appendChild(svg_wrap);
+		}
+		var text = el("p", "season_band_text", band.text || app_config.organization_name);
+		preview.appendChild(text);
+	}
+	function sync_band_inputs() {
+		document.getElementById("band_text").value = band_draft.text || "";
+		document.getElementById("band_color").value = band_draft.color_hex;
+		document.getElementById("band_illustration").value = band_draft.illustration;
+		document.getElementById("band_illustration_color").value = band_draft.illustration_color;
+		band_preview_html(band_draft);
+	}
+	["band_text", "band_color", "band_illustration", "band_illustration_color"].forEach(function (id) {
+		document.getElementById(id).addEventListener("input", function () {
+			band_draft.text = document.getElementById("band_text").value;
+			band_draft.color_hex = document.getElementById("band_color").value.toUpperCase();
+			band_draft.illustration = document.getElementById("band_illustration").value;
+			band_draft.illustration_color = document.getElementById("band_illustration_color").value.toUpperCase();
+			band_preview_html(band_draft);
+		});
+	});
+	document.getElementById("band_file").addEventListener("change", function (event) {
+		var file = event.target.files && event.target.files[0];
+		read_image_file(file, 1024 * 1024, function (data_url) {
+			if (!data_url) return;
+			band_draft.image_url = data_url;
+			band_preview_html(band_draft);
+			set_status("띠 이미지를 불러왔습니다. 저장하기를 눌러야 적용됩니다.");
+		}, { wide: true });
+		event.target.value = "";
+	});
+	document.getElementById("band_image_remove_button").addEventListener("click", function () {
+		band_draft.image_url = "";
+		band_preview_html(band_draft);
+		set_status("띠 이미지를 지웠습니다. 저장하기를 눌러야 적용됩니다.");
+	});
+	document.getElementById("season_band_form").addEventListener("submit", function (event) {
+		event.preventDefault();
+		aux.season_band = JSON.parse(JSON.stringify(band_draft));
+		save_aux(); log_admin("season_band.update", aux.season_band.text || "계절 테마 띠");
+		set_status("계절 테마 띠를 저장했습니다.");
+	});
+
+	// 앱 아이콘·국기
+	function render_icon_flags() {
+		document.querySelectorAll("input[name='app_icon_preset']").forEach(function (radio) {
+			radio.checked = radio.value === aux.app_icon_preset;
+		});
+		var list = document.getElementById("flag_list");
+		list.innerHTML = "";
+		aux.flags.forEach(function (flag) {
+			var item = el("li", "admin_list_item flag_item");
+			var img = el("img", "flag_preview");
+			img.src = "../../icon/country_flags/" + flag.file;
+			img.alt = ""; img.width = 48; img.height = 36;
+			item.appendChild(img);
+			item.appendChild(el("p", "admin_list_title", flag.label + " (" + flag.code + ")"));
+			var grid = el("div", "filter_grid");
+			var select_wrap = el("div", "field");
+			var select_label = el("label", "", flag.label + " 국기 파일");
+			select_label.htmlFor = "flag_file_" + flag.code;
+			var select = el("select"); select.id = "flag_file_" + flag.code;
+			flag_files.forEach(function (file) {
+				var option = el("option", "", file); option.value = file; select.appendChild(option);
+			});
+			select.value = flag.file;
+			select.addEventListener("change", function () { flag.file = select.value; img.src = "../../icon/country_flags/" + flag.file; });
+			select_wrap.appendChild(select_label); select_wrap.appendChild(select);
+			grid.appendChild(select_wrap);
+			var check_wrap = el("div", "field");
+			var check_label = el("label", "choice_item");
+			var checkbox = el("input"); checkbox.type = "checkbox"; checkbox.checked = !!flag.enabled;
+			checkbox.setAttribute("aria-label", flag.label + " 언어와 국기 표시");
+			checkbox.addEventListener("change", function () { flag.enabled = checkbox.checked; });
+			check_label.appendChild(checkbox);
+			check_label.appendChild(el("span", "", "언어 선택에 표시"));
+			check_wrap.appendChild(check_label);
+			grid.appendChild(check_wrap);
+			item.appendChild(grid);
+			list.appendChild(item);
+		});
+	}
+	document.getElementById("icon_flag_form").addEventListener("submit", function (event) {
+		event.preventDefault();
+		var checked = document.querySelector("input[name='app_icon_preset']:checked");
+		if (checked) aux.app_icon_preset = checked.value;
+		save_aux();
+		if (typeof update_organization === "function") {
+			update_organization({ app_icon_preset: aux.app_icon_preset, language_flags: aux.flags });
+		}
+		log_admin("icon.update", aux.app_icon_preset);
+		log_admin("flag.update", aux.flags.filter(function (f) { return f.enabled; }).map(function (f) { return f.code; }).join(", "));
+		render_icon_flags();
+		set_status("앱 아이콘 모양과 국기 설정을 저장했습니다.");
+	});
+
+	// 운영 설정
+	function render_operation() {
+		document.getElementById("duplicate_scan_minutes").value = aux.operation.duplicate_scan_minutes;
+		document.getElementById("max_passes_per_device").value = aux.operation.max_passes_per_device;
+	}
+	document.getElementById("operation_form").addEventListener("submit", function (event) {
+		event.preventDefault();
+		var dup = Math.max(0, Math.min(1440, Number(document.getElementById("duplicate_scan_minutes").value) || 0));
+		var max_passes = Math.max(1, Math.min(10, Number(document.getElementById("max_passes_per_device").value) || 1));
+		aux.operation = { duplicate_scan_minutes: dup, max_passes_per_device: max_passes };
+		save_aux();
+		if (typeof update_organization === "function") update_organization(aux.operation);
+		log_admin("operation.update", "중복 " + dup + "분 · 패스 " + max_passes + "개");
+		render_operation();
+		set_status("운영 설정을 저장했습니다.");
+	});
+
+	// 동의 현황
+	function fill_visitor_options(select, selected) {
+		if (!select) return;
+		select.innerHTML = "";
+		get_state().visitors.filter(function (v) { return !v.deleted_at; }).forEach(function (visitor) {
+			var option = el("option", "", visitor.name + (family_of(visitor) ? " · " + family_of(visitor) : ""));
+			option.value = visitor.id;
+			select.appendChild(option);
+		});
+		if (selected) select.value = selected;
+	}
+	function render_consents() {
+		fill_visitor_options(document.getElementById("consent_visitor"), document.getElementById("consent_visitor").value);
+		var consents = consent_source().filter(function (c) { return !c.withdrawn_at; });
+		var visitors = get_state().visitors.filter(function (v) { return !v.deleted_at; });
+		var missing = visitors.filter(function (visitor) {
+			return !consents.some(function (c) { return c.visitor_id === visitor.id && c.consent_type === "personal_info"; });
+		}).length;
+		document.getElementById("consent_summary").textContent =
+			"동의 기록 " + consents.length + "건 · 개인정보 동의가 없는 식구 " + missing + "명";
+		var tbody = document.getElementById("consent_rows");
+		tbody.innerHTML = "";
+		visitors.forEach(function (visitor) {
+			var row = el("tr");
+			row.appendChild(el("td", "", visitor.name));
+			["personal_info", "sensitive_info", "guardian"].forEach(function (type) {
+				var record = consents.find(function (c) { return c.visitor_id === visitor.id && c.consent_type === type; });
+				row.appendChild(el("td", "", record ? "동의 · " + format_date_ko(String(record.agreed_at || "").slice(0, 10)) : "기록 없음"));
+			});
+			tbody.appendChild(row);
+		});
+	}
+	function change_consent(withdraw) {
+		var visitor_id = document.getElementById("consent_visitor").value;
+		var type = document.getElementById("consent_type").value;
+		if (!visitor_id) { set_status("식구를 골라 주세요."); return; }
+		var list = consent_source();
+		if (withdraw) {
+			list.forEach(function (c) {
+				if (c.visitor_id === visitor_id && c.consent_type === type && !c.withdrawn_at) c.withdrawn_at = new Date().toISOString();
+			});
+		} else if (!list.some(function (c) { return c.visitor_id === visitor_id && c.consent_type === type && !c.withdrawn_at; })) {
+			list.push({ id: "consent_" + Date.now(), visitor_id: visitor_id, consent_type: type, policy_version: "2026-12-01", agreed_at: new Date().toISOString(), withdrawn_at: null });
+		}
+		if (list === aux.consents) save_aux(); else if (typeof save_state === "function") save_state();
+		log_admin(withdraw ? "consent.withdraw" : "consent.record", visitor_name(visitor_id) + " · " + consent_labels[type]);
+		render_consents();
+		set_status(visitor_name(visitor_id) + " 님의 " + consent_labels[type] + " 동의를 " + (withdraw ? "철회했습니다." : "기록했습니다."));
+	}
+	document.getElementById("consent_form").addEventListener("submit", function (event) { event.preventDefault(); change_consent(false); });
+	document.getElementById("consent_withdraw_button").addEventListener("click", function () { change_consent(true); });
+
+	// 연결 기기
+	function render_devices() {
+		var devices = device_source().filter(function (d) { return !d.revoked_at; });
+		document.getElementById("device_summary").textContent = "연결된 기기 " + devices.length + "대";
+		var tbody = document.getElementById("device_rows");
+		tbody.innerHTML = "";
+		if (!devices.length) {
+			var empty_row = el("tr");
+			var empty_cell = el("td", "", "연결된 기기가 없습니다.");
+			empty_cell.colSpan = 5;
+			empty_row.appendChild(empty_cell); tbody.appendChild(empty_row);
+			return;
+		}
+		devices.forEach(function (device) {
+			var row = el("tr");
+			row.appendChild(el("td", "", visitor_name(device.visitor_id)));
+			row.appendChild(el("td", "", device.device_name || device.device_model || device.platform || "기기"));
+			row.appendChild(el("td", "", [device.os_version, device.app_version ? "앱 " + device.app_version : ""].filter(Boolean).join(" · ") || "-"));
+			row.appendChild(el("td", "", format_datetime_ko(device.last_seen_at)));
+			var action = el("td");
+			action.appendChild(make_button("연결 해제", "row_button row_button_danger",
+				visitor_name(device.visitor_id) + " 님의 " + (device.device_name || "기기") + " 연결 해제", function (event) {
+					ask_confirm("이 기기 연결을 해제할까요? 그 기기에서는 패스를 쓸 수 없게 됩니다.", "연결 해제하기", event.currentTarget, function () {
+						device.revoked_at = new Date().toISOString();
+						if (device_source() === aux.devices) save_aux(); else if (typeof save_state === "function") save_state();
+						log_admin("device.revoke", visitor_name(device.visitor_id) + " · " + (device.device_name || "기기"));
+						render_devices();
+						set_status("기기 연결을 해제했습니다.");
+					});
+				}));
+			row.appendChild(action);
+			tbody.appendChild(row);
+		});
+	}
+
+	// 가족 묶기: 가정명(aux)과 방문자 본 데이터의 family_id·동반 목록을 함께 맞춥니다.
+	// 스캐너 동반 출석은 family_id/동반 목록을 읽으므로, 관리자 묶기가 그쪽에도 반영돼야 합니다.
+	function family_members_of(base) {
+		var family = family_of(base);
+		if (family) {
+			return get_state().visitors.filter(function (v) { return !v.deleted_at && family_of(v) === family; });
+		}
+		if (base.family_id) {
+			return get_state().visitors.filter(function (v) { return !v.deleted_at && v.family_id === base.family_id; });
+		}
+		return [base];
+	}
+	function sync_family_group(family_name) {
+		if (!family_name) return;
+		var members = get_state().visitors.filter(function (v) { return !v.deleted_at && family_of(v) === family_name; });
+		if (members.length < 2) return;
+		var family_id = "";
+		members.forEach(function (member) { if (!family_id && member.family_id) family_id = member.family_id; });
+		if (!family_id) family_id = "family_" + members[0].id;
+		members.forEach(function (member) {
+			member.family_id = family_id;
+			member.family_companion_ids = members.filter(function (v) { return v.id !== member.id; })
+				.map(function (v) { return v.id; });
+		});
+		if (typeof save_state === "function") save_state();
+	}
+	function clear_family_link(visitor) {
+		visitor.family_id = "";
+		visitor.family_companion_ids = [];
+		/* 남은 가족들의 동반 목록에서도 이분을 뺍니다. */
+		get_state().visitors.forEach(function (v) {
+			if (Array.isArray(v.family_companion_ids)) {
+				v.family_companion_ids = v.family_companion_ids.filter(function (id) { return id !== visitor.id; });
+			}
+		});
+		if (typeof save_state === "function") save_state();
+	}
+	function sync_all_family_groups() {
+		var names = {};
+		get_state().visitors.forEach(function (v) {
+			var family = family_of(v);
+			if (family && !v.deleted_at) names[family] = true;
+		});
+		Object.keys(names).forEach(sync_family_group);
+	}
+	function family_base() {
+		var id = document.getElementById("family_base_visitor").value;
+		return get_state().visitors.find(function (v) { return v.id === id && !v.deleted_at; }) || null;
+	}
+	function render_family() {
+		var select = document.getElementById("family_base_visitor");
+		fill_visitor_options(select, select.value);
+		var base = family_base();
+		var member_list = document.getElementById("family_member_list");
+		var candidate_list = document.getElementById("family_candidate_list");
+		member_list.innerHTML = ""; candidate_list.innerHTML = "";
+		if (!base) return;
+		var meta = meta_of(base.id);
+		if (document.activeElement !== document.getElementById("family_name_input")) {
+			document.getElementById("family_name_input").value = meta.family_name || "";
+		}
+		document.getElementById("family_relation").value = meta.family_relation || "";
+		var family = family_of(base);
+		var members = family_members_of(base);
+		if (members.length < 2) {
+			member_list.appendChild(el("li", "admin_list_empty", "아직 가족으로 묶인 분이 없습니다."));
+		} else {
+			members.forEach(function (member) {
+				var item = el("li", "admin_list_item");
+				var relation = meta_of(member.id).family_relation;
+				item.appendChild(el("p", "admin_list_title", member.name + (relation ? " · " + relation : "") + (member.id === base.id ? " (기준 식구)" : "")));
+				item.appendChild(make_button("묶음에서 빼기", "row_button", member.name + " 님을 가족 묶음에서 빼기", function () {
+					meta_of(member.id).family_name = "";
+					meta_of(member.id).family_relation = "";
+					clear_family_link(member);
+					// 한 명만 남으면 그분도 묶음을 풉니다.
+					var left = family ? get_state().visitors.filter(function (v) { return !v.deleted_at && family_of(v) === family; }) : [];
+					if (left.length === 1) {
+						meta_of(left[0].id).family_name = "";
+						clear_family_link(left[0]);
+					} else if (left.length >= 2) {
+						sync_family_group(family);
+					}
+					save_aux(); log_admin("family.unlink", member.name);
+					render_family(); render_roster(); refresh_print_visitors();
+					set_status(member.name + " 님을 가족 묶음에서 뺐습니다.");
+				}));
+				member_list.appendChild(item);
+			});
+		}
+		var query = document.getElementById("family_search").value.trim();
+		if (!query) {
+			candidate_list.appendChild(el("li", "admin_list_empty", "이름을 검색하면 묶을 분이 여기에 나옵니다."));
+			return;
+		}
+		var candidates = get_state().visitors.filter(function (v) {
+			return !v.deleted_at && v.id !== base.id && !(family && family_of(v) === family) && v.name.indexOf(query) !== -1;
+		}).slice(0, 6);
+		if (!candidates.length) {
+			candidate_list.appendChild(el("li", "admin_list_empty", "검색 결과가 없습니다."));
+			return;
+		}
+		candidates.forEach(function (candidate) {
+			var item = el("li", "admin_list_item");
+			item.appendChild(el("p", "admin_list_title", candidate.name + (family_of(candidate) ? " · " + family_of(candidate) : "")));
+			item.appendChild(make_button("가족으로 묶기", "row_button row_button_accent", candidate.name + " 님을 가족으로 묶기", function () {
+				var name = document.getElementById("family_name_input").value.trim() || family || base.name + " 가정";
+				/* 기준 식구가 다른 가정명이었다면 기존 가족 전체를 새 이름으로 옮깁니다. */
+				if (family && name !== family) {
+					get_state().visitors.forEach(function (v) { if (family_of(v) === family) meta_of(v.id).family_name = name; });
+				}
+				meta_of(base.id).family_name = name;
+				meta_of(candidate.id).family_name = name;
+				sync_family_group(name);
+				save_aux(); log_admin("family.link", base.name + " · " + candidate.name);
+				document.getElementById("family_search").value = "";
+				render_family(); render_roster(); refresh_print_visitors();
+				set_status(candidate.name + " 님을 「" + name + "」 가족으로 묶었습니다.");
+			}));
+			candidate_list.appendChild(item);
+		});
+	}
+	document.getElementById("family_base_visitor").addEventListener("change", render_family);
+	document.getElementById("family_search").addEventListener("input", render_family);
+	document.getElementById("family_save_button").addEventListener("click", function () {
+		var base = family_base();
+		if (!base) return;
+		var old_family = family_of(base);
+		var name = document.getElementById("family_name_input").value.trim();
+		if (old_family && name && name !== old_family) {
+			get_state().visitors.forEach(function (v) { if (family_of(v) === old_family) meta_of(v.id).family_name = name; });
+			sync_family_group(name);
+		} else if (old_family && !name) {
+			/* 가정명을 비우면 기준 식구만 묶음에서 빠지고, 남은 가족은 다시 맞춥니다. */
+			meta_of(base.id).family_name = "";
+			clear_family_link(base);
+			var left = get_state().visitors.filter(function (v) { return !v.deleted_at && family_of(v) === old_family; });
+			if (left.length === 1) {
+				meta_of(left[0].id).family_name = "";
+				clear_family_link(left[0]);
+			} else if (left.length >= 2) {
+				sync_family_group(old_family);
+			}
+		} else {
+			meta_of(base.id).family_name = name;
+			if (name) sync_family_group(name);
+		}
+		meta_of(base.id).family_relation = document.getElementById("family_relation").value;
+		save_aux(); log_admin("family.link", base.name + " · " + (name || "가정명 비움"));
+		render_family(); render_roster(); refresh_print_visitors();
+		set_status("가정명과 가족 관계를 저장했습니다.");
 	});
 
 	// CSV와 데모 초기화 --------------------------------------------------------
@@ -1648,6 +2373,10 @@
 				reset_demo();
 				aux = default_aux();
 				seed_family_meta();
+				sync_all_family_groups();
+				seed_consent_devices();
+				band_draft = JSON.parse(JSON.stringify(aux.season_band));
+				sync_band_inputs();
 				merge_store_events();
 				save_aux();
 				sync_events_to_store();
@@ -1666,9 +2395,29 @@
 	});
 
 	// 검색·필터·정렬 입력 연결 -------------------------------------------------
+	var search_timer = null;
 	[search_input, status_filter, birthday_filter, family_filter, sort_select].forEach(function (control) {
-		control.addEventListener("input", render_roster);
-		control.addEventListener("change", render_roster);
+		control.addEventListener("input", function () {
+			roster_page = 0;
+			clearTimeout(search_timer);
+			search_timer = setTimeout(render_roster, 150);
+		});
+		control.addEventListener("change", function () { roster_page = 0; render_roster(); });
+	});
+	var roster_prev = document.getElementById("roster_prev");
+	var roster_next = document.getElementById("roster_next");
+	if (roster_prev) roster_prev.addEventListener("click", function () { roster_page--; render_roster(); });
+	if (roster_next) roster_next.addEventListener("click", function () { roster_page++; render_roster(); });
+	document.getElementById("filter_reset_button").addEventListener("click", function () {
+		roster_page = 0;
+		search_input.value = "";
+		status_filter.value = "all";
+		birthday_filter.value = "all";
+		family_filter.value = "all";
+		sort_select.value = "name_asc";
+		render_roster();
+		set_status("검색과 필터를 초기화했습니다.");
+		search_input.focus();
 	});
 	document.getElementById("audit_filter").addEventListener("change", render_audit);
 	document.getElementById("audit_search").addEventListener("input", render_audit);
@@ -1682,10 +2431,18 @@
 		render_fields();
 		refresh_print_visitors();
 		sync_print_fields();
+		render_stamps();
+		render_icon_flags();
+		render_operation();
+		render_consents();
+		render_devices();
+		render_family();
 	}
 
 	// 시작 ---------------------------------------------------------------------
 	seed_family_meta();
+	sync_all_family_groups();
+	seed_consent_devices();
 	merge_store_events();
 	save_aux();
 	build_weekday_checkboxes();
@@ -1696,10 +2453,28 @@
 		theme_hex: aux.branding.theme_hex,
 		season: aux.branding.season
 	};
+	band_draft = JSON.parse(JSON.stringify(aux.season_band));
+	sync_band_inputs();
 	build_branding_choices();
 	sync_branding_inputs();
 	render_branding_preview();
 	apply_branding();
 	render_register_fields();
 	render_all();
+})();
+
+// 목적별 카테고리 탭 (명단·행사·통계·돌봄·꾸미기·운영)
+(function () {
+	function show_group(group) {
+		document.querySelectorAll("[data-admin-tab]").forEach(function (tab) {
+			tab.setAttribute("aria-selected", tab.dataset.adminTab === group ? "true" : "false");
+		});
+		document.querySelectorAll("[data-admin-group]").forEach(function (section) {
+			section.hidden = section.dataset.adminGroup !== group;
+		});
+	}
+	document.querySelectorAll("[data-admin-tab]").forEach(function (tab) {
+		tab.addEventListener("click", function () { show_group(tab.dataset.adminTab); });
+	});
+	show_group("roster");
 })();

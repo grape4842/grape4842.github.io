@@ -1,10 +1,12 @@
-// 현장 스캐너 화면 동작: 실제 QR 인식, 처음 온 분 등록, 기기 행사 고정,
+// QR 스캔 화면 동작: 실제 QR 인식, 처음 온 분 등록, 기기 행사 고정,
 // 결과 피드백, 오프라인 큐, 장소 QR 방식을 맡습니다.
 // 데이터 처리는 store.js의 check_in, register_visitor만 호출합니다.
 (function () {
 	var device_event_key = "ffwpu_qr_check_scanner_event_v1";
 	var queue_key = "ffwpu_qr_check_scanner_queue_v1";
 	var sound_key = "ffwpu_qr_check_scanner_sound_v1";
+	var auto_mode_key = "ffwpu_qr_check_scanner_auto_v1";
+	var auto_scan_count = 0;
 	/* Brave Shields 등 외부 CDN 차단에 걸리지 않게 저장소 안 파일을 쓴다. */
 	var jsqr_url = "js/jsqr.min.js";
 
@@ -218,18 +220,17 @@
 	}
 
 	function show_result(outcome, detail_text) {
-		var ja = load_prefs().language === "ja";
 		var messages = {
-			ok: ja ? "出席しました。" : "출석했습니다.",
-			duplicate: ja ? "すでに出席済みです。" : "이미 출석한 분입니다.",
-			pending: ja ? "承認待ちです。" : "아직 승인 대기 중입니다.",
-			not_found: ja ? "登録が見つかりません。" : "등록 정보를 찾지 못했습니다.",
+			ok: t("welcome_done"),
+			duplicate: t("welcome_duplicate"),
+			pending: "아직 승인 대기 중입니다.",
+			not_found: t("find_error_title"),
 			queued: "오프라인이라 대기열에 넣었습니다. 다시 연결되면 처리합니다.",
 			server_error: "서버에 기록하지 못했습니다. 연결과 로그인을 확인해 주세요.",
 			error: "처리하지 못했습니다."
 		};
 		var kind = outcome.status || "error";
-		var name = outcome.visitor ? outcome.visitor.name + "님, " : "";
+		var name = outcome.visitor ? t("greeting", { name: outcome.visitor.name }) + " " : "";
 		var headline = name + (messages[kind] || kind);
 		result.textContent = "";
 		var headline_node = document.createElement("span");
@@ -428,7 +429,41 @@
 			if (outcome.status === "duplicate" && outcome.first_checked_in_at) {
 				detail = (detail ? detail + " " : "") + "처음 출석 시각: " + new Date(outcome.first_checked_in_at).toLocaleString("ko-KR");
 			}
-			show_result(outcome, detail);
+			/* 가족 동반 출석: 고른 가족(또는 같은 가족의 어린이 부서)을 같은 행사에 함께 처리합니다. */
+			var companions_done = [];
+			var finish = function () {
+				if (companions_done.length) {
+					detail = (detail ? detail + " " : "") + t("welcome_companions", { names: companions_done.join(", ") });
+				}
+				show_result(outcome, detail);
+				/* 환영 음성: 언어별 speechSynthesis (결과 소리 알림이 켜진 경우) */
+				if (sound_toggle.checked && outcome.visitor && (outcome.status === "ok" || outcome.status === "duplicate")) {
+					speak_welcome(outcome.visitor.name, outcome.visitor.attendance_count, outcome.status === "duplicate", companions_done);
+				}
+			};
+			if (outcome.status === "ok" && outcome.visitor) {
+				var local = state.visitors.find(function (v) { return v.id === outcome.visitor.id; }) || outcome.visitor;
+				var companion_ids = Array.isArray(local.family_companion_ids) ? local.family_companion_ids.slice() : [];
+				if (local.family_id) {
+					state.visitors.forEach(function (v) {
+						if (v.id !== local.id && !v.deleted_at && v.family_id === local.family_id
+							&& child_departments.indexOf(visitor_profile_value(v, "f_group")) !== -1
+							&& companion_ids.indexOf(v.id) === -1) companion_ids.push(v.id);
+					});
+				}
+				var chain = Promise.resolve();
+				companion_ids.forEach(function (companion_id) {
+					var companion = state.visitors.find(function (v) { return v.id === companion_id && !v.deleted_at; });
+					if (!companion) return;
+					chain = chain.then(function () {
+						return check_in(companion.qr_token, event_id).then(function (companion_outcome) {
+							if (companion_outcome.status === "ok") companions_done.push(companion.name);
+						}).catch(function () {});
+					});
+				});
+				return chain.then(finish);
+			}
+			finish();
 		}).catch(function (error) {
 			var message = error && error.message ? error.message : "";
 			// 서버 주소가 있을 때 네트워크 실패면 큐에 넣고, 인증·서버 오류는 바로 알립니다.
@@ -609,8 +644,10 @@
 					is_processing = true;
 					process_qr_text(text).then(function () {
 						is_processing = false;
+						after_scan();
 					}).catch(function () {
 						is_processing = false;
+						after_scan();
 					});
 				}
 			}
@@ -634,7 +671,7 @@
 		}
 		video.srcObject = null;
 		video.hidden = true;
-		camera_button.textContent = "카메라 켜기";
+		camera_button.textContent = t("scanner_camera_button");
 		camera_button.setAttribute("aria-pressed", "false");
 	}
 
@@ -653,7 +690,7 @@
 				video.srcObject = stream;
 				video.hidden = false;
 				return video.play().then(function () {
-					camera_button.textContent = "카메라 끄기";
+					camera_button.textContent = t("scanner_camera_off");
 					camera_button.setAttribute("aria-pressed", "true");
 					set_status(detector_kind === "barcode_detector"
 						? "카메라를 켰습니다. QR을 비춰 주세요."
@@ -669,6 +706,34 @@
 			show_result({ status: "error", visitor: null }, message);
 		});
 	}
+
+	/* 자동 모드(연속 스캔): 켜면 처리 뒤에도 카메라가 다음 QR을 기다리고,
+	   끄면 한 번 처리한 뒤 카메라가 꺼집니다. 선택은 이 기기에 저장됩니다. */
+	var auto_mode_toggle = document.getElementById("auto_mode_toggle");
+	try { auto_mode_toggle.checked = localStorage.getItem(auto_mode_key) === "on"; } catch (error) {}
+	function update_auto_mode_status() {
+		document.getElementById("auto_mode_status").textContent = auto_mode_toggle.checked
+			? t("auto_ready", { count: auto_scan_count })
+			: "";
+	}
+	auto_mode_toggle.addEventListener("change", function () {
+		try { localStorage.setItem(auto_mode_key, auto_mode_toggle.checked ? "on" : "off"); } catch (error) {}
+		auto_scan_count = 0;
+		update_auto_mode_status();
+		if (auto_mode_toggle.checked && !camera_stream) start_camera();
+	});
+	function after_scan() {
+		if (!camera_stream) return;
+		if (auto_mode_toggle.checked) {
+			auto_scan_count += 1;
+			update_auto_mode_status();
+			set_status(t("auto_ready", { count: auto_scan_count }));
+		} else {
+			stop_camera();
+			set_status("한 번 스캔해 카메라를 껐습니다. 계속 스캔하려면 자동 모드를 켜 주세요.");
+		}
+	}
+	update_auto_mode_status();
 
 	camera_button.addEventListener("click", function () {
 		unlock_audio();
@@ -690,7 +755,7 @@
 	var register_next_button = document.getElementById("register_next_button");
 	var register_back_button = document.getElementById("register_back_button");
 	var current_step = 1;
-	var total_steps = 5;
+	var total_steps = 6;
 
 	function show_register_error(message) {
 		register_error.textContent = message;
@@ -710,6 +775,10 @@
 			document.getElementById("summary_name").textContent = document.getElementById("register_name").value.trim();
 			document.getElementById("summary_birth").textContent = document.getElementById("register_birth").value;
 			document.getElementById("summary_phone").textContent = mask_phone(document.getElementById("register_phone").value);
+			document.getElementById("summary_group").textContent = format_group_label(
+				document.getElementById("register_group").value,
+				document.getElementById("register_zone").value) || "안 고름";
+			document.getElementById("summary_blessing").textContent = selected_blessing_value() || "안 고름";
 			document.getElementById("summary_event").textContent = selected_event_name();
 		}
 		var heading = register_wizard.querySelector("[data-step=\"" + step + "\"] [data-step-heading]");
@@ -759,6 +828,51 @@
 		return "";
 	}
 
+	/* 축복·구역 입력 (등록 마법사): 옵션값은 원본 church_fields 그대로입니다. */
+	function selected_blessing_value() {
+		var checked = document.querySelector('input[name="register_blessing_choice"]:checked');
+		if (!checked) return "";
+		if (checked.value === "blessed") return document.getElementById("register_blessing_name").value;
+		if (checked.value === "none") return blessing_none;
+		if (checked.value === "peace") return blessing_peace;
+		if (checked.value === "guest") return blessing_guest;
+		return "";
+	}
+
+	function fill_register_blessing_names() {
+		var birth_value = document.getElementById("register_birth").value;
+		var birth_year = birth_value ? Number(birth_value.slice(0, 4)) : null;
+		var node = document.getElementById("register_blessing_name");
+		var current = node.value;
+		node.innerHTML = '<option value="' + blessing_unnamed + '">' + blessing_unnamed + "</option>"
+			+ blessing_options(birth_year).map(function (option) {
+				return '<option value="' + option + '">' + option + "</option>";
+			}).join("");
+		if (current) node.value = current;
+	}
+
+	function init_register_profile_fields() {
+		document.getElementById("register_group").innerHTML = '<option value="">안 고름</option>'
+			+ group_options.map(function (option) { return '<option value="' + option + '">' + option + "</option>"; }).join("");
+		document.getElementById("register_zone").innerHTML = '<option value="">구역 안 고름</option>'
+			+ adult_zones.map(function (zone) { return '<option value="' + zone + '">' + zone + "</option>"; }).join("");
+		document.getElementById("register_blessing_choices").innerHTML = [
+			["blessed", "축복가정"], ["none", blessing_none], ["peace", blessing_peace], ["guest", blessing_guest]
+		].map(function (option) {
+			return '<label class="choice_item"><input type="radio" name="register_blessing_choice" value="' + option[0] + '"><span>' + option[1] + "</span></label>";
+		}).join("");
+		document.getElementById("register_group").addEventListener("change", function (event) {
+			document.getElementById("register_zone_field").hidden = !can_pick_zone(event.target.value);
+		});
+		document.querySelectorAll('input[name="register_blessing_choice"]').forEach(function (radio) {
+			radio.addEventListener("change", function () {
+				document.getElementById("register_blessing_name_field").hidden = radio.value !== "blessed";
+			});
+		});
+		document.getElementById("register_birth").addEventListener("change", fill_register_blessing_names);
+		fill_register_blessing_names();
+	}
+
 	function finish_registration() {
 		unlock_audio();
 		var phone = document.getElementById("register_phone").value.trim();
@@ -776,6 +890,11 @@
 			birth_date: document.getElementById("register_birth").value,
 			phone: phone
 		});
+		visitor.f_group = document.getElementById("register_group").value;
+		visitor.f_zone = can_pick_zone(visitor.f_group) ? document.getElementById("register_zone").value : "";
+		visitor.f_blessing = selected_blessing_value();
+		visitor.profile_data = { f_group: visitor.f_group, f_zone: visitor.f_zone, f_blessing: visitor.f_blessing };
+		save_state();
 		fill_visitor_options(visitor.qr_token);
 		close_register_wizard();
 		submit_check_in(visitor.qr_token, event_select.value, "");
@@ -827,6 +946,7 @@
 
 	fill_event_options();
 	fill_visitor_options("");
+	init_register_profile_fields();
 	restore_device_event();
 	update_admin_auth_status("");
 	update_queue_status();

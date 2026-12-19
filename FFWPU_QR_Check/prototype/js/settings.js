@@ -6,27 +6,22 @@
 	function save_and_apply() {
 		save_prefs(prefs);
 		apply_prefs(prefs);
-		set_status(prefs.language === "ja" ? "設定を保存しました。" : "설정을 저장했습니다.");
+		set_status(t("settings_saved"));
 	}
 
 	/* 설정 목록: 항목마다 현재 값을 보여 줍니다. */
 	var language_names = { ko: "한국어", en: "English", ja: "日本語", "zh-TW": "繁體中文(台灣)", "zh-CN": "简体中文", fil: "Filipino" };
-	var theme_names = {
-		ko: { system: "기기 설정 따르기", light: "밝게", dark: "어둡게" },
-		ja: { system: "端末の設定に従う", light: "明るく", dark: "暗く" }
-	};
 	function current_value(key) {
-		var ja = prefs.language === "ja";
 		if (key === "language") return language_names[prefs.language] || prefs.language;
 		if (key === "font_size") {
-			if (prefs.font_scale === "system") return ja ? "端末に合わせる" : "기기에 맞춤";
+			if (prefs.font_scale === "system") return t("settings_font_system");
 			return normalize_font_percent(prefs.font_scale_manual) + "%";
 		}
-		if (key === "font_family") return prefs.font_family === "pretendard" ? "Pretendard" : (ja ? "KoddiUD オンゴシック" : "KoddiUD 온고딕");
-		if (key === "theme") return (ja ? theme_names.ja : theme_names.ko)[prefs.theme] || prefs.theme;
+		if (key === "font_family") return prefs.font_family === "pretendard" ? "Pretendard" : t("settings_font_ud");
+		if (key === "theme") return t("settings_mode_" + prefs.theme);
 		if (key === "access") {
 			var on = [prefs.auto_open_pass, prefs.boost_brightness, prefs.vibration].filter(Boolean).length;
-			return ja ? "3項目中" + on + "個オン" : "3개 중 " + on + "개 켜짐";
+			return on + " / 3";
 		}
 		return "";
 	}
@@ -59,21 +54,39 @@
 		});
 	});
 
-	/* 글자 크기: 기기에 맞춤 스위치와 마이너스/플러스, 직접 입력.
-	   100~175%, 5% 단위. 기기에 맞춤을 켜면 수동 조절은 비활성화됩니다. */
+	/* 생체인증 자리: 상태 표시와 해제. 등록은 내 출석 QR 화면에서 합니다. */
+	var bio_status = document.getElementById("bio_status");
+	var bio_unregister = document.getElementById("bio_unregister");
+	if (bio_status && bio_unregister) {
+		var render_bio = function () {
+			is_biometric_available().then(function (available) {
+				if (!available) bio_status.textContent = t("bio_unsupported");
+				else if (has_biometric_link()) bio_status.textContent = "✓ " + t("bio_setup_on");
+				else bio_status.textContent = t("bio_none");
+			});
+		};
+		bio_unregister.addEventListener("click", function () {
+			unregister_biometric(null);
+			bio_status.textContent = t("bio_unregistered");
+		});
+		render_bio();
+	}
+
+	/* 글자 크기: 기기에 맞춤 스위치와 슬라이더, 초기화 버튼.
+	   100~175%, 5% 단위. 기기에 맞춤을 켜면 슬라이더는 비활성화됩니다. */
 	var font_system = document.getElementById("font_system");
-	var font_input = document.getElementById("font_percent_input");
-	var font_minus = document.getElementById("font_minus");
-	var font_plus = document.getElementById("font_plus");
-	if (font_system && font_input && font_minus && font_plus) {
+	var font_slider = document.getElementById("font_percent_slider");
+	var font_value = document.getElementById("font_percent_value");
+	var font_reset = document.getElementById("font_reset");
+	if (font_system && font_slider) {
 		function render_font_size() {
 			var system = prefs.font_scale === "system";
 			var percent = normalize_font_percent(prefs.font_scale_manual);
 			font_system.checked = system;
-			font_input.value = percent;
-			font_input.disabled = system;
-			font_minus.disabled = system || percent <= 100;
-			font_plus.disabled = system || percent >= 175;
+			font_slider.value = percent;
+			font_slider.disabled = system;
+			if (font_value) font_value.textContent = percent + "%";
+			if (font_reset) font_reset.disabled = system && percent === 100;
 		}
 		function set_percent(percent) {
 			prefs.font_scale = "manual";
@@ -86,15 +99,8 @@
 			save_and_apply();
 			render_font_size();
 		});
-		font_minus.addEventListener("click", function () {
-			set_percent(normalize_font_percent(prefs.font_scale_manual) - 5);
-		});
-		font_plus.addEventListener("click", function () {
-			set_percent(normalize_font_percent(prefs.font_scale_manual) + 5);
-		});
-		font_input.addEventListener("change", function () {
-			set_percent(font_input.value);
-		});
+		font_slider.addEventListener("input", function () { set_percent(font_slider.value); });
+		if (font_reset) font_reset.addEventListener("click", function () { set_percent(100); });
 		render_font_size();
 	}
 })();

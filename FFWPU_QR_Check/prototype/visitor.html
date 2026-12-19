@@ -3,7 +3,7 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1">
-		<title>방문자 패스 · QR 출석 시제품</title>
+		<title>내 출석 QR · QR 출석 시제품</title>
 		<meta name="description" content="QR 출석 웹 시제품">
 		<!-- 사이트 공통 파일(저장소 root/ 폴더, 수정 금지): colors.css → font.css → root.css → 이 앱 CSS.
 		     배치 위치 FFWPU_QR_Check/prototype/ 기준 상대 경로입니다. 색은 ../../root/colors.css,
@@ -13,21 +13,41 @@
 		<link rel="stylesheet" href="../../root/root.css">
 		<link rel="stylesheet" href="css/common.css">
 		<link rel="stylesheet" href="css/pages.css">
+		<link rel="stylesheet" href="css/material.css">
 	</head>
 	<body data-current-page="visitor">
 	<noscript><p>이 서비스는 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 허용해 주세요.</p></noscript>
 		<!-- 공통 헤더와 메뉴 자리: 실제 마크업은 js/include.js 한 곳에 있습니다. -->
 		<div data-include="header"></div>
 		<main id="main" class="content_width app_main" tabindex="-1">
-			<h1 data-i18n="menu_visitor">방문자 패스</h1>
+			<h1 data-i18n="menu_visitor">내 출석 QR</h1>
 			<p class="lead" data-i18n="visitor_lead">예배당 입구에서 아래 QR을 보여 주세요. QR에는 개인정보가 담기지 않고 출석 확인용 토큰만 들어 있습니다.</p>
 			<p class="status_line" role="status" data-status></p>
+			<!-- 패스 온보딩: 처음 방문했을 때만 보이는 간단한 안내 흐름 -->
+			<section class="visitor_section onboarding" id="onboarding" aria-labelledby="onboarding_title" hidden>
+				<h2 id="onboarding_title">처음 오셨나요?</h2>
+				<ol class="onboarding_steps">
+					<li>이미 등록하셨다면 아래에서 내 패스를 골라 QR을 보여 주세요.</li>
+					<li>처음 오셨다면 신규 방문자 등록을 먼저 해 주세요. 등록하면 바로 QR을 쓸 수 있습니다.</li>
+					<li>패스를 잃어버리셨다면 내 정보 찾기에서 이름과 전화번호 끝 4자리로 다시 찾을 수 있습니다.</li>
+				</ol>
+				<div class="pass_actions">
+					<button type="button" class="primary_button" id="onboarding_register">신규 등록하기</button>
+					<button type="button" class="btn" id="onboarding_find">내 정보 찾기</button>
+					<button type="button" class="btn" id="onboarding_close">안내 닫기</button>
+				</div>
+			</section>
 			<div class="field">
 				<label for="pass_select" data-i18n="visitor_select">데모 패스 선택</label>
 				<select id="pass_select"></select>
 			</div>
 			<!-- 패스 카드 모양은 css/pages.css 의 .pass_card 에서 바꿉니다. -->
+
+			<p class="cheonryeok_line" data-cheonryeok role="status"></p>
+			<p class="boost_note" id="boost_note" role="status"></p>
 			<div class="pass_card">
+				<!-- 계절 테마 띠: 관리자가 저장한 띠(season_band)를 패스 상단에 표시합니다. -->
+				<div class="season_band" id="season_band" hidden></div>
 				<p class="pass_org" data-org-name>세계평화통일가정연합 천원궁 천승대교회</p>
 				<p class="pass_name" id="pass_name"></p>
 				<canvas id="pass_qr" width="320" height="320" role="img" aria-label="출석 QR 코드"></canvas>
@@ -48,20 +68,132 @@
 				<div class="radio_group" id="stamp_choice_group"></div>
 			</fieldset>
 			<div class="pass_actions">
-				<button type="button" class="btn" id="guide_open">이용 안내</button>
-				<button type="button" class="btn" id="wallet_open">휴대폰 지갑에 넣기</button>
+				<button type="button" class="btn" id="guide_open" data-i18n="guide_open">이용 안내</button>
+				<button type="button" class="btn" id="welcome_listen" data-i18n="listen_again">환영 인사 다시 듣기</button>
 			</div>
 			<dialog id="guide_dialog" aria-labelledby="guide_title">
-				<h2 id="guide_title">이용 안내</h2>
-				<p>예배당 입구에서 이 QR을 보여 주시면 출석이 기록됩니다.</p>
-				<p>출석한 날은 달력에 도장으로 표시됩니다.</p>
-				<form method="dialog"><button class="btn">닫기</button></form>
+				<h2 id="guide_title" data-i18n="guide_title">이 앱은 무엇인가요?</h2>
+				<p data-i18n="guide_body_1">줄을 서거나 서명하지 않고, QR 코드만 보여 주면 출석이 끝나는 앱입니다.</p>
+				<p data-i18n="guide_body_2">스캔이 되면 이 화면이 바뀌고 환영 인사가 소리로 나옵니다.</p>
+				<p data-i18n="guide_body_3">정보를 고칠 내용이 있으면 담당자에게 말씀해 주세요.</p>
+				<p data-i18n="guide_body_4">글자가 작으면 상세 메뉴에서 글자 크기를 키울 수 있습니다.</p>
+				<form method="dialog"><button class="btn" data-i18n="close">닫기</button></form>
 			</dialog>
-			<dialog id="wallet_dialog" aria-labelledby="wallet_title">
-				<h2 id="wallet_title">휴대폰 지갑</h2>
-				<p>앱으로 만들 때 휴대폰 지갑에 패스를 넣을 수 있게 됩니다. 지금은 시제품이라 아직 넣을 수 없습니다.</p>
-				<form method="dialog"><button class="btn">닫기</button></form>
-			</dialog>
+
+			<!-- 축복·구역 입력: 지금 패스의 소속·구역·축복을 고쳐 저장합니다. -->
+			<section class="visitor_section" aria-labelledby="blessing_zone_heading">
+				<h2 id="blessing_zone_heading" data-i18n="blessing_zone_title">축복·구역 입력</h2>
+				<div class="field">
+					<label for="profile_group" data-i18n="label_group">소속</label>
+					<select id="profile_group"></select>
+				</div>
+				<div class="field" id="profile_zone_field">
+					<label for="profile_zone" data-i18n="zone_label">구역</label>
+					<select id="profile_zone"></select>
+				</div>
+				<fieldset class="choice_fieldset">
+					<legend data-i18n="blessing_status">식구 여부</legend>
+					<div class="choice_list" id="profile_blessing_choices"></div>
+				</fieldset>
+				<div class="field" id="profile_blessing_name_field" hidden>
+					<label for="profile_blessing_name" data-i18n="label_blessing">축복</label>
+					<select id="profile_blessing_name"></select>
+				</div>
+				<div class="pass_actions">
+					<button type="button" class="btn" id="profile_save" data-i18n="save">저장</button>
+				</div>
+				<p role="status" id="profile_status"></p>
+			</section>
+
+			<!-- 가족 동반 출석: 내 QR 스캔 때 함께 출석 처리할 가족을 고릅니다. -->
+			<section class="visitor_section" aria-labelledby="family_heading">
+				<h2 id="family_heading" data-i18n="family_title">가족 동반 출석</h2>
+				<p data-i18n="family_desc">함께 출석 처리할 가족을 고르면, 내 QR을 스캔할 때 그 가족도 같은 행사에 출석 처리됩니다.</p>
+				<div class="choice_list" id="family_choices"></div>
+				<div class="pass_actions">
+					<button type="button" class="btn" id="family_save" data-i18n="family_save">가족 동반 저장</button>
+				</div>
+				<p role="status" id="family_status"></p>
+			</section>
+
+			<!-- 신규 방문자 등록: 처음 오신 분이 직접 등록합니다. -->
+			<section class="visitor_section" id="new_visitor_section" aria-labelledby="new_visitor_heading">
+				<h2 id="new_visitor_heading">신규 방문자 등록</h2>
+				<p>처음 오신 분은 아래를 입력해 등록해 주세요. 등록하면 출석 QR을 바로 쓸 수 있습니다.</p>
+				<form id="new_visitor_form">
+					<div class="field"><label for="new_name">이름</label><input type="text" id="new_name" autocomplete="name" required></div>
+					<div class="field"><label for="new_birth">생년월일</label><input type="date" id="new_birth" autocomplete="bday"></div>
+					<div class="field"><label for="new_phone">휴대폰 번호</label><input type="tel" id="new_phone" autocomplete="tel" inputmode="tel"></div>
+					<label class="choice_item"><input type="checkbox" id="new_consent" required><span>출석 확인을 위한 개인정보 수집·이용에 동의합니다.</span></label>
+					<div class="pass_actions"><button type="submit" class="primary_button">등록하고 QR 받기</button></div>
+				</form>
+				<p role="status" id="new_visitor_status"></p>
+			</section>
+
+			<!-- 내 정보 찾기: 이름 + 전화번호 끝 4자리 또는 생년월일, 지문 -->
+			<section class="visitor_section" aria-labelledby="find_heading">
+				<h2 id="find_heading" data-i18n="find_title">내 정보 찾기</h2>
+				<p data-i18n="find_lead">등록할 때 적은 이름과, 휴대폰 번호 끝 4자리 또는 생년월일을 입력해 주세요.</p>
+				<form id="find_form">
+					<div class="field">
+						<label for="find_name" data-i18n="find_name">이름</label>
+						<input type="text" id="find_name" autocomplete="name">
+					</div>
+					<fieldset class="choice_fieldset">
+						<legend data-i18n="find_method_legend">어떻게 찾을까요?</legend>
+						<div class="choice_list">
+							<label class="choice_item"><input type="radio" name="find_method" value="phone" checked><span data-i18n="find_method_phone">휴대폰 번호 끝 4자리</span></label>
+							<label class="choice_item"><input type="radio" name="find_method" value="birth"><span data-i18n="find_method_birth">생년월일</span></label>
+						</div>
+					</fieldset>
+					<div class="field" id="find_phone_field">
+						<label for="find_phone" data-i18n="find_phone">휴대폰 번호 끝 4자리</label>
+						<input type="tel" id="find_phone" inputmode="numeric" autocomplete="off" maxlength="4" aria-describedby="find_phone_hint">
+						<p class="field_hint" id="find_phone_hint" data-i18n="find_phone_hint">숫자 4자리 (예: 010-1234-5678이면 5678)</p>
+					</div>
+					<div class="field" id="find_birth_field" hidden>
+						<label for="find_birth" data-i18n="find_birth_legend">생년월일</label>
+						<input type="date" id="find_birth" autocomplete="bday">
+					</div>
+					<div class="pass_actions">
+						<button type="submit" class="btn" id="find_submit" data-i18n="find_submit">찾기</button>
+						<button type="button" class="btn" id="bio_find" data-i18n="bio_find">지문으로 찾기</button>
+					</div>
+				</form>
+				<p class="field_hint" data-i18n="find_no_phone_hint">휴대폰이 없으면 생년월일로 찾을 수 있어요.</p>
+				<p role="status" id="find_status"></p>
+			</section>
+
+			<!-- 패스 옮기기: 코드 발급/입력 (10분, 1회용) -->
+			<section class="visitor_section" aria-labelledby="claim_heading">
+				<h2 id="claim_heading" data-i18n="claim_title">패스 옮기기</h2>
+				<p data-i18n="claim_issue_hint">새 휴대폰에서 아래 코드를 10분 안에 입력하면 패스를 옮길 수 있습니다. 코드는 한 번만 쓸 수 있습니다.</p>
+				<div class="pass_actions">
+					<button type="button" class="btn" id="claim_issue" data-i18n="claim_issue">옮기기 코드 발급</button>
+				</div>
+				<p class="claim_code" id="claim_code" role="status" aria-live="polite"></p>
+				<form id="claim_form">
+					<div class="field">
+						<label for="claim_input" data-i18n="claim_input_label">옮기기 코드 입력</label>
+						<input type="text" id="claim_input" autocomplete="off" inputmode="text" placeholder="예: AB12-CD34">
+					</div>
+					<div class="pass_actions">
+						<button type="submit" class="btn" data-i18n="claim_submit">코드로 패스 옮기기</button>
+					</div>
+				</form>
+				<p role="status" id="claim_status"></p>
+			</section>
+
+			<!-- 생체인증 WebAuthn 자리: 등록/해제, 미지원 안내 -->
+			<section class="visitor_section" aria-labelledby="bio_heading">
+				<h2 id="bio_heading" data-i18n="bio_title">생체인증</h2>
+				<p data-i18n="bio_setup_hint">휴대폰을 바꾸거나 패스가 사라졌을 때, 이 휴대폰에서는 지문만으로 다시 열 수 있어요. 지문 정보는 휴대폰 밖으로 나가지 않아요.</p>
+				<p role="status" id="bio_status"></p>
+				<div class="pass_actions">
+					<button type="button" class="btn" id="bio_register" data-i18n="bio_setup">다음부터 지문으로 찾기</button>
+					<button type="button" class="btn" id="bio_unregister" data-i18n="bio_unregister">생체인증 해제</button>
+				</div>
+			</section>
 		</main>
 		<!-- 공통 푸터 자리: 실제 마크업은 js/include.js 한 곳에 있습니다. -->
 		<div data-include="footer"></div>
