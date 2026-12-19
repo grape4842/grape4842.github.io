@@ -318,31 +318,28 @@
 	var family_filter = document.getElementById("family_filter");
 	var sort_select = document.getElementById("sort_select");
 
+	var roster_page = 0;
+	var roster_page_size = 50;
+	function zone_of(visitor) { return visitor.zone || visitor.area || ""; }
 	function refresh_family_options() {
 		var selected = family_filter.value;
-		var families = [];
+		var counts = {};
 		get_state().visitors.forEach(function (visitor) {
-			var family = family_of(visitor);
-			if (family && families.indexOf(family) === -1) families.push(family);
+			if (visitor.deleted_at) return;
+			var zone = zone_of(visitor) || "__none__";
+			counts[zone] = (counts[zone] || 0) + 1;
 		});
-		families.sort(function (a, b) { return a.localeCompare(b, "ko"); });
 		family_filter.innerHTML = "";
-		var all_option = el("option", "", "전체 가정");
+		var all_option = el("option", "", "전체 구역");
 		all_option.value = "all";
 		family_filter.appendChild(all_option);
-		var none_option = el("option", "", "가정 미지정");
-		none_option.value = "__none__";
-		family_filter.appendChild(none_option);
-		families.forEach(function (family) {
-			var option = el("option", "", family);
-			option.value = family;
+		Object.keys(counts).sort().forEach(function (zone) {
+			var label = zone === "__none__" ? "구역 미지정" : zone;
+			var option = el("option", "", label + " (" + counts[zone] + "명)");
+			option.value = zone;
 			family_filter.appendChild(option);
 		});
-		var exists = false;
-		for (var i = 0; i < family_filter.options.length; i++) {
-			if (family_filter.options[i].value === selected) exists = true;
-		}
-		family_filter.value = exists ? selected : "all";
+		family_filter.value = counts[selected] || selected === "all" ? selected : "all";
 	}
 
 	function filtered_visitors() {
@@ -353,8 +350,8 @@
 			if (visitor.deleted_at) return false;
 			if (status_filter.value !== "all" && visitor.approval_status !== status_filter.value) return false;
 			var family = family_of(visitor);
-			if (family_filter.value === "__none__" && family) return false;
-			if (family_filter.value !== "all" && family_filter.value !== "__none__" && family !== family_filter.value) return false;
+			var zone = zone_of(visitor) || "__none__";
+			if (family_filter.value !== "all" && zone !== family_filter.value) return false;
 			var birth = parse_date_parts(visitor.birth_date);
 			if (birthday_filter.value === "today") {
 				if (!birth || birth.month !== today.month || birth.day !== today.day) return false;
@@ -405,8 +402,16 @@
 		var tbody = document.getElementById("visitor_rows");
 		var list = filtered_visitors();
 		var total = get_state().visitors.filter(function (v) { return !v.deleted_at; }).length;
+		var page_count = Math.max(1, Math.ceil(list.length / roster_page_size));
+		if (roster_page >= page_count) roster_page = page_count - 1;
+		if (roster_page < 0) roster_page = 0;
+		var page_list = list.slice(roster_page * roster_page_size, (roster_page + 1) * roster_page_size);
 		document.getElementById("result_count").textContent =
-			"전체 " + total + "명 중 " + list.length + "명을 보여 줍니다.";
+			"전체 " + total + "명 중 " + list.length + "명, " + (roster_page + 1) + "/" + page_count + "쪽을 보여 줍니다.";
+		var prev_button = document.getElementById("roster_prev");
+		var next_button = document.getElementById("roster_next");
+		if (prev_button) prev_button.disabled = roster_page === 0;
+		if (next_button) next_button.disabled = roster_page >= page_count - 1;
 		tbody.innerHTML = "";
 		if (!list.length) {
 			var empty_row = el("tr");
@@ -416,7 +421,7 @@
 			tbody.appendChild(empty_row);
 			return;
 		}
-		list.forEach(function (visitor) {
+		page_list.forEach(function (visitor) {
 			var row = el("tr");
 			var name_cell = el("th", "", visitor.name);
 			name_cell.scope = "row";
@@ -2296,10 +2301,19 @@
 	});
 
 	// 검색·필터·정렬 입력 연결 -------------------------------------------------
+	var search_timer = null;
 	[search_input, status_filter, birthday_filter, family_filter, sort_select].forEach(function (control) {
-		control.addEventListener("input", render_roster);
-		control.addEventListener("change", render_roster);
+		control.addEventListener("input", function () {
+			roster_page = 0;
+			clearTimeout(search_timer);
+			search_timer = setTimeout(render_roster, 150);
+		});
+		control.addEventListener("change", function () { roster_page = 0; render_roster(); });
 	});
+	var roster_prev = document.getElementById("roster_prev");
+	var roster_next = document.getElementById("roster_next");
+	if (roster_prev) roster_prev.addEventListener("click", function () { roster_page--; render_roster(); });
+	if (roster_next) roster_next.addEventListener("click", function () { roster_page++; render_roster(); });
 	document.getElementById("filter_reset_button").addEventListener("click", function () {
 		search_input.value = "";
 		status_filter.value = "all";
