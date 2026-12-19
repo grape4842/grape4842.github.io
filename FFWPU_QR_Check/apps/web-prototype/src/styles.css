@@ -1109,8 +1109,12 @@ tr[aria-current="true"] > * { background: var(--surface_container_high); }
 }
 
 
-/* Theme alternatives can sit on a user-selected purple tile.
-   Use dark text for the explanatory copy so it remains readable on light purple surfaces. */
+/* Theme alternative labels use a neutral surface so explanatory text
+   remains readable regardless of the currently selected organization color. */
+.choice.alt_choice {
+  color: #000;
+  background-color: #fff;
+}
 .alt_choice > span {
   color: #000;
 }
