@@ -66,7 +66,7 @@ One UI 스타일 적용 전후에 기존 출석 업무 기능, 데이터, 권한
 - `npm run typecheck --workspace apps/web-prototype`: 웹 앱 TypeScript 검사.
 - `npm run build`: 웹 앱 TypeScript 검사 및 Vite 빌드.
 
-현재 작업 환경에서는 GitHub 파일 변경은 가능하지만 npm 실행·실제 브라우저 렌더링은 수행하지 못했다. 따라서 위 명령은 실행 전이며 통과로 보고하지 않는다. GitHub Actions workflow도 저장소에서 확인되지 않았다.
+현재 작업 환경에서는 로컬 npm 실행과 실제 브라우저 렌더링을 수행하지 못한다. 이를 보완하기 위해 `.github/workflows/ffwpu-qr-check.yml`에 GitHub Actions 검증 workflow를 추가했다. 작업 브랜치 push, pull request, 수동 실행 시 의존성 설치·공통 타입 테스트·웹 앱 타입 검사·프로덕션 빌드를 순서대로 수행한다. workflow가 실제 실행되어 결과가 확인되기 전까지는 통과로 보고하지 않는다.
 
 ## 6. 완료 조건
 
@@ -85,3 +85,11 @@ One UI 스타일 적용 전후에 기존 출석 업무 기능, 데이터, 권한
 - 모바일 가로 스크롤 영역은 실제 키보드 포커스 가능 여부와 스크롤 조작을 함께 확인한다.
 - 브라우저별 CSS 지원 여부는 지원 선언만으로 통과 처리하지 않고 실제 렌더링으로 확인한다.
 - 자동화가 불가능한 실기기 항목은 미검증으로 기록한다.
+
+
+## 8. 화면 범위 선택자 회귀 점검
+
+- 스캐너 화면 전용 규칙은 루트 요소의 `.scanner_page` 클래스를 기준으로 적용한다.
+- 스캐너 화면의 실제 루트 요소에 `.scanner_page`를 부여해 `.scanner_page details.card` 및 관련 페이지 범위 규칙이 누락되지 않도록 한다.
+- 관리자 전용 규칙은 `.admin_page` 내부로 제한하고, 방문자·스캐너 화면에 영향을 주지 않는지 확인한다.
+- 표의 가로 스크롤 영역은 `role="region"`, 접근 가능한 이름, `tabIndex={0}`가 유지되는지 확인한다.
