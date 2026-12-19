@@ -84,7 +84,7 @@
   border-end-end-radius: 0.5rem;
 }
 
-.grid > .card {
+.scanner_page .grid > .card {
   min-width: 0;
 }
 
@@ -116,7 +116,7 @@
   border-radius: 1.5rem;
 }
 
-.scanner_view + .center {
+.scanner_page .scanner_view + .center {
   padding: 0.75rem 1rem;
   border-radius: 1rem;
   background: var(--ui-color-surface-container, var(--surface_container));
