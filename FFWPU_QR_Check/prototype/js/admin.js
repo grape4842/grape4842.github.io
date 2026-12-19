@@ -260,7 +260,11 @@
 	function make_button(label, class_name, aria_label, handler) {
 		var button = el("button", class_name, label);
 		button.type = "button";
-		if (aria_label) button.setAttribute("aria-label", aria_label);
+		/* 보이는 글자로 시작하는 접근 가능한 이름 (WCAG 2.5.3 Label in Name) */
+		if (aria_label) {
+			button.setAttribute("aria-label",
+				aria_label.indexOf(label) === 0 ? aria_label : label + ": " + aria_label);
+		}
 		button.addEventListener("click", handler);
 		return button;
 	}

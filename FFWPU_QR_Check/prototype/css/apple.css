@@ -351,3 +351,50 @@ dialog::backdrop {
 		outline: 2px solid Highlight;
 	}
 }
+
+/* QA 수정 (2026-12-20): 실제 구현 페이지 점검 결과 반영.
+   1) 헤더의 backdrop-filter는 고정 하단 탭의 포함 블록을 만들어 탭이
+      화면 아래가 아닌 헤더 위에 겹쳤습니다. 헤더는 불투명 배경으로 두고,
+      Liquid Glass는 탭 바·버튼 행·관리자 탭에만 유지합니다(HIG Materials:
+      글래스는 내비게이션 계층, 콘텐츠와 겹치는 고정 요소의 기준을 깨지 않음). */
+body .app_header {
+	background: var(--apple_bg);
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+}
+/* 2) 탭 라벨이 두 줄로 접혀 선택 알약이 길어졌습니다. 한 줄로 유지합니다. */
+body .menu_link {
+	min-height: 3.5rem;
+	padding: 0.5rem 0.25rem;
+}
+body .menu_link span {
+	white-space: nowrap;
+}
+/* 3) 검색 입력과 관리자 탭이 이전 디자인 알약 반경을 유지했습니다. */
+body input[type="search"], body .search_input {
+	border-radius: 0.625rem;
+	border: 1px solid transparent;
+	background: var(--apple_fill);
+	font-size: 1rem;
+}
+body .admin_tabs button, body .admin_tabs a {
+	border-radius: 0.5rem;
+}
+/* 4) 일반 .btn이 Apple 버튼 규격 밖에 있어 회색 테두리로 남았습니다. */
+body .btn {
+	background: var(--apple_tint_bg);
+	color: var(--apple_on_tint);
+	border: 0;
+	border-radius: var(--apple_radius_control);
+	min-height: 3rem;
+	padding: 0.75rem 1.5rem;
+	font-weight: 600;
+}
+/* 5) 그룹 목록 마지막 행 구분선과 둥근 모서리가 겹쳐 곡선이 보였습니다. */
+body .settings_list, body .admin_list, body .result_list {
+	overflow: hidden;
+}
+body .settings_item:last-child, body .admin_list_item:last-child,
+body .result_list li:last-child {
+	border-bottom: 0;
+}

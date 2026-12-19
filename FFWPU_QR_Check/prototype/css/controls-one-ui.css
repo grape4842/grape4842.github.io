@@ -1,14 +1,14 @@
 /*
- * One UI 선택 컨트롤 규격 통일
- * 일반 라디오·체크박스는 24 × 24px, 스위치만 56 × 32px로 구분합니다.
+ * Apple 선택 컨트롤 규격 통일 (파일명은 기존 링크 유지)
+ * 일반 라디오·체크박스는 22 × 22px, 스위치만 51 × 31px(iOS 규격)로 구분합니다.
  * 입력 요소 자체의 크기와 별도로 라벨/행 전체가 충분한 터치 영역을 제공합니다.
  * 기능, name/value, DOM 구조 및 기본 키보드 동작은 변경하지 않습니다.
  */
 
 :root {
-	--qr_choice_control_size: 1.5rem;
-	--qr_switch_inline_size: 3.5rem;
-	--qr_switch_block_size: 2rem;
+	--qr_choice_control_size: 1.375rem;
+	--qr_switch_inline_size: 3.1875rem;
+	--qr_switch_block_size: 1.9375rem;
 }
 
 /* 모든 일반 선택 컨트롤: 브라우저·페이지별 크기 차이를 제거 */
@@ -22,7 +22,7 @@ input[type="checkbox"] {
 	flex: 0 0 var(--qr_choice_control_size);
 }
 
-/* One UI 스위치: 일반 체크박스와 구분되는 고정 가로형 규격 */
+/* Apple 스위치: 일반 체크박스와 구분되는 고정 가로형 규격 */
 .field input[type="checkbox"],
 .settings_switch_row input[type="checkbox"] {
 	inline-size: var(--qr_switch_inline_size);

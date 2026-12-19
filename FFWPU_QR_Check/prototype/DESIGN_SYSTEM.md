@@ -28,3 +28,17 @@ SF Symbols 앱은 macOS 전용이고 웹 재배포 권한이 명확하지 않아
 - https://developer.apple.com/design/human-interface-guidelines/materials
 - https://developer.apple.com/sf-symbols/
 - 첨부 인수인계서 `FFWPU_QR_Check_Apple_Design_System_Full_Handover.docx`
+
+## QA (2026-12-20)
+
+- 인수인계서 링크 81개를 확인했습니다(Apple HIG 본문, MDN, WCAG 등).
+  SF Symbols 27 공식 팩(dmg)을 내려받았으나 macOS 전용이고 웹 재배포
+  권한이 명확하지 않아 사이트에는 올리지 않았습니다.
+- 실제 페이지 11개를 5가지 크기 × 라이트/다크로 점검했습니다.
+  가로 넘침 0건, Axe 위반 0건(수정 전 관리자 label-content-name-mismatch
+  7건을 보이는 글자로 시작하는 이름으로 수정).
+- 헤더 backdrop-filter가 고정 하단 탭의 포함 블록을 만들어 탭이 헤더에
+  겹치던 오류, 탭 라벨 두 줄 접힘, 검색 입력·관리자 탭 알약 반경,
+  일반 .btn 규격 누락, 그룹 목록 마지막 구분선 겹침을 수정했습니다.
+- 선택 컨트롤은 Apple 규격(라디오·체크 22px, 스위치 51×31px)으로
+  맞췄습니다. 파일명 controls-one-ui.css는 기존 링크 유지를 위해 그대로입니다.
