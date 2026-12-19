@@ -13,8 +13,9 @@
   --ui-color-surface: var(--bg_page);
   --ui-color-surface-container: var(--bg_card);
   --ui-color-surface-subtle: var(--bg_subtle);
-  --ui-color-surface-container-low: light-dark(#f3eef6, #1b1220);
-  --ui-color-surface-container-high: light-dark(#e9e0ee, #2a1d31);
+  /* 기본값은 기존 테마 변수를 사용해 light-dark() 미지원 브라우저도 보호한다. */
+  --ui-color-surface-container-low: var(--bg_subtle);
+  --ui-color-surface-container-high: var(--bg_card);
   --ui-color-selected-bg: var(--theme_bg);
   --ui-color-on-selected: var(--theme_fg);
   --ui-color-on-surface: var(--text_main);
@@ -49,4 +50,12 @@
   --ui-motion-easing-standard: var(--ease_standard);
   --ui-motion-easing-emphasized: var(--ease_spring);
   --ui-elevation-shadow: var(--shadow_md);
+}
+
+/* light-dark() 지원 브라우저에서만 표면 계층을 세분화한다. */
+@supports (color: light-dark(#fff, #000)) {
+  :root {
+    --ui-color-surface-container-low: light-dark(#f3eef6, #1b1220);
+    --ui-color-surface-container-high: light-dark(#e9e0ee, #2a1d31);
+  }
 }
