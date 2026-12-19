@@ -14,6 +14,55 @@
   --radius_item: var(--ui-radius-item);
 }
 
+/*
+ * Mobile navigation: move the existing primary navigation into thumb reach.
+ * The same links and aria-current state are retained; only their placement changes.
+ */
+@media (max-width: 48rem) {
+  html {
+    scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  body {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .app_nav {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 60;
+    padding: 0.5rem 1rem;
+    padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--border_soft);
+    background: var(--bg_card);
+  }
+
+  .app_nav ul {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.25rem;
+    max-width: 40rem;
+    margin-inline: auto;
+  }
+
+  .app_nav li {
+    min-width: 0;
+  }
+
+  .app_nav .btn {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    min-height: 3.5rem;
+    padding: 0.5rem 0.25rem;
+    border-radius: 1rem;
+    font-size: 1rem;
+    line-height: 1.25;
+    white-space: normal;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .welcome,
   .confetti {
