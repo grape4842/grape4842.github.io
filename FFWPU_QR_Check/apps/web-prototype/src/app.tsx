@@ -1,7 +1,7 @@
 /** 앱 뼈대: 상단 이동 메뉴 + 경로별 화면 */
 
 import { lazy, Suspense, useEffect, useMemo } from "react";
-import { DEFAULT_THEME_HEX, derive_theme_tokens } from "@qr-attendance/shared-types";
+import { DEFAULT_THEME_HEX, derive_theme_tokens, get_accessible_contrast_color } from "@qr-attendance/shared-types";
 import { Announcer } from "./components/announcer";
 import { focus_main_heading } from "./components/use_page_title";
 import { href, navigate, use_route } from "./lib/router";
@@ -36,13 +36,14 @@ const NAV_ITEMS = [
 export function App() {
   const route = use_route();
   const section = route[0] ?? "";
-  // 앱 기본 색은 천심원 보라(colors.css --csw_purple)로 고정: 버튼·강조 글자·초점 고리.
-  // 계절·행사 테마는 패스 위 그림 띠의 색만 바꾼다 (theme_band.tsx)
+  // 브랜드 원본(--csw_purple)은 보존하고, 주요 조작 색은 WCAG AAA 대비(7:1)에 맞춰 보정한다.
+  // 계절·행사 테마는 별도의 패스 그림 띠 색상으로 유지한다 (theme_band.tsx).
   const theme_hex = DEFAULT_THEME_HEX;
   const tokens = useMemo(() => derive_theme_tokens(theme_hex), [theme_hex]);
+  const accessible_theme = useMemo(() => get_accessible_contrast_color(theme_hex), [theme_hex]);
   use_apply_prefs({
-    theme_bg: "var(--csw_purple)",
-    theme_fg: tokens.on_theme,
+    theme_bg: accessible_theme.background_hex,
+    theme_fg: accessible_theme.foreground_hex,
     accent_light: tokens.accent_text_light,
     accent_dark: tokens.accent_text_dark,
     focus_light: tokens.focus_ring_light,
