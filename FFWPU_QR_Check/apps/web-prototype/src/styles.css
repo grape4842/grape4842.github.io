@@ -1107,3 +1107,10 @@ tr[aria-current="true"] > * { background: var(--surface_container_high); }
   text-decoration-thickness: 2px;
   text-underline-offset: 0.25rem;
 }
+
+
+/* Theme alternatives can sit on a user-selected purple tile.
+   Use dark text for the explanatory copy so it remains readable on light purple surfaces. */
+.alt_choice > span {
+  color: #000;
+}
