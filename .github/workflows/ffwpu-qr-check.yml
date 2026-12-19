@@ -58,6 +58,9 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium firefox webkit
 
+      - name: Run prototype One UI control geometry smoke tests
+        run: node prototype/tests/controls-one-ui-smoke.mjs
+
       - name: Run responsive WCAG 2.2 AA smoke tests
         run: npm run a11y:smoke --workspace apps/web-prototype
 
