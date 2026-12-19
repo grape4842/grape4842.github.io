@@ -62,8 +62,9 @@
 - `src/one_ui_tokens.css`는 사이트 공통 토큰과 기존 앱 접근성 변수를 `--ui-*` 이름으로 연결하는 브리지다. 별도 색상 팔레트를 중복 생성하지 않는다.
 - `main.tsx`가 이 브리지를 `styles.css` 다음에 로드한다.
 - 초기 매핑은 body, header, card, button, input/select/textarea, focus, selected/pressed controls에 적용했다.
-- `src/one_ui_components.css`는 공통 헤더·탐색·페이지 제목·카드·버튼·입력·선택 타일·알림·다이얼로그·스캐너·패스의 공통 표면을 One UI 스타일로 정리한다.
-- reduced-motion 환경에서는 환영 애니메이션·confetti 및 공통 전환을 제거한다.
+- 기존 `styles.css` 하단에는 이미 One UI 8 스타일을 참고한 컴포넌트 계층이 있다(카드, 알약 버튼, 선택 타일, segmented control, notice, 표 등).
+- `src/one_ui_components.css`는 기존 계층의 `--surface_container`, `--choice_on_bg`, `--radius_card` 등의 변수를 신규 `--ui-*` 토큰에 연결한다. 두 번째 디자인 계층을 중복해서 덧씌우지 않는다.
+- reduced-motion 환경에서는 환영 애니메이션·confetti 및 공통 전환을 제거하도록 보강했다.
 - 위 변경은 표현 계층에 한정되며 페이지별 세부 레이아웃 전환과 실제 브라우저 렌더링 검증은 남아 있다.
 
 ## 5. 접근성 관련 구현 확인
@@ -77,7 +78,7 @@
 - QR은 별도 컴포넌트로 렌더링되고 CSS에서 흰색 바탕·검정 QR 영역을 유지한다.
 - 기본 버튼·입력은 56px 높이이며 `.btn_small`은 44px 높이다.
 - `prefers-reduced-motion`, `forced-colors`, 글자 배율 및 `.reflow` 처리가 일부 존재한다.
-- 주의: reduced-motion에서 `.welcome`에 짧은 fade animation이 남아 있다. 사용자 설정 존중을 강화할 때 정적 표시로 바꾸는 것이 안전하다.
+- 기존 One UI 스타일 계층의 주석은 One UI 8 참고라고 명시한다. 최신 One UI 공개 원칙에 맞는지 실제 Galaxy 화면과 대조해 단계적으로 갱신하되, 확인하지 않은 버전을 공식 규격처럼 표기하지 않는다.
 - 주의: SettingsLayer는 비모달 레이어다. 디자인 변경 시 임의로 modal/focus trap으로 바꾸지 말고 현재 의도와 키보드 흐름을 확인한다.
 
 ## 6. 상태·데이터·실행 스크립트
