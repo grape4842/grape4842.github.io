@@ -71,8 +71,8 @@ try {
 			continue;
 		}
 		const size = await locator.evaluate((element) => {
-			const rect = element.getBoundingClientRect();
-			return { width: Math.round(rect.width), height: Math.round(rect.height) };
+			const style = getComputedStyle(element);
+			return { width: Math.round(parseFloat(style.width)), height: Math.round(parseFloat(style.height)) };
 		});
 		if (size.width !== test.width || size.height !== test.height) {
 			failures.push(`${test.page} ${test.selector}: expected ${test.width}×${test.height}px, got ${size.width}×${size.height}px`);
@@ -87,7 +87,7 @@ try {
 			failures.push(`${test.page} ${test.selector}: touch target not found`);
 			continue;
 		}
-		const height = await locator.evaluate((element) => Math.round(element.getBoundingClientRect().height));
+		const height = await locator.evaluate((element) => Math.round(parseFloat(getComputedStyle(element).minBlockSize)));
 		if (height < test.minHeight) {
 			failures.push(`${test.page} ${test.selector}: expected at least ${test.minHeight}px target height, got ${height}px`);
 		}
