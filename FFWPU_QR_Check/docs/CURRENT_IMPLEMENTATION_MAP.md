@@ -61,7 +61,10 @@
 - 앱 기본 스타일에는 `--bg_page`, `--bg_card`, `--text_main`, `--text_muted`, `--border_strong`, `--theme_bg` 등이 이미 있다.
 - `src/one_ui_tokens.css`는 사이트 공통 토큰과 기존 앱 접근성 변수를 `--ui-*` 이름으로 연결하는 브리지다. 별도 색상 팔레트를 중복 생성하지 않는다.
 - `main.tsx`가 이 브리지를 `styles.css` 다음에 로드한다.
-- 초기 매핑은 body, header, card, button, input/select/textarea, focus, selected/pressed controls에 적용했다. 나머지 페이지 전용 스타일은 후속 단계에서 점진적으로 매핑한다.
+- 초기 매핑은 body, header, card, button, input/select/textarea, focus, selected/pressed controls에 적용했다.
+- `src/one_ui_components.css`는 공통 헤더·탐색·페이지 제목·카드·버튼·입력·선택 타일·알림·다이얼로그·스캐너·패스의 공통 표면을 One UI 스타일로 정리한다.
+- reduced-motion 환경에서는 환영 애니메이션·confetti 및 공통 전환을 제거한다.
+- 위 변경은 표현 계층에 한정되며 페이지별 세부 레이아웃 전환과 실제 브라우저 렌더링 검증은 남아 있다.
 
 ## 5. 접근성 관련 구현 확인
 
@@ -102,8 +105,8 @@
 
 ## 9. 다음 작업
 
-1. 디자인 토큰 브리지의 실제 빌드·렌더링 확인.
-2. 공통 헤더·탐색·페이지 제목·카드·폼·버튼·탭·다이얼로그 순서로 One UI 레이아웃과 표면 계층 적용.
+1. 초기 토큰 브리지·공통 스타일의 빌드·렌더링 확인.
+2. 공통 헤더·탐색·페이지 제목·카드·폼·버튼·탭·다이얼로그의 세부 상태 정리.
 3. 방문자 패스의 QR 우선 레이아웃.
 4. 스캐너의 카메라 우선 레이아웃.
 5. 관리자 테이블·필터·모바일 재배치.
