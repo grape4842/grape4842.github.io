@@ -28,9 +28,9 @@
 	--apple_separator: light-dark(color-mix(in srgb, var(--apple_brand) 24%, #FFFFFF), color-mix(in srgb, var(--apple_brand) 34%, #000000));
 	--apple_separator_opaque: light-dark(color-mix(in srgb, var(--apple_brand) 38%, #FFFFFF), color-mix(in srgb, var(--apple_brand) 48%, #000000));
 	--apple_fill: light-dark(color-mix(in srgb, var(--apple_brand) 10%, #FFFFFF), color-mix(in srgb, var(--apple_brand) 20%, #000000));
-	--apple_link: light-dark(var(--apple_accent_dark), var(--apple_accent_light));
+	--apple_link: light-dark(var(--apple_brand), var(--apple_accent_light));
 	--apple_tint_bg: light-dark(color-mix(in srgb, var(--apple_brand) 12%, #FFFFFF), color-mix(in srgb, var(--apple_brand) 32%, #000000));
-	--apple_on_tint: light-dark(var(--apple_accent_dark), #FFFFFF);
+	--apple_on_tint: light-dark(var(--apple_brand), #FFFFFF);
 	--apple_error: light-dark(color-mix(in srgb, var(--csw_purple) 62%, #000000), color-mix(in srgb, var(--csw_purple) 38%, #FFFFFF));
 	--apple_success: light-dark(color-mix(in srgb, var(--csw_purple) 55%, #000000), color-mix(in srgb, var(--csw_purple) 42%, #FFFFFF));
 	--apple_radius_card: 1rem;
@@ -1417,7 +1417,7 @@ body .calendar_day .stamp_mark_image {
 }
 .menu_link[aria-current="page"] {
 	background: var(--apple_fill);
-	color: var(--apple_accent_dark);
+	color: var(--apple_brand);
 }
 @media (prefers-color-scheme: dark) {
 	.menu_link[aria-current="page"] {
@@ -1438,4 +1438,13 @@ body .calendar_day .stamp_mark_image {
 }
 .settings_item:last-child::after, .admin_list_item:last-child::after, .result_list li:last-child::after {
 	border-bottom: 0;
+}
+
+/* 레이아웃 점검: 글자가 세로로 쪼개지지 않게 */
+body { word-break: keep-all; overflow-wrap: break-word; }
+h1,h2,h3,p,li,a,button,label,legend,th,td { min-width: 0; }
+.dev_bar, .menu_nav, .admin_tabs { flex-wrap: wrap; }
+@media (max-width: 30rem) {
+  .dev_bar { row-gap: 0.25rem; }
+  .dev_link { white-space: nowrap; }
 }

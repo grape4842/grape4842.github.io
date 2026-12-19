@@ -19,7 +19,9 @@ var header_html = `
 		     식구님용·스캐너·관리용을 각각 따로 배포합니다. 아래 헤더부터가 정식 화면입니다. -->
 		<nav class="dev_bar" aria-label="개발용 화면 선택">
 			<span class="dev_bar_label">개발용</span>
-			<a class="dev_link" href="visitor.html" data-dev-app="member">식구님용</a>
+			<a class="dev_link" href="visitor.html" data-dev-app="member">식구님용·QR 있음</a>
+			<a class="dev_link" href="register.html" data-dev-app="member">식구님용·지금 등록</a>
+			<a class="dev_link" href="find.html" data-dev-app="member">식구님용·내 QR 찾기</a>
 			<a class="dev_link" href="scanner.html" data-dev-app="scanner">스캐너</a>
 			<a class="dev_link" href="admin.html" data-dev-app="admin">관리용</a>
 		</nav>
