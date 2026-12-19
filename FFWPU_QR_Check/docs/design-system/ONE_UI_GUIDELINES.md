@@ -96,3 +96,21 @@
 - Light/Dark, 확대, 좁은 화면, 키보드, 스크린 리더 사용에서 기능이 유지된다.
 - QR 스캔·출석 처리·관리자 데이터 작업에 기능 회귀가 없다.
 - 상세 수치와 시각 기준은 `DESIGN_TOKENS.md`, `COMPONENTS.md`, `RESPONSIVE.md`를 따른다.
+
+
+## 8. 공식 자료에서 확인한 구체 원칙
+
+다음 공식 문서를 구현 기준으로 추가 확인했다.
+
+- [One UI overview](https://developer.samsung.com/one-ui/index.html): 작업 집중, 자연스러운 조작, 시각적 편안함, 반응형의 네 원칙.
+- [Basic layout](https://developer.samsung.com/one-ui/layout/basic.html): 상단 viewing area와 하단 interaction area의 구분.
+- [Layout and typography](https://developer.samsung.com/one-ui/accessibility/layout-and-typo.html): 텍스트 확대와 터치 영역 고려.
+- [Interaction and control](https://developer.samsung.com/one-ui/accessibility/interaction-and-control.html): 자동으로 사라지는 UI 지양, 복잡한 제스처 대안, 명확한 오류 안내, 화면 전환 피드백.
+- [Color system](https://developer.samsung.com/one-ui/color/system.html): 큰 표면은 차분하게, 기능 강조는 의미 있는 작은 영역에 사용.
+- [Visual depth](https://developer.samsung.com/one-ui/structure/visual-depth.html): blur·dim·shadow는 계층 구분을 위해 절제해 사용.
+- [Motion basics](https://developer.samsung.com/one-ui/motion/basic.html): 일관된 움직임, 작업을 방해하지 않는 전환.
+- [Large screen layout](https://developer.samsung.com/one-ui/largescreen-and-foldable/large_screen_layout.html): 고정 치수보다 창 크기·방향에 맞춘 적응형 레이아웃.
+- [Samsung One UI 디자인 원칙(한국어)](https://design.samsung.com/kr/contents/one-ui/): 자연스러움, 간결함, 일관성, 감각적 경험.
+- [Samsung One UI Design Guidelines PDF](https://www.design.samsung.com/kr/contents/one-ui/download/oneui_design_guide_kor.pdf): 여백·키라인 등 공개 가이드 원문.
+
+One UI 공식 문서의 dp 수치나 네이티브 전용 동작은 웹 CSS에 그대로 복사하지 않는다. CSS px/rem, viewport, 사용자 확대, safe area를 고려해 웹에 맞게 재설계한다.
