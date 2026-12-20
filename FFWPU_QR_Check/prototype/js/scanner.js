@@ -411,6 +411,11 @@
 		if (/^https?:\/\//i.test(text)) {
 			try {
 				var url = new URL(text);
+				/* 인쇄용 장소 QR(place_checkin.html?place=<id>)을 스캐너로 찍어도 장소로 읽습니다. */
+				var url_place = url.searchParams.get("place") || "";
+				if (/place_checkin\.html$/.test(url.pathname) && /^[A-Za-z0-9_-]{1,64}$/.test(url_place)) {
+					return { kind: "place", token: "", place_id: url_place };
+				}
 				var url_token = url.searchParams.get("qr_token") || url.searchParams.get("token") || url.searchParams.get("t") || "";
 				if (url_token) {
 					return parse_qr_text(url_token);

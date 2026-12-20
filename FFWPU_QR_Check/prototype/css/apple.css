@@ -2545,3 +2545,129 @@ body .calendar_title_sub {
 	font-weight: 400;
 	color: var(--apple_label_secondary);
 }
+
+/* ===== 여백 리듬 (8차) =====
+   기준: Apple 8pt 격자 + WCAG 2.2 AAA 1.4.8(행간 1.5 이상, 문단 간격은 행간의 1.5배 이상).
+   - 큰 제목(h1) 아래 0.75rem
+   - 문단과 문단 사이 0.75rem (1rem 글자 × 행간 1.5 = 1.5rem 줄 간격에 0.75rem을 더해 2.25rem = 1.5배)
+   - 문단·소제목과 다음 블록(카드·목록·폼·표) 사이 1rem
+   - 블록과 다음 소제목(h3) 사이 1.5rem, 소제목과 그 내용 사이 0.5rem
+   - 입력 칸과 바로 아래 도움말 0.5rem
+   앞 요소의 아래 여백(margin-bottom)으로 주므로, 다음 요소가 이미 더 큰 위 여백을 가졌으면 그쪽이 그대로 남습니다(여백 겹침). */
+html body main h1:not(.visually_hidden) {
+	margin-bottom: 0.75rem;
+}
+html body main p:not(:is(.admin_list_item, .settings_item, .pass_card, label, td, th, .place_poster, .branding_preview) p):has(+ p) {
+	margin-bottom: 0.75rem;
+}
+html body main :is(p, ul, ol):not(.lead, .status_line, .demo_badge, .settings_back_row, .admin_list_item p):has(+ :is(div, form, section, ul, ol, fieldset, details, nav, table)) {
+	margin-bottom: 1rem;
+}
+html body main :is(ul, ol, div, form, fieldset, .admin_list):has(+ h3) {
+	margin-bottom: 1.5rem;
+}
+html body main h3:has(+ :is(ul, ol, form, div, fieldset)) {
+	margin-bottom: 0.5rem;
+}
+html body main :is(input, select, textarea) + .field_hint {
+	margin-top: 0.5rem;
+}
+html body main .filter_grid + :is(fieldset, .field) {
+	margin-top: 1rem;
+}
+html body main details[open] > summary:is(summary, .x_spacing) {
+	margin-bottom: 0.5rem;
+}
+/* 목록 다음 문단, 비밀번호 보기 다음 도움말 */
+html body main :is(ul, ol, .x_spacing):has(+ p) {
+	margin-bottom: 1rem;
+}
+html body main .password_reveal + .admin_hint {
+	margin-top: 0.5rem;
+}
+/* 첫 화면: 시작 버튼과 시연 영역 사이 */
+html body main :is(.welcome_actions, nav) + .welcome_demo {
+	margin-top: 2rem;
+}
+/* 내 정보 화면의 묶음 제목도 설정 화면과 같은 간격(위 1.5rem · 아래 0.5rem) */
+body[data-current-page="my"] main > h2.settings_group_title {
+	margin: 1.5rem 1rem 0.5rem;
+}
+
+/* 식구님 화면의 선택 목록(내 정보 찾기 등): iOS 그룹 목록처럼 행이 카드 폭을 꽉 채우고,
+   묶음 제목(legend)은 카드 바깥 위에 둡니다. 구분선은 행 사이에만, 선택 표시는 체크와 굵기로만. */
+html body main .choice_fieldset {
+	background: transparent;
+	border-radius: 0;
+	padding: 0;
+}
+html body main .choice_fieldset > legend {
+	padding: 0 0 0.5rem;
+	font-weight: 600;
+}
+html body main .choice_fieldset .choice_list {
+	flex-direction: column;
+	flex-wrap: nowrap;
+	gap: 0;
+	overflow: hidden;
+	border-radius: var(--apple_radius_group);
+	background: var(--apple_bg_secondary);
+}
+html body main .choice_fieldset .choice_item {
+	width: 100%;
+	box-sizing: border-box;
+	border-bottom: 1px solid var(--apple_separator);
+}
+html body main .choice_fieldset .choice_item:last-child {
+	border-bottom: 0;
+}
+/* 펼침 메뉴의 화살표가 가로 배치(flex) 안에서 줄어들지 않게 */
+/* 사이트 공통 root.css의 summary::after(position:absolute·rotate:45deg)가 겹쳐
+   화살표가 90° 돌아간 'ㄴ' 모양으로 위쪽에 붙던 문제를 막습니다. 회전은 transform 하나만 씁니다. */
+html body details > summary::after {
+	position: static;
+	rotate: none;
+	inset: auto;
+	flex: none;
+	margin-block: 0;
+	margin-left: auto;
+	aspect-ratio: auto;
+}
+html body details > summary:not([style*="display"]) {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+}
+/* 장소 QR 출석: 결과 버튼 아래 */
+html body main .place_result_actions {
+	margin: 0.75rem 0 1rem;
+}
+/* 장소 QR 출석 결과: 칩이 본문 폭을 다 써서 이름이 어색하게 꺾이지 않게 하고, 달력 버튼은 다른 조작 버튼처럼 가운데에 둡니다. */
+html body main .place_result:not(:empty) {
+	display: block;
+	text-align: center;
+}
+html body main .place_result_actions:not([hidden]) {
+	display: flex;
+	justify-content: center;
+}
+/* 시연 영역 제목: 화살표를 제목 줄 가운데 높이에 맞춥니다(위쪽 여백 0). */
+html body .demo_panel > summary {
+	padding-inline: 0;
+}
+/* 글자 크기 조절 카드: 목록형 설정 카드(padding 0)와 달리 안에 글·슬라이더가 있으므로 안쪽 여백을 둡니다. */
+html body .settings_card.font_size_card {
+	padding: 1rem;
+}
+html body .font_size_card > :last-child {
+	margin-bottom: 0;
+}
+/* 표: 날짜·전화번호는 한 줄로 두고(표는 가로로 밀어 봅니다), 표 제목(caption)은 넓은 표 가운데가 아니라 왼쪽에 둡니다. */
+html body .cell_nowrap {
+	white-space: nowrap;
+}
+html body .table_wrap caption {
+	padding: 0.75rem 1rem 0.5rem;
+	text-align: start;
+	font-weight: 600;
+}

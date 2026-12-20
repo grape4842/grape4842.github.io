@@ -122,7 +122,8 @@
 		return {
 			visitor_meta: {},
 			events: [],
-			places: [{ id: "place_1", name: "3층 대성전", address: "", note: "데모 장소입니다. 실제 장소로 바꿔 주세요.", title: "대예배 출석", notice: place_notice_default }],
+			/* 데모 장소(3층 대성전·2층 강당)와 일정은 common.js demo_places·demo_event_schedules 한 곳에 있습니다. */
+			places: JSON.parse(JSON.stringify(demo_places)),
 			fields: default_fields(),
 			branding: default_branding(),
 			stamps: default_stamps(),
@@ -166,6 +167,7 @@
 					if (parsed.visitor_meta) base.visitor_meta = parsed.visitor_meta;
 					if (Array.isArray(parsed.events)) base.events = parsed.events;
 					if (Array.isArray(parsed.places)) base.places = parsed.places.map(rename_demo_place);
+					base.schedule_seeded_v2 = !!parsed.schedule_seeded_v2;
 					if (Array.isArray(parsed.fields) && parsed.fields.length) base.fields = parsed.fields;
 					if (Array.isArray(parsed.stamps) && parsed.stamps.length) {
 				base.stamps = migrate_saved_stamps(parsed.stamps);
@@ -467,9 +469,9 @@
 			var name_cell = el("th", "", visitor.name);
 			name_cell.scope = "row";
 			row.appendChild(name_cell);
-			row.appendChild(el("td", "", visitor.birth_date ? format_date_ko(visitor.birth_date) : "미입력"));
+			row.appendChild(el("td", "cell_nowrap", visitor.birth_date ? format_date_ko(visitor.birth_date) : "미입력"));
 			/* 개인정보 가리기 옵션(전부/일부/그대로)을 관리자 명단에도 적용합니다. */
-			row.appendChild(el("td", "", mask_phone_by_level(visitor.phone) || "미입력"));
+			row.appendChild(el("td", "cell_nowrap", mask_phone_by_level(visitor.phone) || "미입력"));
 			row.appendChild(el("td", "", family_of(visitor) || "미지정"));
 			var status_cell = el("td");
 			var chip = el("span",
@@ -825,19 +827,17 @@
 			if (query && String(log.target_label || "").toLowerCase().indexOf(query) === -1) return false;
 			return true;
 		});
-		document.getElementById("audit_count").textContent = "기록 " + logs.length + "건을 보여 줍니다.";
 		tbody.innerHTML = "";
-		if (!logs.length) {
-			var empty_row = el("tr");
-			var empty_cell = el("td", "", "아직 기록이 없습니다. 등록·수정 같은 작업을 하면 여기에 남습니다.");
-			empty_cell.colSpan = 4;
-			empty_row.appendChild(empty_cell);
-			tbody.appendChild(empty_row);
-			return;
-		}
+		/* 기록이 없으면 가로로 넓은 표 대신 안내 한 줄만 보여 줍니다(좁은 화면에서 안내 글이 표 밖으로 잘리던 문제). */
+		var audit_wrap = tbody.closest(".table_wrap");
+		if (audit_wrap) audit_wrap.hidden = !logs.length;
+		document.getElementById("audit_count").textContent = logs.length
+			? "기록 " + logs.length + "건을 보여 줍니다."
+			: "아직 기록이 없습니다. 등록·수정 같은 작업을 하면 여기에 남습니다.";
+		if (!logs.length) return;
 		logs.forEach(function (log) {
 			var row = el("tr");
-			row.appendChild(el("td", "", format_datetime_ko(log.created_at)));
+			row.appendChild(el("td", "cell_nowrap", format_datetime_ko(log.created_at)));
 			row.appendChild(el("td", "", audit_labels[log.action] || log.action));
 			row.appendChild(el("td", "", log.target_label || "-"));
 			row.appendChild(el("td", "", log.actor_name || "관리자"));
@@ -850,7 +850,11 @@
 	function sync_events_to_store() {
 		var state = get_state();
 		state.events = aux.events.map(function (event_item) {
-			return { id: event_item.id, name: event_item.name, date: event_item.date, stamp_id: event_item.stamp_id || "" };
+			return {
+				id: event_item.id, name: event_item.name, date: event_item.date, stamp_id: event_item.stamp_id || "",
+				time: event_item.time || "", end_time: event_item.end_time || "", place_id: event_item.place_id || "",
+				repeat: event_item.repeat || "none", repeat_until: event_item.repeat_until || "", weekdays: event_item.weekdays || []
+			};
 		});
 		if (typeof save_state === "function") save_state();
 	}
@@ -864,8 +868,9 @@
 					id: event_item.id,
 					name: event_item.name,
 					date: event_item.date,
-					time: "",
-					place_id: aux.places.length ? aux.places[0].id : "",
+					time: event_item.time || "",
+					end_time: event_item.end_time || "",
+					place_id: event_item.place_id !== undefined ? event_item.place_id : (aux.places.length ? aux.places[0].id : ""),
 					repeat: "none",
 					repeat_until: "",
 					weekdays: [],
@@ -973,7 +978,7 @@
 			var item = el("li", "admin_list_item");
 			item.appendChild(el("p", "admin_list_title", event_item.name));
 			var meta_text = format_date_ko(event_item.date) +
-				(event_item.time ? " " + event_item.time : "") +
+				(event_item.time ? " " + describe_event_time(event_item) : "") +
 				" · " + place_name(event_item.place_id) + " · " + repeat_text(event_item);
 			if (event_item.repeat !== "none" && event_item.repeat_until) {
 				meta_text += " · " + format_date_ko(event_item.repeat_until) + "까지";
@@ -982,7 +987,7 @@
 			var upcoming = next_occurrences(event_item, 3);
 			item.appendChild(el("p", "admin_list_meta", upcoming.length
 				? "다음 일정: " + upcoming.map(function (date) {
-					return format_occurrence(date, event_item.time);
+					return format_occurrence(date, describe_event_time(event_item));
 				}).join(", ")
 				: "다음 일정: 없습니다. 날짜나 반복 종료일을 확인해 주세요."));
 			var stamp_wrap = el("div", "field event_stamp_field");
@@ -1055,6 +1060,7 @@
 		document.getElementById("event_name").value = event_item.name;
 		document.getElementById("event_date").value = event_item.date;
 		document.getElementById("event_time").value = event_item.time || "";
+		document.getElementById("event_end_time").value = event_item.end_time || "";
 		document.getElementById("event_place").value = event_item.place_id || "";
 		document.getElementById("event_repeat").value = event_item.repeat || "none";
 		fill_stamp_options(document.getElementById("event_stamp"), event_item.stamp_id || "");
@@ -1095,6 +1101,7 @@
 			name: name,
 			date: date,
 			time: document.getElementById("event_time").value,
+			end_time: document.getElementById("event_end_time").value,
 			place_id: document.getElementById("event_place").value,
 			repeat: repeat,
 			repeat_until: repeat === "none" ? "" : repeat_until,
@@ -1715,11 +1722,11 @@
 				if (event_item) {
 					place_card.appendChild(el("p", "print_meta",
 						event_item.name + " · " + format_date_ko(event_item.date) +
-						(event_item.time ? " " + event_item.time : "")));
+						(event_item.time ? " " + describe_event_time(event_item) : "")));
 				}
 				if (place.address) place_card.appendChild(el("p", "print_meta", place.address));
 				place_card.appendChild(make_qr_canvas(
-					"ffwpu-place:" + place.id, place.name + " 장소 QR 코드"));
+					place.qr_text || place_checkin_url(place.id), place.name + " 장소 QR 코드"));
 				place_card.appendChild(el("p", "print_notice", place.notice || place_notice_default));
 				append_qr_card(area, place_card);
 				made++;
@@ -2427,6 +2434,7 @@
 				band_draft = JSON.parse(JSON.stringify(aux.season_band));
 				sync_band_inputs();
 				merge_store_events();
+				apply_demo_schedule(aux);
 				save_aux();
 				sync_events_to_store();
 				branding_draft = default_branding();
@@ -2493,6 +2501,7 @@
 	sync_all_family_groups();
 	seed_consent_devices();
 	merge_store_events();
+	apply_demo_schedule(aux);
 	save_aux();
 	build_weekday_checkboxes();
 	document.getElementById("new_field_options_field").hidden = true;

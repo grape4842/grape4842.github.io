@@ -92,7 +92,7 @@
 			if (!passkey_supported()) {
 				add_button.disabled = true;
 				document.getElementById("passkey_label").disabled = true;
-				add_button.textContent = "이 브라우저는 패스키를 지원하지 않습니다";
+				add_button.textContent = "패스키 미지원 브라우저"; // 버튼 글자가 두 줄로 꺾이지 않게 짧게 씁니다
 			}
 		}
 

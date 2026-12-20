@@ -35,10 +35,11 @@
 		<div data-include="header"></div>
 		<main id="main" class="content_width app_main" tabindex="-1">
 			<h1 data-i18n="menu_settings">설정</h1>
-			<p class="lead" data-i18n="settings_lead">바꿀 항목을 눌러 주세요.</p>
-			<!-- 앱 설정 방식: 목록에서 항목을 누르면 항목별 페이지로 이동해 바꿉니다. -->
+			<!-- 앱 설정 방식: iOS 설정 앱처럼 묶음(화면 · QR·출석 · 보안 · 도움말)으로 나누고, 항목을 누르면 항목별 페이지로 이동합니다.
+			     data-app-only="member" 묶음은 식구님 앱의 설정에서만 보입니다(js/include.js). -->
 			<nav aria-label="설정 항목" data-i18n-aria="settings_list_label">
-				<ul class="settings_list">
+				<h2 class="settings_group_title" id="settings_group_display" data-i18n="settings_group_display">화면</h2>
+				<ul class="settings_list" aria-labelledby="settings_group_display">
 					<li>
 						<a class="settings_item" href="settings_language.html">
 							<span class="settings_item_icon"><svg class="ios_symbol" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><circle cx="480" cy="-480" r="330" fill="none" stroke="currentColor" stroke-width="80"/><ellipse cx="480" cy="-480" rx="165" ry="330" fill="none" stroke="currentColor" stroke-width="80"/><path d="M150-480h660" fill="none" stroke="currentColor" stroke-width="80"/></svg></span>
@@ -51,7 +52,7 @@
 					</li>
 					<li>
 						<a class="settings_item" href="settings_font_size.html">
-							<span class="settings_item_icon"><svg class="ios_symbol" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M80-800h460v120H380v500H240v-500H80Z"/><path d="M590-580h310v100H800v300H700v-300H590Z"/></svg></span>
+							<span class="settings_item_icon"><svg class="ios_symbol" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><g transform="translate(-10 10)"><path d="M80-800h460v120H380v500H240v-500H80Z"/><path d="M590-580h310v100H800v300H700v-300H590Z"/></g></svg></span>
 							<span class="settings_item_text">
 								<span class="settings_item_name" data-i18n="settings_font">글자 크기</span>
 								<span class="settings_item_value" data-settings-value="font_size"></span>
@@ -79,12 +80,67 @@
 							<svg class="ios_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
 						</a>
 					</li>
+				</ul>
+				<h2 class="settings_group_title" id="settings_group_attend" data-i18n="settings_group_attend">QR·출석</h2>
+				<ul class="settings_list" aria-labelledby="settings_group_attend">
 					<li>
 						<a class="settings_item" href="settings_access.html">
-							<span class="settings_item_icon"><svg class="ios_symbol" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M367-527q-47-47-47-113t47-113q47-47 113-47t113 47q47 47 47 113t-47 113q-47 47-113 47t-113-47ZM160-240v-32q0-34 17.5-62.5T224-378q62-31 126-46.5T480-440q66 0 130 15.5T736-378q29 15 46.5 43.5T800-272v32q0 33-23.5 56.5T720-160H240q-33 0-56.5-23.5T160-240Z"/></svg></span>
+							<span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M10 7h4v4h-4zM3.5 9v6M20.5 9v6"/></svg></span>
 							<span class="settings_item_text">
-								<span class="settings_item_name" data-i18n="settings_access">편의 설정</span>
+								<span class="settings_item_name" data-i18n="settings_access">QR 보기·진동</span>
 								<span class="settings_item_value" data-settings-value="access"></span>
+							</span>
+							<svg class="ios_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
+						</a>
+					</li>
+					<li data-app-only="member">
+						<a class="settings_item" href="place_checkin.html">
+							<span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3"/></svg></span>
+							<span class="settings_item_text">
+								<span class="settings_item_name" data-i18n="place_checkin_open">장소 QR로 출석</span>
+							</span>
+							<svg class="ios_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
+						</a>
+					</li>
+				</ul>
+				<h2 class="settings_group_title" id="settings_group_security" data-i18n="settings_group_security" data-app-only="member">보안</h2>
+				<ul class="settings_list" aria-labelledby="settings_group_security" data-app-only="member">
+					<li>
+						<a class="settings_item" href="bio.html">
+							<span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4a7 7 0 0 0-7 7v2M19 11a7 7 0 0 0-3.5-6"/><path d="M9 21c1-2 1.5-4.5 1.5-8a1.5 1.5 0 0 1 3 0c0 3-.5 6-2 8.5"/><path d="M8 11a4 4 0 0 1 8 0c0 2.5-.3 5-1 7"/><path d="M5 16c.4-1 .5-2 .5-3"/></svg></span>
+							<span class="settings_item_text">
+								<span class="settings_item_name" data-i18n="bio_title">생체인증</span>
+								<span class="settings_item_value" data-settings-value="bio"></span>
+							</span>
+							<svg class="ios_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
+						</a>
+					</li>
+					<li>
+						<a class="settings_item" href="claim.html">
+							<span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8h13M14 5l3 3-3 3M20 16H7M10 13l-3 3 3 3"/></svg></span>
+							<span class="settings_item_text">
+								<span class="settings_item_name" data-i18n="claim_title">패스 옮기기</span>
+							</span>
+							<svg class="ios_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
+						</a>
+					</li>
+				</ul>
+				<h2 class="settings_group_title" id="settings_group_help" data-i18n="settings_group_help" data-app-only="member">도움말·개인정보</h2>
+				<ul class="settings_list" aria-labelledby="settings_group_help" data-app-only="member">
+					<li>
+						<a class="settings_item" href="guide.html">
+							<span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span>
+							<span class="settings_item_text">
+								<span class="settings_item_name" data-i18n="guide_open">이용 안내</span>
+							</span>
+							<svg class="ios_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
+						</a>
+					</li>
+					<li>
+						<a class="settings_item" href="privacy.html">
+							<span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
+							<span class="settings_item_text">
+								<span class="settings_item_name" data-i18n="settings_privacy">개인정보 처리방침</span>
 							</span>
 							<svg class="ios_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
 						</a>

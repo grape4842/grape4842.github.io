@@ -118,13 +118,14 @@ function load_server_state() {
 }
 
 // 예전 데모 행사 이름을 교회에서 쓰는 이름으로 바꿉니다. 이름이 예전 기본값 그대로일 때만 바꿉니다.
-const demo_event_renames = {
-	event_1: [["주일예배"], "대예배"],
-	event_2: [["수요예배", "기념예배"], "천심원 특별철야정성"],
-	event_3: [["청년 모임"], "효정 청년모임"],
-};
-
+// 주의: 이 함수는 파일 위쪽의 load_state()에서 바로 불리므로, 표를 함수 안에 둡니다
+// (파일 아래쪽 const 로 두면 아직 만들어지기 전이라 오류가 나고 저장값이 초기화됩니다).
 function rename_demo_events(saved) {
+	const demo_event_renames = {
+		event_1: [["주일예배"], "대예배"],
+		event_2: [["수요예배", "기념예배"], "천심원 특별철야정성"],
+		event_3: [["청년 모임"], "효정 청년모임"],
+	};
 	(saved.events || []).forEach((event_item) => {
 		const rename = demo_event_renames[event_item.id];
 		if (rename && rename[0].indexOf(event_item.name) !== -1) event_item.name = rename[1];
@@ -261,6 +262,33 @@ async function check_in(token, event_id) {
 	state.logs.unshift(log);
 	save_state();
 	return { status: "ok", visitor, checked_in_at: log.checked_in_at, stamp_id };
+}
+
+/* 장소 QR 출석(식구님 앱, 시연): 같은 회차(occurrence: "<행사 id>@<시작 날짜>")에는 한 번만 기록합니다.
+   실제 앱은 서버 /api/pass/place-check-in 이 같은 규칙으로 처리합니다. */
+function record_place_check_in(visitor_id, event_item, occurrence, place_id) {
+	const visitor = state.visitors.find((item) => item.id === visitor_id && !item.deleted_at);
+	const now = new Date();
+	if (!visitor) return { status: "not_found", visitor: null, checked_in_at: now.toISOString() };
+	if (visitor.approval_status !== "approved") return { status: "pending", visitor, checked_in_at: now.toISOString() };
+	const existing = state.logs.find((log) => log.visitor_id === visitor.id && !log.cancelled_at && log.occurrence === occurrence);
+	if (existing) {
+		return { status: "duplicate", visitor, checked_in_at: now.toISOString(), first_checked_in_at: existing.checked_in_at };
+	}
+	visitor.attendance_count += 1;
+	const log = {
+		id: `log_${Date.now()}`,
+		visitor_id: visitor.id,
+		event_id: event_item.id,
+		stamp_id: event_item.stamp_id || "",
+		checked_in_at: now.toISOString(),
+		method: "place_qr",
+		place_id,
+		occurrence,
+	};
+	state.logs.unshift(log);
+	save_state();
+	return { status: "ok", visitor, checked_in_at: log.checked_in_at, stamp_id: log.stamp_id };
 }
 
 function register_visitor({ name, birth_date, phone, approval_status }) {

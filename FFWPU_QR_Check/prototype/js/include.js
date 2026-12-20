@@ -183,6 +183,11 @@ function load_demo_tour() {
 			try { app_role = localStorage.getItem("app_role") || "member"; } catch (error) { app_role = "member"; }
 		}
 	}
+	// 앱 전용 항목: data-app-only="member" 처럼 표시한 요소는 그 앱일 때만 보입니다(예: 설정의 지문·패스 옮기기).
+	var app_only_nodes = document.querySelectorAll("[data-app-only]");
+	for (var only_index = 0; only_index < app_only_nodes.length; only_index++) {
+		app_only_nodes[only_index].hidden = app_only_nodes[only_index].getAttribute("data-app-only") !== app_role;
+	}
 	// 하단 바는 이 요소 하나만 돌려씁니다. 역할에 따라 안의 항목만 바꿉니다.
 	var menu_items = {
 		member: tab_link("visitor.html", "visitor", "qrcode", "내 출석 QR", "menu_visitor")

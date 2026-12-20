@@ -8,11 +8,15 @@ import {
 import {
   build_occurrence_key,
   build_place_qr_value,
+  describe_schedule,
+  find_open_occurrence_date,
   find_open_schedules,
+  get_schedule_window,
   get_minute_code,
   is_event_open,
   is_place_code_fresh,
   parse_place_qr_value,
+  schedule_crosses_midnight,
   type event_schedule,
 } from "../src/schedule";
 import { build_month_weeks, format_cheonryeok, group_by_local_date, shift_month, to_cheonryeok, to_local_date_key } from "../src/calendar";
@@ -94,6 +98,38 @@ describe("반복 일정", () => {
 
   it("회차 키", () => {
     expect(build_occurrence_key("s1", sunday(11, 0))).toBe("s1@2026-12-13");
+  });
+
+  it("자정을 넘는 일정: 월~금 22:00~01:00 천심원 특별철야정성", () => {
+    const vigil: event_schedule = {
+      ...SUNDAY_11, id: "s3", name: "천심원 특별철야정성", weekdays: [1, 2, 3, 4, 5],
+      start_time: "22:00", end_time: "01:00", open_before_minutes: 30, close_after_minutes: 0,
+    };
+    // 2026-12-14 월요일
+    const at = (d: number, h: number, m: number) => new Date(2026, 11, d, h, m);
+    expect(schedule_crosses_midnight(vigil)).toBe(true);
+    expect(schedule_crosses_midnight(SUNDAY_11)).toBe(false);
+    const window = get_schedule_window(vigil, at(14, 0, 0));
+    expect(window.ends_at.getTime()).toBe(at(15, 1, 0).getTime());
+    expect(find_open_schedules([vigil], at(14, 21, 29))).toHaveLength(0);
+    expect(find_open_schedules([vigil], at(14, 21, 30))).toHaveLength(1);
+    expect(find_open_schedules([vigil], at(14, 23, 59))).toHaveLength(1);
+    expect(find_open_schedules([vigil], at(15, 0, 30))).toHaveLength(1); // 화 새벽 = 월요일 회차
+    expect(find_open_schedules([vigil], at(15, 1, 0))).toHaveLength(1);
+    expect(find_open_schedules([vigil], at(15, 1, 1))).toHaveLength(0);
+    expect(find_open_schedules([vigil], at(14, 0, 30))).toHaveLength(0); // 월 새벽: 일요일 밤 회차 없음
+    expect(find_open_schedules([vigil], at(19, 0, 30))).toHaveLength(1); // 토 새벽 = 금요일 회차
+    expect(find_open_schedules([vigil], at(20, 0, 30))).toHaveLength(0); // 일 새벽: 토요일 회차 없음
+    // 새벽 출석도 회차 키는 시작한 날짜(전날)
+    const day = find_open_occurrence_date(vigil, at(15, 0, 30));
+    expect(day && build_occurrence_key(vigil.id, day)).toBe("s3@2026-12-14");
+    expect(describe_schedule(vigil)).toBe("매주 월·화·수·목·금요일 22:00~다음 날 01:00");
+  });
+
+  it("자정 직후 시작 일정은 전날 밤 여유 시간부터 받는다", () => {
+    const early: event_schedule = { ...SUNDAY_11, weekdays: [1], start_time: "00:10", end_time: "01:00", open_before_minutes: 30, close_after_minutes: 0 };
+    const day = find_open_occurrence_date(early, new Date(2026, 11, 13, 23, 50)); // 일 23:50
+    expect(day && build_occurrence_key("e", day)).toBe("e@2026-12-14");
   });
 
   it("일회성 행사", () => {

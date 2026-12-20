@@ -149,7 +149,14 @@ var i18n = {
 		"settings_mode_system": "기기 설정 따르기",
 		"settings_mode_light": "밝게",
 		"settings_mode_dark": "어둡게",
-		"settings_access": "편의 설정",
+		"settings_access": "QR 보기·진동",
+		"settings_group_display": "화면",
+		"settings_group_attend": "QR·출석",
+		"settings_group_security": "보안",
+		"settings_group_help": "도움말·개인정보",
+		"settings_privacy": "개인정보 처리방침",
+		"settings_on": "켜짐",
+		"settings_off": "꺼짐",
 		"settings_auto_open": "실행 시 QR 바로 보기",
 		"settings_boost": "QR 볼 때 화면 밝게",
 		"settings_vibration": "출석 시 진동",
@@ -165,6 +172,7 @@ var i18n = {
 		"bio_unsupported": "이 기기·브라우저에서는 생체인증을 쓸 수 없습니다. HTTPS(또는 localhost)와 지문 인증이 필요합니다. 이름으로 찾기를 이용해 주세요.",
 		"bio_none": "등록된 생체인증이 없습니다.",
 		"bio_find_none": "이 휴대폰에는 아직 지문을 등록하지 않았어요. 이름으로 패스를 찾은 뒤 내 출석 QR 화면이나 내 정보 → 생체인증에서 등록할 수 있어요.",
+		"place_checkin_open": "장소 QR로 출석",
 		"find_found": "{name}님의 패스를 찾았습니다.",
 		"claim_issue": "옮기기 코드 발급",
 		"claim_issue_hint": "새 휴대폰에서 아래 코드를 10분 안에 입력하면 패스를 옮길 수 있습니다. 코드는 한 번만 쓸 수 있습니다.",
@@ -335,7 +343,14 @@ var i18n = {
 		"settings_mode_system": "Match device",
 		"settings_mode_light": "Light",
 		"settings_mode_dark": "Dark",
-		"settings_access": "Convenience",
+		"settings_access": "QR display & vibration",
+		"settings_group_display": "Display",
+		"settings_group_attend": "QR & attendance",
+		"settings_group_security": "Security",
+		"settings_group_help": "Help & privacy",
+		"settings_privacy": "Privacy policy",
+		"settings_on": "On",
+		"settings_off": "Off",
 		"settings_auto_open": "Show QR when the app opens",
 		"settings_boost": "Brighten screen while showing QR",
 		"settings_vibration": "Vibrate on check-in",
@@ -351,6 +366,7 @@ var i18n = {
 		"bio_unsupported": "Biometrics isn't available on this device/browser. It needs HTTPS (or localhost) and fingerprint unlock. Please find by name.",
 		"bio_none": "No biometrics registered yet.",
 		"bio_find_none": "No fingerprint is set up on this phone yet. Find your pass by name first, then set it up on the My QR screen or in My info → Biometrics.",
+		"place_checkin_open": "Check in with place QR",
 		"find_found": "Found the pass for {name}.",
 		"claim_issue": "Issue a transfer code",
 		"claim_issue_hint": "Enter this code on the new phone within 10 minutes to move the pass. It can be used once.",
@@ -521,7 +537,14 @@ var i18n = {
 		"settings_mode_system": "端末の設定に従う",
 		"settings_mode_light": "明るく",
 		"settings_mode_dark": "暗く",
-		"settings_access": "便利設定",
+		"settings_access": "QR表示・振動",
+		"settings_group_display": "表示",
+		"settings_group_attend": "QR・出席",
+		"settings_group_security": "セキュリティ",
+		"settings_group_help": "ヘルプ・個人情報",
+		"settings_privacy": "個人情報の取り扱い",
+		"settings_on": "オン",
+		"settings_off": "オフ",
 		"settings_auto_open": "起動時にQRをすぐ表示",
 		"settings_boost": "QR表示時に画面を明るく",
 		"settings_vibration": "出席時に振動",
@@ -537,6 +560,7 @@ var i18n = {
 		"bio_unsupported": "この端末・ブラウザでは生体認証を使えません。HTTPS（またはlocalhost）と指紋・顔認証が必要です。名前で探してください。",
 		"bio_none": "登録された生体認証はありません。",
 		"bio_find_none": "このスマートフォンにはまだ指紋が登録されていません。名前でパスを探したあと、出席QR画面か「マイ情報 → 生体認証」で登録できます。",
+		"place_checkin_open": "場所QRで出席",
 		"find_found": "{name}さんのパスを見つけました。",
 		"claim_issue": "移行コードを発行",
 		"claim_issue_hint": "新しい携帯で10分以内に下のコードを入力するとパスを移せます。コードは一度だけ使えます。",
@@ -707,7 +731,14 @@ var i18n = {
 		"settings_mode_system": "配合裝置設定",
 		"settings_mode_light": "淺色",
 		"settings_mode_dark": "深色",
-		"settings_access": "便利設定",
+		"settings_access": "QR 顯示・震動",
+		"settings_group_display": "顯示",
+		"settings_group_attend": "QR・出席",
+		"settings_group_security": "安全",
+		"settings_group_help": "說明・個人資料",
+		"settings_privacy": "隱私權政策",
+		"settings_on": "開啟",
+		"settings_off": "關閉",
 		"settings_auto_open": "開啟時直接顯示 QR",
 		"settings_boost": "顯示 QR 時提高螢幕亮度",
 		"settings_vibration": "出席時震動",
@@ -723,6 +754,7 @@ var i18n = {
 		"bio_unsupported": "此裝置・瀏覽器無法使用生物辨識。需要 HTTPS（或 localhost）與指紋・臉部解鎖。請用姓名尋找。",
 		"bio_none": "尚未登記生物辨識。",
 		"bio_find_none": "這支手機尚未登錄指紋。請先用姓名找到通行證，再到出席 QR 畫面或「我的資料 → 生物辨識」登錄。",
+		"place_checkin_open": "用場地 QR 出席",
 		"find_found": "已找到 {name} 的通行證。",
 		"claim_issue": "發行移轉代碼",
 		"claim_issue_hint": "在新手機 10 分鐘內輸入下方代碼即可移轉通行證。代碼只能用一次。",
@@ -893,7 +925,14 @@ var i18n = {
 		"settings_mode_system": "配合设备设置",
 		"settings_mode_light": "浅色",
 		"settings_mode_dark": "深色",
-		"settings_access": "便利设置",
+		"settings_access": "QR 显示・振动",
+		"settings_group_display": "显示",
+		"settings_group_attend": "QR・出席",
+		"settings_group_security": "安全",
+		"settings_group_help": "帮助・个人信息",
+		"settings_privacy": "隐私政策",
+		"settings_on": "开启",
+		"settings_off": "关闭",
 		"settings_auto_open": "打开时直接显示 QR",
 		"settings_boost": "显示 QR 时提高屏幕亮度",
 		"settings_vibration": "出席时振动",
@@ -909,6 +948,7 @@ var i18n = {
 		"bio_unsupported": "此设备・浏览器无法使用生物识别。需要 HTTPS（或 localhost）与指纹・面部解锁。请用姓名查找。",
 		"bio_none": "尚未登记生物识别。",
 		"bio_find_none": "这部手机还没有登记指纹。请先用姓名找到通行证，再到出席 QR 页面或“我的信息 → 生物识别”登记。",
+		"place_checkin_open": "用场地 QR 出席",
 		"find_found": "已找到 {name} 的通行证。",
 		"claim_issue": "发行转移代码",
 		"claim_issue_hint": "在新手机 10 分钟内输入下方代码即可转移通行证。代码只能用一次。",
@@ -1079,7 +1119,14 @@ var i18n = {
 		"settings_mode_system": "Ayon sa device",
 		"settings_mode_light": "Maliwanag",
 		"settings_mode_dark": "Madilim",
-		"settings_access": "Convenience",
+		"settings_access": "QR display at vibration",
+		"settings_group_display": "Display",
+		"settings_group_attend": "QR at attendance",
+		"settings_group_security": "Seguridad",
+		"settings_group_help": "Tulong at privacy",
+		"settings_privacy": "Patakaran sa privacy",
+		"settings_on": "Naka-on",
+		"settings_off": "Naka-off",
 		"settings_auto_open": "Ipakita agad ang QR pagbukas",
 		"settings_boost": "Paliwanagin ang screen habang ipinapakita ang QR",
 		"settings_vibration": "Mag-vibrate sa check-in",
@@ -1095,6 +1142,7 @@ var i18n = {
 		"bio_unsupported": "Hindi available ang biometrics sa device/browser na ito. Kailangan ng HTTPS (o localhost) at fingerprint unlock. Hanapin gamit ang pangalan.",
 		"bio_none": "Wala pang nakarehistrong biometrics.",
 		"bio_find_none": "Wala pang naka-set na fingerprint sa teleponong ito. Hanapin muna ang pass gamit ang pangalan, saka i-set ito sa My QR o sa My info → Biometrics.",
+		"place_checkin_open": "Mag-check in gamit ang place QR",
 		"find_found": "Natagpuan ang pass ni {name}.",
 		"claim_issue": "Mag-issue ng transfer code",
 		"claim_issue_hint": "Ilagay ang code sa bagong phone sa loob ng 10 minuto para ilipat ang pass. Isang beses lang ito magagamit.",
@@ -1469,6 +1517,139 @@ function load_admin_aux() {
 	} catch (error) {
 		return {};
 	}
+}
+
+/* ---------- 행사 일정과 장소 (원본 packages/shared-types/src/schedule.ts) ----------
+   관리자가 행사·장소를 정하면 admin_aux(events, places)에 저장됩니다.
+   아직 정한 적이 없으면 아래 데모 일정을 씁니다. 실제 교회 일정에 맞게 바꾸려면 관리자 → 행사·장소에서 고칩니다.
+   - 끝 시각이 시작보다 이르면 자정을 넘는 일정입니다(예: 22:00~01:00). 새벽 0~1시는 전날 회차입니다. */
+var demo_places = [
+	{ id: "place_1", name: "3층 대성전", address: "", note: "데모 장소입니다. 실제 장소로 바꿔 주세요.", title: "대예배 출석", notice: place_notice_default },
+	{ id: "place_2", name: "2층 강당", address: "", note: "데모 장소입니다. 실제 장소로 바꿔 주세요.", title: "효정 청년모임 출석", notice: place_notice_default }
+];
+var demo_event_schedules = {
+	event_1: { time: "10:00", end_time: "11:30", place_id: "place_1", repeat: "weekly", weekdays: [0] },
+	event_2: { time: "22:00", end_time: "01:00", place_id: "", repeat: "weekly", weekdays: [1, 2, 3, 4, 5] },
+	/* 효정 청년모임의 실제 요일·시각은 관리자 → 행사에서 바꿔 주세요(데모 값). */
+	event_3: { time: "14:00", end_time: "15:30", place_id: "place_2", repeat: "weekly", weekdays: [0] }
+};
+/* 장소 QR 출석은 시작 30분 전부터 끝날 때까지만 인정합니다(서버 place_qr_open_before_min과 같음). */
+var place_qr_open_before_min = 30;
+
+/* 예전 저장값에 데모 일정(시각·장소·요일)과 2층 강당을 한 번만 채웁니다. 바뀌었으면 true */
+function apply_demo_schedule(aux) {
+	if (aux.schedule_seeded_v2) return false;
+	if (!Array.isArray(aux.places) || !aux.places.length) aux.places = JSON.parse(JSON.stringify(demo_places));
+	if (!aux.places.some(function (place) { return place.id === "place_2"; })) aux.places.push(JSON.parse(JSON.stringify(demo_places[1])));
+	(aux.events || []).forEach(function (event_item) {
+		var demo = demo_event_schedules[event_item.id];
+		if (!demo || event_item.time) return;
+		for (var key in demo) event_item[key] = JSON.parse(JSON.stringify(demo[key]));
+	});
+	aux.schedule_seeded_v2 = true;
+	return true;
+}
+
+/* 식구님 화면에서 쓰는 행사·장소. 관리자 저장값이 없으면 데모 일정으로 채웁니다. */
+function load_schedule() {
+	var aux = load_admin_aux();
+	var source = Array.isArray(aux.events) && aux.events.length ? aux.events
+		: (typeof get_state === "function" ? get_state().events || [] : []);
+	var copy = {
+		places: aux.places,
+		events: JSON.parse(JSON.stringify(source)),
+		schedule_seeded_v2: aux.schedule_seeded_v2 && Array.isArray(aux.events) && aux.events.length > 0
+	};
+	apply_demo_schedule(copy);
+	return copy;
+}
+
+function parse_hm_text(value) {
+	var match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(value || "");
+	return match ? Number(match[1]) * 60 + Number(match[2]) : null;
+}
+
+function local_midnight(date) {
+	return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+/* 행사가 그날(0시) 열리는지: 반복 없음·매일·매주(요일)·매월 같은 날, 시작일과 반복 종료일 안 */
+function event_occurs_on(event_item, day) {
+	var start_parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(event_item.date || "");
+	if (!start_parts) return false;
+	var start = new Date(Number(start_parts[1]), Number(start_parts[2]) - 1, Number(start_parts[3]));
+	if (day < start) return false;
+	var until_parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(event_item.repeat_until || "");
+	if (until_parts && day > new Date(Number(until_parts[1]), Number(until_parts[2]) - 1, Number(until_parts[3]))) return false;
+	var repeat = event_item.repeat || "none";
+	if (repeat === "none") return day.getTime() === start.getTime();
+	if (repeat === "daily") return true;
+	if (repeat === "weekly") {
+		var weekdays = event_item.weekdays && event_item.weekdays.length ? event_item.weekdays : [start.getDay()];
+		return weekdays.indexOf(day.getDay()) !== -1;
+	}
+	if (repeat === "monthly") return day.getDate() === start.getDate();
+	return false;
+}
+
+/* 끝 시각이 시작보다 이르면 자정을 넘는 일정 */
+function event_crosses_midnight(event_item) {
+	var start = parse_hm_text(event_item.time);
+	var end = parse_hm_text(event_item.end_time);
+	return start !== null && end !== null && end < start;
+}
+
+/* 지금 출석을 받는 회차가 시작한 날(0시)을 돌려줍니다. 없으면 null.
+   오늘 시작한 회차, 어제 시작해 자정을 넘은 회차, 내일 0시대에 시작하는데 여유 시간이 오늘 밤으로 당겨진 회차를 봅니다. */
+function event_open_occurrence(event_item, now, before_min, after_min) {
+	var start = parse_hm_text(event_item.time);
+	if (start === null) return null;
+	var end = parse_hm_text(event_item.end_time);
+	if (end === null) end = start + 120;
+	else if (end < start) end += 1440;
+	var minutes = now.getHours() * 60 + now.getMinutes();
+	var days = [0, 1, -1];
+	for (var i = 0; i < days.length; i++) {
+		var day = local_midnight(now);
+		day.setDate(day.getDate() - days[i]);
+		if (!event_occurs_on(event_item, day)) continue;
+		var at = minutes + days[i] * 1440;
+		if (at >= start - before_min && at <= end + after_min) return day;
+	}
+	return null;
+}
+
+/* 다음 회차 시작 시각(Date). 14일 안에 없으면 null */
+function event_next_start(event_item, now) {
+	var start = parse_hm_text(event_item.time);
+	if (start === null) return null;
+	for (var i = 0; i < 15; i++) {
+		var day = local_midnight(now);
+		day.setDate(day.getDate() + i);
+		if (!event_occurs_on(event_item, day)) continue;
+		var at = new Date(day.getTime());
+		at.setMinutes(start);
+		if (at > now) return at;
+	}
+	return null;
+}
+
+/* "22:00~다음 날 01:00" 처럼 시간 범위를 글자로 */
+function describe_event_time(event_item) {
+	if (!event_item.time) return "";
+	if (!event_item.end_time) return event_item.time;
+	return event_item.time + "~" + (event_crosses_midnight(event_item) ? "다음 날 " : "") + event_item.end_time;
+}
+
+/* 회차 키: "<행사 id>@2026-12-14" (새벽 출석도 시작한 날짜로) */
+function occurrence_key(event_id, day) {
+	return event_id + "@" + day.getFullYear() + "-" + String(day.getMonth() + 1).padStart(2, "0") + "-" + String(day.getDate()).padStart(2, "0");
+}
+
+/* 인쇄용 장소 QR에 담는 값: 휴대폰 기본 카메라로 찍어도 바로 장소 출석 화면이 열리는 주소.
+   장소 이름이나 개인정보는 담지 않고 장소 id만 담습니다. */
+function place_checkin_url(place_id) {
+	return new URL("place_checkin.html?place=" + encodeURIComponent(place_id), location.href).href;
 }
 
 /* 개인정보 가리기 수준(features.js의 masking 옵션과 같은 저장값):

@@ -67,7 +67,7 @@ function place_poster_places() {
 				qr_text: "QRCHECK:PLACE:" + place.place_token };
 		});
 	} else {
-		places = load_admin_aux().places || [];
+		places = load_schedule().places || [];
 	}
 	places = places.filter(function (place) { return place && place.id && place.name; });
 	return places.length ? places : [{ id: "main-hall", name: "3층 대성전", title: "", notice: place_notice_default }];
@@ -91,10 +91,18 @@ function init_place_poster() {
 		el("place_poster_name").textContent = place.title ? place.name : "";
 		el("place_poster_name").hidden = !place.title;
 		el("place_poster_notice").textContent = place.notice || place_notice_default;
-		var today_event = (get_state().events || [])[0];
-		el("place_match").textContent = "오늘 예배: " + (today_event ? today_event.name : "없음");
+		/* 이 장소에 정한 예배와 시간: 식구님이 이 시간에 찍어야 출석으로 인정됩니다. */
+		var place_events = (load_schedule().events || []).filter(function (item) { return item.place_id === place.id && item.time; });
+		el("place_match").textContent = place_events.length
+			? place_events.map(function (item) {
+				var days = item.repeat === "weekly" && item.weekdays && item.weekdays.length
+					? "매주 " + item.weekdays.slice().sort().map(function (day) { return ["일", "월", "화", "수", "목", "금", "토"][day]; }).join("·") + " "
+					: "";
+				return item.name + " · " + days + describe_event_time(item);
+			}).join(" / ")
+			: "이 장소에 정한 예배가 없습니다. 관리자 → 행사에서 장소를 정해 주세요.";
 		el("place_qr").setAttribute("aria-label", title + " · " + place.name + " 장소 출석 QR");
-		draw_qr(el("place_qr"), place.qr_text || "ffwpu-place:" + place.id);
+		draw_qr(el("place_qr"), place.qr_text || place_checkin_url(place.id));
 	}
 	pick.addEventListener("change", show);
 	el("place_print").addEventListener("click", function () { window.print(); });

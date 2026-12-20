@@ -322,14 +322,48 @@ function parse_hm(hm: string): number {
   return (h ?? 0) * 60 + (m ?? 0);
 }
 
+const day_ms = 86_400_000;
+
+/** 끝 시각이 시작 시각보다 이르면 자정을 넘는 일정입니다 (예: 22:00~01:00). */
+export function crosses_midnight(schedule: Pick<ScheduleRow, "start_time" | "end_time">): boolean {
+  return parse_hm(schedule.end_time) < parse_hm(schedule.start_time);
+}
+
+/**
+ * 지금(now)이 이 일정의 어느 회차 시간 안에 드는지 알려 줍니다.
+ * 0 = 오늘 시작한 회차, 1 = 어제 시작해 자정을 넘은 회차(예: 월 22:00~화 01:00 의 화요일 00:30),
+ * -1 = 내일 0시대에 시작하는데 여유 시간이 오늘 밤으로 당겨진 회차. 어느 회차에도 들지 않으면 null.
+ * before_min/after_min: 시작 전·끝난 뒤 인정 여유(분).
+ */
+export function schedule_occurrence_offset(
+  schedule: Pick<ScheduleRow, "weekday" | "start_time" | "end_time">,
+  now: Date,
+  before_min: number,
+  after_min: number,
+): -1 | 0 | 1 | null {
+  const { weekday, minutes } = kst_parts(now);
+  const start = parse_hm(schedule.start_time);
+  const end = parse_hm(schedule.end_time) + (crosses_midnight(schedule) ? 1440 : 0);
+  for (const days_ago of [0, 1, -1] as const) {
+    if (schedule.weekday !== (weekday - days_ago + 7) % 7) continue;
+    const at = minutes + days_ago * 1440; // 회차 시작일 0시 기준 분
+    if (at >= start - before_min && at <= end + after_min) return days_ago;
+  }
+  return null;
+}
+
 export async function ensure_schedule_occurrence(db: D1Database, org_id: string, schedule: ScheduleRow, now: Date): Promise<EventRow> {
-  const { date_key } = kst_parts(now);
+  // 자정을 넘은 회차(새벽 0~1시)는 전날 시작한 회차로 묶습니다.
+  const offset = schedule_occurrence_offset(schedule, now, Math.max(schedule.grace_before_min, place_qr_open_before_min), schedule.grace_after_min) ?? 0;
+  const { date_key } = kst_parts(new Date(now.getTime() - offset * day_ms));
   const occ_id = `${schedule.id}__${date_key}`;
   const existing = await db.prepare("SELECT * FROM attendance_events WHERE id = ? AND org_id = ?").bind(occ_id, org_id).first<EventRow>();
   if (existing) return existing;
 
   const starts_at = new Date(`${date_key}T${schedule.start_time}:00+09:00`).toISOString();
-  const ends_at = new Date(`${date_key}T${schedule.end_time}:00+09:00`).toISOString();
+  const ends_at = new Date(
+    new Date(`${date_key}T${schedule.end_time}:00+09:00`).getTime() + (crosses_midnight(schedule) ? day_ms : 0),
+  ).toISOString();
   await db
     .prepare(
       "INSERT OR IGNORE INTO attendance_events (id, org_id, name, starts_at, ends_at, place_id, schedule_id, stamp_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
@@ -342,23 +376,18 @@ export async function ensure_schedule_occurrence(db: D1Database, org_id: string,
 }
 
 export function is_schedule_open_now(schedule: ScheduleRow, now: Date): boolean {
-  const { weekday, minutes } = kst_parts(now);
-  if (schedule.weekday !== weekday) return false;
-  const start = parse_hm(schedule.start_time) - schedule.grace_before_min;
-  const end = parse_hm(schedule.end_time) + schedule.grace_after_min;
-  return minutes >= start && minutes <= end;
+  return schedule_occurrence_offset(schedule, now, schedule.grace_before_min, schedule.grace_after_min) !== null;
 }
 
 /** 장소 QR(봉사자 없이 혼자 찍는 출석)은 예배 시작 30분 전부터 끝날 때까지만 인정합니다.
  *  봉사자 스캔(is_schedule_open_now)보다 좁게 잡아 예배를 보지 않고 찍기만 하는 부정을 줄입니다. */
 export const place_qr_open_before_min = 30;
 
-export function is_schedule_open_for_place_qr(schedule: ScheduleRow, now: Date): boolean {
-  const { weekday, minutes } = kst_parts(now);
-  if (schedule.weekday !== weekday) return false;
-  const start = parse_hm(schedule.start_time) - place_qr_open_before_min;
-  const end = parse_hm(schedule.end_time);
-  return minutes >= start && minutes <= end;
+export function is_schedule_open_for_place_qr(
+  schedule: Pick<ScheduleRow, "weekday" | "start_time" | "end_time">,
+  now: Date,
+): boolean {
+  return schedule_occurrence_offset(schedule, now, place_qr_open_before_min, 0) !== null;
 }
 
 /** 다음 장소 QR 출석 가능 일정(요일·시작 시각). 안내 문구용이며 없으면 null. */

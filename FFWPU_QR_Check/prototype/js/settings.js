@@ -22,6 +22,7 @@
 			return font_entry ? font_family_label(font_entry) : t("settings_font_ud");
 		}
 		if (key === "theme") return t("settings_mode_" + prefs.theme);
+		if (key === "bio") return typeof has_biometric_link === "function" && has_biometric_link() ? t("settings_on") : t("settings_off");
 		if (key === "access") {
 			var on = [prefs.auto_open_pass, prefs.boost_brightness, prefs.vibration].filter(Boolean).length;
 			return on + " / 3";

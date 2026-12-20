@@ -241,10 +241,18 @@
 	color: var(--pure_white);
 	font-weight: 700;
 }
+/* 안쪽 여백이 없으므로 카드 바탕도 없앱니다(글자가 카드 가장자리에 붙어 보이던 문제). 타일만 흰 카드로 보입니다. */
 .stamp_choice {
 	border: 0;
 	margin: 1.5rem 0;
 	padding: 0;
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
+}
+.stamp_choice > legend {
+	padding-bottom: 0.5rem;
+	font-weight: 600;
 }
 .stamp_chip .stamp_mark {
 	width: 1.75rem;
