@@ -53,8 +53,11 @@
 ### 현재 설정 (2026-12-20 완료)
 
 - Google Cloud 프로젝트 `ffwpu-qr-check`, 결제 계정·유료 서비스 없음.
-- 동의 화면: 「천승대교회 QR 출석」, 외부 대상, **테스트 상태**. 범위는 `openid`·`email`·`profile`만.
-  테스트 상태에서는 등록한 테스트 사용자만 로그인됩니다. 시연 대상이 정해지면 테스트 사용자를 추가하거나 게시로 바꿉니다.
+- 동의 화면: 「천승대교회 QR 출석」, 외부 대상, **프로덕션(게시 완료, 2026-12-20)**. 범위는 `openid`·`email`·`profile`만.
+  로고 없이 기본 범위만 쓰므로 Google 심사 없이 게시되었습니다. 테스트 사용자 등록 없이 누구나 Google 로그인을 할 수 있고,
+  관리자 화면에 들어오는 것은 서버의 관리자 계정 목록에 있는 사람뿐입니다.
+  브랜딩: 홈페이지 `…/FFWPU_QR_Check/prototype/`, 개인정보처리방침 `…/prototype/privacy.html`, 승인된 도메인 `grape4842.github.io`.
+  로고를 올리면 브랜드 인증 심사가 생기므로 넣지 않습니다.
 - 웹 클라이언트 ID → `vars.GOOGLE_CLIENT_ID` (원본 `https://grape4842.github.io`).
 - iOS 클라이언트 ID(번들 `io.github.grape4842.ffwpuqrcheck`) → `vars.GOOGLE_NATIVE_CLIENT_IDS`.
   서버는 두 ID 모두를 ID 토큰의 받는 쪽(aud)으로 인정합니다. Android 클라이언트는 SHA-1 지문이 정해지면 쉼표로 덧붙입니다.
