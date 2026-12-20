@@ -1900,3 +1900,7 @@ body .file_pick_button {
 	word-break: keep-all;
 	overflow-wrap: anywhere;
 }
+
+/* 선택지 안의 그림(앱 아이콘 미리보기 등)과 글자가 큰 글자·좁은 화면에서 넘치지 않도록 줄바꿈합니다. */
+body .choice_item { flex-wrap: wrap; }
+body .choice_item > span { min-width: 0; overflow-wrap: anywhere; }

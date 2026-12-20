@@ -104,7 +104,7 @@ var i18n = {
 		"visitor_stamps": "출석 달력",
 		"visitor_stamps_desc": "출석한 날에 도장이 찍혀 있습니다.",
 		"visitor_stamp_choice": "출석 도장 고르기",
-		"scanner_lead": "예배·모임을 고르고 QR을 스캔하세요. 카메라가 없으면 시험 스캔으로 확인할 수 있습니다.",
+		"scanner_lead": "열면 카메라가 바로 켜집니다. QR을 비춰 주세요. 카메라가 없으면 시험 스캔으로 확인할 수 있습니다.",
 		"scanner_event": "행사",
 		"scanner_demo_person": "시험 삼아 출석 처리할 분",
 		"scanner_demo_button": "시험 스캔",
@@ -281,7 +281,7 @@ var i18n = {
 		"visitor_stamps": "Attendance calendar",
 		"visitor_stamps_desc": "Days you attended are stamped.",
 		"visitor_stamp_choice": "Choose your attendance stamp",
-		"scanner_lead": "Choose a service or meeting and scan a QR. Without a camera, use a test scan.",
+		"scanner_lead": "The camera turns on as soon as you open this. Point it at a QR. Without a camera, use a test scan.",
 		"scanner_event": "Event",
 		"scanner_demo_person": "Person for a test check-in",
 		"scanner_demo_button": "Test scan",
@@ -458,7 +458,7 @@ var i18n = {
 		"visitor_stamps": "出席スタンプ",
 		"visitor_stamps_desc": "最近の出席をスタンプで表示します。",
 		"visitor_stamp_choice": "出席スタンプを選ぶ",
-		"scanner_lead": "行事を選んでQRをスキャンしてください。カメラがなければデモスキャンで試せます。",
+		"scanner_lead": "開くとすぐにカメラがオンになります。QRをかざしてください。カメラがなければデモスキャンで試せます。",
 		"scanner_event": "行事",
 		"scanner_demo_person": "デモスキャンする方",
 		"scanner_demo_button": "デモスキャン",
@@ -635,7 +635,7 @@ var i18n = {
 		"visitor_stamps": "出席月曆",
 		"visitor_stamps_desc": "出席的日子會蓋上印章。",
 		"visitor_stamp_choice": "選擇出席印章",
-		"scanner_lead": "選擇禮拜或聚會並掃描 QR。沒有相機可用試掃。",
+		"scanner_lead": "開啟後相機會立即啟動,請對準 QR。沒有相機可用試掃。",
 		"scanner_event": "活動",
 		"scanner_demo_person": "試掃簽到的人",
 		"scanner_demo_button": "試掃",
@@ -812,7 +812,7 @@ var i18n = {
 		"visitor_stamps": "出席日历",
 		"visitor_stamps_desc": "出席的日子会盖上印章。",
 		"visitor_stamp_choice": "选择出席印章",
-		"scanner_lead": "选择礼拜或聚会并扫描 QR。没有相机可用试扫。",
+		"scanner_lead": "打开后相机会立即启动,请对准 QR。没有相机可用试扫。",
 		"scanner_event": "活动",
 		"scanner_demo_person": "试扫签到的人",
 		"scanner_demo_button": "试扫",
@@ -989,7 +989,7 @@ var i18n = {
 		"visitor_stamps": "Kalendaryo ng attendance",
 		"visitor_stamps_desc": "May stamp ang mga araw na dumalo ka.",
 		"visitor_stamp_choice": "Piliin ang attendance stamp",
-		"scanner_lead": "Pumili ng serbisyo o pulong at i-scan ang QR. Kung walang camera, gumamit ng test scan.",
+		"scanner_lead": "Bubukas agad ang camera pagbukas nito. Itapat ito sa QR. Kung walang camera, gumamit ng test scan.",
 		"scanner_event": "Event",
 		"scanner_demo_person": "Tao para sa test check-in",
 		"scanner_demo_button": "Test scan",
@@ -1090,31 +1090,33 @@ function t(key, vars) {
 /* 글꼴 목록: 설정 화면과 실제 적용이 모두 이 목록 하나를 씁니다.
    글꼴 파일(@font-face)은 저장소 root/font.css에 있고, 고른 글꼴만 받습니다.
    ud: 언어별 기본(한국어 KoddiUD, 일본어 BIZ UD)이라 따로 덮지 않습니다.
-   size_mb: 처음 고를 때 받는 대략의 파일 크기(보통 굵기, WOFF2 기준). */
+   size_mb: 처음 고를 때 받는 대략의 파일 크기(보통 굵기, WOFF2 기준).
+   langs: 그 언어의 글자를 모두 가진 앱 언어(글꼴 파일의 글자표로 확인). 설정 화면은 지금 언어를 지원하는 글꼴만 보여 줍니다.
+          system·ud(기본)는 langs 가 없고 언제나 보입니다. */
 var font_family_fallback = '"KoddiUDOnGothic", "Pretendard Variable"';
 var font_family_catalog = [
 	{ id: "system", group: "basic", label_key: "font_family_system", stack: 'system-ui, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif' },
 	{ id: "ud", group: "basic", label_key: "settings_font_ud", stack: "" },
-	{ id: "pretendard", group: "korean", label: "Pretendard", stack: '"Pretendard Variable"' },
-	{ id: "pretendard_gov", group: "korean", label: "Pretendard GOV", stack: '"PretendardGOV Variable"', size_mb: 5.4 },
-	{ id: "nanum_barun", group: "korean", label: "나눔바른고딕", stack: '"NanumBarunGothic"', size_mb: 1.3 },
-	{ id: "spoqa", group: "korean", label: "Spoqa Han Sans Neo", stack: '"Spoqa Han Sans Neo"', size_mb: 8.5 },
-	{ id: "s_core_dream", group: "korean", label: "에스코어 드림", stack: '"S-Core Dream"', size_mb: 0.2 },
-	{ id: "kopub_dotum", group: "korean", label: "KoPub 돋움", stack: '"KoPubWorld Dotum"', size_mb: 1.7 },
-	{ id: "kopub_batang", group: "korean", label: "KoPub 바탕", stack: '"KoPubWorld Batang"', serif: true, size_mb: 2.7 },
-	{ id: "chosun_gulim", group: "korean", label: "조선가는고딕", stack: '"Chosun Gulim Thin"', size_mb: 0.8 },
-	{ id: "chosun_gothic", group: "korean", label: "조선견고딕", stack: '"Chosun Gothic Bold"', size_mb: 1.2 },
-	{ id: "chosun_shin_myeongjo", group: "korean", label: "조선신명조", stack: '"Chosun Shin Myeongjo"', serif: true, size_mb: 1.6 },
-	{ id: "chosun_bold_myeongjo", group: "korean", label: "조선굵은명조", stack: '"Chosun Bold Myeongjo"', serif: true, size_mb: 1.6 },
-	{ id: "chosun_gungseo", group: "korean", label: "조선궁서체", stack: '"Chosun Gungseo"', serif: true, size_mb: 2.2 },
-	{ id: "chosun_centennial", group: "korean", label: "조선100년체", stack: '"Chosun Centennial"', serif: true, size_mb: 1.1 },
-	{ id: "inter", group: "latin", label: "Inter", stack: '"Inter Variable"' },
-	{ id: "roboto", group: "latin", label: "Roboto", stack: '"Roboto"' },
-	{ id: "google_sans", group: "latin", label: "Google Sans", stack: '"Google Sans"' },
-	{ id: "biz_ud_pgothic", group: "japanese", label: "BIZ UDPゴシック", stack: '"BIZ-UDPGothic"', size_mb: 2.1 },
-	{ id: "biz_ud_gothic", group: "japanese", label: "BIZ UDゴシック", stack: '"BIZ-UDGothic"', size_mb: 2.1 },
-	{ id: "biz_ud_pmincho", group: "japanese", label: "BIZ UDP明朝", stack: '"BIZ-UDPMincho"', serif: true, size_mb: 2.8 },
-	{ id: "biz_ud_mincho", group: "japanese", label: "BIZ UD明朝", stack: '"BIZ-UDMincho"', serif: true, size_mb: 2.8 }
+	{ id: "pretendard", langs: ["ko", "en", "ja", "zh-TW", "fil"], group: "korean", label: "Pretendard", stack: '"Pretendard Variable"' },
+	{ id: "pretendard_gov", langs: ["ko", "en", "ja", "zh-TW", "fil"], group: "korean", label: "Pretendard GOV", stack: '"PretendardGOV Variable"', size_mb: 5.4 },
+	{ id: "nanum_barun", langs: ["ko", "en", "ja", "zh-TW"], group: "korean", label: "나눔바른고딕", stack: '"NanumBarunGothic"', size_mb: 1.3 },
+	{ id: "spoqa", langs: ["ko", "en", "ja", "zh-TW", "zh-CN", "fil"], group: "korean", label: "Spoqa Han Sans Neo", stack: '"Spoqa Han Sans Neo"', size_mb: 8.5 },
+	{ id: "s_core_dream", langs: ["ko", "en"], group: "korean", label: "에스코어 드림", stack: '"S-Core Dream"', size_mb: 0.2 },
+	{ id: "kopub_dotum", langs: ["ko", "en", "ja", "zh-TW", "fil"], group: "korean", label: "KoPub 돋움", stack: '"KoPubWorld Dotum"', size_mb: 1.7 },
+	{ id: "kopub_batang", langs: ["ko", "en", "ja", "zh-TW", "fil"], group: "korean", label: "KoPub 바탕", stack: '"KoPubWorld Batang"', serif: true, size_mb: 2.7 },
+	{ id: "chosun_gulim", langs: ["ko", "en", "ja", "zh-TW"], group: "korean", label: "조선가는고딕", stack: '"Chosun Gulim Thin"', size_mb: 0.8 },
+	{ id: "chosun_gothic", langs: ["ko", "en", "ja", "zh-TW"], group: "korean", label: "조선견고딕", stack: '"Chosun Gothic Bold"', size_mb: 1.2 },
+	{ id: "chosun_shin_myeongjo", langs: ["ko", "en", "ja", "zh-TW"], group: "korean", label: "조선신명조", stack: '"Chosun Shin Myeongjo"', serif: true, size_mb: 1.6 },
+	{ id: "chosun_bold_myeongjo", langs: ["ko", "en", "ja", "zh-TW"], group: "korean", label: "조선굵은명조", stack: '"Chosun Bold Myeongjo"', serif: true, size_mb: 1.6 },
+	{ id: "chosun_gungseo", langs: ["ko", "en", "ja", "zh-TW"], group: "korean", label: "조선궁서체", stack: '"Chosun Gungseo"', serif: true, size_mb: 2.2 },
+	{ id: "chosun_centennial", langs: ["ko", "en"], group: "korean", label: "조선100년체", stack: '"Chosun Centennial"', serif: true, size_mb: 1.1 },
+	{ id: "inter", langs: ["en", "fil"], group: "latin", label: "Inter", stack: '"Inter Variable"' },
+	{ id: "roboto", langs: ["en", "fil"], group: "latin", label: "Roboto", stack: '"Roboto"' },
+	{ id: "google_sans", langs: ["en", "fil"], group: "latin", label: "Google Sans", stack: '"Google Sans"' },
+	{ id: "biz_ud_pgothic", langs: ["en", "ja", "zh-TW", "fil"], group: "japanese", label: "BIZ UDPゴシック", stack: '"BIZ-UDPGothic"', size_mb: 2.1 },
+	{ id: "biz_ud_gothic", langs: ["en", "ja", "zh-TW", "fil"], group: "japanese", label: "BIZ UDゴシック", stack: '"BIZ-UDGothic"', size_mb: 2.1 },
+	{ id: "biz_ud_pmincho", langs: ["en", "ja", "zh-TW", "fil"], group: "japanese", label: "BIZ UDP明朝", stack: '"BIZ-UDPMincho"', serif: true, size_mb: 2.8 },
+	{ id: "biz_ud_mincho", langs: ["en", "ja", "zh-TW", "fil"], group: "japanese", label: "BIZ UD明朝", stack: '"BIZ-UDMincho"', serif: true, size_mb: 2.8 }
 ];
 var font_family_groups = ["basic", "korean", "latin", "japanese"];
 
@@ -1123,6 +1125,11 @@ function font_family_entry(id) {
 		if (font_family_catalog[i].id === id) return font_family_catalog[i];
 	}
 	return null;
+}
+
+/* 이 글꼴이 앱 언어(lang)의 글자를 모두 갖고 있는지. langs 가 없으면(기본 묶음) 언제나 참. */
+function font_family_supports(entry, lang) {
+	return !entry.langs || entry.langs.indexOf(lang) !== -1;
 }
 
 function font_family_label(entry) {
@@ -1742,6 +1749,18 @@ function unregister_biometric(visitor_id) {
 }
 
 apply_prefs(load_prefs());
+
+/* 테마가 '시스템'일 때 화면을 연 채로 기기 다크 모드가 바뀌면 data-theme 도 따라 바꿉니다. */
+(function watch_system_theme() {
+	if (!window.matchMedia) return;
+	var media = window.matchMedia("(prefers-color-scheme: dark)");
+	var on_change = function () {
+		if (load_prefs().theme !== "system") return;
+		document.documentElement.setAttribute("data-theme", media.matches ? "dark" : "light");
+	};
+	if (media.addEventListener) media.addEventListener("change", on_change);
+	else if (media.addListener) media.addListener(on_change);
+})();
 
 /* 실행 시 QR 바로 보기: 첫 화면을 열면 한 번만 내 출석 QR로 바로 이동합니다.
    같은 세션에서 메뉴로 첫 화면에 돌아오면 다시 이동하지 않습니다.

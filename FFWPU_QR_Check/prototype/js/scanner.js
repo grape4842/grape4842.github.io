@@ -863,7 +863,7 @@
 	/* 자동 모드(연속 스캔): 켜면 처리 뒤에도 카메라가 다음 QR을 기다리고,
 	   끄면 한 번 처리한 뒤 카메라가 꺼집니다. 선택은 이 기기에 저장됩니다. */
 	var auto_mode_toggle = document.getElementById("auto_mode_toggle");
-	try { auto_mode_toggle.checked = localStorage.getItem(auto_mode_key) === "on"; } catch (error) {}
+	try { auto_mode_toggle.checked = localStorage.getItem(auto_mode_key) !== "off"; } catch (error) {}
 	function update_auto_mode_status() {
 		document.getElementById("auto_mode_status").textContent = auto_mode_toggle.checked
 			? t("auto_ready", { count: auto_scan_count })
@@ -888,17 +888,40 @@
 	}
 	update_auto_mode_status();
 
+	var camera_user_stopped = false; // 사용자가 '카메라 끄기'를 누르면 자동으로 다시 켜지 않습니다.
 	camera_button.addEventListener("click", function () {
 		unlock_audio();
 		if (camera_stream) {
+			camera_user_stopped = true;
 			stop_camera();
 			set_status("카메라를 껐습니다.");
 		} else {
+			camera_user_stopped = false;
 			start_camera();
 		}
 	});
 
 	window.addEventListener("pagehide", stop_camera);
+
+	/* 스캐너를 열면 바로 카메라를 켜서 곧장 스캔할 수 있게 합니다(스캔 화면에서만).
+	   다른 앱으로 나가면 카메라를 끄고(배터리·개인정보), 돌아오면 다시 켭니다.
+	   사용자가 직접 끈 경우에는 다시 켜지 않습니다. */
+	function auto_start_camera() {
+		if (document.body.getAttribute("data-scanner-screen") !== "scan") return;
+		if (document.hidden || camera_user_stopped || camera_stream || camera_starting) return;
+		start_camera();
+	}
+	document.addEventListener("visibilitychange", function () {
+		if (document.hidden) {
+			if (camera_stream) stop_camera();
+		} else {
+			auto_start_camera();
+		}
+	});
+	window.addEventListener("pageshow", function (event) {
+		if (event.persisted) auto_start_camera();
+	});
+	auto_start_camera();
 
 	/* ---------- 처음 온 분 등록 (11) ---------- */
 

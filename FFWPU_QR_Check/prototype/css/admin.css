@@ -601,10 +601,8 @@
 .app_icon_rounded { border-radius: 22%; }
 .app_icon_circle { border-radius: 50%; }
 .app_icon_square { border-radius: 0; }
-.flag_item { display: grid; gap: 0.5rem; }
-.flag_preview { width: 3rem; height: 2.25rem; object-fit: cover; border: 2px solid var(--placeholder); }
 @media (forced-colors: active) {
-	.app_icon_preview, .flag_preview, .season_band_preview { border: 2px solid ButtonText; }
+	.app_icon_preview, .season_band_preview { border: 2px solid ButtonText; }
 }
 
 /* ===== 2026-12-19 출석 관리 레이아웃 리메이크 =====

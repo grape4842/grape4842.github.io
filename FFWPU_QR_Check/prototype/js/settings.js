@@ -38,6 +38,11 @@
 		if (!holder) return;
 		holder.textContent = "";
 		font_family_groups.forEach(function (group) {
+			/* 지금 언어의 글자가 없는 글꼴은 숨깁니다. 이미 고른 글꼴은 표시가 남도록 그대로 둡니다. */
+			var entries = font_family_catalog.filter(function (entry) {
+				return entry.group === group && (font_family_supports(entry, prefs.language) || entry.id === prefs.font_family);
+			});
+			if (!entries.length) return;
 			var title_id = "font_group_" + group;
 			var title = document.createElement("h2");
 			title.className = "font_group_title";
@@ -47,7 +52,7 @@
 			card.className = "settings_card";
 			card.setAttribute("role", "radiogroup");
 			card.setAttribute("aria-labelledby", title_id);
-			font_family_catalog.filter(function (entry) { return entry.group === group; }).forEach(function (entry) {
+			entries.forEach(function (entry) {
 				var row = document.createElement("label");
 				row.className = "settings_option";
 				var text = document.createElement("span");

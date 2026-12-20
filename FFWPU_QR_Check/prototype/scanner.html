@@ -37,8 +37,18 @@
 		<div data-include="header"></div>
 		<main id="main" class="content_width app_main" tabindex="-1">
 			<h1 data-i18n="menu_scanner">QR 스캔</h1>
-			<p class="lead" data-i18n="scanner_lead">예배·모임을 고르고 QR을 스캔하세요. 카메라가 없으면 시험 스캔으로 확인할 수 있습니다.</p>
+			<p class="lead" data-i18n="scanner_lead">열면 카메라가 바로 켜집니다. QR을 비춰 주세요. 카메라가 없으면 시험 스캔으로 확인할 수 있습니다.</p>
 			<p class="status_line" role="status" data-status></p>
+
+			<!-- 화면을 열면 카메라가 바로 켜집니다(js/scanner.js auto_start_camera). -->
+			<video class="camera_video screen_block screen_scan" id="camera_video" autoplay playsinline muted hidden aria-label="QR 스캔 카메라 화면"></video>
+			<canvas id="scan_canvas" hidden aria-hidden="true"></canvas>
+			<div class="button_row screen_block screen_scan">
+				<button type="button" class="primary_button" id="demo_scan_button" data-i18n="scanner_demo_button">시험 스캔</button>
+				<button type="button" class="secondary_button" id="camera_button" aria-pressed="false" data-i18n="scanner_camera_button">카메라 켜기</button>
+				<button type="button" class="secondary_button" id="camera_app_button">카메라 앱으로 찍어 스캔</button>
+				<input type="file" id="camera_app_input" accept="image/*" capture="environment" hidden aria-label="카메라 앱으로 QR 찍기">
+			</div>
 
 			<!-- 9. 관리자 인증 자리: 실제 인증은 서버 모드에서 Cloudflare Access가 맡습니다.
 			     데모 모드에서는 인증이 없으므로 실제 개인정보를 넣지 않습니다. -->
@@ -88,14 +98,6 @@
 				<p class="scanner_note">장소 QR 방식에서는 위에서 고른 분의 출석으로 기록합니다. 장소 QR 형식은 <code>place:장소이름</code>이며, 행사 아이디와 같으면 그 행사로 기록합니다. 예: <code>place:main_hall</code></p>
 			</section>
 
-			<div class="button_row screen_block screen_scan">
-				<button type="button" class="primary_button" id="demo_scan_button" data-i18n="scanner_demo_button">시험 스캔</button>
-				<button type="button" class="secondary_button" id="camera_button" aria-pressed="false" data-i18n="scanner_camera_button">카메라 켜기</button>
-				<button type="button" class="secondary_button" id="camera_app_button">카메라 앱으로 찍어 스캔</button>
-				<input type="file" id="camera_app_input" accept="image/*" capture="environment" hidden aria-label="카메라 앱으로 QR 찍기">
-			</div>
-			<video class="camera_video screen_block screen_scan" id="camera_video" autoplay playsinline muted hidden aria-label="QR 스캔 카메라 화면"></video>
-			<canvas id="scan_canvas" hidden aria-hidden="true"></canvas>
 
 			<section class="scanner_card screen_block screen_manual" aria-labelledby="manual_heading">
 				<h2 id="manual_heading">코드 직접 입력</h2>

@@ -70,15 +70,6 @@
 
 
 	var consent_labels = { personal_info: "개인정보", sensitive_info: "민감정보", guardian: "보호자" };
-	var flag_defaults = [
-		{ code: "ko", label: "한국어", file: "KR.svg", enabled: true },
-		{ code: "en", label: "English", file: "US.gif", enabled: true },
-		{ code: "ja", label: "日本語", file: "JP.gif", enabled: true },
-		{ code: "zh-TW", label: "繁體中文(台灣)", file: "TW.svg", enabled: true },
-		{ code: "zh-CN", label: "简体中文", file: "CN.gif", enabled: true },
-		{ code: "fil", label: "Filipino", file: "PH.gif", enabled: true }
-	];
-	var flag_files = ["KR.svg", "US.gif", "JP.gif", "TW.svg", "CN.gif", "PH.gif"];
 
 	// 기본 도장: 모두 가정연합·천일국 로고입니다(common.js stamp_logo_catalog).
 	// 첫째가 기본 도장이고, 나머지는 행사에 정해 줄 수 있는 예시입니다.
@@ -136,7 +127,6 @@
 			stamps: default_stamps(),
 			season_band: default_season_band(),
 			app_icon_preset: "rounded",
-			flags: JSON.parse(JSON.stringify(flag_defaults)),
 			operation: default_operation(),
 			consents: [],
 			devices: [],
@@ -172,7 +162,6 @@
 			}
 					if (parsed.season_band) { for (var bk in base.season_band) if (parsed.season_band[bk] !== undefined) base.season_band[bk] = parsed.season_band[bk]; }
 					if (parsed.app_icon_preset) base.app_icon_preset = parsed.app_icon_preset;
-					if (Array.isArray(parsed.flags) && parsed.flags.length) base.flags = parsed.flags;
 					if (parsed.operation) { for (var ok in base.operation) if (parsed.operation[ok] !== undefined) base.operation[ok] = parsed.operation[ok]; }
 					if (Array.isArray(parsed.consents)) base.consents = parsed.consents;
 					if (Array.isArray(parsed.devices)) base.devices = parsed.devices;
@@ -1780,7 +1769,7 @@
 		if (print_ready) window.print();
 	});
 
-	// 9. 도장·계절 띠·아이콘·국기·운영·동의·기기·가족 -------------------------
+	// 9. 도장·계절 띠·아이콘·운영·동의·기기·가족 -------------------------
 	function stamp_name(stamp_id) {
 		var stamp = aux.stamps.find(function (item) { return item.id === stamp_id; });
 		return stamp ? stamp.name : "정하지 않음 (식구가 고른 도장)";
@@ -2108,43 +2097,10 @@
 		set_status("계절 테마 띠를 저장했습니다.");
 	});
 
-	// 앱 아이콘·국기
-	function render_icon_flags() {
+	// 앱 아이콘 모양
+	function render_app_icon() {
 		document.querySelectorAll("input[name='app_icon_preset']").forEach(function (radio) {
 			radio.checked = radio.value === aux.app_icon_preset;
-		});
-		var list = document.getElementById("flag_list");
-		list.innerHTML = "";
-		aux.flags.forEach(function (flag) {
-			var item = el("li", "admin_list_item flag_item");
-			var img = el("img", "flag_preview");
-			img.src = "../../icon/country_flags/" + flag.file;
-			img.alt = ""; img.width = 48; img.height = 36;
-			item.appendChild(img);
-			item.appendChild(el("p", "admin_list_title", flag.label + " (" + flag.code + ")"));
-			var grid = el("div", "filter_grid");
-			var select_wrap = el("div", "field");
-			var select_label = el("label", "", flag.label + " 국기 파일");
-			select_label.htmlFor = "flag_file_" + flag.code;
-			var select = el("select"); select.id = "flag_file_" + flag.code;
-			flag_files.forEach(function (file) {
-				var option = el("option", "", file); option.value = file; select.appendChild(option);
-			});
-			select.value = flag.file;
-			select.addEventListener("change", function () { flag.file = select.value; img.src = "../../icon/country_flags/" + flag.file; });
-			select_wrap.appendChild(select_label); select_wrap.appendChild(select);
-			grid.appendChild(select_wrap);
-			var check_wrap = el("div", "field");
-			var check_label = el("label", "choice_item");
-			var checkbox = el("input"); checkbox.type = "checkbox"; checkbox.checked = !!flag.enabled;
-			checkbox.setAttribute("aria-label", flag.label + " 언어와 국기 표시");
-			checkbox.addEventListener("change", function () { flag.enabled = checkbox.checked; });
-			check_label.appendChild(checkbox);
-			check_label.appendChild(el("span", "", "언어 선택에 표시"));
-			check_wrap.appendChild(check_label);
-			grid.appendChild(check_wrap);
-			item.appendChild(grid);
-			list.appendChild(item);
 		});
 	}
 	document.getElementById("icon_flag_form").addEventListener("submit", function (event) {
@@ -2153,12 +2109,11 @@
 		if (checked) aux.app_icon_preset = checked.value;
 		save_aux();
 		if (typeof update_organization === "function") {
-			update_organization({ app_icon_preset: aux.app_icon_preset, language_flags: aux.flags });
+			update_organization({ app_icon_preset: aux.app_icon_preset });
 		}
 		log_admin("icon.update", aux.app_icon_preset);
-		log_admin("flag.update", aux.flags.filter(function (f) { return f.enabled; }).map(function (f) { return f.code; }).join(", "));
-		render_icon_flags();
-		set_status("앱 아이콘 모양과 국기 설정을 저장했습니다.");
+		render_app_icon();
+		set_status("앱 아이콘 모양을 저장했습니다.");
 	});
 
 	// 운영 설정
@@ -2516,7 +2471,7 @@
 		refresh_print_visitors();
 		sync_print_fields();
 		render_stamps();
-		render_icon_flags();
+		render_app_icon();
 		render_operation();
 		render_consents();
 		render_devices();

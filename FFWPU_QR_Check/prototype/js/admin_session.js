@@ -217,6 +217,25 @@ function load_google_identity(callback) {
 	document.head.appendChild(script);
 }
 
+/* 앱 테마(html data-theme)에 맞는 Google 버튼 색. 다크 모드에서는 검은 버튼을 씁니다.
+   Google 버튼 가이드가 허용하는 테마: outline(밝은 배경) · filled_black(어두운 배경). */
+function google_button_theme() {
+	return document.documentElement.getAttribute("data-theme") === "dark" ? "filled_black" : "outline";
+}
+
+function draw_google_button(container) {
+	container.textContent = "";
+	window.google.accounts.id.renderButton(container, {
+		theme: google_button_theme(),
+		size: "large",
+		shape: "pill",
+		text: "signin_with",
+		locale: document.documentElement.lang || "ko",
+		// Google 버튼 iframe은 안쪽 여백 10px씩을 더 그리므로 그만큼 빼야 오른쪽이 잘리지 않습니다.
+		width: Math.min(400, Math.max(200, (container.clientWidth || 320) - 20))
+	});
+}
+
 function render_google_button(container, client_id, on_credential) {
 	load_google_identity(function () {
 		window.google.accounts.id.initialize({
@@ -224,15 +243,17 @@ function render_google_button(container, client_id, on_credential) {
 			callback: function (result) { on_credential(result.credential); },
 			ux_mode: "popup"
 		});
-		window.google.accounts.id.renderButton(container, {
-			theme: "outline",
-			size: "large",
-			shape: "pill",
-			text: "signin_with",
-			locale: document.documentElement.lang || "ko",
-			// Google 버튼 iframe은 안쪽 여백 10px씩을 더 그리므로 그만큼 빼야 오른쪽이 잘리지 않습니다.
-			width: Math.min(400, Math.max(200, (container.clientWidth || 320) - 20))
-		});
+		draw_google_button(container);
+		/* 테마(밝게·어둡게)나 언어가 바뀌면 버튼을 다시 그립니다. */
+		if (container.getAttribute("data-google-watch") === "true" || !window.MutationObserver) return;
+		container.setAttribute("data-google-watch", "true");
+		var last_key = google_button_theme() + "|" + document.documentElement.lang;
+		new MutationObserver(function () {
+			var key = google_button_theme() + "|" + document.documentElement.lang;
+			if (key === last_key) return;
+			last_key = key;
+			draw_google_button(container);
+		}).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "lang"] });
 	});
 }
 
