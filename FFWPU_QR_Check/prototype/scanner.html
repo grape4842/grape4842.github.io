@@ -38,13 +38,16 @@
 		<!-- 공통 헤더와 메뉴 자리: 실제 마크업은 js/include.js 한 곳에 있습니다. -->
 		<div data-include="header"></div>
 		<main id="main" class="content_width app_main" tabindex="-1">
-			<h1 data-i18n="menu_scanner">QR 스캔</h1>
-			<p class="lead" data-i18n="scanner_lead">열면 카메라가 바로 켜집니다. QR을 비춰 주세요. 카메라가 없으면 시험 스캔으로 확인할 수 있습니다.</p>
-			<p class="status_line" role="status" data-status></p>
-
-			<!-- 화면을 열면 카메라가 바로 켜집니다(js/scanner.js auto_start_camera). -->
-			<video class="camera_video screen_block screen_scan" id="camera_video" autoplay playsinline muted hidden aria-label="QR 스캔 카메라 화면"></video>
+			<h1 class="visually_hidden" data-i18n="menu_scanner">QR 스캔</h1>
+			<!-- 카메라 화면은 헤더 바로 아래에서 화면에 꽉 차게, 식구님 앱의 QR과 같은 크기의 정사각형으로 보입니다.
+			     화면을 열면 카메라가 바로 켜집니다(js/scanner.js auto_start_camera). 꺼져 있을 때는 안내 글이 보입니다. -->
+			<div class="scan_stage screen_block screen_scan" data-hero-square>
+				<video class="camera_video" id="camera_video" autoplay playsinline muted hidden aria-label="QR 스캔 카메라 화면"></video>
+				<p class="scan_stage_note" data-i18n="scan_stage_off">카메라가 꺼져 있습니다. 아래 ‘카메라 켜기’를 눌러 주세요.</p>
+			</div>
 			<canvas id="scan_canvas" hidden aria-hidden="true"></canvas>
+			<p class="status_line" role="status" data-status></p>
+			<p class="lead" data-i18n="scanner_lead">열면 카메라가 바로 켜집니다. QR을 비춰 주세요. 카메라가 없으면 시험 스캔으로 확인할 수 있습니다.</p>
 			<div class="button_row screen_block screen_scan">
 				<button type="button" class="primary_button" id="demo_scan_button" data-i18n="scanner_demo_button">시험 스캔</button>
 				<button type="button" class="secondary_button" id="camera_button" aria-pressed="false" data-i18n="scanner_camera_button">카메라 켜기</button>

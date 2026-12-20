@@ -1637,11 +1637,6 @@ body[data-current-page="visitor"] .pass_card {
 body[data-current-page="visitor"] .pass_name {
 	margin: 0 0 0.75rem;
 }
-body[data-current-page="visitor"] #pass_qr {
-	width: clamp(12rem, calc(100vh - 17rem), 22rem);
-	width: clamp(12rem, calc(100svh - 17rem), 22rem);
-	max-width: 100%;
-}
 body[data-current-page="visitor"] .pass_meta {
 	margin-top: 0.75rem;
 }
@@ -2179,25 +2174,290 @@ body .menu_link {
 	}
 }
 
-/* 내 출석 QR, iPhone 가로: 이름·안내는 왼쪽, QR은 오른쪽에 두어 한 화면에 들어오게 합니다. */
+/* iPhone 가로(높이가 낮음): 큰 정사각형(식구님 앱 QR·스캐너 앱 카메라)은 왼쪽, 나머지는 오른쪽 열에 둡니다.
+   오른쪽 아래에 앱 바꾸기 버튼이 떠 있으므로 정사각형을 왼쪽에 두어 가리지 않게 합니다. */
 @media (orientation: landscape) and (max-height: 599.98px) {
-	body[data-current-page="visitor"] .pass_card {
+	body main:has(> [data-hero-square]) {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
-		grid-template-areas: "band band" "name qr" "meta qr" "org qr";
-		align-items: center;
+		grid-template-columns: auto minmax(0, 1fr);
 		column-gap: 1.5rem;
-		max-width: 40rem;
+		align-items: start;
 	}
-	body[data-current-page="visitor"] .season_band { grid-area: band; }
-	body[data-current-page="visitor"] .pass_name { grid-area: name; align-self: end; }
-	body[data-current-page="visitor"] .pass_meta { grid-area: meta; }
-	body[data-current-page="visitor"] .pass_org { grid-area: org; align-self: start; }
-	body[data-current-page="visitor"] #pass_qr {
-		grid-area: qr;
-		width: clamp(10rem, calc(100vh - 9.5rem), 18rem);
-		width: clamp(10rem, calc(100svh - 9.5rem), 18rem);
-		margin: 0;
+	body main:has(> [data-hero-square]) > * {
+		grid-column: 2;
+		min-width: 0;
+	}
+	body main:has(> [data-hero-square]) > [data-hero-square] {
+		grid-column: 1;
+		grid-row: 1 / span 30;
+		margin-inline: 0;
+	}
+	body[data-current-page="visitor"] .pass_card {
+		margin-top: 0.25rem;
 	}
 	body .app_header .org_name { min-height: 2.25rem; }
+}
+
+/* ===== 앱 구분 + 앱 바꾸기 버튼 (2026-12-20) =====
+   - 식구님 앱·스캐너 앱·관리자 웹은 별개의 앱입니다. 헤더 기관 이름 옆에 지금 앱 이름을 작게 보여 줍니다.
+   - 앱 바꾸기 버튼은 본문 너비(.content_width)의 오른쪽 끝에 맞춰 화면 맨 아래에 떠 있습니다.
+     아래 탭 바가 있는 화면(iPhone)에서는 탭 바 바로 위에 둡니다.
+   - 떠 있는 버튼이 내용·포커스를 가리지 않도록 body 아래 여백과 scroll-padding 을 함께 늘립니다(WCAG 2.4.12).
+   위치를 바꿀 때는 --app_switch_bottom 과 --app_switch_space 두 값만 고치면 됩니다. */
+:root {
+	--app_switch_bottom: calc(1.5rem + env(safe-area-inset-bottom));
+	--app_switch_space: calc(6rem + env(safe-area-inset-bottom));
+	scroll-padding-bottom: var(--app_switch_space);
+}
+
+body .app_label {
+	display: inline-flex;
+	align-items: center;
+	margin-inline-start: 0.5rem;
+	padding: 0.125rem 0.625rem;
+	border-radius: 9999px;
+	background: var(--apple_tint_bg);
+	color: var(--apple_on_tint);
+	font-size: 1rem;
+	font-weight: 600;
+	line-height: 1.4;
+	white-space: nowrap;
+}
+
+.app_switch {
+	position: fixed;
+	inset-inline: 0;
+	bottom: var(--app_switch_bottom);
+	z-index: 30;
+	pointer-events: none;
+}
+.app_switch_inner {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 0.5rem;
+}
+.app_switch_button,
+.app_switch_menu {
+	pointer-events: auto;
+}
+.app_switch_button {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	min-height: 3.5rem;
+	padding: 0.5rem 1.25rem;
+	border: 2px solid light-dark(transparent, var(--apple_mark));
+	border-radius: 9999px;
+	background: var(--apple_accent_fill);
+	color: #FFFFFF;
+	font: inherit;
+	font-size: 1rem;
+	font-weight: 600;
+	word-break: keep-all;
+	box-shadow: var(--apple_shadow);
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+	touch-action: manipulation;
+}
+.app_switch_button:active {
+	opacity: 0.8;
+}
+.app_switch_icon,
+.app_switch_link_icon,
+.app_switch_check {
+	flex: none;
+	width: 1.5rem;
+	height: 1.5rem;
+	fill: currentColor;
+}
+.app_switch_menu {
+	box-sizing: border-box;
+	min-inline-size: 15rem;
+	max-inline-size: 100%;
+	max-block-size: calc(100svh - var(--app_switch_bottom) - 6rem);
+	overflow-y: auto;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	border-radius: 0.875rem;
+	background: var(--apple_bg_secondary);
+	box-shadow: var(--apple_shadow);
+}
+.app_switch_menu[hidden] {
+	display: none;
+}
+.app_switch_menu li + li {
+	border-top: 1px solid var(--apple_separator);
+}
+.app_switch_link {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	min-height: 3.5rem;
+	padding: 0.5rem 1rem;
+	color: var(--apple_label);
+	font-size: 1rem;
+	text-decoration: none;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+.app_switch_link > span {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+.app_switch_link_icon {
+	color: var(--apple_accent);
+}
+.app_switch_link[aria-current] {
+	font-weight: 600;
+}
+.app_switch_check {
+	color: var(--apple_accent);
+}
+.app_switch_menu li:first-child .app_switch_link { border-radius: 0.875rem 0.875rem 0 0; }
+.app_switch_menu li:last-child .app_switch_link { border-radius: 0 0 0.875rem 0.875rem; }
+
+body {
+	padding-bottom: var(--app_switch_space);
+}
+
+/* 아래 탭 바가 있는 화면: 탭 바(높이 약 5rem) 바로 위 */
+@media not all and (min-width: 744px) and (min-height: 600px) {
+	:root {
+		--app_switch_bottom: calc(6.5rem + env(safe-area-inset-bottom));
+		--app_switch_space: calc(10.75rem + env(safe-area-inset-bottom));
+	}
+	body {
+		padding-bottom: var(--app_switch_space);
+	}
+}
+/* iPhone 가로: 탭 바가 낮아집니다(약 3rem). 버튼 높이도 줄여 세로 공간을 아낍니다. */
+@media (orientation: landscape) and (max-height: 599.98px) {
+	:root {
+		--app_switch_bottom: calc(4.25rem + env(safe-area-inset-bottom));
+		--app_switch_space: calc(8rem + env(safe-area-inset-bottom));
+	}
+	body {
+		padding-bottom: var(--app_switch_space);
+	}
+	.app_switch_button {
+		min-height: 3rem;
+		padding: 0.25rem 1rem;
+	}
+	.app_switch_menu {
+		max-block-size: calc(100svh - var(--app_switch_bottom) - 4rem);
+	}
+}
+
+@media (forced-colors: active) {
+	.app_switch_button {
+		border: 2px solid ButtonText;
+	}
+	.app_switch_menu {
+		border: 1px solid CanvasText;
+	}
+	.app_switch_link[aria-current] {
+		text-decoration: underline;
+	}
+}
+@media print {
+	.app_switch {
+		display: none;
+	}
+}
+
+/* ===== 큰 정사각 영역: 식구님 앱 QR · 스캐너 앱 카메라 (2026-12-20) =====
+   스캔이 잘 되는 것이 애플 여백·크기 기준보다 우선입니다.
+   - 둘 다 헤더 바로 아래, 같은 크기의 정사각형으로 화면에 꽉 차게 둡니다.
+   - 한 변 길이(--hero_size)는 js/common.js 의 fit_hero_square()가 화면에 맞춰 계산합니다.
+     JS가 계산하기 전에는 min(100%, 20rem)으로 보입니다. */
+/* 큰 정사각형이 있는 화면은 본문 안쪽 여백을 없애 본문 너비(.content_width)를 다 씁니다.
+   오른쪽 끝이 앱 바꾸기 버튼과도 맞습니다. */
+body main:has(> [data-hero-square]) {
+	padding-inline: 0;
+}
+/* #pass_qr 아이디 규칙(pages.css)보다 앞서도록 아이디까지 함께 씁니다. */
+body #pass_qr[data-hero-square],
+body .scan_stage[data-hero-square] {
+	box-sizing: border-box;
+	display: block;
+	width: var(--hero_size, min(100%, 20rem));
+	height: var(--hero_size, min(100%, 20rem));
+	max-width: none;
+	max-height: none;
+	margin-inline: auto;
+}
+
+/* 식구님 앱: QR은 본문 맨 위(카메라와 같은 자리), 이름 카드는 그 아래에 둡니다. */
+body[data-current-page="visitor"] #pass_qr {
+	margin-top: 0.5rem;
+	margin-bottom: 1rem;
+	padding: 0.25rem;
+	border-radius: 1rem;
+	background: #FFFFFF;
+}
+body[data-current-page="visitor"] .pass_card {
+	margin-top: 0;
+	padding-top: 1rem;
+}
+body[data-current-page="visitor"] .pass_name {
+	margin: 0 0 0.25rem;
+}
+
+/* 스캐너 앱: 카메라 정사각 무대. 꺼져 있을 때도 같은 크기로 자리를 지키고 안내 글을 보여 줍니다. */
+body .scan_stage {
+	position: relative;
+	margin-top: 0.5rem;
+	margin-bottom: 1rem;
+	overflow: hidden;
+	border-radius: 1rem;
+	background: #000000;
+}
+body .scan_stage .camera_video {
+	display: block;
+	width: 100%;
+	height: 100%;
+	max-height: none;
+	aspect-ratio: auto;
+	object-fit: cover;
+	border-radius: 0;
+	box-shadow: none;
+}
+body .scan_stage .camera_video[hidden] {
+	display: none;
+}
+body .scan_stage_note {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin: 0;
+	padding: 1.5rem;
+	overflow-y: auto;
+	color: #FFFFFF;
+	font-size: 1.125rem;
+	text-align: center;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+body .scan_stage:has(.camera_video:not([hidden])) .scan_stage_note {
+	display: none;
+}
+@media (forced-colors: active) {
+	body .scan_stage {
+		border: 2px solid CanvasText;
+	}
+}
+
+/* iPhone 가로: 정사각형을 왼쪽에 두고 나머지는 오른쪽·아래로. 높이를 최대한 씁니다. */
+@media (orientation: landscape) and (max-height: 599.98px) {
+	body[data-current-page="visitor"] #pass_qr,
+	body .scan_stage {
+		margin-top: 0.25rem;
+	}
+	body .app_header .org_name {
+		min-height: 2.25rem;
+	}
 }

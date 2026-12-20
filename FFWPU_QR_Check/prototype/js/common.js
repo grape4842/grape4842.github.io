@@ -90,6 +90,14 @@ var i18n = {
 		"menu_scanner": "QR 스캔",
 		"menu_admin": "출석 관리",
 		"menu_settings": "설정",
+		"app_switch": "앱 바꾸기",
+		"app_member": "식구님 앱",
+		"app_scanner": "스캐너 앱",
+		"app_admin": "관리자 웹",
+		"app_label_member": "식구님",
+		"app_label_scanner": "스캐너",
+		"app_label_admin": "관리자",
+		"scan_stage_off": "카메라가 꺼져 있습니다. 아래 ‘카메라 켜기’를 눌러 주세요.",
 		"footer": "시제품이라 실제 개인정보는 입력하지 마세요.",
 		"home_title": "QR 출석 시제품",
 		"home_lead": "내 출석 QR, QR 스캔, 출석 관리를 한눈에 보여 주는 시제품입니다.",
@@ -267,6 +275,14 @@ var i18n = {
 		"menu_scanner": "QR scan",
 		"menu_admin": "Attendance admin",
 		"menu_settings": "Settings",
+		"app_switch": "Switch app",
+		"app_member": "Member app",
+		"app_scanner": "Scanner app",
+		"app_admin": "Admin web",
+		"app_label_member": "Member",
+		"app_label_scanner": "Scanner",
+		"app_label_admin": "Admin",
+		"scan_stage_off": "The camera is off. Tap “Turn on camera” below.",
 		"footer": "Prototype: please do not enter real personal information.",
 		"home_title": "QR Attendance Prototype",
 		"home_lead": "A prototype showing your attendance QR, QR scanning, and attendance admin at a glance.",
@@ -444,6 +460,14 @@ var i18n = {
 		"menu_scanner": "現場スキャナー",
 		"menu_admin": "管理者名簿",
 		"menu_settings": "設定",
+		"app_switch": "アプリ切り替え",
+		"app_member": "会員アプリ",
+		"app_scanner": "スキャナーアプリ",
+		"app_admin": "管理者ウェブ",
+		"app_label_member": "会員",
+		"app_label_scanner": "スキャナー",
+		"app_label_admin": "管理者",
+		"scan_stage_off": "カメラがオフです。下の「カメラをオンにする」を押してください。",
 		"footer": "試作品です。実際の個人情報を入れないでください。",
 		"home_title": "QR出席試作品",
 		"home_lead": "訪問者パス、現場スキャナー、管理者名簿を一度に見せる試作品です。",
@@ -621,6 +645,14 @@ var i18n = {
 		"menu_scanner": "QR 掃描",
 		"menu_admin": "出席管理",
 		"menu_settings": "設定",
+		"app_switch": "切換應用程式",
+		"app_member": "會員應用程式",
+		"app_scanner": "掃描應用程式",
+		"app_admin": "管理者網頁",
+		"app_label_member": "會員",
+		"app_label_scanner": "掃描",
+		"app_label_admin": "管理者",
+		"scan_stage_off": "相機已關閉。請按下方的「開啟相機」。",
 		"footer": "此為原型，請勿輸入真實個人資料。",
 		"home_title": "QR 出席原型",
 		"home_lead": "一次呈現我的出席 QR、QR 掃描與出席管理的原型。",
@@ -798,6 +830,14 @@ var i18n = {
 		"menu_scanner": "QR 扫描",
 		"menu_admin": "出席管理",
 		"menu_settings": "设置",
+		"app_switch": "切换应用",
+		"app_member": "会员应用",
+		"app_scanner": "扫描应用",
+		"app_admin": "管理员网页",
+		"app_label_member": "会员",
+		"app_label_scanner": "扫描",
+		"app_label_admin": "管理员",
+		"scan_stage_off": "相机已关闭。请点击下方的“打开相机”。",
 		"footer": "此为原型，请勿输入真实个人信息。",
 		"home_title": "QR 出席原型",
 		"home_lead": "一次呈现我的出席 QR、QR 扫描与出席管理的原型。",
@@ -975,6 +1015,14 @@ var i18n = {
 		"menu_scanner": "QR scan",
 		"menu_admin": "Pamamahala ng attendance",
 		"menu_settings": "Mga setting",
+		"app_switch": "Lumipat ng app",
+		"app_member": "App ng miyembro",
+		"app_scanner": "Scanner app",
+		"app_admin": "Admin web",
+		"app_label_member": "Miyembro",
+		"app_label_scanner": "Scanner",
+		"app_label_admin": "Admin",
+		"scan_stage_off": "Naka-off ang camera. Pindutin ang “I-on ang camera” sa ibaba.",
 		"footer": "Prototype ito; huwag maglagay ng tunay na personal na impormasyon.",
 		"home_title": "Prototype ng QR Attendance",
 		"home_lead": "Prototype na nagpapakita ng iyong attendance QR, QR scan, at pamamahala ng attendance.",
@@ -1799,6 +1847,65 @@ function unregister_biometric(visitor_id) {
 apply_prefs(load_prefs());
 
 /* 테마가 '시스템'일 때 화면을 연 채로 기기 다크 모드가 바뀌면 data-theme 도 따라 바꿉니다. */
+// 큰 정사각 영역(식구님 앱의 QR, 스캐너 앱의 카메라) -----------------------------
+// 스캔이 잘 되도록 헤더 바로 아래에서 화면에 꽉 차는 가장 큰 정사각형으로 맞춥니다(애플 여백 기준보다 우선).
+// 크기 = min(담는 칸의 안쪽 너비, 화면 높이에서 위쪽 헤더와 아래 고정 요소(탭 바·앱 바꾸기 버튼)를 뺀 높이).
+// 두 앱이 같은 계산을 쓰므로 같은 화면에서는 QR과 카메라가 같은 크기가 됩니다.
+// 결과는 --hero_size(px)로 넣고, 모양은 css/apple.css 의 '큰 정사각 영역'에서 바꿉니다.
+var hero_square_gap = 12;     // 아래 고정 요소와 띄울 간격(px)
+var hero_square_min = 160;    // 아주 낮은 화면에서도 이보다 작게 만들지 않습니다(px, 10rem)
+
+function hero_bottom_limit(hero, hero_top) {
+	var bottom = window.innerHeight;
+	var nav = document.querySelector(".menu_nav");
+	if (nav && getComputedStyle(nav).position === "fixed") {
+		bottom = Math.min(bottom, nav.getBoundingClientRect().top);
+	}
+	// 앱 바꾸기 버튼은 오른쪽에 떠 있으므로 정사각형과 가로로 겹칠 때만 그 위까지로 줄입니다.
+	var switch_button = document.querySelector(".app_switch_button");
+	if (switch_button) {
+		var button_box = switch_button.getBoundingClientRect();
+		var hero_box = hero.getBoundingClientRect();
+		if (button_box.width && button_box.left < hero_box.right && hero_box.left < button_box.right && button_box.top < hero_top + hero_box.height) {
+			bottom = Math.min(bottom, button_box.top);
+		}
+	}
+	return bottom;
+}
+
+function fit_hero_square() {
+	var hero = document.querySelector("[data-hero-square]");
+	if (!hero || !hero.parentElement) return;
+	var box = hero.parentElement;
+	var box_style = getComputedStyle(box);
+	var width = box.clientWidth - parseFloat(box_style.paddingLeft) - parseFloat(box_style.paddingRight);
+	// 문서 맨 위 기준 위치(스크롤과 무관): 처음 화면을 열었을 때 보이는 크기로 계산합니다.
+	var hero_top = hero.getBoundingClientRect().top + window.scrollY;
+	var size = Math.min(width, window.innerHeight - hero_top - hero_square_gap);
+	document.documentElement.style.setProperty("--hero_size", Math.max(hero_square_min, Math.floor(size)) + "px");
+	// 줄인 크기로 자리를 다시 잡은 뒤 버튼과 겹치는지 한 번 더 봅니다.
+	var limited = hero_bottom_limit(hero, hero_top) - hero_top - hero_square_gap;
+	size = Math.min(size, limited);
+	document.documentElement.style.setProperty("--hero_size", Math.max(hero_square_min, Math.floor(size)) + "px");
+}
+
+(function watch_hero_square() {
+	if (!document.querySelector("[data-hero-square]")) return;
+	var pending = 0;
+	function schedule() {
+		if (pending) return;
+		pending = requestAnimationFrame(function () { pending = 0; fit_hero_square(); });
+	}
+	schedule();
+	window.addEventListener("resize", schedule);
+	window.addEventListener("orientationchange", schedule);
+	window.addEventListener("load", schedule);
+	if (window.visualViewport) window.visualViewport.addEventListener("resize", schedule);
+	// 글자 크기·언어를 바꾸면 헤더 높이가 달라지므로 헤더 크기 변화도 지켜봅니다.
+	var header = document.querySelector(".app_header");
+	if (header && window.ResizeObserver) new ResizeObserver(schedule).observe(header);
+})();
+
 (function watch_system_theme() {
 	if (!window.matchMedia) return;
 	var media = window.matchMedia("(prefers-color-scheme: dark)");

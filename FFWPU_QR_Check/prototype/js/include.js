@@ -9,6 +9,7 @@
 // - 헤더·메뉴 모양(색상, 크기): css/apple.css 의 .app_header, .menu_link 에서 바꿉니다.
 // - 탭 아이콘: 아래 tab_icon_paths 에 모양을 더하고 menu_items 에서 이름으로 씁니다.
 // - 기관 이름: js/config.js 의 organization_name 에서 바꿉니다.
+// - 앱 바꾸기 버튼(오른쪽 아래): 아래 app_list 를 고치세요.
 // - 푸터 문구: 아래 footer_html 을 고치세요. 일본어는 js/common.js 의 footer 입니다.
 // 주의: data-i18n, data-page, data-org-name 속성은 지우지 마세요.
 //       data-page 는 현재 페이지 표시(aria-current)에 쓰입니다.
@@ -21,7 +22,7 @@ var header_html = `
 		<a class="skip_link" href="#main" data-i18n="skip">본문으로 건너뛰기</a>
 		<header class="app_header">
 			<div class="content_width header_inner">
-				<p class="org_name"><img class="org_logo" src="img/logo_church.png" alt="" width="48" height="48"><span data-org-name="short">천원궁 천승대교회</span></p>
+				<p class="org_name"><img class="org_logo" src="img/logo_church.png" alt="" width="48" height="48"><span data-org-name="short">천원궁 천승대교회</span><span class="app_label" data-app-label hidden></span></p>
 			</div>
 			<nav class="content_width menu_nav" data-nav-slot aria-label="주 메뉴" data-i18n-aria="menu_label"></nav>
 		</header>
@@ -46,6 +47,78 @@ function tab_link(href, page, icon, label, i18n_key) {
 	return '<a class="menu_link" href="' + href + '" data-page="' + page + '">'
 		+ '<svg class="ios_symbol tab_icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="' + tab_icon_paths[icon] + '"/></svg>'
 		+ '<span' + i18n + '>' + label + '</span></a>';
+}
+
+// 앱 바꾸기 버튼 --------------------------------------------------------------
+// 식구님 앱·스캐너 앱·관리자 웹은 실제로는 따로 설치하는 별개의 앱입니다.
+// 시제품에서는 본문 너비 기준 오른쪽 아래의 이 버튼 하나로만 서로 오갑니다.
+// 앱을 더하거나 이름·첫 화면을 바꿀 때는 아래 app_list 만 고치면 됩니다.
+// (일본어 등 번역: js/common.js 의 app_switch, app_member, app_scanner, app_admin)
+var app_list = [
+	{ role: "member", href: "visitor.html", icon: "qrcode", label: "식구님 앱", short_label: "식구님", i18n: "app_member", short_i18n: "app_label_member" },
+	{ role: "scanner", href: "scanner.html", icon: "viewfinder", label: "스캐너 앱", short_label: "스캐너", i18n: "app_scanner", short_i18n: "app_label_scanner" },
+	{ role: "admin", href: "admin.html", icon: "people", label: "관리자 웹", short_label: "관리자", i18n: "app_admin", short_i18n: "app_label_admin" }
+];
+
+var app_switch_icon = "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z";
+var app_check_icon = "M9.5 16.2 5.3 12l-1.4 1.4 5.6 5.6L20.1 8.4 18.7 7z";
+
+function symbol_svg(class_name, path) {
+	return '<svg class="ios_symbol ' + class_name + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="' + path + '"/></svg>';
+}
+
+// 현재 앱(current_role)에는 체크 표시와 aria-current 를 붙입니다.
+function app_switch_html(current_role) {
+	var items = "";
+	for (var i = 0; i < app_list.length; i++) {
+		var app = app_list[i];
+		var is_current = app.role === current_role;
+		items += '<li><a class="app_switch_link" href="' + app.href + '"' + (is_current ? ' aria-current="true"' : "") + '>'
+			+ symbol_svg("app_switch_link_icon", tab_icon_paths[app.icon])
+			+ '<span data-i18n="' + app.i18n + '">' + app.label + '</span>'
+			+ (is_current ? symbol_svg("app_switch_check", app_check_icon) : "")
+			+ '</a></li>';
+	}
+	return '<nav class="app_switch" aria-label="앱 바꾸기" data-i18n-aria="app_switch" data-app-switch>'
+		+ '<div class="content_width app_switch_inner">'
+		+ '<ul class="app_switch_menu" id="app_switch_menu" hidden>' + items + '</ul>'
+		+ '<button type="button" class="app_switch_button" aria-expanded="false" aria-controls="app_switch_menu">'
+		+ symbol_svg("app_switch_icon", app_switch_icon)
+		+ '<span data-i18n="app_switch">앱 바꾸기</span></button>'
+		+ '</div></nav>';
+}
+
+// 버튼을 누르면 목록을 열고 닫습니다. Esc·바깥 누르기·포커스가 벗어나면 닫힙니다.
+function bind_app_switch(root) {
+	var button = root.querySelector(".app_switch_button");
+	var menu = root.querySelector(".app_switch_menu");
+	function set_open(is_open, return_focus) {
+		menu.hidden = !is_open;
+		button.setAttribute("aria-expanded", is_open ? "true" : "false");
+		if (!is_open && return_focus) button.focus();
+	}
+	button.addEventListener("click", function () {
+		set_open(menu.hidden, false);
+	});
+	root.addEventListener("keydown", function (event) {
+		if (event.key === "Escape" && !menu.hidden) {
+			event.preventDefault();
+			set_open(false, true);
+		}
+	});
+	root.addEventListener("focusout", function (event) {
+		if (event.relatedTarget && !root.contains(event.relatedTarget)) set_open(false, false);
+	});
+	document.addEventListener("click", function (event) {
+		if (!menu.hidden && !root.contains(event.target)) set_open(false, false);
+	});
+}
+
+function find_app(role) {
+	for (var i = 0; i < app_list.length; i++) {
+		if (app_list[i].role === role) return app_list[i];
+	}
+	return null;
 }
 
 // 공통 푸터 ------------------------------------------------------------------
@@ -92,8 +165,8 @@ function load_demo_tour() {
 			+ tab_link("calendar.html", "calendar", "calendar", "출석 달력", "visitor_stamps")
 			+ tab_link("my.html", "my", "person_card", "내 정보")
 			+ tab_link("settings.html", "settings", "gear", "설정", "menu_settings"),
+		// 스캐너 앱은 스캔만 합니다. 현장 도구는 관리자 웹에만 있습니다.
 		scanner: tab_link("scanner.html", "scanner", "viewfinder", "QR 스캔", "menu_scanner")
-			+ tab_link("field.html", "field", "wrench", "현장 도구")
 			+ tab_link("settings.html", "settings", "gear", "설정", "menu_settings"),
 		admin: tab_link("admin.html", "admin", "people", "출석 관리", "menu_admin")
 			+ tab_link("field.html", "field", "wrench", "현장 도구")
@@ -104,6 +177,22 @@ function load_demo_tour() {
 		if (menu_items[app_role]) nav.innerHTML = menu_items[app_role];
 		else nav.remove();
 	}
+	// 헤더에 지금 어느 앱인지 짧게 보여 줍니다. 시작 화면에는 없습니다.
+	var current_app = find_app(app_role);
+	var app_label = document.querySelector("[data-app-label]");
+	if (app_label) {
+		if (current_app) {
+			app_label.textContent = current_app.short_label;
+			app_label.setAttribute("data-i18n", current_app.short_i18n);
+			app_label.hidden = false;
+		} else {
+			app_label.remove();
+		}
+	}
+	// 앱 바꾸기 버튼은 인쇄용이 아닌 모든 화면 맨 끝에 하나만 둡니다.
+	document.body.insertAdjacentHTML("beforeend", app_switch_html(app_role));
+	bind_app_switch(document.querySelector("[data-app-switch]"));
+
 	var current_page = document.body.getAttribute("data-current-page");
 	if (current_page) {
 		var links = document.querySelectorAll(".menu_link[data-page]");

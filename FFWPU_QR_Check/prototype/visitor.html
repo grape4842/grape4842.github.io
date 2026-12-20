@@ -38,12 +38,14 @@
 			<h1 class="visually_hidden" data-i18n="menu_visitor">내 출석 QR</h1>
 			<!-- 앱을 열면 바로 보이는 화면: QR 패스가 맨 위에 옵니다.
 			     패스 카드 모양은 css/pages.css 의 .pass_card 에서 바꿉니다. -->
+			<!-- QR은 헤더 바로 아래에서 화면에 꽉 차게 가장 크게 보입니다(data-hero-square, js/common.js fit_hero_square).
+			     스캐너 앱의 카메라 화면(.scan_stage)과 같은 자리·같은 크기입니다. -->
+			<canvas id="pass_qr" width="320" height="320" role="img" aria-label="출석 QR 코드" data-hero-square></canvas>
 			<p class="status_line" role="status" data-status></p>
 			<div class="pass_card">
 				<!-- 계절 테마 띠: 관리자가 저장한 띠(season_band)를 패스 상단에 표시합니다. -->
 				<div class="season_band" id="season_band" hidden></div>
 				<p class="pass_name" id="pass_name"></p>
-				<canvas id="pass_qr" width="320" height="320" role="img" aria-label="출석 QR 코드"></canvas>
 				<p class="pass_meta" id="pass_meta"></p>
 				<!-- 첫 화면에는 이름과 QR만 크게 보이도록 기관 이름은 QR 아래에 둡니다. -->
 				<p class="pass_org" data-org-name>세계평화통일가정연합 천원궁 천승대교회</p>

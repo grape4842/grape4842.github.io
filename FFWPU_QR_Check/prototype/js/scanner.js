@@ -745,7 +745,10 @@
 		});
 	}
 
-	function start_camera() {
+	/* from_auto: 화면을 열 때 저절로 켠 경우입니다. 이때 실패하면 화면을 아래로 옮기지 않고
+	   맨 위 카메라 자리(.scan_stage_note)에 이유를 보여 줍니다. */
+	var stage_note = document.querySelector(".scan_stage_note");
+	function start_camera(from_auto) {
 		if (camera_stream || camera_starting) {
 			return;
 		}
@@ -788,7 +791,13 @@
 					? "쓸 수 있는 카메라를 찾지 못했습니다. 카메라 앱으로 찍어 스캔을 이용해 주세요."
 					: "카메라를 켜지 못했습니다. 카메라 앱으로 찍어 스캔을 이용해 주세요. " + (error && error.message ? error.message : "");
 			show_result({ status: "error", visitor: null }, message);
-			result.scrollIntoView({ block: "nearest" });
+			/* 카메라 자리는 작을 수 있어 짧은 이유만 보여 주고, 자세한 안내는 결과 칸에 둡니다. */
+			if (stage_note) {
+				stage_note.textContent = name === "NotAllowedError" || name === "SecurityError"
+					? "카메라 권한이 필요합니다."
+					: name === "NotFoundError" ? "카메라를 찾지 못했습니다." : "카메라를 켜지 못했습니다.";
+			}
+			if (!from_auto) result.scrollIntoView({ block: "nearest" });
 		});
 	}
 
@@ -909,7 +918,7 @@
 	function auto_start_camera() {
 		if (document.body.getAttribute("data-scanner-screen") !== "scan") return;
 		if (document.hidden || camera_user_stopped || camera_stream || camera_starting) return;
-		start_camera();
+		start_camera(true);
 	}
 	document.addEventListener("visibilitychange", function () {
 		if (document.hidden) {

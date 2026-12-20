@@ -155,7 +155,29 @@ iOS에서 앱 틴트 색이 쓰이는 자리에만 csw_purple을 넓혔습니다
 | Google 버튼 | 다크 모드에서 버튼 뒤 흰 사각형: iframe 의 color-scheme 차이 때문이라 iframe 쪽을 light 로 고정. | `css/pages.css` |
 | 셀렉트 목록 | Chromium(Chrome·Edge·Samsung Internet)은 customizable select 로 iOS 팝업 메뉴처럼 최소 250pt 너비·왼쪽 체크. iPhone·iPad Safari 는 원래 iOS 메뉴. | `css/apple.css` |
 | 탭 바 배치 | HIG Tab bars: iPhone 은 세로·가로 모두 아래(가로는 아이콘 옆 글자로 낮게), iPad·컴퓨터(744px 이상, 높이 600px 이상)는 iPadOS 18처럼 위쪽 가운데. 탭 글자 1rem. | `css/apple.css` |
-| QR 가로 화면 | iPhone 가로에서는 이름 왼쪽·QR 오른쪽으로 놓아 한 화면에 QR 전체가 보입니다. PC 에서도 패스 카드 가운데 정렬. | `css/apple.css` |
+| QR 가로 화면 | (4차에서 바뀜) iPhone 가로에서는 QR·카메라 왼쪽, 나머지 오른쪽. | `css/apple.css` |
 
 글꼴 이름 파일 다시 만들기(글꼴 이름을 바꿀 때):
 `pyftsubset <원본.woff2> --text="<이름> " --flavor=woff2 --layout-features=* --no-hinting --desubroutinize --output-file=prototype/font_names/<id>.woff2`
+
+## 앱 나누기 · 큰 QR과 카메라 (2026-12-20, 4차)
+
+| 항목 | 바뀐 점 | 파일 |
+|---|---|---|
+| 앱 나누기 | 식구님 앱·스캐너 앱·관리자 웹은 별개의 앱입니다. 메뉴는 앱마다 따로이고, 스캐너 앱에서 관리자용 '현장 도구' 탭을 뺐습니다(스캔·설정만). 헤더 기관 이름 옆에 지금 앱 이름(식구님·스캐너·관리자)을 작게 표시합니다. | `js/include.js` |
+| 앱 바꾸기 버튼 | 시연용. 본문 너비 오른쪽 끝에 맞춰 화면 맨 아래에 떠 있는 버튼 하나로만 앱을 오갑니다. 누르면 세 앱 목록(지금 앱에 체크, `aria-current`). Esc·바깥 누르기로 닫힘. iPhone 은 아래 탭 바 바로 위. 버튼이 내용·포커스를 가리지 않게 body 아래 여백과 `scroll-padding-bottom`을 늘렸습니다. | `js/include.js` `app_list`, `css/apple.css` |
+| 큰 QR·카메라 | 스캔이 잘 되는 것이 애플 여백 기준보다 우선입니다. 식구님 앱의 QR과 스캐너 앱의 카메라는 둘 다 헤더 바로 아래, 같은 크기의 정사각형으로 화면에 꽉 차게 둡니다. 크기 = min(본문 너비, 화면 높이 − 헤더 − 아래 탭 바·앱 바꾸기 버튼). | `js/common.js` `fit_hero_square()`, `css/apple.css` |
+| QR 해상도 | 화면을 채울 만큼 커져도 흐리지 않게 식구님 앱 QR은 약 1000px로 그립니다(`draw_qr(canvas, text, target_px)`). | `js/qr.js`, `js/visitor.js` |
+| 카메라 자리 | 카메라가 꺼져 있어도 같은 크기의 검은 정사각형이 자리를 지키고 안내 글을 보여 줍니다. 화면을 열 때 저절로 켜다 실패하면 아래로 옮기지 않고 그 자리에 짧은 이유를 보여 줍니다. | `scanner.html`, `js/scanner.js` |
+| iPhone 가로 | 정사각형(QR·카메라)은 왼쪽, 이름·버튼 등은 오른쪽 열. 오른쪽 아래의 앱 바꾸기 버튼과 겹치지 않습니다. | `css/apple.css` |
+
+화면별 정사각형 한 변(측정값, QR = 카메라):
+
+| 화면 | 크기 |
+|---|---|
+| PC 1440×900 | 674px |
+| iPad 세로 820×1180 | 656px |
+| iPad 가로 1180×820 | 594px |
+| iPhone 16 세로 | 354px |
+| iPhone 16 가로 | 205px |
+| iPhone SE 세로 | 304px |
