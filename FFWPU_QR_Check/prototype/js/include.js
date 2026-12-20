@@ -21,7 +21,7 @@ var header_html = `
 		<a class="skip_link" href="#main" data-i18n="skip">본문으로 건너뛰기</a>
 		<header class="app_header">
 			<div class="content_width header_inner">
-				<p class="org_name"><img class="org_logo" src="../../FFWPU/img/Cheonwongung_Logo.png" alt="" width="48" height="48"><span data-org-name>세계평화통일가정연합 천원궁 천승대교회</span></p>
+				<p class="org_name"><img class="org_logo" src="img/logo_church.png" alt="" width="48" height="48"><span data-org-name="short">천원궁 천승대교회</span></p>
 			</div>
 			<nav class="content_width menu_nav" data-nav-slot aria-label="주 메뉴" data-i18n-aria="menu_label"></nav>
 		</header>

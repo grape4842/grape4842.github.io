@@ -8,7 +8,7 @@
 	"use strict";
 
 	var aux_key = app_config.storage_key + "_admin_aux_v1";
-	var default_logo_src = "img/logo_stamp.svg";
+	var default_logo_src = "img/logo_church.png";
 	var weekday_labels = ["일", "월", "화", "수", "목", "금", "토"];
 	var theme_presets = [
 		{ name: "보라", hex: "#B03A9D" },

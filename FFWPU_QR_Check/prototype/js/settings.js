@@ -59,6 +59,12 @@
 				text.className = "settings_option_label";
 				var name = document.createElement("span");
 				name.textContent = font_family_label(entry);
+				name.className = "font_option_name";
+				/* 이름을 그 글꼴 모양으로 보여 줍니다. 저장소 글꼴은 이름 글자만 담은 작은 파일(css/font_names.css)을 써서
+				   목록을 열어도 전체 글꼴(수 MB)을 받지 않습니다. 시스템은 기기 글꼴, 기본은 앱 기본 글꼴 그대로입니다. */
+				if (entry.id === "system") name.style.fontFamily = entry.stack;
+				else if (entry.stack) name.style.fontFamily = '"font_name_' + entry.id + '", ' + font_family_stack(entry);
+				if (entry.group === "japanese") name.setAttribute("lang", "ja");
 				text.appendChild(name);
 				if (entry.size_mb >= 2) {
 					var note = document.createElement("span");

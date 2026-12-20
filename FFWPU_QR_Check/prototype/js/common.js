@@ -1212,7 +1212,10 @@ function apply_prefs(prefs) {
 	}
 	var org_nodes = document.querySelectorAll("[data-org-name]");
 	for (var j = 0; j < org_nodes.length; j++) {
-		org_nodes[j].textContent = app_config.organization_name;
+		/* data-org-name="short" 는 짧은 이름(헤더), 나머지는 전체 이름 */
+		org_nodes[j].textContent = org_nodes[j].getAttribute("data-org-name") === "short"
+			? (app_config.organization_short_name || app_config.organization_name)
+			: app_config.organization_name;
 	}
 	fill_church_contact();
 	/* 천력 표시 자리: <p data-cheonryeok></p>에 오늘 천력을 채웁니다. */
@@ -1337,10 +1340,55 @@ function enhance_file_inputs(root) {
 	}
 }
 
-if (document.readyState === "loading") {
-	document.addEventListener("DOMContentLoaded", function () { enhance_file_inputs(document); });
-} else {
+/* 비밀번호 확인: 모든 비밀번호 입력칸 오른쪽에 '보기' 버튼을 붙입니다.
+   - 누르면 글자를 보이고(aria-pressed="true"), 다시 누르면 가립니다.
+   - 폼을 보내거나 비우면 다시 가립니다(브라우저 비밀번호 저장이 제대로 되도록).
+   - 이미 붙인 칸은 data-password-reveal 로 건너뜁니다. */
+function enhance_password_inputs(root) {
+	var inputs = (root || document).querySelectorAll("input[type='password']:not([data-password-reveal])");
+	for (var i = 0; i < inputs.length; i++) {
+		(function (input) {
+			input.setAttribute("data-password-reveal", "true");
+			if (!input.id) input.id = "password_input_" + Math.random().toString(36).slice(2, 8);
+			var wrap = document.createElement("span");
+			wrap.className = "password_reveal";
+			input.parentNode.insertBefore(wrap, input);
+			wrap.appendChild(input);
+			var button = document.createElement("button");
+			button.type = "button";
+			button.className = "password_reveal_button";
+			button.setAttribute("aria-controls", input.id);
+			button.setAttribute("aria-pressed", "false");
+			/* 이름은 '비밀번호 보기'로 고정하고 상태는 aria-pressed 로 알립니다(토글 버튼 패턴). 아이콘은 눈 / 눈 가림. */
+			button.innerHTML = '<svg class="ios_symbol ios_line password_eye_open" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'
+				+ '<svg class="ios_symbol ios_line password_eye_closed" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg>'
+				+ '<span class="visually_hidden">비밀번호 보기</span>';
+			wrap.appendChild(button);
+			function set_visible(visible) {
+				input.type = visible ? "text" : "password";
+				button.setAttribute("aria-pressed", visible ? "true" : "false");
+			}
+			button.addEventListener("click", function () {
+				set_visible(input.type === "password");
+				input.focus();
+			});
+			if (input.form) {
+				input.form.addEventListener("submit", function () { set_visible(false); });
+				input.form.addEventListener("reset", function () { set_visible(false); });
+			}
+		})(inputs[i]);
+	}
+}
+
+function enhance_form_inputs() {
 	enhance_file_inputs(document);
+	enhance_password_inputs(document);
+}
+
+if (document.readyState === "loading") {
+	document.addEventListener("DOMContentLoaded", enhance_form_inputs);
+} else {
+	enhance_form_inputs();
 }
 
 /* ---------- 관리자 보조 설정 읽기 ----------
@@ -1462,7 +1510,7 @@ var blessing_unnamed = "축복가정";
    그림을 바꿀 때는 이 목록 한 곳만 고칩니다.
    --------------------------------------------------------------- */
 var stamp_logo_catalog = [
-	{ id: "logo", name: "천원궁 천승대교회", src: "img/logo_stamp.svg" },
+	{ id: "logo", name: "천원궁 천승대교회", src: "img/logo_church.png" },
 	{ id: "cheonilguk", name: "천일국", src: "img/stamps/cheonilguk.png" },
 	{ id: "ffwpu", name: "가정연합", src: "img/stamps/ffwpu.svg" },
 	{ id: "ffwpu_purple", name: "가정연합 보라", src: "img/stamps/ffwpu_purple.png" },

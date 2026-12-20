@@ -79,7 +79,8 @@
 		var cache_key = JSON.stringify(band || null);
 		if (cache_key === season_band_cache) return;
 		season_band_cache = cache_key;
-		if (!band || (!band.text && !band.image_url && (!band.illustration || band.illustration === "none"))) {
+		/* 교회 이름은 위 헤더에 이미 있으므로, 관리자가 띠 문구나 그림을 직접 넣었을 때만 띠를 보입니다. */
+		if (!band || (!band.text && !band.image_url)) {
 			node.hidden = true;
 			node.innerHTML = "";
 			return;
@@ -105,7 +106,7 @@
 					+ art[band.illustration] + "</svg></span>";
 			}
 		}
-		html += '<p class="season_band_text">' + esc_attr(band.text || app_config.organization_name) + "</p>";
+		if (band.text) html += '<p class="season_band_text">' + esc_attr(band.text) + "</p>";
 		node.innerHTML = html;
 		node.hidden = false;
 	}
@@ -159,13 +160,18 @@
 		var html = "<caption class=\"a11y-txt\">" + year + "년 " + (month + 1) + "월 출석 달력</caption><thead><tr>"
 			+ weekdays.map(function (w) { return "<th scope=\"col\">" + w + "</th>"; }).join("") + "</tr></thead><tbody><tr>";
 		for (var i = 0; i < first_day; i++) html += "<td></td>";
+		var now = new Date();
+		var today_date = now.getFullYear() === year && now.getMonth() === month ? now.getDate() : 0;
 		for (var date = 1; date <= last_date; date++) {
 			var key = year + "-" + String(month + 1).padStart(2, "0") + "-" + String(date).padStart(2, "0");
+			var is_today = date === today_date;
 			var entry = dates[key];
 			var count = entry ? entry.count : 0;
-			var label = (month + 1) + "월 " + date + "일" + (count ? ", 출석 " + count + "건" : "")
+			var label = (is_today ? "오늘, " : "") + (month + 1) + "월 " + date + "일" + (count ? ", 출석 " + count + "건" : "")
 				+ (entry && entry.stamp.name ? ", " + entry.stamp.name + " 도장" : "");
-			html += "<td class=\"calendar_day" + (count ? " calendar_day_attended" : "") + "\" aria-label=\"" + esc_attr(label) + "\">"
+			/* 오늘: iOS 캘린더처럼 날짜 숫자를 채운 원으로 표시하고, 화면 낭독기에는 aria-current="date"로 알립니다. */
+			html += "<td class=\"calendar_day" + (count ? " calendar_day_attended" : "") + (is_today ? " calendar_today" : "") + "\""
+				+ (is_today ? " aria-current=\"date\"" : "") + " aria-label=\"" + esc_attr(label) + "\">"
 				+ "<span class=\"calendar_date\">" + date + "</span>"
 				+ (count ? entry.stamp.html + (count > 1 ? "<span class=\"calendar_badge\">" + count + "</span>" : "") : "")
 				+ "</td>";

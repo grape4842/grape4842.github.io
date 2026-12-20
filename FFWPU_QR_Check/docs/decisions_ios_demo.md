@@ -141,3 +141,21 @@ iOS에서 앱 틴트 색이 쓰이는 자리에만 csw_purple을 넓혔습니다
 | 에스코어 드림·조선 100년체 | ko, en |
 | Inter·Roboto·Google Sans | en, fil |
 | BIZ UD 고딕·명조 4종 | en, ja, zh-TW, fil |
+
+## 화면 정리 (2026-12-20, 3차)
+
+| 항목 | 바뀐 점 | 파일 |
+|---|---|---|
+| 로고·파비콘 | 천승대교회 원형 로고(천원궁 사진)를 원 모양으로 잘라 배경을 투명하게 만들고 헤더·첫 화면·기본 도장·QR 가운데·파비콘에 씁니다. 홈 화면 아이콘(apple-touch-icon)만 iOS가 투명을 검정으로 채우므로 흰 바탕입니다. | `img/logo_church.png`, `img/favicon_32.png`, `img/favicon_192.png`, `img/apple_touch_icon.png` |
+| 헤더 이름 | 헤더는 짧은 이름 '천원궁 천승대교회'(`organization_short_name`). 전체 이름은 개인정보 처리방침·인쇄물 등에 그대로. | `js/config.js`, `js/include.js` |
+| 패스 위 띠 | 교회 이름은 헤더와 겹치므로 띠는 관리자가 문구·그림을 직접 넣었을 때만 보입니다. | `js/visitor.js` |
+| 글꼴 목록 | 선택해도 굵어지지 않고(체크 표시만), 이름을 그 글꼴 모양으로 보여 줍니다. 이름 글자만 담은 작은 글꼴(20개, 모두 100KB)이라 전체 글꼴을 받지 않습니다. | `font_names/*.woff2`, `css/font_names.css` |
+| 달력 오늘 | iOS 캘린더처럼 오늘 날짜 숫자를 채운 원으로, 화면 낭독기에는 `aria-current="date"`와 '오늘'. | `js/visitor.js` |
+| 비밀번호 | 모든 비밀번호 칸에 눈 아이콘 보기 버튼(토글, aria-pressed). 보내기·비우기 때 다시 가립니다. | `js/common.js` |
+| Google 버튼 | 다크 모드에서 버튼 뒤 흰 사각형: iframe 의 color-scheme 차이 때문이라 iframe 쪽을 light 로 고정. | `css/pages.css` |
+| 셀렉트 목록 | Chromium(Chrome·Edge·Samsung Internet)은 customizable select 로 iOS 팝업 메뉴처럼 최소 250pt 너비·왼쪽 체크. iPhone·iPad Safari 는 원래 iOS 메뉴. | `css/apple.css` |
+| 탭 바 배치 | HIG Tab bars: iPhone 은 세로·가로 모두 아래(가로는 아이콘 옆 글자로 낮게), iPad·컴퓨터(744px 이상, 높이 600px 이상)는 iPadOS 18처럼 위쪽 가운데. 탭 글자 1rem. | `css/apple.css` |
+| QR 가로 화면 | iPhone 가로에서는 이름 왼쪽·QR 오른쪽으로 놓아 한 화면에 QR 전체가 보입니다. PC 에서도 패스 카드 가운데 정렬. | `css/apple.css` |
+
+글꼴 이름 파일 다시 만들기(글꼴 이름을 바꿀 때):
+`pyftsubset <원본.woff2> --text="<이름> " --flavor=woff2 --layout-features=* --no-hinting --desubroutinize --output-file=prototype/font_names/<id>.woff2`
