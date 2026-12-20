@@ -167,6 +167,7 @@ var i18n = {
 		"auto_mode_hint": "자동 모드에서는 출석 처리 뒤에도 카메라가 켜진 채 다음 QR을 기다립니다. 끄면 한 번 처리한 뒤 카메라가 꺼집니다.",
 		"auto_ready": "다음 QR을 비춰 주세요. (연속 스캔 {count}건 처리)",
 		"stamp_logo": "기본 도장",
+		"stamp_choice_current": "고른 도장",
 		"field_title": "현장 도구",
 		"big_text": "큰 글씨 모드",
 		"voice_listen": "음성으로 듣기"
@@ -334,6 +335,7 @@ var i18n = {
 		"auto_mode_hint": "In auto mode the camera stays on for the next QR after each check-in. When off, the camera stops after one scan.",
 		"auto_ready": "Show the next QR. ({count} scanned in a row)",
 		"stamp_logo": "Default stamp",
+		"stamp_choice_current": "Selected stamp",
 		"field_title": "Field tools",
 		"big_text": "Large text mode",
 		"voice_listen": "Listen"
@@ -501,6 +503,7 @@ var i18n = {
 		"auto_mode_hint": "自動モードでは処理後もカメラが次のQRを待ちます。オフでは一度処理するとカメラが止まります。",
 		"auto_ready": "次のQRをかざしてください。（連続{count}件処理）",
 		"stamp_logo": "基本スタンプ",
+		"stamp_choice_current": "選んだスタンプ",
 		"field_title": "現場ツール",
 		"big_text": "大きな文字モード",
 		"voice_listen": "音声で聞く"
@@ -668,6 +671,7 @@ var i18n = {
 		"auto_mode_hint": "自動模式下處理後相機仍開啟等待下一個 QR。關閉時掃描一次後相機停止。",
 		"auto_ready": "請出示下一個 QR。（已連續處理 {count} 件）",
 		"stamp_logo": "預設印章",
+		"stamp_choice_current": "已選印章",
 		"field_title": "現場工具",
 		"big_text": "大字模式",
 		"voice_listen": "語音聆聽"
@@ -835,6 +839,7 @@ var i18n = {
 		"auto_mode_hint": "自动模式下处理后相机仍开启等待下一个 QR。关闭时扫描一次后相机停止。",
 		"auto_ready": "请出示下一个 QR。（已连续处理 {count} 件）",
 		"stamp_logo": "默认印章",
+		"stamp_choice_current": "已选印章",
 		"field_title": "现场工具",
 		"big_text": "大字模式",
 		"voice_listen": "语音聆听"
@@ -1002,6 +1007,7 @@ var i18n = {
 		"auto_mode_hint": "Sa auto mode, mananatiling naka-on ang camera para sa susunod na QR. Kapag naka-off, hihinto ito pagkatapos ng isang scan.",
 		"auto_ready": "Ipakita ang susunod na QR. ({count} ang na-scan)",
 		"stamp_logo": "Default stamp",
+		"stamp_choice_current": "Napiling tatak",
 		"field_title": "Mga field tool",
 		"big_text": "Malaking teksto",
 		"voice_listen": "Pakinggan"

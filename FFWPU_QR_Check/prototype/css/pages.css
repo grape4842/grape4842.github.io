@@ -965,3 +965,71 @@ body .app_main .demo_badge {
 	max-width: 100%;
 	white-space: normal;
 }
+
+/* 출석 도장 고르기: 로고만 타일로 보여 주고, 고른 도장 이름은 아래 한 줄에 보여 줍니다. */
+.stamp_tile_group {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
+	gap: 0.75rem;
+}
+body .stamp_tile {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 4.5rem;
+	padding: 0.5rem;
+	border: 2px solid transparent;
+	border-radius: var(--apple_radius_group, 0.75rem);
+	background: var(--apple_bg_secondary);
+	cursor: pointer;
+}
+/* 라디오는 키보드·낭독기용으로 남기고 눈에는 숨깁니다. */
+.stamp_tile input[type="radio"] {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+body .stamp_tile .stamp_mark,
+body .stamp_tile .stamp_mark_logo {
+	width: 3.5rem;
+	height: 3.5rem;
+}
+/* 선택 표시는 메인 컬러 테두리(3:1 이상)와 체크 표시를 함께 씁니다. */
+body .stamp_tile:has(input:checked) {
+	border-color: var(--apple_mark);
+	background: var(--apple_tint_bg);
+}
+body .stamp_tile:has(input:checked)::after {
+	content: "";
+	position: absolute;
+	top: 0.25rem;
+	right: 0.25rem;
+	width: 1.25rem;
+	height: 1.25rem;
+	border-radius: 50%;
+	background: var(--apple_mark) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3 3 7-7' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% no-repeat;
+}
+body .stamp_tile:has(input:focus-visible) {
+	outline: 3px solid var(--apple_mark);
+	outline-offset: 2px;
+}
+.stamp_tile_name {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+.stamp_choice_current_row {
+	margin: 0.75rem 0 0;
+}
+@media (forced-colors: active) {
+	body .stamp_tile:has(input:checked) { border-color: Highlight; }
+	body .stamp_tile:has(input:checked)::after { background: Highlight; forced-color-adjust: none; }
+}

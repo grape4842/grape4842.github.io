@@ -179,18 +179,26 @@
 		return id === "logo" ? t("stamp_logo") : stamp_logo_of(id).name;
 	}
 
+	function show_chosen_stamp_name() {
+		var node = document.getElementById("stamp_choice_current");
+		if (node) node.textContent = stamp_label(chosen_stamp);
+	}
+
 	function render_stamp_choice() {
 		var group = document.getElementById("stamp_choice_group");
 		if (!group) return;
 		group.innerHTML = stamp_logo_catalog.map(function (item) {
-			return "<label class=\"radio_chip stamp_chip\"><input type=\"radio\" name=\"stamp_shape\" value=\"" + item.id + "\""
+			/* 화면에는 로고만 보이고, 이름은 화면 낭독기용으로 숨깁니다. 고른 도장 이름은 아래 한 줄에 보입니다. */
+			return "<label class=\"stamp_chip stamp_tile\"><input type=\"radio\" name=\"stamp_shape\" value=\"" + item.id + "\""
 				+ (item.id === chosen_stamp ? " checked" : "") + ">" + stamp_img(item.id)
-				+ "<span>" + esc_attr(stamp_label(item.id)) + "</span></label>";
+				+ "<span class=\"stamp_tile_name\">" + esc_attr(stamp_label(item.id)) + "</span></label>";
 		}).join("");
+		show_chosen_stamp_name();
 		group.querySelectorAll("input").forEach(function (input) {
 			input.addEventListener("change", function () {
 				chosen_stamp = input.value;
 				localStorage.setItem("qr_stamp_shape", chosen_stamp);
+				show_chosen_stamp_name();
 				render();
 				announce("출석 도장을 " + stamp_label(chosen_stamp) + "(으)로 바꿨습니다. 행사 도장이 정해진 날은 그 도장이 찍힙니다.");
 			});
