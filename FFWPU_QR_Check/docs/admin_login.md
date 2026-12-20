@@ -50,6 +50,18 @@
 3. 나온 클라이언트 ID(공개 값)를 `server/wrangler.jsonc`의 `vars.GOOGLE_CLIENT_ID`에 넣고 배포합니다.
 4. 교회장님이 「관리자 계정」에서 Google 방식을 켭니다.
 
+### 현재 설정 (2026-12-20 완료)
+
+- Google Cloud 프로젝트 `ffwpu-qr-check`, 결제 계정·유료 서비스 없음.
+- 동의 화면: 「천승대교회 QR 출석」, 외부 대상, **테스트 상태**. 범위는 `openid`·`email`·`profile`만.
+  테스트 상태에서는 등록한 테스트 사용자만 로그인됩니다. 시연 대상이 정해지면 테스트 사용자를 추가하거나 게시로 바꿉니다.
+- 웹 클라이언트 ID → `vars.GOOGLE_CLIENT_ID` (원본 `https://grape4842.github.io`).
+- iOS 클라이언트 ID(번들 `io.github.grape4842.ffwpuqrcheck`) → `vars.GOOGLE_NATIVE_CLIENT_IDS`.
+  서버는 두 ID 모두를 ID 토큰의 받는 쪽(aud)으로 인정합니다. Android 클라이언트는 SHA-1 지문이 정해지면 쉼표로 덧붙입니다.
+- 웹은 Google 버튼이 주는 ID 토큰을 서버가 직접 검증하므로 **클라이언트 보안 비밀이 필요 없습니다.**
+  콘솔에 넣은 리디렉션 URI(`/api/auth/google/callback`)는 지금 쓰지 않습니다. 나중에 리디렉션 방식이 필요할 때만 서버에 만듭니다.
+- 데스크톱 클라이언트 ID는 아직 쓰는 곳이 없어 서버에 넣지 않았습니다.
+
 참고: [Google ID 토큰 서버 검증](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token),
 [패스키 지원 기기](https://passkeys.dev/device-support/)
 

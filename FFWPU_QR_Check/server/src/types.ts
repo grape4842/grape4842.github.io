@@ -9,6 +9,8 @@ export interface Env {
   RATE_LIMIT_PEPPER?: string;
   /** Google 로그인용 OAuth 클라이언트 ID (공개 값, 비어 있으면 Google 로그인 비활성) */
   GOOGLE_CLIENT_ID?: string;
+  /** 네이티브 앱(iOS·Android) Google 클라이언트 ID, 쉼표로 구분. ID 토큰의 aud로 함께 받습니다. */
+  GOOGLE_NATIVE_CLIENT_IDS?: string;
 }
 
 export type LoginMethod = "password" | "passkey" | "google";

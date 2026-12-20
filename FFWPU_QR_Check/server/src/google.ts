@@ -57,7 +57,7 @@ function invalid(): never {
 
 export async function verify_google_id_token(
   id_token: string,
-  client_id: string,
+  client_ids: string | readonly string[],
   get_keys: JwksFetcher = fetch_google_jwks,
   now_seconds = Math.floor(Date.now() / 1000),
 ): Promise<GoogleIdentity> {
@@ -82,7 +82,8 @@ export async function verify_google_id_token(
 
   const payload = decode_json_part(payload_part);
   if (!GOOGLE_ISSUERS.includes(String(payload.iss))) invalid();
-  if (payload.aud !== client_id) invalid();
+  const audiences = (typeof client_ids === "string" ? [client_ids] : client_ids).filter(Boolean);
+  if (!audiences.includes(String(payload.aud))) invalid();
   const exp = Number(payload.exp);
   const iat = Number(payload.iat);
   if (!Number.isFinite(exp) || exp + CLOCK_SKEW_SECONDS < now_seconds) invalid();

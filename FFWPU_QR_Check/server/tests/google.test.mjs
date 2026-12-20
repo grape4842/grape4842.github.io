@@ -25,8 +25,12 @@ const cases = [
 const other = await subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1,0,1]), hash: "SHA-256" }, true, ["sign","verify"]);
 cases.push(["wrong signer", await make(good, "k1", other.privateKey), false]);
 let fails = 0;
-for (const [name, tok, ok] of cases) {
-  try { const r = await verify_google_id_token(tok, "cid", keys); if (!ok) { fails++; console.log("FAIL accepted", name); } else console.log("ok", name, r.email, r.email_verified); }
+// 웹 + 네이티브 앱 클라이언트 ID 목록: 목록 안의 aud는 받고, 밖의 aud와 빈 목록은 거절
+cases.push(["native aud in list", await make({ ...good, aud: "ios_cid" }), true, ["cid", "ios_cid"]]);
+cases.push(["aud not in list", await make({ ...good, aud: "other" }), false, ["cid", "ios_cid"]]);
+cases.push(["empty audience list", await make(good), false, ["", ""]]);
+for (const [name, tok, ok, audiences = "cid"] of cases) {
+  try { const r = await verify_google_id_token(tok, audiences, keys); if (!ok) { fails++; console.log("FAIL accepted", name); } else console.log("ok", name, r.email, r.email_verified); }
   catch (e) { if (ok) { fails++; console.log("FAIL rejected", name, e.message); } else console.log("ok rejected", name); }
 }
 process.exit(fails ? 1 : 0);

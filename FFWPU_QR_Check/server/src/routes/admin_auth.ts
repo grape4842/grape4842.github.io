@@ -65,6 +65,12 @@ function google_ready(env: Env, methods: LoginMethod[]): boolean {
   return methods.includes("google") && Boolean(env.GOOGLE_CLIENT_ID);
 }
 
+/** 웹 클라이언트 ID와 네이티브 앱 클라이언트 ID 모두 ID 토큰의 받는 쪽(aud)으로 인정합니다. */
+function google_audiences(env: Env): string[] {
+  const native_ids = (env.GOOGLE_NATIVE_CLIENT_IDS ?? "").split(",").map((id) => id.trim());
+  return [env.GOOGLE_CLIENT_ID ?? "", ...native_ids].filter(Boolean);
+}
+
 function assert_method(methods: LoginMethod[], method: LoginMethod): void {
   if (!methods.includes(method)) {
     throw new ApiError(403, "LOGIN_METHOD_DISABLED", "이 교회에서는 이 로그인 방식을 쓰지 않습니다.");
@@ -303,7 +309,7 @@ export async function handle_login_routes(request: Request, env: Env, path: stri
     const rate_key = `google:${client_key}`;
     await assert_rate_limit(env.DB, rate_key, AUTH_RATE_POLICY);
     const body = await read_json_body(request);
-    const identity = await verify_google_id_token(String(body.credential ?? ""), env.GOOGLE_CLIENT_ID ?? "").catch(async (err) => {
+    const identity = await verify_google_id_token(String(body.credential ?? ""), google_audiences(env)).catch(async (err) => {
       await record_rate_failure(env.DB, rate_key, AUTH_RATE_POLICY);
       throw err;
     });
@@ -481,7 +487,7 @@ async function handle_me(request: Request, env: Env, path: string): Promise<Resp
   if (request.method === "POST" && path === "/api/admin/me/google") {
     if (!google_ready(env, methods)) assert_method([], "google");
     const body = await read_json_body(request);
-    const identity = await verify_google_id_token(String(body.credential ?? ""), env.GOOGLE_CLIENT_ID ?? "");
+    const identity = await verify_google_id_token(String(body.credential ?? ""), google_audiences(env));
     const taken = await env.DB.prepare("SELECT id FROM admin_users WHERE google_sub = ? AND id <> ?")
       .bind(identity.sub, user.id)
       .first<{ id: string }>();
