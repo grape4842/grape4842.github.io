@@ -2,6 +2,9 @@
 <html lang="ko">
 	<head>
 		<meta charset="utf-8">
+		<!-- 보안 정책(CSP): eval·인라인 스크립트·외부 스크립트를 막고, 필요한 출처(서버 API, Google 로그인, 글꼴 CDN)만 허용합니다.
+		     출처를 추가하면 모든 화면에서 같이 바꿔야 합니다. -->
+		<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://accounts.google.com/gsi/style; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob: https://grape4842.github.io https://*.googleusercontent.com; connect-src 'self' https://ffwpu-qr-check-api.grape4842.workers.dev wss://ffwpu-qr-check-api.grape4842.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 		<meta name="viewport" content="width=device-width, initial-scale=1">
 		<!-- iOS: 홈 화면에 추가하면 앱처럼 전체 화면으로 열립니다. -->
 		<meta name="apple-mobile-web-app-capable" content="yes">
@@ -31,19 +34,20 @@
 		<!-- 공통 헤더와 메뉴 자리: 실제 마크업은 js/include.js 한 곳에 있습니다. -->
 		<div data-include="header"></div>
 		<main id="main" class="content_width app_main" tabindex="-1">
-			<h1 data-i18n="menu_visitor">내 출석 QR</h1>
+			<h1 class="visually_hidden" data-i18n="menu_visitor">내 출석 QR</h1>
 			<!-- 앱을 열면 바로 보이는 화면: QR 패스가 맨 위에 옵니다.
 			     패스 카드 모양은 css/pages.css 의 .pass_card 에서 바꿉니다. -->
 			<p class="status_line" role="status" data-status></p>
 			<div class="pass_card">
 				<!-- 계절 테마 띠: 관리자가 저장한 띠(season_band)를 패스 상단에 표시합니다. -->
 				<div class="season_band" id="season_band" hidden></div>
-				<p class="pass_org" data-org-name>세계평화통일가정연합 천원궁 천승대교회</p>
 				<p class="pass_name" id="pass_name"></p>
 				<canvas id="pass_qr" width="320" height="320" role="img" aria-label="출석 QR 코드"></canvas>
 				<p class="pass_meta" id="pass_meta"></p>
+				<!-- 첫 화면에는 이름과 QR만 크게 보이도록 기관 이름은 QR 아래에 둡니다. -->
+				<p class="pass_org" data-org-name>세계평화통일가정연합 천원궁 천승대교회</p>
 			</div>
-			<p class="lead pass_lead" data-i18n="visitor_lead">예배당 입구에서 아래 QR을 보여 주세요. QR에는 개인정보가 담기지 않고 출석 확인용 토큰만 들어 있습니다.</p>
+			<p class="lead pass_lead" data-i18n="visitor_lead">예배당 입구에서 위 QR을 보여 주세요. QR에는 개인정보가 담기지 않고 출석 확인용 토큰만 들어 있습니다.</p>
 			<p class="cheonryeok_line" data-cheonryeok role="status"></p>
 			<p class="boost_note" id="boost_note" role="status"></p>
 			<div class="pass_actions">

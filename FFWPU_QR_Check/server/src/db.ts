@@ -349,6 +349,32 @@ export function is_schedule_open_now(schedule: ScheduleRow, now: Date): boolean 
   return minutes >= start && minutes <= end;
 }
 
+/** 장소 QR(봉사자 없이 혼자 찍는 출석)은 예배 시작 30분 전부터 끝날 때까지만 인정합니다.
+ *  봉사자 스캔(is_schedule_open_now)보다 좁게 잡아 예배를 보지 않고 찍기만 하는 부정을 줄입니다. */
+export const place_qr_open_before_min = 30;
+
+export function is_schedule_open_for_place_qr(schedule: ScheduleRow, now: Date): boolean {
+  const { weekday, minutes } = kst_parts(now);
+  if (schedule.weekday !== weekday) return false;
+  const start = parse_hm(schedule.start_time) - place_qr_open_before_min;
+  const end = parse_hm(schedule.end_time);
+  return minutes >= start && minutes <= end;
+}
+
+/** 다음 장소 QR 출석 가능 일정(요일·시작 시각). 안내 문구용이며 없으면 null. */
+export function next_place_qr_schedule(schedules: readonly ScheduleRow[], now: Date): { weekday: number; start_time: string; name: string } | null {
+  const { weekday, minutes } = kst_parts(now);
+  let best: { gap: number; row: ScheduleRow } | null = null;
+  for (const row of schedules) {
+    const open_at = parse_hm(row.start_time) - place_qr_open_before_min;
+    let day_gap = (row.weekday - weekday + 7) % 7;
+    if (day_gap === 0 && open_at <= minutes) day_gap = 7;
+    const gap = day_gap * 1440 + open_at - minutes;
+    if (!best || gap < best.gap) best = { gap, row };
+  }
+  return best ? { weekday: best.row.weekday, start_time: best.row.start_time, name: best.row.name } : null;
+}
+
 export async function perform_check_in(
   env: Env,
   org: OrgRow,

@@ -2,7 +2,12 @@
 <html lang="ko">
 	<head>
 		<meta charset="utf-8">
+		<!-- 보안 정책(CSP): eval·인라인 스크립트·외부 스크립트를 막고, 필요한 출처(서버 API, Google 로그인, 글꼴 CDN)만 허용합니다.
+		     출처를 추가하면 모든 화면에서 같이 바꿔야 합니다. -->
+		<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://accounts.google.com/gsi/style; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob: https://grape4842.github.io https://*.googleusercontent.com; connect-src 'self' https://ffwpu-qr-check-api.grape4842.workers.dev wss://ffwpu-qr-check-api.grape4842.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<!-- 관리자·현장 화면은 검색엔진에 나오지 않게 합니다. -->
+		<meta name="robots" content="noindex, nofollow">
 		<!-- iOS: 홈 화면에 추가하면 앱처럼 전체 화면으로 열립니다. -->
 		<meta name="apple-mobile-web-app-capable" content="yes">
 		<meta name="mobile-web-app-capable" content="yes">
@@ -30,13 +35,13 @@
 			<h1 data-i18n="field_title">현장 도구</h1>
 			<p class="lead">서버 초기 설정 전이라 기록은 이 기기에만 저장됩니다. 실제 개인정보는 입력하지 마세요.</p>
 			<div class="settings_list">
-				<a class="settings_item" href="field_place.html"><span class="settings_item_text"><span>고정 장소 QR</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
-				<a class="settings_item" href="field_display.html"><span class="settings_item_text"><span>대형 QR 표시</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
-				<a class="settings_item" href="field_register.html"><span class="settings_item_text"><span>새 식구 등록 링크·QR</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
-				<a class="settings_item" href="field_vibrate.html"><span class="settings_item_text"><span>예배 시간 진동 안내</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
-				<a class="settings_item" href="field_guardian.html"><span class="settings_item_text"><span>어린이 보호자 확인</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
-				<a class="settings_item" href="field_queue.html"><span class="settings_item_text"><span>오프라인 동기화 상태</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
-				<a class="settings_item" href="field_voice.html"><span class="settings_item_text"><span>큰 글씨·음성 안내</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
+				<a class="settings_item" href="field_place.html"><span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3"/></svg></span><span class="settings_item_text"><span>고정 장소 QR</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
+				<a class="settings_item" href="field_display.html"><span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span><span class="settings_item_text"><span>대형 QR 표시</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
+				<a class="settings_item" href="field_register.html"><span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><span class="settings_item_text"><span>새 식구 등록 링크·QR</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
+				<a class="settings_item" href="field_vibrate.html"><span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4 9v6M20 9v6"/></svg></span><span class="settings_item_text"><span>예배 시간 진동 안내</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
+				<a class="settings_item" href="field_guardian.html"><span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="7" r="3.5"/><path d="M5 21c0-4 3-7 7-7s7 3 7 7"/></svg></span><span class="settings_item_text"><span>어린이 보호자 확인</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
+				<a class="settings_item" href="field_queue.html"><span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3M18 3v4h-4M6 21v-4h4"/></svg></span><span class="settings_item_text"><span>오프라인 동기화 상태</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
+				<a class="settings_item" href="field_voice.html"><span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></span><span class="settings_item_text"><span>큰 글씨·음성 안내</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
 			</div>
 		</main>
 		<div data-include="footer"></div>

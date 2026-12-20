@@ -16,6 +16,7 @@ import { create_admin_session, require_admin, require_org, write_audit } from ".
 import { verify_google_id_token } from "../google";
 import {
   assert_rate_limit,
+  count_rate_request,
   clean_text,
   clear_rate_limit,
   create_short_code,
@@ -37,6 +38,7 @@ import {
 } from "../types";
 
 const AUTH_RATE_POLICY = { max_attempts: 10, window_ms: 600_000, lock_ms: 600_000 };
+const PASSKEY_OPTIONS_RATE_POLICY = { max_attempts: 30, window_ms: 600_000, lock_ms: 600_000 };
 const CHALLENGE_MINUTES = 5;
 const INVITE_HOURS = 72;
 const PASSWORD_MIN = 10;
@@ -244,6 +246,8 @@ export async function handle_login_routes(request: Request, env: Env, path: stri
     const org = await require_org(env.DB);
     assert_method(parse_login_methods(org), "passkey");
     const client_key = await get_client_key(request, env);
+    // 준비 요청도 횟수를 셉니다(봇이 챌린지를 대량으로 만들어 DB를 채우지 못하게).
+    await count_rate_request(env.DB, `passkey_options:${client_key}`, PASSKEY_OPTIONS_RATE_POLICY);
     await assert_rate_limit(env.DB, `passkey:${client_key}`, AUTH_RATE_POLICY);
     const { rp_id } = webauthn_origin(request);
     // allowCredentials를 비워 두면 기기에 저장된 패스키 목록에서 고릅니다(이메일 입력 없이 로그인).

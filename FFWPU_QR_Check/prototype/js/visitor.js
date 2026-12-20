@@ -272,7 +272,8 @@
 		var options = blessing_options(birth_year);
 		if (value && value !== blessing_unnamed && options.indexOf(value) === -1) options = [value].concat(options);
 		node.innerHTML = '<option value="' + blessing_unnamed + '">' + blessing_unnamed + "</option>" + options.map(function (option) {
-			return '<option value="' + option + '"' + (option === value ? " selected" : "") + ">" + option + "</option>";
+			/* 저장된 값(value)이 목록에 섞여 들어오므로 이스케이프합니다. */
+			return '<option value="' + esc_attr(option) + '"' + (option === value ? " selected" : "") + ">" + esc_attr(option) + "</option>";
 		}).join("");
 		if (value) node.value = value;
 	}
@@ -339,8 +340,9 @@
 		node.innerHTML = get_state().visitors.filter(function (v) {
 			return !v.deleted_at && v.id !== visitor.id;
 		}).map(function (v) {
-			return '<label class="choice_item"><input type="checkbox" name="family_companion" value="' + v.id + '"'
-				+ (chosen.indexOf(v.id) !== -1 ? " checked" : "") + "><span>" + v.name + "</span></label>";
+			/* 이름은 식구가 직접 입력한 값이라 반드시 이스케이프합니다(XSS 방지). */
+			return '<label class="choice_item"><input type="checkbox" name="family_companion" value="' + esc_attr(v.id) + '"'
+				+ (chosen.indexOf(v.id) !== -1 ? " checked" : "") + "><span>" + esc_attr(v.name) + "</span></label>";
 		}).join("");
 	}
 

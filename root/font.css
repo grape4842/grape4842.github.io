@@ -19,7 +19,7 @@
 	font-family: "KoddiUDOnGothic";
 	src: url("../font/KoddiUDOnGothic/KoddiUDOnGothic-Regular.woff2") format("woff2"),
 	url("../font/KoddiUDOnGothic/KoddiUDOnGothic-Regular.woff") format("woff"),
-	url("../font/KoddiUDOnGothic/KoddiUDOnGothic-Regular.otf") format("opentype");
+	url("../font/KoddiUDOnGothic/KoddiUDOnGothic-Regular.woff2") format("woff2"), url("../font/KoddiUDOnGothic/KoddiUDOnGothic-Regular.otf") format("opentype");
 	font-weight: 400;
 	font-display: swap;
 	font-style: normal;
@@ -30,7 +30,7 @@
 	font-family: "KoddiUDOnGothic";
 	src: url("../font/KoddiUDOnGothic/KoddiUDOnGothic-Bold.woff2") format("woff2"),
 	url("../font/KoddiUDOnGothic/KoddiUDOnGothic-Bold.woff") format("woff"),
-	url("../font/KoddiUDOnGothic/KoddiUDOnGothic-Bold.otf") format("opentype");
+	url("../font/KoddiUDOnGothic/KoddiUDOnGothic-Bold.woff2") format("woff2"), url("../font/KoddiUDOnGothic/KoddiUDOnGothic-Bold.otf") format("opentype");
 	font-weight: 700;
 	font-display: swap;
 	font-style: normal;
@@ -41,7 +41,7 @@
 	font-family: "KoddiUDOnGothic";
 	src: url("../font/KoddiUDOnGothic/KoddiUDOnGothic-ExtraBold.woff2") format("woff2"),
 	url("../font/KoddiUDOnGothic/KoddiUDOnGothic-ExtraBold.woff") format("woff"),
-	url("../font/KoddiUDOnGothic/KoddiUDOnGothic-ExtraBold.otf") format("opentype");
+	url("../font/KoddiUDOnGothic/KoddiUDOnGothic-ExtraBold.woff2") format("woff2"), url("../font/KoddiUDOnGothic/KoddiUDOnGothic-ExtraBold.otf") format("opentype");
 	font-weight: 900;
 	font-display: swap;
 	font-style: normal;
@@ -54,67 +54,67 @@
 /* BIZ-UDPGothic (Proportional Gothic - 가변폭 고딕) */
 @font-face { 
 	font-family: "BIZ-UDPGothic";
-	src: url("../font/BIZ-UD/BIZ-UDPGothic.ttf") format("truetype");
+	src: url("../font/BIZ-UD/BIZ-UDPGothic.woff2") format("woff2"), url("../font/BIZ-UD/BIZ-UDPGothic.ttf") format("truetype");
 	font-weight: 400; font-display: swap; font-style: normal;
 } 
 @font-face { 
 	font-family: "BIZ-UDPGothic";
-	src: url("../font/BIZ-UD/BIZ-UDPGothic-Bold.ttf") format("truetype");
+	src: url("../font/BIZ-UD/BIZ-UDPGothic-Bold.woff2") format("woff2"), url("../font/BIZ-UD/BIZ-UDPGothic-Bold.ttf") format("truetype");
 	font-weight: 700; font-display: swap; font-style: normal;
 } 
 
 /* BIZ-UDGothic (Monospace Gothic - 고정폭 고딕) */
 @font-face { 
 	font-family: "BIZ-UDGothic";
-	src: url("../font/BIZ-UD/BIZ-UDGothic.ttf") format("truetype");
+	src: url("../font/BIZ-UD/BIZ-UDGothic.woff2") format("woff2"), url("../font/BIZ-UD/BIZ-UDGothic.ttf") format("truetype");
 	font-weight: 400; font-display: swap; font-style: normal;
 } 
 @font-face { 
 	font-family: "BIZ-UDGothic";
-	src: url("../font/BIZ-UD/BIZ-UDGothic-Bold.ttf") format("truetype");
+	src: url("../font/BIZ-UD/BIZ-UDGothic-Bold.woff2") format("woff2"), url("../font/BIZ-UD/BIZ-UDGothic-Bold.ttf") format("truetype");
 	font-weight: 700; font-display: swap; font-style: normal;
 }
 
 /* BIZ-UDMincho & BIZ-UDPMincho (Serif - 명조체 계열) */
 @font-face { 
 	font-family: "BIZ-UDMincho";
-	src: url("../font/BIZ-UD/BIZ-UDMincho-Regular.ttf") format("truetype");
+	src: url("../font/BIZ-UD/BIZ-UDMincho-Regular.woff2") format("woff2"), url("../font/BIZ-UD/BIZ-UDMincho-Regular.ttf") format("truetype");
 	font-weight: 400; font-display: swap; font-style: normal;
 } 
 @font-face { 
 	font-family: "BIZ-UDPMincho";
-	src: url("../font/BIZ-UD/BIZ-UDPMincho-Regular.ttf") format("truetype");
+	src: url("../font/BIZ-UD/BIZ-UDPMincho-Regular.woff2") format("woff2"), url("../font/BIZ-UD/BIZ-UDPMincho-Regular.ttf") format("truetype");
 	font-weight: 400; font-display: swap; font-style: normal;
 } 
 /*familyYakuHanJPs*/
 @font-face { 
 	font-family: "familyYakuHanJPs";
-	src: url("../font/yakuhanjps_5.2.5/ttf/yakuhanjps-latin-100-normal.ttf") format("truetype");
+	src: url("../font/yakuhanjps_5.2.5/ttf/yakuhanjps-latin-100-normal.woff2") format("woff2"), url("../font/yakuhanjps_5.2.5/ttf/yakuhanjps-latin-100-normal.ttf") format("truetype");
 	font-weight: 100; font-display: swap; font-style: normal;
 } 
 @font-face { 
 	font-family: "familyYakuHanJPs";
-	src: url("../font/yakuhanjps_5.2.5/ttf/yakuhanjps-latin-200-normal.ttf") format("truetype");
+	src: url("../font/yakuhanjps_5.2.5/ttf/yakuhanjps-latin-200-normal.woff2") format("woff2"), url("../font/yakuhanjps_5.2.5/ttf/yakuhanjps-latin-200-normal.ttf") format("truetype");
 	font-weight: 200; font-display: swap; font-style: normal;
 } 
 @font-face { 
 	font-family: "familyYakuHanJPs";
-	src: url("../font/yakuhanjps_5.2.5/ttf/yakuhanjps-latin-300-normal.ttf") format("truetype");
+	src: url("../font/yakuhanjps_5.2.5/ttf/yakuhanjps-latin-300-normal.woff2") format("woff2"), url("../font/yakuhanjps_5.2.5/ttf/yakuhanjps-latin-300-normal.ttf") format("truetype");
 	font-weight: 300; font-display: swap; font-style: normal;
 } 
 @font-face { 
 	font-family: "familyYakuHanJPs";
-	src: url("../font/yakuhanjps_5.2.5/ttf/yakuhanjps-latin-500-normal.ttf") format("truetype");
+	src: url("../font/yakuhanjps_5.2.5/ttf/yakuhanjps-latin-500-normal.woff2") format("woff2"), url("../font/yakuhanjps_5.2.5/ttf/yakuhanjps-latin-500-normal.ttf") format("truetype");
 	font-weight: 500; font-display: swap; font-style: normal;
 } 
 @font-face { 
 	font-family: "familyYakuHanJPs";
-	src: url("../font/yakuhanjps_5.2.5/ttf/yakuhanjps-latin-700-normal.ttf") format("truetype");
+	src: url("../font/yakuhanjps_5.2.5/ttf/yakuhanjps-latin-700-normal.woff2") format("woff2"), url("../font/yakuhanjps_5.2.5/ttf/yakuhanjps-latin-700-normal.ttf") format("truetype");
 	font-weight: 700; font-display: swap; font-style: normal;
 } 
 @font-face { 
 	font-family: "familyYakuHanJPs";
-	src: url("../font/yakuhanjps_5.2.5/ttf/yakuhanjps-latin-900-normal.ttf") format("truetype");
+	src: url("../font/yakuhanjps_5.2.5/ttf/yakuhanjps-latin-900-normal.woff2") format("woff2"), url("../font/yakuhanjps_5.2.5/ttf/yakuhanjps-latin-900-normal.ttf") format("truetype");
 	font-weight: 900; font-display: swap; font-style: normal;
 } 
 
@@ -134,160 +134,160 @@
 /* 나눔바른고딕 (굵기마다 약 2.4MB) */
 @font-face {
 	font-family: "NanumBarunGothic";
-	src: local("NanumBarunGothic UltraLight"), url("../font/NanumBarunGothic/NanumBarunGothicUltraLight.otf") format("opentype");
+	src: local("NanumBarunGothic UltraLight"), url("../font/NanumBarunGothic/NanumBarunGothicUltraLight.woff2") format("woff2"), url("../font/NanumBarunGothic/NanumBarunGothicUltraLight.otf") format("opentype");
 	font-weight: 200; font-style: normal; font-display: swap;
 }
 @font-face {
 	font-family: "NanumBarunGothic";
-	src: local("NanumBarunGothic Light"), url("../font/NanumBarunGothic/NanumBarunGothicLight.otf") format("opentype");
+	src: local("NanumBarunGothic Light"), url("../font/NanumBarunGothic/NanumBarunGothicLight.woff2") format("woff2"), url("../font/NanumBarunGothic/NanumBarunGothicLight.otf") format("opentype");
 	font-weight: 300; font-style: normal; font-display: swap;
 }
 @font-face {
 	font-family: "NanumBarunGothic";
-	src: local("NanumBarunGothic"), url("../font/NanumBarunGothic/NanumBarunGothic.otf") format("opentype");
+	src: local("NanumBarunGothic"), url("../font/NanumBarunGothic/NanumBarunGothic.woff2") format("woff2"), url("../font/NanumBarunGothic/NanumBarunGothic.otf") format("opentype");
 	font-weight: 400; font-style: normal; font-display: swap;
 }
 @font-face {
 	font-family: "NanumBarunGothic";
-	src: local("NanumBarunGothic Bold"), url("../font/NanumBarunGothic/NanumBarunGothicBold.otf") format("opentype");
+	src: local("NanumBarunGothic Bold"), url("../font/NanumBarunGothic/NanumBarunGothicBold.woff2") format("woff2"), url("../font/NanumBarunGothic/NanumBarunGothicBold.otf") format("opentype");
 	font-weight: 700; font-style: normal; font-display: swap;
 }
 
 /* 스포카 한 산스 Neo (한자 포함, 굵기마다 약 24MB) */
 @font-face {
 	font-family: "Spoqa Han Sans Neo";
-	src: local("Spoqa Han Sans Neo Thin"), url("../font/SpoqaHanSansNeo_TTF_original/SpoqaHanSansNeo-Thin.ttf") format("truetype");
+	src: local("Spoqa Han Sans Neo Thin"), url("../font/SpoqaHanSansNeo_TTF_original/SpoqaHanSansNeo-Thin.woff2") format("woff2"), url("../font/SpoqaHanSansNeo_TTF_original/SpoqaHanSansNeo-Thin.ttf") format("truetype");
 	font-weight: 100; font-style: normal; font-display: swap;
 }
 @font-face {
 	font-family: "Spoqa Han Sans Neo";
-	src: local("Spoqa Han Sans Neo Light"), url("../font/SpoqaHanSansNeo_TTF_original/SpoqaHanSansNeo-Light.ttf") format("truetype");
+	src: local("Spoqa Han Sans Neo Light"), url("../font/SpoqaHanSansNeo_TTF_original/SpoqaHanSansNeo-Light.woff2") format("woff2"), url("../font/SpoqaHanSansNeo_TTF_original/SpoqaHanSansNeo-Light.ttf") format("truetype");
 	font-weight: 300; font-style: normal; font-display: swap;
 }
 @font-face {
 	font-family: "Spoqa Han Sans Neo";
-	src: local("Spoqa Han Sans Neo"), url("../font/SpoqaHanSansNeo_TTF_original/SpoqaHanSansNeo-Regular.ttf") format("truetype");
+	src: local("Spoqa Han Sans Neo"), url("../font/SpoqaHanSansNeo_TTF_original/SpoqaHanSansNeo-Regular.woff2") format("woff2"), url("../font/SpoqaHanSansNeo_TTF_original/SpoqaHanSansNeo-Regular.ttf") format("truetype");
 	font-weight: 400; font-style: normal; font-display: swap;
 }
 @font-face {
 	font-family: "Spoqa Han Sans Neo";
-	src: local("Spoqa Han Sans Neo Medium"), url("../font/SpoqaHanSansNeo_TTF_original/SpoqaHanSansNeo-Medium.ttf") format("truetype");
+	src: local("Spoqa Han Sans Neo Medium"), url("../font/SpoqaHanSansNeo_TTF_original/SpoqaHanSansNeo-Medium.woff2") format("woff2"), url("../font/SpoqaHanSansNeo_TTF_original/SpoqaHanSansNeo-Medium.ttf") format("truetype");
 	font-weight: 500; font-style: normal; font-display: swap;
 }
 @font-face {
 	font-family: "Spoqa Han Sans Neo";
-	src: local("Spoqa Han Sans Neo Bold"), url("../font/SpoqaHanSansNeo_TTF_original/SpoqaHanSansNeo-Bold.ttf") format("truetype");
+	src: local("Spoqa Han Sans Neo Bold"), url("../font/SpoqaHanSansNeo_TTF_original/SpoqaHanSansNeo-Bold.woff2") format("woff2"), url("../font/SpoqaHanSansNeo_TTF_original/SpoqaHanSansNeo-Bold.ttf") format("truetype");
 	font-weight: 700; font-style: normal; font-display: swap;
 }
 
 /* 에스코어 드림 (굵기마다 약 0.7MB) */
 @font-face {
 	font-family: "S-Core Dream";
-	src: local("S-Core Dream 1 Thin"), url("../font/S-Core_Dream_OTF/SCDream1.otf") format("opentype");
+	src: local("S-Core Dream 1 Thin"), url("../font/S-Core_Dream_OTF/SCDream1.woff2") format("woff2"), url("../font/S-Core_Dream_OTF/SCDream1.otf") format("opentype");
 	font-weight: 100; font-style: normal; font-display: swap;
 }
 @font-face {
 	font-family: "S-Core Dream";
-	src: local("S-Core Dream 2 ExtraLight"), url("../font/S-Core_Dream_OTF/SCDream2.otf") format("opentype");
+	src: local("S-Core Dream 2 ExtraLight"), url("../font/S-Core_Dream_OTF/SCDream2.woff2") format("woff2"), url("../font/S-Core_Dream_OTF/SCDream2.otf") format("opentype");
 	font-weight: 200; font-style: normal; font-display: swap;
 }
 @font-face {
 	font-family: "S-Core Dream";
-	src: local("S-Core Dream 3 Light"), url("../font/S-Core_Dream_OTF/SCDream3.otf") format("opentype");
+	src: local("S-Core Dream 3 Light"), url("../font/S-Core_Dream_OTF/SCDream3.woff2") format("woff2"), url("../font/S-Core_Dream_OTF/SCDream3.otf") format("opentype");
 	font-weight: 300; font-style: normal; font-display: swap;
 }
 @font-face {
 	font-family: "S-Core Dream";
-	src: local("S-Core Dream 4 Regular"), url("../font/S-Core_Dream_OTF/SCDream4.otf") format("opentype");
+	src: local("S-Core Dream 4 Regular"), url("../font/S-Core_Dream_OTF/SCDream4.woff2") format("woff2"), url("../font/S-Core_Dream_OTF/SCDream4.otf") format("opentype");
 	font-weight: 400; font-style: normal; font-display: swap;
 }
 @font-face {
 	font-family: "S-Core Dream";
-	src: local("S-Core Dream 5 Medium"), url("../font/S-Core_Dream_OTF/SCDream5.otf") format("opentype");
+	src: local("S-Core Dream 5 Medium"), url("../font/S-Core_Dream_OTF/SCDream5.woff2") format("woff2"), url("../font/S-Core_Dream_OTF/SCDream5.otf") format("opentype");
 	font-weight: 500; font-style: normal; font-display: swap;
 }
 @font-face {
 	font-family: "S-Core Dream";
-	src: local("S-Core Dream 6 Bold"), url("../font/S-Core_Dream_OTF/SCDream6.otf") format("opentype");
+	src: local("S-Core Dream 6 Bold"), url("../font/S-Core_Dream_OTF/SCDream6.woff2") format("woff2"), url("../font/S-Core_Dream_OTF/SCDream6.otf") format("opentype");
 	font-weight: 600; font-style: normal; font-display: swap;
 }
 @font-face {
 	font-family: "S-Core Dream";
-	src: local("S-Core Dream 7 ExtraBold"), url("../font/S-Core_Dream_OTF/SCDream7.otf") format("opentype");
+	src: local("S-Core Dream 7 ExtraBold"), url("../font/S-Core_Dream_OTF/SCDream7.woff2") format("woff2"), url("../font/S-Core_Dream_OTF/SCDream7.otf") format("opentype");
 	font-weight: 700; font-style: normal; font-display: swap;
 }
 @font-face {
 	font-family: "S-Core Dream";
-	src: local("S-Core Dream 8 Heavy"), url("../font/S-Core_Dream_OTF/SCDream8.otf") format("opentype");
+	src: local("S-Core Dream 8 Heavy"), url("../font/S-Core_Dream_OTF/SCDream8.woff2") format("woff2"), url("../font/S-Core_Dream_OTF/SCDream8.otf") format("opentype");
 	font-weight: 800; font-style: normal; font-display: swap;
 }
 @font-face {
 	font-family: "S-Core Dream";
-	src: local("S-Core Dream 9 Black"), url("../font/S-Core_Dream_OTF/SCDream9.otf") format("opentype");
+	src: local("S-Core Dream 9 Black"), url("../font/S-Core_Dream_OTF/SCDream9.woff2") format("woff2"), url("../font/S-Core_Dream_OTF/SCDream9.otf") format("opentype");
 	font-weight: 900; font-style: normal; font-display: swap;
 }
 
 /* KoPub World 돋움체(약 5MB)·바탕체(약 12MB): Light 300 / Medium 500 / Bold 700 (400은 Medium으로 그림) */
 @font-face {
 	font-family: "KoPubWorld Dotum";
-	src: local("KoPubWorldDotum Light"), url("../font/KOPUBWORLD_TTF_FONTS-1/KoPubWorld Dotum Light.ttf") format("truetype");
+	src: local("KoPubWorldDotum Light"), url("../font/KOPUBWORLD_TTF_FONTS-1/KoPubWorld Dotum Light.woff2") format("woff2"), url("../font/KOPUBWORLD_TTF_FONTS-1/KoPubWorld Dotum Light.ttf") format("truetype");
 	font-weight: 300; font-style: normal; font-display: swap;
 }
 @font-face {
 	font-family: "KoPubWorld Dotum";
-	src: local("KoPubWorldDotum Medium"), url("../font/KOPUBWORLD_TTF_FONTS-1/KoPubWorld Dotum Medium.ttf") format("truetype");
+	src: local("KoPubWorldDotum Medium"), url("../font/KOPUBWORLD_TTF_FONTS-1/KoPubWorld Dotum Medium.woff2") format("woff2"), url("../font/KOPUBWORLD_TTF_FONTS-1/KoPubWorld Dotum Medium.ttf") format("truetype");
 	font-weight: 500; font-style: normal; font-display: swap;
 }
 @font-face {
 	font-family: "KoPubWorld Dotum";
-	src: local("KoPubWorldDotum Bold"), url("../font/KOPUBWORLD_TTF_FONTS-1/KoPubWorld Dotum Bold.ttf") format("truetype");
+	src: local("KoPubWorldDotum Bold"), url("../font/KOPUBWORLD_TTF_FONTS-1/KoPubWorld Dotum Bold.woff2") format("woff2"), url("../font/KOPUBWORLD_TTF_FONTS-1/KoPubWorld Dotum Bold.ttf") format("truetype");
 	font-weight: 700; font-style: normal; font-display: swap;
 }
 @font-face {
 	font-family: "KoPubWorld Batang";
-	src: local("KoPubWorldBatang Light"), url("../font/KOPUBWORLD_TTF_FONTS-1/KoPubWorld Batang Light.ttf") format("truetype");
+	src: local("KoPubWorldBatang Light"), url("../font/KOPUBWORLD_TTF_FONTS-1/KoPubWorld Batang Light.woff2") format("woff2"), url("../font/KOPUBWORLD_TTF_FONTS-1/KoPubWorld Batang Light.ttf") format("truetype");
 	font-weight: 300; font-style: normal; font-display: swap;
 }
 @font-face {
 	font-family: "KoPubWorld Batang";
-	src: local("KoPubWorldBatang Medium"), url("../font/KOPUBWORLD_TTF_FONTS-1/KoPubWorld Batang Medium.ttf") format("truetype");
+	src: local("KoPubWorldBatang Medium"), url("../font/KOPUBWORLD_TTF_FONTS-1/KoPubWorld Batang Medium.woff2") format("woff2"), url("../font/KOPUBWORLD_TTF_FONTS-1/KoPubWorld Batang Medium.ttf") format("truetype");
 	font-weight: 500; font-style: normal; font-display: swap;
 }
 @font-face {
 	font-family: "KoPubWorld Batang";
-	src: local("KoPubWorldBatang Bold"), url("../font/KOPUBWORLD_TTF_FONTS-1/KoPubWorld Batang Bold.ttf") format("truetype");
+	src: local("KoPubWorldBatang Bold"), url("../font/KOPUBWORLD_TTF_FONTS-1/KoPubWorld Batang Bold.woff2") format("woff2"), url("../font/KOPUBWORLD_TTF_FONTS-1/KoPubWorld Batang Bold.ttf") format("truetype");
 	font-weight: 700; font-style: normal; font-display: swap;
 }
 
 /* 조선일보 글꼴 (한 벌씩, 약 2.7~9MB) */
 @font-face {
 	font-family: "Chosun Gulim Thin";
-	src: local("조선가는고딕"), url("../font/Chosun/ChosunSg.TTF") format("truetype");
+	src: local("조선가는고딕"), url("../font/Chosun/ChosunSg.woff2") format("woff2"), url("../font/Chosun/ChosunSg.TTF") format("truetype");
 	font-weight: 400; font-style: normal; font-display: swap;
 }
 @font-face {
 	font-family: "Chosun Gothic Bold";
-	src: local("조선견고딕"), url("../font/Chosun/ChosunBg.TTF") format("truetype");
+	src: local("조선견고딕"), url("../font/Chosun/ChosunBg.woff2") format("woff2"), url("../font/Chosun/ChosunBg.TTF") format("truetype");
 	font-weight: 400; font-style: normal; font-display: swap;
 }
 @font-face {
 	font-family: "Chosun Shin Myeongjo";
-	src: local("조선신명조"), url("../font/Chosun/ChosunSm.TTF") format("truetype");
+	src: local("조선신명조"), url("../font/Chosun/ChosunSm.woff2") format("woff2"), url("../font/Chosun/ChosunSm.TTF") format("truetype");
 	font-weight: 400; font-style: normal; font-display: swap;
 }
 @font-face {
 	font-family: "Chosun Bold Myeongjo";
-	src: local("조선굵은명조"), url("../font/Chosun/ChosunKm.TTF") format("truetype");
+	src: local("조선굵은명조"), url("../font/Chosun/ChosunKm.woff2") format("woff2"), url("../font/Chosun/ChosunKm.TTF") format("truetype");
 	font-weight: 400; font-style: normal; font-display: swap;
 }
 @font-face {
 	font-family: "Chosun Gungseo";
-	src: local("조선궁서체"), url("../font/Chosun/ChosunGs.TTF") format("truetype");
+	src: local("조선궁서체"), url("../font/Chosun/ChosunGs.woff2") format("woff2"), url("../font/Chosun/ChosunGs.TTF") format("truetype");
 	font-weight: 400; font-style: normal; font-display: swap;
 }
 @font-face {
 	font-family: "Chosun Centennial";
-	src: local("Chosun Centennial"), url("../font/Chosun/ChosunCentennial_ttf.ttf") format("truetype");
+	src: local("Chosun Centennial"), url("../font/Chosun/ChosunCentennial_ttf.woff2") format("woff2"), url("../font/Chosun/ChosunCentennial_ttf.ttf") format("truetype");
 	font-weight: 400; font-style: normal; font-display: swap;
 }
 
@@ -304,67 +304,67 @@
 }
 @font-face {
 	font-family: "Roboto";
-	src: local("Roboto Thin"), url("../font/Roboto/Roboto-Thin.ttf") format("truetype");
+	src: local("Roboto Thin"), url("../font/Roboto/Roboto-Thin.woff2") format("woff2"), url("../font/Roboto/Roboto-Thin.ttf") format("truetype");
 	font-weight: 100; font-style: normal; font-display: swap;
 }
 @font-face {
 	font-family: "Roboto";
-	src: local("Roboto Thin Italic"), url("../font/Roboto/Roboto-ThinItalic.ttf") format("truetype");
+	src: local("Roboto Thin Italic"), url("../font/Roboto/Roboto-ThinItalic.woff2") format("woff2"), url("../font/Roboto/Roboto-ThinItalic.ttf") format("truetype");
 	font-weight: 100; font-style: italic; font-display: swap;
 }
 @font-face {
 	font-family: "Roboto";
-	src: local("Roboto Light"), url("../font/Roboto/Roboto-Light.ttf") format("truetype");
+	src: local("Roboto Light"), url("../font/Roboto/Roboto-Light.woff2") format("woff2"), url("../font/Roboto/Roboto-Light.ttf") format("truetype");
 	font-weight: 300; font-style: normal; font-display: swap;
 }
 @font-face {
 	font-family: "Roboto";
-	src: local("Roboto Light Italic"), url("../font/Roboto/Roboto-LightItalic.ttf") format("truetype");
+	src: local("Roboto Light Italic"), url("../font/Roboto/Roboto-LightItalic.woff2") format("woff2"), url("../font/Roboto/Roboto-LightItalic.ttf") format("truetype");
 	font-weight: 300; font-style: italic; font-display: swap;
 }
 @font-face {
 	font-family: "Roboto";
-	src: local("Roboto Regular"), url("../font/Roboto/Roboto-Regular.ttf") format("truetype");
+	src: local("Roboto Regular"), url("../font/Roboto/Roboto-Regular.woff2") format("woff2"), url("../font/Roboto/Roboto-Regular.ttf") format("truetype");
 	font-weight: 400; font-style: normal; font-display: swap;
 }
 @font-face {
 	font-family: "Roboto";
-	src: local("Roboto Regular Italic"), url("../font/Roboto/Roboto-Italic.ttf") format("truetype");
+	src: local("Roboto Regular Italic"), url("../font/Roboto/Roboto-Italic.woff2") format("woff2"), url("../font/Roboto/Roboto-Italic.ttf") format("truetype");
 	font-weight: 400; font-style: italic; font-display: swap;
 }
 @font-face {
 	font-family: "Roboto";
-	src: local("Roboto Medium"), url("../font/Roboto/Roboto-Medium.ttf") format("truetype");
+	src: local("Roboto Medium"), url("../font/Roboto/Roboto-Medium.woff2") format("woff2"), url("../font/Roboto/Roboto-Medium.ttf") format("truetype");
 	font-weight: 500; font-style: normal; font-display: swap;
 }
 @font-face {
 	font-family: "Roboto";
-	src: local("Roboto Medium Italic"), url("../font/Roboto/Roboto-MediumItalic.ttf") format("truetype");
+	src: local("Roboto Medium Italic"), url("../font/Roboto/Roboto-MediumItalic.woff2") format("woff2"), url("../font/Roboto/Roboto-MediumItalic.ttf") format("truetype");
 	font-weight: 500; font-style: italic; font-display: swap;
 }
 @font-face {
 	font-family: "Roboto";
-	src: local("Roboto Bold"), url("../font/Roboto/Roboto-Bold.ttf") format("truetype");
+	src: local("Roboto Bold"), url("../font/Roboto/Roboto-Bold.woff2") format("woff2"), url("../font/Roboto/Roboto-Bold.ttf") format("truetype");
 	font-weight: 700; font-style: normal; font-display: swap;
 }
 @font-face {
 	font-family: "Roboto";
-	src: local("Roboto Bold Italic"), url("../font/Roboto/Roboto-BoldItalic.ttf") format("truetype");
+	src: local("Roboto Bold Italic"), url("../font/Roboto/Roboto-BoldItalic.woff2") format("woff2"), url("../font/Roboto/Roboto-BoldItalic.ttf") format("truetype");
 	font-weight: 700; font-style: italic; font-display: swap;
 }
 @font-face {
 	font-family: "Roboto";
-	src: local("Roboto Black"), url("../font/Roboto/Roboto-Black.ttf") format("truetype");
+	src: local("Roboto Black"), url("../font/Roboto/Roboto-Black.woff2") format("woff2"), url("../font/Roboto/Roboto-Black.ttf") format("truetype");
 	font-weight: 900; font-style: normal; font-display: swap;
 }
 @font-face {
 	font-family: "Roboto";
-	src: local("Roboto Black Italic"), url("../font/Roboto/Roboto-BlackItalic.ttf") format("truetype");
+	src: local("Roboto Black Italic"), url("../font/Roboto/Roboto-BlackItalic.woff2") format("woff2"), url("../font/Roboto/Roboto-BlackItalic.ttf") format("truetype");
 	font-weight: 900; font-style: italic; font-display: swap;
 }
 @font-face {
 	font-family: "Google Sans";
-	src: local("Google Sans Medium"), url("../font/Google-sans/GoogleSans-Medium.ttf") format("truetype");
+	src: local("Google Sans Medium"), url("../font/Google-sans/GoogleSans-Medium.woff2") format("woff2"), url("../font/Google-sans/GoogleSans-Medium.ttf") format("truetype");
 	font-weight: 500; font-style: normal; font-display: swap;
 }
 

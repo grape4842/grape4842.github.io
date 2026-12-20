@@ -59,3 +59,65 @@
 - 최종 출시 (확정): 웹은 시제품입니다. 정식 출시는 네이티브 앱 두 개입니다.
   - iOS 앱: 이 웹 시제품의 iOS 디자인을 그대로 씁니다.
   - Android 앱: One UI 디자인을 따릅니다.
+
+## 출시 전 점검 결정 (2026-12-20, grill-me)
+
+| # | 주제 | 결정 | 구현 위치 |
+|---|---|---|---|
+| 1 | 앱 첫 화면 | 이름과 큰 QR만 탭 바 위에. 교회 이름·안내는 아래로 | `visitor.html`, `css/apple.css` |
+| 2 | 출석 방식 | 봉사자 스캔이 기본, 장소 QR은 보조. 스캐너는 `QRCHECK:PLACE:` 와 `ffwpu-place:` 둘 다 읽음 | `js/scanner.js` |
+| 3 | 부정 출석 방지 | 장소 QR은 예배 시작 30분 전부터 끝날 때까지만 인정. 밖이면 「예배 시간이 아닙니다」 + 다음 예배 | `server/src/db.ts`, `routes/pass.ts`, `js/scanner.js` |
+| 4 | 내 정보 삭제 | 앱에서 바로 지우지 않고 교회에 요청. 앱에 절차·연락처 안내 | `delete_request.html` |
+| 5 | 개인정보 처리방침 | 초안 페이지. 대괄호 [ ] 는 교회가 채움 | `privacy.html` |
+| 6 | 관리자 로그인 표시 | 화면 위에는 작은 배지만. 메뉴·로그아웃은 출석 관리 첫 화면 「계정·보안」에 | `js/admin_session.js` |
+| 7 | 글꼴 용량 | TTF·OTF를 WOFF2로 변환(원본 유지), `root/font.css`는 WOFF2를 먼저 받음 | `font/**`, `root/font.css` |
+| 8 | 도장 관리 | 한 줄 요약 목록, 누르면 「도장 고치기」 시트 | `js/admin.js` |
+| 9 | 관리 화면 안내문 | 공통 문구 대신 화면마다 한 줄 설명 | `admin_*.html` |
+| 10 | 파일 고르기 | 브랜드 색 버튼 + 고른 파일 이름 | `js/common.js` `enhance_file_inputs()` |
+| 11 | Google 로그인 | 지금 게시(교회장님이 Google Cloud 콘솔 → OAuth 동의 화면 → 앱 게시). 관리자로 등록된 이메일만 들어옴 | 콘솔 작업 |
+| 12 | 앱 패스키 연결 파일 | 자리만 만들어 둠 | `/.well-known/` |
+
+### 출시 전에 채울 값
+
+- `prototype/js/config.js` : `church_contact_phone`, `church_contact_email` (삭제 요청·처리방침 연락처)
+- `privacy.html` : 보호책임자, 감사 로그 보관 기간, 데이터 보관 위치, 시행일
+- `/.well-known/apple-app-site-association` : `APPLE_TEAM_ID` → Apple 개발자 팀 ID
+- `/.well-known/assetlinks.json` : `ANDROID_SIGNING_SHA256` → Play 앱 서명 인증서 SHA-256 (패키지 이름이 다르면 함께 수정)
+- 주의: Apple 심사 지침 5.1.1(v)는 앱 안에서 계정을 만들 수 있으면 앱 안에서 삭제도 시작할 수 있어야 한다고 봅니다.
+  지금은 「교회에 요청」 안내라서 심사에서 거절될 수 있습니다. 그 경우 앱의 「삭제 요청 보내기」 버튼이 서버
+  `/api/pass/deletion-request` 를 부르도록 바꾸면 됩니다(서버는 이미 준비됨).
+
+## 메인 컬러 더 쓰기 (2026-12-20)
+
+iOS에서 앱 틴트 색이 쓰이는 자리에만 csw_purple을 넓혔습니다(색 값은 그대로).
+- 내 정보·현장 도구·출석 관리 목록의 아이콘 칸(설정 앱처럼 색 칸 + 흰 선 아이콘)
+- 뒤로 단추의 꺾쇠(‹), 로그아웃·시연 끝내기 줄, 파일 고르기 버튼, 관리자 배지
+- 글자는 기존처럼 7:1 이상인 짙은 브랜드 색(`--apple_accent`)을 씁니다.
+
+## 봇·악성 프로그램 대비 (2026-12-20)
+
+| 막는 것 | 방법 | 위치 |
+|---|---|---|
+| 대량 요청(DoS 성격) | Cloudflare 속도 제한: IP 해시당 1분에 읽기 600, 쓰기 300 | `server/wrangler.jsonc` `ratelimits`, `src/index.ts` |
+| 자동화 도구·크롤러 | curl·python·헤드리스 브라우저·크롤러 User-Agent 차단(상태 확인 `/api/health` 제외) | `src/security.ts` `is_bot_user_agent()` |
+| 가짜 본인 등록 | 같은 곳에서 1시간 30번, 함정 칸(`website`), 승인 대기 300명 넘으면 등록 중지 | `src/routes/pass.ts` |
+| 로그인 무차별 대입 | 기존 10회/10분 잠금 + 패스키 준비 요청도 30회/10분 | `src/routes/admin_auth.ts` |
+| API 검색 수집 | 서버 `/robots.txt` 전체 금지 | `src/index.ts` |
+| 관리 화면 검색 노출 | `robots.txt` Disallow + 관리·현장·스캐너 화면 `noindex` | `/robots.txt`, `prototype/*.html` |
+
+- 교회 와이파이 하나에서 스캐너 여러 대와 식구 휴대폰이 함께 써도 막히지 않도록 넉넉하게 잡았습니다.
+- 더 강하게 하려면(선택): Cloudflare Turnstile(무료, 사람 확인)을 본인 등록·패스 찾기에 붙이거나,
+  서버를 workers.dev 대신 교회 도메인에 연결해 WAF·Bot Fight Mode를 켤 수 있습니다.
+- 테스트: `server` 폴더에서 `npm test` (봇 판별 12개, 장소 QR 시간 10개, Google 11개).
+
+## 웹 보안 규칙 (2026-12-20)
+
+- **eval 금지**: `eval`, `new Function`, 문자열 타이머(`setTimeout("…")`), `document.write` 를 쓰지 않습니다
+  (서버·웹 전체 점검 0건). 모든 화면의 CSP에 `'unsafe-eval'` 이 없어 브라우저가 직접 막습니다.
+- **CSP**: 시제품 모든 화면(`prototype/*.html`)에 `Content-Security-Policy` 메타.
+  스크립트는 이 사이트와 Google 로그인(`accounts.google.com/gsi/client`)만, 인라인 스크립트·`onclick` 금지,
+  `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`. 연결은 우리 서버 API와 Google 로그인만.
+  출처를 더하면 모든 화면에서 같이 바꿔야 합니다.
+- **쿼리**: SQL은 고정 문장 + `?` 바인딩만 씁니다. 문자열로 쿼리를 조립하던 `PATCH /api/pass/me` 도 고정 문장으로 바꿨습니다.
+- **XSS**: 사용자가 입력한 값(이름 등)을 `innerHTML` 에 넣을 때는 반드시 `esc()`/`esc_attr()`.
+  가족 동반 목록·축복 이름 선택·계절 띠 색 값의 이스케이프 누락을 고쳤습니다. 가능하면 `textContent` 를 씁니다.

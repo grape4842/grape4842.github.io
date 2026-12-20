@@ -1,2 +1,7 @@
 User-agent: *
 Disallow: /booklove/
+# QR 출석 시제품: 관리자·현장·스캐너·서버 설정 화면은 검색에 나오지 않게 합니다.
+Disallow: /FFWPU_QR_Check/prototype/admin
+Disallow: /FFWPU_QR_Check/prototype/field
+Disallow: /FFWPU_QR_Check/prototype/scanner
+Disallow: /FFWPU_QR_Check/prototype/server_setup

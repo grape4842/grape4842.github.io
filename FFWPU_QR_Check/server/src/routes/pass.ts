@@ -2,6 +2,9 @@ import {
   create_visitor_device_binding,
   ensure_schedule_occurrence,
   is_schedule_open_now,
+  is_schedule_open_for_place_qr,
+  next_place_qr_schedule,
+  place_qr_open_before_min,
   perform_check_in,
   require_org,
   require_visitor_device,
@@ -17,6 +20,7 @@ import {
   clean_text,
   clear_rate_limit,
   create_qr_token,
+  count_rate_request,
   get_client_key,
   mask_name,
   random_hex,
@@ -29,6 +33,10 @@ import { ApiError, type Env, type PlaceRow, type ScheduleRow, type VisitorRow } 
 const LOOKUP_RATE_POLICY = { max_attempts: 5, window_ms: 300_000, lock_ms: 30_000 };
 const CLAIM_RATE_POLICY = { max_attempts: 10, window_ms: 600_000, lock_ms: 600_000 };
 const PLACE_CODE_WINDOW_MS = 120_000;
+/** 본인 등록: 교회 와이파이 한 곳에서 여러 식구가 함께 등록해도 넉넉한 수준, 넘으면 30분 잠금 */
+const REGISTER_RATE_POLICY = { max_attempts: 30, window_ms: 3_600_000, lock_ms: 1_800_000 };
+/** 승인 대기 등록 상한: 이보다 많으면 봇 공격으로 보고 새 본인 등록을 멈춥니다 */
+const MAX_PENDING_REGISTRATIONS = 300;
 
 function normalize_person_name(name: string): string {
   return name.normalize("NFC").replace(/\s+/g, "").toLowerCase();
@@ -56,7 +64,22 @@ function is_minute_code_fresh(minute_code: string | null, now: Date): boolean {
 export async function handle_pass(request: Request, env: Env, path: string): Promise<Response | null> {
   if (request.method === "POST" && path === "/api/pass/register") {
     const org = await require_org(env.DB);
-    const body = await read_json_body(request);
+    // 봇이 가짜 등록으로 명단을 채우지 못하게: 같은 곳(교회 와이파이 포함)에서 1시간에 30번까지만 받습니다.
+    await count_rate_request(env.DB, `register:${await get_client_key(request, env)}`, REGISTER_RATE_POLICY);
+    const body = await read_json_body(request, 16_000);
+    // 함정 칸(website): 사람에게는 보이지 않는 칸이라 값이 있으면 자동 입력 봇입니다.
+    if (clean_text(body.website, 200)) {
+      throw new ApiError(400, "REGISTER_REJECTED", "등록을 처리하지 못했습니다. 담당자에게 문의해 주세요.");
+    }
+    // 승인 대기 명단이 비정상적으로 많으면 새 본인 등록을 잠시 멈춥니다(관리자가 정리 후 다시 열림).
+    const pending_row = await env.DB.prepare(
+      "SELECT COUNT(*) AS cnt FROM visitors WHERE org_id = ? AND approval_status = 'pending' AND deleted_at IS NULL",
+    )
+      .bind(org.id)
+      .first<{ cnt: number }>();
+    if ((pending_row?.cnt ?? 0) >= MAX_PENDING_REGISTRATIONS) {
+      throw new ApiError(429, "TOO_MANY_PENDING", "승인을 기다리는 등록이 많아 잠시 받을 수 없습니다. 담당자에게 말씀해 주세요.");
+    }
     const profile_raw = body.profile_data && typeof body.profile_data === "object" ? (body.profile_data as Record<string, unknown>) : {};
     const profile_data: Record<string, string> = {};
     for (const [k, v] of Object.entries(profile_raw)) {
@@ -272,22 +295,17 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
   if (request.method === "PATCH" && path === "/api/pass/me") {
     const ctx = await require_visitor_device(request, env);
     const body = await read_json_body(request);
-    const updates: string[] = [];
-    const values: unknown[] = [];
-
+    // SQL 문장은 고정해 두고 값만 바인딩합니다(문자열로 쿼리를 조립하지 않음).
+    const now_iso = new Date().toISOString();
     if (body.preferred_locale !== undefined) {
-      updates.push("preferred_locale = ?");
-      values.push(clean_locale(body.preferred_locale));
+      await env.DB.prepare("UPDATE visitors SET preferred_locale = ?, updated_at = ? WHERE id = ?")
+        .bind(clean_locale(body.preferred_locale), now_iso, ctx.visitor_id)
+        .run();
     }
     if (body.stamp_id !== undefined) {
-      updates.push("stamp_id = ?");
-      values.push(body.stamp_id ? clean_text(body.stamp_id, 80) : null);
-    }
-    if (updates.length > 0) {
-      updates.push("updated_at = ?");
-      values.push(new Date().toISOString());
-      values.push(ctx.visitor_id);
-      await env.DB.prepare(`UPDATE visitors SET ${updates.join(", ")} WHERE id = ?`).bind(...values).run();
+      await env.DB.prepare("UPDATE visitors SET stamp_id = ?, updated_at = ? WHERE id = ?")
+        .bind(body.stamp_id ? clean_text(body.stamp_id, 80) : null, now_iso, ctx.visitor_id)
+        .run();
     }
     const updated = await env.DB.prepare("SELECT * FROM visitors WHERE id = ?").bind(ctx.visitor_id).first<VisitorRow>();
     return Response.json({ visitor: updated ? serialize_visitor(updated, false) : null });
@@ -413,9 +431,16 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
     const schedules = await env.DB.prepare("SELECT * FROM event_schedules WHERE org_id = ? AND place_id = ? ORDER BY start_time ASC")
       .bind(org.id, place.id)
       .all<ScheduleRow>();
-    const open_schedule = schedules.results.find((s) => is_schedule_open_now(s, now));
+    const open_schedule = schedules.results.find((s) => is_schedule_open_for_place_qr(s, now));
     if (!open_schedule) {
-      return Response.json({ status: "closed", event_name: null, place_name: place.name });
+      // 예배 시간이 아니면 출석을 남기지 않고, 다음 예배(요일·시각)만 알려 줍니다.
+      return Response.json({
+        status: "closed",
+        event_name: null,
+        place_name: place.name,
+        next_schedule: next_place_qr_schedule(schedules.results, now),
+        open_before_min: place_qr_open_before_min,
+      });
     }
 
     const event = await ensure_schedule_occurrence(env.DB, org.id, open_schedule, now);

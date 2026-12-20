@@ -345,48 +345,50 @@ function admin_start_idle_watch() {
 	});
 }
 
-// 로그인 상태 막대 -------------------------------------------------------
-function admin_render_session_bar(session) {
-	var main = document.getElementById("main");
-	if (!main || document.getElementById("session_bar")) return;
-	var bar = document.createElement("section");
-	bar.id = "session_bar";
-	bar.className = "session_bar";
-	bar.setAttribute("aria-label", "로그인 상태");
-	var info = document.createElement("p");
-	info.className = "session_bar_text";
-	var badge = document.createElement("span");
-	badge.className = "session_badge session_badge_" + session.mode;
-	badge.textContent = session.mode === "demo" ? "시연 데이터" : "실제 데이터";
-	info.appendChild(badge);
-	info.appendChild(document.createTextNode(" "));
-	var who = document.createElement("span");
-	who.textContent = session.mode === "demo"
+// 로그인 상태 배지 -------------------------------------------------------
+// 모든 관리자 화면: 맨 위에 작은 배지(시연 데이터 / 실제 데이터 · 이름)만 둡니다.
+// 출석 관리 첫 화면(admin.html)에만 '계정·보안' 묶음 아래에 누가 로그인했는지와 로그아웃 줄을 둡니다.
+function admin_session_who(session) {
+	return session.mode === "demo"
 		? "로그인 없이 둘러보는 중입니다. 바꾼 내용은 이 브라우저에만 저장됩니다."
 		: (session.admin.display_name || session.admin.email) + " · " + admin_role_label(session.admin.role)
 			+ " · 이 웹 화면에서는 보기만 할 수 있습니다.";
-	info.appendChild(who);
-	bar.appendChild(info);
+}
 
-	var links = document.createElement("div");
-	links.className = "session_bar_actions";
-	function add_link(href, text) {
-		var link = document.createElement("a");
-		link.href = href;
-		link.className = "session_bar_link";
-		link.textContent = text;
-		links.appendChild(link);
+function admin_render_session_bar(session) {
+	var main = document.getElementById("main");
+	if (!main || document.getElementById("session_bar")) return;
+	var bar = document.createElement("div");
+	bar.id = "session_bar";
+	bar.className = "session_bar";
+	var badge = document.createElement("p");
+	badge.className = "session_badge session_badge_" + session.mode;
+	badge.textContent = session.mode === "demo"
+		? "시연 데이터"
+		: "실제 데이터 · " + (session.admin.display_name || admin_role_label(session.admin.role));
+	bar.appendChild(badge);
+	main.insertBefore(bar, main.firstChild);
+	admin_render_account_menu(session);
+}
+
+function admin_render_account_menu(session) {
+	var list = document.getElementById("admin_account_list");
+	if (!list || document.body.hasAttribute("data-admin-screen")) return;
+	if (session.admin.role !== "owner" && session.mode === "server") {
+		var owner_row = list.querySelector("a[href='admin_accounts.html']");
+		if (owner_row) owner_row.hidden = true;
 	}
-	add_link("admin_security.html", "내 로그인 방법");
-	if (session.admin.role === "owner") add_link("admin_accounts.html", "관리자 계정");
 	var out = document.createElement("button");
 	out.type = "button";
-	out.className = "session_bar_link session_bar_button";
-	out.textContent = session.mode === "demo" ? "시연 끝내기" : "로그아웃";
+	out.className = "settings_item settings_item_button session_logout";
+	var out_text = document.createElement("span");
+	out_text.className = "settings_item_text";
+	out_text.textContent = session.mode === "demo" ? "시연 끝내기" : "로그아웃";
+	out.appendChild(out_text);
 	out.addEventListener("click", function () { admin_logout("manual"); });
-	links.appendChild(out);
-	bar.appendChild(links);
-	main.insertBefore(bar, main.firstChild);
+	list.appendChild(out);
+	var footer = document.getElementById("admin_account_footer");
+	if (footer) footer.textContent = admin_session_who(session);
 }
 
 /* 실제 데이터 화면에서 저장을 시도하면 한 번만 알려 줍니다(store.js가 부릅니다). */

@@ -55,7 +55,7 @@
 				var name = document.createElement("span");
 				name.textContent = font_family_label(entry);
 				text.appendChild(name);
-				if (entry.size_mb >= 5) {
+				if (entry.size_mb >= 2) {
 					var note = document.createElement("span");
 					note.className = "font_size_note";
 					note.textContent = t("font_size_note", { size: entry.size_mb });

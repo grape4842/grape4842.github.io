@@ -1608,3 +1608,295 @@ body #preview_org_name {
 	word-break: keep-all;
 	overflow-wrap: anywhere;
 }
+
+/* 화면에는 숨기고 화면낭독기에만 읽히는 글(제목 등) */
+.visually_hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+}
+/* 내 출석 QR 첫 화면: 앱을 열면 이름과 큰 QR만 탭 바 위에 한눈에 보이게 합니다.
+   QR 크기는 화면 높이에서 머리글·이름·탭 바 높이를 뺀 만큼(svh 미지원 브라우저는 vh). */
+body[data-current-page="visitor"] .pass_card {
+	margin-top: 0.75rem;
+	padding-top: 1rem;
+}
+body[data-current-page="visitor"] .pass_name {
+	margin: 0 0 0.75rem;
+}
+body[data-current-page="visitor"] #pass_qr {
+	width: clamp(12rem, calc(100vh - 17rem), 22rem);
+	width: clamp(12rem, calc(100svh - 17rem), 22rem);
+	max-width: 100%;
+}
+body[data-current-page="visitor"] .pass_meta {
+	margin-top: 0.75rem;
+}
+body[data-current-page="visitor"] .pass_org {
+	margin: 0.5rem 0 0;
+	font-weight: 600;
+}
+/* iOS 설정 앱의 묶음 제목(목록 위 작은 회색 글씨) */
+.settings_group_title {
+	margin: 1.5rem 1rem 0.5rem;
+	font-size: 1rem;
+	font-weight: 400;
+	color: var(--apple_label_secondary, var(--apple_label));
+}
+/* 개인정보 처리방침·삭제 요청: 읽기 쉬운 본문 간격 */
+.privacy_page h2,
+body[data-current-page="my"] main > h2 {
+	margin: 2rem 0 0.75rem;
+	font-size: 1.25rem;
+}
+body[data-current-page="my"] main > ul,
+body[data-current-page="my"] main > ol {
+	margin: 0 0 1rem;
+	padding-left: 1.5rem;
+	line-height: 1.6;
+}
+body[data-current-page="my"] main > ul > li,
+body[data-current-page="my"] main > ol > li {
+	margin-bottom: 0.5rem;
+}
+body[data-current-page="my"] main > p {
+	line-height: 1.6;
+}
+.draft_badge {
+	display: inline-block;
+	padding: 0.25rem 0.75rem;
+	border-radius: 1rem;
+	background: var(--qr_theme_tint);
+	color: var(--qr_theme_on_tint);
+	font-size: 1rem;
+	font-weight: 700;
+	vertical-align: middle;
+}
+.privacy_note {
+	padding: 1rem;
+	border-radius: 0.75rem;
+	background: var(--apple_fill_tertiary, var(--qr_theme_tint));
+}
+/* 관리자 로그인 배지: 화면 맨 위의 작은 알약 하나만 둡니다(메뉴는 출석 관리 첫 화면의 계정·보안 묶음). */
+body .session_bar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin: 0 0 0.75rem;
+	padding: 0;
+	background: none;
+	border-radius: 0;
+}
+body .session_badge {
+	display: inline-block;
+	margin: 0;
+	padding: 0.25rem 0.75rem;
+	border: 0;
+	border-radius: 9999px;
+	background: var(--apple_tint_bg);
+	color: var(--apple_on_tint);
+	font-size: 1rem;
+	font-weight: 700;
+	line-height: 1.5;
+	white-space: normal;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+body .session_badge_server {
+	background: var(--apple_success_bg);
+	color: light-dark(#1B6A2F, #FFFFFF);
+}
+body .session_bar_notice {
+	flex-basis: 100%;
+}
+/* 목록 안의 버튼 줄(로그아웃): 브랜드 색 글자, 가운데 정렬 */
+body .settings_item_button {
+	width: 100%;
+	justify-content: center;
+	border: 0;
+	background: transparent;
+	color: var(--apple_accent);
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+body .settings_item_button .settings_item_text {
+	flex: 0 1 auto;
+	text-align: center;
+}
+/* 목록 아래 회색 설명(iOS footer) */
+.settings_footer {
+	margin: 0.5rem 1rem 1.5rem;
+	color: var(--apple_label_secondary, var(--apple_label));
+	line-height: 1.5;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+.settings_footer:empty {
+	display: none;
+}
+/* 그룹 목록 구분선은 iOS처럼 왼쪽을 띄운 얇은 선(::after) 하나만 둡니다(테두리와 겹쳐 두 줄로 보였습니다). */
+body .settings_item, body .admin_list_item, body .result_list li {
+	border-bottom: 0;
+}
+/* 도장 관리 목록: 한 줄(도장 그림 + 이름 + 설명 + ›), 누르면 도장 고치기 시트가 열립니다. */
+body #stamp_list > .stamp_admin_item {
+	position: relative;
+	list-style: none;
+}
+body #stamp_list > .stamp_admin_item::after {
+	content: "";
+	position: absolute;
+	left: 5.25rem;
+	right: 0;
+	bottom: 0;
+	border-bottom: 1px solid var(--apple_separator);
+}
+body #stamp_list > .stamp_admin_item:last-child::after {
+	border-bottom: 0;
+}
+.stamp_row {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	width: 100%;
+	min-height: 4.5rem;
+	padding: 0.5rem 1rem;
+	border: 0;
+	background: transparent;
+	color: var(--apple_label);
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+.stamp_row:active {
+	background: var(--apple_fill);
+}
+.stamp_row_text {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	min-width: 0;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+.stamp_row_name {
+	font-weight: 600;
+}
+.stamp_row_value {
+	color: var(--apple_label_secondary, var(--apple_label));
+}
+#stamp_dialog_body .field {
+	margin-top: 1rem;
+}
+body #stamp_list .stamp_row {
+	justify-content: flex-start;
+	text-align: left;
+}
+body #stamp_list .stamp_row_text {
+	align-items: flex-start;
+	text-align: left;
+}
+/* 파일 고르기(js/common.js enhance_file_inputs): 브랜드 색 알약 버튼 + 고른 파일 이름.
+   진짜 입력칸은 버튼 위에 투명하게 겹쳐 있어 누르는 곳이 곧 입력칸입니다. */
+body .file_pick {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem 0.75rem;
+	min-width: 0;
+}
+body .file_pick_button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 2.75rem;
+	padding: 0.5rem 1.25rem;
+	border-radius: 9999px;
+	background: var(--apple_tint_bg);
+	color: var(--apple_on_tint);
+	font-weight: 600;
+	white-space: nowrap;
+}
+body .file_pick input[type="file"] {
+	position: absolute;
+	inset: auto;
+	width: 1px;
+	height: 1px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	opacity: 0;
+}
+body .file_pick {
+	position: relative;
+}
+/* 입력칸을 버튼 자리 전체에 겹칩니다(버튼이 첫 칸이라 왼쪽 위 기준). */
+body .file_pick input[type="file"] {
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+	min-height: 2.75rem;
+	cursor: pointer;
+}
+body .file_pick:focus-within .file_pick_button {
+	outline: 3px solid var(--apple_accent);
+	outline-offset: 2px;
+}
+body .file_pick:active .file_pick_button {
+	background: var(--qr_theme_tint_strong);
+}
+body .file_pick_name {
+	min-width: 0;
+	color: var(--apple_label_secondary, var(--apple_label));
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+/* hidden 속성은 언제나 숨깁니다(다른 display 규칙이 이겨서 숨긴 파일 칸이 보이던 문제). */
+[hidden] {
+	display: none !important;
+}
+/* 조작 버튼 줄은 화면 아래에 붙이지 않고 제자리에 둡니다.
+   버튼이 여러 개면 붙어 있는 줄이 화면 절반을 가려 스캔 방식·입력칸이 안 보였습니다(WCAG 2.4.11). */
+body .button_row {
+	position: static;
+}
+/* 선 아이콘(24×24, 획 기반): 내 정보·현장 도구·출석 관리 목록의 브랜드 색 아이콘 칸 */
+.ios_line {
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+/* iOS 뒤로 단추: 브랜드 색 꺾쇠(‹) + 이전 화면 이름 */
+body .settings_back::before {
+	content: "";
+	display: inline-block;
+	flex: none;
+	width: 0.75rem;
+	height: 0.75rem;
+	margin-right: 0.25rem;
+	border-left: 3px solid currentColor;
+	border-bottom: 3px solid currentColor;
+	transform: rotate(45deg);
+}
+/* 아이콘이 있는 줄의 구분선은 iOS처럼 글자 시작점부터 긋습니다(여백 1rem + 아이콘 + 간격). */
+body .settings_item:has(.settings_item_icon)::after {
+	left: calc(1rem + 1.875rem + 0.75rem);
+}
+/* 파일 고르기 버튼: 좁은 화면·큰 글자에서는 줄을 바꿔 넘치지 않게 합니다. */
+body .file_pick_button {
+	max-width: 100%;
+	white-space: normal;
+	text-align: center;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}

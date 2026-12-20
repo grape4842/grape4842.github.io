@@ -383,6 +383,11 @@
 		if (!text) {
 			return { kind: "empty", token: "", place_id: "" };
 		}
+		/* 서버가 만드는 장소 QR 형식: QRCHECK:PLACE:<장소 토큰>[:분 코드] */
+		var server_place = /^QRCHECK:PLACE:([A-Za-z0-9_-]{1,64})(?::(\d+))?$/i.exec(text);
+		if (server_place) {
+			return { kind: "place", token: "", place_id: server_place[1] };
+		}
 		if (text.toLowerCase().indexOf("ffwpu-place:") === 0) {
 			return { kind: "place", token: "", place_id: text.slice(12).trim() };
 		}
@@ -497,6 +502,33 @@
 		});
 	}
 
+	/* 장소 QR은 예배 시작 30분 전부터 끝날 때까지만 출석으로 인정합니다(서버 pass.ts 와 같은 규칙).
+	   시연 행사에는 끝 시각이 없어 시작 후 2시간을 예배 시간으로 봅니다. 시작 시각이 없는 행사는 막지 않습니다.
+	   출석 가능하면 빈 문자열, 아니면 안내 문구를 돌려줍니다. */
+	var place_qr_open_before_min = 30;
+	var place_qr_demo_length_min = 120;
+
+	function place_qr_closed_message(event_id, now) {
+		var aux = typeof load_admin_aux === "function" ? load_admin_aux() : {};
+		var event_item = (Array.isArray(aux.events) ? aux.events : []).find(function (item) { return item.id === event_id; });
+		if (!event_item || !/^\d{1,2}:\d{2}$/.test(event_item.time || "")) {
+			return "";
+		}
+		var today_key = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+		var is_today = event_item.repeat === "weekly"
+			? (event_item.weekdays || []).indexOf(now.getDay()) !== -1 && event_item.date <= today_key
+				&& (!event_item.repeat_until || today_key <= event_item.repeat_until)
+			: event_item.date === today_key;
+		var parts = event_item.time.split(":");
+		var start_min = Number(parts[0]) * 60 + Number(parts[1]);
+		var now_min = now.getHours() * 60 + now.getMinutes();
+		if (is_today && now_min >= start_min - place_qr_open_before_min && now_min <= start_min + place_qr_demo_length_min) {
+			return "";
+		}
+		return "예배 시간이 아닙니다. 「" + event_item.name + "」은 " + event_item.time
+			+ " 시작이며, 30분 전부터 장소 QR로 출석할 수 있습니다.";
+	}
+
 	function process_qr_text(raw_text) {
 		var parsed = parse_qr_text(raw_text);
 		var mode = current_scan_mode();
@@ -506,7 +538,7 @@
 		}
 		if (mode === "place") {
 			if (parsed.kind !== "place" || !parsed.place_id) {
-				show_result({ status: "error", visitor: null }, "장소 QR 방식입니다. place:로 시작하는 장소 QR을 비춰 주세요.");
+				show_result({ status: "error", visitor: null }, "장소 QR 방식입니다. 예배당에 붙은 장소 QR을 비춰 주세요.");
 				return Promise.resolve();
 			}
 			if (!demo_select.value) {
@@ -520,6 +552,11 @@
 			if (event_id !== event_select.value) {
 				event_select.value = event_id;
 				update_event_fixed_note();
+			}
+			var closed_message = place_qr_closed_message(event_id, new Date());
+			if (closed_message) {
+				show_result({ status: "error", visitor: null }, closed_message);
+				return Promise.resolve();
 			}
 			return submit_check_in(demo_select.value, event_id, parsed.place_id);
 		}

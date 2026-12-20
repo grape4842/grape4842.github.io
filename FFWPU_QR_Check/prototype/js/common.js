@@ -99,7 +99,7 @@ var i18n = {
 		"home_settings_desc": "언어, 글자 크기, 화면 모드를 바꿉니다.",
 		"home_field": "현장 도구",
 		"home_field_desc": "고정 장소 QR과 큰 글씨 안내를 확인합니다.",
-		"visitor_lead": "예배당 입구에서 아래 QR을 보여 주세요. QR에는 개인정보가 담기지 않고 출석 확인용 토큰만 들어 있습니다.",
+		"visitor_lead": "예배당 입구에서 위 QR을 보여 주세요. QR에는 개인정보가 담기지 않고 출석 확인용 토큰만 들어 있습니다.",
 		"visitor_select": "데모 패스 선택",
 		"visitor_stamps": "출석 달력",
 		"visitor_stamps_desc": "출석한 날에 도장이 찍혀 있습니다.",
@@ -276,7 +276,7 @@ var i18n = {
 		"home_settings_desc": "Change language, text size, and display mode.",
 		"home_field": "Field tools",
 		"home_field_desc": "Place QR and large-text guidance.",
-		"visitor_lead": "Please show the QR below at the entrance. It contains only an attendance token, no personal information.",
+		"visitor_lead": "Please show the QR above at the entrance. It contains only an attendance token, no personal information.",
 		"visitor_select": "Choose a demo pass",
 		"visitor_stamps": "Attendance calendar",
 		"visitor_stamps_desc": "Days you attended are stamped.",
@@ -453,7 +453,7 @@ var i18n = {
 		"home_settings_desc": "言語、文字サイズ、画面モードを変更します。",
 		"home_field": "現場ツール",
 		"home_field_desc": "固定場所QR、キオスク、電話番号チェックイン、大きな文字案内を確認します。",
-		"visitor_lead": "入口で下のQRを見せてください。QRには個人情報なしで出席トークンだけが入っています。",
+		"visitor_lead": "入口で上のQRを見せてください。QRには個人情報なしで出席トークンだけが入っています。",
 		"visitor_select": "デモパス選択",
 		"visitor_stamps": "出席スタンプ",
 		"visitor_stamps_desc": "最近の出席をスタンプで表示します。",
@@ -630,7 +630,7 @@ var i18n = {
 		"home_settings_desc": "變更語言、文字大小與顯示模式。",
 		"home_field": "現場工具",
 		"home_field_desc": "固定地點 QR、自助機、電話號碼簽到與大字指引。",
-		"visitor_lead": "請在入口出示下方 QR。QR 只含出席權杖，不含個人資料。",
+		"visitor_lead": "請在入口出示上方 QR。QR 只含出席權杖，不含個人資料。",
 		"visitor_select": "選擇示範通行證",
 		"visitor_stamps": "出席月曆",
 		"visitor_stamps_desc": "出席的日子會蓋上印章。",
@@ -807,7 +807,7 @@ var i18n = {
 		"home_settings_desc": "更改语言、文字大小与显示模式。",
 		"home_field": "现场工具",
 		"home_field_desc": "固定地点 QR、自助机、电话号码签到与大字指引。",
-		"visitor_lead": "请在入口出示下方 QR。QR 只含出席令牌，不含个人信息。",
+		"visitor_lead": "请在入口出示上方 QR。QR 只含出席令牌，不含个人信息。",
 		"visitor_select": "选择演示通行证",
 		"visitor_stamps": "出席日历",
 		"visitor_stamps_desc": "出席的日子会盖上印章。",
@@ -984,7 +984,7 @@ var i18n = {
 		"home_settings_desc": "Palitan ang wika, laki ng teksto, at display mode.",
 		"home_field": "Mga field tool",
 		"home_field_desc": "Place QR at malaking teksto na gabay.",
-		"visitor_lead": "Ipakita ang QR sa ibaba sa pasukan. Token lang ito para sa attendance, walang personal na impormasyon.",
+		"visitor_lead": "Ipakita ang QR sa itaas sa pasukan. Token lang ito para sa attendance, walang personal na impormasyon.",
 		"visitor_select": "Pumili ng demo pass",
 		"visitor_stamps": "Kalendaryo ng attendance",
 		"visitor_stamps_desc": "May stamp ang mga araw na dumalo ka.",
@@ -1090,31 +1090,31 @@ function t(key, vars) {
 /* 글꼴 목록: 설정 화면과 실제 적용이 모두 이 목록 하나를 씁니다.
    글꼴 파일(@font-face)은 저장소 root/font.css에 있고, 고른 글꼴만 받습니다.
    ud: 언어별 기본(한국어 KoddiUD, 일본어 BIZ UD)이라 따로 덮지 않습니다.
-   size_mb: 처음 고를 때 받는 대략의 파일 크기(보통 굵기 기준). */
+   size_mb: 처음 고를 때 받는 대략의 파일 크기(보통 굵기, WOFF2 기준). */
 var font_family_fallback = '"KoddiUDOnGothic", "Pretendard Variable"';
 var font_family_catalog = [
 	{ id: "system", group: "basic", label_key: "font_family_system", stack: 'system-ui, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif' },
 	{ id: "ud", group: "basic", label_key: "settings_font_ud", stack: "" },
 	{ id: "pretendard", group: "korean", label: "Pretendard", stack: '"Pretendard Variable"' },
 	{ id: "pretendard_gov", group: "korean", label: "Pretendard GOV", stack: '"PretendardGOV Variable"', size_mb: 5.4 },
-	{ id: "nanum_barun", group: "korean", label: "나눔바른고딕", stack: '"NanumBarunGothic"', size_mb: 2.3 },
-	{ id: "spoqa", group: "korean", label: "Spoqa Han Sans Neo", stack: '"Spoqa Han Sans Neo"', size_mb: 24 },
-	{ id: "s_core_dream", group: "korean", label: "에스코어 드림", stack: '"S-Core Dream"', size_mb: 0.7 },
-	{ id: "kopub_dotum", group: "korean", label: "KoPub 돋움", stack: '"KoPubWorld Dotum"', size_mb: 5.2 },
-	{ id: "kopub_batang", group: "korean", label: "KoPub 바탕", stack: '"KoPubWorld Batang"', serif: true, size_mb: 5.2 },
-	{ id: "chosun_gulim", group: "korean", label: "조선가는고딕", stack: '"Chosun Gulim Thin"', size_mb: 2.7 },
-	{ id: "chosun_gothic", group: "korean", label: "조선견고딕", stack: '"Chosun Gothic Bold"', size_mb: 3.9 },
-	{ id: "chosun_shin_myeongjo", group: "korean", label: "조선신명조", stack: '"Chosun Shin Myeongjo"', serif: true, size_mb: 7.8 },
-	{ id: "chosun_bold_myeongjo", group: "korean", label: "조선굵은명조", stack: '"Chosun Bold Myeongjo"', serif: true, size_mb: 7.1 },
-	{ id: "chosun_gungseo", group: "korean", label: "조선궁서체", stack: '"Chosun Gungseo"', serif: true, size_mb: 9.3 },
-	{ id: "chosun_centennial", group: "korean", label: "조선100년체", stack: '"Chosun Centennial"', serif: true, size_mb: 5.1 },
+	{ id: "nanum_barun", group: "korean", label: "나눔바른고딕", stack: '"NanumBarunGothic"', size_mb: 1.3 },
+	{ id: "spoqa", group: "korean", label: "Spoqa Han Sans Neo", stack: '"Spoqa Han Sans Neo"', size_mb: 8.5 },
+	{ id: "s_core_dream", group: "korean", label: "에스코어 드림", stack: '"S-Core Dream"', size_mb: 0.2 },
+	{ id: "kopub_dotum", group: "korean", label: "KoPub 돋움", stack: '"KoPubWorld Dotum"', size_mb: 1.7 },
+	{ id: "kopub_batang", group: "korean", label: "KoPub 바탕", stack: '"KoPubWorld Batang"', serif: true, size_mb: 2.7 },
+	{ id: "chosun_gulim", group: "korean", label: "조선가는고딕", stack: '"Chosun Gulim Thin"', size_mb: 0.8 },
+	{ id: "chosun_gothic", group: "korean", label: "조선견고딕", stack: '"Chosun Gothic Bold"', size_mb: 1.2 },
+	{ id: "chosun_shin_myeongjo", group: "korean", label: "조선신명조", stack: '"Chosun Shin Myeongjo"', serif: true, size_mb: 1.6 },
+	{ id: "chosun_bold_myeongjo", group: "korean", label: "조선굵은명조", stack: '"Chosun Bold Myeongjo"', serif: true, size_mb: 1.6 },
+	{ id: "chosun_gungseo", group: "korean", label: "조선궁서체", stack: '"Chosun Gungseo"', serif: true, size_mb: 2.2 },
+	{ id: "chosun_centennial", group: "korean", label: "조선100년체", stack: '"Chosun Centennial"', serif: true, size_mb: 1.1 },
 	{ id: "inter", group: "latin", label: "Inter", stack: '"Inter Variable"' },
 	{ id: "roboto", group: "latin", label: "Roboto", stack: '"Roboto"' },
 	{ id: "google_sans", group: "latin", label: "Google Sans", stack: '"Google Sans"' },
-	{ id: "biz_ud_pgothic", group: "japanese", label: "BIZ UDPゴシック", stack: '"BIZ-UDPGothic"', size_mb: 4.7 },
-	{ id: "biz_ud_gothic", group: "japanese", label: "BIZ UDゴシック", stack: '"BIZ-UDGothic"', size_mb: 4.7 },
-	{ id: "biz_ud_pmincho", group: "japanese", label: "BIZ UDP明朝", stack: '"BIZ-UDPMincho"', serif: true, size_mb: 6.2 },
-	{ id: "biz_ud_mincho", group: "japanese", label: "BIZ UD明朝", stack: '"BIZ-UDMincho"', serif: true, size_mb: 6.2 }
+	{ id: "biz_ud_pgothic", group: "japanese", label: "BIZ UDPゴシック", stack: '"BIZ-UDPGothic"', size_mb: 2.1 },
+	{ id: "biz_ud_gothic", group: "japanese", label: "BIZ UDゴシック", stack: '"BIZ-UDGothic"', size_mb: 2.1 },
+	{ id: "biz_ud_pmincho", group: "japanese", label: "BIZ UDP明朝", stack: '"BIZ-UDPMincho"', serif: true, size_mb: 2.8 },
+	{ id: "biz_ud_mincho", group: "japanese", label: "BIZ UD明朝", stack: '"BIZ-UDMincho"', serif: true, size_mb: 2.8 }
 ];
 var font_family_groups = ["basic", "korean", "latin", "japanese"];
 
@@ -1207,12 +1207,35 @@ function apply_prefs(prefs) {
 	for (var j = 0; j < org_nodes.length; j++) {
 		org_nodes[j].textContent = app_config.organization_name;
 	}
+	fill_church_contact();
 	/* 천력 표시 자리: <p data-cheonryeok></p>에 오늘 천력을 채웁니다. */
 	var cheon_nodes = document.querySelectorAll("[data-cheonryeok]");
 	for (var c = 0; c < cheon_nodes.length; c++) {
 		var cheon = format_cheonryeok(new Date());
 		cheon_nodes[c].textContent = cheon ? t("cheonryeok_today", { date: cheon }) : "";
 		cheon_nodes[c].hidden = !cheon;
+	}
+}
+
+/* 교회 연락처 자리(data-church-contact): config.js 의 church_contact_* 로 채웁니다.
+   전화·메일은 눌러서 바로 걸거나 보낼 수 있는 링크로 만들고, 값이 없으면 줄을 숨깁니다. */
+function fill_church_contact() {
+	var nodes = document.querySelectorAll("[data-church-contact]");
+	for (var i = 0; i < nodes.length; i++) {
+		var kind = nodes[i].getAttribute("data-church-contact");
+		var value = String(app_config["church_contact_" + kind] || "").trim();
+		var row = nodes[i].closest("[data-church-contact-row]");
+		if (row) row.hidden = !value;
+		if (!value) continue;
+		if (kind === "phone" || kind === "email") {
+			var link = document.createElement("a");
+			link.href = (kind === "phone" ? "tel:" + value.replace(/[^0-9+]/g, "") : "mailto:" + value);
+			link.textContent = value;
+			nodes[i].textContent = "";
+			nodes[i].appendChild(link);
+		} else {
+			nodes[i].textContent = value;
+		}
 	}
 }
 
@@ -1266,6 +1289,51 @@ if (document.body) {
 		announcer_node(false);
 		announcer_node(true);
 	});
+}
+
+/* ---------- 파일 고르기 칸을 iOS 버튼 모양으로 ----------
+   브라우저 기본 모양('파일 선택 | 선택된 파일 없음') 대신 브랜드 색 버튼 하나와 고른 파일 이름을 보여 줍니다.
+   실제 <input type="file"> 은 버튼 위에 투명하게 겹쳐 두어 터치·키보드·VoiceOver 가 그대로 그 칸을 누릅니다.
+   새로 만든 칸은 enhance_file_inputs(그 칸을 담은 요소) 로 한 번 더 부르면 됩니다. */
+function file_pick_button_text(input) {
+	var accept = String(input.getAttribute("accept") || "").toLowerCase();
+	if (accept.indexOf("csv") !== -1) return "CSV 파일 고르기";
+	if (accept.indexOf("image") !== -1 || /\.(png|svg|jpe?g)/.test(accept)) return "사진 고르기";
+	return "파일 고르기";
+}
+
+function enhance_file_inputs(root) {
+	var inputs = (root || document).querySelectorAll("input[type='file']:not([data-file-pick]):not([hidden])");
+	for (var i = 0; i < inputs.length; i++) {
+		(function (input) {
+			input.setAttribute("data-file-pick", "");
+			var wrap = document.createElement("span");
+			wrap.className = "file_pick";
+			var face = document.createElement("span");
+			face.className = "file_pick_button";
+			face.setAttribute("aria-hidden", "true");
+			face.textContent = file_pick_button_text(input);
+			var name = document.createElement("span");
+			name.className = "file_pick_name";
+			name.textContent = "고른 파일 없음";
+			input.parentNode.insertBefore(wrap, input);
+			wrap.appendChild(face);
+			wrap.appendChild(input);
+			wrap.appendChild(name);
+			var show_name = function () {
+				var file = input.files && input.files[0];
+				name.textContent = file ? file.name : "고른 파일 없음";
+			};
+			input.addEventListener("change", show_name);
+			if (input.form) input.form.addEventListener("reset", function () { window.setTimeout(show_name, 0); });
+		})(inputs[i]);
+	}
+}
+
+if (document.readyState === "loading") {
+	document.addEventListener("DOMContentLoaded", function () { enhance_file_inputs(document); });
+} else {
+	enhance_file_inputs(document);
 }
 
 /* ---------- 관리자 보조 설정 읽기 ----------

@@ -1895,73 +1895,131 @@
 		reader.addEventListener("error", function () { set_status("그림을 읽지 못했습니다. 다른 파일로 다시 시도해 주세요."); });
 		reader.readAsDataURL(file);
 	}
+	/* 도장 목록: iOS 설정 앱처럼 한 줄(도장 그림 + 이름 + ›)씩 보여 주고,
+	   줄을 누르면 도장 고치기 시트(stamp_dialog)에서 이름·로고·그림을 바꿉니다. */
+	var stamp_dialog = document.getElementById("stamp_dialog");
+	var editing_stamp_id = "";
+
 	function render_stamps() {
 		fill_stamp_options(document.getElementById("event_stamp"), document.getElementById("event_stamp").value);
 		var list = document.getElementById("stamp_list");
 		if (!list) return;
 		list.innerHTML = "";
 		aux.stamps.forEach(function (stamp, index) {
-			var item = el("li", "admin_list_item stamp_admin_item");
-			var head = el("div", "stamp_head");
-			head.appendChild(stamp_preview(stamp));
-			head.appendChild(el("p", "admin_list_title", stamp.name + (index === 0 ? " (기본 도장)" : "")));
-			item.appendChild(head);
-			var grid = el("div", "filter_grid");
-			function field(label_text, control) {
-				var wrap = el("div", "field");
-				var label = el("label", "", label_text);
-				label.htmlFor = control.id;
-				wrap.appendChild(label); wrap.appendChild(control);
-				return wrap;
-			}
-			var name_input = el("input"); name_input.id = "stamp_name_" + stamp.id; name_input.value = stamp.name;
-			name_input.addEventListener("change", function () {
-				stamp.name = name_input.value.trim() || stamp_logo_of(stamp.logo_id).name;
-				save_aux(); log_admin("stamp.update", stamp.name); render_stamps(); render_events();
-				set_status("도장 이름을 저장했습니다.");
-			});
-			grid.appendChild(field("이름", name_input));
-			var logo_select = el("select"); logo_select.id = "stamp_logo_" + stamp.id;
-			fill_logo_options(logo_select, stamp.logo_id);
-			logo_select.addEventListener("change", function () {
-				stamp.logo_id = logo_select.value; stamp.image_url = "";
-				save_aux(); log_admin("stamp.update", stamp.name); render_stamps(); render_events();
-			});
-			grid.appendChild(field("로고", logo_select));
-			var file_input = el("input"); file_input.type = "file"; file_input.id = "stamp_file_" + stamp.id;
-			file_input.accept = "image/png,image/svg+xml,.png,.svg";
-			file_input.addEventListener("change", function () {
-				var file = file_input.files && file_input.files[0];
-				read_image_file(file, 300 * 1024, function (data_url) {
-					if (!data_url) return;
-					stamp.image_url = data_url; save_aux();
-					log_admin("stamp.update", stamp.name + " 그림");
-					render_stamps(); render_events();
-					set_status("「" + stamp.name + "」 도장 그림을 저장했습니다.");
-				});
-				file_input.value = "";
-			});
-			grid.appendChild(field(stamp.image_url ? "그림 바꾸기" : "그림 올리기", file_input));
-			item.appendChild(grid);
-			if (stamp.image_url) {
-				item.appendChild(make_button("그림 삭제", "row_button", stamp.name + " 그림 삭제", function () {
-					stamp.image_url = ""; save_aux(); log_admin("stamp.update", stamp.name + " 그림 삭제");
-					render_stamps(); render_events(); set_status("올린 그림을 지웠습니다. 고른 로고로 찍힙니다.");
-				}));
-			}
-			if (aux.stamps.length > 1) {
-				item.appendChild(make_button("도장 삭제", "row_button row_button_danger", stamp.name + " 도장 삭제", function (event) {
-					ask_confirm("「" + stamp.name + "」 도장을 삭제할까요? 이 도장을 정한 행사는 도장 미지정이 됩니다.", "도장 삭제하기", event.currentTarget, function () {
-						aux.stamps = aux.stamps.filter(function (item2) { return item2.id !== stamp.id; });
-						aux.events.forEach(function (event_item) { if (event_item.stamp_id === stamp.id) event_item.stamp_id = ""; });
-						save_aux(); sync_events_to_store(); log_admin("stamp.delete", stamp.name);
-						render_stamps(); render_events(); set_status("「" + stamp.name + "」 도장을 삭제했습니다.");
-					});
-				}));
-			}
+			var item = el("li", "stamp_admin_item");
+			var row = el("button", "stamp_row");
+			row.type = "button";
+			row.id = "stamp_row_" + stamp.id;
+			row.setAttribute("aria-haspopup", "dialog");
+			row.appendChild(stamp_preview(stamp));
+			var text = el("span", "stamp_row_text");
+			text.appendChild(el("span", "stamp_row_name", stamp.name));
+			text.appendChild(el("span", "stamp_row_value", (index === 0 ? "기본 도장 · " : "") + (stamp.image_url ? "올린 그림" : stamp_logo_of(stamp.logo_id).name)));
+			row.appendChild(text);
+			var chevron = el("span", "settings_chevron", "›");
+			chevron.setAttribute("aria-hidden", "true");
+			row.appendChild(chevron);
+			row.addEventListener("click", function () { open_stamp_editor(stamp.id, row); });
+			item.appendChild(row);
 			list.appendChild(item);
 		});
+		if (stamp_dialog && stamp_dialog.open && editing_stamp_id) fill_stamp_editor(editing_stamp_id);
 	}
+
+	function stamp_changed(stamp, message) {
+		save_aux(); log_admin("stamp.update", stamp.name);
+		render_stamps(); render_events();
+		if (message) set_status(message);
+	}
+
+	function fill_stamp_editor(stamp_id) {
+		var index = aux.stamps.findIndex(function (item) { return item.id === stamp_id; });
+		var stamp = aux.stamps[index];
+		var body = document.getElementById("stamp_dialog_body");
+		if (!stamp || !body) return;
+		body.innerHTML = "";
+		var head = el("div", "stamp_head");
+		head.appendChild(stamp_preview(stamp));
+		head.appendChild(el("p", "admin_list_title", stamp.name + (index === 0 ? " (기본 도장)" : "")));
+		body.appendChild(head);
+		function field(label_text, control) {
+			var wrap = el("div", "field");
+			var label = el("label", "", label_text);
+			label.htmlFor = control.id;
+			wrap.appendChild(label); wrap.appendChild(control);
+			return wrap;
+		}
+		var name_input = el("input"); name_input.id = "stamp_edit_name"; name_input.value = stamp.name;
+		name_input.maxLength = 30;
+		name_input.addEventListener("change", function () {
+			stamp.name = name_input.value.trim() || stamp_logo_of(stamp.logo_id).name;
+			stamp_changed(stamp, "도장 이름을 저장했습니다.");
+		});
+		body.appendChild(field("이름", name_input));
+		var logo_select = el("select"); logo_select.id = "stamp_edit_logo";
+		fill_logo_options(logo_select, stamp.logo_id);
+		logo_select.addEventListener("change", function () {
+			stamp.logo_id = logo_select.value; stamp.image_url = "";
+			stamp_changed(stamp, "도장 로고를 바꿨습니다.");
+		});
+		body.appendChild(field("로고", logo_select));
+		var file_input = el("input"); file_input.type = "file"; file_input.id = "stamp_edit_file";
+		file_input.accept = "image/png,image/svg+xml,.png,.svg";
+		file_input.addEventListener("change", function () {
+			var file = file_input.files && file_input.files[0];
+			read_image_file(file, 300 * 1024, function (data_url) {
+				if (!data_url) return;
+				stamp.image_url = data_url;
+				stamp_changed(stamp, "「" + stamp.name + "」 도장 그림을 저장했습니다.");
+			});
+		});
+		var file_field = field(stamp.image_url ? "그림 바꾸기 (PNG·SVG)" : "그림 올리기 (PNG·SVG)", file_input);
+		body.appendChild(file_field);
+		if (typeof enhance_file_inputs === "function") enhance_file_inputs(file_field);
+		var actions = el("div", "inline_button_row");
+		if (stamp.image_url) {
+			actions.appendChild(make_button("그림 삭제", "secondary_button", stamp.name + " 그림 삭제", function () {
+				stamp.image_url = "";
+				stamp_changed(stamp, "올린 그림을 지웠습니다. 고른 로고로 찍힙니다.");
+			}));
+		}
+		if (aux.stamps.length > 1) {
+			actions.appendChild(make_button("도장 삭제", "danger_button", stamp.name + " 도장 삭제", function () {
+				var row = document.getElementById("stamp_row_" + stamp.id);
+				close_dialog(stamp_dialog);
+				ask_confirm("「" + stamp.name + "」 도장을 삭제할까요? 이 도장을 정한 행사는 도장 미지정이 됩니다.", "도장 삭제하기", row, function () {
+					aux.stamps = aux.stamps.filter(function (item2) { return item2.id !== stamp.id; });
+					aux.events.forEach(function (event_item) { if (event_item.stamp_id === stamp.id) event_item.stamp_id = ""; });
+					save_aux(); sync_events_to_store(); log_admin("stamp.delete", stamp.name);
+					render_stamps(); render_events(); set_status("「" + stamp.name + "」 도장을 삭제했습니다.");
+					var list_title = document.getElementById("stamp_list");
+					if (list_title) { var first = list_title.querySelector("button"); if (first) first.focus(); }
+				});
+			}));
+		}
+		if (actions.childNodes.length) body.appendChild(actions);
+	}
+
+	function open_stamp_editor(stamp_id, opener) {
+		if (!stamp_dialog) return;
+		editing_stamp_id = stamp_id;
+		fill_stamp_editor(stamp_id);
+		open_dialog(stamp_dialog, opener);
+	}
+
+	if (stamp_dialog) {
+		document.getElementById("stamp_dialog_close").addEventListener("click", function () {
+			close_dialog(stamp_dialog);
+		});
+		stamp_dialog.addEventListener("close", function () {
+			// 고치는 동안 목록을 다시 그리면 처음 누른 줄이 새 줄로 바뀌므로 아이디로 다시 찾습니다.
+			var row = document.getElementById("stamp_row_" + editing_stamp_id);
+			editing_stamp_id = "";
+			if (row) row.focus();
+			else if (last_opener && document.contains(last_opener)) last_opener.focus();
+		});
+	}
+
 	fill_logo_options(document.getElementById("stamp_logo"), "logo");
 	document.getElementById("stamp_form").addEventListener("submit", function (event) {
 		event.preventDefault();
@@ -1995,7 +2053,8 @@
 			var img = el("img", "season_band_image"); img.src = band.image_url; img.alt = "";
 			preview.appendChild(img);
 		} else if (band.illustration !== "none") {
-			var c = band.illustration_color;
+			/* SVG 문자열에 들어가므로 #RRGGBB 형식만 받습니다(그 밖의 값은 흰색). */
+			var c = /^#[0-9A-Fa-f]{6}$/.test(band.illustration_color || "") ? band.illustration_color : "#FFFFFF";
 			var art = {
 				hills: '<ellipse cx="60" cy="105" rx="90" ry="45" fill="' + c + '" opacity="0.55"/><ellipse cx="260" cy="110" rx="110" ry="50" fill="' + c + '" opacity="0.4"/>',
 				blossom: '<g fill="' + c + '"><circle cx="40" cy="30" r="12"/><circle cx="90" cy="55" r="9"/><circle cx="280" cy="35" r="12"/><circle cx="240" cy="65" r="8"/></g>',

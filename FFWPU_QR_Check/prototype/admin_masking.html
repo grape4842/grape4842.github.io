@@ -2,7 +2,12 @@
 <html lang="ko">
 	<head>
 		<meta charset="utf-8">
+		<!-- 보안 정책(CSP): eval·인라인 스크립트·외부 스크립트를 막고, 필요한 출처(서버 API, Google 로그인, 글꼴 CDN)만 허용합니다.
+		     출처를 추가하면 모든 화면에서 같이 바꿔야 합니다. -->
+		<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://accounts.google.com/gsi/style; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob: https://grape4842.github.io https://*.googleusercontent.com; connect-src 'self' https://ffwpu-qr-check-api.grape4842.workers.dev wss://ffwpu-qr-check-api.grape4842.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<!-- 관리자·현장 화면은 검색엔진에 나오지 않게 합니다. -->
+		<meta name="robots" content="noindex, nofollow">
 		<!-- iOS: 홈 화면에 추가하면 앱처럼 전체 화면으로 열립니다. -->
 		<meta name="apple-mobile-web-app-capable" content="yes">
 		<meta name="mobile-web-app-capable" content="yes">
@@ -35,7 +40,7 @@
 		<main id="main" class="content_width app_main" tabindex="-1">
 			<p><a class="settings_back" href="admin.html">출석 관리</a></p>
 			<h1>개인정보 가리기 옵션</h1>
-			<p class="lead" data-i18n="admin_lead">전화번호는 일부만 보여 줍니다. CSV 파일에도 전화번호는 넣지 않습니다.</p>
+			<p class="lead screen_desc">명단에서 전화번호를 얼마나 가려 보여 줄지 정합니다.</p>
 			<p class="status_line" role="status" data-status></p>
 
 			<div class="admin_tabs" role="tablist" aria-label="관리 기능 구분">
@@ -609,6 +614,15 @@
 					<button type="button" class="secondary_button" id="edit_reissue_button">QR 다시 발급하기</button>
 				</div>
 			</form>
+		</dialog>
+
+		<!-- 도장 고치기 시트: 도장 목록의 줄을 누르면 열립니다(js/admin.js open_stamp_editor). -->
+		<dialog id="stamp_dialog" class="admin_dialog" aria-labelledby="stamp_dialog_title">
+			<h2 id="stamp_dialog_title">도장 고치기</h2>
+			<div id="stamp_dialog_body"></div>
+			<div class="inline_button_row">
+				<button type="button" class="secondary_button" id="stamp_dialog_close">완료</button>
+			</div>
 		</dialog>
 
 		<dialog id="confirm_dialog" class="admin_dialog" aria-labelledby="confirm_dialog_title" aria-describedby="confirm_message">

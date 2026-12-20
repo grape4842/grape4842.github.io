@@ -224,3 +224,20 @@ export async function read_json_body<T extends Record<string, unknown>>(request:
     throw new ApiError(400, "INVALID_JSON", "요청 본문을 해석할 수 없습니다.");
   }
 }
+
+/** 성공·실패와 상관없이 요청마다 세는 제한(본인 등록처럼 맞혀야 할 답이 없는 요청용).
+ *  창(window_ms) 안에 max_attempts 를 넘으면 lock_ms 동안 막습니다. */
+export async function count_rate_request(db: D1Database, key: string, policy: RateLimitPolicy): Promise<void> {
+  await assert_rate_limit(db, key, policy);
+  await record_rate_failure(db, key, policy);
+}
+
+/** 자동화 도구·크롤러가 흔히 쓰는 User-Agent. 정상 앱·브라우저는 해당하지 않습니다.
+ *  (속이기 쉬운 값이라 1차 거름망일 뿐이고, 실제 방어는 속도 제한·기기 인증이 맡습니다.) */
+const BOT_USER_AGENT = /(curl|wget|python-requests|python-urllib|aiohttp|httpx|go-http-client|java\/|okhttp\/[0-2]\.|libwww-perl|scrapy|httpclient|node-fetch|axios\/|postmanruntime|insomnia|headlesschrome|phantomjs|selenium|puppeteer|playwright|crawler|spider|bot\b|gptbot|ccbot|claudebot|bytespider|petalbot|semrush|ahrefs|mj12bot|dotbot|masscan|zgrab|nikto|sqlmap|nmap)/i;
+
+export function is_bot_user_agent(request: Request): boolean {
+  const ua = request.headers.get("User-Agent") ?? "";
+  if (!ua.trim()) return true;
+  return BOT_USER_AGENT.test(ua);
+}

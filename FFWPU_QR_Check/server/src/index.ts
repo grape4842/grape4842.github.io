@@ -4,6 +4,7 @@ import { handle_account_routes, handle_login_routes } from "./routes/admin_auth"
 import { handle_pass } from "./routes/pass";
 import { handle_public_auth } from "./routes/public_auth";
 import { handle_scanner } from "./routes/scanner";
+import { get_client_key, is_bot_user_agent } from "./security";
 import { ApiError, type Env } from "./types";
 
 export { AttendanceHub };
@@ -42,6 +43,26 @@ function apply_security_headers(response: Response, origin: string | null, allow
   });
 }
 
+/** 봇·자동화 도구 1차 차단과 서버 전체 속도 제한.
+ *  - 상태 확인(/api/health)은 감시 도구가 쓰도록 열어 둡니다.
+ *  - 속도 제한은 IP 원문 대신 하루 단위 해시(get_client_key)로 셉니다. */
+async function block_automated_request(request: Request, env: Env, path: string): Promise<Response | null> {
+  if (path === "/api/health") return null;
+  if (is_bot_user_agent(request)) {
+    return Response.json({ error: "AUTOMATED_CLIENT_BLOCKED", message: "자동화된 요청은 받지 않습니다." }, { status: 403 });
+  }
+  const is_write = request.method !== "GET" && request.method !== "HEAD";
+  const limiter = is_write ? env.WRITE_RATE_LIMITER : env.API_RATE_LIMITER;
+  if (!limiter) return null;
+  const key = (is_write ? "w:" : "r:") + (await get_client_key(request, env));
+  const { success } = await limiter.limit({ key });
+  if (success) return null;
+  return Response.json(
+    { error: "RATE_LIMITED", message: "요청이 너무 많습니다. 1분 뒤 다시 시도해 주세요.", retry_after_seconds: 60 },
+    { status: 429, headers: { "Retry-After": "60" } },
+  );
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const origin = request.headers.get("Origin");
@@ -68,6 +89,18 @@ export default {
 
     const url = new URL(request.url);
     const path = url.pathname;
+
+    // 검색엔진·크롤러는 API 를 수집하지 않게 합니다.
+    if (path === "/robots.txt") {
+      return apply_security_headers(
+        new Response("User-agent: *\nDisallow: /\n", { headers: { "Content-Type": "text/plain; charset=utf-8" } }),
+        origin,
+        allowed,
+      );
+    }
+
+    const blocked = await block_automated_request(request, env, path);
+    if (blocked) return apply_security_headers(blocked, origin, allowed);
 
     // WebSocket 업그레이드 응답은 그대로 반환해야 한다 (Headers 재생성 시 webSocket 속성 유실 방지)
     if (path === "/api/pass/ws") {

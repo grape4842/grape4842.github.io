@@ -11,6 +11,10 @@ export interface Env {
   GOOGLE_CLIENT_ID?: string;
   /** 네이티브 앱(iOS·Android) Google 클라이언트 ID, 쉼표로 구분. ID 토큰의 aud로 함께 받습니다. */
   GOOGLE_NATIVE_CLIENT_IDS?: string;
+  /** 서버 전체 요청 속도 제한(Cloudflare Rate Limiting 바인딩). 없으면 건너뜁니다. */
+  API_RATE_LIMITER?: RateLimit;
+  /** 본인 등록 등 쓰기 요청 전용 속도 제한. 없으면 건너뜁니다. */
+  WRITE_RATE_LIMITER?: RateLimit;
 }
 
 export type LoginMethod = "password" | "passkey" | "google";
