@@ -230,7 +230,8 @@ function render_google_button(container, client_id, on_credential) {
 			shape: "pill",
 			text: "signin_with",
 			locale: document.documentElement.lang || "ko",
-			width: Math.min(400, Math.max(200, container.clientWidth || 320))
+			// Google 버튼 iframe은 안쪽 여백 10px씩을 더 그리므로 그만큼 빼야 오른쪽이 잘리지 않습니다.
+			width: Math.min(400, Math.max(200, (container.clientWidth || 320) - 20))
 		});
 	});
 }
