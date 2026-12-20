@@ -168,6 +168,7 @@
 					if (Array.isArray(parsed.events)) base.events = parsed.events;
 					if (Array.isArray(parsed.places)) base.places = parsed.places.map(rename_demo_place);
 					base.schedule_seeded_v2 = !!parsed.schedule_seeded_v2;
+					base.schedule_seeded_v3 = !!parsed.schedule_seeded_v3;
 					if (Array.isArray(parsed.fields) && parsed.fields.length) base.fields = parsed.fields;
 					if (Array.isArray(parsed.stamps) && parsed.stamps.length) {
 				base.stamps = migrate_saved_stamps(parsed.stamps);
