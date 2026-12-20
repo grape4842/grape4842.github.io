@@ -19,19 +19,11 @@
 		if (my_pass_id && select.querySelector('option[value="' + my_pass_id + '"]')) select.value = my_pass_id;
 	} catch (error) {}
 
-	// 초기 도장은 로고 이미지(img/logo_stamp.svg)이고, 그 외 도장은 기존 5종(seal, sun, heart, star, dove)을 유지합니다.
-	var logo_stamp_src = "img/logo_stamp.svg";
-	var stamp_shapes = {
-		seal: '<g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="20" r="16"/><circle cx="20" cy="20" r="12" stroke-width="1.5"/><path d="M13 20.5 L18 25.5 L27.5 15"/></g>',
-		sun: '<g fill="currentColor"><circle cx="20" cy="20" r="9"/></g>',
-		heart: '<path d="M20 34 C8 25 4 19 4 13 C4 8 8 5 12.5 5 C16 5 18.5 7 20 9.5 C21.5 7 24 5 27.5 5 C32 5 36 8 36 13 C36 19 32 25 20 34 Z" fill="currentColor"/>',
-		star: '<polygon points="20,3 24.7,14.5 37,15.3 27.5,23.2 30.5,35.3 20,28.7 9.5,35.3 12.5,23.2 3,15.3 15.3,14.5" fill="currentColor"/>',
-		dove: '<path d="M5 22 C10 22 13 19 15 15 C16 10 20 7 24 8 C26 6 29 6 31 8 L35 9 L31 11 C31 17 28 24 20 27 L24 33 L19 30 L16 34 L15 28 C10 28 7 26 5 22 Z" fill="currentColor"/>'
-	};
-	var stamp_names = { logo: "기본 도장", seal: "도장", sun: "해", heart: "하트", star: "별", dove: "비둘기" };
-	var chosen_stamp = "logo";
-	try { chosen_stamp = localStorage.getItem("qr_stamp_shape") || "logo"; } catch (error) {}
-	if (chosen_stamp !== "logo" && !stamp_shapes[chosen_stamp]) chosen_stamp = "logo";
+	// 도장 그림은 common.js의 stamp_logo_catalog(가정연합·천일국 로고)에서 고릅니다.
+	var chosen_stamp = stamp_logo_of(read_chosen_stamp()).id;
+	function read_chosen_stamp() {
+		try { return localStorage.getItem("qr_stamp_shape") || "logo"; } catch (error) { return "logo"; }
+	}
 
 	function open_dialog(id) {
 		var dialog = document.getElementById(id);
@@ -42,11 +34,8 @@
 	var cursor = new Date();
 	cursor.setDate(1);
 
-	function stamp_svg(shape) {
-		if (shape === "logo") {
-			return '<img class="stamp_mark stamp_mark_logo" src="' + logo_stamp_src + '" alt="" aria-hidden="true">';
-		}
-		return '<svg class="stamp_mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">' + stamp_shapes[shape] + "</svg>";
+	function stamp_img(id) {
+		return '<img class="stamp_mark stamp_mark_logo" src="' + stamp_logo_of(id).src + '" alt="" aria-hidden="true">';
 	}
 
 	function esc_attr(text) {
@@ -70,20 +59,15 @@
 
 	function stamp_html_for_log(log) {
 		var stamp = admin_stamp_of(log);
-		if (!stamp) return { html: stamp_svg(chosen_stamp), name: "" };
-		if (stamp.image_url) {
+		if (!stamp) return { html: stamp_img(chosen_stamp), name: "" };
+		/* 관리자가 직접 올린 그림만 그대로 쓰고, 예전 기본 그림 경로(FFWPU/img)는 로고 목록으로 바꿉니다. */
+		if (stamp.image_url && !/FFWPU\/img\//.test(stamp.image_url)) {
 			return {
 				html: '<img class="stamp_mark stamp_mark_image" src="' + esc_attr(stamp.image_url) + '" alt="" aria-hidden="true">',
 				name: stamp.name || ""
 			};
 		}
-		var shape = stamp_shapes[stamp.shape] ? stamp.shape : "seal";
-		var color = /^#[0-9A-Fa-f]{6}$/.test(stamp.color_hex || "") ? stamp.color_hex : "";
-		return {
-			html: '<svg class="stamp_mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false"'
-				+ (color ? ' style="color:' + color + '"' : "") + ">" + stamp_shapes[shape] + "</svg>",
-			name: stamp.name || ""
-		};
+		return { html: stamp_img(stamp.logo_id || stamp.shape), name: stamp.name || "" };
 	}
 
 	/* 계절 테마 띠: 관리자가 저장한 season_band를 패스 상단에 표시합니다. */
@@ -151,7 +135,7 @@
 			if (day.getDay() === 0 || day.getDay() === 3) {
 				var key = day.getFullYear() + "-" + String(day.getMonth() + 1).padStart(2, "0") + "-" + String(day.getDate()).padStart(2, "0");
 				if (!dates[key]) {
-					dates[key] = { count: 1, stamp: { html: stamp_svg(chosen_stamp), name: "" } };
+					dates[key] = { count: 1, stamp: { html: stamp_img(chosen_stamp), name: "" } };
 					remaining--;
 				}
 			}
@@ -191,20 +175,24 @@
 		document.getElementById("calendar_table").innerHTML = html;
 	}
 
+	function stamp_label(id) {
+		return id === "logo" ? t("stamp_logo") : stamp_logo_of(id).name;
+	}
+
 	function render_stamp_choice() {
 		var group = document.getElementById("stamp_choice_group");
 		if (!group) return;
-		group.innerHTML = ["logo"].concat(Object.keys(stamp_shapes)).map(function (shape) {
-			return "<label class=\"radio_chip stamp_chip\"><input type=\"radio\" name=\"stamp_shape\" value=\"" + shape + "\""
-				+ (shape === chosen_stamp ? " checked" : "") + ">" + stamp_svg(shape)
-				+ "<span>" + (shape === "logo" ? t("stamp_logo") : stamp_names[shape]) + "</span></label>";
+		group.innerHTML = stamp_logo_catalog.map(function (item) {
+			return "<label class=\"radio_chip stamp_chip\"><input type=\"radio\" name=\"stamp_shape\" value=\"" + item.id + "\""
+				+ (item.id === chosen_stamp ? " checked" : "") + ">" + stamp_img(item.id)
+				+ "<span>" + esc_attr(stamp_label(item.id)) + "</span></label>";
 		}).join("");
 		group.querySelectorAll("input").forEach(function (input) {
 			input.addEventListener("change", function () {
 				chosen_stamp = input.value;
 				localStorage.setItem("qr_stamp_shape", chosen_stamp);
 				render();
-				announce("출석 도장을 " + (chosen_stamp === "logo" ? t("stamp_logo") : stamp_names[chosen_stamp]) + "(으)로 바꿨습니다. 행사 도장이 정해진 날은 그 도장이 찍힙니다.");
+				announce("출석 도장을 " + stamp_label(chosen_stamp) + "(으)로 바꿨습니다. 행사 도장이 정해진 날은 그 도장이 찍힙니다.");
 			});
 		});
 	}
@@ -213,7 +201,7 @@
 		var visitor = get_state().visitors.find(function (v) { return v.id === select.value; });
 		if (!visitor) return;
 		if (document.getElementById("pass_name")) document.getElementById("pass_name").textContent = visitor.name;
-		if (document.getElementById("pass_qr")) draw_qr_with_logo(document.getElementById("pass_qr"), visitor.qr_token, logo_stamp_src);
+		if (document.getElementById("pass_qr")) draw_qr_with_logo(document.getElementById("pass_qr"), visitor.qr_token, stamp_logo_catalog[0].src);
 		var group_label = format_group_label(visitor_profile_value(visitor, "f_group"), visitor_profile_value(visitor, "f_zone"));
 		var blessing_label = visitor_profile_value(visitor, "f_blessing");
 		if (document.getElementById("pass_meta")) document.getElementById("pass_meta").textContent = t("attendance_count", { count: visitor.attendance_count })

@@ -1262,6 +1262,37 @@ var blessing_unnamed = "축복가정";
    이름과 날짜는 표의 표기를 따릅니다. 근거: docs/blessing_timeline.md
    - 새 축복은 이 목록 끝에 ["이름", "YYYY.MM.DD"] 한 줄을 더하면 됩니다.
    - 저장값(= 보이는 이름)은 언어와 상관없이 "이름 (날짜)" 한국어 그대로입니다. */
+/* ---------------------------------------------------------------
+   출석 도장 그림 목록 (식구 도장 고르기·관리자 도장 공통)
+   모두 가정연합·천일국 로고입니다. 첫째 "logo"가 기본 도장입니다.
+   그림을 바꿀 때는 이 목록 한 곳만 고칩니다.
+   --------------------------------------------------------------- */
+var stamp_logo_catalog = [
+	{ id: "logo", name: "천원궁 천승대교회", src: "img/logo_stamp.svg" },
+	{ id: "cheonilguk", name: "천일국", src: "img/stamps/cheonilguk.png" },
+	{ id: "ffwpu", name: "가정연합", src: "img/stamps/ffwpu.svg" },
+	{ id: "ffwpu_purple", name: "가정연합 보라", src: "img/stamps/ffwpu_purple.png" },
+	{ id: "ffwpu_gold_purple", name: "가정연합 금·보라", src: "img/stamps/ffwpu_gold_purple.png" },
+	{ id: "ffwpu_gold", name: "가정연합 금색", src: "img/stamps/ffwpu_gold.png" },
+	{ id: "ffwpu_gold_blue", name: "가정연합 금·파랑", src: "img/stamps/ffwpu_gold_blue.png" },
+	{ id: "ffwpu_blue", name: "가정연합 파랑", src: "img/stamps/ffwpu_blue.png" },
+	{ id: "ffwpu_green", name: "가정연합 초록", src: "img/stamps/ffwpu_green.svg" },
+	{ id: "ffwpu_contrast", name: "가정연합 고대비", src: "img/stamps/ffwpu_contrast.png" }
+];
+
+/* 예전에 저장된 모양 도장(seal·sun·heart·star·dove)을 로고로 이어 줍니다. */
+var stamp_legacy_shapes = {
+	seal: "ffwpu", sun: "ffwpu_gold", heart: "ffwpu_purple", star: "cheonilguk", dove: "ffwpu_blue"
+};
+
+function stamp_logo_of(id) {
+	var key = stamp_legacy_shapes[id] || id;
+	for (var i = 0; i < stamp_logo_catalog.length; i++) {
+		if (stamp_logo_catalog[i].id === key) return stamp_logo_catalog[i];
+	}
+	return stamp_logo_catalog[0];
+}
+
 var blessing_timeline = [
 	["3가정", "1960.04.16"],
 	["36가정", "1961.05.15"],

@@ -69,7 +69,6 @@
 	}
 
 
-	var stamp_shape_labels = { seal: "원형 도장", sun: "해", heart: "하트", star: "별", dove: "비둘기" };
 	var consent_labels = { personal_info: "개인정보", sensitive_info: "민감정보", guardian: "보호자" };
 	var flag_defaults = [
 		{ code: "ko", label: "한국어", file: "KR.svg", enabled: true },
@@ -81,23 +80,44 @@
 	];
 	var flag_files = ["KR.svg", "US.gif", "JP.gif", "TW.svg", "CN.gif", "PH.gif"];
 
-	// 기본 도장: 첫째는 첨부 로고(img/logo_stamp.svg), 나머지는 형제 폴더 FFWPU/img 로고와 원본 모양 도장입니다.
+	// 기본 도장: 모두 가정연합·천일국 로고입니다(common.js stamp_logo_catalog).
+	// 첫째가 기본 도장이고, 나머지는 행사에 정해 줄 수 있는 예시입니다.
 	function default_stamps() {
 		return [
-			{ id: "stamp_logo", name: "천원궁 천승대교회 로고", shape: "seal", color_hex: "#B03A9D", image_url: "img/logo_stamp.svg" },
-			{ id: "stamp_cheonilguk", name: "천일국 로고", shape: "seal", color_hex: "#B03A9D", image_url: "../../FFWPU/img/CHEON-IL-GUK-LOGO_TPurple.png" },
-			{ id: "stamp_cheonwongung", name: "천원궁 로고", shape: "seal", color_hex: "#B03A9D", image_url: "../../FFWPU/img/Cheonwongung_Logo.png" },
-			{ id: "stamp_ffwp", name: "가정연합 로고", shape: "seal", color_hex: "#B03A9D", image_url: "../../FFWPU/img/ffwp-logo.svg" },
-			{ id: "stamp_ffwp_gold", name: "가정연합 로고 (금색)", shape: "seal", color_hex: "#7A3B00", image_url: "../../FFWPU/img/ffwp-logo-transparent-gold.png" },
-			{ id: "stamp_ffwp_purple", name: "가정연합 로고 (보라)", shape: "seal", color_hex: "#B03A9D", image_url: "../../FFWPU/img/ffwp-logo-transparent-purple-gradient.png" },
-			{ id: "stamp_tongil", name: "통일 마크", shape: "seal", color_hex: "#C62828", image_url: "../../FFWPU/img/tongil-mark-red.svg" },
-			{ id: "stamp_ilhwa", name: "일화 로고", shape: "seal", color_hex: "#C62828", image_url: "../../FFWPU/img/ilshinstone-logo-red.png" },
-			{ id: "stamp_seal", name: "동그라미 도장", shape: "seal", color_hex: "#C62828", image_url: "" },
-			{ id: "stamp_sun", name: "주일예배", shape: "sun", color_hex: "#B03A9D", image_url: "" },
-			{ id: "stamp_star", name: "훈독회", shape: "star", color_hex: "#7A3B00", image_url: "" },
-			{ id: "stamp_dove", name: "청년대학부", shape: "dove", color_hex: "#1565C0", image_url: "" },
-			{ id: "stamp_heart", name: "영아부", shape: "heart", color_hex: "#C2185B", image_url: "" }
+			{ id: "stamp_logo", name: "천원궁 천승대교회 로고", logo_id: "logo", image_url: "" },
+			{ id: "stamp_cheonilguk", name: "천일국 로고", logo_id: "cheonilguk", image_url: "" },
+			{ id: "stamp_ffwp", name: "가정연합 로고", logo_id: "ffwpu", image_url: "" },
+			{ id: "stamp_ffwp_gold", name: "가정연합 로고 (금색)", logo_id: "ffwpu_gold", image_url: "" },
+			{ id: "stamp_ffwp_purple", name: "가정연합 로고 (보라)", logo_id: "ffwpu_purple", image_url: "" },
+			{ id: "stamp_sun", name: "주일예배", logo_id: "ffwpu_gold_purple", image_url: "" },
+			{ id: "stamp_star", name: "훈독회", logo_id: "cheonilguk", image_url: "" },
+			{ id: "stamp_dove", name: "청년대학부", logo_id: "ffwpu_blue", image_url: "" },
+			{ id: "stamp_heart", name: "영아부", logo_id: "ffwpu_gold_blue", image_url: "" }
 		];
+	}
+	// 예전 기본 도장 중 가정연합·천일국 로고가 아닌 것(통일 마크·일화·천원궁·동그라미)은 뺍니다.
+	var removed_default_stamp_ids = ["stamp_cheonwongung", "stamp_tongil", "stamp_ilhwa", "stamp_seal"];
+	// 저장된 도장을 새 기준에 맞춥니다: 기본 도장은 로고로, 모양 도장은 로고로 바꿉니다.
+	function migrate_saved_stamps(saved) {
+		var defaults = default_stamps();
+		var list = saved.filter(function (item) {
+			return item && removed_default_stamp_ids.indexOf(item.id) === -1;
+		}).map(function (item) {
+			var preset = defaults.find(function (d) { return d.id === item.id; });
+			var is_old_preset_image = /FFWPU\/img\/|img\/logo_stamp\.svg/.test(item.image_url || "");
+			if (preset && (!item.image_url || is_old_preset_image)) {
+				item.logo_id = preset.logo_id;
+				item.image_url = "";
+			}
+			if (!item.image_url && !item.logo_id) item.logo_id = stamp_logo_of(item.shape).id;
+			delete item.shape;
+			delete item.color_hex;
+			return item;
+		});
+		defaults.forEach(function (item) {
+			if (!list.some(function (saved_item) { return saved_item.id === item.id; })) list.push(item);
+		});
+		return list;
 	}
 	function default_season_band() {
 		return { text: "", color_hex: "#B03A9D", illustration: "hills", illustration_color: "#FFFFFF", image_url: "" };
@@ -144,10 +164,7 @@
 					if (Array.isArray(parsed.places)) base.places = parsed.places;
 					if (Array.isArray(parsed.fields) && parsed.fields.length) base.fields = parsed.fields;
 					if (Array.isArray(parsed.stamps) && parsed.stamps.length) {
-				base.stamps = parsed.stamps;
-				default_stamps().forEach(function (item) {
-					if (!base.stamps.some(function (saved) { return saved.id === item.id; })) base.stamps.push(item);
-				});
+				base.stamps = migrate_saved_stamps(parsed.stamps);
 			}
 					if (parsed.season_band) { for (var bk in base.season_band) if (parsed.season_band[bk] !== undefined) base.season_band[bk] = parsed.season_band[bk]; }
 					if (parsed.app_icon_preset) base.app_icon_preset = parsed.app_icon_preset;
@@ -1772,32 +1789,28 @@
 		select.value = selected || "";
 		if (select.value !== (selected || "")) select.value = "";
 	}
+	function stamp_src(stamp) {
+		return stamp.image_url || stamp_logo_of(stamp.logo_id).src;
+	}
 	function stamp_preview(stamp) {
 		var wrap = el("span", "stamp_preview");
 		wrap.setAttribute("aria-hidden", "true");
-		if (stamp.image_url) {
-			var img = el("img", "stamp_preview_image");
-			img.src = stamp.image_url;
-			img.alt = "";
-			img.width = 56; img.height = 56;
-			wrap.appendChild(img);
-			return wrap;
-		}
-		var color = /^#[0-9A-Fa-f]{6}$/.test(stamp.color_hex || "") ? stamp.color_hex : "#B03A9D";
-		var shapes = {
-			seal: '<g fill="none" stroke="' + color + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="20" r="16"/><circle cx="20" cy="20" r="12" stroke-width="1.5"/><path d="M13 20.5 L18 25.5 L27.5 15"/></g>',
-			sun: '<g fill="' + color + '"><circle cx="20" cy="20" r="9"/></g>',
-			heart: '<path d="M20 34 C8 25 4 19 4 13 C4 8 8 5 12.5 5 C16 5 18.5 7 20 9.5 C21.5 7 24 5 27.5 5 C32 5 36 8 36 13 C36 19 32 25 20 34 Z" fill="' + color + '"/>',
-			star: '<polygon points="20,3 24.7,14.5 37,15.3 27.5,23.2 30.5,35.3 20,28.7 9.5,35.3 12.5,23.2 3,15.3 15.3,14.5" fill="' + color + '"/>',
-			dove: '<path d="M5 22 C10 22 13 19 15 15 C16 10 20 7 24 8 C26 6 29 6 31 8 L35 9 L31 11 C31 17 28 24 20 27 L24 33 L19 30 L16 34 L15 28 C10 28 7 26 5 22 Z" fill="' + color + '"/>'
-		};
-		if (stamp.shape === "sun") {
-			var rays = "";
-			for (var i = 0; i < 12; i++) rays += '<rect x="18.5" y="2" width="3" height="7" rx="1.5" transform="rotate(' + (i * 30) + ' 20 20)"/>';
-			shapes.sun = '<g fill="' + color + '"><circle cx="20" cy="20" r="9"/>' + rays + "</g>";
-		}
-		wrap.innerHTML = '<svg viewBox="0 0 40 40" width="56" height="56" focusable="false">' + (shapes[stamp.shape] || shapes.seal) + "</svg>";
+		var img = el("img", "stamp_preview_image");
+		img.src = stamp_src(stamp);
+		img.alt = "";
+		img.width = 56; img.height = 56;
+		wrap.appendChild(img);
 		return wrap;
+	}
+	function fill_logo_options(select, selected) {
+		if (!select) return;
+		select.innerHTML = "";
+		stamp_logo_catalog.forEach(function (item) {
+			var option = el("option", "", item.name);
+			option.value = item.id;
+			select.appendChild(option);
+		});
+		select.value = stamp_logo_of(selected).id;
 	}
 	// 도장에 맞게 자동 편집: 투명 여백 자르기, 가운데 정사각형 맞추기, 256px로 줄이기.
 	// 띠 이미지(options.wide)는 원형으로 자르지 않고 가로 비율 그대로 줄이기만 합니다.
@@ -1893,26 +1906,18 @@
 			}
 			var name_input = el("input"); name_input.id = "stamp_name_" + stamp.id; name_input.value = stamp.name;
 			name_input.addEventListener("change", function () {
-				stamp.name = name_input.value.trim() || stamp_shape_labels[stamp.shape] || "도장";
+				stamp.name = name_input.value.trim() || stamp_logo_of(stamp.logo_id).name;
 				save_aux(); log_admin("stamp.update", stamp.name); render_stamps(); render_events();
 				set_status("도장 이름을 저장했습니다.");
 			});
 			grid.appendChild(field("이름", name_input));
-			var shape_select = el("select"); shape_select.id = "stamp_shape_" + stamp.id;
-			Object.keys(stamp_shape_labels).forEach(function (shape) {
-				var option = el("option", "", stamp_shape_labels[shape]); option.value = shape; shape_select.appendChild(option);
+			var logo_select = el("select"); logo_select.id = "stamp_logo_" + stamp.id;
+			fill_logo_options(logo_select, stamp.logo_id);
+			logo_select.addEventListener("change", function () {
+				stamp.logo_id = logo_select.value; stamp.image_url = "";
+				save_aux(); log_admin("stamp.update", stamp.name); render_stamps(); render_events();
 			});
-			shape_select.value = stamp.shape;
-			shape_select.addEventListener("change", function () {
-				stamp.shape = shape_select.value; save_aux(); log_admin("stamp.update", stamp.name); render_stamps();
-			});
-			grid.appendChild(field("모양", shape_select));
-			var color_input = el("input"); color_input.type = "color"; color_input.id = "stamp_color_" + stamp.id;
-			color_input.value = /^#[0-9A-Fa-f]{6}$/.test(stamp.color_hex || "") ? stamp.color_hex : "#B03A9D";
-			color_input.addEventListener("change", function () {
-				stamp.color_hex = color_input.value.toUpperCase(); save_aux(); log_admin("stamp.update", stamp.name); render_stamps();
-			});
-			grid.appendChild(field("색", color_input));
+			grid.appendChild(field("로고", logo_select));
 			var file_input = el("input"); file_input.type = "file"; file_input.id = "stamp_file_" + stamp.id;
 			file_input.accept = "image/png,image/svg+xml,.png,.svg";
 			file_input.addEventListener("change", function () {
@@ -1931,7 +1936,7 @@
 			if (stamp.image_url) {
 				item.appendChild(make_button("그림 삭제", "row_button", stamp.name + " 그림 삭제", function () {
 					stamp.image_url = ""; save_aux(); log_admin("stamp.update", stamp.name + " 그림 삭제");
-					render_stamps(); render_events(); set_status("도장 그림을 삭제했습니다. 모양 도장으로 찍힙니다.");
+					render_stamps(); render_events(); set_status("올린 그림을 지웠습니다. 고른 로고로 찍힙니다.");
 				}));
 			}
 			if (aux.stamps.length > 1) {
@@ -1947,6 +1952,7 @@
 			list.appendChild(item);
 		});
 	}
+	fill_logo_options(document.getElementById("stamp_logo"), "logo");
 	document.getElementById("stamp_form").addEventListener("submit", function (event) {
 		event.preventDefault();
 		var name = document.getElementById("stamp_name").value.trim();
@@ -1956,13 +1962,12 @@
 		read_image_file(file, 300 * 1024, function (data_url) {
 			aux.stamps.push({
 				id: "stamp_" + Date.now(), name: name,
-				shape: document.getElementById("stamp_shape").value,
-				color_hex: document.getElementById("stamp_color").value.toUpperCase(),
+				logo_id: document.getElementById("stamp_logo").value,
 				image_url: data_url || ""
 			});
 			save_aux(); log_admin("stamp.create", name);
 			document.getElementById("stamp_form").reset();
-			document.getElementById("stamp_color").value = "#C2185B";
+			fill_logo_options(document.getElementById("stamp_logo"), "logo");
 			render_stamps(); render_events();
 			set_status("「" + name + "」 도장을 추가했습니다.");
 		});
