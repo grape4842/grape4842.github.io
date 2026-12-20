@@ -1530,15 +1530,35 @@ var demo_places = [
 var demo_event_schedules = {
 	event_1: { time: "10:00", end_time: "11:30", place_id: "place_1", repeat: "weekly", weekdays: [0] },
 	event_2: { time: "22:00", end_time: "01:00", place_id: "", repeat: "weekly", weekdays: [1, 2, 3, 4, 5] },
-	/* 효정 청년모임의 실제 요일·시각은 관리자 → 행사에서 바꿔 주세요(데모 값). */
-	event_3: { time: "14:00", end_time: "15:30", place_id: "place_2", repeat: "weekly", weekdays: [0] }
+	/* 천승교회 카페 머리 그림의 예배 안내(청년부예배 주일 10AM) 기준. 끝 시각은 추정값이니 관리자 → 행사에서 확인해 주세요. */
+	event_3: { time: "10:00", end_time: "11:30", place_id: "place_2", repeat: "weekly", weekdays: [0] }
 };
 /* 장소 QR 출석은 시작 30분 전부터 끝날 때까지만 인정합니다(서버 place_qr_open_before_min과 같음). */
 var place_qr_open_before_min = 30;
 
 /* 예전 저장값에 데모 일정(시각·장소·요일)과 2층 강당을 한 번만 채웁니다. 바뀌었으면 true */
 function apply_demo_schedule(aux) {
-	if (aux.schedule_seeded_v2) return false;
+	var changed = false;
+	if (!aux.schedule_seeded_v2) {
+		seed_demo_schedule(aux);
+		aux.schedule_seeded_v2 = true;
+		changed = true;
+	}
+	/* v3: 예전 데모 시각(효정 청년모임 일 14:00~15:30)을 그대로 두었다면 카페 안내 시각(10:00)으로 옮깁니다. 직접 고친 값은 두고요. */
+	if (!aux.schedule_seeded_v3) {
+		(aux.events || []).forEach(function (event_item) {
+			if (event_item.id === "event_3" && event_item.time === "14:00" && event_item.end_time === "15:30") {
+				event_item.time = demo_event_schedules.event_3.time;
+				event_item.end_time = demo_event_schedules.event_3.end_time;
+			}
+		});
+		aux.schedule_seeded_v3 = true;
+		changed = true;
+	}
+	return changed;
+}
+
+function seed_demo_schedule(aux) {
 	if (!Array.isArray(aux.places) || !aux.places.length) aux.places = JSON.parse(JSON.stringify(demo_places));
 	if (!aux.places.some(function (place) { return place.id === "place_2"; })) aux.places.push(JSON.parse(JSON.stringify(demo_places[1])));
 	(aux.events || []).forEach(function (event_item) {
@@ -1546,8 +1566,6 @@ function apply_demo_schedule(aux) {
 		if (!demo || event_item.time) return;
 		for (var key in demo) event_item[key] = JSON.parse(JSON.stringify(demo[key]));
 	});
-	aux.schedule_seeded_v2 = true;
-	return true;
 }
 
 /* 식구님 화면에서 쓰는 행사·장소. 관리자 저장값이 없으면 데모 일정으로 채웁니다. */
@@ -1558,7 +1576,8 @@ function load_schedule() {
 	var copy = {
 		places: aux.places,
 		events: JSON.parse(JSON.stringify(source)),
-		schedule_seeded_v2: aux.schedule_seeded_v2 && Array.isArray(aux.events) && aux.events.length > 0
+		schedule_seeded_v2: aux.schedule_seeded_v2 && Array.isArray(aux.events) && aux.events.length > 0,
+		schedule_seeded_v3: aux.schedule_seeded_v3 && Array.isArray(aux.events) && aux.events.length > 0
 	};
 	apply_demo_schedule(copy);
 	return copy;
