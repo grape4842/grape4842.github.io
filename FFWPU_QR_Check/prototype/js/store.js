@@ -32,10 +32,10 @@ function seed_state() {
 		},
 		visitors,
 		events: [
-			// 천원궁 천승대교회에서 쓰는 이름(주일 오전 3층 대성전 '대예배', 기념예배, 효정 청년모임).
+			// 천원궁 천승대교회에서 쓰는 이름(주일 오전 3층 대성전 '대예배', 천심원 특별철야정성(월~금 밤 10시~새벽 1시), 효정 청년모임).
 			// 출처는 docs/decisions_ios_demo.md '예배 명칭'을 보세요.
 			{ id: "event_1", name: "대예배", date: iso_date(today) },
-			{ id: "event_2", name: "기념예배", date: iso_date(today) },
+			{ id: "event_2", name: "천심원 특별철야정성", date: iso_date(today) },
 			{ id: "event_3", name: "효정 청년모임", date: iso_date(today) },
 		],
 		logs: [],
@@ -119,15 +119,15 @@ function load_server_state() {
 
 // 예전 데모 행사 이름을 교회에서 쓰는 이름으로 바꿉니다. 이름이 예전 기본값 그대로일 때만 바꿉니다.
 const demo_event_renames = {
-	event_1: ["주일예배", "대예배"],
-	event_2: ["수요예배", "기념예배"],
-	event_3: ["청년 모임", "효정 청년모임"],
+	event_1: [["주일예배"], "대예배"],
+	event_2: [["수요예배", "기념예배"], "천심원 특별철야정성"],
+	event_3: [["청년 모임"], "효정 청년모임"],
 };
 
 function rename_demo_events(saved) {
 	(saved.events || []).forEach((event_item) => {
 		const rename = demo_event_renames[event_item.id];
-		if (rename && event_item.name === rename[0]) event_item.name = rename[1];
+		if (rename && rename[0].indexOf(event_item.name) !== -1) event_item.name = rename[1];
 	});
 	return saved;
 }
