@@ -2524,3 +2524,24 @@ body .scanner_note > code > span {
 body .org_name > span {
 	word-break: keep-all;
 }
+
+/* 출석 달력 (7차)
+   - 요일 머리글은 가운데 정렬로 둡니다.
+   - 도장 찍은 날은 배경색을 바꾸지 않습니다. 머리글(보라 바탕)과 헷갈리지 않도록 도장 그림만으로 표시합니다.
+   - 제목은 양력이 먼저, 아래 줄에 그 달의 천력 범위를 작게 보여 줍니다. */
+body .calendar_table th {
+	text-align: center;
+}
+body .calendar_day_attended {
+	background: transparent;
+	color: inherit;
+}
+body .calendar_title {
+	text-align: center;
+}
+body .calendar_title_sub {
+	display: block;
+	font-size: 1rem;
+	font-weight: 400;
+	color: var(--apple_label_secondary);
+}

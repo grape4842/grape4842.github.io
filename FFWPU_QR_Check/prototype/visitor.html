@@ -57,6 +57,15 @@
 				<a class="btn" href="guide.html" data-i18n="guide_open">이용 안내</a>
 				<button type="button" class="btn" id="welcome_listen" data-i18n="listen_again">환영 인사 다시 듣기</button>
 			</div>
+			<!-- 지문 등록 권유: 이 휴대폰에서 지문을 쓸 수 있고 아직 등록하지 않았을 때만 보입니다(js/visitor.js render_bio_status). -->
+			<section class="visitor_section bio_offer" id="bio_offer" aria-labelledby="bio_offer_title" hidden>
+				<h2 id="bio_offer_title" data-i18n="bio_title">생체인증</h2>
+				<p data-i18n="bio_setup_hint">휴대폰을 바꾸거나 패스가 사라졌을 때, 이 휴대폰에서는 지문만으로 다시 열 수 있어요. 지문 정보는 휴대폰 밖으로 나가지 않아요.</p>
+				<p role="status" id="bio_status"></p>
+				<div class="pass_actions">
+					<button type="button" class="btn" id="bio_register" data-i18n="bio_setup">다음부터 지문으로 찾기</button>
+				</div>
+			</section>
 			<!-- 시연용: 실제 앱에는 없는 영역입니다. 다른 데모 식구의 패스로 바꿔 봅니다. -->
 			<details class="demo_panel">
 				<summary>시연 · 다른 식구 패스로 보기</summary>

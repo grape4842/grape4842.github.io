@@ -32,9 +32,11 @@ function seed_state() {
 		},
 		visitors,
 		events: [
-			{ id: "event_1", name: "주일예배", date: iso_date(today) },
-			{ id: "event_2", name: "수요예배", date: iso_date(today) },
-			{ id: "event_3", name: "청년 모임", date: iso_date(today) },
+			// 천원궁 천승대교회에서 쓰는 이름(주일 오전 3층 대성전 '대예배', 기념예배, 효정 청년모임).
+			// 출처는 docs/decisions_ios_demo.md '예배 명칭'을 보세요.
+			{ id: "event_1", name: "대예배", date: iso_date(today) },
+			{ id: "event_2", name: "기념예배", date: iso_date(today) },
+			{ id: "event_3", name: "효정 청년모임", date: iso_date(today) },
 		],
 		logs: [],
 		audit_logs: [],
@@ -115,13 +117,28 @@ function load_server_state() {
 	return state_from_server({});
 }
 
+// 예전 데모 행사 이름을 교회에서 쓰는 이름으로 바꿉니다. 이름이 예전 기본값 그대로일 때만 바꿉니다.
+const demo_event_renames = {
+	event_1: ["주일예배", "대예배"],
+	event_2: ["수요예배", "기념예배"],
+	event_3: ["청년 모임", "효정 청년모임"],
+};
+
+function rename_demo_events(saved) {
+	(saved.events || []).forEach((event_item) => {
+		const rename = demo_event_renames[event_item.id];
+		if (rename && event_item.name === rename[0]) event_item.name = rename[1];
+	});
+	return saved;
+}
+
 function load_state() {
 	if (uses_server_data()) return load_server_state();
 	try {
 		const raw = localStorage.getItem(app_config.storage_key);
 		if (raw) {
 			const parsed = JSON.parse(raw);
-			if (parsed.version === 2) return parsed;
+			if (parsed.version === 2) return rename_demo_events(parsed);
 		}
 	} catch {
 		// 저장값이 깨졌으면 데모 데이터로 시작한다.

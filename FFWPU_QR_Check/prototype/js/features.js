@@ -32,11 +32,11 @@ function fill_visitor_select(id, filter_fn) {
 function demo_logs() {
 	var logs = get_state().logs.filter(function (l) { return !l.cancelled_at; });
 	if (logs.length) return logs;
-	// 데모: 누적 횟수를 지난 주일·수요일 기록으로 펼쳐 통계 화면을 보여 줍니다.
+	// 데모: 누적 횟수를 지난 주일(대예배) 기록으로 펼쳐 통계 화면을 보여 줍니다.
 	visitors().forEach(function (v) {
 		for (var i = 0; i < Math.min(v.attendance_count, 12); i++) {
-			var d = new Date(); d.setDate(d.getDate() - i * 7 - (i % 2 ? 3 : 0));
-			logs.push({ visitor_id: v.id, event_id: i % 2 ? "event_2" : "event_1", checked_in_at: d.toISOString() });
+			var d = new Date(); d.setDate(d.getDate() - d.getDay() - i * 7);
+			logs.push({ visitor_id: v.id, event_id: "event_1", checked_in_at: d.toISOString() });
 		}
 	});
 	return logs;
@@ -70,7 +70,7 @@ function place_poster_places() {
 		places = load_admin_aux().places || [];
 	}
 	places = places.filter(function (place) { return place && place.id && place.name; });
-	return places.length ? places : [{ id: "main-hall", name: "본당", title: "", notice: place_notice_default }];
+	return places.length ? places : [{ id: "main-hall", name: "3층 대성전", title: "", notice: place_notice_default }];
 }
 function init_place_poster() {
 	var places = place_poster_places();

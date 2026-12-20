@@ -127,13 +127,13 @@
 			/* 같은 날 여러 건이면 행사 도장이 있는 쪽을 보여 줍니다. */
 			if (!dates[key].stamp.name) dates[key].stamp = stamp_html_for_log(log);
 		});
-		// 데모 데이터: 실제 로그를 뺀 나머지 누적 횟수만큼 지난 주일·수요일에 출석한 것으로 보여 줍니다.
+		// 데모 데이터: 실제 로그를 뺀 나머지 누적 횟수만큼 지난 주일(대예배)에 출석한 것으로 보여 줍니다.
 		var remaining = Math.max(0, visitor.attendance_count - real_count);
 		var day = new Date();
 		var guard = 0;
 		while (remaining > 0 && guard < 3650) {
 			guard++;
-			if (day.getDay() === 0 || day.getDay() === 3) {
+			if (day.getDay() === 0) {
 				var key = day.getFullYear() + "-" + String(day.getMonth() + 1).padStart(2, "0") + "-" + String(day.getDate()).padStart(2, "0");
 				if (!dates[key]) {
 					dates[key] = { count: 1, stamp: { html: stamp_img(chosen_stamp), name: "" } };
@@ -149,9 +149,17 @@
 		if (!document.getElementById("calendar_table")) return;
 		var year = cursor.getFullYear();
 		var month = cursor.getMonth();
-		document.getElementById("calendar_title").textContent =
-			new Intl.DateTimeFormat(tts_language[current_language()] || "ko-KR", { year: "numeric", month: "long" }).format(cursor)
-			+ (format_cheonryeok(new Date(year, month, 1)) ? " · " + format_cheonryeok(new Date(year, month, 1), { with_year: false }) : "");
+		/* 제목: 양력을 먼저 크게, 그 아래 줄에 이 달의 천력 범위(1일 ~ 말일)를 작게 보여 줍니다. */
+		var title = document.getElementById("calendar_title");
+		title.textContent = new Intl.DateTimeFormat(tts_language[current_language()] || "ko-KR", { year: "numeric", month: "long" }).format(cursor);
+		var cheon_first = format_cheonryeok(new Date(year, month, 1), { with_year: false });
+		var cheon_last = format_cheonryeok(new Date(year, month + 1, 0), { with_year: false });
+		if (cheon_first && cheon_last) {
+			var sub = document.createElement("span");
+			sub.className = "calendar_title_sub";
+			sub.textContent = cheon_first + " ~ " + cheon_last.replace(/^천력 /, "");
+			title.appendChild(sub);
+		}
 		var dates = attended_dates(visitor);
 		var first_day = new Date(year, month, 1).getDay();
 		var last_date = new Date(year, month + 1, 0).getDate();
@@ -518,6 +526,9 @@
 		var status = document.getElementById("bio_status");
 		if (!status) return;
 		is_biometric_available().then(function (available) {
+			/* 내 출석 QR 화면의 등록 권유는 지문을 쓸 수 있고 아직 등록하지 않았을 때만 보입니다. */
+			var offer = document.getElementById("bio_offer");
+			if (offer) offer.hidden = !available || !visitor || has_biometric_link(visitor.id);
 			if (!available) {
 				status.textContent = t("bio_unsupported");
 			} else if (visitor && has_biometric_link(visitor.id)) {
@@ -536,7 +547,10 @@
 			if (!available) { status.textContent = t("bio_unsupported"); return; }
 			register_biometric(visitor.id, visitor.name).then(function (ok) {
 				status.textContent = ok ? t("bio_setup_done") : t("bio_setup_failed");
-				if (ok) render_bio_status(visitor);
+				if (ok) {
+					announce(t("bio_setup_done"));
+					render_bio_status(visitor);
+				}
 			});
 		});
 	});
@@ -549,7 +563,8 @@
 
 	on("bio_find","click", function () {
 		var status = document.getElementById("find_status");
-		if (!has_biometric_link()) { status.textContent = t("bio_none") + " " + t("bio_failed"); return; }
+		/* 아직 등록 전이면 어디서 등록하는지 알려 줍니다. */
+		if (!has_biometric_link()) { status.textContent = t("bio_find_none"); return; }
 		authenticate_biometric().then(function (visitor_id) {
 			var visitor = get_state().visitors.find(function (v) { return v.id === visitor_id && !v.deleted_at; });
 			if (visitor) show_found_pass(visitor);

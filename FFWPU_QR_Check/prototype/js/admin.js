@@ -80,7 +80,7 @@
 			{ id: "stamp_ffwp", name: "가정연합 로고", logo_id: "ffwpu", image_url: "" },
 			{ id: "stamp_ffwp_gold", name: "가정연합 로고 (금색)", logo_id: "ffwpu_gold", image_url: "" },
 			{ id: "stamp_ffwp_purple", name: "가정연합 로고 (보라)", logo_id: "ffwpu_purple", image_url: "" },
-			{ id: "stamp_sun", name: "주일예배", logo_id: "ffwpu_gold_purple", image_url: "" },
+			{ id: "stamp_sun", name: "대예배", logo_id: "ffwpu_gold_purple", image_url: "" },
 			{ id: "stamp_star", name: "훈독회", logo_id: "cheonilguk", image_url: "" },
 			{ id: "stamp_dove", name: "청년대학부", logo_id: "ffwpu_blue", image_url: "" },
 			{ id: "stamp_heart", name: "영아부", logo_id: "ffwpu_gold_blue", image_url: "" }
@@ -101,6 +101,7 @@
 				item.image_url = "";
 			}
 			if (!item.image_url && !item.logo_id) item.logo_id = stamp_logo_of(item.shape).id;
+			if (item.id === "stamp_sun" && item.name === "주일예배") item.name = "대예배";
 			delete item.shape;
 			delete item.color_hex;
 			return item;
@@ -121,7 +122,7 @@
 		return {
 			visitor_meta: {},
 			events: [],
-			places: [{ id: "place_1", name: "본당", address: "", note: "데모 장소입니다. 실제 장소로 바꿔 주세요.", title: "주일 예배 출석", notice: place_notice_default }],
+			places: [{ id: "place_1", name: "3층 대성전", address: "", note: "데모 장소입니다. 실제 장소로 바꿔 주세요.", title: "대예배 출석", notice: place_notice_default }],
 			fields: default_fields(),
 			branding: default_branding(),
 			stamps: default_stamps(),
@@ -146,6 +147,15 @@
 	function aux_storage() {
 		return typeof uses_server_data === "function" && uses_server_data() ? sessionStorage : localStorage;
 	}
+	// 예전 기본 장소(본당·주일 예배 출석)를 교회에서 쓰는 이름으로 바꿉니다. 고친 적 없는 값만 바꿉니다.
+	function rename_demo_place(place) {
+		if (place && place.id === "place_1") {
+			if (place.name === "본당") place.name = "3층 대성전";
+			if (place.title === "주일 예배 출석") place.title = "대예배 출석";
+		}
+		return place;
+	}
+
 	function load_aux() {
 		var base = default_aux();
 		try {
@@ -155,7 +165,7 @@
 				if (parsed && typeof parsed === "object") {
 					if (parsed.visitor_meta) base.visitor_meta = parsed.visitor_meta;
 					if (Array.isArray(parsed.events)) base.events = parsed.events;
-					if (Array.isArray(parsed.places)) base.places = parsed.places;
+					if (Array.isArray(parsed.places)) base.places = parsed.places.map(rename_demo_place);
 					if (Array.isArray(parsed.fields) && parsed.fields.length) base.fields = parsed.fields;
 					if (Array.isArray(parsed.stamps) && parsed.stamps.length) {
 				base.stamps = migrate_saved_stamps(parsed.stamps);

@@ -164,6 +164,7 @@ var i18n = {
 		"bio_unregistered": "생체인증을 해제했습니다.",
 		"bio_unsupported": "이 기기·브라우저에서는 생체인증을 쓸 수 없습니다. HTTPS(또는 localhost)와 지문 인증이 필요합니다. 이름으로 찾기를 이용해 주세요.",
 		"bio_none": "등록된 생체인증이 없습니다.",
+		"bio_find_none": "이 휴대폰에는 아직 지문을 등록하지 않았어요. 이름으로 패스를 찾은 뒤 내 출석 QR 화면이나 내 정보 → 생체인증에서 등록할 수 있어요.",
 		"find_found": "{name}님의 패스를 찾았습니다.",
 		"claim_issue": "옮기기 코드 발급",
 		"claim_issue_hint": "새 휴대폰에서 아래 코드를 10분 안에 입력하면 패스를 옮길 수 있습니다. 코드는 한 번만 쓸 수 있습니다.",
@@ -349,6 +350,7 @@ var i18n = {
 		"bio_unregistered": "Biometrics removed.",
 		"bio_unsupported": "Biometrics isn't available on this device/browser. It needs HTTPS (or localhost) and fingerprint unlock. Please find by name.",
 		"bio_none": "No biometrics registered yet.",
+		"bio_find_none": "No fingerprint is set up on this phone yet. Find your pass by name first, then set it up on the My QR screen or in My info → Biometrics.",
 		"find_found": "Found the pass for {name}.",
 		"claim_issue": "Issue a transfer code",
 		"claim_issue_hint": "Enter this code on the new phone within 10 minutes to move the pass. It can be used once.",
@@ -534,6 +536,7 @@ var i18n = {
 		"bio_unregistered": "生体認証を解除しました。",
 		"bio_unsupported": "この端末・ブラウザでは生体認証を使えません。HTTPS（またはlocalhost）と指紋・顔認証が必要です。名前で探してください。",
 		"bio_none": "登録された生体認証はありません。",
+		"bio_find_none": "このスマートフォンにはまだ指紋が登録されていません。名前でパスを探したあと、出席QR画面か「マイ情報 → 生体認証」で登録できます。",
 		"find_found": "{name}さんのパスを見つけました。",
 		"claim_issue": "移行コードを発行",
 		"claim_issue_hint": "新しい携帯で10分以内に下のコードを入力するとパスを移せます。コードは一度だけ使えます。",
@@ -719,6 +722,7 @@ var i18n = {
 		"bio_unregistered": "已解除生物辨識。",
 		"bio_unsupported": "此裝置・瀏覽器無法使用生物辨識。需要 HTTPS（或 localhost）與指紋・臉部解鎖。請用姓名尋找。",
 		"bio_none": "尚未登記生物辨識。",
+		"bio_find_none": "這支手機尚未登錄指紋。請先用姓名找到通行證，再到出席 QR 畫面或「我的資料 → 生物辨識」登錄。",
 		"find_found": "已找到 {name} 的通行證。",
 		"claim_issue": "發行移轉代碼",
 		"claim_issue_hint": "在新手機 10 分鐘內輸入下方代碼即可移轉通行證。代碼只能用一次。",
@@ -904,6 +908,7 @@ var i18n = {
 		"bio_unregistered": "已解除生物识别。",
 		"bio_unsupported": "此设备・浏览器无法使用生物识别。需要 HTTPS（或 localhost）与指纹・面部解锁。请用姓名查找。",
 		"bio_none": "尚未登记生物识别。",
+		"bio_find_none": "这部手机还没有登记指纹。请先用姓名找到通行证，再到出席 QR 页面或“我的信息 → 生物识别”登记。",
 		"find_found": "已找到 {name} 的通行证。",
 		"claim_issue": "发行转移代码",
 		"claim_issue_hint": "在新手机 10 分钟内输入下方代码即可转移通行证。代码只能用一次。",
@@ -1089,6 +1094,7 @@ var i18n = {
 		"bio_unregistered": "Naalis ang biometrics.",
 		"bio_unsupported": "Hindi available ang biometrics sa device/browser na ito. Kailangan ng HTTPS (o localhost) at fingerprint unlock. Hanapin gamit ang pangalan.",
 		"bio_none": "Wala pang nakarehistrong biometrics.",
+		"bio_find_none": "Wala pang naka-set na fingerprint sa teleponong ito. Hanapin muna ang pass gamit ang pangalan, saka i-set ito sa My QR o sa My info → Biometrics.",
 		"find_found": "Natagpuan ang pass ni {name}.",
 		"claim_issue": "Mag-issue ng transfer code",
 		"claim_issue_hint": "Ilagay ang code sa bagong phone sa loob ng 10 minuto para ilipat ang pass. Isang beses lang ito magagamit.",
@@ -1275,8 +1281,11 @@ function apply_prefs(prefs) {
 	/* 천력 표시 자리: <p data-cheonryeok></p>에 오늘 천력을 채웁니다. */
 	var cheon_nodes = document.querySelectorAll("[data-cheonryeok]");
 	for (var c = 0; c < cheon_nodes.length; c++) {
-		var cheon = format_cheonryeok(new Date());
-		cheon_nodes[c].textContent = cheon ? t("cheonryeok_today", { date: cheon }) : "";
+		/* 양력을 먼저, 천력은 괄호 안에 함께 보여 줍니다. */
+		var today = new Date();
+		var cheon = format_cheonryeok(today);
+		var solar = new Intl.DateTimeFormat(tts_language[current_language()] || "ko-KR", { year: "numeric", month: "long", day: "numeric", weekday: "long" }).format(today);
+		cheon_nodes[c].textContent = cheon ? t("cheonryeok_today", { date: solar + " (" + cheon + ")" }) : "";
 		cheon_nodes[c].hidden = !cheon;
 	}
 }
