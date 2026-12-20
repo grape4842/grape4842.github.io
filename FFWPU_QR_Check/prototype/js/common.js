@@ -1530,8 +1530,8 @@ var demo_places = [
 var demo_event_schedules = {
 	event_1: { time: "10:00", end_time: "11:30", place_id: "place_1", repeat: "weekly", weekdays: [0] },
 	event_2: { time: "22:00", end_time: "01:00", place_id: "", repeat: "weekly", weekdays: [1, 2, 3, 4, 5] },
-	/* 천승교회 카페 머리 그림의 예배 안내(청년부예배 주일 10AM) 기준. 끝 시각은 추정값이니 관리자 → 행사에서 확인해 주세요. */
-	event_3: { time: "10:00", end_time: "11:30", place_id: "place_2", repeat: "weekly", weekdays: [0] }
+	/* 청년부예배: 주일 10:00~11:00 (카페 예배 안내 + 교회 확인) */
+	event_3: { time: "10:00", end_time: "11:00", place_id: "place_2", repeat: "weekly", weekdays: [0] }
 };
 /* 장소 QR 출석은 시작 30분 전부터 끝날 때까지만 인정합니다(서버 place_qr_open_before_min과 같음). */
 var place_qr_open_before_min = 30;
@@ -1548,11 +1548,22 @@ function apply_demo_schedule(aux) {
 	if (!aux.schedule_seeded_v3) {
 		(aux.events || []).forEach(function (event_item) {
 			if (event_item.id === "event_3" && event_item.time === "14:00" && event_item.end_time === "15:30") {
+				/* 예전 데모 시각 → 실제 시각 */
 				event_item.time = demo_event_schedules.event_3.time;
 				event_item.end_time = demo_event_schedules.event_3.end_time;
 			}
 		});
 		aux.schedule_seeded_v3 = true;
+		changed = true;
+	}
+	/* v4: 잠시 배포된 추정 끝 시각(10:00~11:30)을 실제 끝 시각 11:00으로 고칩니다. 직접 고친 값은 둡니다. */
+	if (!aux.schedule_seeded_v4) {
+		(aux.events || []).forEach(function (event_item) {
+			if (event_item.id === "event_3" && event_item.time === "10:00" && event_item.end_time === "11:30") {
+				event_item.end_time = demo_event_schedules.event_3.end_time;
+			}
+		});
+		aux.schedule_seeded_v4 = true;
 		changed = true;
 	}
 	return changed;
@@ -1577,7 +1588,8 @@ function load_schedule() {
 		places: aux.places,
 		events: JSON.parse(JSON.stringify(source)),
 		schedule_seeded_v2: aux.schedule_seeded_v2 && Array.isArray(aux.events) && aux.events.length > 0,
-		schedule_seeded_v3: aux.schedule_seeded_v3 && Array.isArray(aux.events) && aux.events.length > 0
+		schedule_seeded_v3: aux.schedule_seeded_v3 && Array.isArray(aux.events) && aux.events.length > 0,
+		schedule_seeded_v4: aux.schedule_seeded_v4 && Array.isArray(aux.events) && aux.events.length > 0
 	};
 	apply_demo_schedule(copy);
 	return copy;
