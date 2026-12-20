@@ -469,6 +469,27 @@
 	height: 12rem;
 }
 
+/* 장소 QR: 맨 위 행사·용도 제목, QR 아래 안내 문구(관리자가 쓴 줄바꿈 유지) */
+.print_place_qr {
+	max-width: 100%;
+}
+.print_title {
+	margin: 0;
+	font-size: 1.75rem;
+	line-height: 1.4;
+	font-weight: 800;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+.print_notice {
+	margin: 0;
+	font-size: 1.125rem;
+	line-height: 1.6;
+	white-space: pre-line;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+
 .print_sticker .print_qr {
 	width: 5rem;
 	height: 5rem;

@@ -17,7 +17,10 @@
 			if (prefs.font_scale === "system") return t("settings_font_system");
 			return normalize_font_percent(prefs.font_scale_manual) + "%";
 		}
-		if (key === "font_family") return prefs.font_family === "pretendard" ? "Pretendard" : t("settings_font_ud");
+		if (key === "font_family") {
+			var font_entry = font_family_entry(prefs.font_family);
+			return font_entry ? font_family_label(font_entry) : t("settings_font_ud");
+		}
 		if (key === "theme") return t("settings_mode_" + prefs.theme);
 		if (key === "access") {
 			var on = [prefs.auto_open_pass, prefs.boost_brightness, prefs.vibration].filter(Boolean).length;
@@ -28,6 +31,68 @@
 	document.querySelectorAll("[data-settings-value]").forEach(function (node) {
 		node.textContent = current_value(node.getAttribute("data-settings-value"));
 	});
+
+	/* 글꼴 화면: 목록을 font_family_catalog에서 묶음별로 만듭니다(설정 항목은 iOS 그룹 목록 모양). */
+	function render_font_family_options() {
+		var holder = document.getElementById("font_family_groups");
+		if (!holder) return;
+		holder.textContent = "";
+		font_family_groups.forEach(function (group) {
+			var title_id = "font_group_" + group;
+			var title = document.createElement("h2");
+			title.className = "font_group_title";
+			title.id = title_id;
+			title.textContent = t("font_group_" + group);
+			var card = document.createElement("div");
+			card.className = "settings_card";
+			card.setAttribute("role", "radiogroup");
+			card.setAttribute("aria-labelledby", title_id);
+			font_family_catalog.filter(function (entry) { return entry.group === group; }).forEach(function (entry) {
+				var row = document.createElement("label");
+				row.className = "settings_option";
+				var text = document.createElement("span");
+				text.className = "settings_option_label";
+				var name = document.createElement("span");
+				name.textContent = font_family_label(entry);
+				text.appendChild(name);
+				if (entry.size_mb >= 5) {
+					var note = document.createElement("span");
+					note.className = "font_size_note";
+					note.textContent = t("font_size_note", { size: entry.size_mb });
+					text.appendChild(note);
+				}
+				var radio = document.createElement("input");
+				radio.type = "radio";
+				radio.name = "font_family";
+				radio.value = entry.id;
+				row.appendChild(text);
+				row.appendChild(radio);
+				card.appendChild(row);
+			});
+			holder.appendChild(title);
+			holder.appendChild(card);
+		});
+	}
+
+	/* 미리 보기: 고른 글꼴이 실제로 받아졌는지 확인하고 알려 줍니다. */
+	function show_font_preview() {
+		var preview = document.getElementById("font_preview_text");
+		if (!preview) return;
+		var entry = font_family_entry(prefs.font_family);
+		var stack = font_family_stack(entry);
+		if (stack) preview.style.fontFamily = stack;
+		else preview.style.removeProperty("font-family");
+		if (entry && entry.stack && document.fonts && document.fonts.load) {
+			var first_family = entry.stack.split(",")[0];
+			set_status(t("font_loading"));
+			document.fonts.load("1rem " + first_family, preview.textContent).then(function () {
+				set_status(t("settings_saved"));
+			}, function () { set_status(t("settings_saved")); });
+		}
+	}
+
+	render_font_family_options();
+	show_font_preview();
 
 	/* 라디오 항목(언어, 글꼴, 화면 모드): 고르면 바로 저장합니다.
 	   선택 상태는 색만 바뀌고 행 높이와 배치는 고정이라 흔들리지 않습니다. */
@@ -58,6 +123,7 @@
 				}
 				prefs[name] = node.value;
 				save_and_apply();
+				if (name === "font_family") show_font_preview();
 			});
 		});
 	});

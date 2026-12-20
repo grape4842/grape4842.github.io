@@ -35,17 +35,13 @@
 			</p>
 			<h1 data-i18n="settings_font_family">글꼴</h1>
 			<p class="status_line" role="status" data-status></p>
+			<section class="font_preview" aria-labelledby="font_preview_title">
+				<h2 class="font_preview_title" id="font_preview_title" data-i18n="font_preview_title">미리 보기</h2>
+				<p class="font_preview_text" id="font_preview_text" data-i18n="font_preview_text">가나다라 천원궁 천승대교회 ABC 123</p>
+			</section>
 			<form id="settings_form">
-				<div class="settings_card" role="group" aria-label="글꼴">
-					<label class="settings_option">
-						<span class="settings_option_label"><span data-i18n="settings_font_ud">KoddiUD 온고딕</span></span>
-						<input type="radio" name="font_family" value="ud">
-					</label>
-					<label class="settings_option">
-						<span class="settings_option_label"><span>Pretendard</span></span>
-						<input type="radio" name="font_family" value="pretendard">
-					</label>
-				</div>
+				<!-- 글꼴 목록은 js/common.js의 font_family_catalog 한 곳에서 만듭니다. -->
+				<div id="font_family_groups"></div>
 			</form>
 		</main>
 		<!-- 공통 푸터 자리: 실제 마크업은 js/include.js 한 곳에 있습니다. -->

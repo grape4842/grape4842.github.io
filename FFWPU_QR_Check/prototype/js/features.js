@@ -55,15 +55,59 @@ function speak(text) {
 	else if ("speechSynthesis" in window) { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(text)); }
 }
 
+/* 고정 장소 QR: 관리자가 정한 장소·제목·안내 문구로 입구용 QR을 만듭니다. */
+function place_poster_places() {
+	var places;
+	if (typeof uses_server_data === "function" && uses_server_data()) {
+		// 실제 데이터: 서버 장소(qr_title·qr_notice)와 서버가 읽는 QR 형식(QRCHECK:PLACE:토큰)을 씁니다.
+		var data = {};
+		try { data = JSON.parse(sessionStorage.getItem(admin_data_key) || "{}") || {}; } catch (error) {}
+		places = (data.places || []).map(function (place) {
+			return { id: place.id, name: place.name, title: place.qr_title || "", notice: place.qr_notice || "",
+				qr_text: "QRCHECK:PLACE:" + place.place_token };
+		});
+	} else {
+		places = load_admin_aux().places || [];
+	}
+	places = places.filter(function (place) { return place && place.id && place.name; });
+	return places.length ? places : [{ id: "main-hall", name: "본당", title: "", notice: place_notice_default }];
+}
+function init_place_poster() {
+	var places = place_poster_places();
+	var pick = el("place_pick");
+	pick.innerHTML = "";
+	places.forEach(function (place) {
+		var option = document.createElement("option");
+		option.value = place.id;
+		option.textContent = place.name;
+		pick.appendChild(option);
+	});
+	el("place_pick_field").hidden = places.length < 2;
+	function show() {
+		var place = places.find(function (item) { return item.id === pick.value; }) || places[0];
+		var title = place.title || place.name;
+		el("place_poster_org").textContent = app_config.organization_name;
+		el("place_poster_title").textContent = title;
+		el("place_poster_name").textContent = place.title ? place.name : "";
+		el("place_poster_name").hidden = !place.title;
+		el("place_poster_notice").textContent = place.notice || place_notice_default;
+		var today_event = (get_state().events || [])[0];
+		el("place_match").textContent = "오늘 예배: " + (today_event ? today_event.name : "없음");
+		el("place_qr").setAttribute("aria-label", title + " · " + place.name + " 장소 출석 QR");
+		draw_qr(el("place_qr"), place.qr_text || "ffwpu-place:" + place.id);
+	}
+	pick.addEventListener("change", show);
+	el("place_print").addEventListener("click", function () { window.print(); });
+	show();
+}
+
 /* 현장 도구 ------------------------------------------------------------ */
 function init_field() {
 	// 도구마다 화면이 나뉘어 있어, 있는 요소만 초기화합니다.
-	if (el("place_qr")) draw_qr(el("place_qr"), "ffwpu-place:main-hall");
+	if (el("place_qr")) init_place_poster();
 	if (el("display_qr")) draw_qr(el("display_qr"), new URL("register.html", location.href).href);
 	if (el("register_qr")) draw_qr(el("register_qr"), new URL("register.html", location.href).href);
 	if (el("register_link")) el("register_link").value = new URL("register.html", location.href).href;
-	var today_event = get_state().events[0];
-	if (el("place_match")) el("place_match").textContent = "오늘 날짜와 맞는 예배: " + (today_event ? today_event.name : "없음");
 	function on(id, event_name, handler) { if (el(id)) el(id).addEventListener(event_name, handler); }
 
 	on("display_full","click", async function () {

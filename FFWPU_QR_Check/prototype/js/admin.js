@@ -130,7 +130,7 @@
 		return {
 			visitor_meta: {},
 			events: [],
-			places: [{ id: "place_1", name: "본당", address: "", note: "데모 장소입니다. 실제 장소로 바꿔 주세요." }],
+			places: [{ id: "place_1", name: "본당", address: "", note: "데모 장소입니다. 실제 장소로 바꿔 주세요.", title: "주일 예배 출석", notice: place_notice_default }],
 			fields: default_fields(),
 			branding: default_branding(),
 			stamps: default_stamps(),
@@ -1133,6 +1133,7 @@
 			var item = el("li", "admin_list_item");
 			item.appendChild(el("p", "admin_list_title", place.name));
 			var meta_parts = [];
+			if (place.title) meta_parts.push("QR 제목: " + place.title);
 			if (place.address) meta_parts.push(place.address);
 			if (place.note) meta_parts.push(place.note);
 			var used = aux.events.filter(function (event_item) { return event_item.place_id === place.id; }).length;
@@ -1178,6 +1179,8 @@
 		document.getElementById("place_name").value = place.name;
 		document.getElementById("place_address").value = place.address || "";
 		document.getElementById("place_note").value = place.note || "";
+		document.getElementById("place_title").value = place.title || "";
+		document.getElementById("place_notice").value = place.notice || "";
 		document.getElementById("place_form_legend").textContent = "장소 수정";
 		document.getElementById("place_submit_button").textContent = "수정 저장하기";
 		document.getElementById("place_cancel_button").hidden = false;
@@ -1194,7 +1197,9 @@
 		var data = {
 			name: name,
 			address: document.getElementById("place_address").value.trim(),
-			note: document.getElementById("place_note").value.trim()
+			note: document.getElementById("place_note").value.trim(),
+			title: document.getElementById("place_title").value.trim().slice(0, 60),
+			notice: document.getElementById("place_notice").value.trim().slice(0, 200)
 		};
 		if (editing_place_id) {
 			var target = aux.places.find(function (item) { return item.id === editing_place_id; });
@@ -1706,6 +1711,7 @@
 			for (var i = 0; i < copies; i++) {
 				var place_card = el("article", "print_card print_place_qr");
 				place_card.appendChild(el("p", "print_org", app_config.organization_name));
+				if (place.title) place_card.appendChild(el("p", "print_title", place.title));
 				place_card.appendChild(el("p", "print_name", place.name));
 				if (event_item) {
 					place_card.appendChild(el("p", "print_meta",
@@ -1715,7 +1721,7 @@
 				if (place.address) place_card.appendChild(el("p", "print_meta", place.address));
 				place_card.appendChild(make_qr_canvas(
 					"ffwpu-place:" + place.id, place.name + " 장소 QR 코드"));
-				place_card.appendChild(el("p", "print_meta", "입구에서 QR을 보여 주세요."));
+				place_card.appendChild(el("p", "print_notice", place.notice || place_notice_default));
 				append_qr_card(area, place_card);
 				made++;
 			}
@@ -1895,7 +1901,7 @@
 		if (!list) return;
 		list.innerHTML = "";
 		aux.stamps.forEach(function (stamp, index) {
-			var item = el("li", "admin_list_item stamp_item");
+			var item = el("li", "admin_list_item stamp_admin_item");
 			var head = el("div", "stamp_head");
 			head.appendChild(stamp_preview(stamp));
 			head.appendChild(el("p", "admin_list_title", stamp.name + (index === 0 ? " (기본 도장)" : "")));
@@ -2491,6 +2497,14 @@
 		document.querySelectorAll("[data-admin-group]").forEach(function (section) {
 			section.hidden = section.dataset.adminGroup !== group;
 		});
+	}
+	// 기능별 화면(body[data-admin-screen])은 그 화면의 기능(.screen_only) 하나만 보여 줍니다.
+	// 탭으로 숨기면 그 기능까지 숨겨져 본문이 비므로, 이때는 탭 전환을 쓰지 않습니다.
+	if (document.body.hasAttribute("data-admin-screen")) {
+		document.querySelectorAll("[data-admin-group]").forEach(function (section) {
+			section.hidden = !section.classList.contains("screen_only");
+		});
+		return;
 	}
 	document.querySelectorAll("[data-admin-tab]").forEach(function (tab) {
 		tab.addEventListener("click", function () { show_group(tab.dataset.adminTab); });

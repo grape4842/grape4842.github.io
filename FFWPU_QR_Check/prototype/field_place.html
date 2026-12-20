@@ -27,8 +27,24 @@
 	<noscript><p>이 서비스는 자바스크립트가 필요합니다.</p></noscript>
 		<div data-include="header"></div>
 		<main id="main" class="content_width app_main" tabindex="-1">
-			<p><a href="field.html">← 현장 도구</a></p>
-			<section class="feature_section"><h1>고정 장소 QR</h1><p id="place_match"></p><canvas id="place_qr" class="qr_canvas" width="480" height="480" role="img" aria-label="예배당 입구 고정 장소 QR"></canvas><div class="button_row no_print"><button type="button" class="secondary_button" onclick="window.print()">인쇄</button></div></section>
+			<p class="settings_back_row"><a class="settings_back" href="field.html">현장 도구</a></p>
+			<section class="feature_section">
+				<h1>고정 장소 QR</h1>
+				<p class="admin_hint no_print">제목과 안내 문구는 관리자 화면의 「장소」에서 바꿉니다.</p>
+				<div class="field no_print" id="place_pick_field" hidden>
+					<label for="place_pick">장소</label>
+					<select id="place_pick"></select>
+				</div>
+				<article class="place_poster" aria-labelledby="place_poster_title">
+					<p class="place_poster_org" id="place_poster_org"></p>
+					<h2 class="place_poster_title" id="place_poster_title"></h2>
+					<p class="place_poster_name" id="place_poster_name"></p>
+					<p class="place_poster_match" id="place_match"></p>
+					<canvas id="place_qr" class="qr_canvas" width="480" height="480" role="img" aria-label="장소 QR"></canvas>
+					<p class="place_poster_notice" id="place_poster_notice"></p>
+				</article>
+				<div class="button_row flat_button_row no_print"><button type="button" class="secondary_button" id="place_print">인쇄</button></div>
+			</section>
 		</main>
 		<div data-include="footer"></div>
 		<script src="js/config.js"></script>

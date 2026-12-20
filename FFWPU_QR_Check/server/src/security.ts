@@ -138,6 +138,17 @@ export function clean_text(value: unknown, max_len = 120): string {
     .slice(0, max_len);
 }
 
+/** 여러 줄 글(안내 문구 등): 줄바꿈만 남기고 나머지 제어·방향 문자는 지웁니다. */
+export function clean_multiline_text(value: unknown, max_len = 200): string {
+  return String(value ?? "")
+    .normalize("NFC")
+    .replace(/\r\n?/g, "\n")
+    .replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim()
+    .slice(0, max_len);
+}
+
 export function clean_locale(value: unknown): "ko" | "en" | "ja" | "zh-TW" | "zh-CN" | "fil" {
   const s = typeof value === "string" ? value.trim() : "";
   return LOCALES.has(s) ? (s as "ko" | "en" | "ja" | "zh-TW" | "zh-CN" | "fil") : "ko";

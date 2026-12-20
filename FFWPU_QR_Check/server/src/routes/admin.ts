@@ -13,6 +13,7 @@ import {
   clean_locale,
   clean_phone,
   clean_text,
+  clean_multiline_text,
   create_qr_token,
   create_short_code,
   mask_name,
@@ -80,6 +81,8 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
         name: p.name,
         place_token: p.place_token,
         rotating_qr: Boolean(p.rotating_qr),
+        qr_title: p.qr_title ?? "",
+        qr_notice: p.qr_notice ?? "",
       })),
       scanner_devices: scanner_devices.results,
     });
@@ -399,15 +402,17 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
     const name = clean_text(body.name, 80);
     if (!name) throw new ApiError(400, "INVALID_PLACE", "장소 이름을 입력해 주세요.");
     const rotating_qr = body.rotating_qr ? 1 : 0;
+    const qr_title = clean_text(body.qr_title, 60);
+    const qr_notice = clean_multiline_text(body.qr_notice, 200);
     const now = new Date().toISOString();
     const existing = await env.DB.prepare("SELECT id FROM places WHERE id = ? AND org_id = ?").bind(id, org.id).first();
     if (existing) {
-      await env.DB.prepare("UPDATE places SET name = ?, rotating_qr = ?, updated_at = ? WHERE id = ?")
-        .bind(name, rotating_qr, now, id)
+      await env.DB.prepare("UPDATE places SET name = ?, rotating_qr = ?, qr_title = ?, qr_notice = ?, updated_at = ? WHERE id = ?")
+        .bind(name, rotating_qr, qr_title, qr_notice, now, id)
         .run();
     } else {
-      await env.DB.prepare("INSERT INTO places (id, org_id, name, place_token, rotating_qr, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
-        .bind(id, org.id, name, create_qr_token(), rotating_qr, now, now)
+      await env.DB.prepare("INSERT INTO places (id, org_id, name, place_token, rotating_qr, qr_title, qr_notice, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
+        .bind(id, org.id, name, create_qr_token(), rotating_qr, qr_title, qr_notice, now, now)
         .run();
     }
     await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, existing ? "place.update" : "place.create", name, id);

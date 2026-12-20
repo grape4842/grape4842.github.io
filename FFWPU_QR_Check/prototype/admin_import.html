@@ -33,7 +33,7 @@
 		<!-- 공통 헤더와 메뉴 자리: 실제 마크업은 js/include.js 한 곳에 있습니다. -->
 		<div data-include="header"></div>
 		<main id="main" class="content_width app_main" tabindex="-1">
-			<p><a class="settings_back" href="admin.html">← 출석 관리</a></p>
+			<p><a class="settings_back" href="admin.html">출석 관리</a></p>
 			<h1>엑셀 가져오기</h1>
 			<p class="lead" data-i18n="admin_lead">전화번호는 일부만 보여 줍니다. CSV 파일에도 전화번호는 넣지 않습니다.</p>
 			<p class="status_line" role="status" data-status></p>
@@ -263,6 +263,16 @@
 								<label for="place_note">메모</label>
 								<input id="place_note" name="place_note" autocomplete="off" placeholder="예: 2층 입구">
 							</div>
+						</div>
+						<div class="field">
+							<label for="place_title">장소 QR 제목 (행사·용도)</label>
+							<input id="place_title" name="place_title" autocomplete="off" maxlength="60" aria-describedby="place_title_hint" placeholder="예: 주일 예배 출석">
+							<p class="admin_hint" id="place_title_hint">장소 QR 맨 위에 크게 나옵니다. 비우면 장소 이름만 나옵니다.</p>
+						</div>
+						<div class="field">
+							<label for="place_notice">장소 QR 안내 문구</label>
+							<textarea id="place_notice" name="place_notice" rows="3" maxlength="200" aria-describedby="place_notice_hint" placeholder="예: 휴대폰 카메라로 이 QR을 찍으면 출석이 됩니다. 어려우시면 안내 봉사자에게 말씀해 주세요."></textarea>
+							<p class="admin_hint" id="place_notice_hint">QR 아래에 나옵니다. 줄바꿈도 그대로 나옵니다. 200자까지.</p>
 						</div>
 						<div class="inline_button_row">
 							<button type="submit" class="primary_button" id="place_submit_button">장소 추가하기</button>

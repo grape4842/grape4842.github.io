@@ -128,6 +128,15 @@ var i18n = {
 		"settings_font_system": "기기에 맞춤",
 		"settings_font_family": "글꼴",
 		"settings_font_ud": "KoddiUD 온고딕",
+		"font_family_system": "시스템 글꼴 (기기 기본)",
+		"font_group_basic": "기본",
+		"font_group_korean": "한글 글꼴",
+		"font_group_latin": "영문 글꼴 (한글은 기본 글꼴로 표시)",
+		"font_group_japanese": "일본어 글꼴 (한글은 기본 글꼴로 표시)",
+		"font_preview_title": "미리 보기",
+		"font_preview_text": "가나다라 천원궁 천승대교회 ABC 123",
+		"font_size_note": "처음 고르면 글꼴 파일 {size}MB를 받습니다. 모바일 데이터에서는 시간이 걸릴 수 있습니다.",
+		"font_loading": "글꼴을 받는 중입니다…",
 		"settings_mode": "화면 모드",
 		"settings_mode_system": "기기 설정 따르기",
 		"settings_mode_light": "밝게",
@@ -296,6 +305,15 @@ var i18n = {
 		"settings_font_system": "Match device",
 		"settings_font_family": "Font",
 		"settings_font_ud": "KoddiUD OnGothic",
+		"font_family_system": "System font (device default)",
+		"font_group_basic": "Basic",
+		"font_group_korean": "Korean fonts",
+		"font_group_latin": "Latin fonts (Korean uses the default font)",
+		"font_group_japanese": "Japanese fonts (Korean uses the default font)",
+		"font_preview_title": "Preview",
+		"font_preview_text": "가나다라 Cheonwongung ABC 123",
+		"font_size_note": "Choosing this downloads a {size} MB font file the first time. It may take a while on mobile data.",
+		"font_loading": "Downloading the font…",
 		"settings_mode": "Display mode",
 		"settings_mode_system": "Match device",
 		"settings_mode_light": "Light",
@@ -464,6 +482,15 @@ var i18n = {
 		"settings_font_system": "端末に合わせる",
 		"settings_font_family": "フォント",
 		"settings_font_ud": "KoddiUD オンゴシック",
+		"font_family_system": "システムフォント (端末標準)",
+		"font_group_basic": "基本",
+		"font_group_korean": "韓国語フォント",
+		"font_group_latin": "英字フォント (韓国語は標準フォント)",
+		"font_group_japanese": "日本語フォント (韓国語は標準フォント)",
+		"font_preview_title": "プレビュー",
+		"font_preview_text": "가나다라 あいうえお 天苑宮 ABC 123",
+		"font_size_note": "初回は {size}MB のフォントファイルを読み込みます。モバイル通信では時間がかかる場合があります。",
+		"font_loading": "フォントを読み込み中…",
 		"settings_mode": "画面モード",
 		"settings_mode_system": "端末の設定に従う",
 		"settings_mode_light": "明るく",
@@ -632,6 +659,15 @@ var i18n = {
 		"settings_font_system": "配合裝置",
 		"settings_font_family": "字體",
 		"settings_font_ud": "KoddiUD OnGothic",
+		"font_family_system": "系統字型 (裝置預設)",
+		"font_group_basic": "基本",
+		"font_group_korean": "韓文字型",
+		"font_group_latin": "英文字型 (韓文用預設字型)",
+		"font_group_japanese": "日文字型 (韓文用預設字型)",
+		"font_preview_title": "預覽",
+		"font_preview_text": "가나다라 天苑宮 ABC 123",
+		"font_size_note": "第一次選擇時會下載 {size}MB 的字型檔。使用行動數據可能需要一些時間。",
+		"font_loading": "正在下載字型…",
 		"settings_mode": "顯示模式",
 		"settings_mode_system": "配合裝置設定",
 		"settings_mode_light": "淺色",
@@ -800,6 +836,15 @@ var i18n = {
 		"settings_font_system": "配合设备",
 		"settings_font_family": "字体",
 		"settings_font_ud": "KoddiUD OnGothic",
+		"font_family_system": "系统字体 (设备默认)",
+		"font_group_basic": "基本",
+		"font_group_korean": "韩文字体",
+		"font_group_latin": "英文字体 (韩文用默认字体)",
+		"font_group_japanese": "日文字体 (韩文用默认字体)",
+		"font_preview_title": "预览",
+		"font_preview_text": "가나다라 天苑宫 ABC 123",
+		"font_size_note": "首次选择时会下载 {size}MB 的字体文件。使用移动数据可能需要一些时间。",
+		"font_loading": "正在下载字体…",
 		"settings_mode": "显示模式",
 		"settings_mode_system": "配合设备设置",
 		"settings_mode_light": "浅色",
@@ -968,6 +1013,15 @@ var i18n = {
 		"settings_font_system": "Ayon sa device",
 		"settings_font_family": "Font",
 		"settings_font_ud": "KoddiUD OnGothic",
+		"font_family_system": "System font (default ng device)",
+		"font_group_basic": "Basic",
+		"font_group_korean": "Mga Korean font",
+		"font_group_latin": "Mga Latin font (default font para sa Korean)",
+		"font_group_japanese": "Mga Japanese font (default font para sa Korean)",
+		"font_preview_title": "Preview",
+		"font_preview_text": "가나다라 Cheonwongung ABC 123",
+		"font_size_note": "Sa unang pagpili, magda-download ng {size} MB na font file. Maaaring matagalan sa mobile data.",
+		"font_loading": "Dina-download ang font…",
 		"settings_mode": "Display mode",
 		"settings_mode_system": "Ayon sa device",
 		"settings_mode_light": "Maliwanag",
@@ -1033,6 +1087,56 @@ function t(key, vars) {
 	return text;
 }
 
+/* 글꼴 목록: 설정 화면과 실제 적용이 모두 이 목록 하나를 씁니다.
+   글꼴 파일(@font-face)은 저장소 root/font.css에 있고, 고른 글꼴만 받습니다.
+   ud: 언어별 기본(한국어 KoddiUD, 일본어 BIZ UD)이라 따로 덮지 않습니다.
+   size_mb: 처음 고를 때 받는 대략의 파일 크기(보통 굵기 기준). */
+var font_family_fallback = '"KoddiUDOnGothic", "Pretendard Variable"';
+var font_family_catalog = [
+	{ id: "system", group: "basic", label_key: "font_family_system", stack: 'system-ui, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif' },
+	{ id: "ud", group: "basic", label_key: "settings_font_ud", stack: "" },
+	{ id: "pretendard", group: "korean", label: "Pretendard", stack: '"Pretendard Variable"' },
+	{ id: "pretendard_gov", group: "korean", label: "Pretendard GOV", stack: '"PretendardGOV Variable"', size_mb: 5.4 },
+	{ id: "nanum_barun", group: "korean", label: "나눔바른고딕", stack: '"NanumBarunGothic"', size_mb: 2.3 },
+	{ id: "spoqa", group: "korean", label: "Spoqa Han Sans Neo", stack: '"Spoqa Han Sans Neo"', size_mb: 24 },
+	{ id: "s_core_dream", group: "korean", label: "에스코어 드림", stack: '"S-Core Dream"', size_mb: 0.7 },
+	{ id: "kopub_dotum", group: "korean", label: "KoPub 돋움", stack: '"KoPubWorld Dotum"', size_mb: 5.2 },
+	{ id: "kopub_batang", group: "korean", label: "KoPub 바탕", stack: '"KoPubWorld Batang"', serif: true, size_mb: 5.2 },
+	{ id: "chosun_gulim", group: "korean", label: "조선가는고딕", stack: '"Chosun Gulim Thin"', size_mb: 2.7 },
+	{ id: "chosun_gothic", group: "korean", label: "조선견고딕", stack: '"Chosun Gothic Bold"', size_mb: 3.9 },
+	{ id: "chosun_shin_myeongjo", group: "korean", label: "조선신명조", stack: '"Chosun Shin Myeongjo"', serif: true, size_mb: 7.8 },
+	{ id: "chosun_bold_myeongjo", group: "korean", label: "조선굵은명조", stack: '"Chosun Bold Myeongjo"', serif: true, size_mb: 7.1 },
+	{ id: "chosun_gungseo", group: "korean", label: "조선궁서체", stack: '"Chosun Gungseo"', serif: true, size_mb: 9.3 },
+	{ id: "chosun_centennial", group: "korean", label: "조선100년체", stack: '"Chosun Centennial"', serif: true, size_mb: 5.1 },
+	{ id: "inter", group: "latin", label: "Inter", stack: '"Inter Variable"' },
+	{ id: "roboto", group: "latin", label: "Roboto", stack: '"Roboto"' },
+	{ id: "google_sans", group: "latin", label: "Google Sans", stack: '"Google Sans"' },
+	{ id: "biz_ud_pgothic", group: "japanese", label: "BIZ UDPゴシック", stack: '"BIZ-UDPGothic"', size_mb: 4.7 },
+	{ id: "biz_ud_gothic", group: "japanese", label: "BIZ UDゴシック", stack: '"BIZ-UDGothic"', size_mb: 4.7 },
+	{ id: "biz_ud_pmincho", group: "japanese", label: "BIZ UDP明朝", stack: '"BIZ-UDPMincho"', serif: true, size_mb: 6.2 },
+	{ id: "biz_ud_mincho", group: "japanese", label: "BIZ UD明朝", stack: '"BIZ-UDMincho"', serif: true, size_mb: 6.2 }
+];
+var font_family_groups = ["basic", "korean", "latin", "japanese"];
+
+function font_family_entry(id) {
+	for (var i = 0; i < font_family_catalog.length; i++) {
+		if (font_family_catalog[i].id === id) return font_family_catalog[i];
+	}
+	return null;
+}
+
+function font_family_label(entry) {
+	return entry.label_key ? t(entry.label_key) : entry.label;
+}
+
+/* 고른 글꼴 뒤에 기본 글꼴을 이어 붙여, 글꼴에 없는 글자(한글 등)는 기본 글꼴로 보입니다.
+   serif·sans-serif 같은 일반 이름은 뒤 글꼴을 막으므로 맨 끝에만 둡니다. */
+function font_family_stack(entry) {
+	if (!entry || !entry.stack) return "";
+	if (entry.id === "system") return entry.stack;
+	return entry.stack + ", " + font_family_fallback + ", " + (entry.serif ? "serif" : "sans-serif");
+}
+
 function load_prefs() {
 	var defaults = { language: "ko", font_scale: "system", font_scale_manual: 100, font_family: "ud", theme: "system", auto_open_pass: true, boost_brightness: true, vibration: true };
 	try {
@@ -1053,6 +1157,7 @@ function load_prefs() {
 	}
 	defaults.font_scale_manual = normalize_font_percent(defaults.font_scale_manual);
 	if (!i18n[defaults.language]) defaults.language = "ko";
+	if (!font_family_entry(defaults.font_family)) defaults.font_family = "ud";
 	return defaults;
 }
 
@@ -1076,6 +1181,10 @@ function apply_prefs(prefs) {
 	var dark = prefs.theme === "dark" || (prefs.theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
 	document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
 	document.documentElement.setAttribute("data-font-family", prefs.font_family);
+	/* 고른 글꼴을 실제로 적용합니다(css/apple.css가 --app_font_family를 씁니다). */
+	var font_stack = font_family_stack(font_family_entry(prefs.font_family));
+	if (font_stack) document.documentElement.style.setProperty("--app_font_family", font_stack);
+	else document.documentElement.style.removeProperty("--app_font_family");
 	/* 기준은 100% = 16px 고정입니다. 기기에 맞춤(system)은 이 고정 기준 100%를 뜻합니다. */
 	var percent = prefs.font_scale === "system" ? 100 : normalize_font_percent(prefs.font_scale_manual);
 	document.documentElement.style.setProperty("--qr_font_scale", String(percent / 100));
@@ -1163,6 +1272,9 @@ if (document.body) {
    계절 테마 띠·도장 목록·운영 설정은 관리자 화면이
    localStorage(<storage_key>_admin_aux_v1)에 저장합니다.
    방문자 패스·출석 처리도 같은 값을 읽어 실제로 반영합니다. */
+/* 장소 QR 안내 문구 기본값: 관리자가 장소마다 바꿀 수 있습니다(관리자 → 장소). */
+var place_notice_default = "휴대폰 카메라로 이 QR을 찍으면 출석이 됩니다.\n어려우시면 안내 봉사자에게 말씀해 주세요.";
+
 function load_admin_aux() {
 	try {
 		var storage = typeof uses_server_data === "function" && uses_server_data() ? sessionStorage : localStorage;

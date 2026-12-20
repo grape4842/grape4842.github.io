@@ -1179,7 +1179,9 @@ body .choice_item .choice_text .admin_hint {
 }
 
 /* 로그인·계정 화면의 버튼 줄: 떠 있는 바가 아니라 제자리에 둡니다(입력칸을 가리지 않게). */
-body .button_row.flat_button_row {
+/* 현장 도구 화면처럼 짧은 양식의 버튼은 떠 있지 않게 둡니다(떠 있으면 입력칸을 가림). */
+body .button_row.flat_button_row,
+body .feature_section .button_row {
 	position: static;
 	margin: 1rem 0 0;
 	padding: 0;
