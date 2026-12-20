@@ -1,4 +1,4 @@
-/* Apple 디자인 시스템 전면 적용 레이어 (One UI·Material 폐기).
+/* Apple 디자인 시스템 전면 적용 레이어 (모든 화면의 최종 기준).
    근거: 첨부 인수인계서와 Apple HIG Color·Materials·Components.
    색 체계(2026-12-20): 사이트 공통 root/colors.css를 이 서비스에서는 불러오지
    않습니다. 그 파일의 purple 시리즈(color-mix(in srgb, var(--csw_purple) 100%, #000000) 계열)와 메인 컬러가 어울리지 않기
@@ -125,7 +125,7 @@ body {
 	background: var(--apple_tint_bg);
 	color: var(--apple_on_tint);
 }
-.menu_link .material_symbol, .card_icon .material_symbol, .settings_item_icon .material_symbol {
+.menu_link .ios_symbol, .card_icon .ios_symbol, .settings_item_icon .ios_symbol {
 	width: 1.5rem;
 	height: 1.5rem;
 }
@@ -542,9 +542,10 @@ body .field.scanner_consent input[type="checkbox"] {
 	appearance: none;
 	-webkit-appearance: none;
 	flex: none;
-	width: 1.5rem;
-	height: 1.5rem;
-	min-width: 1.5rem;
+	width: 1.375rem;
+	height: 1.375rem;
+	min-width: 1.375rem;
+	min-height: 1.375rem;
 	margin: 0;
 	border: 2px solid var(--apple_separator);
 	border-radius: 50%;
@@ -563,8 +564,8 @@ body .choice_item input[type="checkbox"]:checked::after,
 body .field.scanner_consent input[type="checkbox"]:checked::after {
 	content: "";
 	position: absolute;
-	left: 0.4375rem;
-	top: 0.1875rem;
+	left: 0.375rem;
+	top: 2px;
 	width: 0.375rem;
 	height: 0.6875rem;
 	border: solid #FFFFFF;
@@ -641,13 +642,14 @@ body .settings_switch_row input[type="checkbox"]:checked::after {
 /* 동의 체크박스는 스위치 규칙에서 제외합니다. */
 body .field.scanner_consent input[type="checkbox"] {
 	order: 0;
-	width: 1.5rem;
-	height: 1.5rem;
-	min-width: 1.5rem;
+	width: 1.375rem;
+	height: 1.375rem;
+	min-width: 1.375rem;
+	min-height: 1.375rem;
 }
 body .field.scanner_consent input[type="checkbox"]::after {
-	left: 0.4375rem;
-	top: 0.1875rem;
+	left: 0.375rem;
+	top: 2px;
 	width: 0.375rem;
 	height: 0.6875rem;
 	box-shadow: none;
@@ -1292,7 +1294,7 @@ body .settings_item_icon {
 	min-width: 1.875rem;
 	border-radius: 0.4375rem;
 }
-body .settings_item_icon .material_symbol {
+body .settings_item_icon .ios_symbol {
 	width: 1.125rem;
 	height: 1.125rem;
 }
@@ -1364,7 +1366,7 @@ body .menu_link {
 	gap: 0.125rem;
 	font-size: 0.75rem;
 }
-body .menu_link .material_symbol {
+body .menu_link .ios_symbol {
 	width: 1.375rem;
 	height: 1.375rem;
 }
@@ -1453,3 +1455,20 @@ body .calendar_day .stamp_mark_image {
 body { word-break: keep-all; overflow-wrap: break-word; }
 h1,h2,h3,p,li,a,button,label,legend,th,td { min-width: 0; }
 .admin_tabs { flex-wrap: wrap; }
+
+/* iPad 세로·분할 화면(600px 이상): 옆 사이드바 자리(body 왼쪽 여백)만큼
+   본문이 오른쪽으로 밀려 가로로 넘치지 않게 본문 너비를 남은 폭 안에 둡니다. */
+@media (min-width: 600px) {
+	body .content_width {
+		max-width: 100%;
+	}
+}
+
+/* 좁은 iPhone(320px)·글자 175%: 띄어쓰기 없는 긴 기관 이름이 Safari에서
+   줄을 못 바꿔 넘치지 않게, 넘칠 때만 글자 단위로 줄을 바꿉니다. */
+body .org_name,
+body .org_name > span {
+	min-width: 0;
+	max-width: 100%;
+	overflow-wrap: anywhere;
+}

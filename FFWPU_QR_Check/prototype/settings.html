@@ -3,6 +3,14 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<!-- iOS: 홈 화면에 추가하면 앱처럼 전체 화면으로 열립니다. -->
+		<meta name="apple-mobile-web-app-capable" content="yes">
+		<meta name="mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-title" content="QR 출석">
+		<meta name="apple-mobile-web-app-status-bar-style" content="default">
+		<meta name="format-detection" content="telephone=no">
+		<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+		<meta name="theme-color" content="#000" media="(prefers-color-scheme: dark)">
 		<title>설정 · QR 출석 시제품</title>
 		<meta name="description" content="QR 출석 웹 시제품">
 		<meta property="og:image" content="https://grape4842.github.io/FFWPU/img/Cheonwongung_Logo.png">
@@ -14,8 +22,7 @@
 		<link rel="stylesheet" href="../../root/root.css">
 		<link rel="stylesheet" href="css/common.css">
 		<link rel="stylesheet" href="css/pages.css">
-		<link rel="stylesheet" href="css/material.css">
-			<link rel="stylesheet" href="css/controls-one-ui.css">
+			<link rel="stylesheet" href="css/controls-ios.css">
 		<link rel="stylesheet" href="css/apple.css">
 	</head>
 	<body data-current-page="settings">
@@ -30,52 +37,52 @@
 				<ul class="settings_list">
 					<li>
 						<a class="settings_item" href="settings_language.html">
-							<span class="settings_item_icon"><svg class="material_symbol" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><circle cx="480" cy="-480" r="330" fill="none" stroke="currentColor" stroke-width="80"/><ellipse cx="480" cy="-480" rx="165" ry="330" fill="none" stroke="currentColor" stroke-width="80"/><path d="M150-480h660" fill="none" stroke="currentColor" stroke-width="80"/></svg></span>
+							<span class="settings_item_icon"><svg class="ios_symbol" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><circle cx="480" cy="-480" r="330" fill="none" stroke="currentColor" stroke-width="80"/><ellipse cx="480" cy="-480" rx="165" ry="330" fill="none" stroke="currentColor" stroke-width="80"/><path d="M150-480h660" fill="none" stroke="currentColor" stroke-width="80"/></svg></span>
 							<span class="settings_item_text">
 								<span class="settings_item_name" data-i18n="settings_language">언어</span>
 								<span class="settings_item_value" data-settings-value="language"></span>
 							</span>
-							<svg class="material_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
+							<svg class="ios_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
 						</a>
 					</li>
 					<li>
 						<a class="settings_item" href="settings_font_size.html">
-							<span class="settings_item_icon"><svg class="material_symbol" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M80-800h460v120H380v500H240v-500H80Z"/><path d="M590-580h310v100H800v300H700v-300H590Z"/></svg></span>
+							<span class="settings_item_icon"><svg class="ios_symbol" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M80-800h460v120H380v500H240v-500H80Z"/><path d="M590-580h310v100H800v300H700v-300H590Z"/></svg></span>
 							<span class="settings_item_text">
 								<span class="settings_item_name" data-i18n="settings_font">글자 크기</span>
 								<span class="settings_item_value" data-settings-value="font_size"></span>
 							</span>
-							<svg class="material_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
+							<svg class="ios_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
 						</a>
 					</li>
 					<li>
 						<a class="settings_item" href="settings_font_family.html">
-							<span class="settings_item_icon"><svg class="material_symbol" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M340-160q-25 0-42.5-17.5T280-220V-680H140q-25 0-42.5-17.5T80-740t17.5-42.5T140-800h400q25 0 42.5 17.5T600-740t-17.5 42.5T540-680H400v460q0 25-17.5 42.5T340-160Zm360 0q-25 0-42.5-17.5T640-220V-480h-60q-25 0-42.5-17.5T520-540t17.5-42.5T580-600h240q25 0 42.5 17.5T880-540t-17.5 42.5T820-480H760v260q0 25-17.5 42.5T700-160Z"/></svg></span>
+							<span class="settings_item_icon"><svg class="ios_symbol" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M340-160q-25 0-42.5-17.5T280-220V-680H140q-25 0-42.5-17.5T80-740t17.5-42.5T140-800h400q25 0 42.5 17.5T600-740t-17.5 42.5T540-680H400v460q0 25-17.5 42.5T340-160Zm360 0q-25 0-42.5-17.5T640-220V-480h-60q-25 0-42.5-17.5T520-540t17.5-42.5T580-600h240q25 0 42.5 17.5T880-540t-17.5 42.5T820-480H760v260q0 25-17.5 42.5T700-160Z"/></svg></span>
 							<span class="settings_item_text">
 								<span class="settings_item_name" data-i18n="settings_font_family">글꼴</span>
 								<span class="settings_item_value" data-settings-value="font_family"></span>
 							</span>
-							<svg class="material_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
+							<svg class="ios_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
 						</a>
 					</li>
 					<li>
 						<a class="settings_item" href="settings_theme.html">
-							<span class="settings_item_icon"><svg class="material_symbol" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><circle cx="480" cy="-480" r="330" fill="none" stroke="currentColor" stroke-width="80"/><path d="M480-810a330 330 0 0 1 0 660Z"/></svg></span>
+							<span class="settings_item_icon"><svg class="ios_symbol" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><circle cx="480" cy="-480" r="330" fill="none" stroke="currentColor" stroke-width="80"/><path d="M480-810a330 330 0 0 1 0 660Z"/></svg></span>
 							<span class="settings_item_text">
 								<span class="settings_item_name" data-i18n="settings_mode">화면 모드</span>
 								<span class="settings_item_value" data-settings-value="theme"></span>
 							</span>
-							<svg class="material_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
+							<svg class="ios_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
 						</a>
 					</li>
 					<li>
 						<a class="settings_item" href="settings_access.html">
-							<span class="settings_item_icon"><svg class="material_symbol" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M367-527q-47-47-47-113t47-113q47-47 113-47t113 47q47 47 47 113t-47 113q-47 47-113 47t-113-47ZM160-240v-32q0-34 17.5-62.5T224-378q62-31 126-46.5T480-440q66 0 130 15.5T736-378q29 15 46.5 43.5T800-272v32q0 33-23.5 56.5T720-160H240q-33 0-56.5-23.5T160-240Z"/></svg></span>
+							<span class="settings_item_icon"><svg class="ios_symbol" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M367-527q-47-47-47-113t47-113q47-47 113-47t113 47q47 47 47 113t-47 113q-47 47-113 47t-113-47ZM160-240v-32q0-34 17.5-62.5T224-378q62-31 126-46.5T480-440q66 0 130 15.5T736-378q29 15 46.5 43.5T800-272v32q0 33-23.5 56.5T720-160H240q-33 0-56.5-23.5T160-240Z"/></svg></span>
 							<span class="settings_item_text">
 								<span class="settings_item_name" data-i18n="settings_access">편의 설정</span>
 								<span class="settings_item_value" data-settings-value="access"></span>
 							</span>
-							<svg class="material_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
+							<svg class="ios_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
 						</a>
 					</li>
 				</ul>
@@ -90,7 +97,7 @@
 							<span class="settings_item_text">
 								<span class="settings_item_name">시연 안내·화면 바꾸기</span>
 							</span>
-							<svg class="material_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
+							<svg class="ios_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
 						</a>
 					</li>
 				</ul>

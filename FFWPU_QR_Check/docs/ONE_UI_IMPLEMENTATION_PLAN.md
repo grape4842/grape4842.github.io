@@ -1,4 +1,7 @@
-# One UI 디자인 전환 구현 계획
+# One UI 디자인 전환 구현 계획 (폐기됨)
+
+> **폐기 (2026-12-20)**: 시연 웹은 스타일·파일·점검 환경 모두 iOS 기준으로 바뀌었습니다.
+> 현재 기준은 `prototype/DESIGN_SYSTEM.md`와 `docs/decisions_ios_demo.md`입니다. 이 문서는 기록으로만 남깁니다.
 
 ## 1. 확정 사항
 

@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - master
-      - docs/one-ui-design-system
     paths:
       - "FFWPU_QR_Check/**"
       - ".github/workflows/ffwpu-qr-check.yml"
@@ -55,11 +54,11 @@ jobs:
       - name: Install browser audit tools
         run: npm install --no-save --package-lock=false playwright axe-core
 
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium firefox webkit
+      - name: Install WebKit (Safari engine), Chromium and Firefox
+        run: npx playwright install --with-deps webkit chromium firefox
 
-      - name: Run prototype One UI control geometry smoke tests
-        run: node prototype/tests/controls-one-ui-smoke.mjs
+      - name: Run prototype iOS smoke tests (WebKit, iPhone and iPad)
+        run: node prototype/tests/controls-ios-smoke.mjs
 
       - name: Run responsive WCAG 2.2 AA smoke tests
         run: npm run a11y:smoke --workspace apps/web-prototype

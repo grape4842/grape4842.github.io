@@ -104,7 +104,7 @@
 
 ## 8. 레거시 HTML 프로토타입
 
-`FFWPU_QR_Check/prototype/`는 React 앱과 별도인 HTML/JS 프로토타입이다. 해당 `prototype/css/material.css`를 React 앱 스타일로 그대로 복사하지 않는다. 두 구현의 기능 차이와 유지 여부는 별도 판단한다.
+`FFWPU_QR_Check/prototype/`는 React 앱과 별도인 HTML/JS 프로토타입이다. 해당 `prototype/css/apple.css`(iOS 기준)를 React 앱 스타일로 그대로 복사하지 않는다. 두 구현의 기능 차이와 유지 여부는 별도 판단한다.
 
 ## 9. 다음 작업
 

@@ -44,7 +44,7 @@ var tab_icon_paths = {
 function tab_link(href, page, icon, label, i18n_key) {
 	var i18n = i18n_key ? ' data-i18n="' + i18n_key + '"' : "";
 	return '<a class="menu_link" href="' + href + '" data-page="' + page + '">'
-		+ '<svg class="material_symbol tab_icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="' + tab_icon_paths[icon] + '"/></svg>'
+		+ '<svg class="ios_symbol tab_icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="' + tab_icon_paths[icon] + '"/></svg>'
 		+ '<span' + i18n + '>' + label + '</span></a>';
 }
 

@@ -1,22 +1,16 @@
-/* QR 출석 앱 공통 모양: 헤더, 메뉴, 버튼, 폼, 푸터.
-   디자인 언어는 최신 One UI를 참고했습니다. 큰 제목과 여백, 둥근 카드,
-   알약형 버튼과 선택 칩, 부드러운 그림자, 아래쪽 엄지 영역의 주요 조작,
-   설정 그룹 카드와 스위치 느낌을 가져오되, 삼성 로고·아이콘·이미지는 쓰지 않습니다.
-   색은 css/apple.css, 글꼴은 root/font.css, 본문 너비와 기본 모양은
-   root/root.css 에서 정합니다. 이 파일은 그 변수와 클래스를 가져다 쓰기만 합니다.
-   One UI의 연한 회색 글자는 대비가 낮아 그대로 쓰지 않고, 기존 변수 중
-   대비 7:1 이상인 값(--placeholder 등)을 씁니다.
-   앱 전용 토큰은 아래 :root 에 최소로만 둡니다.
-   KRDS(정부 디자인 시스템)와 One UI 가이드 대조: 줄 간격 150% 이상, 터치 영역
-   44px 이상, 좌우 여백 24dp 이상, 하단 내비게이션 5개, 다크 모드를 맞췄습니다.
-   모서리 둥글기는 KRDS 표준형 최대 12px보다 One UI 앱 방식을 우선했습니다. */
+/* QR 출석 앱 공통 모양: 헤더, 탭 바, 버튼, 폼, 푸터의 기초 레이어.
+   디자인 기준은 Apple HIG(iOS 내장 앱)입니다. 이 파일은 배치·간격의 뼈대만
+   정하고, 색·재질·컨트롤의 최종 모양은 마지막에 읽는 css/apple.css가 덮습니다.
+   글꼴은 root/font.css, 본문 너비와 기본 모양은 root/root.css 에서 정합니다.
+   연한 회색 글자는 대비가 낮아 쓰지 않고 대비 7:1 이상인 값만 씁니다.
+   HIG·KRDS 대조: 줄 간격 150% 이상, 터치 영역 44pt 이상, 탭 바 5개 이하, 다크 모드. */
 :root {
 	/* 컬러 기준점은 --csw_purple(#B03A9D) 하나입니다. 다른 색을 기준으로
 	   잡지 않으며, 모든 색은 이 색에서 밝기·투명도만 바꿔 파생합니다. */
 	--csw_purple: #B03A9D;
 	--qr_font_scale: 1;
 	--qr_button_height: 3.5rem;
-	/* One UI 느낌의 층위: 연한 페이지 배경 위에 흰 카드가 떠 있는 구조.
+	/* iOS 그룹 목록 층위: 연한 회색 배경 위에 흰 그룹 카드가 놓인 구조.
 	   라이트는 연한 회색, 다크는 검정 배경에 어두운 회색 카드입니다. */
 	--qr_page_bg: color-mix(in srgb, var(--csw_purple) 4%, #FFFFFF);
 	--qr_card_bg: #FFFFFF;
@@ -60,7 +54,7 @@ body {
 	overflow-x: hidden;
 	overflow-x: clip;
 	line-height: 1.5;
-	/* 하단 내비게이션(One UI 메인 탭)에 본문이 가려지지 않게 합니다. */
+	/* 하단 탭 바에 본문이 가려지지 않게 합니다. */
 	padding-bottom: 6.5rem;
 }
 
@@ -107,7 +101,7 @@ html[data-strong-focus="true"] :focus-visible {
 	outline-width: 5px;
 }
 
-/* 공통 헤더: One UI처럼 배경에 녹아드는 상단 영역. 메뉴는 아래 하단 내비게이션입니다. */
+/* 공통 헤더: iOS 내비게이션 바처럼 배경에 녹아드는 상단 영역. 메뉴는 아래 탭 바입니다. */
 .app_header {
 	background: var(--qr_page_bg);
 	color: var(--invert_pure_mono);
@@ -136,7 +130,7 @@ html[data-strong-focus="true"] :focus-visible {
 	font-weight: 700;
 }
 
-/* One UI 하단 내비게이션: 메인 탭 5개를 엄지 영역인 화면 아래에 고정합니다.
+/* iOS 탭 바: 메인 탭 5개를 엄지 영역인 화면 아래에 고정합니다.
    아이콘과 텍스트를 함께 보여 주고, 현재 탭은 색과 굵기로 구분합니다. */
 .menu_nav {
 	position: fixed;
@@ -183,10 +177,10 @@ html[data-strong-focus="true"] :focus-visible {
 	color: var(--qr_theme_on_tint);
 }
 
-/* 기본 레이아웃: One UI Basic layout 문서 반영
+/* 기본 레이아웃: HIG Layout 반영
    위쪽은 보는 영역(넓은 여백, 가운데 정렬 제목, 터치 요소 배제),
    아래쪽은 인터랙션 영역(관련 요소를 포커스 블록으로 묶음)입니다.
-   https://developer.samsung.com/one-ui/layout/basic.html */
+   https://developer.apple.com/design/human-interface-guidelines/layout */
 .app_main {
 	padding-top: 2.5rem;
 	padding-bottom: 3rem;
@@ -253,7 +247,7 @@ html[data-strong-focus="true"] :focus-visible {
 	border-radius: 1.25rem;
 }
 
-/* 편의 설정 스위치: 실제 체크박스를 그대로 쓰되 One UI 스위치 모양으로 보입니다.
+/* 편의 설정 스위치: 실제 체크박스를 그대로 쓰되 iOS 스위치 모양으로 보입니다.
    키보드와 스크린 리더 동작은 기본 체크박스와 같습니다. */
 .field label:has(> input[type="checkbox"]) {
 	display: flex;
@@ -391,10 +385,10 @@ html[data-reduce-motion="true"] * {
 	transition: none;
 }
 
-/* 아이콘: Material Symbols Rounded, fill 적용 모양을 인라인 SVG로 넣습니다.
+/* 아이콘: SF Symbols와 비슷한 둥근 채움 모양을 인라인 SVG로 넣습니다(SF Symbols 자체는 웹 사용 불가).
    아이콘 글꼴(부분집합 woff2)은 메뉴에서 tofu로 깨지는 경우가 있어 쓰지 않습니다.
    색은 글자색(currentColor)을 따르므로 메뉴 선택 상태에서도 함께 바뀝니다. */
-.material_symbol {
+.ios_symbol {
 	width: 1.5rem;
 	height: 1.5rem;
 	flex: none;
@@ -405,7 +399,7 @@ html[data-reduce-motion="true"] * {
 .home_hero { width: 100%; height: auto; border-radius: var(--qr_card_radius); margin-bottom: 1.5rem; }
 .card_icon { width: 2rem; height: 2rem; display: block; margin-bottom: 0.5rem; }
 .flag_icon { width: 2rem; height: 1.5rem; object-fit: contain; background: #FFFFFF; border: 1px solid var(--gray_line_color); border-radius: 0.25rem; flex: none; }
-/* 앱 설정 방식(One UI 설정 앱): 목록에서 항목을 누르면 항목별 페이지로 이동합니다.
+/* 앱 설정 방식(iOS 설정 앱): 목록에서 항목을 누르면 항목별 페이지로 이동합니다.
    행 전체가 터치 영역이고, 선택 상태는 색만 바뀌어 배치가 흔들리지 않습니다. */
 .settings_list {
 	list-style: none;
@@ -623,7 +617,7 @@ html[data-reduce-motion="true"] * {
 	}
 }
 
-/* ===== One UI 커스텀: 모든 폼 요소와 화면 요소 =====
+/* ===== iOS 기초: 모든 폼 요소와 화면 요소 =====
    기본 브라우저 모양을 남기지 않습니다. 실제 input/button/select를 그대로
    써서 키보드·스크린리더 동작은 유지하고 모양만 바꿉니다.
    테마 컬러는 --csw_purple 기준입니다. */
@@ -763,7 +757,7 @@ input[type="range"]::-moz-range-thumb {
 	box-shadow: var(--qr_card_shadow);
 }
 
-/* 라디오: One UI 원형 선택 */
+/* 라디오: iOS 원형 선택 */
 input[type="radio"] {
 	appearance: none;
 	-webkit-appearance: none;
@@ -791,7 +785,7 @@ input[type="radio"]:checked::after {
 	background: var(--qr_theme);
 }
 
-/* 체크박스: 스위치가 아닌 곳은 One UI 둥근 체크 상자.
+/* 체크박스: 스위치가 아닌 곳은 iOS 둥근 체크 상자.
    편의 설정 스위치(.field 안)는 기존 스위치 모양을 유지합니다. */
 input[type="checkbox"] {
 	appearance: none;
@@ -970,10 +964,8 @@ progress::-moz-progress-bar {
 	}
 }
 
-/* 최신 One UI 반영: 떠 있는 알약형 하단 탭, 포커스 블록 카드,
-   라이트 연회색 배경/흰 카드, 다크 검정 배경/어두운 회색 카드.
-   근거: 삼성 One UI 디자인 가이드 PDF와 developer.samsung.com/one-ui.
-   브랜드 컬러 --csw_purple은 변경하지 않습니다. */
+/* iOS 탭 바: 화면 아래 엄지 영역에 고정하고 홈 인디케이터(safe area)를 피합니다.
+   근거: HIG Tab bars. 브랜드 컬러 --csw_purple은 변경하지 않습니다. */
 .menu_nav {
 	bottom: calc(0.75rem + env(safe-area-inset-bottom));
 	border-radius: 2rem;
@@ -987,11 +979,11 @@ body {
 	padding-bottom: 7.5rem;
 }
 
-/* One UI 화면 크기 구간 (삼성 개발자 문서 large screen layout):
-   Compact <600dp 휴대폰: 하단 탭, 한 열.
-   Medium 600~839dp 폴더블·작은 태블릿: 옆 내비게이션 레일, 두 열.
-   Expanded 840dp 이상 태블릿·노트북·PC: 옆 내비게이션, 넓은 배치.
-   근거: developer.samsung.com/one-ui/largescreen-and-foldable/ */
+/* iPhone·iPad 크기 구간 (HIG Layout, size classes):
+   Compact 폭(<600px) iPhone 세로: 하단 탭 바, 한 열.
+   Regular 폭(600~839px) iPad 분할 화면·iPhone 가로: 옆 사이드바, 두 열.
+   넓은 Regular 폭(840px 이상) iPad 전체 화면·Mac: 사이드바, 넓은 배치.
+   근거: developer.apple.com/design/human-interface-guidelines/layout */
 @media (min-width: 600px) {
 	.menu_nav {
 		left: 1rem;
@@ -1025,14 +1017,8 @@ body {
 	}
 }
 
-/* One UI 가이드라인 전 장 반영 점검 (PDF 93쪽 전체 추출·검토):
-   구조: 보는 영역 위, 인터랙션 영역 아래. 포커스 블록 카드.
-   테마: 라이트 밝은 배경, 다크 검정 배경에 어두운 카드.
-   반응형: 폰·폴더블·태블릿·DeX 구간별 배치(위 구간 규칙).
-   여백: 좌우 24dp 이상. 썸네일 반경 26/20/12dp.
-   컴포넌트: 하단 바 최대 5개, 하단 내비게이션, 플랫/컨테인드 버튼 혼용 금지,
-   다이얼로그는 아래에서, 리스트 제목 한 줄, 검색, 진행 표시, 토스트.
-   모션: 아래에서 위로, 눌림 반응. 접근성: 대비 4.5:1 이상, 색만으로 구분 금지. */
+/* iOS 시트·카드 공통: 시트는 아래에서 올라오고(HIG Sheets), 넓은 화면에서는
+   가운데 폼 시트로 뜹니다. 대비 7:1, 색만으로 구분하지 않습니다. */
 :root {
 	--qr_card_radius: 1.625rem;
 }
@@ -1052,7 +1038,7 @@ dialog {
 /* ===== 브랜드 컬러 중심 밝기 단계와 크기 구간 최종 정리 =====
    중심 색상은 --csw_purple(#B03A9D) 하나입니다. 브랜드 컬러 자체는
    바꾸지 않고, 흰색·검정과 섞어 밝기만 바꾼 단계만 씁니다.
-   One UI 색상 카테고리(가이드 62쪽)에 맞춘 역할:
+   iOS 색 역할(HIG Color: tint)에 맞춘 역할:
    주요 색상 = 브랜드 컬러 그대로(선택 항목, 주요 버튼, 입력 강조),
    어두운 주요 색상 = 밝기를 낮춘 단계(라이트 모드 글자 버튼·선택 글자),
    제어 활성화 색상 = 브랜드 컬러(체크박스·라디오·스위치),
@@ -1189,7 +1175,7 @@ input[type="range"]:active::-moz-range-thumb {
 	align-items: flex-start;
 	text-align: left;
 }
-/* One UI 9 경향: 굵은 슬라이더. 떠 있는 알약형 하단 탭은 위에 이미 반영했습니다. */
+/* 슬라이더: 손가락으로 잡기 쉬운 굵기 (HIG Sliders). */
 input[type="range"] { height: 2.75rem; accent-color: var(--qr_theme_base); }
 
 /* 고정 자리수 입력: 내용 크기에 맞춤 (생년월일·날짜·전화) */
@@ -1198,7 +1184,7 @@ input[type="range"] { height: 2.75rem; accent-color: var(--qr_theme_base); }
 input[type="number"] { width: 8rem; max-width: 100%; }
 /* option 여백 복구 */
 select option { padding: 0.5rem 1rem; }
-/* 버튼 너비: One UI 우선, Material 3 좌우 여백 24dp·최소 너비 적용.
+/* 버튼 너비: iOS 버튼처럼 좌우 여백 24px·최소 너비를 두고,
    PC에서 불필요하게 길어지지 않게 내용 크기로 둡니다. */
 .primary_button, .secondary_button { padding-left: 1.5rem; padding-right: 1.5rem; min-width: 4rem; width: auto; }
 .button_row .primary_button, .button_row .secondary_button { flex: 0 1 auto; }
@@ -1206,17 +1192,9 @@ select option { padding: 0.5rem 1rem; }
 	.button_row .primary_button, .button_row .secondary_button { flex: 1 1 10rem; }
 }
 
-/* One UI Basic layout + Designing for foldables 반영
-   - 보는 영역: 넓은 여백, 가운데 정렬 제목, 터치 요소 배제(위 규칙).
-   - 이미지는 직선으로 잘라 인터랙션 영역과 구분합니다(Simple cut out).
-   - 인터랙션 영역: 포커스 블록(카드·목록·단일 콘텐츠)으로 묶고
-     블록 사이 여백을 일정하게 둡니다.
-   - 폴더블: 커버/메인 화면 모두 전체 화면을 채우고(레터박스 없음),
-     가로 방향과 큰 화면 배치를 지원합니다. 접힌 상태(Flex mode)에서는
-     콘텐츠를 위, 조작 요소를 아래에 두고 가운데 접힘선 근처에
-     터치 요소를 두지 않습니다.
-   근거: developer.samsung.com/one-ui/layout/basic.html
-         developer.samsung.com/one-ui/largescreen-and-foldable/designing_for_foldable.html */
+/* iOS 레이아웃: 큰 제목 아래에 그룹 목록·카드를 두고, 전체 화면을 채웁니다
+   (레터박스 없음). 가로 방향과 iPad 크기를 지원하며 safe area를 지킵니다.
+   근거: HIG Layout, HIG Lists and tables. */
 html, body {
 	min-height: 100dvh;
 }
@@ -1244,7 +1222,7 @@ html, body {
 
 /* ===== 2026-12-19 레이아웃 리메이크 (배치·시각 위계만, 기능·옵션값 무변경) =====
    참조: 지저스온(검색 먼저, 스캔 즉시 처리, 현황 한눈에), 디모데QR 등 교회
-   출석 서비스의 공통 패턴과 One UI(큰 제목, 포커스 블록 카드, 하단 탭/옆 레일,
+   출석 서비스의 공통 패턴과 iOS(큰 제목, 그룹 카드, 하단 탭 바/사이드바,
    알약 버튼). 최우선 목적은 QR 제시·스캔으로 수기 출석부를 대체해 간사님
    업무를 줄이는 것이므로, 보는 영역(제목·설명)은 짧게, 조작 영역(검색·버튼·
    목록)은 크고 가깝게 둡니다. 브랜드 컬러 --csw_purple(#B03A9D)은 그대로이며
@@ -1395,7 +1373,7 @@ textarea:focus-visible {
 }
 
 
-/* ===== One UI 공통 마감: visitor.html과 React 앱의 표면·간격 통일 ===== */
+/* ===== iOS 공통 마감: visitor.html과 React 앱의 표면·간격 통일 ===== */
 :root {
 	--qr_surface_low: var(--apple_bg);
 	--qr_surface_high: var(--apple_bg_secondary);

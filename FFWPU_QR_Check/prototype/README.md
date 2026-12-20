@@ -62,8 +62,8 @@ CSS를 찾지 못해 색과 글꼴과 본문 너비가 깨집니다. 로컬에�
 | 대표 색상 | 저장소 `root/colors.css`의 `--default_purple` 등 기존 변수. 이 앱 헤더와 기본 버튼이 `--default_purple` 배경에 `--pure_white` 글자를 씁니다 |
 | 배경·글자·테두리 색 | 저장소 `root/colors.css`의 `--pure_mono`, `--invert_pure_mono`, `--placeholder`, `--high_variable_purple` 등 |
 | 어두운 화면 색 | 저장소 `root/colors.css`의 `light-dark()` 값. 설정 화면의 화면 모드는 `css/common.css`에서 `color-scheme`만 바꿔 이 값을 따르게 합니다 |
-| 헤더·메뉴 모양 | `css/common.css`의 `.app_header`, `.menu_link` (One UI식 알약형 선택 칩) |
-| One UI 느낌의 층위·둥근 정도·그림자 | `css/common.css` 위쪽 `--qr_page_bg`, `--qr_card_bg`, `--qr_card_radius`, `--qr_card_shadow` |
+| 헤더·메뉴 모양 | `css/common.css`의 `.app_header`, `.menu_link` (iOS 탭 바) |
+| iOS 그룹 목록 층위·둥근 정도 | `css/common.css` 위쪽 `--qr_page_bg`, `--qr_card_bg`, `--qr_card_radius`, `--qr_card_shadow` |
 | 큰 제목 크기 | `css/common.css`의 `.app_main h1` |
 | 아래쪽 고정 조작 바 | `css/common.css`의 `.button_row` (스크롤해도 화면 아래에 붙음) |
 | 설정 목록·항목 행·스위치 | `css/common.css`의 `.settings_list`, `.settings_option`, `.field input[type="checkbox"]` |
@@ -95,11 +95,20 @@ WCAG 2.2 AAA 우선, 글자 대비 7:1 목표(최소 4.5:1), 정확한 HEX, `sna
 
 ## 디자인 방향
 
-최신 One UI 디자인 언어를 참고했습니다. 큰 제목과 여백, 둥근 카드(큰 모서리 반경),
-알약형 버튼과 선택 칩, 부드러운 그림자와 층위, 아래쪽 엄지 영역의 주요 조작,
-설정 그룹 카드와 스위치, 일관된 간격 리듬을 반영했습니다. 삼성 로고·아이콘·이미지
-자산은 쓰지 않았습니다. One UI의 연한 회색 글자는 대비가 낮아 그대로 쓰지 않고,
-기존 변수 중 대비 7:1 이상인 값을 씁니다.
+모든 화면과 점검 환경의 기준은 iOS입니다(Apple HIG, iOS 내장 앱 모양).
+csw_purple(#B03A9D)을 강조색으로, Apple 회색 바탕·그룹 목록·큰 제목·하단 탭 바·
+iOS 스위치(51 × 31)와 원형 선택(22 × 22)을 씁니다. 최종 모양은 마지막에 읽는
+`css/apple.css`가 정하고, 선택 컨트롤 규격은 `css/controls-ios.css`에 있습니다.
+연한 회색 글자는 대비가 낮아 쓰지 않고 대비 7:1 이상인 값만 씁니다.
+모든 화면에 iOS 홈 화면 앱 설정(apple-mobile-web-app-*, theme-color,
+apple-touch-icon, 전화번호 자동 링크 끔)이 들어 있습니다.
+
+## iOS 점검 (자동 테스트)
+
+`FFWPU_QR_Check` 폴더에서 `node prototype/tests/controls-ios-smoke.mjs`를 실행하면
+WebKit(Safari 엔진)으로 iPhone 16, iPad (gen 11) 프로필을 열어 선택 컨트롤 규격,
+44pt 터치 영역, 가로 넘침, 스크립트 오류를 확인합니다. GitHub Actions도 같은
+테스트를 돌립니다. 다른 엔진과 비교하려면 `TEST_BROWSER=chromium`을 붙입니다.
 
 ## 검증 결과
 
@@ -109,7 +118,7 @@ WCAG 2.2 AAA 우선, 글자 대비 7:1 목표(최소 4.5:1), 정확한 HEX, `sna
 - 공통 영역 마크업이 `js/include.js` 한 곳에만 있고, 전 페이지에 같은 마크업으로 삽입되며 현재 페이지 표시(`aria-current`)만 다름을 확인
 - 설정이 목록에서 항목별 페이지로 이동하는 앱 방식임을 확인
 - JS 문법 검사 통과
-- One UI식 디자인 적용 후 대비 재계산: 본문 라이트 19.60:1, 보조 글자 라이트 9.09:1,
+- 디자인 적용 후 대비 재계산: 본문 라이트 19.60:1, 보조 글자 라이트 9.09:1,
   본문 카드 다크 17.01:1, 보조 글자 카드 다크 10.59:1, 선택 칩·기본 버튼 9.79:1,
   패스 카드 보조 글자 라이트 7.62:1, 도장 라이트 7.81:1로 모두 7:1 이상
 

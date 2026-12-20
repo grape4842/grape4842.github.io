@@ -3,6 +3,15 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<!-- iOS: 홈 화면에 추가하면 앱처럼 전체 화면으로 열립니다. -->
+		<meta name="apple-mobile-web-app-capable" content="yes">
+		<meta name="mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-title" content="QR 출석">
+		<meta name="apple-mobile-web-app-status-bar-style" content="default">
+		<meta name="format-detection" content="telephone=no">
+		<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+		<meta name="theme-color" content="#000" media="(prefers-color-scheme: dark)">
+		<link rel="apple-touch-icon" href="https://grape4842.github.io/FFWPU/img/Cheonwongung_Logo.png">
 		<title>서버 초기 설정 · QR 출석 시제품</title>
 		<meta name="description" content="QR 출석 서버의 대표 관리자를 처음 등록합니다.">
 		<meta property="og:image" content="https://grape4842.github.io/FFWPU/img/Cheonwongung_Logo.png">
@@ -10,8 +19,7 @@
 		<link rel="stylesheet" href="../../root/root.css">
 		<link rel="stylesheet" href="css/common.css">
 		<link rel="stylesheet" href="css/pages.css">
-		<link rel="stylesheet" href="css/material.css">
-			<link rel="stylesheet" href="css/controls-one-ui.css">
+			<link rel="stylesheet" href="css/controls-ios.css">
 		<link rel="stylesheet" href="css/apple.css">
 	</head>
 	<body data-current-page="admin" data-app="admin">
@@ -19,7 +27,7 @@
 		<div data-include="header"></div>
 		<main id="main" class="content_width app_main" tabindex="-1">
 			<p class="settings_back_row">
-				<a class="settings_back" href="admin.html"><svg class="material_symbol" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M590-190 310-480l280-290 75 75-215 215 215 215Z"/></svg><span>출석 관리</span></a>
+				<a class="settings_back" href="admin.html"><svg class="ios_symbol" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M590-190 310-480l280-290 75 75-215 215 215 215Z"/></svg><span>출석 관리</span></a>
 			</p>
 			<h1>서버 초기 설정</h1>
 			<p class="lead">대표 관리자 계정을 처음 한 번만 등록합니다. 등록이 끝나면 이 화면으로는 다시 만들 수 없습니다.</p>

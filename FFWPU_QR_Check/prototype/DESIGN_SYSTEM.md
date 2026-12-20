@@ -41,7 +41,7 @@ SF Symbols 앱은 macOS 전용이고 웹 재배포 권한이 명확하지 않아
   겹치던 오류, 탭 라벨 두 줄 접힘, 검색 입력·관리자 탭 알약 반경,
   일반 .btn 규격 누락, 그룹 목록 마지막 구분선 겹침을 수정했습니다.
 - 선택 컨트롤은 Apple 규격(라디오·체크 22px, 스위치 51×31px)으로
-  맞췄습니다. 파일명 controls-one-ui.css는 기존 링크 유지를 위해 그대로입니다.
+  맞췄습니다. 규격 파일은 css/controls-ios.css입니다.
 
 ## 선택 컨트롤 정정 (2026-12-20)
 
@@ -139,3 +139,25 @@ Apple 시스템 red·green은 라이트 모드에서 7:1을 넘지 못합니다
 - 내비게이션 바: 높이 2.75rem, 제목 가운데, 배경은 화면 배경과 같음
 - 탭 바: 모든 탭에 24 격자 아이콘 + 글자
 - 개발용 역할 전환 바는 없앴고 `demo.html`과 설정 > 시연 메뉴로 옮겼습니다.
+
+## iOS 기준 환경 전환 (2026-12-20)
+
+스타일뿐 아니라 파일·점검 환경도 iOS 기준으로 바꿨습니다.
+
+- 남아 있던 One UI·Material 파일을 정리했습니다. `material.css`(apple.css만 불러오던 빈 파일)와
+  어느 화면도 쓰지 않던 `visitor-one-ui.css`를 지웠고, `controls-one-ui.css`는
+  `controls-ios.css`로 이름을 바꿨습니다. 아이콘 클래스 `material_symbol`은 `ios_symbol`입니다.
+  SF Symbols는 Apple 플랫폼 앱에서만 쓸 수 있어 웹에는 비슷한 둥근 채움 모양의 SVG를 씁니다.
+- 옛 One UI 단일 파일 데모(`demo-open.html`)는 새 시연 첫 화면으로 넘겨 줍니다.
+- 원형 선택 표시를 24px에서 iOS 규격 22px로 맞췄습니다.
+- iPad 세로·분할 화면(600~699px)에서 사이드바 자리만큼 본문이 54px 가로로 넘치던 문제를 고쳤습니다.
+- 모든 화면에 홈 화면 앱 설정을 넣었습니다: apple-mobile-web-app-capable·title·status-bar-style,
+  theme-color(라이트 #f2f2f7 · 다크 #000), apple-touch-icon, format-detection(전화번호 자동 링크 끔).
+- 자동 테스트 `tests/controls-ios-smoke.mjs`: WebKit + iPhone 16·iPad (gen 11) 프로필,
+  iOS 규격(라디오·체크 22, 스위치 51 × 31), 44pt 터치 영역, 가로 넘침, 스크립트 오류.
+  GitHub Actions(`ffwpu-qr-check.yml`)도 이 테스트를 돌립니다.
+
+근거: https://developer.apple.com/design/human-interface-guidelines/toggles ,
+https://developer.apple.com/design/human-interface-guidelines/accessibility ,
+https://developer.apple.com/design/human-interface-guidelines/layout ,
+https://developer.apple.com/documentation/webkit/configuring-your-web-application (Safari 웹 앱 메타 태그)

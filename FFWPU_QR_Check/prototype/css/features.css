@@ -1,4 +1,4 @@
-/* 추가 기능 화면: One UI 그룹 카드와 KRDS 터치·대비 기준을 따릅니다. */
+/* 추가 기능 화면: iOS 그룹 카드와 KRDS 터치·대비 기준을 따릅니다. */
 .feature_section { background: var(--qr_card_bg); border-radius: var(--qr_card_radius); box-shadow: var(--qr_card_shadow); padding: 1.5rem; margin-bottom: 1.5rem; }
 .feature_section h2 { margin-top: 0; }
 .feature_grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }
