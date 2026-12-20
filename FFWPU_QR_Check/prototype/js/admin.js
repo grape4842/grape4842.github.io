@@ -152,10 +152,14 @@
 	var last_opener = null;
 	var print_ready = false;
 
+	/* 실제 데이터로 로그인했으면 보조 설정도 이 탭에만 둡니다(시연 데이터와 섞지 않음). */
+	function aux_storage() {
+		return typeof uses_server_data === "function" && uses_server_data() ? sessionStorage : localStorage;
+	}
 	function load_aux() {
 		var base = default_aux();
 		try {
-			var raw = localStorage.getItem(aux_key);
+			var raw = aux_storage().getItem(aux_key);
 			if (raw) {
 				var parsed = JSON.parse(raw);
 				if (parsed && typeof parsed === "object") {
@@ -188,7 +192,7 @@
 
 	function save_aux() {
 		try {
-			localStorage.setItem(aux_key, JSON.stringify(aux));
+			aux_storage().setItem(aux_key, JSON.stringify(aux));
 		} catch (error) {
 			set_status("브라우저 저장 공간이 부족해 일부 설정을 저장하지 못했습니다. 로고 이미지를 줄여 주세요.");
 		}
@@ -219,7 +223,7 @@
 
 	// 동의·기기 데모 기록을 한 번만 채웁니다. 실제 상태(state)에 기록이 있으면 그쪽을 씁니다.
 	function seed_consent_devices() {
-		if (aux.demo_seeded) return;
+		if (aux.demo_seeded || (typeof uses_server_data === "function" && uses_server_data())) return;
 		aux.demo_seeded = true;
 		var now = new Date().toISOString();
 		get_state().visitors.forEach(function (visitor, index) {

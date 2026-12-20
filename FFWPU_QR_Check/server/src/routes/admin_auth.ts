@@ -1,0 +1,621 @@
+// 관리자 로그인 3종과 계정 인수인계
+// - 이메일·비밀번호 / 패스키(Face ID·지문) / Google 로그인
+// - 교회마다 쓸 방식을 고릅니다(소유자만). 최소 한 가지는 켜 둡니다.
+// - 새 계정·로그인 초기화는 일회용 코드로 처음 들어와 로그인 방법을 직접 등록합니다.
+//   (비밀번호를 말이나 문자로 전달하지 않기 위함)
+
+import {
+  generateAuthenticationOptions,
+  generateRegistrationOptions,
+  verifyAuthenticationResponse,
+  verifyRegistrationResponse,
+  type AuthenticationResponseJSON,
+  type RegistrationResponseJSON,
+} from "@simplewebauthn/server";
+import { create_admin_session, require_admin, require_org, write_audit } from "../db";
+import { verify_google_id_token } from "../google";
+import {
+  assert_rate_limit,
+  clean_text,
+  clear_rate_limit,
+  create_short_code,
+  get_client_key,
+  hash_password,
+  read_json_body,
+  record_rate_failure,
+  sha256_hex,
+  verify_password,
+} from "../security";
+import {
+  ApiError,
+  LOGIN_METHODS,
+  type AdminRole,
+  type AdminUserRow,
+  type Env,
+  type LoginMethod,
+  type OrgRow,
+} from "../types";
+
+const AUTH_RATE_POLICY = { max_attempts: 10, window_ms: 600_000, lock_ms: 600_000 };
+const CHALLENGE_MINUTES = 5;
+const INVITE_HOURS = 72;
+const PASSWORD_MIN = 10;
+const PASSWORD_MAX = 128;
+const ROLES: ReadonlyArray<AdminRole> = ["owner", "manager", "scanner"];
+const RP_NAME = "QR 출석 관리자";
+
+// ---------------------------------------------------------------------
+// 공통 도우미
+// ---------------------------------------------------------------------
+
+export function parse_login_methods(org: OrgRow): LoginMethod[] {
+  try {
+    const parsed = JSON.parse(org.login_methods_json ?? "") as unknown;
+    if (Array.isArray(parsed)) {
+      const list = LOGIN_METHODS.filter((m) => parsed.includes(m));
+      if (list.length) return list;
+    }
+  } catch {
+    // 기본값으로 처리합니다.
+  }
+  return [...LOGIN_METHODS];
+}
+
+function google_ready(env: Env, methods: LoginMethod[]): boolean {
+  return methods.includes("google") && Boolean(env.GOOGLE_CLIENT_ID);
+}
+
+function assert_method(methods: LoginMethod[], method: LoginMethod): void {
+  if (!methods.includes(method)) {
+    throw new ApiError(403, "LOGIN_METHOD_DISABLED", "이 교회에서는 이 로그인 방식을 쓰지 않습니다.");
+  }
+}
+
+/** 패스키의 RP ID와 출처는 요청을 보낸 화면 주소(Origin)에서 정합니다. 허용 출처 검사는 index.ts에서 끝났습니다. */
+function webauthn_origin(request: Request): { origin: string; rp_id: string } {
+  const origin = request.headers.get("Origin");
+  if (!origin) throw new ApiError(400, "ORIGIN_REQUIRED", "브라우저에서 다시 시도해 주세요.");
+  return { origin, rp_id: new URL(origin).hostname };
+}
+
+function bytes_to_base64url(bytes: Uint8Array): string {
+  let binary = "";
+  bytes.forEach((b) => (binary += String.fromCharCode(b)));
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function base64url_to_bytes(text: string): Uint8Array<ArrayBuffer> {
+  const normalized = text.replace(/-/g, "+").replace(/_/g, "/");
+  const binary = atob(normalized + "=".repeat((4 - (normalized.length % 4)) % 4));
+  const out = new Uint8Array(new ArrayBuffer(binary.length));
+  for (let i = 0; i < binary.length; i += 1) out[i] = binary.charCodeAt(i);
+  return out;
+}
+
+function clean_password(value: unknown): string {
+  const password = typeof value === "string" ? value : "";
+  if (password.length < PASSWORD_MIN || password.length > PASSWORD_MAX) {
+    throw new ApiError(400, "WEAK_PASSWORD", `비밀번호는 ${PASSWORD_MIN}자 이상 ${PASSWORD_MAX}자 이하로 정해 주세요.`);
+  }
+  return password;
+}
+
+function clean_role(value: unknown): AdminRole {
+  if (typeof value === "string" && (ROLES as readonly string[]).includes(value)) return value as AdminRole;
+  throw new ApiError(400, "INVALID_ROLE", "역할은 소유자·매니저·스캐너 중에서 골라 주세요.");
+}
+
+async function find_user(db: D1Database, admin_id: string): Promise<AdminUserRow> {
+  const user = await db.prepare("SELECT * FROM admin_users WHERE id = ?").bind(admin_id).first<AdminUserRow>();
+  if (!user) throw new ApiError(404, "ACCOUNT_NOT_FOUND", "관리자 계정을 찾을 수 없습니다.");
+  return user;
+}
+
+async function passkey_count(db: D1Database, admin_id: string): Promise<number> {
+  const row = await db.prepare("SELECT COUNT(*) AS cnt FROM admin_passkeys WHERE admin_id = ?").bind(admin_id).first<{ cnt: number }>();
+  return row?.cnt ?? 0;
+}
+
+/** 이 계정이 지금 켜진 로그인 방식 중 하나로 들어올 수 있는지 */
+async function usable_methods(db: D1Database, user: AdminUserRow, methods: LoginMethod[], env: Env): Promise<LoginMethod[]> {
+  const out: LoginMethod[] = [];
+  if (methods.includes("password") && user.password_hash) out.push("password");
+  if (methods.includes("passkey") && (await passkey_count(db, user.id)) > 0) out.push("passkey");
+  if (google_ready(env, methods) && user.google_sub) out.push("google");
+  return out;
+}
+
+async function session_response(db: D1Database, user: AdminUserRow, extra: Record<string, unknown> = {}): Promise<Response> {
+  const { token, expires_at } = await create_admin_session(db, user);
+  return Response.json({
+    token,
+    expires_at,
+    admin: {
+      id: user.id,
+      org_id: user.org_id,
+      email: user.email,
+      display_name: user.display_name,
+      role: user.role,
+      must_change_password: Boolean(user.must_change_password),
+    },
+    ...extra,
+  });
+}
+
+async function issue_invite(db: D1Database, user: AdminUserRow, created_by: string | null): Promise<{ code: string; expires_at: string }> {
+  const code = create_short_code(10);
+  const expires_at = new Date(Date.now() + INVITE_HOURS * 3600_000).toISOString();
+  await db.batch([
+    db.prepare("DELETE FROM admin_invites WHERE admin_id = ?").bind(user.id),
+    db
+      .prepare("INSERT INTO admin_invites (code_hash, admin_id, org_id, created_by, expires_at) VALUES (?, ?, ?, ?, ?)")
+      .bind(await sha256_hex(code), user.id, user.org_id, created_by, expires_at),
+  ]);
+  return { code, expires_at };
+}
+
+async function take_challenge(db: D1Database, challenge: string, purpose: "register" | "login", admin_id: string | null): Promise<boolean> {
+  const row = await db
+    .prepare("SELECT challenge, admin_id, expires_at FROM webauthn_challenges WHERE challenge = ? AND purpose = ?")
+    .bind(challenge, purpose)
+    .first<{ challenge: string; admin_id: string | null; expires_at: string }>();
+  if (!row) return false;
+  await db.prepare("DELETE FROM webauthn_challenges WHERE challenge = ?").bind(challenge).run();
+  if (new Date(row.expires_at).getTime() <= Date.now()) return false;
+  return admin_id === null || row.admin_id === admin_id;
+}
+
+async function save_challenge(db: D1Database, challenge: string, purpose: "register" | "login", admin_id: string | null): Promise<void> {
+  const expires_at = new Date(Date.now() + CHALLENGE_MINUTES * 60_000).toISOString();
+  await db
+    .prepare("INSERT INTO webauthn_challenges (challenge, purpose, admin_id, expires_at) VALUES (?, ?, ?, ?)")
+    .bind(challenge, purpose, admin_id, expires_at)
+    .run();
+}
+
+function serialize_account(row: AdminUserRow & { passkeys: number }) {
+  return {
+    id: row.id,
+    email: row.email,
+    display_name: row.display_name,
+    role: row.role,
+    has_password: Boolean(row.password_hash),
+    passkey_count: row.passkeys,
+    google_linked: Boolean(row.google_sub),
+    disabled: Boolean(row.disabled_at),
+    must_change_password: Boolean(row.must_change_password),
+    created_at: row.created_at,
+  };
+}
+
+async function active_owner_count(db: D1Database, org_id: string): Promise<number> {
+  const row = await db
+    .prepare("SELECT COUNT(*) AS cnt FROM admin_users WHERE org_id = ? AND role = 'owner' AND disabled_at IS NULL")
+    .bind(org_id)
+    .first<{ cnt: number }>();
+  return row?.cnt ?? 0;
+}
+
+// ---------------------------------------------------------------------
+// 공개 경로 (로그인 전)
+// ---------------------------------------------------------------------
+
+export async function handle_login_routes(request: Request, env: Env, path: string): Promise<Response | null> {
+  if (request.method === "GET" && path === "/api/auth/methods") {
+    const org = await require_org(env.DB);
+    const methods = parse_login_methods(org);
+    return Response.json({
+      methods: methods.filter((m) => m !== "google" || google_ready(env, methods)),
+      google_client_id: google_ready(env, methods) ? env.GOOGLE_CLIENT_ID : null,
+      google_configured: Boolean(env.GOOGLE_CLIENT_ID),
+      idle_minutes: 30,
+    });
+  }
+
+  if (request.method === "POST" && path === "/api/auth/login") {
+    const org = await require_org(env.DB);
+    assert_method(parse_login_methods(org), "password");
+    const client_key = await get_client_key(request, env);
+    const body = await read_json_body(request);
+    const email = clean_text(body.email, 254).toLowerCase();
+    const password = typeof body.password === "string" ? body.password : "";
+    const rate_key = `login:${client_key}:${email}`;
+    await assert_rate_limit(env.DB, rate_key, AUTH_RATE_POLICY);
+
+    const user = await env.DB.prepare("SELECT * FROM admin_users WHERE email = ? AND disabled_at IS NULL LIMIT 1")
+      .bind(email)
+      .first<AdminUserRow>();
+    const valid = user && user.password_hash ? await verify_password(password, user.password_salt, user.password_hash) : false;
+    if (!user || !valid) {
+      await record_rate_failure(env.DB, rate_key, AUTH_RATE_POLICY);
+      throw new ApiError(401, "INVALID_CREDENTIALS", "이메일 또는 비밀번호가 맞지 않습니다.");
+    }
+    await clear_rate_limit(env.DB, rate_key);
+    return session_response(env.DB, user);
+  }
+
+  if (request.method === "POST" && path === "/api/auth/passkey/options") {
+    const org = await require_org(env.DB);
+    assert_method(parse_login_methods(org), "passkey");
+    const client_key = await get_client_key(request, env);
+    await assert_rate_limit(env.DB, `passkey:${client_key}`, AUTH_RATE_POLICY);
+    const { rp_id } = webauthn_origin(request);
+    // allowCredentials를 비워 두면 기기에 저장된 패스키 목록에서 고릅니다(이메일 입력 없이 로그인).
+    const options = await generateAuthenticationOptions({ rpID: rp_id, userVerification: "required" });
+    await save_challenge(env.DB, options.challenge, "login", null);
+    return Response.json({ options });
+  }
+
+  if (request.method === "POST" && path === "/api/auth/passkey/verify") {
+    const org = await require_org(env.DB);
+    assert_method(parse_login_methods(org), "passkey");
+    const client_key = await get_client_key(request, env);
+    const rate_key = `passkey:${client_key}`;
+    await assert_rate_limit(env.DB, rate_key, AUTH_RATE_POLICY);
+    const body = await read_json_body(request);
+    const response = body.response as AuthenticationResponseJSON | undefined;
+    if (!response || typeof response.id !== "string") throw new ApiError(400, "INVALID_PASSKEY", "패스키 응답이 올바르지 않습니다.");
+
+    const passkey = await env.DB.prepare("SELECT * FROM admin_passkeys WHERE id = ?")
+      .bind(clean_text(response.id, 512))
+      .first<{ id: string; admin_id: string; public_key: string; counter: number; transports_json: string }>();
+    const fail = async (): Promise<never> => {
+      await record_rate_failure(env.DB, rate_key, AUTH_RATE_POLICY);
+      throw new ApiError(401, "PASSKEY_NOT_ACCEPTED", "등록된 패스키가 아니거나 확인하지 못했습니다.");
+    };
+    if (!passkey) return fail();
+    const user = await find_user(env.DB, passkey.admin_id);
+    if (user.disabled_at) return fail();
+
+    const { origin, rp_id } = webauthn_origin(request);
+    let verification;
+    try {
+      verification = await verifyAuthenticationResponse({
+        response,
+        expectedChallenge: (challenge) => take_challenge(env.DB, challenge, "login", null),
+        expectedOrigin: origin,
+        expectedRPID: rp_id,
+        requireUserVerification: true,
+        credential: {
+          id: passkey.id,
+          publicKey: base64url_to_bytes(passkey.public_key),
+          counter: passkey.counter,
+          transports: JSON.parse(passkey.transports_json || "[]") as string[],
+        },
+      });
+    } catch {
+      return fail();
+    }
+    if (!verification.verified) return fail();
+
+    await clear_rate_limit(env.DB, rate_key);
+    await env.DB.prepare("UPDATE admin_passkeys SET counter = ?, last_used_at = ? WHERE id = ?")
+      .bind(verification.authenticationInfo.newCounter, new Date().toISOString(), passkey.id)
+      .run();
+    return session_response(env.DB, user);
+  }
+
+  if (request.method === "POST" && path === "/api/auth/google") {
+    const org = await require_org(env.DB);
+    const methods = parse_login_methods(org);
+    if (!google_ready(env, methods)) assert_method([], "google");
+    const client_key = await get_client_key(request, env);
+    const rate_key = `google:${client_key}`;
+    await assert_rate_limit(env.DB, rate_key, AUTH_RATE_POLICY);
+    const body = await read_json_body(request);
+    const identity = await verify_google_id_token(String(body.credential ?? ""), env.GOOGLE_CLIENT_ID ?? "").catch(async (err) => {
+      await record_rate_failure(env.DB, rate_key, AUTH_RATE_POLICY);
+      throw err;
+    });
+
+    let user = await env.DB.prepare("SELECT * FROM admin_users WHERE google_sub = ? LIMIT 1").bind(identity.sub).first<AdminUserRow>();
+    if (!user && identity.email && identity.email_verified) {
+      // 처음 Google로 들어오면, 소유자가 등록해 둔 같은 이메일 계정에 연결합니다.
+      user = await env.DB.prepare("SELECT * FROM admin_users WHERE email = ? AND google_sub IS NULL LIMIT 1")
+        .bind(identity.email)
+        .first<AdminUserRow>();
+      if (user) {
+        await env.DB.prepare("UPDATE admin_users SET google_sub = ?, updated_at = ? WHERE id = ?")
+          .bind(identity.sub, new Date().toISOString(), user.id)
+          .run();
+        await write_audit(env.DB, user.org_id, user.id, user.display_name, "admin.google_link", user.display_name, user.id);
+      }
+    }
+    if (!user || user.disabled_at) {
+      await record_rate_failure(env.DB, rate_key, AUTH_RATE_POLICY);
+      throw new ApiError(403, "GOOGLE_NOT_REGISTERED", "이 Google 계정은 관리자로 등록되어 있지 않습니다. 교회장님께 등록을 요청해 주세요.");
+    }
+    await clear_rate_limit(env.DB, rate_key);
+    return session_response(env.DB, user);
+  }
+
+  if (request.method === "POST" && path === "/api/auth/invite") {
+    const client_key = await get_client_key(request, env);
+    const rate_key = `invite:${client_key}`;
+    await assert_rate_limit(env.DB, rate_key, AUTH_RATE_POLICY);
+    const body = await read_json_body(request);
+    const email = clean_text(body.email, 254).toLowerCase();
+    const code = clean_text(body.code, 16).toUpperCase().replace(/[^A-Z0-9]/g, "");
+    const row = await env.DB.prepare(
+      `SELECT i.code_hash, i.expires_at, i.used_at, u.id AS admin_id
+       FROM admin_invites i JOIN admin_users u ON u.id = i.admin_id
+       WHERE i.code_hash = ? AND u.email = ? AND u.disabled_at IS NULL`,
+    )
+      .bind(await sha256_hex(code), email)
+      .first<{ code_hash: string; expires_at: string; used_at: string | null; admin_id: string }>();
+    if (!row || row.used_at || new Date(row.expires_at).getTime() <= Date.now()) {
+      await record_rate_failure(env.DB, rate_key, AUTH_RATE_POLICY);
+      throw new ApiError(400, "INVITE_INVALID", "이메일이나 일회용 코드가 맞지 않거나 기한이 지났습니다.");
+    }
+    await clear_rate_limit(env.DB, rate_key);
+    await env.DB.prepare("UPDATE admin_invites SET used_at = ? WHERE code_hash = ?").bind(new Date().toISOString(), row.code_hash).run();
+    const user = await find_user(env.DB, row.admin_id);
+    await write_audit(env.DB, user.org_id, user.id, user.display_name, "admin.invite_used", user.display_name, user.id);
+    return session_response(env.DB, user, { setup_required: true });
+  }
+
+  return null;
+}
+
+// ---------------------------------------------------------------------
+// 로그인한 뒤: 내 로그인 방법 / 관리자 계정 / 로그인 방식 설정
+// ---------------------------------------------------------------------
+
+export async function handle_account_routes(request: Request, env: Env, path: string): Promise<Response | null> {
+  if (path.startsWith("/api/admin/me/")) return handle_me(request, env, path);
+  if (path === "/api/admin/login-methods" || path.startsWith("/api/admin/accounts")) return handle_owner(request, env, path);
+  return null;
+}
+
+async function handle_me(request: Request, env: Env, path: string): Promise<Response | null> {
+  const admin = await require_admin(request, env, ["owner", "manager", "scanner"]);
+  const org = await require_org(env.DB);
+  const methods = parse_login_methods(org);
+  const user = await find_user(env.DB, admin.admin_id);
+
+  if (request.method === "GET" && path === "/api/admin/me/security") {
+    const passkeys = await env.DB.prepare(
+      "SELECT id, label, created_at, last_used_at FROM admin_passkeys WHERE admin_id = ? ORDER BY created_at ASC",
+    )
+      .bind(user.id)
+      .all<{ id: string; label: string; created_at: string; last_used_at: string | null }>();
+    return Response.json({
+      admin: { id: user.id, email: user.email, display_name: user.display_name, role: user.role },
+      methods: methods.filter((m) => m !== "google" || google_ready(env, methods)),
+      google_client_id: google_ready(env, methods) ? env.GOOGLE_CLIENT_ID : null,
+      has_password: Boolean(user.password_hash),
+      must_change_password: Boolean(user.must_change_password),
+      google_linked: Boolean(user.google_sub),
+      passkeys: passkeys.results.map((p) => ({ ...p, id_hint: p.id.slice(-6) })),
+    });
+  }
+
+  if (request.method === "POST" && path === "/api/admin/me/password") {
+    assert_method(methods, "password");
+    const body = await read_json_body(request);
+    const new_password = clean_password(body.new_password);
+    // 이미 비밀번호가 있고 임시 비밀번호가 아니면 지금 비밀번호를 확인합니다.
+    if (user.password_hash && !user.must_change_password) {
+      const ok = await verify_password(String(body.current_password ?? ""), user.password_salt, user.password_hash);
+      if (!ok) throw new ApiError(400, "CURRENT_PASSWORD_WRONG", "지금 비밀번호가 맞지 않습니다.");
+    }
+    const { salt, hash } = await hash_password(new_password);
+    await env.DB.prepare(
+      "UPDATE admin_users SET password_salt = ?, password_hash = ?, must_change_password = 0, updated_at = ? WHERE id = ?",
+    )
+      .bind(salt, hash, new Date().toISOString(), user.id)
+      .run();
+    await write_audit(env.DB, org.id, user.id, user.display_name, "admin.password_set", user.display_name, user.id);
+    return Response.json({ ok: true });
+  }
+
+  if (request.method === "POST" && path === "/api/admin/me/passkeys/options") {
+    assert_method(methods, "passkey");
+    const { rp_id } = webauthn_origin(request);
+    const existing = await env.DB.prepare("SELECT id, transports_json FROM admin_passkeys WHERE admin_id = ?")
+      .bind(user.id)
+      .all<{ id: string; transports_json: string }>();
+    const options = await generateRegistrationOptions({
+      rpName: RP_NAME,
+      rpID: rp_id,
+      userName: user.email,
+      userDisplayName: user.display_name,
+      userID: new TextEncoder().encode(user.id),
+      attestationType: "none",
+      excludeCredentials: existing.results.map((p) => ({ id: p.id })),
+      authenticatorSelection: { residentKey: "required", userVerification: "required" },
+    });
+    await save_challenge(env.DB, options.challenge, "register", user.id);
+    return Response.json({ options });
+  }
+
+  if (request.method === "POST" && path === "/api/admin/me/passkeys") {
+    assert_method(methods, "passkey");
+    const body = await read_json_body(request);
+    const response = body.response as RegistrationResponseJSON | undefined;
+    if (!response || typeof response.id !== "string") throw new ApiError(400, "INVALID_PASSKEY", "패스키 응답이 올바르지 않습니다.");
+    const { origin, rp_id } = webauthn_origin(request);
+    let verification;
+    try {
+      verification = await verifyRegistrationResponse({
+        response,
+        expectedChallenge: (challenge) => take_challenge(env.DB, challenge, "register", user.id),
+        expectedOrigin: origin,
+        expectedRPID: rp_id,
+        requireUserVerification: true,
+      });
+    } catch {
+      throw new ApiError(400, "PASSKEY_NOT_SAVED", "패스키를 확인하지 못했습니다. 다시 시도해 주세요.");
+    }
+    if (!verification.verified) throw new ApiError(400, "PASSKEY_NOT_SAVED", "패스키를 확인하지 못했습니다. 다시 시도해 주세요.");
+    const credential = verification.registrationInfo.credential;
+    const label = clean_text(body.label, 40) || "패스키";
+    await env.DB.prepare(
+      "INSERT INTO admin_passkeys (id, admin_id, org_id, public_key, counter, transports_json, label, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+    )
+      .bind(
+        credential.id,
+        user.id,
+        org.id,
+        bytes_to_base64url(credential.publicKey),
+        credential.counter,
+        JSON.stringify(credential.transports ?? []),
+        label,
+        new Date().toISOString(),
+      )
+      .run();
+    await write_audit(env.DB, org.id, user.id, user.display_name, "admin.passkey_add", user.display_name, user.id, label);
+    return Response.json({ ok: true }, { status: 201 });
+  }
+
+  const passkey_match = /^\/api\/admin\/me\/passkeys\/([A-Za-z0-9_-]{8,512})$/.exec(path);
+  if (request.method === "DELETE" && passkey_match) {
+    const result = await env.DB.prepare("DELETE FROM admin_passkeys WHERE id = ? AND admin_id = ?")
+      .bind(passkey_match[1], user.id)
+      .run();
+    if (!result.meta.changes) throw new ApiError(404, "PASSKEY_NOT_FOUND", "패스키를 찾을 수 없습니다.");
+    await write_audit(env.DB, org.id, user.id, user.display_name, "admin.passkey_remove", user.display_name, user.id);
+    return Response.json({ ok: true });
+  }
+
+  if (request.method === "POST" && path === "/api/admin/me/google") {
+    if (!google_ready(env, methods)) assert_method([], "google");
+    const body = await read_json_body(request);
+    const identity = await verify_google_id_token(String(body.credential ?? ""), env.GOOGLE_CLIENT_ID ?? "");
+    const taken = await env.DB.prepare("SELECT id FROM admin_users WHERE google_sub = ? AND id <> ?")
+      .bind(identity.sub, user.id)
+      .first<{ id: string }>();
+    if (taken) throw new ApiError(409, "GOOGLE_TAKEN", "이 Google 계정은 다른 관리자 계정에 연결되어 있습니다.");
+    await env.DB.prepare("UPDATE admin_users SET google_sub = ?, updated_at = ? WHERE id = ?")
+      .bind(identity.sub, new Date().toISOString(), user.id)
+      .run();
+    await write_audit(env.DB, org.id, user.id, user.display_name, "admin.google_link", user.display_name, user.id);
+    return Response.json({ ok: true });
+  }
+
+  if (request.method === "DELETE" && path === "/api/admin/me/google") {
+    await env.DB.prepare("UPDATE admin_users SET google_sub = NULL, updated_at = ? WHERE id = ?")
+      .bind(new Date().toISOString(), user.id)
+      .run();
+    await write_audit(env.DB, org.id, user.id, user.display_name, "admin.google_unlink", user.display_name, user.id);
+    return Response.json({ ok: true });
+  }
+
+  return null;
+}
+
+async function handle_owner(request: Request, env: Env, path: string): Promise<Response | null> {
+  const admin = await require_admin(request, env, ["owner"]);
+  const org = await require_org(env.DB);
+  const methods = parse_login_methods(org);
+
+  if (request.method === "GET" && path === "/api/admin/login-methods") {
+    return Response.json({ methods, google_configured: Boolean(env.GOOGLE_CLIENT_ID) });
+  }
+
+  if (request.method === "PATCH" && path === "/api/admin/login-methods") {
+    const body = await read_json_body(request);
+    const wanted = Array.isArray(body.methods) ? LOGIN_METHODS.filter((m) => (body.methods as unknown[]).includes(m)) : [];
+    if (!wanted.length) throw new ApiError(400, "NO_LOGIN_METHOD", "로그인 방식은 한 가지 이상 켜 두어야 합니다.");
+    // 바꾼 뒤에도 지금 소유자가 들어올 방법이 남아 있어야 합니다(스스로 잠기는 일 방지).
+    const me = await find_user(env.DB, admin.admin_id);
+    if (!(await usable_methods(env.DB, me, wanted, env)).length) {
+      throw new ApiError(
+        400,
+        "WOULD_LOCK_OUT",
+        "이대로 바꾸면 지금 계정으로 다시 들어올 방법이 없습니다. 먼저 남겨 둘 방식으로 내 로그인 방법을 등록해 주세요.",
+      );
+    }
+    await env.DB.prepare("UPDATE organizations SET login_methods_json = ?, updated_at = ? WHERE id = ?")
+      .bind(JSON.stringify(wanted), new Date().toISOString(), org.id)
+      .run();
+    await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, "org.login_methods", org.name, org.id, wanted.join(","));
+    return Response.json({ methods: wanted, google_configured: Boolean(env.GOOGLE_CLIENT_ID) });
+  }
+
+  if (request.method === "GET" && path === "/api/admin/accounts") {
+    const rows = await env.DB.prepare(
+      `SELECT u.*, (SELECT COUNT(*) FROM admin_passkeys p WHERE p.admin_id = u.id) AS passkeys
+       FROM admin_users u WHERE u.org_id = ? ORDER BY u.created_at ASC`,
+    )
+      .bind(org.id)
+      .all<AdminUserRow & { passkeys: number }>();
+    return Response.json({ accounts: rows.results.map(serialize_account), current_admin_id: admin.admin_id });
+  }
+
+  if (request.method === "POST" && path === "/api/admin/accounts") {
+    const body = await read_json_body(request);
+    const email = clean_text(body.email, 254).toLowerCase();
+    const display_name = clean_text(body.display_name, 60);
+    const role = clean_role(body.role);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new ApiError(400, "INVALID_EMAIL", "올바른 이메일 주소를 입력해 주세요.");
+    if (!display_name) throw new ApiError(400, "INVALID_NAME", "이름(직분)을 입력해 주세요.");
+    const exists = await env.DB.prepare("SELECT id FROM admin_users WHERE org_id = ? AND email = ?").bind(org.id, email).first();
+    if (exists) throw new ApiError(409, "EMAIL_TAKEN", "이미 등록된 이메일입니다.");
+    const now = new Date().toISOString();
+    const id = crypto.randomUUID();
+    await env.DB.prepare(
+      "INSERT INTO admin_users (id, org_id, email, display_name, role, password_salt, password_hash, created_at, updated_at) VALUES (?, ?, ?, ?, ?, '', '', ?, ?)",
+    )
+      .bind(id, org.id, email, display_name, role, now, now)
+      .run();
+    const user = await find_user(env.DB, id);
+    const invite = await issue_invite(env.DB, user, admin.admin_id);
+    await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, "admin.create", display_name, id, role);
+    return Response.json({ account: serialize_account({ ...user, passkeys: 0 }), invite }, { status: 201 });
+  }
+
+  const match = /^\/api\/admin\/accounts\/([0-9a-f-]{36})(?:\/(reset-login))?$/.exec(path);
+  if (!match) return null;
+  const target = await find_user(env.DB, match[1] ?? "");
+  if (target.org_id !== org.id) throw new ApiError(404, "ACCOUNT_NOT_FOUND", "관리자 계정을 찾을 수 없습니다.");
+  const is_self = target.id === admin.admin_id;
+
+  if (request.method === "PATCH" && !match[2]) {
+    const body = await read_json_body(request);
+    const role = body.role !== undefined ? clean_role(body.role) : target.role;
+    const display_name = body.display_name !== undefined ? clean_text(body.display_name, 60) || target.display_name : target.display_name;
+    const disabled = body.disabled !== undefined ? Boolean(body.disabled) : Boolean(target.disabled_at);
+    if (is_self && (role !== "owner" || disabled)) {
+      throw new ApiError(400, "SELF_CHANGE", "내 계정의 역할을 낮추거나 멈출 수 없습니다. 다른 소유자에게 요청해 주세요.");
+    }
+    const losing_owner = target.role === "owner" && !target.disabled_at && (role !== "owner" || disabled);
+    if (losing_owner && (await active_owner_count(env.DB, org.id)) <= 1) {
+      throw new ApiError(400, "LAST_OWNER", "소유자는 한 명 이상 있어야 합니다.");
+    }
+    const now = new Date().toISOString();
+    await env.DB.batch([
+      env.DB.prepare("UPDATE admin_users SET role = ?, display_name = ?, disabled_at = ?, updated_at = ? WHERE id = ?").bind(
+        role,
+        display_name,
+        disabled ? target.disabled_at ?? now : null,
+        now,
+        target.id,
+      ),
+      // 역할이 바뀌거나 멈추면 열려 있던 로그인을 끊습니다.
+      ...(role !== target.role || disabled ? [env.DB.prepare("DELETE FROM admin_sessions WHERE admin_id = ?").bind(target.id)] : []),
+    ]);
+    await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, "admin.update", display_name, target.id,
+      `${role}${disabled ? ",disabled" : ""}`);
+    return Response.json({ ok: true });
+  }
+
+  if (request.method === "POST" && match[2] === "reset-login") {
+    if (is_self) throw new ApiError(400, "SELF_CHANGE", "내 로그인은 「내 로그인 방법」에서 바꿔 주세요.");
+    // 인수인계·기기 분실: 비밀번호·패스키·Google 연결을 모두 지우고 새 일회용 코드를 줍니다.
+    const now = new Date().toISOString();
+    await env.DB.batch([
+      env.DB.prepare(
+        "UPDATE admin_users SET password_salt = '', password_hash = '', google_sub = NULL, must_change_password = 0, updated_at = ? WHERE id = ?",
+      ).bind(now, target.id),
+      env.DB.prepare("DELETE FROM admin_passkeys WHERE admin_id = ?").bind(target.id),
+      env.DB.prepare("DELETE FROM admin_sessions WHERE admin_id = ?").bind(target.id),
+    ]);
+    const invite = await issue_invite(env.DB, target, admin.admin_id);
+    await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, "admin.reset_login", target.display_name, target.id);
+    return Response.json({ invite });
+  }
+
+  return null;
+}
+

@@ -19,7 +19,6 @@ import {
   record_rate_failure,
   sha256_hex,
   timing_safe_equal,
-  verify_password,
 } from "../security";
 import { ApiError, type Env } from "../types";
 
@@ -159,51 +158,7 @@ export async function handle_public_auth(request: Request, env: Env, path: strin
     );
   }
 
-  if (request.method === "POST" && path === "/api/auth/login") {
-    const client_key = await get_client_key(request, env);
-    const body = await read_json_body(request);
-    const email = clean_text(body.email, 254).toLowerCase();
-    const password = typeof body.password === "string" ? body.password : "";
-    const rate_key = `login:${client_key}:${email}`;
-    await assert_rate_limit(env.DB, rate_key, LOGIN_RATE_POLICY);
-
-    const user = await env.DB.prepare(
-      "SELECT id, org_id, email, display_name, role, password_salt, password_hash FROM admin_users WHERE email = ? LIMIT 1",
-    )
-      .bind(email)
-      .first<{
-        id: string;
-        org_id: string;
-        email: string;
-        display_name: string;
-        role: "owner" | "manager" | "scanner";
-        password_salt: string;
-        password_hash: string;
-      }>();
-
-    const valid = user ? await verify_password(password, user.password_salt, user.password_hash) : false;
-    if (!user || !valid) {
-      await record_rate_failure(env.DB, rate_key, LOGIN_RATE_POLICY);
-      throw new ApiError(401, "INVALID_CREDENTIALS", "이메일 또는 비밀번호가 맞지 않습니다.");
-    }
-
-    await clear_rate_limit(env.DB, rate_key);
-    const session_token = random_hex(32);
-    const session_hash = await sha256_hex(session_token);
-    const now = new Date().toISOString();
-    const expires_at = new Date(Date.now() + SESSION_HOURS * 3600_000).toISOString();
-    await env.DB.prepare(
-      "INSERT INTO admin_sessions (token_hash, admin_id, org_id, role, expires_at, created_at, last_seen_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-    )
-      .bind(session_hash, user.id, user.org_id, user.role, expires_at, now, now)
-      .run();
-
-    return Response.json({
-      token: session_token,
-      expires_at,
-      admin: { id: user.id, org_id: user.org_id, email: user.email, display_name: user.display_name, role: user.role },
-    });
-  }
+  // 로그인(/api/auth/login 등)은 routes/admin_auth.ts에서 처리합니다.
 
   if (request.method === "POST" && path === "/api/auth/logout") {
     const token = read_bearer_token(request);

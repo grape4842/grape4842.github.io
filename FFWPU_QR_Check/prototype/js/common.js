@@ -1165,7 +1165,8 @@ if (document.body) {
    방문자 패스·출석 처리도 같은 값을 읽어 실제로 반영합니다. */
 function load_admin_aux() {
 	try {
-		var parsed = JSON.parse(localStorage.getItem(app_config.storage_key + "_admin_aux_v1") || "null");
+		var storage = typeof uses_server_data === "function" && uses_server_data() ? sessionStorage : localStorage;
+		var parsed = JSON.parse(storage.getItem(app_config.storage_key + "_admin_aux_v1") || "null");
 		return parsed && typeof parsed === "object" ? parsed : {};
 	} catch (error) {
 		return {};

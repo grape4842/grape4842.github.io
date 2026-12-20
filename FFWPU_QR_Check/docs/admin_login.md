@@ -1,0 +1,84 @@
+# 관리자 로그인과 계정 인수인계
+
+교회장님·간사님·현장 봉사자가 관리자 화면에 들어가는 방법입니다.
+로그인 방식은 세 가지이고, 교회마다 쓸 방식을 고릅니다(교회장님만).
+
+## 역할
+
+| 역할 | 누구 | 할 수 있는 일 |
+|---|---|---|
+| 소유자(owner) | 교회장님 | 전부 + 관리자 계정·로그인 방식 관리 |
+| 매니저(manager) | 간사님 | 명단 보기·수정, 엑셀 받기, 휴지통 복구, QR 재발급 |
+| 스캐너(scanner) | 현장 봉사자 | QR 스캔·현장 도구만 (명단 화면은 못 엶) |
+
+## 로그인 방식
+
+| 방식 | 좋은 점 | 준비 |
+|---|---|---|
+| 이메일·비밀번호 | 따로 준비할 것 없음 | 없음 |
+| 패스키 (Face ID·지문) | 가장 안전, 피싱 불가, 비밀번호 불필요 | 기기마다 「내 로그인 방법」에서 한 번 등록 |
+| Google 계정 | 교회 공용 Google 계정이면 인수인계가 쉬움 | 서버에 Google 클라이언트 ID 설정(아래, 무료) |
+
+비용은 모두 무료입니다.
+
+## 인수인계 순서
+
+1. 교회장님이 「관리자 계정」에서 새 계정을 만듭니다. 일회용 코드(10자리, 3일, 한 번만)가 나옵니다.
+2. 받는 분은 관리자 로그인 화면의 「일회용 코드로 처음 들어오기」에 이메일과 코드를 넣습니다.
+3. 바로 「내 로그인 방법」 화면이 열리고, 교회가 켠 방식 중 하나 이상을 등록합니다.
+4. 그만두시는 분의 계정은 「멈추기」. 로그인만 막히고 감사 로그는 남습니다.
+5. 휴대폰 분실·비밀번호 분실은 그 분 계정의 「로그인 초기화」 → 새 일회용 코드.
+
+비밀번호를 말이나 문자로 전하지 않도록, 처음 비밀번호는 본인이 정합니다.
+
+## 개인정보 보호 장치
+
+- 관리자 화면(admin*.html, field*.html)은 로그인하거나 「시연으로 둘러보기」를 골라야 열립니다.
+- 시연은 이 브라우저의 시연 데이터만 씁니다. 화면 위에 「시연 데이터」로 표시합니다.
+- 실제 계정으로 로그인하면 명단을 서버에서 받아 **이 탭에만**(sessionStorage) 둡니다.
+  탭·브라우저를 닫거나 로그아웃하면 지워집니다. 웹 시연판에서는 실제 데이터는 보기만 합니다.
+- 30분 동안 조작이 없으면 자동 로그아웃(2분 전에 알리고 「계속 사용하기」로 연장). 서버도 30분 무조작 세션을 끊습니다.
+- 로그인 시도는 10분에 10번까지, 넘으면 10분 잠금(비밀번호·패스키·Google·일회용 코드 각각).
+- 교회장님이 로그인 방식을 끌 때, 자기 계정으로 다시 들어올 방법이 없어지면 저장하지 않습니다.
+- 소유자는 항상 한 명 이상. 내 계정의 역할을 스스로 낮추거나 멈출 수 없습니다.
+- 서버에는 비밀번호 해시(PBKDF2), 패스키 공개키, Google 고유번호(sub), 세션·코드 해시만 저장합니다.
+
+## Google 로그인 켜기 (서버 관리자용, 무료)
+
+1. Google Cloud 콘솔 → API 및 서비스 → 사용자 인증 정보 → OAuth 클라이언트 ID 만들기 → 웹 애플리케이션.
+2. 승인된 자바스크립트 원본에 `https://grape4842.github.io` 를 넣습니다.
+3. 나온 클라이언트 ID(공개 값)를 `server/wrangler.jsonc`의 `vars.GOOGLE_CLIENT_ID`에 넣고 배포합니다.
+4. 교회장님이 「관리자 계정」에서 Google 방식을 켭니다.
+
+참고: [Google ID 토큰 서버 검증](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token),
+[패스키 지원 기기](https://passkeys.dev/device-support/)
+
+## 코드 위치
+
+| 무엇 | 어디 |
+|---|---|
+| 서버 로그인·계정 API | `server/src/routes/admin_auth.ts` |
+| Google 토큰 검증 | `server/src/google.ts` (테스트: `server/tests/google.test.mjs`, `npm test`) |
+| DB 변경 | `server/migrations/0002_admin_login_methods.sql` |
+| 웹 로그인 상태·자동 로그아웃·페이지 규칙 | `prototype/js/admin_session.js` |
+| 화면 | `admin_login.html`, `admin_security.html`(내 로그인 방법), `admin_accounts.html`(관리자 계정) |
+
+## API
+
+| 경로 | 설명 |
+|---|---|
+| `GET /api/auth/methods` | 켜진 로그인 방식, Google 클라이언트 ID |
+| `POST /api/auth/login` | 이메일·비밀번호 |
+| `POST /api/auth/passkey/options`, `/verify` | 패스키 로그인 |
+| `POST /api/auth/google` | Google ID 토큰 로그인 (같은 이메일 계정에 처음 한 번 자동 연결) |
+| `POST /api/auth/invite` | 일회용 코드로 처음 들어오기 |
+| `GET /api/admin/me/security` | 내 로그인 방법 |
+| `POST /api/admin/me/password` | 비밀번호 설정·변경 |
+| `POST /api/admin/me/passkeys/options`, `POST /api/admin/me/passkeys`, `DELETE /api/admin/me/passkeys/:id` | 패스키 등록·삭제 |
+| `POST`·`DELETE /api/admin/me/google` | Google 연결·해제 |
+| `GET`·`PATCH /api/admin/login-methods` | 로그인 방식 (소유자) |
+| `GET`·`POST /api/admin/accounts`, `PATCH /api/admin/accounts/:id`, `POST /api/admin/accounts/:id/reset-login` | 계정 관리 (소유자) |
+
+## 다음 단계 후보
+
+- 실제 데이터 수정(명단 수정·삭제 등)을 웹 화면에서 서버로 보내기. 지금은 앱에서 합니다.

@@ -1,10 +1,14 @@
 // 추가 기능 공용: 서버 초기 설정 전에는 이 기기(localStorage)에만 저장합니다.
 // 실제 개인정보는 입력하지 마세요. 서버 연동 시 이 파일의 저장 부분만 API로 바꿉니다.
 var feature_key = "ffwpu_qr_check_features_v1";
-function load_features() {
-	try { return JSON.parse(localStorage.getItem(feature_key)) || {}; } catch { return {}; }
+/* 실제 데이터로 로그인한 관리자 화면에서는 이 탭에만 둡니다(심방 메모 등이 브라우저에 남지 않게). */
+function feature_storage() {
+	return typeof uses_server_data === "function" && uses_server_data() ? sessionStorage : localStorage;
 }
-function save_features(data) { try { localStorage.setItem(feature_key, JSON.stringify(data)); } catch {} }
+function load_features() {
+	try { return JSON.parse(feature_storage().getItem(feature_key)) || {}; } catch { return {}; }
+}
+function save_features(data) { try { feature_storage().setItem(feature_key, JSON.stringify(data)); } catch {} }
 var feature_data = load_features();
 ["cancel_requests","visit_requests","deletion_requests","guardian_checks"].forEach(function (k) {
 	if (!Array.isArray(feature_data[k])) feature_data[k] = [];

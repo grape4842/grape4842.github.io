@@ -43,7 +43,80 @@ function seed_state() {
 
 let state = load_state();
 
+/* 관리자가 실제 계정으로 로그인한 관리자 화면인지: 이때만 서버 명단을 씁니다.
+   식구 화면(내 QR 등)은 언제나 시연 데이터를 씁니다. */
+function uses_server_data() {
+	return typeof admin_session_is_server === "function" && admin_session_is_server()
+		&& typeof admin_page_rule === "function" && Boolean(admin_page_rule());
+}
+
+/* 서버 전화번호(E.164, +8210...)를 화면 형식(010-...)으로 바꿉니다. */
+function phone_from_e164(phone) {
+	if (!phone) return "";
+	const digits = String(phone).replace(/\D/g, "");
+	if (digits.indexOf("82") === 0) {
+		const local = "0" + digits.slice(2);
+		if (local.length === 11) return `${local.slice(0, 3)}-${local.slice(3, 7)}-${local.slice(7)}`;
+		return local;
+	}
+	return String(phone);
+}
+
+/* 서버 bootstrap 응답을 화면이 쓰는 모양으로 바꿉니다. */
+function state_from_server(data) {
+	const organization = data.organization || {};
+	return {
+		version: 2,
+		source: "server",
+		organization: {
+			name: organization.name || app_config.organization_name,
+			duplicate_scan_minutes: organization.duplicate_scan_minutes ?? app_config.duplicate_scan_minutes,
+		},
+		visitors: (data.visitors || []).map((visitor) => ({
+			id: visitor.id,
+			name: (visitor.profile_data && visitor.profile_data.f_name) || "(이름 없음)",
+			birth_date: visitor.birth_date || "",
+			phone: phone_from_e164(visitor.contact_phone),
+			approval_status: visitor.approval_status,
+			qr_token: visitor.qr_token,
+			attendance_count: visitor.attendance_count || 0,
+			deleted_at: visitor.deleted_at,
+			profile_data: visitor.profile_data || {},
+		})),
+		events: (data.events || []).map((event) => ({
+			id: event.id,
+			name: event.name,
+			date: String(event.starts_at || "").slice(0, 10),
+			stamp_id: event.stamp_id || "",
+		})),
+		logs: (data.logs || []).map((log) => ({
+			id: log.id,
+			visitor_id: log.visitor_id,
+			event_id: log.event_id,
+			stamp_id: log.stamp_id || "",
+			checked_in_at: log.checked_in_at,
+			method: log.method,
+		})),
+		audit_logs: data.audit_logs || [],
+		consents: data.consents || [],
+		devices: data.devices || [],
+	};
+}
+
+function load_server_state() {
+	try {
+		const raw = sessionStorage.getItem(admin_data_key);
+		if (raw) return state_from_server(JSON.parse(raw));
+	} catch {
+		// 아래에서 다시 받습니다.
+	}
+	// 아직 받지 않았으면 받아 온 뒤 화면을 다시 그립니다.
+	admin_load_server_data().then(() => location.reload(), () => {});
+	return state_from_server({});
+}
+
 function load_state() {
+	if (uses_server_data()) return load_server_state();
 	try {
 		const raw = localStorage.getItem(app_config.storage_key);
 		if (raw) {
@@ -57,6 +130,11 @@ function load_state() {
 }
 
 function save_state() {
+	if (uses_server_data()) {
+		// 실제 데이터는 이 웹 화면에서 바꾸지 않습니다(브라우저에 개인정보를 남기지 않기 위함).
+		if (typeof admin_notice_readonly === "function") admin_notice_readonly();
+		return;
+	}
 	try {
 		localStorage.setItem(app_config.storage_key, JSON.stringify(state));
 	} catch {
@@ -100,9 +178,13 @@ function find_by_token(token) {
 async function check_in(token, event_id) {
 	if (app_config.api_base_url) {
 		try {
+			const headers = { "Content-Type": "application/json" };
+			// 관리자·스캐너 계정으로 로그인했으면 그 로그인으로 출석을 보냅니다.
+			const session = typeof admin_session_get === "function" ? admin_session_get() : null;
+			if (session && session.mode === "server") headers.Authorization = `Bearer ${session.token}`;
 			const response = await fetch(`${app_config.api_base_url}/api/check-ins`, {
 				method: "POST",
-				headers: { "Content-Type": "application/json" },
+				headers,
 				credentials: "include",
 				body: JSON.stringify({ qr_token: token, event_id }),
 			});

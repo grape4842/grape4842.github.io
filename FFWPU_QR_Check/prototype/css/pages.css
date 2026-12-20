@@ -1033,3 +1033,177 @@ body .stamp_tile:has(input:focus-visible) {
 	body .stamp_tile:has(input:checked) { border-color: Highlight; }
 	body .stamp_tile:has(input:checked)::after { background: Highlight; forced-color-adjust: none; }
 }
+
+/* ---------------------------------------------------------------
+   관리자 로그인 상태 막대 (js/admin_session.js가 넣습니다)
+   --------------------------------------------------------------- */
+.session_bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem 1rem;
+	margin: 0 0 1rem;
+	padding: 0.75rem 1rem;
+	border-radius: var(--apple_radius_group, 0.75rem);
+	background: var(--apple_bg_secondary);
+	color: var(--apple_label);
+}
+.session_bar_text {
+	flex: 1 1 16rem;
+	margin: 0;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+.session_badge {
+	display: inline-block;
+	padding: 0 0.5rem;
+	border-radius: 9999px;
+	border: 2px solid var(--apple_mark);
+	font-weight: 700;
+	white-space: nowrap;
+}
+.session_badge_server {
+	border-color: var(--apple_green);
+}
+.session_bar_actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1rem;
+}
+/* 터치 목표 44px 이상 */
+.session_bar_link {
+	display: inline-flex;
+	align-items: center;
+	min-height: 2.75rem;
+	color: var(--apple_link);
+	font: inherit;
+	font-weight: 600;
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+.session_bar_button {
+	padding: 0;
+	border: 0;
+	background: none;
+	cursor: pointer;
+}
+.session_bar_notice {
+	flex-basis: 100%;
+	margin: 0;
+}
+.session_bar_notice:empty {
+	display: none;
+}
+
+/* 관리자 로그인·계정 화면 */
+.login_method + .login_method {
+	margin-top: 1.5rem;
+	padding-top: 1.5rem;
+	border-top: 1px solid var(--apple_separator);
+}
+.login_method h3 {
+	margin: 0 0 0.5rem;
+	font-size: 1.0625rem;
+}
+.google_button_slot {
+	min-height: 2.75rem;
+}
+.login_invite summary,
+.admin_card > summary {
+	min-height: 2.75rem;
+	cursor: pointer;
+	font-weight: 600;
+}
+.login_notice {
+	margin-top: 1.5rem;
+}
+.account_summary {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	gap: 0.25rem 1rem;
+	margin: 0;
+}
+.account_summary dt {
+	font-weight: 600;
+}
+.account_summary dd {
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+.account_item .account_controls {
+	margin-top: 0.75rem;
+}
+.account_disabled .admin_list_title {
+	text-decoration: line-through;
+}
+.invite_code {
+	margin: 0.75rem 0;
+	font-size: 2rem;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	font-variant-numeric: tabular-nums;
+	overflow-wrap: anywhere;
+}
+.invite_card:focus {
+	outline: 3px solid var(--apple_mark);
+	outline-offset: 2px;
+}
+.handover_steps {
+	margin: 0.75rem 0 0;
+	padding-left: 1.5rem;
+}
+.handover_steps li + li {
+	margin-top: 0.5rem;
+}
+@media (max-width: 30rem) {
+	.account_summary {
+		grid-template-columns: 1fr;
+	}
+	.account_summary dd {
+		margin-bottom: 0.5rem;
+	}
+}
+/* 선택지 글자 + 설명: 좁은 화면·큰 글자에서 줄바꿈 */
+body .choice_item .choice_text {
+	display: block;
+	flex: 1 1 auto;
+	min-width: 0;
+	white-space: normal;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+body .choice_item .choice_text .admin_hint {
+	display: block;
+	margin: 0.25rem 0 0;
+}
+
+/* 로그인·계정 화면의 버튼 줄: 떠 있는 바가 아니라 제자리에 둡니다(입력칸을 가리지 않게). */
+body .button_row.flat_button_row {
+	position: static;
+	margin: 1rem 0 0;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+}
+/* 계정·패스키 목록: 이름·설명·버튼을 위아래로 쌓습니다. */
+body .admin_list .admin_list_item.account_item,
+body .admin_list .admin_list_item.passkey_item {
+	display: block;
+	padding: 0.75rem 1rem;
+}
+.account_item .admin_list_title,
+.passkey_item .admin_list_title {
+	margin: 0;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+.account_item .admin_hint,
+.passkey_item .admin_hint {
+	margin: 0.25rem 0 0;
+	overflow-wrap: anywhere;
+}

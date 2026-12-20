@@ -94,16 +94,39 @@ export function visitor_name(row: VisitorRow): string {
   return profile.f_name?.trim() || "(이름 없음)";
 }
 
+/** 관리자 세션 무조작 자동 로그아웃 시간(분) */
+export const ADMIN_IDLE_MINUTES = 30;
+/** 관리자 세션 최대 유지 시간(시간) */
+export const ADMIN_SESSION_HOURS = 12;
+
+/** 관리자 세션을 새로 만들고 원문 토큰을 돌려줍니다(DB에는 해시만 저장). */
+export async function create_admin_session(
+  db: D1Database,
+  user: { id: string; org_id: string; role: "owner" | "manager" | "scanner" },
+): Promise<{ token: string; expires_at: string }> {
+  const token = random_hex(32);
+  const token_hash = await sha256_hex(token);
+  const now = new Date().toISOString();
+  const expires_at = new Date(Date.now() + ADMIN_SESSION_HOURS * 3600_000).toISOString();
+  await db
+    .prepare(
+      "INSERT INTO admin_sessions (token_hash, admin_id, org_id, role, expires_at, created_at, last_seen_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+    )
+    .bind(token_hash, user.id, user.org_id, user.role, expires_at, now, now)
+    .run();
+  return { token, expires_at };
+}
+
 export async function authenticate_admin(request: Request, env: Env): Promise<AdminContext | null> {
   const token = read_bearer_token(request);
   if (!token) return null;
   const hash = await sha256_hex(token);
   const now = new Date().toISOString();
   const row = await env.DB.prepare(
-    `SELECT s.admin_id, s.org_id, s.role, s.expires_at, u.display_name, u.email
+    `SELECT s.admin_id, s.org_id, s.role, s.expires_at, s.last_seen_at, u.display_name, u.email
      FROM admin_sessions s
      JOIN admin_users u ON u.id = s.admin_id
-     WHERE s.token_hash = ? AND s.expires_at > ?`,
+     WHERE s.token_hash = ? AND s.expires_at > ? AND u.disabled_at IS NULL`,
   )
     .bind(hash, now)
     .first<{
@@ -111,10 +134,16 @@ export async function authenticate_admin(request: Request, env: Env): Promise<Ad
       org_id: string;
       role: "owner" | "manager" | "scanner";
       expires_at: string;
+      last_seen_at: string;
       display_name: string;
       email: string;
     }>();
   if (!row) return null;
+  // 30분 동안 아무 요청이 없으면 로그아웃합니다(공용 PC에 열려 있는 일을 막기 위함).
+  if (Date.now() - new Date(row.last_seen_at).getTime() > ADMIN_IDLE_MINUTES * 60_000) {
+    await env.DB.prepare("DELETE FROM admin_sessions WHERE token_hash = ?").bind(hash).run();
+    return null;
+  }
   await env.DB.prepare("UPDATE admin_sessions SET last_seen_at = ? WHERE token_hash = ?").bind(now, hash).run();
   return {
     kind: "admin",

@@ -7,6 +7,26 @@ export interface Env {
   BOOTSTRAP_SECRET?: string;
   /** IP 해시용 서버 솔트 (wrangler secret put RATE_LIMIT_PEPPER 권장) */
   RATE_LIMIT_PEPPER?: string;
+  /** Google 로그인용 OAuth 클라이언트 ID (공개 값, 비어 있으면 Google 로그인 비활성) */
+  GOOGLE_CLIENT_ID?: string;
+}
+
+export type LoginMethod = "password" | "passkey" | "google";
+export const LOGIN_METHODS: ReadonlyArray<LoginMethod> = ["password", "passkey", "google"];
+
+export interface AdminUserRow {
+  id: string;
+  org_id: string;
+  email: string;
+  display_name: string;
+  role: AdminRole;
+  password_salt: string;
+  password_hash: string;
+  google_sub: string | null;
+  disabled_at: string | null;
+  must_change_password: number;
+  created_at: string;
+  updated_at: string;
 }
 
 export type AdminRole = "owner" | "manager" | "scanner";
@@ -64,6 +84,7 @@ export interface OrgRow {
   max_passes_per_device: number;
   duplicate_scan_minutes: number;
   privacy_policy_version: string;
+  login_methods_json?: string;
   created_at: string;
   updated_at: string;
 }

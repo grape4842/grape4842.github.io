@@ -8,3 +8,4 @@ vercel_dist/
 .vercel/
 .wrangler/
 server/dist/
+.test-build/

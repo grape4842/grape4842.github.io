@@ -8,11 +8,15 @@
     "deploy": "wrangler deploy",
     "typecheck": "tsc --noEmit",
     "db:migrate:local": "wrangler d1 migrations apply ffwpu-qr-check-db --local",
-    "db:migrate:remote": "wrangler d1 migrations apply ffwpu-qr-check-db --remote"
+    "db:migrate:remote": "wrangler d1 migrations apply ffwpu-qr-check-db --remote",
+    "test": "esbuild src/google.ts --bundle --format=esm --platform=neutral --outfile=.test-build/google.mjs --log-level=warning && node tests/google.test.mjs"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "latest",
     "typescript": "^5.9.0",
     "wrangler": "^4.171.1"
+  },
+  "dependencies": {
+    "@simplewebauthn/server": "^14.2.1"
   }
 }

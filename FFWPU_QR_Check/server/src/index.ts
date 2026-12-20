@@ -1,5 +1,6 @@
 import { AttendanceHub } from "./hub";
 import { handle_admin } from "./routes/admin";
+import { handle_account_routes, handle_login_routes } from "./routes/admin_auth";
 import { handle_pass } from "./routes/pass";
 import { handle_public_auth } from "./routes/public_auth";
 import { handle_scanner } from "./routes/scanner";
@@ -92,7 +93,9 @@ export default {
 
     try {
       const response =
+        (await handle_login_routes(request, env, path)) ??
         (await handle_public_auth(request, env, path)) ??
+        (await handle_account_routes(request, env, path)) ??
         (await handle_pass(request, env, path)) ??
         (await handle_scanner(request, env, path)) ??
         (await handle_admin(request, env, path)) ??
@@ -126,6 +129,8 @@ export default {
       env.DB.prepare("DELETE FROM admin_sessions WHERE expires_at <= ?").bind(now_iso),
       env.DB.prepare("DELETE FROM pass_claims WHERE expires_at <= ? OR used_at IS NOT NULL").bind(now_iso),
       env.DB.prepare("DELETE FROM device_pair_codes WHERE expires_at <= ? OR used_at IS NOT NULL").bind(now_iso),
+      env.DB.prepare("DELETE FROM webauthn_challenges WHERE expires_at <= ?").bind(now_iso),
+      env.DB.prepare("DELETE FROM admin_invites WHERE expires_at <= ? OR used_at IS NOT NULL").bind(now_iso),
       env.DB.prepare("DELETE FROM rate_limits WHERE window_started_at < ? AND locked_until < ?").bind(rate_cutoff, Date.now()),
     ]);
   },
