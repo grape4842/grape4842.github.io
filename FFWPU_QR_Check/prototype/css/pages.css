@@ -440,14 +440,14 @@ html[data-font-large="true"] .settings_item {
 .home_card > span:last-child {
 	color: var(--placeholder);
 }
-/* 내 출석 QR: 브랜드 컬러 카드(흰 글자 5.33:1) */
+/* 첫 카드: 강조 채움색 카드(흰 글자 8.5:1) */
 .card_grid .home_card:first-child {
-	background: var(--csw_purple);
+	background: var(--apple_accent_fill);
 	color: #FFFFFF;
 }
 .card_grid .home_card:first-child .card_icon {
 	background: #FFFFFF;
-	color: var(--csw_purple);
+	color: var(--apple_accent_fill);
 }
 .card_grid .home_card:first-child > span:last-child {
 	color: #FFFFFF;
@@ -664,7 +664,7 @@ html[data-font-large="true"] .settings_item {
 	border: 2px solid var(--qr_outline, var(--qr_line));
 	border-radius: 1rem;
 	background: var(--qr_surface_low, var(--qr_page_bg));
-	color: light-dark(color-mix(in srgb, var(--csw_purple) 10%, #000000), #FFFFFF);
+	color: var(--apple_label);
 	font: inherit;
 	padding: 0.75rem 1rem;
 }
@@ -696,7 +696,7 @@ html[data-font-large="true"] .settings_item {
 	box-shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.1);
 }
 .pass_org {
-	color: light-dark(color-mix(in srgb, var(--csw_purple) 16%, #000000), color-mix(in srgb, var(--csw_purple) 7%, #FFFFFF));
+	color: var(--apple_label_secondary);
 }
 .pass_name {
 	letter-spacing: -0.025em;
@@ -721,7 +721,7 @@ dialog {
 	border: 1px solid var(--qr_outline);
 	border-radius: 1.75rem 1.75rem 0.5rem 0.5rem;
 	background: var(--qr_surface_high, var(--qr_card_bg));
-	color: light-dark(color-mix(in srgb, var(--csw_purple) 10%, #000000), #FFFFFF);
+	color: var(--apple_label);
 }
 dialog form[method="dialog"] {
 	display: flex;
@@ -759,4 +759,209 @@ dialog form[method="dialog"] {
 		border: 2px solid CanvasText;
 		box-shadow: none;
 	}
+}
+
+/* ===== 첫 실행 화면 (index.html, 2026-12-20 2차) =====
+   iOS 앱 첫 실행 환영 화면 구성: 앱 아이콘 → 큰 제목 → 기능 3줄 → 아래 버튼.
+   기능 아이콘만 강조색, 글자는 기본·보조 글자색(7:1 이상). */
+.welcome_main {
+	max-width: 40rem;
+}
+.welcome_hero {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 1rem;
+	padding-top: 1.5rem;
+	text-align: center;
+}
+.welcome_icon {
+	width: 6rem;
+	height: 6rem;
+	padding: 0.5rem;
+	border-radius: 1.5rem; /* iOS 앱 아이콘 모서리 비율 */
+	background: #FFFFFF;
+	box-shadow: 0 0.25rem 1rem rgba(0, 0, 0, 0.12);
+}
+.app_main .welcome_title {
+	margin: 0;
+	font-size: 2.125rem;
+	line-height: 1.25;
+	word-break: keep-all;
+}
+.welcome_lead {
+	margin: 0;
+	color: var(--apple_label_secondary);
+	font-size: 1.0625rem;
+	line-height: 1.5;
+}
+.welcome_features {
+	display: grid;
+	gap: 1.5rem;
+	margin: 2.5rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+.welcome_features li {
+	display: grid;
+	grid-template-columns: 2.5rem 1fr;
+	gap: 1rem;
+	align-items: start;
+}
+.welcome_feature_icon {
+	width: 2.5rem;
+	height: 2.5rem;
+	fill: var(--apple_mark);
+}
+.welcome_feature_text {
+	display: grid;
+	gap: 0.25rem;
+	font-size: 1.0625rem;
+	line-height: 1.5;
+}
+.welcome_feature_text span {
+	color: var(--apple_label_secondary);
+}
+.welcome_actions {
+	display: grid;
+	gap: 0.75rem;
+	margin-top: 2.5rem;
+}
+.welcome_button {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	text-align: center;
+	text-decoration: none;
+}
+body .welcome_actions a.primary_button {
+	color: #FFFFFF;
+}
+body .welcome_actions a.secondary_button {
+	color: var(--apple_on_tint);
+}
+.welcome_link {
+	justify-self: center;
+	display: inline-flex;
+	align-items: center;
+	min-height: 2.75rem;
+	padding: 0 0.75rem;
+	font-weight: 600;
+}
+.welcome_demo {
+	margin-top: 3rem;
+	padding-top: 1.5rem;
+	border-top: 1px solid var(--apple_separator);
+}
+.app_main .welcome_demo h2 {
+	margin: 0 0 0.5rem;
+	font-size: 1.0625rem;
+}
+.welcome_demo_lead {
+	margin: 0 0 1rem;
+	color: var(--apple_label_secondary);
+}
+@media (prefers-reduced-motion: no-preference) {
+	.welcome_hero, .welcome_features li {
+		animation: welcome_fade 0.4s var(--apple_motion, ease) both;
+	}
+	.welcome_features li:nth-child(2) { animation-delay: 0.05s; }
+	.welcome_features li:nth-child(3) { animation-delay: 0.1s; }
+}
+@keyframes welcome_fade {
+	from { opacity: 0; transform: translateY(0.5rem); }
+	to { opacity: 1; transform: none; }
+}
+
+/* ===== 내 출석 QR: 앱을 열면 QR이 맨 위 (2026-12-20 2차) ===== */
+.pass_lead {
+	margin-top: 1rem;
+	text-align: center;
+}
+/* 시연 전용 영역: 실제 앱에는 없습니다. 접힌 상태로 아래에 둡니다. */
+.demo_panel {
+	margin-top: 2rem;
+	padding: 0.75rem 1rem;
+	border-radius: var(--apple_radius_group, 0.75rem);
+	background: var(--apple_bg_secondary);
+}
+.demo_panel > summary {
+	min-height: 2.75rem;
+	display: flex;
+	align-items: center;
+	font-weight: 600;
+	cursor: pointer;
+}
+.demo_panel[open] > summary {
+	margin-bottom: 0.75rem;
+}
+
+/* ===== 시연 안내 (demo.html, js/demo_tour.js) — 실제 앱에는 없습니다 ===== */
+.demo_tour_bar {
+	display: grid;
+	gap: 0.5rem;
+	margin-top: 0.5rem;
+	padding: 1rem;
+	border-radius: var(--apple_radius_group, 0.75rem);
+	background: var(--apple_tint_bg);
+	color: var(--apple_label);
+}
+.demo_tour_count {
+	margin: 0;
+	font-weight: 700;
+}
+.demo_tour_tip {
+	margin: 0;
+}
+.demo_tour_actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+}
+.demo_tour_actions button {
+	flex: 1 1 auto;
+}
+.demo_tour_item {
+	width: 100%;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+.demo_tour_item .settings_item_text {
+	display: grid;
+	gap: 0.25rem;
+}
+.demo_notes {
+	display: grid;
+	gap: 0.75rem;
+	padding-left: 1.25rem;
+	color: var(--apple_label_secondary);
+}
+.app_main .demo_badge {
+	display: inline-block;
+	margin: 0 0 1rem;
+	padding: 0.25rem 0.75rem;
+}
+body .demo_tour_item .settings_item_text {
+	display: grid;
+	flex: 1 1 auto;
+}
+body .demo_tour_item .settings_item_name,
+body .demo_tour_item .settings_item_value {
+	overflow: visible;
+	white-space: normal;
+	text-align: left;
+	text-overflow: clip;
+}
+body .demo_tour_item .settings_item_value {
+	color: var(--apple_label_secondary);
+}
+/* 본문 안 상태 칩은 글자가 커지면 줄을 바꿉니다(글자 175%에서 가로 넘침 방지). */
+body .app_main .demo_badge {
+	max-width: 100%;
+	white-space: normal;
 }

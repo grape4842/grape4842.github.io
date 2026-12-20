@@ -62,6 +62,10 @@
 		});
 	});
 
+	/* 진동을 지원하지 않는 브라우저(아이폰 사파리 등)에서는 대체 알림을 안내합니다. */
+	var vibration_hint = document.getElementById("vibration_hint");
+	if (vibration_hint && !navigator.vibrate) vibration_hint.hidden = false;
+
 	/* 편의 스위치 */
 	["auto_open_pass", "boost_brightness", "vibration"].forEach(function (name) {
 		var node = document.getElementById(name);

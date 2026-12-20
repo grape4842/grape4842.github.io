@@ -29,10 +29,10 @@
 
 .scanner_error {
 	padding: 1rem;
-	border: 2px solid color-mix(in srgb, var(--csw_purple) 58%, #000000);
+	border: 2px solid var(--apple_red);
 	border-radius: 1rem;
-	background: color-mix(in srgb, var(--csw_purple) 58%, #000000);
-	color: #FFFFFF;
+	background: var(--apple_error_bg);
+	color: var(--apple_label);
 	font-weight: 700;
 }
 
@@ -73,40 +73,67 @@
 	margin: 0;
 }
 
-/* 큰 결과 표시: 상태마다 어두운 배경에 흰 글자로 대비 7:1 이상을 지킵니다.
-   색만으로 구분하지 않고 상태 문구를 함께 크게 보여 줍니다. */
+/* 큰 결과 표시 (2026-12-20 2차): iOS 알림처럼 흰(다크: 짙은 회색) 카드에 기본 글자색.
+   상태는 왼쪽 큰 아이콘으로 보여 줍니다. 아이콘 색만 Apple 빨강·초록이고,
+   문구는 기본 글자색이라 대비 7:1 이상입니다. 색만으로 구분하지 않도록
+   아이콘 모양(체크·느낌표·시계)과 문구가 상태마다 다릅니다. */
 .scanner_result {
+	--result_icon_color: var(--apple_mark);
+	--result_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 5v6h-2V7h2Zm0 8v2h-2v-2h2Z'/%3E%3C/svg%3E");
+	display: grid;
+	grid-template-columns: auto 1fr;
+	column-gap: 1rem;
+	align-items: start;
 	margin: 1rem 0;
 	padding: 1.5rem;
 	border-radius: var(--qr_card_radius);
-	background: color-mix(in srgb, var(--csw_purple) 48%, #000000);
-	color: #FFFFFF;
-	box-shadow: var(--qr_card_shadow);
+	background: var(--apple_bg_secondary);
+	color: var(--apple_label);
+	box-shadow: inset 0 0 0 2px var(--result_icon_color);
 	font-size: 1.75rem;
 	line-height: 1.5;
 	font-weight: 700;
 	overflow-wrap: anywhere;
 }
+.scanner_result::before {
+	content: "";
+	grid-row: span 2;
+	width: 2.5rem;
+	height: 2.5rem;
+	margin-top: 0.125rem;
+	background: var(--result_icon_color);
+	-webkit-mask: var(--result_icon) center / contain no-repeat;
+	mask: var(--result_icon) center / contain no-repeat;
+}
+.scanner_result > * {
+	grid-column: 2;
+}
 
+/* 출석 인정: 초록 체크 */
 .scanner_result[data-result-kind="ok"] {
-	background: color-mix(in srgb, var(--csw_purple) 42%, #000000);
+	--result_icon_color: var(--apple_green);
+	--result_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.2 14.2-4.3-4.3 1.4-1.4 2.9 2.9 5.9-5.9 1.4 1.4-7.3 7.3Z'/%3E%3C/svg%3E");
 }
 
-.scanner_result[data-result-kind="duplicate"] {
-	background: color-mix(in srgb, var(--csw_purple) 52%, #000000);
-}
-
-.scanner_result[data-result-kind="pending"] {
-	background: color-mix(in srgb, var(--csw_purple) 66%, #000000);
-}
-
-.scanner_result[data-result-kind="not_found"],
-.scanner_result[data-result-kind="error"] {
-	background: color-mix(in srgb, var(--csw_purple) 58%, #000000);
-}
-
+/* 이미 출석·승인 대기·오프라인 대기: 강조색 시계 */
+.scanner_result[data-result-kind="duplicate"],
+.scanner_result[data-result-kind="pending"],
 .scanner_result[data-result-kind="queued"] {
-	background: color-mix(in srgb, var(--csw_purple) 48%, #000000);
+	--result_icon_color: var(--apple_mark);
+	--result_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 5v4.6l3.7 2.2-1 1.7L11 12.7V7h2Z'/%3E%3C/svg%3E");
+}
+
+/* 찾지 못함·오류: 빨간 느낌표 */
+.scanner_result[data-result-kind="not_found"],
+.scanner_result[data-result-kind="error"],
+.scanner_result[data-result-kind="server_error"] {
+	--result_icon_color: var(--apple_red);
+}
+
+@media (forced-colors: active) {
+	.scanner_result::before {
+		background: CanvasText;
+	}
 }
 
 .scanner_result_detail {
@@ -281,14 +308,14 @@ html[data-font-large="true"] .scanner_summary div {
 	background: var(--qr_card_bg);
 }
 .scanner_mode_option:has(input:checked) {
-	border-color: var(--csw_purple);
+	border-color: var(--apple_mark);
 }
 
-/* 카메라 켜기가 현장의 주요 조작이라 브랜드 컬러로 강조합니다(흰 글자 5.33:1).
+/* 카메라 켜기가 현장의 주요 조작이라 강조 채움색으로 둡니다(흰 글자 8.5:1).
    버튼 순서와 이름은 바꾸지 않습니다. */
 #camera_button {
-	background: var(--csw_purple);
-	border-color: var(--csw_purple);
+	background: var(--apple_accent_fill);
+	border-color: var(--apple_accent_fill);
 	color: #FFFFFF;
 }
 
@@ -325,5 +352,32 @@ html[data-font-large="true"] .scanner_summary div {
 	.scanner_result {
 		padding: 1.25rem;
 		font-size: 1.625rem;
+	}
+}
+
+/* 진동 대체 화면 깜빡임 (2026-12-20 2차): 진동이 안 되는 브라우저(아이폰 사파리 등).
+   화면 가장자리에 결과 색 테두리를 0.7초 보여 줍니다. 상태는 큰 결과 카드의 문구로도
+   알리므로 색만으로 전달하지 않습니다. 움직임 줄이기에서는 깜빡이지 않고 잠깐 보였다 사라집니다. */
+body[data-result-flash]::after {
+	content: "";
+	position: fixed;
+	inset: 0;
+	z-index: 100;
+	pointer-events: none;
+	box-shadow: inset 0 0 0 0.75rem var(--flash_color, var(--apple_mark));
+	animation: result_flash 0.7s ease-out both;
+}
+body[data-result-flash="ok"] { --flash_color: var(--apple_green); }
+body[data-result-flash="wait"] { --flash_color: var(--apple_mark); }
+body[data-result-flash="error"] { --flash_color: var(--apple_red); }
+@keyframes result_flash {
+	0% { opacity: 0; }
+	15% { opacity: 1; }
+	100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+	body[data-result-flash]::after {
+		animation: none;
+		opacity: 1;
 	}
 }

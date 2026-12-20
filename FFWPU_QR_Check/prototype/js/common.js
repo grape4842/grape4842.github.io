@@ -1258,26 +1258,129 @@ var blessing_none = "미축복";
 var blessing_peace = "평화대사";
 var blessing_guest = "아직 식구 아님";
 var blessing_unnamed = "축복가정";
-var blessing_history = [
-	["36가정", 1961], ["72가정", 1962], ["124가정", 1963], ["430가정", 1968],
-	["777가정", 1970], ["1800가정", 1975], ["6000가정", 1982], ["6500가정", 1988],
-	["3만쌍", 1992], ["36만쌍", 1995], ["360만쌍", 1997], ["3600만쌍", 1998]
+/* 축복 목록 (2026-12-20 2차): 교회 자료 「축복식 연력」 표를 그대로 옮겼습니다.
+   이름과 날짜는 표의 표기를 따릅니다. 근거: docs/blessing_timeline.md
+   - 새 축복은 이 목록 끝에 ["이름", "YYYY.MM.DD"] 한 줄을 더하면 됩니다.
+   - 저장값(= 보이는 이름)은 언어와 상관없이 "이름 (날짜)" 한국어 그대로입니다. */
+var blessing_timeline = [
+	["3가정", "1960.04.16"],
+	["36가정", "1961.05.15"],
+	["72가정", "1962.06.04"],
+	["기성26가정", "1963.02.08"],
+	["독신41명 축복식", "1963.03.28"],
+	["124가정", "1963.07.24"],
+	["430가정", "1968.02.22"],
+	["43가정 워싱턴(2.28)·에쎈(3.28)·도쿄(5.1)", "1969.02.28"],
+	["777가정", "1970.10.21"],
+	["1,800가정", "1975.02.28"],
+	["74가정", "1977.02.21"],
+	["118가정", "1978.05.21"],
+	["2075가정", "1982.07.01"],
+	["6,000가정", "1982.10.14"],
+	["축복가정2세 제1회(36가정)", "1986.04.12"],
+	["6,500가정", "1988.10.30"],
+	["축복2세72가정", "1989.01.11"],
+	["1275가정", "1989.01.12"],
+	["1200 세계기성가정", "1992.04.10"],
+	["30,000가정(2세200가정)", "1992.08.25"],
+	["360,000가정(2세300가정)", "1995.08.25"],
+	["39,600,000가정(2세400가정)", "1997.11.29"],
+	["3억6천만(1차)", "1998.06.13"],
+	["3억6천만(2차)", "1999.02.07"],
+	["4억쌍(1차)", "2000.02.13"],
+	["4억쌍(2차)", "2001.01.27"],
+	["4억쌍(3차)", "2002.02.16"],
+	["144,000 성직자 축복식", "2002.04.27"],
+	["180만쌍 초종교초국가", "2002.07.03"],
+	["2천100만쌍 초종교 성직자", "2002.09.14"],
+	["초종교 국제축복식 종교간 화해 선포식", "2002.12.07"],
+	["4억쌍(4차)", "2003.07.13"],
+	["4억쌍(5차)", "2004.07.26"],
+	["2004년 특별축복결혼식", "2004.12.26"],
+	["2005년 특별축복결혼식", "2005.02.09"],
+	["4억쌍(6차)", "2005.08.01"],
+	["세계평화국제합동 교차축복식", "2005.12.29"],
+	["평화세계 실현을 위한 태평성대 평화 교차·교체 축복결혼식(1차)", "2007.02.22"],
+	["평화세계 실현을 위한 태평성대 평화 교차·교체 축복결혼식(2차)", "2007.07.05"],
+	["태평성대 신문명 평화 축복결혼식(1차)", "2008.07.06"],
+	["태평성대 신문명 평화 축복결혼식(2차)", "2008.10.12"],
+	["참부모님 구순기념 2009 태평성대 신문명 평화 축복결혼식", "2009.01.31"],
+	["10.14 참부모님 천주 축복식", "2009.10.14"],
+	["11.16 2세 축복식", "2009.11.16"],
+	["1.4 참부모님 천주 축복식", "2010.02.17"],
+	["천지인참부모 정착완료 10.14축복식", "2010.10.10"],
+	["천지인참부모승리해방완성 개문시대 축복식", "2012.03.24"],
+	["2013 천지인참부모 천주 축복식", "2013.02.17"],
+	["2014 천지인참부모 천주 축복식", "2014.02.12"],
+	["2015 천지인참부모 천주 축복식", "2015.03.03"],
+	["2016 천지인참부모 천주 축복식", "2016.02.20"],
+	["2017 천지인참부모 효정 천주 축복식", "2017.09.07"],
+	["2018 천지인참부모 효정 천주 축복식", "2018.08.27"],
+	["2020 천지인참부모 효정 천주 축복식", "2020.02.07"],
+	["2020 천지인참부모 효정 천주 축복식", "2020.10.09"],
+	["2021 천지인참부모 효정 천주 축복축제", "2021.04.25"],
+	["2022 천지인참부모 효정 천주 축복축제", "2022.04.16"],
+	["2023 천지인참부모 효정 천주축복축제", "2023.05.07"],
+	["2024 신탑건 특별축복식", "2024.02.15"],
+	["2024 천지인참부모 효정 천주축복식", "2024.04.24"],
+	["2025 천지인참부모 효정 천주축복식", "2025.04.12"]
 ];
 var blessing_min_age = 19;
 var blessing_span_years = 25;
 
-/* 축복 목록: 역대 축복 + 1999년부터 올해까지 천주축복.
+function blessing_label(item) {
+	return item[0] + " (" + item[1] + ")";
+}
+
+/* 축복 해: 끝의 "(YYYY.MM.DD)"에서 읽습니다. 이름 속 숫자("2075가정")와 헷갈리지 않게
+   괄호 날짜를 먼저 보고, 없으면(예전 값 "2025 천주축복") 이름에서 찾습니다. */
+function blessing_year_of(value) {
+	var text = String(value || "");
+	var dated = /\(((?:19|20)\d{2})(?:\.\d{2}\.\d{2})?\)\s*$/.exec(text);
+	if (dated) return Number(dated[1]);
+	var match = /(?:^|\D)((?:19|20)\d{2})(?!\d)/.exec(text);
+	return match ? Number(match[1]) : null;
+}
+
+function blessing_label_on(date) {
+	for (var i = 0; i < blessing_timeline.length; i++) {
+		if (blessing_timeline[i][1] === date) return blessing_label(blessing_timeline[i]);
+	}
+	return "";
+}
+
+/* 예전 저장값을 새 이름으로 바꿉니다. 못 찾으면 그대로 돌려줍니다. */
+var blessing_legacy_dates = {
+	"36가정 (1961)": "1961.05.15", "72가정 (1962)": "1962.06.04", "124가정 (1963)": "1963.07.24",
+	"430가정 (1968)": "1968.02.22", "777가정 (1970)": "1970.10.21", "1800가정 (1975)": "1975.02.28",
+	"6000가정 (1982)": "1982.10.14", "6500가정 (1988)": "1988.10.30", "3만쌍 (1992)": "1992.08.25",
+	"36만쌍 (1995)": "1995.08.25", "360만쌍 (1997)": "1997.11.29", "3600만쌍 (1998)": "1997.11.29"
+};
+function blessing_canonical(value) {
+	var v = String(value || "").trim();
+	if (!v) return v;
+	if (blessing_legacy_dates[v]) return blessing_label_on(blessing_legacy_dates[v]) || v;
+	// "2025 천주축복": 그해 천주 축복식이 하나면 그것으로
+	if (/^\d{4} 천주축복$/.test(v)) {
+		var year = v.slice(0, 4);
+		var same_year = blessing_timeline.filter(function (item) {
+			return item[1].slice(0, 4) === year && item[0].indexOf("천주") !== -1;
+		});
+		if (same_year.length === 1) return blessing_label(same_year[0]);
+	}
+	return v;
+}
+
+/* 축복 목록: 오래된 축복부터.
    태어난 해를 주면 19살이 되는 해부터 25년 동안의 축복만 보입니다. */
 function blessing_options(birth_year) {
-	var list = blessing_history.map(function (item) { return item[0] + " (" + item[1] + ")"; });
-	var this_year = new Date().getFullYear();
-	for (var year = 1999; year <= this_year; year++) list.push(year + " 천주축복");
+	var list = blessing_timeline.map(blessing_label);
 	if (!birth_year) return list;
+	var this_year = new Date().getFullYear();
 	var first = birth_year + blessing_min_age;
 	var last = Math.min(first + blessing_span_years - 1, this_year);
 	return list.filter(function (value) {
-		var match = /(?:^|\D)((?:19|20)\d{2})(?!\d)/.exec(value);
-		var value_year = match ? Number(match[1]) : null;
+		var value_year = blessing_year_of(value);
 		return value_year === null || (value_year >= first && value_year <= last);
 	});
 }
@@ -1304,9 +1407,10 @@ function format_group_label(group, zone) {
 /* 방문자 객체에서 축복·구역 값을 읽습니다(새 필드와 profile_data 양쪽). */
 function visitor_profile_value(visitor, key) {
 	if (!visitor) return "";
-	if (visitor[key]) return visitor[key];
-	if (visitor.profile_data && visitor.profile_data[key]) return visitor.profile_data[key];
-	return "";
+	var value = visitor[key] || (visitor.profile_data && visitor.profile_data[key]) || "";
+	// 축복은 예전 저장값("36만쌍 (1995)" 등)도 새 목록 이름으로 보여 줍니다.
+	if (key === "f_blessing" && value) return blessing_canonical(value);
+	return value;
 }
 
 /* ---------- 생체인증 WebAuthn 자리 (원본 lib/biometric.ts) ----------
@@ -1428,6 +1532,13 @@ apply_prefs(load_prefs());
 	if (!document.body || document.body.getAttribute("data-current-page") !== "home") return;
 	if (!load_prefs().auto_open_pass) return;
 	if (/[?&]home=1\b/.test(location.search)) return;
+	// 실제 앱처럼, 이 기기에서 등록(또는 내 QR 찾기)을 마친 경우에만 바로 QR로 갑니다.
+	// 처음 연 사람에게는 첫 실행 화면(등록·찾기)이 보입니다.
+	try {
+		if (!localStorage.getItem("my_pass_id")) return;
+	} catch (error) {
+		return;
+	}
 	try {
 		if (sessionStorage.getItem("ffwpu_auto_open_done")) return;
 		sessionStorage.setItem("ffwpu_auto_open_done", "1");

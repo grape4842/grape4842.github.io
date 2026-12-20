@@ -14,30 +14,47 @@
 	color-scheme: light dark;
 	--csw_purple: #B03A9D;
 	--apple_brand: var(--csw_purple);
-	--apple_accent: var(--apple_brand);
-	--apple_accent_dark: color-mix(in srgb, var(--apple_brand) 72%, #000000);
-	--apple_accent_light: color-mix(in srgb, var(--apple_brand) 55%, #FFFFFF);
-	/* grouped background 계층: 전체 → 그룹 → 그룹 안 그룹 */
-	--apple_bg: light-dark(color-mix(in srgb, var(--apple_brand) 5%, #FFFFFF), #000000);
-	--apple_bg_secondary: light-dark(#FFFFFF, color-mix(in srgb, var(--apple_brand) 10%, #000000));
-	--apple_bg_tertiary: light-dark(color-mix(in srgb, var(--apple_brand) 5%, #FFFFFF), color-mix(in srgb, var(--apple_brand) 18%, #000000));
-	/* label 계층: 본문·보조 모두 배경 대비 7:1 이상 */
-	--apple_label: light-dark(color-mix(in srgb, var(--apple_brand) 8%, #000000), #FFFFFF);
-	--apple_label_secondary: light-dark(color-mix(in srgb, var(--apple_brand) 30%, #000000), color-mix(in srgb, var(--apple_brand) 18%, #FFFFFF));
-	--apple_placeholder: light-dark(color-mix(in srgb, var(--apple_brand) 45%, #000000), color-mix(in srgb, var(--apple_brand) 35%, #FFFFFF));
-	--apple_separator: light-dark(color-mix(in srgb, var(--apple_brand) 24%, #FFFFFF), color-mix(in srgb, var(--apple_brand) 34%, #000000));
-	--apple_separator_opaque: light-dark(color-mix(in srgb, var(--apple_brand) 38%, #FFFFFF), color-mix(in srgb, var(--apple_brand) 48%, #000000));
-	--apple_fill: light-dark(color-mix(in srgb, var(--apple_brand) 10%, #FFFFFF), color-mix(in srgb, var(--apple_brand) 20%, #000000));
-	--apple_link: light-dark(var(--apple_brand), var(--apple_accent_light));
+	/* 강조색 (2026-12-20 2차): iOS 기본 앱처럼 csw_purple은 버튼·링크·선택·스위치에만 씁니다.
+	   #B03A9D에 흰 글자는 5.33:1이라, 같은 색조에서 밝기만 보정한 값을 씁니다.
+	   - 채움(버튼 배경, 흰 글자): 72% + 검정 = 흰 글자 8.5:1
+	   - 글자·아이콘(라이트): 채움과 같은 값 = 회색 배경 7.61:1
+	   - 글자·아이콘(다크): 40% + 흰색 = #2C2C2E 위 7.53:1 */
+	--apple_accent_fill: color-mix(in srgb, var(--apple_brand) 72%, #000000);
+	--apple_accent: light-dark(var(--apple_accent_fill), color-mix(in srgb, var(--apple_brand) 40%, #FFFFFF));
+	--apple_accent_dark: var(--apple_accent_fill);
+	--apple_accent_light: color-mix(in srgb, var(--apple_brand) 40%, #FFFFFF);
+	/* 표시색: 대비 기준이 3:1인 곳(아이콘, 스위치, 체크 표시, 선택 테두리, 초점 표시)은
+	   브랜드 컬러를 그대로 씁니다. #B03A9D 대비: 흰 5.33, #F2F2F7 4.78, 검정 3.94, #1C1C1E 3.19.
+	   다크 3단계 바탕(#2C2C2E, 2.61) 위에는 쓰지 않습니다. */
+	--apple_mark: var(--apple_brand);
+	/* 바탕·글자·구분선: Apple 시스템 색 (HIG Color, UIKit 동적 색) 그대로.
+	   보조 글자는 Apple 값이 반투명(60%)이라 7:1에 못 미쳐 불투명 값으로 바꿨습니다. */
+	--apple_bg: light-dark(#F2F2F7, #000000);                 /* systemGroupedBackground */
+	--apple_bg_secondary: light-dark(#FFFFFF, #1C1C1E);       /* secondarySystemGroupedBackground */
+	--apple_bg_tertiary: light-dark(#F2F2F7, #2C2C2E);        /* tertiarySystemGroupedBackground */
+	--apple_label: light-dark(#000000, #FFFFFF);              /* label */
+	--apple_label_secondary: light-dark(#3C3C43, #D1D1D6);    /* secondaryLabel 불투명화: 9.8:1 / 8.9:1 */
+	--apple_placeholder: light-dark(#48484A, #C7C7CC);        /* 7:1 이상 */
+	--apple_separator: light-dark(rgba(60, 60, 67, 0.29), rgba(84, 84, 88, 0.6));   /* separator */
+	--apple_separator_opaque: light-dark(#C6C6C8, #38383A);  /* opaqueSeparator */
+	--apple_control_border: light-dark(#767680, #8E8E93);     /* 입력 테두리: 바탕 대비 3:1 이상 */
+	--apple_fill: light-dark(rgba(120, 120, 128, 0.2), rgba(120, 120, 128, 0.36)); /* systemFill */
+	--apple_link: var(--apple_accent);
 	--apple_tint_bg: light-dark(color-mix(in srgb, var(--apple_brand) 12%, #FFFFFF), color-mix(in srgb, var(--apple_brand) 32%, #000000));
-	--apple_on_tint: light-dark(var(--apple_brand), #FFFFFF);
-	--apple_error: light-dark(color-mix(in srgb, var(--csw_purple) 62%, #000000), color-mix(in srgb, var(--csw_purple) 38%, #FFFFFF));
-	--apple_success: light-dark(color-mix(in srgb, var(--csw_purple) 55%, #000000), color-mix(in srgb, var(--csw_purple) 42%, #FFFFFF));
+	--apple_on_tint: light-dark(var(--apple_accent_fill), #FFFFFF);
+	/* 오류·성공: 아이콘·표시에만 Apple 색. 문구는 --apple_label.
+	   라이트는 Apple 고대비 값(아이콘 3:1 이상), 다크는 Apple 기본 값. */
+	--apple_red: light-dark(#D70015, #FF453A);
+	--apple_green: light-dark(#248A3D, #30D158);
+	--apple_error: var(--apple_red);
+	--apple_success: var(--apple_green);
+	--apple_error_bg: light-dark(color-mix(in srgb, #D70015 10%, #FFFFFF), color-mix(in srgb, #FF453A 22%, #000000));
+	--apple_success_bg: light-dark(color-mix(in srgb, #248A3D 10%, #FFFFFF), color-mix(in srgb, #30D158 18%, #000000));
 	--apple_radius_card: 1rem;
 	--apple_radius_group: 0.75rem;
 	--apple_radius_control: 0.75rem;
-	--apple_glass: light-dark(color-mix(in srgb, #FFFFFF 72%, transparent), color-mix(in srgb, color-mix(in srgb, var(--csw_purple) 14%, #000000) 68%, transparent));
-	--apple_glass_border: light-dark(color-mix(in srgb, #FFFFFF 65%, transparent), color-mix(in srgb, #FFFFFF 18%, transparent));
+	--apple_glass: light-dark(rgba(255, 255, 255, 0.72), rgba(30, 30, 30, 0.72));
+	--apple_glass_border: light-dark(rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.18));
 	--apple_shadow: light-dark(0 0.5rem 2rem rgba(0, 0, 0, 0.12), 0 0.5rem 2rem rgba(0, 0, 0, 0.55));
 	--apple_motion: cubic-bezier(0.32, 0.72, 0, 1);
 	--qr_page_bg: var(--apple_bg);
@@ -128,7 +145,7 @@ body {
 	background: var(--apple_fill);
 }
 .card_icon, .settings_item_icon, .app_icon_circle {
-	background: var(--apple_brand);
+	background: var(--apple_mark);
 	color: #FFFFFF;
 	border-radius: 0.625rem;
 }
@@ -148,7 +165,7 @@ body {
 }
 /* 버튼: HIG filled / tinted / plain. 주요 버튼만 브랜드 컬러. */
 .primary_button, .row_button_accent {
-	background: var(--apple_brand);
+	background: var(--apple_accent_fill);
 	color: #FFFFFF;
 	border: 0;
 	border-radius: var(--apple_radius_control);
@@ -172,8 +189,8 @@ body {
 	font-weight: 600;
 }
 .danger_button, .row_button_danger {
-	background: var(--apple_error);
-	color: light-dark(#FFFFFF, color-mix(in srgb, var(--csw_purple) 14%, #000000));
+	background: var(--apple_error_bg);
+	color: var(--apple_label);
 	border: 0;
 	border-radius: var(--apple_radius_control);
 	min-height: 3rem;
@@ -203,17 +220,17 @@ input[type="number"], input[type="date"], input[type="search"], select, textarea
 	font-size: 1rem;
 }
 input:focus, select:focus, textarea:focus {
-	border-color: var(--apple_brand);
+	border-color: var(--apple_mark);
 	background: var(--apple_bg_secondary);
 	outline: none;
 }
 :focus-visible {
-	outline: 3px solid var(--apple_brand);
+	outline: 3px solid var(--apple_mark);
 	outline-offset: 2px;
 }
 /* 선택 컨트롤 */
 input[type="checkbox"], input[type="radio"] {
-	accent-color: var(--apple_brand);
+	accent-color: var(--apple_mark);
 	width: 1.375rem;
 	height: 1.375rem;
 }
@@ -226,7 +243,7 @@ input[type="checkbox"], input[type="radio"] {
 .choice_item:has(input:checked), .settings_option:has(input:checked),
 .weekday_item:has(input:checked), .scanner_mode_option:has(input:checked) {
 	background: var(--apple_tint_bg);
-	border-color: var(--apple_brand);
+	border-color: var(--apple_mark);
 	color: var(--apple_on_tint);
 }
 /* 토글: iOS 스위치 비례. 켜짐 색은 브랜드 컬러 유지 */
@@ -238,12 +255,12 @@ input[type="checkbox"], input[type="radio"] {
 	border: 1px solid var(--apple_separator);
 }
 .settings_switch_row input[type="checkbox"]:checked {
-	background: var(--apple_brand);
-	border-color: var(--apple_brand);
+	background: var(--apple_mark);
+	border-color: var(--apple_mark);
 }
 /* 슬라이더: 얇은 트랙, 큰 흰 손잡이 */
 input[type="range"] {
-	accent-color: var(--apple_brand);
+	accent-color: var(--apple_mark);
 	height: 2.75rem;
 }
 input[type="range"]::-webkit-slider-runnable-track {
@@ -327,7 +344,7 @@ dialog::backdrop {
 	font-weight: 600;
 }
 .scanner_error {
-	color: var(--apple_error);
+	color: var(--apple_label);
 	font-weight: 600;
 }
 .calendar_day_attended {
@@ -414,46 +431,46 @@ body .result_list li:last-child {
 	border-bottom: 0;
 }
 
-/* 개발용 바: 정식 서비스 화면이 아닙니다. 최상단에서 식구님용·스캐너·관리용을
-   오가며 확인하는 시제품 전용 영역이라, 정식 화면(아래 헤더부터)과 색·모양을
-   확실히 다르게 둡니다. 정식 배포 때는 이 바와 .dev_* 규칙을 빼면 됩니다. */
-.dev_bar {
+/* 내비게이션 바 (2026-12-20 2차, HIG Navigation bars): 높이 44pt, 가운데 제목
+   17pt semibold. 큰 제목(Large Title)은 각 페이지 본문 <h1>이 맡습니다.
+   개발용 바는 없앴고, 역할 바꾸기는 demo.html과 설정 > 시연 메뉴에 있습니다. */
+body .app_header {
 	position: sticky;
 	top: 0;
-	z-index: 30;
+	z-index: 20;
+	padding: 0;
+	background: var(--apple_bg);
+	border-bottom: 0;
+}
+body .header_inner {
 	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 0.5rem;
-	padding: 0.5rem 1rem;
-	background: color-mix(in srgb, var(--csw_purple) 14%, #000000);
-	color: #FFFFFF;
-	border-bottom: 2px dashed color-mix(in srgb, var(--csw_purple) 28%, #FFFFFF);
-	font-size: 0.875rem;
-}
-.dev_bar_label {
-	padding: 0.125rem 0.5rem;
-	border: 1px solid color-mix(in srgb, var(--csw_purple) 28%, #FFFFFF);
-	border-radius: 0.25rem;
-	color: color-mix(in srgb, var(--csw_purple) 28%, #FFFFFF);
-	font-weight: 700;
-	letter-spacing: 0.05em;
-}
-.dev_link {
-	display: inline-flex;
+	justify-content: center;
 	align-items: center;
 	min-height: 2.75rem;
-	padding: 0.25rem 0.875rem;
-	border: 1px solid rgba(255, 255, 255, 0.45);
-	border-radius: 9999px;
-	color: #FFFFFF;
-	font-weight: 600;
-	text-decoration: none;
+	padding: 0.25rem 1rem;
 }
-.dev_link[aria-current="true"] {
+body .org_name {
+	display: flex;
+	flex-wrap: nowrap;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	margin: 0;
+	color: var(--apple_label);
+	font-size: 1rem;
+	font-weight: 600;
+	line-height: 1.3;
+	text-align: center;
+}
+body .org_logo {
+	flex: none;
+	width: 1.75rem;
+	height: 1.75rem;
+	border-radius: 9999px;
 	background: #FFFFFF;
-	border-color: #FFFFFF;
-	color: color-mix(in srgb, var(--csw_purple) 14%, #000000);
+}
+body .header_inner .demo_badge {
+	display: none;
 }
 /* 정식 하단 탭은 앱마다 3개입니다. 항목 수만큼 칸을 나눕니다. */
 @media (max-width: 599.98px) {
@@ -504,7 +521,7 @@ body .settings_option:has(input:checked)::after {
 	top: 50%;
 	width: 0.4375rem;
 	height: 0.8125rem;
-	border: solid var(--apple_brand);
+	border: solid var(--apple_mark);
 	border-width: 0 3px 3px 0;
 	transform: translateY(-60%) rotate(45deg);
 }
@@ -513,7 +530,7 @@ body .choice_item:has(input:focus-visible),
 body .weekday_item:has(input:focus-visible),
 body .scanner_mode_option:has(input:focus-visible),
 body .swatch_item:has(input:focus-visible) {
-	outline: 3px solid var(--apple_brand);
+	outline: 3px solid var(--apple_mark);
 	outline-offset: 2px;
 }
 
@@ -538,8 +555,8 @@ body .field.scanner_consent input[type="checkbox"] {
 body .choice_item input[type="radio"]:checked,
 body .choice_item input[type="checkbox"]:checked,
 body .field.scanner_consent input[type="checkbox"]:checked {
-	background: var(--apple_brand);
-	border-color: var(--apple_brand);
+	background: var(--apple_mark);
+	border-color: var(--apple_mark);
 }
 body .choice_item input[type="radio"]:checked::after,
 body .choice_item input[type="checkbox"]:checked::after,
@@ -561,7 +578,7 @@ body .choice_item {
 	font-weight: 400;
 }
 body .choice_item:has(input:checked) {
-	border-color: var(--apple_brand);
+	border-color: var(--apple_mark);
 	background: var(--apple_tint_bg);
 	color: var(--apple_label);
 	font-weight: 600;
@@ -586,7 +603,7 @@ body .settings_switch_row input[type="checkbox"] {
 	margin: 0;
 	border: 0;
 	border-radius: 9999px;
-	background: light-dark(color-mix(in srgb, var(--csw_purple) 8%, #FFFFFF), color-mix(in srgb, var(--csw_purple) 30%, #000000));
+	background: light-dark(#E9E9EA, #39393D); /* iOS 스위치 꺼짐 트랙 */
 	position: relative;
 	cursor: pointer;
 	transition: background-color 0.25s var(--apple_motion);
@@ -612,7 +629,7 @@ body .settings_switch_row input[type="checkbox"]::after {
 }
 body .field input[type="checkbox"]:checked,
 body .settings_switch_row input[type="checkbox"]:checked {
-	background: var(--apple_brand);
+	background: var(--apple_mark);
 	border-color: transparent;
 }
 body .field input[type="checkbox"]:checked::after,
@@ -659,8 +676,8 @@ body .weekday_item input[type="checkbox"] {
 	cursor: pointer;
 }
 body .weekday_item:has(input:checked) {
-	border-color: var(--apple_brand);
-	background: var(--apple_brand);
+	border-color: var(--apple_mark);
+	background: var(--apple_accent_fill);
 	color: #FFFFFF;
 	font-weight: 600;
 }
@@ -682,11 +699,11 @@ body .swatch_item input[type="radio"] {
 	cursor: pointer;
 }
 body .swatch_item:has(input:checked) {
-	border-color: var(--apple_brand);
+	border-color: var(--apple_mark);
 	background: var(--apple_tint_bg);
 }
 body .swatch_item:has(input:checked) .swatch_color {
-	outline: 3px solid var(--apple_brand);
+	outline: 3px solid var(--apple_mark);
 	outline-offset: 3px;
 }
 
@@ -851,10 +868,10 @@ body[data-scanner-screen="register"] .screen_block:not(.screen_register) {
 	--alpha_gray: light-dark(color-mix(in srgb, #FFFFFF 66%, transparent), color-mix(in srgb, #000000 66%, transparent));
 	--gray_line_color: var(--apple_separator);
 	--placeholder: var(--apple_placeholder);
-	--warning: var(--apple_error);
-	--focus_ring: var(--apple_accent);
+	--warning: var(--apple_red);         /* 입력 오류 테두리(3:1 이상)에만 쓰입니다 */
+	--focus_ring: var(--apple_mark);
 	--focus_ring_halo: var(--apple_bg_secondary);
-	--default_purple: var(--apple_accent);
+	--default_purple: var(--apple_accent_fill);
 	--transparent_purple: color-mix(in srgb, var(--apple_brand) 40%, transparent);
 	--border_purple: var(--apple_separator_opaque);
 	--light_purple: var(--apple_tint_bg);
@@ -863,22 +880,22 @@ body[data-scanner-screen="register"] .screen_block:not(.screen_register) {
 	--variable_invert_purple: var(--apple_link);
 	--high_variable_purple: var(--apple_tint_bg);
 	--high_variable_invert_purple: var(--apple_on_tint);
-	--qr_theme: var(--apple_accent);
+	--qr_theme: var(--apple_accent_fill);
 	--qr_theme_dark: var(--apple_accent_dark);
 	--qr_theme_light: var(--apple_accent_light);
-	--qr_theme_strong: var(--apple_accent);
+	--qr_theme_strong: var(--apple_accent_fill);
 	--qr_theme_tint: var(--apple_tint_bg);
 	--qr_theme_tint_strong: light-dark(color-mix(in srgb, var(--apple_brand) 22%, #FFFFFF), color-mix(in srgb, var(--apple_brand) 45%, #000000));
 	--qr_theme_on_tint: var(--apple_on_tint);
 	--qr_line: var(--apple_separator);
 	--qr_surface_low: var(--apple_bg);
 	--qr_surface_high: var(--apple_bg_secondary);
-	--qr_outline: var(--apple_separator_opaque);
+	--qr_outline: var(--apple_control_border);
 	--qr_outline_soft: var(--apple_separator);
-	--admin_accent: var(--apple_accent);
+	--admin_accent: var(--apple_accent_fill);
 	--admin_accent_fg: #FFFFFF;
-	--admin_danger_bg: var(--apple_error);
-	--admin_danger_fg: light-dark(#FFFFFF, color-mix(in srgb, var(--csw_purple) 14%, #000000));
+	--admin_danger_bg: var(--apple_error_bg);
+	--admin_danger_fg: var(--apple_label);
 }
 ::selection {
 	background: var(--apple_tint_bg);
@@ -920,9 +937,11 @@ body .btn, body .row_button, body .row_button_accent, body .row_button_danger {
 	letter-spacing: -0.01em;
 	transition: opacity 0.2s var(--apple_motion), transform 0.2s var(--apple_motion), background-color 0.2s var(--apple_motion);
 }
+/* 위험 버튼: Apple 빨강은 테두리(표시)에만, 문구는 기본 글자색(7:1 이상) */
 body .danger_button, body .row_button_danger {
-	background: color-mix(in srgb, var(--apple_error) 14%, #FFFFFF);
-	color: var(--apple_error);
+	background: var(--apple_error_bg);
+	color: var(--apple_label);
+	box-shadow: inset 0 0 0 2px var(--apple_red);
 }
 body .primary_button:hover, body .secondary_button:hover,
 body .danger_button:hover, body .btn:hover {
@@ -964,7 +983,7 @@ body input[type="time"], body textarea {
 	padding: 0.75rem 1rem;
 	color: var(--apple_label);
 	font-size: 1.0625rem;
-	caret-color: var(--apple_brand);
+	caret-color: var(--apple_accent);
 	transition: box-shadow 0.2s var(--apple_motion), background-color 0.2s var(--apple_motion);
 }
 body textarea {
@@ -974,7 +993,7 @@ body textarea {
 body input:focus, body select:focus, body textarea:focus {
 	background: var(--apple_bg_secondary);
 	border-color: transparent;
-	box-shadow: inset 0 0 0 2px var(--apple_brand);
+	box-shadow: inset 0 0 0 2px var(--apple_mark);
 	outline: none;
 }
 
@@ -991,7 +1010,7 @@ body input[type="search"], body .search_input {
 	min-height: 2.75rem;
 	padding: 0.625rem 1rem 0.625rem 2.75rem;
 	font-size: 1.0625rem;
-	caret-color: var(--apple_brand);
+	caret-color: var(--apple_accent);
 }
 
 /* 날짜·시간·색·파일: iOS 컨트롤처럼 알약·원형 견본 */
@@ -1086,7 +1105,7 @@ body input[type="range"]::-moz-range-track {
 body input[type="range"]::-moz-range-progress {
 	height: 0.375rem;
 	border-radius: 9999px;
-	background: var(--apple_brand);
+	background: var(--apple_mark);
 }
 
 /* 수정창·시트: 모바일은 아래 시트, 넓은 화면은 가운데 시트 */
@@ -1100,7 +1119,7 @@ body dialog, body .admin_dialog {
 	box-shadow: var(--apple_shadow);
 }
 body dialog::backdrop {
-	background: color-mix(in srgb, var(--csw_purple) 22%, transparent);
+	background: rgba(0, 0, 0, 0.4); /* iOS 흐림 배경 */
 	-webkit-backdrop-filter: blur(0.25rem);
 	backdrop-filter: blur(0.25rem);
 }
@@ -1160,11 +1179,11 @@ body progress::-webkit-progress-bar {
 	background: var(--apple_separator);
 }
 body progress::-webkit-progress-value {
-	background: var(--apple_brand);
+	background: var(--apple_mark);
 	border-radius: 9999px;
 }
 body progress::-moz-progress-bar {
-	background: var(--apple_brand);
+	background: var(--apple_mark);
 	border-radius: 9999px;
 }
 body .visitor_table th, body .visitor_table td {
@@ -1183,7 +1202,7 @@ body .settings_back::before {
 	width: 0.625rem;
 	height: 0.625rem;
 	margin-right: 0.375rem;
-	border: solid var(--apple_brand);
+	border: solid var(--apple_mark);
 	border-width: 0 0 3px 3px;
 	transform: rotate(45deg);
 	vertical-align: 0.0625rem;
@@ -1234,16 +1253,6 @@ body .app_main h2 {
 	font-weight: 600;
 	color: var(--apple_label_secondary);
 	text-transform: none;
-}
-body .app_header {
-	padding: 0.5rem 1rem;
-}
-body .dev_bar {
-	padding: 0.25rem 0.75rem;
-}
-body .dev_link {
-	min-height: 2.25rem;
-	padding: 0.25rem 0.75rem;
 }
 
 /* 그룹 목록: 컨테이너 하나, 행은 붙이고 구분선만 */
@@ -1417,7 +1426,7 @@ body .calendar_day .stamp_mark_image {
 }
 .menu_link[aria-current="page"] {
 	background: var(--apple_fill);
-	color: var(--apple_brand);
+	color: var(--apple_accent);
 }
 @media (prefers-color-scheme: dark) {
 	.menu_link[aria-current="page"] {
@@ -1443,8 +1452,4 @@ body .calendar_day .stamp_mark_image {
 /* 레이아웃 점검: 글자가 세로로 쪼개지지 않게 */
 body { word-break: keep-all; overflow-wrap: break-word; }
 h1,h2,h3,p,li,a,button,label,legend,th,td { min-width: 0; }
-.dev_bar, .menu_nav, .admin_tabs { flex-wrap: wrap; }
-@media (max-width: 30rem) {
-  .dev_bar { row-gap: 0.25rem; }
-  .dev_link { white-space: nowrap; }
-}
+.admin_tabs { flex-wrap: wrap; }

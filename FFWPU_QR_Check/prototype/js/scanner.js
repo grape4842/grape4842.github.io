@@ -208,7 +208,13 @@
 
 	function vibrate_result(kind) {
 		// 진동은 편의 설정(settings_access)의 vibration 값을 따릅니다.
-		if (!load_prefs().vibration || !navigator.vibrate) {
+		if (!load_prefs().vibration) {
+			return;
+		}
+		// 아이폰 사파리 등 진동을 지원하지 않는 브라우저: 소리(play_result_sound)에 더해
+		// 화면 가장자리를 한 번 깜빡여 알립니다. 앱에서는 실제로 진동합니다.
+		if (!navigator.vibrate) {
+			flash_result(kind);
 			return;
 		}
 		if (kind === "ok") {
@@ -218,6 +224,17 @@
 		} else {
 			navigator.vibrate([160, 60, 160]);
 		}
+	}
+
+	// 진동 대체 표시: body에 data-result-flash를 잠깐 붙입니다. 모양은 css/scanner.css.
+	function flash_result(kind) {
+		var tone = kind === "ok" ? "ok" : (kind === "duplicate" || kind === "pending" || kind === "queued") ? "wait" : "error";
+		document.body.removeAttribute("data-result-flash");
+		void document.body.offsetWidth; // 같은 결과가 이어져도 다시 깜빡이게 합니다.
+		document.body.setAttribute("data-result-flash", tone);
+		window.setTimeout(function () {
+			document.body.removeAttribute("data-result-flash");
+		}, 700);
 	}
 
 	function show_result(outcome, detail_text) {
