@@ -24,23 +24,27 @@
 	--apple_accent_dark: var(--apple_accent_fill);
 	--apple_accent_light: color-mix(in srgb, var(--apple_brand) 40%, #FFFFFF);
 	/* 표시색: 대비 기준이 3:1인 곳(아이콘, 스위치, 체크 표시, 선택 테두리, 초점 표시)은
-	   브랜드 컬러를 그대로 씁니다. #B03A9D 대비: 흰 5.33, #F2F2F7 4.78, 검정 3.94, #1C1C1E 3.19.
-	   다크 3단계 바탕(#2C2C2E, 2.61) 위에는 쓰지 않습니다. */
-	--apple_mark: var(--apple_brand);
+	   밝은 모드는 브랜드 컬러를 그대로 씁니다. #B03A9D 대비: 흰 5.33, #F2F2F7 4.78. */
+	/* 선택 표시(라디오·체크·스위치·체크 표시·초점) 색.
+	   DESIGN-apple.md: 강조색은 하나, 어두운 바탕에서는 밝은 변형(#0066cc → #2997ff)을 씁니다.
+	   밝은 모드는 브랜드 #B03A9D 그대로, 다크 모드는 70% + 흰색 = #C875BA (카드 #2C2C2E 위 4.45:1). */
+	--apple_mark: light-dark(var(--apple_brand), color-mix(in srgb, var(--apple_brand) 70%, #FFFFFF));
 	/* 바탕·글자·구분선: Apple 시스템 색 (HIG Color, UIKit 동적 색) 그대로.
 	   보조 글자는 Apple 값이 반투명(60%)이라 7:1에 못 미쳐 불투명 값으로 바꿨습니다. */
-	--apple_bg: light-dark(#F2F2F7, #000000);                 /* systemGroupedBackground */
-	--apple_bg_secondary: light-dark(#FFFFFF, #1C1C1E);       /* secondarySystemGroupedBackground */
-	--apple_bg_tertiary: light-dark(#F2F2F7, #2C2C2E);        /* tertiarySystemGroupedBackground */
+	/* 다크 바탕: 순수 검정은 '빈 공간'에만 씁니다(DESIGN-apple.md). 화면은 iOS 올림(elevated) 단계 회색. */
+	--apple_bg: light-dark(#F2F2F7, #1C1C1E);                 /* systemGroupedBackground (다크: elevated) */
+	--apple_bg_secondary: light-dark(#FFFFFF, #2C2C2E);       /* secondarySystemGroupedBackground (다크: elevated) */
+	--apple_bg_tertiary: light-dark(#F2F2F7, #3A3A3C);        /* tertiarySystemGroupedBackground (다크: elevated) */
 	--apple_label: light-dark(#000000, #FFFFFF);              /* label */
 	--apple_label_secondary: light-dark(#3C3C43, #D1D1D6);    /* secondaryLabel 불투명화: 9.8:1 / 8.9:1 */
 	--apple_placeholder: light-dark(#48484A, #C7C7CC);        /* 7:1 이상 */
 	--apple_separator: light-dark(rgba(60, 60, 67, 0.29), rgba(84, 84, 88, 0.6));   /* separator */
 	--apple_separator_opaque: light-dark(#C6C6C8, #38383A);  /* opaqueSeparator */
-	--apple_control_border: light-dark(#767680, #8E8E93);     /* 입력 테두리: 바탕 대비 3:1 이상 */
+	--apple_control_border: light-dark(#767680, #98989D);     /* 입력 테두리: 바탕 대비 3:1 이상 */
 	--apple_fill: light-dark(rgba(120, 120, 128, 0.2), rgba(120, 120, 128, 0.36)); /* systemFill */
 	--apple_link: var(--apple_accent);
-	--apple_tint_bg: light-dark(color-mix(in srgb, var(--apple_brand) 12%, #FFFFFF), color-mix(in srgb, var(--apple_brand) 32%, #000000));
+	/* 선택된 항목 바탕. 다크 모드는 카드(#2C2C2E) 위에서도 보이도록 밝게(#6E3366, 흰 글자 9.0:1). */
+	--apple_tint_bg: light-dark(color-mix(in srgb, var(--apple_brand) 12%, #FFFFFF), color-mix(in srgb, var(--apple_brand) 50%, #2C2C2E));
 	--apple_on_tint: light-dark(var(--apple_accent_fill), #FFFFFF);
 	/* 오류·성공: 아이콘·표시에만 Apple 색. 문구는 --apple_label.
 	   라이트는 Apple 고대비 값(아이콘 3:1 이상), 다크는 Apple 기본 값. */
@@ -48,8 +52,8 @@
 	--apple_green: light-dark(#248A3D, #30D158);
 	--apple_error: var(--apple_red);
 	--apple_success: var(--apple_green);
-	--apple_error_bg: light-dark(color-mix(in srgb, #D70015 10%, #FFFFFF), color-mix(in srgb, #FF453A 22%, #000000));
-	--apple_success_bg: light-dark(color-mix(in srgb, #248A3D 10%, #FFFFFF), color-mix(in srgb, #30D158 18%, #000000));
+	--apple_error_bg: light-dark(color-mix(in srgb, #D70015 10%, #FFFFFF), color-mix(in srgb, #FF453A 22%, #1C1C1E));
+	--apple_success_bg: light-dark(color-mix(in srgb, #248A3D 10%, #FFFFFF), color-mix(in srgb, #30D158 18%, #1C1C1E));
 	--apple_radius_card: 1rem;
 	--apple_radius_group: 0.75rem;
 	--apple_radius_control: 0.75rem;
@@ -547,7 +551,7 @@ body .field.scanner_consent input[type="checkbox"] {
 	min-width: 1.375rem;
 	min-height: 1.375rem;
 	margin: 0;
-	border: 2px solid var(--apple_separator);
+	border: 2px solid var(--apple_control_border); /* 꺼진 원도 바탕 대비 3:1 이상 */
 	border-radius: 50%;
 	background: var(--apple_bg_secondary);
 	position: relative;
@@ -887,9 +891,12 @@ body[data-scanner-screen="register"] .screen_block:not(.screen_register) {
 	--qr_theme_light: var(--apple_accent_light);
 	--qr_theme_strong: var(--apple_accent_fill);
 	--qr_theme_tint: var(--apple_tint_bg);
-	--qr_theme_tint_strong: light-dark(color-mix(in srgb, var(--apple_brand) 22%, #FFFFFF), color-mix(in srgb, var(--apple_brand) 45%, #000000));
+	--qr_theme_tint_strong: light-dark(color-mix(in srgb, var(--apple_brand) 22%, #FFFFFF), color-mix(in srgb, var(--apple_brand) 55%, #2C2C2E));
 	--qr_theme_on_tint: var(--apple_on_tint);
 	--qr_line: var(--apple_separator);
+	/* 예전 공통 바탕(다크에서 검정·보라 섞인 검정)도 Apple 다크 회색 단계로 맞춥니다. */
+	--qr_page_bg: light-dark(color-mix(in srgb, var(--csw_purple) 4%, #FFFFFF), #1C1C1E);
+	--qr_card_bg: light-dark(#FFFFFF, #2C2C2E);
 	--qr_surface_low: var(--apple_bg);
 	--qr_surface_high: var(--apple_bg_secondary);
 	--qr_outline: var(--apple_control_border);
@@ -1904,3 +1911,14 @@ body .file_pick_button {
 /* 선택지 안의 그림(앱 아이콘 미리보기 등)과 글자가 큰 글자·좁은 화면에서 넘치지 않도록 줄바꿈합니다. */
 body .choice_item { flex-wrap: wrap; }
 body .choice_item > span { min-width: 0; overflow-wrap: anywhere; }
+
+/* 다크 모드 선택 표시: 모든 라디오·체크박스·스위치의 켜짐 색을 --apple_mark 로 통일합니다.
+   예전에는 공통 규칙이 어두운 보라(#7F2A71, 다크 카드 대비 2.0:1)를 써서 다크 모드에서 거의 안 보였습니다. */
+body input[type="radio"]:checked { border-color: var(--apple_mark); }
+body input[type="radio"]:checked::after { background: var(--apple_mark); }
+body input[type="checkbox"]:checked { background: var(--apple_mark); border-color: var(--apple_mark); }
+body input[type="radio"]:not(:checked),
+body input[type="checkbox"]:not(:checked):not(.field input):not(.settings_switch_row input) { border-color: var(--apple_control_border); }
+
+/* 앱 아이콘 미리보기는 흰 'QR' 글자를 올리므로 흰 글자용 채움색(흰 글자 8.5:1)을 씁니다. */
+body .app_icon_preview { background: var(--apple_accent_fill); color: #FFFFFF; }

@@ -107,23 +107,29 @@ getdesign.md의 Apple DESIGN.md를 참조했습니다. 문서의 Action Blue
 
 | 토큰 | 라이트 | 다크 | 쓰는 곳 |
 |---|---|---|---|
-| `--apple_bg` | #F2F2F7 | #000000 | 화면 배경 |
-| `--apple_bg_secondary` | #FFFFFF | #1C1C1E | 카드·목록 |
-| `--apple_bg_tertiary` | #F2F2F7 | #2C2C2E | 카드 안 입력칸 |
+| `--apple_bg` | #F2F2F7 | #1C1C1E | 화면 배경 (다크: iOS elevated 단계) |
+| `--apple_bg_secondary` | #FFFFFF | #2C2C2E | 카드·목록 |
+| `--apple_bg_tertiary` | #F2F2F7 | #3A3A3C | 카드 안 입력칸 |
 | `--apple_label` | #000000 | #FFFFFF | 본문 글자 |
 | `--apple_accent_fill` | 메인 72% + 검정 (#7F2A71) | 같음 | 흰 글자를 올리는 버튼 배경 (흰 글자 8.5:1) |
 | `--apple_accent` | `--apple_accent_fill` | 메인 40% + 흰색 (#DFB0D8) | 강조 글자·링크 |
-| `--apple_mark` | #B03A9D | #B03A9D | 3:1 기준 요소 (아래) |
+| `--apple_mark` | #B03A9D | 메인 70% + 흰색 (#C875BA) | 3:1 기준 요소 (아래) |
+| `--apple_tint_bg` | 메인 12% + 흰색 | 메인 50% + #2C2C2E (#6E3366) | 선택된 항목·탭 바탕 (흰 글자 9.0:1) |
 | `--apple_red` | #D70015 | #FF453A | 오류 아이콘·테두리 |
 | `--apple_green` | #248A3D | #30D158 | 성공 아이콘·테두리 |
 
 ### 메인 컬러 그대로 쓰는 규칙 (3:1)
 
 글자가 없는 요소는 WCAG 1.4.11 비텍스트 대비 3:1만 넘으면 되므로
-메인 컬러 #B03A9D를 바꾸지 않고 씁니다(`--apple_mark`).
+밝은 모드에서는 메인 컬러 #B03A9D를 바꾸지 않고 씁니다(`--apple_mark`).
 아이콘, 스위치 켜짐, 체크 표시, 슬라이더·진행 막대, 선택 테두리, 초점 링이 해당합니다.
-대비: #F2F2F7 위 4.78, #FFFFFF 위 5.33, #000000 위 3.94, #1C1C1E 위 3.19.
-#2C2C2E 위는 2.61이라 그 배경 위에는 쓰지 않습니다.
+대비: #F2F2F7 위 4.78, #FFFFFF 위 5.33.
+
+다크 모드는 DESIGN-apple.md의 규칙을 따릅니다. 강조색은 하나지만 어두운 바탕에서는 밝은 변형을 씁니다
+(Apple: Action Blue #0066cc → 어두운 바탕 Sky Link Blue #2997ff, "어두운 바탕에서는 사라지기 때문").
+그래서 다크 모드 `--apple_mark` 는 메인 70% + 흰색 = #C875BA 입니다.
+대비: #1C1C1E 위 5.44, #2C2C2E 위 4.45, #3A3A3C 위 3.63. 같은 색조라 브랜드 느낌은 유지됩니다.
+같은 문서대로 순수 검정은 '빈 공간'에만 두고, 다크 화면 바탕은 iOS elevated 회색(#1C1C1E · #2C2C2E · #3A3A3C)을 씁니다.
 
 글자(7:1)는 메인 컬러로 7:1을 만들 수 없어 `--apple_accent_fill`·`--apple_accent`를 씁니다.
 
