@@ -51,7 +51,7 @@ function tab_link(href, page, icon, label, i18n_key) {
 
 // 앱 바꾸기 버튼 --------------------------------------------------------------
 // 식구님 앱·스캐너 앱·관리자 웹은 실제로는 따로 설치하는 별개의 앱입니다.
-// 시제품에서는 본문 너비 기준 오른쪽 아래의 이 버튼 하나로만 서로 오갑니다.
+// 시제품에서는 헤더 오른쪽 끝의 이 버튼 하나로만 서로 오갑니다(iPhone 가로에서는 탭 바 오른쪽 끝).
 // 앱을 더하거나 이름·첫 화면을 바꿀 때는 아래 app_list 만 고치면 됩니다.
 // (일본어 등 번역: js/common.js 의 app_switch, app_member, app_scanner, app_admin)
 var app_list = [
@@ -79,13 +79,13 @@ function app_switch_html(current_role) {
 			+ (is_current ? symbol_svg("app_switch_check", app_check_icon) : "")
 			+ '</a></li>';
 	}
+	// 좁은 화면에서는 글자를 가리고 아이콘만 보입니다(.app_switch_text). 이름은 화면 낭독기에 그대로 읽힙니다.
 	return '<nav class="app_switch" aria-label="앱 바꾸기" data-i18n-aria="app_switch" data-app-switch>'
-		+ '<div class="content_width app_switch_inner">'
-		+ '<ul class="app_switch_menu" id="app_switch_menu" hidden>' + items + '</ul>'
 		+ '<button type="button" class="app_switch_button" aria-expanded="false" aria-controls="app_switch_menu">'
 		+ symbol_svg("app_switch_icon", app_switch_icon)
-		+ '<span data-i18n="app_switch">앱 바꾸기</span></button>'
-		+ '</div></nav>';
+		+ '<span class="app_switch_text" data-i18n="app_switch">앱 바꾸기</span></button>'
+		+ '<ul class="app_switch_menu" id="app_switch_menu" hidden>' + items + '</ul>'
+		+ '</nav>';
 }
 
 // 버튼을 누르면 목록을 열고 닫습니다. Esc·바깥 누르기·포커스가 벗어나면 닫힙니다.
@@ -112,6 +112,21 @@ function bind_app_switch(root) {
 	document.addEventListener("click", function (event) {
 		if (!menu.hidden && !root.contains(event.target)) set_open(false, false);
 	});
+}
+
+function is_app_role(role) {
+	return role === "member" || role === "scanner" || role === "admin";
+}
+
+// settings*.html 로 가는 링크에 ?app= 을 붙입니다. 이미 붙어 있으면 그대로 둡니다.
+function keep_app_in_links(role) {
+	var links = document.querySelectorAll('a[href^="settings"]');
+	for (var i = 0; i < links.length; i++) {
+		var url = new URL(links[i].getAttribute("href"), location.href);
+		if (url.searchParams.has("app")) continue;
+		url.searchParams.set("app", role);
+		links[i].setAttribute("href", url.pathname.split("/").pop() + url.search + url.hash);
+	}
 }
 
 function find_app(role) {
@@ -153,30 +168,40 @@ function load_demo_tour() {
 	// 식구·스캐너·관리자 화면은 나눠서 드리므로 메뉴도 섞지 않습니다.
 	// data-app="member|scanner|admin"인 페이지는 그쪽 메뉴만, 시작 화면(start)은 메뉴 없이 선택지만,
 	// 설정처럼 공통인 페이지는 마지막으로 쓴 쪽 메뉴를 보여 줍니다.
+	// 설정처럼 여러 앱이 함께 쓰는 페이지는 주소의 ?app= 으로 어느 앱의 설정인지 정합니다.
+	// (값은 아래 세 가지만 받습니다. 없으면 마지막으로 쓴 앱)
 	var app_role = document.body.getAttribute("data-app");
-	if (app_role === "member" || app_role === "scanner" || app_role === "admin") {
+	var is_shared_page = !app_role;
+	if (is_app_role(app_role)) {
 		try { localStorage.setItem("app_role", app_role); } catch (error) {}
 	} else if (app_role !== "start") {
-		try { app_role = localStorage.getItem("app_role") || "member"; } catch (error) { app_role = "member"; }
+		var url_role = new URLSearchParams(location.search).get("app");
+		if (is_app_role(url_role)) {
+			app_role = url_role;
+		} else {
+			try { app_role = localStorage.getItem("app_role") || "member"; } catch (error) { app_role = "member"; }
+		}
 	}
 	// 하단 바는 이 요소 하나만 돌려씁니다. 역할에 따라 안의 항목만 바꿉니다.
 	var menu_items = {
 		member: tab_link("visitor.html", "visitor", "qrcode", "내 출석 QR", "menu_visitor")
 			+ tab_link("calendar.html", "calendar", "calendar", "출석 달력", "visitor_stamps")
 			+ tab_link("my.html", "my", "person_card", "내 정보")
-			+ tab_link("settings.html", "settings", "gear", "설정", "menu_settings"),
+			+ tab_link("settings.html?app=member", "settings", "gear", "설정", "menu_settings"),
 		// 스캐너 앱은 스캔만 합니다. 현장 도구는 관리자 웹에만 있습니다.
 		scanner: tab_link("scanner.html", "scanner", "viewfinder", "QR 스캔", "menu_scanner")
-			+ tab_link("settings.html", "settings", "gear", "설정", "menu_settings"),
+			+ tab_link("settings.html?app=scanner", "settings", "gear", "설정", "menu_settings"),
 		admin: tab_link("admin.html", "admin", "people", "출석 관리", "menu_admin")
 			+ tab_link("field.html", "field", "wrench", "현장 도구")
-			+ tab_link("settings.html", "settings", "gear", "설정", "menu_settings")
+			+ tab_link("settings.html?app=admin", "settings", "gear", "설정", "menu_settings")
 	};
 	var nav = document.querySelector(".menu_nav[data-nav-slot]");
 	if (nav) {
 		if (menu_items[app_role]) nav.innerHTML = menu_items[app_role];
 		else nav.remove();
 	}
+	// 함께 쓰는 페이지 안의 설정 링크(설정 목록·뒤로 가기)도 같은 앱을 유지합니다.
+	if (is_shared_page && is_app_role(app_role)) keep_app_in_links(app_role);
 	// 헤더에 지금 어느 앱인지 짧게 보여 줍니다. 시작 화면에는 없습니다.
 	var current_app = find_app(app_role);
 	var app_label = document.querySelector("[data-app-label]");
@@ -189,9 +214,11 @@ function load_demo_tour() {
 			app_label.remove();
 		}
 	}
-	// 앱 바꾸기 버튼은 인쇄용이 아닌 모든 화면 맨 끝에 하나만 둡니다.
-	document.body.insertAdjacentHTML("beforeend", app_switch_html(app_role));
-	bind_app_switch(document.querySelector("[data-app-switch]"));
+	// 앱 바꾸기 버튼은 헤더 오른쪽 끝에 하나만 둡니다.
+	var header_inner = document.querySelector(".app_header .header_inner");
+	if (header_inner) header_inner.insertAdjacentHTML("beforeend", app_switch_html(app_role));
+	var app_switch = document.querySelector("[data-app-switch]");
+	if (app_switch) bind_app_switch(app_switch);
 
 	var current_page = document.body.getAttribute("data-current-page");
 	if (current_page) {

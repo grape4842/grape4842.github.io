@@ -1258,6 +1258,12 @@ function apply_prefs(prefs) {
 		if (!aria_nodes[k].dataset.ko_aria) aria_nodes[k].dataset.ko_aria = aria_nodes[k].getAttribute("aria-label");
 		aria_nodes[k].setAttribute("aria-label", dict[aria_key] || aria_nodes[k].dataset.ko_aria);
 	}
+	var placeholder_nodes = document.querySelectorAll("[data-i18n-placeholder]");
+	for (var m = 0; m < placeholder_nodes.length; m++) {
+		var placeholder_key = placeholder_nodes[m].getAttribute("data-i18n-placeholder");
+		if (!placeholder_nodes[m].dataset.ko_placeholder) placeholder_nodes[m].dataset.ko_placeholder = placeholder_nodes[m].getAttribute("placeholder") || "";
+		placeholder_nodes[m].setAttribute("placeholder", dict[placeholder_key] || placeholder_nodes[m].dataset.ko_placeholder);
+	}
 	var org_nodes = document.querySelectorAll("[data-org-name]");
 	for (var j = 0; j < org_nodes.length; j++) {
 		/* data-org-name="short" 는 짧은 이름(헤더), 나머지는 전체 이름 */
@@ -1849,28 +1855,30 @@ apply_prefs(load_prefs());
 /* 테마가 '시스템'일 때 화면을 연 채로 기기 다크 모드가 바뀌면 data-theme 도 따라 바꿉니다. */
 // 큰 정사각 영역(식구님 앱의 QR, 스캐너 앱의 카메라) -----------------------------
 // 스캔이 잘 되도록 헤더 바로 아래에서 화면에 꽉 차는 가장 큰 정사각형으로 맞춥니다(애플 여백 기준보다 우선).
-// 크기 = min(담는 칸의 안쪽 너비, 화면 높이에서 위쪽 헤더와 아래 고정 요소(탭 바·앱 바꾸기 버튼)를 뺀 높이).
+// 크기 = min(담는 칸의 안쪽 너비, 화면 높이에서 위쪽 헤더와 아래 탭 바를 뺀 높이).
 // 두 앱이 같은 계산을 쓰므로 같은 화면에서는 QR과 카메라가 같은 크기가 됩니다.
 // 결과는 --hero_size(px)로 넣고, 모양은 css/apple.css 의 '큰 정사각 영역'에서 바꿉니다.
 var hero_square_gap = 12;     // 아래 고정 요소와 띄울 간격(px)
 var hero_square_min = 160;    // 아주 낮은 화면에서도 이보다 작게 만들지 않습니다(px, 10rem)
 
-function hero_bottom_limit(hero, hero_top) {
+// 아래에 고정된 탭 바(iPhone)가 있으면 그 위까지만 씁니다.
+// iPhone 가로의 앱 바꾸기 버튼은 탭 바와 같은 줄에 있어 탭 바 기준이면 충분합니다.
+function hero_bottom_limit() {
 	var bottom = window.innerHeight;
 	var nav = document.querySelector(".menu_nav");
 	if (nav && getComputedStyle(nav).position === "fixed") {
 		bottom = Math.min(bottom, nav.getBoundingClientRect().top);
 	}
-	// 앱 바꾸기 버튼은 오른쪽에 떠 있으므로 정사각형과 가로로 겹칠 때만 그 위까지로 줄입니다.
-	var switch_button = document.querySelector(".app_switch_button");
-	if (switch_button) {
-		var button_box = switch_button.getBoundingClientRect();
-		var hero_box = hero.getBoundingClientRect();
-		if (button_box.width && button_box.left < hero_box.right && hero_box.left < button_box.right && button_box.top < hero_top + hero_box.height) {
-			bottom = Math.min(bottom, button_box.top);
-		}
-	}
 	return bottom;
+}
+
+// --hero_reserve 값(rem 또는 px)을 px로 바꿉니다. 글자 크기 설정을 따르도록 rem 을 씁니다.
+function hero_reserve_px() {
+	var raw = getComputedStyle(document.documentElement).getPropertyValue("--hero_reserve").trim();
+	var number = parseFloat(raw);
+	if (!number) return 0;
+	if (/rem$/.test(raw)) return number * parseFloat(getComputedStyle(document.documentElement).fontSize);
+	return number;
 }
 
 function fit_hero_square() {
@@ -1881,11 +1889,9 @@ function fit_hero_square() {
 	var width = box.clientWidth - parseFloat(box_style.paddingLeft) - parseFloat(box_style.paddingRight);
 	// 문서 맨 위 기준 위치(스크롤과 무관): 처음 화면을 열었을 때 보이는 크기로 계산합니다.
 	var hero_top = hero.getBoundingClientRect().top + window.scrollY;
-	var size = Math.min(width, window.innerHeight - hero_top - hero_square_gap);
-	document.documentElement.style.setProperty("--hero_size", Math.max(hero_square_min, Math.floor(size)) + "px");
-	// 줄인 크기로 자리를 다시 잡은 뒤 버튼과 겹치는지 한 번 더 봅니다.
-	var limited = hero_bottom_limit(hero, hero_top) - hero_top - hero_square_gap;
-	size = Math.min(size, limited);
+	// 넓은 화면은 정사각형 아래에 이름 카드가 함께 보이도록 --hero_reserve 만큼 남깁니다(css/apple.css).
+	var height = hero_bottom_limit() - hero_top - hero_square_gap - hero_reserve_px();
+	var size = Math.min(width, height);
 	document.documentElement.style.setProperty("--hero_size", Math.max(hero_square_min, Math.floor(size)) + "px");
 }
 

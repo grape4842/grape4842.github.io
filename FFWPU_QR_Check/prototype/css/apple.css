@@ -2198,22 +2198,14 @@ body .menu_link {
 	body .app_header .org_name { min-height: 2.25rem; }
 }
 
-/* ===== 앱 구분 + 앱 바꾸기 버튼 (2026-12-20) =====
+/* ===== 앱 구분 + 앱 바꾸기 버튼 (2026-12-20, 5차: 헤더로 옮김) =====
    - 식구님 앱·스캐너 앱·관리자 웹은 별개의 앱입니다. 헤더 기관 이름 옆에 지금 앱 이름을 작게 보여 줍니다.
-   - 앱 바꾸기 버튼은 본문 너비(.content_width)의 오른쪽 끝에 맞춰 화면 맨 아래에 떠 있습니다.
-     아래 탭 바가 있는 화면(iPhone)에서는 탭 바 바로 위에 둡니다.
-   - 떠 있는 버튼이 내용·포커스를 가리지 않도록 body 아래 여백과 scroll-padding 을 함께 늘립니다(WCAG 2.4.12).
-   위치를 바꿀 때는 --app_switch_bottom 과 --app_switch_space 두 값만 고치면 됩니다. */
-:root {
-	--app_switch_bottom: calc(1.5rem + env(safe-area-inset-bottom));
-	--app_switch_space: calc(6rem + env(safe-area-inset-bottom));
-	scroll-padding-bottom: var(--app_switch_space);
-}
-
+   - 앱 바꾸기 버튼은 iOS 내비게이션 바의 오른쪽 버튼처럼 헤더 오른쪽 끝에 둡니다. 내용을 가리지 않습니다.
+     좁은 화면(600px 미만)에서는 아이콘만 보이고, 이름은 화면 낭독기에 그대로 읽힙니다.
+   - iPhone 가로(헤더 숨김)에서는 아래 탭 바 오른쪽 끝에 둡니다(아래 '큰 정사각 영역' 가로 규칙). */
 body .app_label {
 	display: inline-flex;
 	align-items: center;
-	margin-inline-start: 0.5rem;
 	padding: 0.125rem 0.625rem;
 	border-radius: 9999px;
 	background: var(--apple_tint_bg);
@@ -2224,44 +2216,47 @@ body .app_label {
 	white-space: nowrap;
 }
 
+/* 헤더: 가운데 제목, 오른쪽 버튼. 왼쪽 칸은 버튼과 같은 너비로 비워 제목이 정확히 가운데 옵니다. */
+body .header_inner:has(> .app_switch) {
+	display: grid;
+	grid-template-columns: minmax(2.75rem, 1fr) minmax(0, auto) minmax(2.75rem, 1fr);
+	align-items: center;
+	column-gap: 0.5rem;
+	padding-inline: 0;
+}
+body .header_inner:has(> .app_switch) > .org_name {
+	grid-column: 2;
+}
 .app_switch {
-	position: fixed;
-	inset-inline: 0;
-	bottom: var(--app_switch_bottom);
-	z-index: 30;
-	pointer-events: none;
-}
-.app_switch_inner {
-	display: flex;
-	flex-direction: column;
-	align-items: flex-end;
-	gap: 0.5rem;
-}
-.app_switch_button,
-.app_switch_menu {
-	pointer-events: auto;
+	position: relative;
+	grid-column: 3;
+	justify-self: end;
 }
 .app_switch_button {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.5rem;
-	min-height: 3.5rem;
-	padding: 0.5rem 1.25rem;
-	border: 2px solid light-dark(transparent, var(--apple_mark));
+	justify-content: center;
+	gap: 0.375rem;
+	min-width: 2.75rem;
+	min-height: 2.75rem;
+	padding: 0.25rem 0.75rem;
+	border: 0;
 	border-radius: 9999px;
-	background: var(--apple_accent_fill);
-	color: #FFFFFF;
+	background: transparent;
+	color: var(--apple_accent);
 	font: inherit;
 	font-size: 1rem;
 	font-weight: 600;
 	word-break: keep-all;
-	box-shadow: var(--apple_shadow);
+	white-space: nowrap;
 	cursor: pointer;
 	-webkit-tap-highlight-color: transparent;
 	touch-action: manipulation;
 }
+.app_switch_button[aria-expanded="true"],
 .app_switch_button:active {
-	opacity: 0.8;
+	background: var(--apple_tint_bg);
+	color: var(--apple_on_tint);
 }
 .app_switch_icon,
 .app_switch_link_icon,
@@ -2271,11 +2266,30 @@ body .app_label {
 	height: 1.5rem;
 	fill: currentColor;
 }
+@media (max-width: 599.98px) {
+	.app_switch_button {
+		padding: 0.25rem;
+	}
+	.app_switch_text {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+}
+/* 목록: 버튼 아래로 펼쳐지는 iOS 메뉴 모양 */
 .app_switch_menu {
+	position: absolute;
+	top: calc(100% + 0.25rem);
+	right: 0;
+	z-index: 40;
 	box-sizing: border-box;
 	min-inline-size: 15rem;
-	max-inline-size: 100%;
-	max-block-size: calc(100svh - var(--app_switch_bottom) - 6rem);
+	max-inline-size: calc(100vw - 2rem);
+	max-block-size: calc(100svh - 5rem);
 	overflow-y: auto;
 	margin: 0;
 	padding: 0;
@@ -2283,6 +2297,7 @@ body .app_label {
 	border-radius: 0.875rem;
 	background: var(--apple_bg_secondary);
 	box-shadow: var(--apple_shadow);
+	text-align: start;
 }
 .app_switch_menu[hidden] {
 	display: none;
@@ -2298,6 +2313,7 @@ body .app_label {
 	padding: 0.5rem 1rem;
 	color: var(--apple_label);
 	font-size: 1rem;
+	font-weight: 400;
 	text-decoration: none;
 	word-break: keep-all;
 	overflow-wrap: anywhere;
@@ -2306,49 +2322,15 @@ body .app_label {
 	flex: 1 1 auto;
 	min-width: 0;
 }
-.app_switch_link_icon {
+.app_switch_link_icon,
+.app_switch_check {
 	color: var(--apple_accent);
 }
 .app_switch_link[aria-current] {
 	font-weight: 600;
 }
-.app_switch_check {
-	color: var(--apple_accent);
-}
 .app_switch_menu li:first-child .app_switch_link { border-radius: 0.875rem 0.875rem 0 0; }
 .app_switch_menu li:last-child .app_switch_link { border-radius: 0 0 0.875rem 0.875rem; }
-
-body {
-	padding-bottom: var(--app_switch_space);
-}
-
-/* 아래 탭 바가 있는 화면: 탭 바(높이 약 5rem) 바로 위 */
-@media not all and (min-width: 744px) and (min-height: 600px) {
-	:root {
-		--app_switch_bottom: calc(6.5rem + env(safe-area-inset-bottom));
-		--app_switch_space: calc(10.75rem + env(safe-area-inset-bottom));
-	}
-	body {
-		padding-bottom: var(--app_switch_space);
-	}
-}
-/* iPhone 가로: 탭 바가 낮아집니다(약 3rem). 버튼 높이도 줄여 세로 공간을 아낍니다. */
-@media (orientation: landscape) and (max-height: 599.98px) {
-	:root {
-		--app_switch_bottom: calc(4.25rem + env(safe-area-inset-bottom));
-		--app_switch_space: calc(8rem + env(safe-area-inset-bottom));
-	}
-	body {
-		padding-bottom: var(--app_switch_space);
-	}
-	.app_switch_button {
-		min-height: 3rem;
-		padding: 0.25rem 1rem;
-	}
-	.app_switch_menu {
-		max-block-size: calc(100svh - var(--app_switch_bottom) - 4rem);
-	}
-}
 
 @media (forced-colors: active) {
 	.app_switch_button {
@@ -2367,6 +2349,53 @@ body {
 	}
 }
 
+/* iPhone 가로(높이가 낮음): 헤더 제목을 숨겨 세로 공간을 QR·카메라에 줍니다.
+   앱 바꾸기 버튼은 아래 탭 바 오른쪽 끝으로 옮기고, 탭 바는 그만큼 좁혀 겹치지 않게 합니다. */
+@media (orientation: landscape) and (max-height: 599.98px) {
+	body .header_inner,
+	body .header_inner:has(> .app_switch) {
+		display: block;
+		min-height: 0;
+		padding: 0;
+	}
+	body .header_inner > .org_name {
+		display: none;
+	}
+	body .menu_nav {
+		width: min(calc(100% - 8.5rem - env(safe-area-inset-left) - env(safe-area-inset-right)), 40rem);
+	}
+	.app_switch {
+		position: fixed;
+		right: calc(1rem + env(safe-area-inset-right));
+		bottom: calc(0.5rem + env(safe-area-inset-bottom));
+		z-index: 30;
+	}
+	.app_switch_button {
+		width: 2.75rem;
+		height: 2.75rem;
+		padding: 0;
+		background: var(--apple_glass);
+		-webkit-backdrop-filter: blur(1.5rem) saturate(1.8);
+		backdrop-filter: blur(1.5rem) saturate(1.8);
+		border: 1px solid var(--apple_glass_border);
+		box-shadow: var(--apple_shadow);
+	}
+	.app_switch_text {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+	.app_switch_menu {
+		top: auto;
+		bottom: calc(100% + 0.5rem);
+		max-block-size: calc(100svh - 4.5rem);
+	}
+}
+
 /* ===== 큰 정사각 영역: 식구님 앱 QR · 스캐너 앱 카메라 (2026-12-20) =====
    스캔이 잘 되는 것이 애플 여백·크기 기준보다 우선입니다.
    - 둘 다 헤더 바로 아래, 같은 크기의 정사각형으로 화면에 꽉 차게 둡니다.
@@ -2376,6 +2405,13 @@ body {
    오른쪽 끝이 앱 바꾸기 버튼과도 맞습니다. */
 body main:has(> [data-hero-square]) {
 	padding-inline: 0;
+}
+/* 넓은 화면(iPad·컴퓨터): 정사각형 아래 이름(식구님 앱)·안내(스캐너 앱)가 첫 화면에 함께 보이게 남길 높이.
+   두 앱이 같은 값을 써서 QR과 카메라 크기가 같게 유지됩니다. 휴대폰은 너비가 먼저 차므로 0. */
+@media (min-width: 744px) and (min-height: 600px) {
+	:root {
+		--hero_reserve: 8rem;
+	}
 }
 /* #pass_qr 아이디 규칙(pages.css)보다 앞서도록 아이디까지 함께 씁니다. */
 body #pass_qr[data-hero-square],
@@ -2393,7 +2429,7 @@ body .scan_stage[data-hero-square] {
 body[data-current-page="visitor"] #pass_qr {
 	margin-top: 0.5rem;
 	margin-bottom: 1rem;
-	padding: 0.25rem;
+	padding: 0; /* 흰 여백은 QR 안의 표준 4칸 여백만 둡니다. */
 	border-radius: 1rem;
 	background: #FFFFFF;
 }
@@ -2460,4 +2496,31 @@ body .scan_stage:has(.camera_video:not([hidden])) .scan_stage_note {
 	body .app_header .org_name {
 		min-height: 2.25rem;
 	}
+}
+
+/* 스캐너 장소 QR 안내: 번역용으로 나눈 조각(span·code)이 한 문단으로 이어지게 합니다. */
+body .scanner_note > span,
+body .scanner_note > code,
+body .scanner_note > code > span {
+	display: inline;
+}
+
+/* 좁은 화면 헤더: 제목을 가운데 두려고 비워 둔 왼쪽 칸 때문에 이름이 글자 중간에서 끊기지 않도록
+   왼쪽 칸을 없애고 제목은 왼쪽부터, 버튼은 오른쪽 끝에 둡니다. 줄바꿈은 띄어쓰기에서만 합니다. */
+@media (max-width: 599.98px) {
+	body .header_inner:has(> .app_switch) {
+		grid-template-columns: minmax(0, 1fr) auto;
+		padding-inline-start: 0;
+	}
+	body .header_inner:has(> .app_switch) > .org_name {
+		grid-column: 1;
+		justify-content: flex-start;
+		text-align: start;
+	}
+	body .header_inner:has(> .app_switch) > .app_switch {
+		grid-column: 2;
+	}
+}
+body .org_name > span {
+	word-break: keep-all;
 }
