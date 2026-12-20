@@ -56,5 +56,6 @@
 - 결정: 스타일뿐 아니라 파일 이름, 홈 화면 앱 설정, 자동 테스트까지 모두 iOS 기준으로 맞춥니다.
 - 자동 테스트는 WebKit(Safari 엔진)에서 iPhone 16·iPad (gen 11) 프로필로 돕니다
   (`prototype/tests/controls-ios-smoke.mjs`, GitHub Actions 포함).
-- 남은 확인: 앞서 정한 "최종 네이티브 앱은 플랫폼별(iOS·One UI)" 결정은 이 문서의 웹 시연 범위 밖입니다.
-  네이티브 앱도 iOS 모양 하나로 통일할지는 따로 정합니다.
+- 최종 출시 (확정): 웹은 시제품입니다. 정식 출시는 네이티브 앱 두 개입니다.
+  - iOS 앱: 이 웹 시제품의 iOS 디자인을 그대로 씁니다.
+  - Android 앱: One UI 디자인을 따릅니다.
