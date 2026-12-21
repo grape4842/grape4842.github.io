@@ -381,3 +381,27 @@ body[data-result-flash="error"] { --flash_color: var(--apple_red); }
 		opacity: 1;
 	}
 }
+
+/* 오류 결과의 닫기 버튼: 카드 안 글 아래에 가운데로 둡니다(최소 높이 3.5rem). */
+.scanner_result_close {
+	margin-top: 1rem;
+	justify-self: center;
+	font-size: 1.125rem;
+}
+
+/* 좁은 화면: 아이콘을 글 위로 올려 글이 한 글자씩 꺾이지 않게 합니다. */
+@media (max-width: 479.98px) {
+	.scanner_result {
+		grid-template-columns: 1fr;
+		justify-items: center;
+		row-gap: 0.5rem;
+		font-size: 1.75rem;
+	}
+	.scanner_result::before {
+		grid-row: auto;
+		margin-top: 0;
+	}
+	.scanner_result > * {
+		grid-column: 1;
+	}
+}
