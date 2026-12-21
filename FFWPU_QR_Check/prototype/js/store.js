@@ -199,7 +199,7 @@ function add_audit(action, target_label, options) {
 /* ---------- 식구님 본인 정보 수정 요청 (관리자 승인 후 반영) ----------
    고칠 수 있는 항목은 서버와 같은 허용 목록(소속·구역·축복)만 받습니다.
    한 식구에 대기 중 요청은 하나: 새로 보내면 앞의 대기 요청은 취소됩니다. */
-const self_editable_profile_keys = ["f_group", "f_zone", "f_blessing"];
+const self_editable_profile_keys = ["f_name", "f_group", "f_zone", "f_blessing"];
 
 function change_requests() {
 	if (!Array.isArray(state.change_requests)) state.change_requests = [];
@@ -208,6 +208,7 @@ function change_requests() {
 
 function visitor_profile_current(visitor, key) {
 	const data = visitor.profile_data || {};
+	if (key === "f_name") return String(visitor.name || data.f_name || "");
 	return String(visitor[key] !== undefined ? visitor[key] : data[key] || "");
 }
 
@@ -264,7 +265,8 @@ function decide_change_request(request_id, approve, reason) {
 	if (approve) {
 		visitor.profile_data = visitor.profile_data || {};
 		Object.keys(request.changes).forEach((key) => {
-			visitor[key] = request.changes[key];
+			if (key === "f_name") visitor.name = request.changes[key];
+			else visitor[key] = request.changes[key];
 			visitor.profile_data[key] = request.changes[key];
 		});
 		request.status = "approved";

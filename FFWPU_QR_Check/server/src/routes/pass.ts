@@ -46,7 +46,14 @@ function clean_self_changes(raw: unknown): Record<string, string> {
   if (!raw || typeof raw !== "object") return out;
   for (const key of SELF_EDITABLE_PROFILE_KEYS) {
     const value = (raw as Record<string, unknown>)[key];
-    if (value !== undefined) out[key] = clean_text(value, 120);
+    if (value === undefined) continue;
+    // 이름은 지울 수 없습니다(빈 값이면 바꾸지 않음).
+    if (key === "f_name") {
+      const name = clean_text(value, 40);
+      if (name) out[key] = name;
+      continue;
+    }
+    out[key] = clean_text(value, 120);
   }
   return out;
 }

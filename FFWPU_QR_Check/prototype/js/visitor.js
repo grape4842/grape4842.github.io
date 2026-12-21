@@ -300,6 +300,8 @@
 		var group = visitor_profile_value(visitor, "f_group");
 		var zone = visitor_profile_value(visitor, "f_zone");
 		var blessing = visitor_profile_value(visitor, "f_blessing");
+		var name_input = document.getElementById("profile_name");
+		if (name_input && document.activeElement !== name_input) name_input.value = visitor.name || "";
 		fill_group_select(group_node, group);
 		fill_zone_select(document.getElementById("profile_zone"), zone);
 		document.getElementById("profile_zone_field").hidden = !can_pick_zone(group);
@@ -328,14 +330,18 @@
 			: choice === "peace" ? blessing_peace
 			: choice === "guest" ? blessing_guest : "";
 		var group = document.getElementById("profile_group").value;
-		return {
+		var name_node = document.getElementById("profile_name");
+		var result = {
 			f_group: group,
 			f_zone: can_pick_zone(group) ? document.getElementById("profile_zone").value : "",
 			f_blessing: blessing
 		};
+		/* 이름이 비어 있으면 바꾸지 않습니다(이름은 지울 수 없음). */
+		if (name_node && name_node.value.trim()) result.f_name = name_node.value.replace(/\s+/g, " ").trim().slice(0, 40);
+		return result;
 	}
 
-	var change_field_i18n = { f_group: "label_group", f_zone: "zone_label", f_blessing: "label_blessing" };
+	var change_field_i18n = { f_name: "label_name", f_group: "label_group", f_zone: "zone_label", f_blessing: "label_blessing" };
 
 	function format_request_time(iso) {
 		var date = new Date(iso);

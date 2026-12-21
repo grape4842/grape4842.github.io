@@ -114,6 +114,9 @@ function admin_session_start_demo() {
 function admin_load_server_data() {
 	return admin_api("/api/admin/bootstrap").then(function (data) {
 		try { sessionStorage.setItem(admin_data_key, JSON.stringify(data)); } catch (error) {}
+		/* 서버 기관 정보의 테마 색을 모든 화면이 읽는 공용 저장값에 맞춥니다. */
+		var org = data && data.organization;
+		if (org && typeof save_theme_hex === "function" && /^#[0-9A-Fa-f]{6}$/.test(org.theme_hex || "")) save_theme_hex(org.theme_hex);
 		return data;
 	});
 }

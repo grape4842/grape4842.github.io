@@ -6,76 +6,22 @@
 		     출처를 추가하면 모든 화면에서 같이 바꿔야 합니다. -->
 		<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://accounts.google.com/gsi/style; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob: https://grape4842.github.io https://*.googleusercontent.com; connect-src 'self' https://ffwpu-qr-check-api.grape4842.workers.dev wss://ffwpu-qr-check-api.grape4842.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 		<meta name="viewport" content="width=device-width, initial-scale=1">
-		<!-- iOS: 홈 화면에 추가하면 앱처럼 전체 화면으로 열립니다. -->
-		<meta name="apple-mobile-web-app-capable" content="yes">
-		<meta name="mobile-web-app-capable" content="yes">
-		<meta name="apple-mobile-web-app-title" content="QR 출석">
-		<meta name="apple-mobile-web-app-status-bar-style" content="default">
-		<meta name="format-detection" content="telephone=no">
-		<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
-		<meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)">
 		<title>축복·구역 입력 · QR 출석 시제품</title>
-		<meta name="description" content="QR 출석 웹 시제품">
-		<meta property="og:image" content="https://grape4842.github.io/FFWPU_QR_Check/prototype/img/og_header.jpg">
+		<meta property="og:image" content="https://grape4842.github.io/FFWPU_QR_Check/prototype/img/og_church.jpg">
 		<meta property="og:image:width" content="1200">
 		<meta property="og:image:height" content="630">
-		<meta property="og:image:alt" content="천원궁 천승대교회 카페 머리 그림: 교회 건물과 VISION 2027, 예배 안내">
+		<meta property="og:image:alt" content="하늘부모님성회 세계평화통일가정연합 천원궁 천승대교회. 연두표어: 창조주 하늘부모님을 실체로 모시고 사는 천일국 13년, 전 세계 축복가정들은 참부모님과 하나된 선민으로서 책임을 다하는 천일국의 참자녀가 되자!">
 		<meta name="twitter:card" content="summary_large_image">
 		<link rel="icon" type="image/png" sizes="32x32" href="img/favicon_32.png">
 		<link rel="icon" type="image/png" sizes="192x192" href="img/favicon_192.png">
 		<link rel="apple-touch-icon" href="img/apple_touch_icon.png">
-		<!-- 사이트 공통 파일(저장소 root/ 폴더, 수정 금지): font.css → root.css → 이 앱 CSS(색은 css/apple.css).
-		     배치 위치 FFWPU_QR_Check/prototype/ 기준 상대 경로입니다. 색은 css/apple.css,
-		     글꼴은 ../../root/font.css, 본문 너비(.content_width)는 ../../root/root.css 에서 정합니다. -->
-		<link rel="stylesheet" href="../../root/font.css">
-		<link rel="stylesheet" href="../../root/root.css">
-		<link rel="stylesheet" href="css/common.css">
-		<link rel="stylesheet" href="css/pages.css">
-			<link rel="stylesheet" href="css/controls-ios.css">
-		<link rel="stylesheet" href="css/apple.css">
+		<meta http-equiv="refresh" content="0; url=account.html#personal">
+		<link rel="canonical" href="account.html">
 	</head>
-	<body data-current-page="my" data-app="member">
-	<noscript><p>이 서비스는 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 허용해 주세요.</p></noscript>
-		<!-- 공통 헤더와 메뉴 자리: 실제 마크업은 js/include.js 한 곳에 있습니다. -->
-		<div data-include="header"></div>
-		<main id="main" class="content_width app_main" tabindex="-1">
-			<p class="settings_back_row"><a class="settings_back" href="my.html">내 정보</a></p>
-							<h1 id="blessing_zone_heading" data-i18n="blessing_zone_title">축복·구역 입력</h1>
-				<div class="field">
-					<label for="profile_group" data-i18n="label_group">소속</label>
-					<select id="profile_group"></select>
-				</div>
-				<div class="field" id="profile_zone_field">
-					<label for="profile_zone" data-i18n="zone_label">구역</label>
-					<select id="profile_zone"></select>
-				</div>
-				<fieldset class="choice_fieldset">
-					<legend data-i18n="blessing_status">식구 여부</legend>
-					<div class="choice_list" id="profile_blessing_choices"></div>
-				</fieldset>
-				<div class="field" id="profile_blessing_name_field" hidden>
-					<label for="profile_blessing_name" data-i18n="label_blessing">축복</label>
-					<select id="profile_blessing_name"></select>
-				</div>
-				<p class="field_hint" id="profile_request_hint" data-i18n="profile_request_hint">바꾼 내용은 관리자가 승인한 뒤에 반영됩니다.</p>
-				<div class="pass_actions">
-					<button type="button" class="btn" id="profile_save" data-i18n="profile_request" aria-describedby="profile_request_hint">수정 요청 보내기</button>
-				</div>
-				<p role="status" id="profile_status"></p>
-				<section class="change_state" id="profile_change_state" aria-labelledby="profile_change_heading" hidden>
-					<h2 id="profile_change_heading" class="change_state_title"></h2>
-					<ul class="change_state_list" id="profile_change_list"></ul>
-					<p class="change_state_meta" id="profile_change_meta"></p>
-					<button type="button" class="btn btn_secondary" id="profile_change_cancel" data-i18n="change_cancel" hidden>요청 취소</button>
-				</section>
+	<body>
+		<main>
+			<h1>이 설정은 「설정 › 내 정보·보안」으로 옮겼습니다</h1>
+			<p><a href="account.html#personal">내 정보·보안 화면 열기</a></p>
 		</main>
-		<div data-include="footer"></div>
-		<script src="js/config.js"></script>
-		<script src="js/admin_session.js"></script>
-		<script src="js/include.js"></script>
-		<script src="js/common.js"></script>
-		<script src="js/qr.js"></script>
-		<script src="js/store.js"></script>
-		<script src="js/visitor.js"></script>
 	</body>
 </html>

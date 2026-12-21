@@ -11,6 +11,15 @@
 
 	/* 설정 목록: 항목마다 현재 값을 보여 줍니다. */
 	var language_names = { ko: "한국어", en: "English", ja: "日本語", "zh-TW": "繁體中文(台灣)", "zh-CN": "简体中文", fil: "Filipino" };
+	/* 이 기기의 내 패스(식구님). 설정 맨 위 계정 카드에 이름을 보여 줍니다. */
+	function my_visitor() {
+		if (typeof get_state !== "function") return null;
+		var my_id = "";
+		try { my_id = localStorage.getItem("my_pass_id") || ""; } catch (error) {}
+		var list = get_state().visitors.filter(function (v) { return !v.deleted_at; });
+		return list.find(function (v) { return v.id === my_id; }) || list[0] || null;
+	}
+
 	function current_value(key) {
 		if (key === "language") return language_names[prefs.language] || prefs.language;
 		if (key === "font_size") {
@@ -27,9 +36,19 @@
 			var on = [prefs.auto_open_pass, prefs.boost_brightness, prefs.vibration].filter(Boolean).length;
 			return on + " / 3";
 		}
-		if (key === "admin_name") {
+		if (key === "admin_name" || key === "admin_initial") {
 			var session = typeof admin_session_get === "function" ? admin_session_get() : null;
-			return session && session.admin ? session.admin.display_name || "" : "";
+			var admin_name = session && session.admin ? session.admin.display_name || "" : "";
+			return key === "admin_name" ? admin_name : admin_name.slice(0, 1);
+		}
+		if (key === "member_name" || key === "member_initial") {
+			var me = my_visitor();
+			var member_name = me ? me.name : t("account_title");
+			return key === "member_name" ? member_name : (me ? member_name.slice(0, 1) : "");
+		}
+		if (key === "theme_color") {
+			var own = typeof user_theme_hex === "function" ? user_theme_hex() : "";
+			return own || t("theme_color_church");
 		}
 		return "";
 	}
@@ -207,5 +226,62 @@
 		font_slider.addEventListener("input", function () { set_percent(font_slider.value); });
 		if (font_reset) font_reset.addEventListener("click", function () { set_percent(100); });
 		render_font_size();
+	}
+	/* ---------- 테마 색 (settings_theme_color.html): 이 기기에서만 바꿉니다 ---------- */
+	var theme_form = document.getElementById("theme_color_form");
+	if (theme_form) {
+		var options_node = document.getElementById("theme_color_options");
+		var picker = document.getElementById("theme_color_picker");
+		var code_input = document.getElementById("theme_color_code");
+		var theme_status = document.querySelector("[data-status]");
+		var choices = [{ value: "", label: t("theme_color_church"), hex: church_theme_hex() }].concat(
+			theme_color_presets.map(function (preset) { return { value: preset.hex, label: t(preset.key), hex: preset.hex }; }));
+		choices.forEach(function (choice, index) {
+			var label = document.createElement("label");
+			label.className = "settings_option theme_color_option";
+			var swatch = document.createElement("span");
+			swatch.className = "theme_swatch";
+			swatch.setAttribute("aria-hidden", "true");
+			swatch.style.background = choice.hex;
+			var text = document.createElement("span");
+			text.className = "settings_option_label";
+			text.textContent = choice.label + (index === 0 ? " (" + choice.hex + ")" : "");
+			var radio = document.createElement("input");
+			radio.type = "radio";
+			radio.name = "theme_color";
+			radio.value = choice.value;
+			label.appendChild(swatch);
+			label.appendChild(text);
+			label.appendChild(radio);
+			options_node.appendChild(label);
+		});
+		function sync_theme_inputs() {
+			var own = user_theme_hex();
+			var matched = false;
+			options_node.querySelectorAll('input[name="theme_color"]').forEach(function (radio) {
+				radio.checked = radio.value === own;
+				if (radio.checked) matched = true;
+			});
+			if (!matched && own) options_node.querySelectorAll('input[name="theme_color"]').forEach(function (radio) { radio.checked = false; });
+			var shown = own || church_theme_hex();
+			picker.value = shown.toLowerCase();
+			if (document.activeElement !== code_input) code_input.value = shown;
+		}
+		function choose(hex) {
+			save_user_theme_hex(hex);
+			sync_theme_inputs();
+			write_status(theme_status, t("theme_color_saved"));
+		}
+		options_node.addEventListener("change", function (event) {
+			if (event.target && event.target.name === "theme_color") choose(event.target.value);
+		});
+		picker.addEventListener("change", function () { choose(picker.value.toUpperCase()); });
+		code_input.addEventListener("change", function () {
+			var value = code_input.value.trim();
+			if (value && value.charAt(0) !== "#") value = "#" + value;
+			if (!/^#[0-9A-Fa-f]{6}$/.test(value)) { write_status(theme_status, t("theme_color_invalid"), "error"); code_input.focus(); return; }
+			choose(value.toUpperCase());
+		});
+		sync_theme_inputs();
 	}
 })();
