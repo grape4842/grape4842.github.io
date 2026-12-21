@@ -28,7 +28,14 @@
 	/* 선택 표시(라디오·체크·스위치·체크 표시·초점) 색.
 	   DESIGN-apple.md: 강조색은 하나, 어두운 바탕에서는 밝은 변형(#0066cc → #2997ff)을 씁니다.
 	   밝은 모드는 브랜드 #B03A9D 그대로, 다크 모드는 70% + 흰색 = #C875BA (카드 #2C2C2E 위 4.45:1). */
-	--apple_mark: light-dark(var(--apple_brand), color-mix(in srgb, var(--apple_brand) 70%, #FFFFFF));
+	--apple_mark: var(--apple_brand);
+	/* 다크 모드 (2026-12-21): 표시색은 3:1 이상이면 브랜드 컬러(#B03A9D)를 그대로 씁니다.
+	   - 바탕 #1C1C1E 위: 3.19:1, 검정 위: 3.94:1 → 그대로
+	   - 카드 #2C2C2E 위: 2.61:1 → 3:1에 닿는 가장 작은 보정(흰색 9%, #B74CA6, 3.05:1)
+	   - 한 단계 올린 면 #3A3A3C 위: 흰색 20%(#C061B1, 3.02:1)
+	   밝은 모드는 모든 면에서 브랜드 그대로입니다(흰 5.33:1, #F2F2F7 4.78:1). 카드류 면은 아래 '표면별 표시색' 규칙이 바꿔 줍니다. */
+	--apple_mark_card: light-dark(var(--apple_brand), color-mix(in srgb, var(--apple_brand) 91%, #FFFFFF));
+	--apple_mark_raised: light-dark(var(--apple_brand), color-mix(in srgb, var(--apple_brand) 80%, #FFFFFF));
 	/* 바탕·글자·구분선: Apple 시스템 색 (HIG Color, UIKit 동적 색) 그대로.
 	   보조 글자는 Apple 값이 반투명(60%)이라 7:1에 못 미쳐 불투명 값으로 바꿨습니다. */
 	/* 다크 바탕: 순수 검정은 '빈 공간'에만 씁니다(DESIGN-apple.md). 화면은 iOS 올림(elevated) 단계 회색. */
@@ -209,7 +216,7 @@ body {
 	box-shadow: var(--apple_shadow);
 }
 .settings_back {
-	color: var(--apple_on_tint);
+	color: var(--apple_accent);
 	font-weight: 600;
 }
 /* 입력: 채워진 둥근 필드, 포커스 시 브랜드 테두리 */
@@ -2735,4 +2742,212 @@ html body main .status_line[data-status_kind="error"]:not(:empty)::after {
 	margin-inline-start: 0.5rem;
 	font-weight: 700;
 	color: var(--apple_error);
+}
+
+/* ===== 표면별 표시색 (다크 모드) =====
+   카드·목록·표처럼 #2C2C2E 면 안에서는 브랜드 컬러가 2.61:1이라 3:1에 닿는 최소 보정색을 씁니다.
+   페이지 바탕(#1C1C1E)에 바로 놓이는 표시(초점 고리 등)는 브랜드 그대로입니다. */
+:is(.admin_card, .admin_dialog, .admin_list, .admin_tabs, .app_header, .button_row, .calendar_card, .choice_list, .choice_fieldset,
+	.demo_panel, .feature_section, .font_size_card, .home_card, .label_card, .menu_nav, .pass_card, .result_card, .result_list,
+	.scanner_card, .scanner_result, .settings_card, .settings_list, .stat_box, .table_wrap, .visitor_section, .app_switch_menu,
+	.stamp_list, dialog, details) {
+	--apple_mark: var(--apple_mark_card);
+}
+/* 한 단계 올린 면(#3A3A3C) 위의 표시 */
+:is(.settings_option, .choice_item, .weekday_item, .stamp_chip, .status_chip, .preview_chip) {
+	--apple_mark: var(--apple_mark_raised);
+}
+
+/* ===== 출석 달력: iOS 캘린더 월 보기 모양 (2026-12-21) =====
+   - 요일 머리글: 채움 띠 없이 보조 글자 + 가는 구분선 (위쪽만 둥글리지 않음, 아래 모서리 라운딩 없음)
+   - 칸: 세로선 없이 주(週) 사이 가는 구분선만. 날짜 숫자와 도장은 칸 가운데
+   - 이전·다음 달: 채움 없는 꺾쇠 버튼(터치 44pt), 제목 양옆에 충분한 간격 (PC에서 표와 붙어 보이던 문제)
+   - 표에 테두리를 두지 않아 둥근 카드 모서리에서 테두리가 잘려 보이지 않음 */
+body .calendar_card {
+	padding: 1rem 0.75rem 0.5rem;
+	border: 0;
+	border-radius: var(--apple_radius_card);
+	background: var(--apple_bg_secondary);
+	box-shadow: none;
+}
+body .calendar_head {
+	display: grid;
+	grid-template-columns: 3rem minmax(0, 1fr) 3rem;
+	align-items: center;
+	gap: 0.5rem;
+	margin: 0 0 1rem;
+}
+body .calendar_nav {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 3rem;
+	min-width: 3rem;
+	min-height: 3rem;
+	padding: 0;
+	border: 0;
+	border-radius: 9999px;
+	background: transparent;
+	box-shadow: none;
+	color: var(--apple_accent);
+	font-size: 0;           /* ‹ › 글자 대신 꺾쇠 그림(글자 세로 위치가 어긋나던 문제) */
+	line-height: 0;
+}
+body .calendar_nav::before {
+	content: "";
+	width: 0.75rem;
+	height: 0.75rem;
+	border-left: 3px solid currentColor;
+	border-bottom: 3px solid currentColor;
+	border-radius: 1px;
+	transform: translateX(0.1875rem) rotate(45deg);
+}
+body .calendar_nav#calendar_next::before {
+	transform: translateX(-0.1875rem) rotate(225deg);
+}
+body .calendar_nav:active,
+body .calendar_nav:hover {
+	background: var(--apple_tint_bg);
+}
+body .calendar_title {
+	margin: 0;
+	text-align: center;
+	line-height: 1.375;
+}
+body .calendar_table {
+	width: 100%;
+	table-layout: fixed;
+	border-collapse: separate;
+	border-spacing: 0;
+	border: 0;
+	background: transparent;
+}
+body .calendar_table th,
+body .calendar_table th:first-child,
+body .calendar_table th:last-child {
+	padding: 0.5rem 0;
+	border: 0;
+	border-bottom: 1px solid var(--apple_separator);
+	border-radius: 0;
+	background: transparent;
+	color: var(--apple_label_secondary);
+	font-size: 1rem;
+	font-weight: 600;
+	text-align: center;
+}
+body .calendar_table td {
+	padding: 0.375rem 0 0.25rem;
+	border: 0;
+	border-top: 1px solid var(--apple_separator);
+	border-radius: 0;
+	text-align: center;
+	vertical-align: top;
+}
+body .calendar_table tbody tr:first-child td {
+	border-top: 0;
+}
+body .calendar_day {
+	height: auto;
+	min-height: 4.5rem;
+	max-height: none;
+	overflow: visible;
+}
+html[data-font-large="true"] body .calendar_day {
+	height: auto;
+	min-height: 5.5rem;
+	max-height: none;
+}
+body .calendar_date {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 2rem;
+	min-height: 2rem;
+	padding: 0 0.25rem;
+	border-radius: 9999px;
+	font-weight: 400;
+	line-height: 1;
+}
+body .calendar_today .calendar_date {
+	font-weight: 700;
+}
+body .calendar_day .stamp_mark,
+body .calendar_day .stamp_mark_logo,
+body .calendar_day .stamp_mark_image {
+	margin: 0.125rem auto 0;
+}
+body .calendar_badge {
+	top: 0.375rem;
+	right: 50%;
+	margin-right: -2rem;
+}
+@media (min-width: 744px) {
+	body .calendar_card {
+		padding: 1.5rem 1.5rem 1rem;
+	}
+	body .calendar_head {
+		margin-bottom: 1.25rem;
+	}
+	body .calendar_day {
+		min-height: 5.25rem;
+	}
+	body .calendar_day .stamp_mark,
+	body .calendar_day .stamp_mark_logo,
+	body .calendar_day .stamp_mark_image {
+		width: 2.5rem;
+		height: 2.5rem;
+	}
+}
+
+/* ===== 표 머리글 모서리 (2026-12-21) =====
+   머리글 칸이 아래 모서리까지 둥글어 부자연스러웠습니다. 표 카드(.table_wrap)가 위쪽 모서리를 둥글게 잘라 주므로
+   머리글 칸은 모서리를 직각으로 두고, 머리글과 본문 사이는 가는 구분선만 둡니다. */
+body .visitor_table thead th,
+body .visitor_table thead th:first-child,
+body .visitor_table thead th:last-child {
+	border-radius: 0;
+}
+body .table_wrap {
+	overflow-x: auto;
+	border-radius: var(--apple_radius_card);
+}
+/* 둥근 바탕의 테두리가 바탕과 구분되지 않던 곳: 구분선 색을 한 단계 진하게 */
+body .status_chip_approved {
+	border: 1px solid var(--apple_mark);
+}
+body .menu_nav {
+	border: 1px solid var(--apple_separator);
+}
+
+/* ===== 카드형 fieldset의 제목(legend) (2026-12-21) =====
+   legend는 기본으로 fieldset 위쪽 테두리 선 위에 걸쳐 앉아, 둥근 카드의 위 가장자리를 가렸습니다.
+   float로 카드 안쪽 첫 줄에 넣어 카드 모서리와 테두리가 온전히 보이게 합니다. */
+html body main fieldset:not(.choice_fieldset):not(.stamp_choice) > legend {
+	float: left;
+	width: 100%;
+	margin: 0 0 0.75rem;
+	padding: 0;
+	font-weight: 600;
+}
+html body main fieldset:not(.choice_fieldset):not(.stamp_choice) > legend + * {
+	clear: both;
+}
+
+/* ===== 폼 칸 너비 통일 (2026-12-21) =====
+   날짜·시간 칸만 내용 너비로 좁게 보이던 문제: 칸 너비는 모두 열 너비에 맞춥니다. */
+html body main .field :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="hidden"]), select, textarea) {
+	box-sizing: border-box;
+	width: 100%;
+	min-width: 0;
+}
+html body main .field select {
+	text-overflow: ellipsis;
+}
+
+/* 한 줄에 놓인 작은 조작 버튼 묶음: 버튼 사이 12px(0.75rem). 붙어 있어 잘못 누르기 쉽던 곳 */
+html body main .inline_button_row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
 }

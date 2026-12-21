@@ -1218,7 +1218,6 @@ body .admin_list .admin_list_item.passkey_item {
 /* Google 버튼 iframe: 페이지(다크)와 iframe 문서(색 체계 미지정)의 color-scheme 이 다르면
    브라우저가 iframe 뒤를 불투명한 흰색으로 칠합니다. iframe 쪽 색 체계를 밝게 고정하면 뒤가 투명해집니다.
    (CSS Color Adjustment: 'color-scheme' 과 iframe 배경) */
-.google_button_slot,
 .google_button_slot iframe {
 	color-scheme: light;
 	background: transparent;

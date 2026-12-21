@@ -1343,7 +1343,7 @@
 			row.appendChild(required_field);
 			item.appendChild(row);
 
-			var actions = el("div");
+			var actions = el("div", "inline_button_row");
 			var up_button = make_button("위로", "row_button",
 				"「" + field.label + "」 항목을 위로 이동", function () {
 					if (index === 0) return;
