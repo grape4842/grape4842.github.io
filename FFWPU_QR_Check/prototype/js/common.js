@@ -189,6 +189,17 @@ var i18n = {
 		"blessing_status": "식구 여부",
 		"save": "저장",
 		"saved": "저장했습니다.",
+		"profile_request": "수정 요청 보내기",
+		"profile_request_hint": "바꾼 내용은 관리자가 승인한 뒤에 반영됩니다.",
+		"change_sent": "수정 요청을 보냈습니다. 관리자가 승인하면 반영됩니다.",
+		"change_no_changes": "바뀐 내용이 없습니다.",
+		"change_pending": "승인을 기다리는 수정 요청",
+		"change_approved": "최근 수정 요청이 승인되어 반영되었습니다.",
+		"change_rejected": "최근 수정 요청은 반영되지 않았습니다.",
+		"change_reason": "사유: {reason}",
+		"change_cancel": "요청 취소",
+		"change_canceled": "수정 요청을 취소했습니다.",
+		"change_requested_at": "요청 시각: {time}",
 		"auto_mode": "자동 모드 (연속 스캔)",
 		"auto_mode_hint": "자동 모드에서는 출석 처리 뒤에도 카메라가 켜진 채 다음 QR을 기다립니다. 끄면 한 번 처리한 뒤 카메라가 꺼집니다.",
 		"auto_ready": "다음 QR을 비춰 주세요. (연속 스캔 {count}건 처리)",
@@ -383,6 +394,17 @@ var i18n = {
 		"blessing_status": "Membership / blessing",
 		"save": "Save",
 		"saved": "Saved.",
+		"profile_request": "Send change request",
+		"profile_request_hint": "Changes take effect after an admin approves them.",
+		"change_sent": "Change request sent. It will apply once an admin approves it.",
+		"change_no_changes": "Nothing has changed.",
+		"change_pending": "Change request awaiting approval",
+		"change_approved": "Your last change request was approved and applied.",
+		"change_rejected": "Your last change request was not applied.",
+		"change_reason": "Reason: {reason}",
+		"change_cancel": "Cancel request",
+		"change_canceled": "Change request canceled.",
+		"change_requested_at": "Requested: {time}",
 		"auto_mode": "Auto mode (continuous scan)",
 		"auto_mode_hint": "In auto mode the camera stays on for the next QR after each check-in. When off, the camera stops after one scan.",
 		"auto_ready": "Show the next QR. ({count} scanned in a row)",
@@ -577,6 +599,17 @@ var i18n = {
 		"blessing_status": "食口かどうか",
 		"save": "保存",
 		"saved": "保存しました。",
+		"profile_request": "修正を申請",
+		"profile_request_hint": "変更内容は管理者の承認後に反映されます。",
+		"change_sent": "修正申請を送りました。管理者が承認すると反映されます。",
+		"change_no_changes": "変更された内容がありません。",
+		"change_pending": "承認待ちの修正申請",
+		"change_approved": "直近の修正申請が承認され、反映されました。",
+		"change_rejected": "直近の修正申請は反映されませんでした。",
+		"change_reason": "理由: {reason}",
+		"change_cancel": "申請を取り消す",
+		"change_canceled": "修正申請を取り消しました。",
+		"change_requested_at": "申請日時: {time}",
 		"auto_mode": "自動モード（連続スキャン）",
 		"auto_mode_hint": "自動モードでは処理後もカメラが次のQRを待ちます。オフでは一度処理するとカメラが止まります。",
 		"auto_ready": "次のQRをかざしてください。（連続{count}件処理）",
@@ -771,6 +804,17 @@ var i18n = {
 		"blessing_status": "成員／祝福狀態",
 		"save": "儲存",
 		"saved": "已儲存。",
+		"profile_request": "送出修改申請",
+		"profile_request_hint": "修改內容需經管理員核准後才會生效。",
+		"change_sent": "已送出修改申請，管理員核准後生效。",
+		"change_no_changes": "沒有變更的內容。",
+		"change_pending": "等待核准的修改申請",
+		"change_approved": "最近的修改申請已核准並生效。",
+		"change_rejected": "最近的修改申請未被採用。",
+		"change_reason": "原因：{reason}",
+		"change_cancel": "取消申請",
+		"change_canceled": "已取消修改申請。",
+		"change_requested_at": "申請時間：{time}",
 		"auto_mode": "自動模式（連續掃描）",
 		"auto_mode_hint": "自動模式下處理後相機仍開啟等待下一個 QR。關閉時掃描一次後相機停止。",
 		"auto_ready": "請出示下一個 QR。（已連續處理 {count} 件）",
@@ -965,6 +1009,17 @@ var i18n = {
 		"blessing_status": "成员／祝福状态",
 		"save": "保存",
 		"saved": "已保存。",
+		"profile_request": "提交修改申请",
+		"profile_request_hint": "修改内容需经管理员批准后才会生效。",
+		"change_sent": "已提交修改申请，管理员批准后生效。",
+		"change_no_changes": "没有变更的内容。",
+		"change_pending": "等待批准的修改申请",
+		"change_approved": "最近的修改申请已批准并生效。",
+		"change_rejected": "最近的修改申请未被采用。",
+		"change_reason": "原因：{reason}",
+		"change_cancel": "取消申请",
+		"change_canceled": "已取消修改申请。",
+		"change_requested_at": "申请时间：{time}",
 		"auto_mode": "自动模式（连续扫描）",
 		"auto_mode_hint": "自动模式下处理后相机仍开启等待下一个 QR。关闭时扫描一次后相机停止。",
 		"auto_ready": "请出示下一个 QR。（已连续处理 {count} 件）",
@@ -1159,6 +1214,17 @@ var i18n = {
 		"blessing_status": "Membership / blessing",
 		"save": "I-save",
 		"saved": "Na-save.",
+		"profile_request": "Ipadala ang hiling na pagbabago",
+		"profile_request_hint": "Magkakabisa ang mga pagbabago kapag inaprubahan ng admin.",
+		"change_sent": "Naipadala ang hiling. Magkakabisa ito kapag inaprubahan ng admin.",
+		"change_no_changes": "Walang nabago.",
+		"change_pending": "Hiling na naghihintay ng pag-apruba",
+		"change_approved": "Inaprubahan at nailapat na ang huling hiling mo.",
+		"change_rejected": "Hindi nailapat ang huling hiling mo.",
+		"change_reason": "Dahilan: {reason}",
+		"change_cancel": "Kanselahin ang hiling",
+		"change_canceled": "Nakansela ang hiling.",
+		"change_requested_at": "Hiniling: {time}",
 		"auto_mode": "Auto mode (tuloy-tuloy na scan)",
 		"auto_mode_hint": "Sa auto mode, mananatiling naka-on ang camera para sa susunod na QR. Kapag naka-off, hihinto ito pagkatapos ng isang scan.",
 		"auto_ready": "Ipakita ang susunod na QR. ({count} ang na-scan)",
@@ -2212,16 +2278,87 @@ function fit_hero_square() {
 })();
 
 /* 관리자가 저장한 테마 색상 하나를 읽어 전체 UI에 반영합니다.
-   밝기 단계는 CSS color-mix가 자동 계산합니다. 기본값은 --csw_purple입니다. */
+   모든 파생 색(버튼 채움·글자·옅은 바탕·다크 모드 변형)은 CSS color-mix가 브랜드 색에서 계산하고,
+   그 비율은 기본색 #B03A9D의 밝기(상대 휘도 0.1466)에 맞춰 대비(글자 7:1, 표시 3:1)를 맞춘 값입니다.
+   그래서 고른 색의 색조·채도는 그대로 두고 밝기만 같은 휘도로 맞춘 색을 브랜드로 씁니다.
+   (아주 어둡거나 밝은 색을 그대로 쓰면 다크 모드 표시나 흰 글자 대비가 깨집니다.) */
+var theme_reference_luminance = 0.1466;
+
+function theme_hex_to_rgb(hex) {
+	var value = parseInt(hex.slice(1), 16);
+	return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
+}
+function theme_rgb_to_hex(rgb) {
+	return "#" + rgb.map(function (part) { return Math.round(part).toString(16).padStart(2, "0"); }).join("").toUpperCase();
+}
+function theme_relative_luminance(rgb) {
+	var lin = rgb.map(function (part) { var v = part / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+	return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+}
+function theme_rgb_to_hsl(rgb) {
+	var r = rgb[0] / 255, g = rgb[1] / 255, b = rgb[2] / 255;
+	var max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, h = 0, s = 0;
+	if (max !== min) {
+		var d = max - min;
+		s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+		h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+		h /= 6;
+	}
+	return [h, s, l];
+}
+function theme_hsl_to_rgb(hsl) {
+	var h = hsl[0], s = hsl[1], l = hsl[2];
+	if (s === 0) return [l * 255, l * 255, l * 255];
+	function hue(p, q, t) { if (t < 0) t += 1; if (t > 1) t -= 1; if (t < 1 / 6) return p + (q - p) * 6 * t; if (t < 1 / 2) return q; if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6; return p; }
+	var q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+	return [hue(p, q, h + 1 / 3) * 255, hue(p, q, h) * 255, hue(p, q, h - 1 / 3) * 255];
+}
+/* 색조·채도는 두고 밝기(L)만 이분 탐색해 기준 휘도에 맞춥니다. */
+function theme_brand_from_hex(hex) {
+	if (!/^#[0-9A-Fa-f]{6}$/.test(hex || "")) return "#B03A9D";
+	var hsl = theme_rgb_to_hsl(theme_hex_to_rgb(hex));
+	var low = 0, high = 1;
+	for (var step = 0; step < 24; step++) {
+		var middle = (low + high) / 2;
+		if (theme_relative_luminance(theme_hsl_to_rgb([hsl[0], hsl[1], middle])) < theme_reference_luminance) low = middle; else high = middle;
+	}
+	return theme_rgb_to_hex(theme_hsl_to_rgb([hsl[0], hsl[1], (low + high) / 2]));
+}
+/* 선택 상자·검색 칸 아이콘(SVG)은 CSS 변수를 못 읽으므로 테마 색을 넣은 아이콘을 만들어 변수로 넘깁니다. */
+function theme_icon_url(svg) {
+	return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+}
+function apply_theme_color(hex) {
+	var brand = theme_brand_from_hex(hex);
+	var root = document.documentElement.style;
+	if (brand === "#B03A9D") {
+		["--csw_purple", "--apple_brand", "--qr_theme_base", "--theme_icon_select", "--theme_icon_search"].forEach(function (name) { root.removeProperty(name); });
+		return brand;
+	}
+	root.setProperty("--csw_purple", brand);
+	root.setProperty("--apple_brand", brand);
+	root.setProperty("--qr_theme_base", brand);
+	root.setProperty("--theme_icon_select", theme_icon_url("<svg xmlns='http://www.w3.org/2000/svg' width='12' height='18' viewBox='0 0 12 18'><path d='M2 7l4-4 4 4M2 11l4 4 4-4' fill='none' stroke='" + brand + "' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>"));
+	root.setProperty("--theme_icon_search", theme_icon_url("<svg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24'><circle cx='10.5' cy='10.5' r='6.5' fill='none' stroke='" + brand + "' stroke-width='2.4'/><path d='M15.5 15.5 21 21' stroke='" + brand + "' stroke-width='2.4' stroke-linecap='round'/></svg>"));
+	return brand;
+}
+/* 지금 적용된 테마 색(관리자가 고른 색을 밝기 보정한 값). 고르지 않았으면 #B03A9D. */
+function current_theme_brand() {
+	var aux = load_admin_aux();
+	return theme_brand_from_hex(aux.branding && aux.branding.theme_hex);
+}
+/* 계절 띠 색: 따로 고르지 않은 기본값(#B03A9D)이면 테마 색을 따라갑니다. */
+function resolve_band_color(hex) {
+	if (!/^#[0-9A-Fa-f]{6}$/.test(hex || "") || hex.toUpperCase() === "#B03A9D") return current_theme_brand();
+	return hex;
+}
 (function apply_saved_theme_color() {
 	try {
 		var raw = localStorage.getItem(app_config.storage_key + "_admin_aux_v1");
 		if (!raw) return;
 		var aux = JSON.parse(raw);
 		var hex = aux && aux.branding && aux.branding.theme_hex;
-		if (/^#[0-9A-Fa-f]{6}$/.test(hex || "")) {
-			document.documentElement.style.setProperty("--qr_theme_base", "#B03A9D");
-		}
+		if (/^#[0-9A-Fa-f]{6}$/.test(hex || "") && hex.toUpperCase() !== "#B03A9D") apply_theme_color(hex);
 	} catch (error) { /* 저장값이 깨져 있으면 기본 브랜드 컬러를 씁니다. */ }
 })();
 

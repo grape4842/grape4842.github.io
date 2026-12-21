@@ -57,10 +57,17 @@
 					<label for="profile_blessing_name" data-i18n="label_blessing">축복</label>
 					<select id="profile_blessing_name"></select>
 				</div>
+				<p class="field_hint" id="profile_request_hint" data-i18n="profile_request_hint">바꾼 내용은 관리자가 승인한 뒤에 반영됩니다.</p>
 				<div class="pass_actions">
-					<button type="button" class="btn" id="profile_save" data-i18n="save">저장</button>
+					<button type="button" class="btn" id="profile_save" data-i18n="profile_request" aria-describedby="profile_request_hint">수정 요청 보내기</button>
 				</div>
 				<p role="status" id="profile_status"></p>
+				<section class="change_state" id="profile_change_state" aria-labelledby="profile_change_heading" hidden>
+					<h2 id="profile_change_heading" class="change_state_title"></h2>
+					<ul class="change_state_list" id="profile_change_list"></ul>
+					<p class="change_state_meta" id="profile_change_meta"></p>
+					<button type="button" class="btn btn_secondary" id="profile_change_cancel" data-i18n="change_cancel" hidden>요청 취소</button>
+				</section>
 		</main>
 		<div data-include="footer"></div>
 		<script src="js/config.js"></script>

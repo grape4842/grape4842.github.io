@@ -28,7 +28,7 @@ import {
   record_rate_failure,
   sha256_hex,
 } from "../security";
-import { ApiError, type Env, type PlaceRow, type ScheduleRow, type VisitorRow } from "../types";
+import { ApiError, SELF_EDITABLE_PROFILE_KEYS, type ChangeRequestRow, type Env, type PlaceRow, type ScheduleRow, type VisitorRow } from "../types";
 
 const LOOKUP_RATE_POLICY = { max_attempts: 5, window_ms: 300_000, lock_ms: 30_000 };
 const CLAIM_RATE_POLICY = { max_attempts: 10, window_ms: 600_000, lock_ms: 600_000 };
@@ -37,6 +37,31 @@ const PLACE_CODE_WINDOW_MS = 120_000;
 const REGISTER_RATE_POLICY = { max_attempts: 30, window_ms: 3_600_000, lock_ms: 1_800_000 };
 /** 승인 대기 등록 상한: 이보다 많으면 봇 공격으로 보고 새 본인 등록을 멈춥니다 */
 const MAX_PENDING_REGISTRATIONS = 300;
+/** 본인 정보 수정 요청: 한 시간에 10번까지 */
+const CHANGE_REQUEST_RATE_POLICY = { max_attempts: 10, window_ms: 3_600_000, lock_ms: 1_800_000 };
+
+/** 요청 본문에서 고칠 수 있는 항목만 골라 정리합니다(허용 목록 밖의 키는 버림). */
+function clean_self_changes(raw: unknown): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!raw || typeof raw !== "object") return out;
+  for (const key of SELF_EDITABLE_PROFILE_KEYS) {
+    const value = (raw as Record<string, unknown>)[key];
+    if (value !== undefined) out[key] = clean_text(value, 120);
+  }
+  return out;
+}
+
+function serialize_change_request(row: ChangeRequestRow | null) {
+  if (!row) return null;
+  return {
+    id: row.id,
+    status: row.status,
+    changes: JSON.parse(row.changes_json) as Record<string, string>,
+    created_at: row.created_at,
+    decided_at: row.decided_at,
+    reject_reason: row.reject_reason,
+  };
+}
 
 function normalize_person_name(name: string): string {
   return name.normalize("NFC").replace(/\s+/g, "").toLowerCase();
@@ -309,6 +334,65 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
     }
     const updated = await env.DB.prepare("SELECT * FROM visitors WHERE id = ?").bind(ctx.visitor_id).first<VisitorRow>();
     return Response.json({ visitor: updated ? serialize_visitor(updated, false) : null });
+  }
+
+  /* 본인 정보 수정 요청: 바로 바꾸지 않고 관리자 승인 대기로 둡니다. */
+  if (path === "/api/pass/me/change-request") {
+    const ctx = await require_visitor_device(request, env);
+    const org = await require_org(env.DB);
+    const visitor = await env.DB.prepare("SELECT * FROM visitors WHERE id = ? AND deleted_at IS NULL")
+      .bind(ctx.visitor_id)
+      .first<VisitorRow>();
+    if (!visitor) throw new ApiError(404, "VISITOR_NOT_FOUND", "패스를 찾을 수 없습니다.");
+    const label = mask_name(visitor_name(visitor));
+
+    if (request.method === "GET") {
+      const latest = await env.DB.prepare(
+        "SELECT * FROM visitor_change_requests WHERE visitor_id = ? AND status <> 'canceled' ORDER BY created_at DESC LIMIT 1",
+      )
+        .bind(visitor.id)
+        .first<ChangeRequestRow>();
+      return Response.json({ request: serialize_change_request(latest) });
+    }
+
+    if (request.method === "POST") {
+      await count_rate_request(env.DB, `change:${visitor.id}`, CHANGE_REQUEST_RATE_POLICY);
+      const body = await read_json_body(request);
+      const changes = clean_self_changes(body.profile_data);
+      const current = JSON.parse(visitor.profile_data_json) as Record<string, string>;
+      const differing = Object.keys(changes).filter((key) => (current[key] ?? "") !== changes[key]);
+      if (!differing.length) throw new ApiError(400, "NO_CHANGES", "바뀐 내용이 없습니다.");
+      const now_iso = new Date().toISOString();
+      await env.DB.prepare(
+        "UPDATE visitor_change_requests SET status = 'canceled', decided_at = ? WHERE visitor_id = ? AND status = 'pending'",
+      )
+        .bind(now_iso, visitor.id)
+        .run();
+      const id = crypto.randomUUID();
+      const kept: Record<string, string> = {};
+      for (const key of differing) kept[key] = changes[key]!;
+      await env.DB.prepare(
+        "INSERT INTO visitor_change_requests (id, org_id, visitor_id, changes_json, status, created_at) VALUES (?, ?, ?, ?, 'pending', ?)",
+      )
+        .bind(id, org.id, visitor.id, JSON.stringify(kept), now_iso)
+        .run();
+      await write_audit(env.DB, org.id, null, "식구 본인", "visitor.change_request", label, visitor.id, differing.join(", "));
+      const created = await env.DB.prepare("SELECT * FROM visitor_change_requests WHERE id = ?").bind(id).first<ChangeRequestRow>();
+      return Response.json({ request: serialize_change_request(created) }, { status: 201 });
+    }
+
+    if (request.method === "DELETE") {
+      const now_iso = new Date().toISOString();
+      const result = await env.DB.prepare(
+        "UPDATE visitor_change_requests SET status = 'canceled', decided_at = ? WHERE visitor_id = ? AND status = 'pending'",
+      )
+        .bind(now_iso, visitor.id)
+        .run();
+      if (result.meta.changes) {
+        await write_audit(env.DB, org.id, null, "식구 본인", "visitor.change_cancel", label, visitor.id);
+      }
+      return Response.json({ ok: true });
+    }
   }
 
   if (request.method === "POST" && path === "/api/pass/guardian-approve") {

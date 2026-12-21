@@ -54,8 +54,19 @@
 		"consent.record": "동의 기록", "consent.withdraw": "동의 철회", "device.revoke": "기기 연결 해제",
 		"season_band.update": "계절 테마 띠 저장", "icon.update": "앱 아이콘 모양 변경",
 		"flag.update": "국기 관리 변경", "operation.update": "운영 설정 저장",
-		"attendance.cancel": "출석 취소 승인"
+		"attendance.cancel": "출석 취소 승인",
+		"visitor.change_request": "정보 수정 요청 (식구 본인)",
+		"visitor.change_cancel": "정보 수정 요청 취소 (식구 본인)",
+		"visitor.change_approve": "정보 수정 요청 승인",
+		"visitor.change_reject": "정보 수정 요청 거절",
+		"admin.rename": "관리자 이름 변경",
+		"admin.password_set": "비밀번호 설정", "admin.passkey_add": "패스키 등록", "admin.google_link": "Google 연결"
 	};
+	/* 감사 로그 상세에 적힌 항목 키를 사람이 읽는 이름으로 바꿉니다. */
+	var audit_detail_labels = { f_group: "소속", f_zone: "구역", f_blessing: "축복" };
+	function audit_detail_text(detail) {
+		return String(detail || "").split(", ").map(function (part) { return audit_detail_labels[part] || part; }).join(", ");
+	}
 
 	function default_fields() {
 		return [
@@ -289,6 +300,29 @@
 		return node;
 	}
 
+	/* 빈 상태 + 바로 고치러 가기: 「없습니다」만 알리지 않고, 그 자리에서 할 일을 링크로 붙입니다.
+	   actions: [{ label, href }] 또는 [{ label, focus_id }](같은 화면의 입력칸으로 이동) */
+	function empty_with_links(tag_name, class_name, text, actions) {
+		var node = el(tag_name, class_name);
+		node.appendChild(el("span", "", text));
+		(actions || []).forEach(function (action) {
+			var link = el("a", "empty_action_link", action.label);
+			link.href = action.href || ("#" + action.focus_id);
+			if (action.focus_id) {
+				link.addEventListener("click", function (event) {
+					var target = document.getElementById(action.focus_id);
+					if (!target) return;
+					event.preventDefault();
+					target.scrollIntoView({ block: "center" });
+					target.focus();
+				});
+			}
+			node.appendChild(document.createTextNode(" "));
+			node.appendChild(link);
+		});
+		return node;
+	}
+
 	function make_button(label, class_name, aria_label, handler) {
 		var button = el("button", class_name, label);
 		button.type = "button";
@@ -462,7 +496,7 @@
 		tbody.innerHTML = "";
 		if (!list.length) {
 			var empty_row = el("tr");
-			var empty_cell = el("td", "", "조건에 맞는 식구가 없습니다. 검색어나 필터를 바꿔 보세요.");
+			var empty_cell = empty_with_links("td", "", "조건에 맞는 식구가 없습니다. 검색어나 필터를 바꿔 보세요.", [{ label: "검색·필터 초기화로 이동", focus_id: "filter_reset_button" }, { label: "새로 등록", href: "admin_register.html" }]);
 			empty_cell.colSpan = 7;
 			empty_row.appendChild(empty_cell);
 			tbody.appendChild(empty_row);
@@ -817,7 +851,8 @@
 		if (action.indexOf("branding.") === 0 || action.indexOf("stamp.") === 0 || action.indexOf("season_band.") === 0 || action.indexOf("icon.") === 0 || action.indexOf("flag.") === 0 || action.indexOf("operation.") === 0 || action === "organization.update") return "branding";
 		if (action.indexOf("print.") === 0) return "print";
 		if (action.indexOf("csv.") === 0) return "csv";
-		if (action === "visitor.approve" || action === "visitor.unapprove") return "approval";
+		if (action === "visitor.approve" || action === "visitor.unapprove" || action.indexOf("visitor.change_") === 0) return "approval";
+		if (action.indexOf("admin.") === 0) return "account";
 		return "visitor";
 	}
 
@@ -843,7 +878,7 @@
 			var row = el("tr");
 			row.appendChild(el("td", "cell_nowrap", format_datetime_ko(log.created_at)));
 			row.appendChild(el("td", "", audit_labels[log.action] || log.action));
-			row.appendChild(el("td", "", log.target_label || "-"));
+			row.appendChild(el("td", "", (log.target_label || "-") + (log.detail ? " · " + audit_detail_text(log.detail) : "")));
 			row.appendChild(el("td", "", log.actor_name || "관리자"));
 			tbody.appendChild(row);
 		});
@@ -975,7 +1010,7 @@
 		var list = document.getElementById("event_list");
 		list.innerHTML = "";
 		if (!aux.events.length) {
-			list.appendChild(el("li", "admin_list_empty", "아직 행사가 없습니다. 위에서 행사를 추가해 주세요."));
+			list.appendChild(empty_with_links("li", "admin_list_empty", "아직 행사가 없습니다.", [{ label: "행사 추가 양식으로", focus_id: "event_name" }]));
 			return;
 		}
 		aux.events.forEach(function (event_item) {
@@ -1137,7 +1172,7 @@
 		var list = document.getElementById("place_list");
 		list.innerHTML = "";
 		if (!aux.places.length) {
-			list.appendChild(el("li", "admin_list_empty", "아직 장소가 없습니다. 위에서 장소를 추가해 주세요."));
+			list.appendChild(empty_with_links("li", "admin_list_empty", "아직 장소가 없습니다.", [{ label: "장소 추가 양식으로", focus_id: "place_name" }]));
 		}
 		aux.places.forEach(function (place) {
 			var item = el("li", "admin_list_item");
@@ -1152,6 +1187,10 @@
 			item.appendChild(el("p", "admin_list_meta", meta_parts.join(" · ")));
 			item.appendChild(make_button("수정", "row_button",
 				place.name + " 장소 수정", function () { start_edit_place(place.id); }));
+			var qr_link = el("a", "row_button row_link_button", "QR 보기");
+			qr_link.href = "field_place.html?place=" + encodeURIComponent(place.id);
+			qr_link.setAttribute("aria-label", place.name + " 고정 장소 QR 보기");
+			item.appendChild(qr_link);
 			item.appendChild(make_button("삭제", "row_button row_button_danger",
 				place.name + " 장소 삭제", function (event) {
 					ask_confirm(
@@ -1549,14 +1588,17 @@
 		document.getElementById("theme_contrast_text").textContent =
 			"고른 색 " + String(branding_draft.theme_hex).toUpperCase() +
 			(adjusted ? "은(는) 대비를 맞추려고 " + result.background_hex + "로 보정해 씁니다. " : "을(를) 그대로 씁니다. ") +
-			"버튼 글자와의 대비는 " + result.ratio.toFixed(2) + ":1입니다.";
+			"버튼 글자와의 대비는 " + result.ratio.toFixed(2) + ":1입니다." +
+			(typeof theme_brand_from_hex === "function"
+				? " 저장하면 탭·버튼·스위치·아이콘 등 앱 전체 강조색이 같은 색조로 밝기를 맞춘 " + theme_brand_from_hex(branding_draft.theme_hex) + "(으)로 바뀝니다(밝은·어두운 모드 모두 대비 기준 충족)."
+				: "");
 	}
 
 	// 저장된 브랜딩을 이 화면(헤더 로고와 강조 색)에 적용합니다.
 	function apply_branding() {
 		var result = theme_result(aux.branding.theme_hex);
-		/* 승인 버튼도 다른 주요 버튼과 같은 브랜드 컬러를 씁니다. */
-		document.documentElement.style.setProperty("--qr_theme_base", "#B03A9D");
+		/* 저장한 테마 색을 이 화면 전체(버튼·탭·스위치·아이콘·옅은 바탕)에 바로 반영합니다. */
+		if (typeof apply_theme_color === "function") apply_theme_color(aux.branding.theme_hex);
 		
 		var header_logo = document.querySelector(".org_logo");
 		if (header_logo) {
@@ -1753,7 +1795,7 @@
 				targets = filtered_visitors();
 			}
 			if (!targets.length) {
-				area.appendChild(el("p", "admin_hint", "인쇄할 식구가 없습니다. 명단 필터를 확인해 주세요."));
+				area.appendChild(empty_with_links("p", "admin_hint", "인쇄할 식구가 없습니다.", [{ label: "식구 명단에서 필터 확인", href: "admin_roster.html" }, { label: "새로 등록", href: "admin_register.html" }]));
 				print_ready = false;
 				return;
 			}
@@ -2060,9 +2102,10 @@
 	// 계절 테마 띠
 	var band_draft = null;
 	function band_preview_html(band) {
-		var result = theme_result(band.color_hex);
+		var band_color = resolve_band_color(band.color_hex);
+		var result = theme_result(band_color);
 		var preview = document.getElementById("season_band_preview");
-		preview.style.background = band.color_hex;
+		preview.style.background = band_color;
 		preview.style.color = result.foreground_hex;
 		preview.innerHTML = "";
 		if (band.image_url) {
@@ -2088,7 +2131,7 @@
 	}
 	function sync_band_inputs() {
 		document.getElementById("band_text").value = band_draft.text || "";
-		document.getElementById("band_color").value = band_draft.color_hex;
+		document.getElementById("band_color").value = resolve_band_color(band_draft.color_hex);
 		document.getElementById("band_illustration").value = band_draft.illustration;
 		document.getElementById("band_illustration_color").value = band_draft.illustration_color;
 		band_preview_html(band_draft);
@@ -2312,7 +2355,7 @@
 		var family = family_of(base);
 		var members = family_members_of(base);
 		if (members.length < 2) {
-			member_list.appendChild(el("li", "admin_list_empty", "아직 가족으로 묶인 분이 없습니다."));
+			member_list.appendChild(empty_with_links("li", "admin_list_empty", "아직 가족으로 묶인 분이 없습니다.", [{ label: "아래에서 식구 찾기", focus_id: "family_search" }]));
 		} else {
 			members.forEach(function (member) {
 				var item = el("li", "admin_list_item");
@@ -2529,6 +2572,93 @@
 	apply_branding();
 	render_register_fields();
 	render_all();
+	render_change_requests();
+	open_from_related_link();
+
+	// 다른 화면의 바로가기(예: 고정 장소 QR → 「이 장소 고치기」)로 들어오면 해당 양식을 바로 엽니다.
+	// ?edit_place=장소id : 장소 수정 양식 / ?event_place=장소id : 그 장소로 새 행사 추가
+	function open_from_related_link() {
+		var params = new URLSearchParams(location.search);
+		var edit_place = params.get("edit_place");
+		var event_place = params.get("event_place");
+		var form = null;
+		if (edit_place && document.getElementById("place_form")) {
+			start_edit_place(edit_place);
+			form = document.getElementById("place_form");
+		} else if (event_place && document.getElementById("event_form")) {
+			var select = document.getElementById("event_place");
+			if (select && Array.prototype.some.call(select.options, function (option) { return option.value === event_place; })) select.value = event_place;
+			form = document.getElementById("event_form");
+			document.getElementById("event_name").focus();
+		}
+		if (form && form.scrollIntoView) form.scrollIntoView({ block: "start" });
+	}
+
+	// 식구님 본인 정보 수정 요청 (admin_change.html) -------------------------------
+	// 시연: store.js 상태에서 처리 / 실제 서버: /api/admin/change-requests 로 처리. 승인해야 실제 정보에 반영됩니다.
+	function change_field_label(key) {
+		return { f_group: "소속", f_zone: "구역", f_blessing: "축복" }[key] || key;
+	}
+	function load_change_requests() {
+		if (admin_session_is_server()) {
+			return admin_api("/api/admin/change-requests").then(function (data) { return data.requests || []; });
+		}
+		var state = get_state();
+		var list = (state.change_requests || []).filter(function (item) { return item.status === "pending"; }).map(function (item) {
+			var visitor = state.visitors.find(function (v) { return v.id === item.visitor_id && !v.deleted_at; });
+			if (!visitor) return null;
+			var before = {};
+			Object.keys(item.changes).forEach(function (key) {
+				before[key] = String(visitor[key] !== undefined ? visitor[key] : (visitor.profile_data || {})[key] || "");
+			});
+			return { id: item.id, visitor_id: item.visitor_id, name: visitor.name, changes: item.changes, before: before, created_at: item.created_at };
+		}).filter(Boolean);
+		return Promise.resolve(list);
+	}
+	function decide_change(request, approve) {
+		var done = function () {
+			set_status("「" + request.name + "」 님의 정보 수정 요청을 " + (approve ? "승인해 반영했습니다." : "거절했습니다."));
+			if (!admin_session_is_server()) render_all();
+			render_audit();
+			render_change_requests();
+		};
+		if (admin_session_is_server()) {
+			admin_api("/api/admin/change-requests/" + encodeURIComponent(request.id) + "/" + (approve ? "approve" : "reject"), { method: "POST", body: {} })
+				.then(done, function (error) { set_status(error.message, "error"); });
+			return;
+		}
+		var result = decide_change_request(request.id, approve, "");
+		if (result.status !== "ok") { set_status("이미 처리된 요청입니다. 목록을 새로 고쳤습니다.", "error"); render_change_requests(); return; }
+		done();
+	}
+	function render_change_requests() {
+		var counters = document.querySelectorAll("[data-change-count]");
+		var list = document.getElementById("change_list");
+		if (!list && !counters.length) return;
+		load_change_requests().then(function (requests) {
+			counters.forEach(function (node) { node.textContent = requests.length ? "승인 대기 " + requests.length + "건" : "대기 없음"; });
+			if (!list) return;
+			var count = document.getElementById("change_count");
+			if (count) count.textContent = requests.length ? "승인을 기다리는 요청 " + requests.length + "건" : "기다리는 요청이 없습니다.";
+			list.innerHTML = "";
+			requests.forEach(function (request) {
+				var item = el("li", "admin_list_item");
+				item.appendChild(el("p", "admin_list_title", request.name));
+				Object.keys(request.changes).forEach(function (key) {
+					item.appendChild(el("p", "admin_list_meta", change_field_label(key) + ": " + (request.before[key] || "(비어 있음)") + " → " + (request.changes[key] || "(비움)")));
+				});
+				item.appendChild(el("p", "admin_list_meta", "요청 " + format_datetime_ko(request.created_at)));
+				item.appendChild(make_button("승인", "row_button row_button_accent", request.name + " 정보 수정 승인", function () { decide_change(request, true); }));
+				item.appendChild(make_button("거절", "row_button row_button_danger", request.name + " 정보 수정 거절", function (event) {
+					ask_confirm("「" + request.name + "」 님의 정보 수정 요청을 거절할까요? 식구님 앱에 거절됐다고 보입니다.", "거절하기", event.currentTarget, function () { decide_change(request, false); });
+				}));
+				list.appendChild(item);
+			});
+		}, function (error) {
+			counters.forEach(function (node) { node.textContent = ""; });
+			if (list) set_status(error.message, "error");
+		});
+	}
 })();
 
 // 목적별 카테고리 탭 (명단·행사·통계·돌봄·꾸미기·운영)

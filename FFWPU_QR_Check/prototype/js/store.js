@@ -177,14 +177,113 @@ function mask_phone(phone) {
 	return `${digits.slice(0, 3)}-****-${digits.slice(-4)}`;
 }
 
-function add_audit(action, target_label) {
+/* 감사 로그: 누가(actor_name) 무엇을 했는지 남깁니다. 지정이 없으면 지금 로그인한 관리자 이름을 씁니다.
+   detail에는 바뀐 항목 이름 등만 적고 개인정보 원문은 적지 않습니다. */
+function add_audit(action, target_label, options) {
+	const opts = options || {};
+	let actor = opts.actor_name;
+	if (!actor) {
+		const session = typeof admin_session_get === "function" ? admin_session_get() : null;
+		actor = session && session.admin && session.admin.display_name ? session.admin.display_name : "데모 관리자";
+	}
 	state.audit_logs.unshift({
 		id: `audit_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-		actor_name: "데모 관리자",
+		actor_name: actor,
 		action,
 		target_label,
+		detail: opts.detail || "",
 		created_at: new Date().toISOString(),
 	});
+}
+
+/* ---------- 식구님 본인 정보 수정 요청 (관리자 승인 후 반영) ----------
+   고칠 수 있는 항목은 서버와 같은 허용 목록(소속·구역·축복)만 받습니다.
+   한 식구에 대기 중 요청은 하나: 새로 보내면 앞의 대기 요청은 취소됩니다. */
+const self_editable_profile_keys = ["f_group", "f_zone", "f_blessing"];
+
+function change_requests() {
+	if (!Array.isArray(state.change_requests)) state.change_requests = [];
+	return state.change_requests;
+}
+
+function visitor_profile_current(visitor, key) {
+	const data = visitor.profile_data || {};
+	return String(visitor[key] !== undefined ? visitor[key] : data[key] || "");
+}
+
+function pending_change_for(visitor_id) {
+	return change_requests().find((item) => item.visitor_id === visitor_id && item.status === "pending") || null;
+}
+
+function latest_change_for(visitor_id) {
+	return change_requests().filter((item) => item.visitor_id === visitor_id && item.status !== "canceled")
+		.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0] || null;
+}
+
+function request_profile_change(visitor_id, raw_changes) {
+	const visitor = state.visitors.find((item) => item.id === visitor_id && !item.deleted_at);
+	if (!visitor) return { status: "not_found" };
+	const changes = {};
+	self_editable_profile_keys.forEach((key) => {
+		if (raw_changes[key] === undefined) return;
+		const value = String(raw_changes[key] || "").trim().slice(0, 120);
+		if (value !== visitor_profile_current(visitor, key)) changes[key] = value;
+	});
+	if (!Object.keys(changes).length) return { status: "no_changes" };
+	const now = new Date().toISOString();
+	change_requests().forEach((item) => {
+		if (item.visitor_id === visitor_id && item.status === "pending") { item.status = "canceled"; item.decided_at = now; }
+	});
+	const request = { id: `change_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`, visitor_id, changes, status: "pending", created_at: now };
+	change_requests().push(request);
+	add_audit("visitor.change_request", mask_name_label(visitor.name), { actor_name: "식구 본인", detail: Object.keys(changes).join(", ") });
+	save_state();
+	return { status: "ok", request };
+}
+
+function cancel_profile_change(visitor_id) {
+	const pending = pending_change_for(visitor_id);
+	if (!pending) return false;
+	const visitor = state.visitors.find((item) => item.id === visitor_id);
+	pending.status = "canceled";
+	pending.decided_at = new Date().toISOString();
+	add_audit("visitor.change_cancel", mask_name_label(visitor ? visitor.name : ""), { actor_name: "식구 본인" });
+	save_state();
+	return true;
+}
+
+function decide_change_request(request_id, approve, reason) {
+	const request = change_requests().find((item) => item.id === request_id && item.status === "pending");
+	if (!request) return { status: "not_found" };
+	const visitor = state.visitors.find((item) => item.id === request.visitor_id && !item.deleted_at);
+	if (!visitor) return { status: "not_found" };
+	const now = new Date().toISOString();
+	const session = typeof admin_session_get === "function" ? admin_session_get() : null;
+	request.decided_by_name = session && session.admin ? session.admin.display_name : "데모 관리자";
+	request.decided_at = now;
+	if (approve) {
+		visitor.profile_data = visitor.profile_data || {};
+		Object.keys(request.changes).forEach((key) => {
+			visitor[key] = request.changes[key];
+			visitor.profile_data[key] = request.changes[key];
+		});
+		request.status = "approved";
+		add_audit("visitor.change_approve", mask_name_label(visitor.name), { detail: Object.keys(request.changes).join(", ") });
+	} else {
+		request.status = "rejected";
+		request.reject_reason = String(reason || "").trim().slice(0, 120);
+		add_audit("visitor.change_reject", mask_name_label(visitor.name), { detail: request.reject_reason });
+	}
+	save_state();
+	return { status: "ok", request };
+}
+
+/* 감사 로그에 남기는 이름: 가운데 글자를 가립니다(김민준 → 김*준). */
+function mask_name_label(name) {
+	const text = String(name || "");
+	if (text.length <= 1) return text;
+	if (text.length === 2) return text[0] + "*";
+	return text[0] + "*".repeat(text.length - 2) + text[text.length - 1];
 }
 
 function find_by_token(token) {
