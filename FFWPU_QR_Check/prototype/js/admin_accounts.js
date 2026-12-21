@@ -20,9 +20,8 @@
 		]
 	};
 
-	function set_status(text) {
-		status_node.textContent = "";
-		window.setTimeout(function () { status_node.textContent = text; }, 30);
+	function set_status(text, kind) {
+		write_status(status_node, text, kind);
 	}
 
 	function el(tag, class_name, text) {
@@ -32,7 +31,7 @@
 		return node;
 	}
 
-	function show_error(error) { set_status(error.message || "처리하지 못했습니다."); }
+	function show_error(error) { set_status(error.message || "처리하지 못했습니다.", "error"); }
 
 	// 확인 대화상자 (삭제·초기화처럼 되돌리기 어려운 일)
 	function ask_confirm(text, ok_label, on_ok) {
@@ -71,7 +70,7 @@
 		event.preventDefault();
 		var chosen = [];
 		document.querySelectorAll('input[name="login_method"]:checked').forEach(function (box) { chosen.push(box.value); });
-		if (!chosen.length) { set_status("로그인 방식은 한 가지 이상 골라 주세요."); return; }
+		if (!chosen.length) { set_status("로그인 방식은 한 가지 이상 골라 주세요.", "error"); return; }
 		var label = chosen.map(function (m) { return method_labels[m]; }).join(", ");
 		if (is_demo) {
 			demo_state.methods = chosen;
@@ -209,9 +208,9 @@
 
 	document.getElementById("invite_copy_button").addEventListener("click", function () {
 		var code = document.getElementById("invite_card").dataset.code || "";
-		if (!navigator.clipboard) { set_status("복사를 지원하지 않는 브라우저입니다. 코드를 직접 적어 주세요."); return; }
+		if (!navigator.clipboard) { set_status("복사를 지원하지 않는 브라우저입니다. 코드를 직접 적어 주세요.", "error"); return; }
 		navigator.clipboard.writeText(code).then(function () { set_status("코드를 복사했습니다."); },
-			function () { set_status("복사하지 못했습니다. 코드를 직접 적어 주세요."); });
+			function () { set_status("복사하지 못했습니다. 코드를 직접 적어 주세요.", "error"); });
 	});
 
 	// 계정 추가 -------------------------------------------------------------
@@ -222,8 +221,8 @@
 		var role = (document.querySelector('input[name="account_role"]:checked') || {}).value || "manager";
 		var name = name_input.value.trim();
 		var email = email_input.value.trim().toLowerCase();
-		if (!name) { set_status("이름·직분을 입력해 주세요."); name_input.focus(); return; }
-		if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { set_status("올바른 이메일 주소를 입력해 주세요."); email_input.focus(); return; }
+		if (!name) { set_status("이름·직분을 입력해 주세요.", "error"); name_input.focus(); return; }
+		if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { set_status("올바른 이메일 주소를 입력해 주세요.", "error"); email_input.focus(); return; }
 		var done = function (account, invite) {
 			name_input.value = "";
 			email_input.value = "";

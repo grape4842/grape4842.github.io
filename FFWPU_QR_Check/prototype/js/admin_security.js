@@ -18,9 +18,8 @@
 		passkeys: []
 	};
 
-	function set_status(text) {
-		status_node.textContent = "";
-		window.setTimeout(function () { status_node.textContent = text; }, 30);
+	function set_status(text, kind) {
+		write_status(status_node, text, kind);
 	}
 
 	function el(tag, class_name, text) {
@@ -124,7 +123,7 @@
 		return admin_api("/api/admin/me/security").then(function (data) {
 			info = data;
 			render();
-		}, function (error) { set_status(error.message); });
+		}, function (error) { set_status(error.message, "error"); });
 	}
 
 	// 비밀번호 저장
@@ -133,8 +132,8 @@
 		var current = document.getElementById("current_password");
 		var next = document.getElementById("new_password");
 		var again = document.getElementById("new_password_again");
-		if (next.value.length < 10) { set_status("새 비밀번호는 10자 이상으로 정해 주세요."); next.focus(); return; }
-		if (next.value !== again.value) { set_status("새 비밀번호 두 칸이 서로 다릅니다."); again.focus(); return; }
+		if (next.value.length < 10) { set_status("새 비밀번호는 10자 이상으로 정해 주세요.", "error"); next.focus(); return; }
+		if (next.value !== again.value) { set_status("새 비밀번호 두 칸이 서로 다릅니다.", "error"); again.focus(); return; }
 		var done = function () {
 			current.value = ""; next.value = ""; again.value = "";
 			set_status("비밀번호를 저장했습니다.");
@@ -143,7 +142,7 @@
 		};
 		if (is_demo) { done(); return; }
 		admin_api("/api/admin/me/password", { method: "POST", body: { current_password: current.value, new_password: next.value } })
-			.then(done, function (error) { set_status(error.message); });
+			.then(done, function (error) { set_status(error.message, "error"); });
 	});
 
 	// 패스키 등록
@@ -165,7 +164,7 @@
 			set_status("「" + label + "」 패스키를 등록했습니다. 다음부터 「패스키로 로그인」을 누르세요.");
 			reload();
 		}, function (error) {
-			set_status(error && error.status !== undefined ? error.message : passkey_error_message(error));
+			set_status(error && error.status !== undefined ? error.message : passkey_error_message(error), "error");
 		});
 	});
 
@@ -180,7 +179,7 @@
 		admin_api("/api/admin/me/passkeys/" + encodeURIComponent(passkey.id), { method: "DELETE" }).then(function () {
 			set_status("패스키를 삭제했습니다.");
 			reload();
-		}, function (error) { set_status(error.message); });
+		}, function (error) { set_status(error.message, "error"); });
 	}
 
 	function link_google(credential) {
@@ -193,7 +192,7 @@
 		admin_api("/api/admin/me/google", { method: "POST", body: { credential: credential } }).then(function () {
 			set_status("Google 계정을 연결했습니다.");
 			reload();
-		}, function (error) { set_status(error.message); });
+		}, function (error) { set_status(error.message, "error"); });
 	}
 
 	document.getElementById("google_unlink_button").addEventListener("click", function () {
@@ -204,7 +203,7 @@
 			if (is_demo) { info.google_linked = false; render(); } else reload();
 		};
 		if (is_demo) { done(); return; }
-		admin_api("/api/admin/me/google", { method: "DELETE" }).then(done, function (error) { set_status(error.message); });
+		admin_api("/api/admin/me/google", { method: "DELETE" }).then(done, function (error) { set_status(error.message, "error"); });
 	});
 
 	document.getElementById("security_done_link").addEventListener("click", function (event) {
@@ -212,7 +211,7 @@
 		// 실제 데이터로 넘어가기 전에 명단을 받아 둡니다.
 		event.preventDefault();
 		var href = event.currentTarget.getAttribute("href");
-		admin_load_server_data().then(function () { location.href = href; }, function (error) { set_status(error.message); });
+		admin_load_server_data().then(function () { location.href = href; }, function (error) { set_status(error.message, "error"); });
 	});
 
 	if (is_demo) {

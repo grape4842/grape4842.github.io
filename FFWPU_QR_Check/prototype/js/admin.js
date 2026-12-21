@@ -197,7 +197,7 @@
 		try {
 			aux_storage().setItem(aux_key, JSON.stringify(aux));
 		} catch (error) {
-			set_status("브라우저 저장 공간이 부족해 일부 설정을 저장하지 못했습니다. 로고 이미지를 줄여 주세요.");
+			set_status("브라우저 저장 공간이 부족해 일부 설정을 저장하지 못했습니다. 로고 이미지를 줄여 주세요.", "error");
 		}
 	}
 
@@ -605,7 +605,7 @@
 		event.preventDefault();
 		var values = read_field_values("register");
 		if (!values.name) {
-			set_status("이름을 입력해 주세요.");
+			set_status("이름을 입력해 주세요.", "error");
 			var name_input = document.getElementById("register_name");
 			if (name_input) name_input.focus();
 			return;
@@ -679,7 +679,7 @@
 		if (!visitor) return;
 		var values = read_field_values("edit");
 		if (!values.name) {
-			set_status("이름을 입력해 주세요.");
+			set_status("이름을 입력해 주세요.", "error");
 			return;
 		}
 		var new_status = document.getElementById("edit_status").value;
@@ -1083,11 +1083,11 @@
 		var repeat = document.getElementById("event_repeat").value;
 		var repeat_until = document.getElementById("event_repeat_until").value;
 		if (!name || !date) {
-			set_status("행사 이름과 날짜를 입력해 주세요.");
+			set_status("행사 이름과 날짜를 입력해 주세요.", "error");
 			return;
 		}
 		if (repeat !== "none" && repeat_until && repeat_until < date) {
-			set_status("반복 종료일은 행사 날짜보다 빠를 수 없습니다.");
+			set_status("반복 종료일은 행사 날짜보다 빠를 수 없습니다.", "error");
 			document.getElementById("event_repeat_until").focus();
 			return;
 		}
@@ -1199,7 +1199,7 @@
 		event.preventDefault();
 		var name = document.getElementById("place_name").value.trim();
 		if (!name) {
-			set_status("장소 이름을 입력해 주세요.");
+			set_status("장소 이름을 입력해 주세요.", "error");
 			return;
 		}
 		var data = {
@@ -1271,7 +1271,7 @@
 				var new_label = label_input.value.trim();
 				if (!new_label) {
 					label_input.value = field.label;
-					set_status("항목 이름은 비울 수 없습니다.");
+					set_status("항목 이름은 비울 수 없습니다.", "error");
 					return;
 				}
 				field.label = new_label;
@@ -1390,17 +1390,17 @@
 		var type = document.getElementById("new_field_type").value;
 		var options = document.getElementById("new_field_options").value.trim();
 		if (!label) {
-			set_status("항목 이름을 입력해 주세요.");
+			set_status("항목 이름을 입력해 주세요.", "error");
 			return;
 		}
 		var duplicated = aux.fields.some(function (field) { return field.label === label; });
 		if (duplicated) {
-			set_status("같은 이름의 항목이 이미 있습니다. 다른 이름을 써 주세요.");
+			set_status("같은 이름의 항목이 이미 있습니다. 다른 이름을 써 주세요.", "error");
 			document.getElementById("new_field_label").focus();
 			return;
 		}
 		if (type === "select" && !options) {
-			set_status("목록에서 고르기 항목은 선택지를 쉼표로 구분해 입력해 주세요.");
+			set_status("목록에서 고르기 항목은 선택지를 쉼표로 구분해 입력해 주세요.", "error");
 			document.getElementById("new_field_options").focus();
 			return;
 		}
@@ -1569,7 +1569,7 @@
 		var file = event.target.files && event.target.files[0];
 		if (!file) return;
 		if (file.size > 1024 * 1024) {
-			set_status("로고 이미지는 1MB 이하로 올려 주세요.");
+			set_status("로고 이미지는 1MB 이하로 올려 주세요.", "error");
 			event.target.value = "";
 			return;
 		}
@@ -1582,7 +1582,7 @@
 			set_status("로고 이미지를 불러왔습니다. 저장하기를 눌러야 적용됩니다.");
 		});
 		reader.addEventListener("error", function () {
-			set_status("로고 이미지를 읽지 못했습니다. 다른 파일로 다시 시도해 주세요.");
+			set_status("로고 이미지를 읽지 못했습니다. 다른 파일로 다시 시도해 주세요.", "error");
 		});
 		reader.readAsDataURL(file);
 	});
@@ -1596,7 +1596,7 @@
 	document.getElementById("theme_hex_input").addEventListener("change", function (event) {
 		var value = event.target.value.trim();
 		if (!/^#[0-9A-Fa-f]{6}$/.test(value)) {
-			set_status("색 코드는 #B03A9D처럼 # 뒤에 여섯 자리로 입력해 주세요.");
+			set_status("색 코드는 #B03A9D처럼 # 뒤에 여섯 자리로 입력해 주세요.", "error");
 			event.target.value = branding_draft.theme_hex;
 			return;
 		}
@@ -1608,7 +1608,7 @@
 	document.getElementById("branding_form").addEventListener("submit", function (event) {
 		event.preventDefault();
 		if (branding_draft.logo_type === "custom" && !branding_draft.logo_data_url) {
-			set_status("직접 올린 로고를 쓰려면 먼저 이미지 파일을 골라 주세요.");
+			set_status("직접 올린 로고를 쓰려면 먼저 이미지 파일을 골라 주세요.", "error");
 			document.getElementById("logo_file").focus();
 			return;
 		}
@@ -1885,7 +1885,7 @@
 	function read_image_file(file, max_bytes, callback, options) {
 		if (!file) { callback(""); return; }
 		if (!/^image\//.test(file.type) && !/\.(png|svg|jpe?g|webp|gif)$/i.test(file.name)) {
-			set_status("그림 파일만 올릴 수 있습니다.");
+			set_status("그림 파일만 올릴 수 있습니다.", "error");
 			return;
 		}
 		var reader = new FileReader();
@@ -1893,14 +1893,14 @@
 			var url = String(reader.result || "");
 			if (/svg/i.test(file.type) || /\.svg$/i.test(file.name)) { callback(url); return; }
 			auto_edit_stamp_image(url, function (edited) {
-				if (edited.length > max_bytes * 1.4) { set_status("그림이 너무 큽니다. 더 작은 그림으로 올려 주세요."); return; }
+				if (edited.length > max_bytes * 1.4) { set_status("그림이 너무 큽니다. 더 작은 그림으로 올려 주세요.", "error"); return; }
 				set_status(options && options.wide
 					? "띠 이미지를 가로 비율 그대로 크기를 맞췄습니다."
 					: "도장에 맞게 배경을 지우고 원형으로 잘라 크기를 맞췄습니다.");
 				callback(edited);
 			}, options);
 		});
-		reader.addEventListener("error", function () { set_status("그림을 읽지 못했습니다. 다른 파일로 다시 시도해 주세요."); });
+		reader.addEventListener("error", function () { set_status("그림을 읽지 못했습니다. 다른 파일로 다시 시도해 주세요.", "error"); });
 		reader.readAsDataURL(file);
 	}
 	/* 도장 목록: iOS 설정 앱처럼 한 줄(도장 그림 + 이름 + ›)씩 보여 주고,
@@ -2032,7 +2032,7 @@
 	document.getElementById("stamp_form").addEventListener("submit", function (event) {
 		event.preventDefault();
 		var name = document.getElementById("stamp_name").value.trim();
-		if (!name) { set_status("도장 이름을 입력해 주세요."); return; }
+		if (!name) { set_status("도장 이름을 입력해 주세요.", "error"); return; }
 		var file_input = document.getElementById("stamp_file");
 		var file = file_input.files && file_input.files[0];
 		read_image_file(file, 300 * 1024, function (data_url) {
@@ -2187,7 +2187,7 @@
 	function change_consent(withdraw) {
 		var visitor_id = document.getElementById("consent_visitor").value;
 		var type = document.getElementById("consent_type").value;
-		if (!visitor_id) { set_status("식구를 골라 주세요."); return; }
+		if (!visitor_id) { set_status("식구를 골라 주세요.", "error"); return; }
 		var list = consent_source();
 		if (withdraw) {
 			list.forEach(function (c) {

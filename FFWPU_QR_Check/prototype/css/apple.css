@@ -2724,3 +2724,15 @@ html body main .status_line[data-toast_hidden]:not(:focus) {
 		display: none;
 	}
 }
+/* 오류 문구: 직접 닫을 때까지 남습니다. 빨간 테두리 + 닫기 표시(✕)로 색만으로 알리지 않습니다. */
+html body main .status_line[data-status_kind="error"]:not(:empty) {
+	background: var(--apple_error_bg);
+	color: var(--apple_label);
+	border-color: var(--apple_error);
+}
+html body main .status_line[data-status_kind="error"]:not(:empty)::after {
+	content: " ✕" / "";
+	margin-inline-start: 0.5rem;
+	font-weight: 700;
+	color: var(--apple_error);
+}

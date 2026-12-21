@@ -1360,19 +1360,33 @@ function fill_church_contact() {
 	}
 }
 
-var status_token = 0;
-function set_status(message) {
-	var node = document.querySelector("[data-status]");
-	if (node) {
-		/* 같은 문구를 다시 넣어도 스크린리더가 다시 읽도록 비웠다가 채웁니다. */
-		var token = ++status_token;
-		node.textContent = "";
-		window.setTimeout(function () {
-			if (token === status_token) node.textContent = message;
-		}, 30);
-	} else {
-		announce(message);
+/* 상태 문구 쓰기. kind가 "error"면 직접 닫을 때까지 남습니다(css/apple.css 알림).
+   같은 문구가 또 오면 문구를 비우지 않고 알림을 새로 고치기만 합니다(알림이 늘어나거나 깜박이지 않음).
+   같은 문구여도 낭독기에는 다시 알립니다. */
+var status_tokens = typeof WeakMap === "function" ? new WeakMap() : null;
+function write_status(node, message, kind) {
+	if (!node) return;
+	var kind_text = kind || "";
+	if (node.textContent === message && (node.getAttribute("data-status_kind") || "") === kind_text) {
+		node.dispatchEvent(new CustomEvent("status_refresh"));
+		announce(message, kind_text === "error");
+		return;
 	}
+	/* 스크린리더가 바뀐 문구를 읽도록 비웠다가 채웁니다. */
+	var token = (status_tokens && status_tokens.get(node) || 0) + 1;
+	if (status_tokens) status_tokens.set(node, token);
+	node.textContent = "";
+	window.setTimeout(function () {
+		if (status_tokens && status_tokens.get(node) !== token) return;
+		if (kind_text) node.setAttribute("data-status_kind", kind_text);
+		else node.removeAttribute("data-status_kind");
+		node.textContent = message;
+	}, 30);
+}
+function set_status(message, kind) {
+	var node = document.querySelector("[data-status]");
+	if (node) write_status(node, message, kind);
+	else announce(message, kind === "error");
 }
 
 /* ---------- 스크린리더 라이브 안내(announcer) ----------
@@ -2201,20 +2215,24 @@ function fit_hero_square() {
 	} catch (error) { /* 저장값이 깨져 있으면 기본 브랜드 컬러를 씁니다. */ }
 })();
 
-/* ---------- 상태 문구 알림: 눌러서 닫기 · 10초 뒤 자동 닫기 ----------
-   .status_line은 화면 아래 알림으로 뜹니다(css/apple.css). 문구가 바뀌면 다시 보이고, 낭독기는 role="status"로 읽습니다. */
+/* ---------- 상태 문구 알림: 눌러서(Esc) 닫기 · 일반 문구는 10초 뒤 자동 닫기 ----------
+   .status_line은 화면 아래 알림으로 뜹니다(css/apple.css). 오류(data-status_kind="error")는 직접 닫을 때까지 남습니다.
+   알림은 한 줄 자리뿐이라 같은 문구가 여러 번 와도 늘어나지 않고, 문구가 바뀌면 그 자리에서 바뀝니다. */
 (function () {
 	var hide_delay_ms = 10000;
 	function watch_status_line(node) {
 		var timer = 0;
 		function hide() { node.setAttribute("data-toast_hidden", ""); }
 		function show_again() {
-			node.removeAttribute("data-toast_hidden");
 			window.clearTimeout(timer);
-			if (node.textContent) timer = window.setTimeout(hide, hide_delay_ms);
+			if (!node.textContent) return;
+			node.removeAttribute("data-toast_hidden");
+			if (node.getAttribute("data-status_kind") !== "error") timer = window.setTimeout(hide, hide_delay_ms);
 		}
-		new MutationObserver(show_again).observe(node, { childList: true, characterData: true, subtree: true });
+		new MutationObserver(show_again).observe(node, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ["data-status_kind"] });
+		node.addEventListener("status_refresh", show_again);
 		node.addEventListener("click", hide);
+		document.addEventListener("keydown", function (event) { if (event.key === "Escape" && node.textContent) hide(); });
 		node.setAttribute("title", "누르면 닫힙니다");
 		show_again();
 	}

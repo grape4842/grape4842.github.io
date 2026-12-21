@@ -456,7 +456,7 @@ function admin_notice_readonly() {
 		admin_start_idle_watch();
 		if (/[?&]reason=role/.test(location.search)) {
 			var status = document.querySelector("[data-status]");
-			if (status) status.textContent = "그 화면은 이 계정의 역할로는 열 수 없어 이 화면으로 왔습니다.";
+			if (status) write_status(status, "그 화면은 이 계정의 역할로는 열 수 없어 이 화면으로 왔습니다.", "error");
 		}
 	};
 	if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
