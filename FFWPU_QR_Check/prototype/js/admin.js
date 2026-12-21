@@ -44,6 +44,8 @@
 		"place.create": "장소 추가",
 		"place.update": "장소 수정",
 		"place.delete": "장소 삭제",
+		"place.any_time_on": "예배 시간 외 출석 허용 켬",
+		"place.any_time_off": "예배 시간 외 출석 허용 끔",
 		"field.update": "등록 항목 변경",
 		"branding.update": "로고·테마 저장",
 		"print.create": "인쇄 미리보기 만들기",
@@ -1144,6 +1146,7 @@
 			if (place.title) meta_parts.push("QR 제목: " + place.title);
 			if (place.address) meta_parts.push(place.address);
 			if (place.note) meta_parts.push(place.note);
+			if (place.allow_any_time) meta_parts.push("예외: 예배 시간 외 출석 허용 중");
 			var used = aux.events.filter(function (event_item) { return event_item.place_id === place.id; }).length;
 			meta_parts.push("행사 " + used + "개에서 사용 중");
 			item.appendChild(el("p", "admin_list_meta", meta_parts.join(" · ")));
@@ -1189,6 +1192,7 @@
 		document.getElementById("place_note").value = place.note || "";
 		document.getElementById("place_title").value = place.title || "";
 		document.getElementById("place_notice").value = place.notice || "";
+		document.getElementById("place_any_time").checked = place.allow_any_time === true;
 		document.getElementById("place_form_legend").textContent = "장소 수정";
 		document.getElementById("place_submit_button").textContent = "수정 저장하기";
 		document.getElementById("place_cancel_button").hidden = false;
@@ -1207,19 +1211,23 @@
 			address: document.getElementById("place_address").value.trim(),
 			note: document.getElementById("place_note").value.trim(),
 			title: document.getElementById("place_title").value.trim().slice(0, 60),
-			notice: document.getElementById("place_notice").value.trim().slice(0, 200)
+			notice: document.getElementById("place_notice").value.trim().slice(0, 200),
+			allow_any_time: document.getElementById("place_any_time").checked
 		};
 		if (editing_place_id) {
 			var target = aux.places.find(function (item) { return item.id === editing_place_id; });
+			var was_any_time = !!(target && target.allow_any_time);
 			if (target) {
 				for (var key in data) target[key] = data[key];
 			}
 			log_admin("place.update", name);
+			if (was_any_time !== data.allow_any_time) log_admin(data.allow_any_time ? "place.any_time_on" : "place.any_time_off", name);
 			set_status("「" + name + "」 장소를 수정했습니다.");
 		} else {
 			data.id = "place_" + Date.now();
 			aux.places.push(data);
 			log_admin("place.create", name);
+			if (data.allow_any_time) log_admin("place.any_time_on", name);
 			set_status("「" + name + "」 장소를 추가했습니다.");
 		}
 		save_aux();

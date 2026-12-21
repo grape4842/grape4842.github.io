@@ -290,6 +290,13 @@
 							<textarea id="place_notice" name="place_notice" rows="3" maxlength="200" aria-describedby="place_notice_hint" placeholder="예: 휴대폰 카메라로 이 QR을 찍으면 출석이 됩니다. 어려우시면 안내 봉사자에게 말씀해 주세요."></textarea>
 							<p class="admin_hint" id="place_notice_hint">QR 아래에 나옵니다. 줄바꿈도 그대로 나옵니다. 200자까지.</p>
 						</div>
+						<div class="field settings_switch_row">
+							<label for="place_any_time">
+								<span>예배 시간 외 출석 허용 (예외)</span>
+								<input type="checkbox" id="place_any_time" name="place_any_time" role="switch" aria-describedby="place_any_time_hint">
+							</label>
+							<p class="admin_hint" id="place_any_time_hint">기본은 꺼짐입니다. 켜면 이 장소 QR은 예배 시간이 아니어도 오늘 가장 가까운 예배로 출석 처리됩니다. 행사 연장 등 예외일 때만 켜고, 끝나면 꺼 주세요. 켜고 끈 기록은 감사 로그에 남습니다.</p>
+						</div>
 						<div class="inline_button_row">
 							<button type="submit" class="primary_button" id="place_submit_button">장소 추가하기</button>
 							<button type="button" class="secondary_button" id="place_cancel_button" hidden>수정 취소</button>

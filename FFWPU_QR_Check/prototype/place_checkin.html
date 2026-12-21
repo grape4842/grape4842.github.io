@@ -60,19 +60,14 @@
 				<button type="button" class="btn" id="place_photo_button" data-i18n="pc_photo">사진으로 찍기</button>
 				<input type="file" id="place_photo_input" accept="image/*" capture="environment" hidden aria-label="장소 QR 사진 찍기" data-i18n-aria="pc_photo">
 			</div>
-			<!-- 시연용: 실제 앱에는 없는 영역입니다. 지금이 예배 시간이 아니어도 흐름을 볼 수 있게 합니다. -->
+			<!-- 시연용: 실제 앱에는 없는 영역입니다. 카메라 없이 장소 QR을 찍은 흐름을 봅니다. -->
 			<details class="demo_panel">
 				<summary>시연 · 장소 QR 출석 해 보기</summary>
 				<div class="field">
 					<label for="demo_place">장소</label>
 					<select id="demo_place"></select>
 				</div>
-				<div class="field settings_switch_row">
-					<label>
-						<span>예배 시간이 아니어도 출석으로 처리</span>
-						<input type="checkbox" id="demo_ignore_time">
-					</label>
-				</div>
+				<p class="admin_hint">예배 시간이 아니면 출석되지 않습니다. 예외 허용은 관리자 화면 → 장소 관리에서만 켤 수 있습니다.</p>
 				<div class="pass_actions">
 					<button type="button" class="btn" id="demo_place_scan">이 장소 QR을 찍은 것으로 하기</button>
 				</div>

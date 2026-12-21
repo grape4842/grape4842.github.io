@@ -1,5 +1,5 @@
 /* iOS 기준 화면 점검: iPhone·iPad 프로필의 WebKit(Safari 엔진)으로 엽니다.
-   1) 선택 컨트롤이 iOS 규격인지: 라디오·체크박스 22 × 22, 스위치 51 × 31 (HIG Toggles)
+   1) 선택 컨트롤이 iOS 규격인지: 라디오·체크박스 22 × 22, 스위치 64 × 28 (iOS 26·27 Liquid Glass 스위치)
    2) 터치 영역이 44pt 이상인지 (HIG Accessibility: hit targets)
    3) 가로 스크롤이 생기지 않는지, 스크립트 오류가 없는지
    실행: FFWPU_QR_Check 폴더에서 node prototype/tests/controls-ios-smoke.mjs
@@ -26,7 +26,7 @@ const mime_types = {
 };
 
 const ios_choice = { width: 22, height: 22 };
-const ios_switch = { width: 51, height: 31 };
+const ios_switch = { width: 64, height: 28 };
 
 /* 크기 점검: [화면, 선택자, 기대 크기] */
 const size_cases = [

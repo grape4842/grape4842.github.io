@@ -2970,3 +2970,134 @@ html body .status_chip {
 	--apple_tint_bg: light-dark(color-mix(in srgb, var(--apple_brand) 12%, #FFFFFF), color-mix(in srgb, var(--apple_brand) 50%, #2C2C2E));
 	--apple_accent_fill: light-dark(color-mix(in srgb, var(--apple_brand) 72%, #000000), color-mix(in srgb, var(--apple_brand) 50%, #2C2C2E));
 }
+
+/* ===== 순정 iOS 선택 표시 맞춤 (2026-12-21) =====
+   1) 탭 바(iOS 26·27 Liquid Glass): 선택 탭은 옅은 회색 캡슐 위에 아이콘과 글자만 강조색으로 물듭니다.
+      아이콘은 브랜드(3:1 이상), 글자는 같은 색조에서 7:1을 맞춘 --apple_accent.
+   2) 배경이 채워지는 선택(도장 칩·색 견본·요일): 채움은 진하게, 글자는 흰색.
+   3) 스위치 행 글자: 다른 본문과 같은 기본 글자색(라이트 검정, 다크 흰색)·보통 굵기. */
+html body .menu_link[aria-current="page"] {
+	background: var(--apple_fill);
+	/* 회색 캡슐 위 글자 7:1: 라이트 64% + 검정, 다크 30% + 흰색 */
+	color: light-dark(color-mix(in srgb, var(--apple_brand) 64%, #000000), color-mix(in srgb, var(--apple_brand) 30%, #FFFFFF));
+}
+html body .menu_link[aria-current="page"] .tab_icon {
+	color: var(--apple_mark);
+	fill: currentColor;
+}
+html body .menu_link:not([aria-current="page"]) {
+	color: var(--apple_label);
+}
+html body :is(.stamp_chip, .swatch_item):has(input:checked) {
+	background: var(--apple_accent_fill);
+	border-color: var(--apple_accent_fill);
+	color: #FFFFFF;
+}
+html body :is(.stamp_chip, .swatch_item):has(input:checked) :is(span, strong, small) {
+	color: #FFFFFF;
+}
+html body :is(.settings_switch_row, .field) > label:has(input[type="checkbox"]:not(.scanner_consent input)) {
+	color: var(--apple_label);
+	font-weight: 400;
+}
+html body :is(.settings_switch_row, .field) > label:has(input[type="checkbox"]) > span {
+	color: var(--apple_label);
+}
+
+/* ===== iOS 26·27 컨트롤 모양 (2026-12-21) =====
+   실제 기기와 다르던 점을 맞춥니다.
+   1) 스위치: 트랙 64×28, 손잡이는 원이 아니라 가로 캡슐(38×24). 누르는 영역은 행 전체(56px 이상).
+   2) 뒤로 버튼: 글자 없이 셰브런만 든 44pt 유리 원형 버튼. 이전 화면 이름은 화면 읽기 프로그램용 이름으로 남깁니다.
+   3) 입력 칸·선택 상자·여러 줄 칸: 같은 모서리(12px, 카드 26px 안쪽과 동심), 글자는 보통 굵기.
+   4) 세그먼트 컨트롤: 선택 조각도 캡슐. */
+html body .field input[type="checkbox"]:not(.scanner_consent input),
+html body .settings_switch_row input[type="checkbox"] {
+	width: 4rem;
+	min-width: 4rem;
+	height: 1.75rem;
+	min-height: 1.75rem;
+}
+html body .field input[type="checkbox"]:not(.scanner_consent input)::after,
+html body .settings_switch_row input[type="checkbox"]::after {
+	top: 2px;
+	left: 2px;
+	width: 2.375rem;
+	height: 1.5rem;
+	border-radius: 9999px;
+}
+html body .field input[type="checkbox"]:not(.scanner_consent input):checked::after,
+html body .settings_switch_row input[type="checkbox"]:checked::after,
+html body .field input[type="checkbox"]:not(.scanner_consent input):checked:active::after,
+html body .settings_switch_row input[type="checkbox"]:checked:active::after {
+	transform: translateX(1.375rem);
+}
+html body .field input[type="checkbox"]:not(.scanner_consent input):active::after,
+html body .settings_switch_row input[type="checkbox"]:active::after {
+	width: 2.375rem;
+}
+
+html body .settings_back {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.75rem;
+	min-width: 2.75rem;
+	height: 2.75rem;
+	min-height: 2.75rem;
+	padding: 0;
+	border-radius: 50%;
+	background: var(--apple_fill);
+	color: var(--apple_label);
+	font-size: 0;
+	line-height: 0;
+	box-shadow: 0 0.125rem 0.5rem rgba(0, 0, 0, 0.08);
+}
+html body .settings_back > span {
+	font-size: 0;
+}
+html body .settings_back::before {
+	width: 0.6875rem;
+	height: 0.6875rem;
+	margin: 0 0 0 0.25rem;
+	border: 0;
+	border-left: 3px solid currentColor;
+	border-bottom: 3px solid currentColor;
+	transform: rotate(45deg);
+}
+@media (forced-colors: active) {
+	html body .settings_back {
+		border: 2px solid ButtonText;
+	}
+}
+
+html body main .field :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="hidden"]):not([type="search"]), select, textarea) {
+	border-radius: 0.75rem;
+	font-weight: 400;
+}
+html body .scanner_mode_option {
+	border-radius: 9999px;
+}
+html body main :is(input[type="search"], input[type="text"], input[type="email"], input[type="tel"], input[type="date"], input[type="time"], input[type="password"], input[type="number"]) {
+	font-weight: 400;
+}
+/* 입력 칸 통일: 검색 칸만 브랜드 테두리·굵은 글자, 선택 상자만 분홍 바탕이던 것을 같은 모양으로(초점일 때만 브랜드 링). */
+html body main .field :is(input[type="search"], input[type="text"], input[type="email"], input[type="tel"], input[type="date"], input[type="time"], input[type="password"], input[type="number"], input:not([type]), select, textarea),
+html body main #search_input {
+	border-width: 2px;
+	border-color: var(--apple_control_border);
+	background-color: var(--apple_bg_secondary);
+	font-weight: 400;
+	font-size: 1.0625rem;
+}
+html body main #search_input {
+	min-height: 3.5rem;
+	padding-left: 1.25rem;
+	border-radius: 9999px;
+}
+html body main .field :is(input, select, textarea):focus-visible,
+html body main #search_input:focus-visible {
+	border-color: var(--apple_mark);
+}
+html body main label[for="search_input"] {
+	color: inherit;
+}

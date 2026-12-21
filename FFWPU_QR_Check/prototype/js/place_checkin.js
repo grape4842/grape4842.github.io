@@ -191,8 +191,8 @@
 		if (load_prefs().vibration !== false && navigator.vibrate) navigator.vibrate([60, 40, 60]);
 	}
 
-	/* 장소 출석 처리. ignore_time 은 시연에서만 씁니다(시간이 아니어도 흐름 확인). */
-	function check_in_place(place_id, ignore_time) {
+	/* 장소 출석 처리. 예배 시간 외 출석은 관리자가 장소에 예외(allow_any_time)를 켰을 때만 인정합니다. */
+	function check_in_place(place_id) {
 		var visitor = my_visitor();
 		if (!visitor) { show(t("pc_no_pass"), false); return; }
 		var schedule = load_schedule();
@@ -206,7 +206,7 @@
 			var day = event_open_occurrence(place_events[i], now, place_qr_open_before_min, 0);
 			if (day) target = { event_item: place_events[i], day: day };
 		}
-		if (!target && ignore_time) target = { event_item: place_events[0], day: local_midnight(now) };
+		if (!target && place.allow_any_time === true) target = { event_item: place_events[0], day: local_midnight(now) };
 		if (!target) {
 			var next = null;
 			place_events.forEach(function (item) {
@@ -235,7 +235,7 @@
 		var place_id = parse_place_text(text);
 		if (!place_id) { show(t("pc_not_place"), false); return; }
 		stop_camera();
-		check_in_place(place_id, false);
+		check_in_place(place_id);
 	}
 
 	/* ---------- 카메라 (jsQR, 스캐너 앱과 같은 인식기) ---------- */
@@ -338,7 +338,7 @@
 		var demo_default = (load_schedule().places || []).find(function (place) { return place.id === "place_2"; });
 		if (demo_default) demo_place.value = demo_default.id;
 		document.getElementById("demo_place_scan").addEventListener("click", function () {
-			check_in_place(demo_place.value, document.getElementById("demo_ignore_time").checked);
+			check_in_place(demo_place.value);
 			status_node.scrollIntoView({ block: "center" });
 		});
 	}
