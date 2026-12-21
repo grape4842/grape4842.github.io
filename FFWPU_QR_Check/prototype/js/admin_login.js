@@ -10,9 +10,8 @@
 		role: "이 계정의 역할로는 그 화면을 열 수 없습니다."
 	};
 
-	function set_status(text) {
-		status_node.textContent = "";
-		window.setTimeout(function () { status_node.textContent = text; }, 30);
+	function set_status(text, kind) {
+		write_status(status_node, text, kind);
 	}
 
 	/* 로그인 뒤 갈 화면: 같은 폴더의 .html 파일 이름만 받습니다(다른 사이트로 보내지 않음). */
@@ -39,16 +38,16 @@
 		admin_load_server_data().then(function () {
 			location.replace(next_page(role));
 		}, function (error) {
-			set_status(error.message);
+			set_status(error.message, "error");
 		});
 	}
 
 	function fail(error) {
-		set_status(error.message || "로그인하지 못했습니다.");
+		set_status(error.message || "로그인하지 못했습니다.", "error");
 	}
 
 	var reason = /[?&]reason=([a-z]+)/.exec(location.search);
-	if (reason && reason_messages[reason[1]]) set_status(reason_messages[reason[1]]);
+	if (reason && reason_messages[reason[1]]) set_status(reason_messages[reason[1]], "error");
 
 	// 이미 로그인한 탭이면 바로 보냅니다.
 	var current = admin_session_get();
@@ -69,7 +68,7 @@
 		var email = document.getElementById("login_email");
 		var password = document.getElementById("login_password_input");
 		if (!email.value.trim() || !password.value) {
-			set_status("이메일과 비밀번호를 모두 입력해 주세요.");
+			set_status("이메일과 비밀번호를 모두 입력해 주세요.", "error");
 			(email.value.trim() ? password : email).focus();
 			return;
 		}
@@ -97,7 +96,7 @@
 		var email = document.getElementById("invite_email").value.trim();
 		var code = document.getElementById("invite_code").value.replace(/\s+/g, "").toUpperCase();
 		if (!email || !code) {
-			set_status("이메일과 일회용 코드를 모두 입력해 주세요.");
+			set_status("이메일과 일회용 코드를 모두 입력해 주세요.", "error");
 			return;
 		}
 		admin_api("/api/auth/invite", { method: "POST", body: { email: email, code: code } }).then(after_login, fail);
