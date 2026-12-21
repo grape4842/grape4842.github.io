@@ -237,6 +237,18 @@
 		}, 700);
 	}
 
+	/* 오류 결과 닫기: 카드와 처음 오신 분 등록 버튼, 같은 내용의 알림을 함께 닫습니다. */
+	function close_result() {
+		result.hidden = true;
+		result.textContent = "";
+		result_register_button.hidden = true;
+		var toast = document.querySelector(".status_line[data-status]");
+		if (toast) toast.setAttribute("data-toast_hidden", "");
+	}
+	document.addEventListener("keydown", function (event) {
+		if (event.key === "Escape" && !result.hidden && result.querySelector(".scanner_result_close")) close_result();
+	});
+
 	function show_result(outcome, detail_text) {
 		var messages = {
 			ok: t("welcome_done"),
@@ -260,11 +272,22 @@
 			detail_node.textContent = detail_text;
 			result.appendChild(detail_node);
 		}
+		/* 오류(찾지 못함·오류·서버 오류)는 직접 닫을 때까지 남습니다. 닫기 버튼과 Esc로 닫습니다. */
+		var is_error = kind === "not_found" || kind === "error" || kind === "server_error";
+		if (is_error) {
+			var close_button = document.createElement("button");
+			close_button.type = "button";
+			close_button.className = "secondary_button scanner_result_close";
+			close_button.textContent = t("sc_result_close");
+			close_button.addEventListener("click", close_result);
+			result.appendChild(close_button);
+		}
 		result.dataset.resultKind = kind;
 		result.setAttribute("role", kind === "not_found" || kind === "error" ? "alert" : "status");
 		result.hidden = false;
 		result_register_button.hidden = kind !== "not_found";
-		set_status(headline);
+		/* 오류는 결과 카드(role=alert)가 이미 읽어 주고 화면에 남으므로 같은 문구의 알림은 띄우지 않습니다. */
+		if (!is_error) set_status(headline);
 		play_result_sound(kind);
 		vibrate_result(kind);
 	}
