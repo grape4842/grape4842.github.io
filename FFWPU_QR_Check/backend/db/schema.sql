@@ -180,7 +180,11 @@ create table audit_logs (
   action      varchar(40) not null,  -- visitor.update | visitor.delete | visitor.restore | csv.export | qr.reissue ...
   target_id   uuid,
   detail      jsonb not null default '{}'::jsonb,
-  created_at  timestamptz not null default now()
+  created_at  timestamptz not null default now(),
+  -- 해시 체인(변조 흔적): 바로 앞 기록 id·해시와 이 기록의 해시(HMAC이면 'h1:', SHA-256이면 's1:')
+  prev_id     bigint,
+  prev_hash   text,
+  row_hash    text
 );
 create index audit_logs_org_time_idx on audit_logs (org_id, created_at desc);
 

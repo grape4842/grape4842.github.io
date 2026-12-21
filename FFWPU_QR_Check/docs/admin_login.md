@@ -47,6 +47,28 @@
 - 소유자는 항상 한 명 이상. 내 계정의 역할을 스스로 낮추거나 멈출 수 없습니다.
 - 서버에는 비밀번호 해시(PBKDF2), 패스키 공개키, Google 고유번호(sub), 세션·코드 해시만 저장합니다.
 
+## 보안 강화 (무료 범위, 2026-12-21)
+
+| 위협 | 막는 방법 | 위치 |
+|---|---|---|
+| 비밀번호·코드 대입 봇, 진짜 브라우저처럼 움직이는 AI 에이전트 | Cloudflare Turnstile 사람 확인. 공개 키(`TURNSTILE_SITE_KEY`, wrangler.jsonc)와 비밀 키(`TURNSTILE_SECRET_KEY`, secret)가 **둘 다** 있을 때만 켜지고, 화면은 `GET /api/auth/human-check`로 같은 상태를 받습니다 | `server/src/security.ts` `assert_human`, `prototype/js/human_check.js` |
+| 감사 로그 몰래 고치기·지우기 | 해시 체인(`prev_id`·`prev_hash`·`row_hash`, 마이그레이션 0006). 비밀 키 `AUDIT_CHAIN_KEY`가 있으면 HMAC. 감사 로그 화면의 「기록 무결성 확인」(소유자, `GET /api/admin/audit/verify`) | `server/src/db.ts` `write_audit`·`verify_audit_chain` |
+| 화면이 보낸 값으로 감사 로그 위조·누락 | 교회 설정 저장(`PATCH /api/admin/organization`)은 서버가 바꾸기 전·후를 비교해 항상 `org.update`로 남김 | `server/src/routes/admin.ts` |
+| 다른 사이트 틀 안에 겹쳐 누르게 하기(클릭재킹) | 다른 사이트의 iframe 안이면 화면을 숨기고 맨 위 창으로 다시 엶(GitHub Pages는 응답 헤더를 못 바꿔 스크립트로) | `prototype/js/include.js` 맨 위 |
+| API 응답을 다른 문서·틀에서 쓰기, HTTP 낮추기 | API 응답에 `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`, `Strict-Transport-Security` | `server/src/index.ts` |
+| 개발용 출처가 운영에서 열려 있음 | 운영 `ALLOW_LOCALHOST_DEV=false`, 앱 웹뷰 출처는 `ALLOW_APP_WEBVIEW_ORIGINS`로 분리(지금은 false). 로컬은 `server/.dev.vars`(저장소에 안 올림, 예시는 `.dev.vars.example`) | `server/wrangler.jsonc` |
+| AI 학습용 크롤러 | 사이트 `robots.txt`에서 GPTBot·ClaudeBot·CCBot·Google-Extended 등이 QR 출석 전체를 수집하지 않게 함. API는 User-Agent로도 막음 | `/robots.txt`, `security.ts` |
+
+사람 확인을 요구하는 곳: 비밀번호 로그인, 일회용 코드, 서버 초기 설정, 기기 연결 코드, 식구 본인 등록·찾기·패스 옮기기.
+패스키·Google 로그인은 그 자체가 암호 서명이라 사람 확인을 붙이지 않습니다.
+앞으로 만들 네이티브 앱은 식구 등록·찾기·옮기기 화면에 Turnstile을 웹뷰로 넣거나, App Attest·Play Integrity로 바꿔 붙여야 합니다.
+
+사람 확인 켜기·끄기: Cloudflare 대시보드 › Turnstile에서 위젯(도메인 `grape4842.github.io`, 관리형)을 만들고,
+공개 키는 `wrangler.jsonc`의 `TURNSTILE_SITE_KEY`, 비밀 키는 `npx wrangler secret put TURNSTILE_SECRET_KEY`로 넣은 뒤 배포합니다.
+끌 때는 `TURNSTILE_SITE_KEY`를 비우고 배포하면 화면과 서버가 함께 꺼집니다.
+
+사람이 직접 해 둘 것(무료): Cloudflare·GitHub·Google 계정에 2단계 인증(가능하면 패스키), 소유자 계정은 패스키·Google 로그인 등록.
+
 ## Google 로그인 켜기 (서버 관리자용, 무료)
 
 1. Google Cloud 콘솔 → API 및 서비스 → 사용자 인증 정보 → OAuth 클라이언트 ID 만들기 → 웹 애플리케이션.
@@ -87,6 +109,9 @@
 | 경로 | 설명 |
 |---|---|
 | `GET /api/auth/methods` | 켜진 로그인 방식, Google 클라이언트 ID |
+| `GET /api/auth/human-check` | 사람 확인(Turnstile) 공개 키, 꺼져 있으면 `null` |
+| `POST /api/auth/extend` | 로그인 연장 |
+| `GET /api/admin/audit/verify` | 감사 로그 무결성 확인 (소유자) |
 | `POST /api/auth/login` | 이메일·비밀번호 |
 | `POST /api/auth/passkey/options`, `/verify` | 패스키 로그인 |
 | `POST /api/auth/google` | Google ID 토큰 로그인 (같은 이메일 계정에 처음 한 번 자동 연결) |

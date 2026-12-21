@@ -13,6 +13,7 @@ import {
   type RegistrationResponseJSON,
 } from "@simplewebauthn/server";
 import {
+  ADMIN_SESSION_MINUTES_DEFAULT,
   create_admin_session,
   effective_session_minutes,
   format_session_minutes,
@@ -34,6 +35,7 @@ import {
   record_rate_failure,
   sha256_hex,
   verify_password,
+  assert_human,
 } from "../security";
 import {
   ApiError,
@@ -234,7 +236,7 @@ export async function handle_login_routes(request: Request, env: Env, path: stri
       methods: methods.filter((m) => m !== "google" || google_ready(env, methods)),
       google_client_id: google_ready(env, methods) ? env.GOOGLE_CLIENT_ID : null,
       google_configured: Boolean(env.GOOGLE_CLIENT_ID),
-      idle_minutes: 30,
+      idle_minutes: ADMIN_SESSION_MINUTES_DEFAULT,
     });
   }
 
@@ -247,6 +249,8 @@ export async function handle_login_routes(request: Request, env: Env, path: stri
     const password = typeof body.password === "string" ? body.password : "";
     const rate_key = `login:${client_key}:${email}`;
     await assert_rate_limit(env.DB, rate_key, AUTH_RATE_POLICY);
+    // 비밀번호 대입 봇·AI 자동화 막기: 비밀번호를 맞춰 보기 전에 사람 확인부터 합니다.
+    await assert_human(request, env, body.turnstile_token, "admin_login");
 
     const user = await env.DB.prepare("SELECT * FROM admin_users WHERE email = ? AND disabled_at IS NULL LIMIT 1")
       .bind(email)
@@ -362,6 +366,7 @@ export async function handle_login_routes(request: Request, env: Env, path: stri
     const rate_key = `invite:${client_key}`;
     await assert_rate_limit(env.DB, rate_key, AUTH_RATE_POLICY);
     const body = await read_json_body(request);
+    await assert_human(request, env, body.turnstile_token, "admin_invite");
     const email = clean_text(body.email, 254).toLowerCase();
     const code = clean_text(body.code, 16).toUpperCase().replace(/[^A-Z0-9]/g, "");
     const row = await env.DB.prepare(

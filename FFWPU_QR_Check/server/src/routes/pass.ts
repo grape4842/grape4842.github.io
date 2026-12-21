@@ -27,6 +27,7 @@ import {
   read_json_body,
   record_rate_failure,
   sha256_hex,
+  assert_human,
 } from "../security";
 import { ApiError, SELF_EDITABLE_PROFILE_KEYS, type ChangeRequestRow, type Env, type PlaceRow, type ScheduleRow, type VisitorRow } from "../types";
 
@@ -99,6 +100,7 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
     // 봇이 가짜 등록으로 명단을 채우지 못하게: 같은 곳(교회 와이파이 포함)에서 1시간에 30번까지만 받습니다.
     await count_rate_request(env.DB, `register:${await get_client_key(request, env)}`, REGISTER_RATE_POLICY);
     const body = await read_json_body(request, 16_000);
+    await assert_human(request, env, body.turnstile_token, "pass_register");
     // 함정 칸(website): 사람에게는 보이지 않는 칸이라 값이 있으면 자동 입력 봇입니다.
     if (clean_text(body.website, 200)) {
       throw new ApiError(400, "REGISTER_REJECTED", "등록을 처리하지 못했습니다. 담당자에게 문의해 주세요.");
@@ -198,6 +200,7 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
     await assert_rate_limit(env.DB, rate_key, LOOKUP_RATE_POLICY);
 
     const body = await read_json_body(request);
+    await assert_human(request, env, body.turnstile_token, "pass_lookup");
     const name = normalize_person_name(clean_text(body.name, 80));
     const method = body.method === "birth" ? "birth" : "phone";
     const last_four = clean_text(body.digits, 4).replace(/\D/g, "");
@@ -244,6 +247,7 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
     await assert_rate_limit(env.DB, rate_key, CLAIM_RATE_POLICY);
 
     const body = await read_json_body(request);
+    await assert_human(request, env, body.turnstile_token, "pass_claim");
     const code = clean_text(body.code, 12).toUpperCase();
     if (!code) throw new ApiError(400, "INVALID_CODE", "코드를 입력해 주세요.");
     const code_hash = await sha256_hex(code);

@@ -4,7 +4,7 @@
 		<meta charset="utf-8">
 		<!-- 보안 정책(CSP): eval·인라인 스크립트·외부 스크립트를 막고, 필요한 출처(서버 API, Google 로그인, 글꼴 CDN)만 허용합니다.
 		     출처를 추가하면 모든 화면에서 같이 바꿔야 합니다. -->
-		<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://accounts.google.com/gsi/style; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob: https://grape4842.github.io https://*.googleusercontent.com; connect-src 'self' https://ffwpu-qr-check-api.grape4842.workers.dev wss://ffwpu-qr-check-api.grape4842.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+		<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://accounts.google.com/gsi/style; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob: https://grape4842.github.io https://*.googleusercontent.com; connect-src 'self' https://ffwpu-qr-check-api.grape4842.workers.dev wss://ffwpu-qr-check-api.grape4842.workers.dev https://accounts.google.com/gsi/ https://challenges.cloudflare.com; frame-src https://accounts.google.com/gsi/ https://challenges.cloudflare.com; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 		<meta name="viewport" content="width=device-width, initial-scale=1">
 		<!-- 관리자·현장 화면은 검색엔진에 나오지 않게 합니다. -->
 		<meta name="robots" content="noindex, nofollow">
@@ -53,6 +53,7 @@
 					<input type="password" id="setup_password" name="password" autocomplete="new-password" minlength="10" required aria-describedby="setup_password_hint" placeholder="예: 영문·숫자 포함 10자 이상">
 					<p class="admin_hint" id="setup_password_hint">10자 이상으로 정해 주세요. 이 비밀번호가 대표 관리자 로그인에 쓰입니다.</p>
 				</div>
+				<div id="setup_human_check"></div>
 				<div class="button_row">
 					<button type="submit" class="primary_button" id="setup_submit">대표 관리자로 등록하기</button>
 				</div>
@@ -64,6 +65,7 @@
 		<script src="js/admin_session.js"></script>
 		<script src="js/include.js"></script>
 		<script src="js/common.js"></script>
+		<script src="js/human_check.js"></script>
 		<script src="js/server_setup.js"></script>
 	</body>
 </html>

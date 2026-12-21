@@ -2,6 +2,7 @@ import {
   require_admin,
   require_org,
   serialize_org,
+  verify_audit_chain,
   serialize_visitor,
   visitor_name,
   write_audit,
@@ -88,6 +89,13 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
     });
   }
 
+  /* 감사 로그 무결성 확인(소유자): 해시 체인을 다시 계산해 고쳐지거나 지워진 기록을 찾습니다. */
+  if (request.method === "GET" && path === "/api/admin/audit/verify") {
+    const admin = await require_admin(request, env, ["owner"]);
+    const result = await verify_audit_chain(env.DB, admin.org_id);
+    return Response.json({ ...result, verified_at: new Date().toISOString() });
+  }
+
   if (request.method === "PATCH" && path === "/api/admin/organization") {
     const admin = await require_admin(request, env, ["owner"]);
     const org = await require_org(env.DB);
@@ -142,9 +150,25 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
       )
       .run();
 
-    const audit_action = clean_text(body.audit_action, 40);
-    if (audit_action) {
-      await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, audit_action, name, org.id, clean_text(body.audit_detail, 120));
+    // 감사 로그는 화면이 보낸 값이 아니라 서버가 바꾸기 전·후를 비교해 항상 남깁니다(기록 위조·누락 방지).
+    const before_after: Array<[string, unknown, unknown]> = [
+      ["이름", org.name, name],
+      ["로고", org.logo_url, logo_url],
+      ["테마 색", org.theme_hex, theme_hex],
+      ["대비 배경색", org.accessible_bg_hex, accessible_bg_hex],
+      ["대비 글자색", org.accessible_fg_hex, accessible_fg_hex],
+      ["앱 아이콘", org.app_icon_preset, app_icon_preset],
+      ["환영 문구", org.welcome_template_json, welcome_template_json],
+      ["등록 항목", org.field_schemas_json, field_schemas_json],
+      ["용어", org.terminology_json, terminology_json],
+      ["계절 테마", org.seasonal_themes_json, seasonal_themes_json],
+      ["도장 디자인", org.stamp_designs_json, stamp_designs_json],
+      ["기기당 패스 수", org.max_passes_per_device, max_passes_per_device],
+      ["중복 스캔 간격", org.duplicate_scan_minutes, duplicate_scan_minutes],
+    ];
+    const changed = before_after.filter(([, before, after]) => String(before ?? "") !== String(after ?? "")).map(([label]) => label);
+    if (changed.length) {
+      await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, "org.update", name, org.id, changed.join(", "));
     }
     const updated = await require_org(env.DB);
     return Response.json({ organization: serialize_org(updated) });

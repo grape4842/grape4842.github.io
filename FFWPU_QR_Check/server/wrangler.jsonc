@@ -6,7 +6,13 @@
   "workers_dev": true,
   "vars": {
     "ALLOWED_ORIGINS": "https://grape4842.github.io,https://ffwpu-qr-check.vercel.app",
-    "ALLOW_LOCALHOST_DEV": "true",
+    // 운영 서버에서는 내 컴퓨터(localhost) 개발 화면을 받지 않습니다. 로컬 개발은 .dev.vars에서 켭니다.
+    "ALLOW_LOCALHOST_DEV": "false",
+    // 앱 안 웹 화면(Capacitor·Android WebView) 출처. 그런 앱을 실제로 낼 때만 "true"로 바꿉니다.
+    "ALLOW_APP_WEBVIEW_ORIGINS": "false",
+    // Cloudflare Turnstile(무료 사람 확인) 공개 키. 비밀 키(wrangler secret put TURNSTILE_SECRET_KEY)와
+    // 둘 다 있을 때만 로그인·코드 입력에서 사람 확인을 요구합니다. 비워 두면 꺼집니다.
+    "TURNSTILE_SITE_KEY": "",
     // Google 로그인용 OAuth 클라이언트 ID(공개 값, 비밀 아님). 비워 두면 Google 로그인이 꺼집니다.
     // Google Cloud 프로젝트 ffwpu-qr-check의 웹 클라이언트. 만드는 방법: docs/admin_login.md
     "GOOGLE_CLIENT_ID": "560706139436-dk5vkcmil5ir03g6jvnd86o0h2hmir74.apps.googleusercontent.com",

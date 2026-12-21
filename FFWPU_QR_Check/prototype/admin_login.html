@@ -4,7 +4,7 @@
 		<meta charset="utf-8">
 		<!-- 보안 정책(CSP): eval·인라인 스크립트·외부 스크립트를 막고, 필요한 출처(서버 API, Google 로그인, 글꼴 CDN)만 허용합니다.
 		     출처를 추가하면 모든 화면에서 같이 바꿔야 합니다. -->
-		<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://accounts.google.com/gsi/style; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob: https://grape4842.github.io https://*.googleusercontent.com; connect-src 'self' https://ffwpu-qr-check-api.grape4842.workers.dev wss://ffwpu-qr-check-api.grape4842.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+		<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://accounts.google.com/gsi/style; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob: https://grape4842.github.io https://*.googleusercontent.com; connect-src 'self' https://ffwpu-qr-check-api.grape4842.workers.dev wss://ffwpu-qr-check-api.grape4842.workers.dev https://accounts.google.com/gsi/ https://challenges.cloudflare.com; frame-src https://accounts.google.com/gsi/ https://challenges.cloudflare.com; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 		<meta name="viewport" content="width=device-width, initial-scale=1">
 		<!-- 관리자·현장 화면은 검색엔진에 나오지 않게 합니다. -->
 		<meta name="robots" content="noindex, nofollow">
@@ -67,6 +67,7 @@
 						<label for="login_password_input">비밀번호</label>
 						<input type="password" id="login_password_input" name="password" autocomplete="current-password" required>
 					</div>
+					<div id="login_human_check"></div>
 					<div class="button_row flat_button_row"><button type="submit" class="primary_button">로그인</button></div>
 				</form>
 			</section>
@@ -84,6 +85,7 @@
 						<input type="text" id="invite_code" autocomplete="one-time-code" required autocapitalize="characters" spellcheck="false" maxlength="16" aria-describedby="invite_code_hint">
 						<p class="admin_hint" id="invite_code_hint">영문 대문자와 숫자입니다. 띄어쓰기는 넣지 않아도 됩니다.</p>
 					</div>
+					<div id="invite_human_check"></div>
 					<div class="button_row flat_button_row"><button type="submit" class="secondary_button">코드로 들어오기</button></div>
 				</form>
 			</details>
@@ -94,7 +96,7 @@
 				<div class="button_row flat_button_row"><button type="button" class="secondary_button" id="demo_login_button">시연으로 둘러보기</button></div>
 			</section>
 
-			<p class="admin_hint login_notice">개인정보 보호를 위해 30분 동안 사용하지 않으면 자동으로 로그아웃합니다(2분 전에 알려 드립니다). 로그인은 이 탭에만 남고, 탭이나 브라우저를 닫으면 로그아웃됩니다.</p>
+			<p class="admin_hint login_notice">개인정보 보호를 위해 사용하지 않으면 자동으로 로그아웃합니다. 기본 1시간이고, 계정마다 30분부터 5시간까지 정할 수 있습니다(5분 전에 알려 드리고, 화면 위 「로그인 연장」으로 늘릴 수 있습니다). 로그인은 이 탭에만 남고, 탭이나 브라우저를 닫으면 로그아웃됩니다.</p>
 		</main>
 		<div data-include="footer"></div>
 
@@ -102,6 +104,7 @@
 		<script src="js/admin_session.js"></script>
 		<script src="js/include.js"></script>
 		<script src="js/common.js"></script>
+		<script src="js/human_check.js"></script>
 		<script src="js/admin_login.js"></script>
 	</body>
 </html>

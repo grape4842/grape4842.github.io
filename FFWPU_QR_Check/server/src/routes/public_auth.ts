@@ -20,6 +20,8 @@ import {
   record_rate_failure,
   sha256_hex,
   timing_safe_equal,
+  assert_human,
+  human_check_enabled,
 } from "../security";
 import { ApiError, type Env } from "../types";
 
@@ -71,6 +73,7 @@ export async function handle_public_auth(request: Request, env: Env, path: strin
       throw new ApiError(403, "ALREADY_INITIALIZED", "초기 관리자 설정이 이미 완료되었습니다.");
     }
     const body = await read_json_body(request);
+    await assert_human(request, env, body.turnstile_token, "admin_setup");
     if (env.BOOTSTRAP_SECRET) {
       const provided = request.headers.get("X-Setup-Secret") ?? String(body.setup_secret ?? "");
       if (!timing_safe_equal(provided, env.BOOTSTRAP_SECRET)) {
@@ -177,6 +180,11 @@ export async function handle_public_auth(request: Request, env: Env, path: strin
     return Response.json({ ok: true, session_minutes: admin.session_minutes, idle_expires_at });
   }
 
+  /* 사람 확인(Turnstile) 공개 키: 서버가 사람 확인을 요구할 때만 값이 있습니다. 화면은 이 값으로 확인 칸을 띄웁니다. */
+  if (request.method === "GET" && path === "/api/auth/human-check") {
+    return Response.json({ site_key: human_check_enabled(env) ? env.TURNSTILE_SITE_KEY : null });
+  }
+
   if (request.method === "GET" && path === "/api/auth/me") {
     const admin = await authenticate_admin(request, env);
     if (!admin) throw new ApiError(401, "UNAUTHORIZED", "로그인이 필요합니다.");
@@ -189,6 +197,7 @@ export async function handle_public_auth(request: Request, env: Env, path: strin
     await assert_rate_limit(env.DB, rate_key, PAIR_RATE_POLICY);
 
     const body = await read_json_body(request);
+    await assert_human(request, env, body.turnstile_token, "scanner_pair");
     const code = clean_text(body.code, 12).toUpperCase();
     if (!code) throw new ApiError(400, "INVALID_CODE", "기기 연결 코드를 입력해 주세요.");
     const code_hash = await sha256_hex(code);

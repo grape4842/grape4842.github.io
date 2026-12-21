@@ -4,6 +4,7 @@ import { handle_account_routes, handle_login_routes } from "./routes/admin_auth"
 import { handle_pass } from "./routes/pass";
 import { handle_public_auth } from "./routes/public_auth";
 import { handle_scanner } from "./routes/scanner";
+import { set_audit_chain_key } from "./db";
 import { get_client_key, is_bot_user_agent } from "./security";
 import { ApiError, type Env } from "./types";
 
@@ -16,9 +17,11 @@ function is_origin_allowed(origin: string | null, env: Env): boolean {
     .map((s) => s.trim())
     .filter(Boolean);
   if (list.includes(origin)) return true;
-  if (env.ALLOW_LOCALHOST_DEV === "true") {
-    if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) return true;
-    if (origin === "capacitor://localhost" || origin === "https://appassets.androidplatform.net") return true;
+  // 개발용 내 컴퓨터 주소: 운영에서는 꺼 두고 로컬 개발(.dev.vars)에서만 켭니다.
+  if (env.ALLOW_LOCALHOST_DEV === "true" && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) return true;
+  // 앱 안 웹 화면 출처: 그런 앱을 실제로 낼 때만 켭니다(Swift·Kotlin 네이티브 앱은 출처를 보내지 않아 필요 없음).
+  if (env.ALLOW_APP_WEBVIEW_ORIGINS === "true" && (origin === "capacitor://localhost" || origin === "https://appassets.androidplatform.net")) {
+    return true;
   }
   return false;
 }
@@ -29,6 +32,10 @@ function apply_security_headers(response: Response, origin: string | null, allow
   headers.set("Referrer-Policy", "no-referrer");
   headers.set("X-Frame-Options", "DENY");
   headers.set("Cache-Control", "no-store, private");
+  // API 응답은 화면이 아니므로 어떤 문서·틀 안에서도 실행·표시되지 않게 막고, 항상 HTTPS로만 오게 합니다.
+  headers.set("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
+  headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()");
   if (origin && allowed) {
     headers.set("Access-Control-Allow-Origin", origin);
     headers.set("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS");
@@ -65,6 +72,7 @@ async function block_automated_request(request: Request, env: Env, path: string)
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
+    set_audit_chain_key(env.AUDIT_CHAIN_KEY);
     const origin = request.headers.get("Origin");
     const allowed = is_origin_allowed(origin, env);
 

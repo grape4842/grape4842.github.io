@@ -241,3 +241,77 @@ export function is_bot_user_agent(request: Request): boolean {
   if (!ua.trim()) return true;
   return BOT_USER_AGENT.test(ua);
 }
+
+// ---------------------------------------------------------------------
+// Cloudflare Turnstile (무료 사람 확인)
+// - 공개 키·비밀 키가 둘 다 있을 때만 요구합니다(없으면 그냥 통과).
+// - 화면은 GET /api/auth/human-check 로 공개 키를 받아 같은 상태로 맞춥니다.
+// - 토큰은 한 번만 쓸 수 있어 서버가 Cloudflare에 직접 확인합니다(화면 쪽 확인만으로는 막을 수 없음).
+// ---------------------------------------------------------------------
+const TURNSTILE_VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+/** Cloudflare가 시험용으로 공개한 비밀 키(항상 통과/실패). 이때는 hostname을 검사하지 않습니다. */
+const TURNSTILE_TEST_SECRETS = new Set([
+  "1x0000000000000000000000000000000AA",
+  "2x0000000000000000000000000000000AA",
+  "3x0000000000000000000000000000000AA",
+]);
+
+export interface TurnstileResult {
+  success?: boolean;
+  action?: string;
+  hostname?: string;
+  "error-codes"?: string[];
+}
+
+export function human_check_enabled(env: Env): boolean {
+  return Boolean(env.TURNSTILE_SITE_KEY && env.TURNSTILE_SECRET_KEY);
+}
+
+/** 허용된 화면 주소(ALLOWED_ORIGINS)의 호스트 이름 목록 */
+export function allowed_hostnames(env: Env): string[] {
+  return (env.ALLOWED_ORIGINS ?? "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .map((origin) => {
+      try {
+        return new URL(origin).hostname;
+      } catch {
+        return "";
+      }
+    })
+    .filter(Boolean);
+}
+
+/** Siteverify 응답이 이 요청에 맞는지: 성공 + 같은 동작 이름 + 우리 화면에서 풀었는지 */
+export function turnstile_result_ok(result: TurnstileResult, expected_action: string, hostnames: string[] | null): boolean {
+  if (!result || result.success !== true) return false;
+  if (result.action && result.action !== expected_action) return false;
+  if (hostnames && hostnames.length && (!result.hostname || !hostnames.includes(result.hostname))) return false;
+  return true;
+}
+
+export async function assert_human(request: Request, env: Env, token: unknown, action: string): Promise<void> {
+  if (!human_check_enabled(env)) return;
+  const response = typeof token === "string" ? token.trim() : "";
+  if (!response || response.length > 2048) {
+    throw new ApiError(403, "HUMAN_CHECK_REQUIRED", "사람 확인이 끝난 뒤 다시 눌러 주세요.");
+  }
+  const form = new FormData();
+  form.append("secret", env.TURNSTILE_SECRET_KEY ?? "");
+  form.append("response", response);
+  const ip = request.headers.get("CF-Connecting-IP");
+  if (ip) form.append("remoteip", ip);
+  form.append("idempotency_key", crypto.randomUUID());
+  let result: TurnstileResult;
+  try {
+    const res = await fetch(TURNSTILE_VERIFY_URL, { method: "POST", body: form, signal: AbortSignal.timeout(5000) });
+    result = (await res.json()) as TurnstileResult;
+  } catch {
+    throw new ApiError(503, "HUMAN_CHECK_UNAVAILABLE", "사람 확인 서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.");
+  }
+  const hostnames = TURNSTILE_TEST_SECRETS.has(env.TURNSTILE_SECRET_KEY ?? "") ? null : allowed_hostnames(env);
+  if (!turnstile_result_ok(result, action, hostnames)) {
+    throw new ApiError(403, "HUMAN_CHECK_FAILED", "사람 확인을 통과하지 못했습니다. 확인을 다시 한 뒤 눌러 주세요.");
+  }
+}

@@ -3608,3 +3608,35 @@ html body .account_item .account_name {
 	word-break: keep-all;
 	overflow-wrap: anywhere;
 }
+
+/* 사람 확인(Cloudflare Turnstile) 자리: 서버가 켰을 때만 보입니다(js/human_check.js). */
+body .human_check {
+	margin: 1rem 0 0;
+	max-width: 100%;
+}
+body .human_check:focus-visible {
+	outline: 3px solid var(--apple_focus, var(--apple_accent));
+	outline-offset: 0.25rem;
+	border-radius: 0.75rem;
+}
+body .human_check_label {
+	margin: 0 0 0.5rem;
+	font-weight: 600;
+}
+body .human_check_widget {
+	max-width: 100%;
+	min-height: 4.25rem;
+}
+body .human_check_hint {
+	margin: 0.5rem 0 0;
+}
+/* 감사 로그 무결성 확인 카드 */
+body .audit_verify_card {
+	margin-top: 1.5rem;
+}
+body .audit_verify_card h3 {
+	margin: 0 0 0.5rem;
+}
+body .audit_verify_card #audit_verify_result:empty {
+	display: none;
+}
