@@ -51,7 +51,7 @@ export function serialize_org(row: OrgRow) {
       member_noun: "방문자",
       org_noun: "기관",
     }),
-    seasonal_themes: parse_json<Array<Record<string, unknown>>>(row.seasonal_themes_json, []),
+    theme_palette: parse_json<Array<Record<string, unknown>>>(row.theme_palette_json, []),
     stamp_designs: parse_json<Array<Record<string, unknown>>>(row.stamp_designs_json, []),
     max_passes_per_device: row.max_passes_per_device,
     duplicate_scan_minutes: row.duplicate_scan_minutes,

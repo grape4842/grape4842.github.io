@@ -96,7 +96,6 @@ export async function handle_public_auth(request: Request, env: Env, path: strin
 
     if (!existing_org) {
       const field_schemas = Array.isArray(body.field_schemas) ? body.field_schemas : [];
-      const seasonal_themes = Array.isArray(body.seasonal_themes) ? body.seasonal_themes : [];
       const stamp_designs = Array.isArray(body.stamp_designs) ? body.stamp_designs : [];
       const welcome_template =
         body.welcome_template && typeof body.welcome_template === "object" ? body.welcome_template : {};
@@ -109,8 +108,8 @@ export async function handle_public_auth(request: Request, env: Env, path: strin
       const accessible_fg_hex = clean_hex(body.accessible_fg_hex, "#ffffff");
 
       await env.DB.prepare(
-        `INSERT INTO organizations (id, name, theme_hex, accessible_bg_hex, accessible_fg_hex, welcome_template_json, field_schemas_json, terminology_json, seasonal_themes_json, stamp_designs_json, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO organizations (id, name, theme_hex, accessible_bg_hex, accessible_fg_hex, welcome_template_json, field_schemas_json, terminology_json, stamp_designs_json, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
         .bind(
           org_id,
@@ -121,7 +120,6 @@ export async function handle_public_auth(request: Request, env: Env, path: strin
           JSON.stringify(welcome_template),
           JSON.stringify(field_schemas),
           JSON.stringify(terminology),
-          JSON.stringify(seasonal_themes),
           JSON.stringify(stamp_designs),
           now,
           now,

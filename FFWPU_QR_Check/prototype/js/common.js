@@ -2450,7 +2450,7 @@ function fit_hero_square() {
 var theme_default_hex = "#B03A9D";
 var theme_reference_luminance = 0.1466;
 var theme_storage_suffix = "_theme_hex";
-/* 고르기 쉬운 테마 색(관리자 로고·테마 화면과 식구님 설정 › 테마 색이 함께 씁니다) */
+/* 기본 테마 색 7개: 관리자가 테마 색 목록을 정하지 않았을 때 쓰는 처음 목록입니다(theme_palette_list). */
 var theme_color_presets = [
 	{ key: "theme_name_purple", hex: "#B03A9D" },
 	{ key: "theme_name_navy", hex: "#1B3A6B" },
@@ -2589,14 +2589,58 @@ function save_theme_hex(hex) {
 	apply_theme_color(saved_theme_hex());
 	return value;
 }
-/* 지금 적용된 테마의 표시색(라이트). 계절 띠 등 글자 대비를 따로 계산하는 곳에서 씁니다. */
-function current_theme_brand() {
-	return theme_palette(saved_theme_hex()).light;
+/* ---------- 테마 색 목록: 관리자가 추가·수정·삭제하고, 식구님 설정 › 테마 색이 고르는 후보 ----------
+   항목: { id, name, hex, name_key? } (name_key가 있으면 언어별 이름, 관리자가 이름을 고치면 name만 씀)
+   저장 위치: localStorage "<storage_key>_theme_palette". 서버 연결 시 기관 정보(theme_palette)와 맞춥니다.
+   저장값이 없거나 비어 있으면 기본 색 7개(theme_color_presets)를 씁니다. */
+var theme_palette_suffix = "_theme_palette";
+var theme_palette_max = 12;
+var theme_palette_name_max = 20;
+function default_theme_palette() {
+	return theme_color_presets.map(function (preset) {
+		return { id: preset.key.replace("theme_name_", ""), name: "", name_key: preset.key, hex: preset.hex };
+	});
 }
-/* 계절 띠 색: 따로 고르지 않은 기본값(#B03A9D)이면 테마 색을 따라갑니다. */
-function resolve_band_color(hex) {
-	if (!theme_valid_hex(hex) || hex.toUpperCase() === theme_default_hex) return current_theme_brand();
-	return hex;
+/* 깨졌거나 규칙(최대 12개·#RRGGBB·같은 색 중복 금지·이름 필수)에 맞지 않는 항목은 버립니다. */
+function clean_theme_palette(list) {
+	if (!Array.isArray(list)) return [];
+	var seen = {};
+	var result = [];
+	list.forEach(function (item) {
+		if (!item || result.length >= theme_palette_max || !theme_valid_hex(item.hex)) return;
+		var hex = String(item.hex).toUpperCase();
+		if (seen[hex]) return;
+		var name = String(item.name || "").trim().slice(0, theme_palette_name_max);
+		var name_key = /^theme_name_[a-z]{1,20}$/.test(item.name_key || "") ? item.name_key : "";
+		if (!name && !name_key) return;
+		seen[hex] = true;
+		var id = /^[a-z0-9_-]{1,40}$/.test(item.id || "") ? item.id : "color_" + hex.slice(1).toLowerCase();
+		var cleaned = { id: id, name: name, hex: hex };
+		if (name_key) cleaned.name_key = name_key;
+		result.push(cleaned);
+	});
+	return result;
+}
+function theme_palette_list() {
+	try {
+		var saved = clean_theme_palette(JSON.parse(localStorage.getItem(app_config.storage_key + theme_palette_suffix) || "null"));
+		if (saved.length) return saved;
+	} catch (error) { /* 저장값이 깨져 있으면 기본 목록 */ }
+	return default_theme_palette();
+}
+/* 비운 목록을 저장하면 기본 7개로 돌아갑니다. 저장한(정리된) 목록을 돌려줍니다. */
+function save_theme_palette(list) {
+	var cleaned = clean_theme_palette(list);
+	try {
+		if (cleaned.length) localStorage.setItem(app_config.storage_key + theme_palette_suffix, JSON.stringify(cleaned));
+		else localStorage.removeItem(app_config.storage_key + theme_palette_suffix);
+	} catch (error) {}
+	return cleaned.length ? cleaned : default_theme_palette();
+}
+/* 화면에 보일 색 이름: 관리자가 정한 이름 → 언어별 기본 이름 */
+function theme_palette_label(item) {
+	if (item.name) return item.name;
+	return item.name_key && typeof t === "function" ? t(item.name_key) : item.hex;
 }
 (function apply_saved_theme_color() {
 	apply_theme_color(saved_theme_hex());

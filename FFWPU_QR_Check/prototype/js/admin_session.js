@@ -173,6 +173,8 @@ function admin_load_server_data() {
 		/* 서버 기관 정보의 테마 색을 모든 화면이 읽는 공용 저장값에 맞춥니다. */
 		var org = data && data.organization;
 		if (org && typeof save_theme_hex === "function" && /^#[0-9A-Fa-f]{6}$/.test(org.theme_hex || "")) save_theme_hex(org.theme_hex);
+		/* 관리자가 정한 테마 색 목록도 맞춥니다(빈 목록이면 기본 7개). */
+		if (org && Array.isArray(org.theme_palette) && typeof save_theme_palette === "function") save_theme_palette(org.theme_palette);
 		return data;
 	});
 }

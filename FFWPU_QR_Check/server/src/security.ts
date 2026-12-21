@@ -181,6 +181,44 @@ export function clean_hex(value: unknown, fallback: string): string {
   return HEX_PATTERN.test(raw) ? raw : fallback;
 }
 
+export const THEME_PALETTE_MAX = 12;
+export const THEME_PALETTE_NAME_MAX = 20;
+export interface theme_palette_item {
+  id: string;
+  name: string;
+  hex: string;
+  name_key?: string;
+}
+
+/**
+ * 관리자 테마 색 목록 검증: 배열 최대 12개, 이름 1~20자(필수), #RRGGBB, 같은 색 중복 금지.
+ * 잘못된 값은 조용히 고치지 않고 400으로 돌려보내 화면이 사용자에게 알리게 합니다.
+ */
+export function clean_theme_palette(value: unknown): theme_palette_item[] {
+  if (!Array.isArray(value)) throw new ApiError(400, "INVALID_THEME_PALETTE", "테마 색 목록 형식이 올바르지 않습니다.");
+  if (value.length > THEME_PALETTE_MAX) {
+    throw new ApiError(400, "THEME_PALETTE_TOO_MANY", `테마 색은 ${THEME_PALETTE_MAX}개까지 둘 수 있습니다.`);
+  }
+  const seen_ids = new Set<string>();
+  const seen_hex = new Set<string>();
+  return value.map((raw) => {
+    const item = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+    const hex = clean_hex(item.hex, "");
+    if (!hex) throw new ApiError(400, "INVALID_THEME_HEX", "색 코드는 #B03A9D처럼 # 뒤에 여섯 자리로 입력해 주세요.");
+    if (seen_hex.has(hex)) throw new ApiError(400, "DUPLICATE_THEME_HEX", "같은 색이 목록에 두 번 있습니다.");
+    seen_hex.add(hex);
+    const name = clean_text(item.name, THEME_PALETTE_NAME_MAX);
+    const name_key = typeof item.name_key === "string" && /^theme_name_[a-z]{1,20}$/.test(item.name_key) ? item.name_key : "";
+    if (!name && !name_key) throw new ApiError(400, "THEME_NAME_REQUIRED", "테마 색 이름을 입력해 주세요.");
+    let id = typeof item.id === "string" && /^[a-z0-9_-]{1,40}$/.test(item.id) ? item.id : `color_${hex.slice(1)}`;
+    if (seen_ids.has(id)) id = `color_${hex.slice(1)}`;
+    seen_ids.add(id);
+    const cleaned: theme_palette_item = { id, name, hex: hex.toUpperCase() };
+    if (name_key) cleaned.name_key = name_key;
+    return cleaned;
+  });
+}
+
 /** 로고/도장 이미지 URL 검증: 안전한 data:image/(png|jpeg|webp)만 허용 (SVG 스크립트 및 외부 임의 URL 차단) */
 export function clean_image_data_url(value: unknown, max_bytes = 350_000): string | null {
   if (value === null || value === undefined || value === "") return null;
