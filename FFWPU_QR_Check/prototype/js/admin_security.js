@@ -15,6 +15,7 @@
 		has_password: true,
 		must_change_password: false,
 		google_linked: false,
+		session_minutes: admin_session_limit_minutes(session),
 		passkeys: []
 	};
 
@@ -49,6 +50,8 @@
 		document.getElementById("password_username").value = info.admin.email || "";
 		var name_input = document.getElementById("admin_display_name");
 		if (name_input && document.activeElement !== name_input) name_input.value = info.admin.display_name || "";
+		var minutes_select = document.getElementById("session_minutes_select");
+		if (minutes_select && document.activeElement !== minutes_select) admin_fill_session_select(minutes_select, info.session_minutes);
 
 		if (is_setup) {
 			document.getElementById("security_lead").textContent = has_any_method()
@@ -149,6 +152,31 @@
 			return;
 		}
 		admin_api("/api/admin/me/profile", { method: "PATCH", body: { display_name: next_name } })
+			.then(done, function (error) { set_status(error.message, "error"); });
+	});
+
+	// 자동 로그아웃 시간 저장: 이 탭의 로그인에도 바로 적용하고, 감사 로그에 "이전 → 새 시간"을 남깁니다.
+	document.getElementById("session_minutes_form").addEventListener("submit", function (event) {
+		event.preventDefault();
+		var next_minutes = Number(document.getElementById("session_minutes_select").value);
+		var old_minutes = admin_is_valid_session_minutes(info.session_minutes) ? info.session_minutes : admin_session_minutes_default;
+		if (!admin_is_valid_session_minutes(next_minutes)) { set_status("30분부터 5시간 사이에서 골라 주세요.", "error"); return; }
+		if (next_minutes === old_minutes) { set_status("자동 로그아웃 시간이 그대로입니다."); return; }
+		var done = function () {
+			info.session_minutes = next_minutes;
+			admin_session_set_minutes(next_minutes);
+			set_status("자동 로그아웃 시간을 " + admin_format_minutes(next_minutes) + "(으)로 바꿨습니다. 감사 로그에 남았습니다.");
+			render();
+		};
+		if (is_demo) {
+			if (typeof add_audit === "function") {
+				add_audit("admin.session_minutes", info.admin.display_name, { actor_name: info.admin.display_name, detail: admin_format_minutes(old_minutes) + " → " + admin_format_minutes(next_minutes) });
+				save_state();
+			}
+			done();
+			return;
+		}
+		admin_api("/api/admin/me/session", { method: "PATCH", body: { session_minutes: next_minutes } })
 			.then(done, function (error) { set_status(error.message, "error"); });
 	});
 

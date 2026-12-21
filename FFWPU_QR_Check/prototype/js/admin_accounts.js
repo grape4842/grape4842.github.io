@@ -1,5 +1,5 @@
 // 관리자 계정 (admin_accounts.html, 소유자 전용)
-// 로그인 방식 고르기, 계정 추가(일회용 코드), 역할 바꾸기, 멈추기, 로그인 초기화.
+// 로그인 방식 고르기, 계정 추가(일회용 코드), 역할·자동 로그아웃 시간 바꾸기, 멈추기, 로그인 초기화.
 // 시연 모드에서는 서버에 보내지 않고 화면에서만 흉내 냅니다.
 (function () {
 	var session = admin_session_get();
@@ -14,9 +14,9 @@
 	var demo_state = {
 		methods: ["password", "passkey", "google"],
 		accounts: [
-			{ id: "demo_owner", email: "pastor@example.org", display_name: "교회장", role: "owner", has_password: true, passkey_count: 1, google_linked: false, disabled: false },
-			{ id: "demo_manager", email: "office@example.org", display_name: "김간사", role: "manager", has_password: false, passkey_count: 0, google_linked: true, disabled: false },
-			{ id: "demo_scanner", email: "volunteer@example.org", display_name: "현장 봉사자", role: "scanner", has_password: true, passkey_count: 0, google_linked: false, disabled: false }
+			{ id: "demo_owner", email: "pastor@example.org", display_name: "교회장", role: "owner", has_password: true, passkey_count: 1, google_linked: false, disabled: false, session_minutes: 60 },
+			{ id: "demo_manager", email: "office@example.org", display_name: "김간사", role: "manager", has_password: false, passkey_count: 0, google_linked: true, disabled: false, session_minutes: 120 },
+			{ id: "demo_scanner", email: "volunteer@example.org", display_name: "현장 봉사자", role: "scanner", has_password: true, passkey_count: 0, google_linked: false, disabled: false, session_minutes: 30 }
 		]
 	};
 
@@ -105,9 +105,10 @@
 			item.appendChild(title);
 			item.appendChild(el("p", "admin_hint", account.email));
 			item.appendChild(el("p", "admin_hint", admin_role_label(account.role) + " · " + method_summary(account)
+				+ " · 자동 로그아웃 " + admin_format_minutes(admin_session_limit_minutes({ admin: account }))
 				+ (account.disabled ? " · 멈춤" : "")));
 			if (is_self) {
-				item.appendChild(el("p", "admin_hint", "내 로그인은 「내 로그인 방법」에서 바꿉니다."));
+				item.appendChild(el("p", "admin_hint", "내 로그인과 자동 로그아웃 시간은 「내 로그인 방법」에서 바꿉니다."));
 				list.appendChild(item);
 				return;
 			}
@@ -130,6 +131,25 @@
 			field.appendChild(label);
 			field.appendChild(select);
 			controls.appendChild(field);
+
+			// 자동 로그아웃 시간 (30분 단위, 최대 5시간)
+			var minutes_field = el("div", "field");
+			var minutes_id = "session_minutes_" + account.id;
+			var minutes_label = el("label", "", account.display_name + " 자동 로그아웃 시간");
+			minutes_label.htmlFor = minutes_id;
+			var minutes_select = el("select");
+			minutes_select.id = minutes_id;
+			admin_fill_session_select(minutes_select, account.session_minutes);
+			minutes_select.addEventListener("change", function () {
+				var next_minutes = Number(minutes_select.value);
+				var old_minutes = admin_session_limit_minutes({ admin: account });
+				update_account(account, { session_minutes: next_minutes },
+					account.display_name + " 님의 자동 로그아웃 시간을 " + admin_format_minutes(next_minutes) + "(으)로 바꿨습니다. 감사 로그에 남았습니다.",
+					{ action: "admin.session_minutes", detail: admin_format_minutes(old_minutes) + " → " + admin_format_minutes(next_minutes) });
+			});
+			minutes_field.appendChild(minutes_label);
+			minutes_field.appendChild(minutes_select);
+			controls.appendChild(minutes_field);
 
 			var row = el("div", "button_row flat_button_row");
 			var toggle = el("button", "secondary_button", account.disabled ? "다시 쓰기" : "멈추기");
@@ -160,9 +180,14 @@
 		});
 	}
 
-	function update_account(account, changes, message) {
+	/* audit: 시연 모드에서 감사 로그에 남길 내용 { action, detail } (실제 서버는 서버가 남깁니다) */
+	function update_account(account, changes, message, audit) {
 		if (is_demo) {
 			Object.assign(account, changes);
+			if (audit && typeof add_audit === "function") {
+				add_audit(audit.action, account.display_name, { detail: audit.detail });
+				save_state();
+			}
 			set_status(message + " (시연)");
 			render_accounts();
 			return;

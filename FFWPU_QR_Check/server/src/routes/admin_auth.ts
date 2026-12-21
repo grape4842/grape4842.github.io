@@ -12,7 +12,15 @@ import {
   type AuthenticationResponseJSON,
   type RegistrationResponseJSON,
 } from "@simplewebauthn/server";
-import { create_admin_session, require_admin, require_org, write_audit } from "../db";
+import {
+  create_admin_session,
+  effective_session_minutes,
+  format_session_minutes,
+  is_valid_session_minutes,
+  require_admin,
+  require_org,
+  write_audit,
+} from "../db";
 import { verify_google_id_token } from "../google";
 import {
   assert_rate_limit,
@@ -108,6 +116,14 @@ function clean_password(value: unknown): string {
   return password;
 }
 
+function clean_session_minutes(value: unknown): number {
+  const minutes = typeof value === "string" ? Number(value) : value;
+  if (!is_valid_session_minutes(minutes)) {
+    throw new ApiError(400, "INVALID_SESSION_MINUTES", "자동 로그아웃 시간은 30분부터 5시간까지 30분 단위로 골라 주세요.");
+  }
+  return minutes;
+}
+
 function clean_role(value: unknown): AdminRole {
   if (typeof value === "string" && (ROLES as readonly string[]).includes(value)) return value as AdminRole;
   throw new ApiError(400, "INVALID_ROLE", "역할은 소유자·매니저·스캐너 중에서 골라 주세요.");
@@ -145,6 +161,7 @@ async function session_response(db: D1Database, user: AdminUserRow, extra: Recor
       display_name: user.display_name,
       role: user.role,
       must_change_password: Boolean(user.must_change_password),
+      session_minutes: effective_session_minutes(user.session_minutes),
     },
     ...extra,
   });
@@ -192,6 +209,7 @@ function serialize_account(row: AdminUserRow & { passkeys: number }) {
     google_linked: Boolean(row.google_sub),
     disabled: Boolean(row.disabled_at),
     must_change_password: Boolean(row.must_change_password),
+    session_minutes: effective_session_minutes(row.session_minutes),
     created_at: row.created_at,
   };
 }
@@ -396,6 +414,7 @@ async function handle_me(request: Request, env: Env, path: string): Promise<Resp
       has_password: Boolean(user.password_hash),
       must_change_password: Boolean(user.must_change_password),
       google_linked: Boolean(user.google_sub),
+      session_minutes: effective_session_minutes(user.session_minutes),
       passkeys: passkeys.results.map((p) => ({ ...p, id_hint: p.id.slice(-6) })),
     });
   }
@@ -412,6 +431,21 @@ async function handle_me(request: Request, env: Env, path: string): Promise<Resp
       await write_audit(env.DB, org.id, user.id, display_name, "admin.rename", display_name, user.id, `${user.display_name} → ${display_name}`);
     }
     return Response.json({ ok: true, display_name });
+  }
+
+  /* 내 자동 로그아웃 시간: 30분 단위, 최대 5시간. 감사 로그에 바꾸기 전·후를 남깁니다. */
+  if (request.method === "PATCH" && path === "/api/admin/me/session") {
+    const body = await read_json_body(request);
+    const session_minutes = clean_session_minutes(body.session_minutes);
+    const before = effective_session_minutes(user.session_minutes);
+    if (session_minutes !== before) {
+      await env.DB.prepare("UPDATE admin_users SET session_minutes = ?, updated_at = ? WHERE id = ?")
+        .bind(session_minutes, new Date().toISOString(), user.id)
+        .run();
+      await write_audit(env.DB, org.id, user.id, user.display_name, "admin.session_minutes", user.display_name, user.id,
+        `${format_session_minutes(before)} → ${format_session_minutes(session_minutes)}`);
+    }
+    return Response.json({ ok: true, session_minutes });
   }
 
   if (request.method === "POST" && path === "/api/admin/me/password") {
@@ -600,6 +634,8 @@ async function handle_owner(request: Request, env: Env, path: string): Promise<R
     const role = body.role !== undefined ? clean_role(body.role) : target.role;
     const display_name = body.display_name !== undefined ? clean_text(body.display_name, 60) || target.display_name : target.display_name;
     const disabled = body.disabled !== undefined ? Boolean(body.disabled) : Boolean(target.disabled_at);
+    const session_before = effective_session_minutes(target.session_minutes);
+    const session_minutes = body.session_minutes !== undefined ? clean_session_minutes(body.session_minutes) : session_before;
     if (is_self && (role !== "owner" || disabled)) {
       throw new ApiError(400, "SELF_CHANGE", "내 계정의 역할을 낮추거나 멈출 수 없습니다. 다른 소유자에게 요청해 주세요.");
     }
@@ -609,18 +645,21 @@ async function handle_owner(request: Request, env: Env, path: string): Promise<R
     }
     const now = new Date().toISOString();
     await env.DB.batch([
-      env.DB.prepare("UPDATE admin_users SET role = ?, display_name = ?, disabled_at = ?, updated_at = ? WHERE id = ?").bind(
-        role,
-        display_name,
-        disabled ? target.disabled_at ?? now : null,
-        now,
-        target.id,
-      ),
+      env.DB.prepare(
+        "UPDATE admin_users SET role = ?, display_name = ?, disabled_at = ?, session_minutes = ?, updated_at = ? WHERE id = ?",
+      ).bind(role, display_name, disabled ? target.disabled_at ?? now : null, session_minutes, now, target.id),
       // 역할이 바뀌거나 멈추면 열려 있던 로그인을 끊습니다.
       ...(role !== target.role || disabled ? [env.DB.prepare("DELETE FROM admin_sessions WHERE admin_id = ?").bind(target.id)] : []),
     ]);
-    await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, "admin.update", display_name, target.id,
-      `${role}${disabled ? ",disabled" : ""}`);
+    const account_changed = role !== target.role || display_name !== target.display_name || disabled !== Boolean(target.disabled_at);
+    if (account_changed) {
+      await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, "admin.update", display_name, target.id,
+        `${role}${disabled ? ",disabled" : ""}`);
+    }
+    if (session_minutes !== session_before) {
+      await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, "admin.session_minutes", display_name, target.id,
+        `${format_session_minutes(session_before)} → ${format_session_minutes(session_minutes)}`);
+    }
     return Response.json({ ok: true });
   }
 

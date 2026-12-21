@@ -1728,6 +1728,41 @@ body .session_badge_server {
 body .session_bar_notice {
 	flex-basis: 100%;
 }
+/* 자동 로그아웃까지 남은 시간 + 로그인 연장 버튼: 넓으면 배지 오른쪽, 좁으면 다음 줄 */
+body .session_timer {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem 0.75rem;
+	margin-inline-start: auto;
+}
+body .session_timer_text {
+	margin: 0;
+	color: var(--apple_label);
+	font-size: 1rem;
+	line-height: 1.5;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+body .session_extend_button {
+	min-height: 2.75rem;
+	padding: 0.5rem 1rem;
+	border: 0;
+	border-radius: 9999px;
+	background: var(--apple_tint_bg);
+	color: var(--apple_on_tint);
+	font: inherit;
+	font-size: 1rem;
+	font-weight: 600;
+	line-height: 1.5;
+	cursor: pointer;
+	word-break: keep-all;
+}
+@media (hover: hover) {
+	body .session_extend_button:hover {
+		opacity: 0.85;
+	}
+}
 /* 목록 안의 버튼 줄(로그아웃): 브랜드 색 글자, 가운데 정렬 */
 body .settings_item_button {
 	width: 100%;

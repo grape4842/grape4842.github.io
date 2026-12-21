@@ -1,4 +1,5 @@
 import {
+  ADMIN_SESSION_MINUTES_DEFAULT,
   authenticate_admin,
   get_primary_org,
   require_org,
@@ -152,7 +153,7 @@ export async function handle_public_auth(request: Request, env: Env, path: strin
       {
         token: session_token,
         expires_at,
-        admin: { id: admin_id, org_id, email, display_name, role: "owner" },
+        admin: { id: admin_id, org_id, email, display_name, role: "owner", session_minutes: ADMIN_SESSION_MINUTES_DEFAULT },
       },
       { status: 201 },
     );
@@ -166,6 +167,14 @@ export async function handle_public_auth(request: Request, env: Env, path: strin
       await env.DB.prepare("DELETE FROM admin_sessions WHERE token_hash = ?").bind(await sha256_hex(token)).run();
     }
     return Response.json({ ok: true });
+  }
+
+  /* 로그인 연장: 인증하면서 마지막 사용 시각이 지금으로 바뀌므로, 계정별 시간만큼 다시 늘어납니다. */
+  if (request.method === "POST" && path === "/api/auth/extend") {
+    const admin = await authenticate_admin(request, env);
+    if (!admin) throw new ApiError(401, "UNAUTHORIZED", "로그인이 필요합니다.");
+    const idle_expires_at = new Date(Date.now() + admin.session_minutes * 60_000).toISOString();
+    return Response.json({ ok: true, session_minutes: admin.session_minutes, idle_expires_at });
   }
 
   if (request.method === "GET" && path === "/api/auth/me") {
