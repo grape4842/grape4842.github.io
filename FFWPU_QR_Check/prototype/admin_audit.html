@@ -200,6 +200,12 @@
 						<tbody id="audit_rows"></tbody>
 					</table>
 				</div>
+				<div class="admin_card audit_verify_card" id="audit_verify_card">
+					<h3>기록 무결성 확인</h3>
+					<p class="admin_hint">기록마다 바로 앞 기록의 해시(지문)를 이어 붙여 둡니다. 누군가 중간 기록을 고치거나 지우면 여기서 드러납니다. 실제 서버에서는 소유자만 확인할 수 있습니다.</p>
+					<div class="button_row flat_button_row"><button type="button" class="secondary_button" id="audit_verify_button">기록 무결성 확인</button></div>
+					<p class="admin_hint" id="audit_verify_result"></p>
+				</div>
 			</section>
 
 			<section id="event_section" data-admin-group="event" aria-labelledby="event_title">

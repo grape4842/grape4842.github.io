@@ -61,6 +61,8 @@
 		"visitor.change_reject": "정보 수정 요청 거절",
 		"admin.rename": "관리자 이름 변경",
 		"admin.session_minutes": "자동 로그아웃 시간 변경",
+		"admin.create": "관리자 계정 추가", "admin.update": "관리자 역할·상태 변경", "admin.reset_login": "관리자 로그인 초기화",
+		"org.update": "교회 설정 변경", "org.login_methods": "로그인 방식 변경", "org.setup": "서버 초기 설정",
 		"admin.password_set": "비밀번호 설정", "admin.passkey_add": "패스키 등록", "admin.google_link": "Google 연결"
 	};
 	/* 감사 로그 상세에 적힌 항목 키를 사람이 읽는 이름으로 바꿉니다. */
@@ -850,6 +852,8 @@
 	// 4. 감사 로그 보기 -------------------------------------------------------
 	function audit_group(action) {
 		if (action.indexOf("event.") === 0 || action.indexOf("place.") === 0) return "event";
+		if (action === "org.login_methods" || action === "org.setup") return "account";
+		if (action.indexOf("org.") === 0) return "branding";
 		if (action.indexOf("field.") === 0) return "field";
 		if (action.indexOf("branding.") === 0 || action.indexOf("stamp.") === 0 || action.indexOf("season_band.") === 0 || action.indexOf("icon.") === 0 || action.indexOf("flag.") === 0 || action.indexOf("operation.") === 0 || action === "organization.update") return "branding";
 		if (action.indexOf("print.") === 0) return "print";
@@ -2546,6 +2550,56 @@
 	});
 	document.getElementById("audit_filter").addEventListener("change", render_audit);
 	document.getElementById("audit_search").addEventListener("input", render_audit);
+
+	// 감사 로그 무결성 확인 (소유자, 실제 서버): 기록마다 앞 기록의 해시를 이어 두었으므로
+	// 서버가 다시 계산해 고쳐지거나 지워진 기록을 찾아 줍니다.
+	var audit_verify_kind_labels = {
+		altered: "내용이 바뀜",
+		previous_missing: "바로 앞 기록이 지워짐",
+		previous_mismatch: "바로 앞 기록이 바뀜",
+		key_missing: "서버 비밀 키가 없어 확인 못 함"
+	};
+	function render_audit_verify_card() {
+		var card = document.getElementById("audit_verify_card");
+		if (!card) return;
+		var session = typeof admin_session_get === "function" ? admin_session_get() : null;
+		// 서버 모드에서는 소유자만 확인할 수 있습니다(서버도 소유자만 받습니다).
+		card.hidden = Boolean(session && session.mode === "server" && session.admin.role !== "owner");
+	}
+	function audit_verify_message(result) {
+		if (!result.problems.length) {
+			return "기록 " + result.checked + "건을 확인했습니다. 해시로 이어진 " + result.chained + "건 모두 고치거나 지운 흔적이 없습니다."
+				+ (result.checked > result.chained ? " (해시 기능을 넣기 전 기록 " + (result.checked - result.chained) + "건은 확인 대상이 아닙니다.)" : "");
+		}
+		var list = result.problems.slice(0, 10).map(function (problem) {
+			return "#" + problem.id + " " + (audit_verify_kind_labels[problem.kind] || problem.kind);
+		}).join(", ");
+		return "문제가 있는 기록 " + result.problems.length + "건을 찾았습니다: " + list
+			+ (result.problems.length > 10 ? " 외" : "") + ". 교회장님과 서버 관리자에게 알려 주세요.";
+	}
+	var audit_verify_button = document.getElementById("audit_verify_button");
+	if (audit_verify_button) {
+		render_audit_verify_card();
+		audit_verify_button.addEventListener("click", function () {
+			var result_node = document.getElementById("audit_verify_result");
+			if (typeof admin_session_is_server !== "function" || !admin_session_is_server()) {
+				var demo_text = "시연 데이터는 이 브라우저에만 있어 서버 기록 확인 대상이 아닙니다. 실제 서버에 로그인하면 확인할 수 있습니다.";
+				result_node.textContent = demo_text;
+				set_status(demo_text);
+				return;
+			}
+			audit_verify_button.disabled = true;
+			result_node.textContent = "확인하고 있습니다…";
+			admin_api("/api/admin/audit/verify").then(function (result) {
+				var text = audit_verify_message(result);
+				result_node.textContent = text;
+				set_status(text, result.problems.length ? "error" : "");
+			}, function (error) {
+				result_node.textContent = error.message;
+				set_status(error.message, "error");
+			}).then(function () { audit_verify_button.disabled = false; });
+		});
+	}
 
 	function render_all() {
 		render_roster();

@@ -62,6 +62,10 @@
 		location.replace(match && match[1] !== "admin_login.html" ? match[1] : "admin.html");
 	});
 
+	// 사람 확인(서버가 켰을 때만 보입니다): 비밀번호·일회용 코드 대입 봇을 막습니다.
+	var login_human = human_check_mount(document.getElementById("login_human_check"), "admin_login");
+	var invite_human = human_check_mount(document.getElementById("invite_human_check"), "admin_invite");
+
 	// 비밀번호
 	document.getElementById("login_password").addEventListener("submit", function (event) {
 		event.preventDefault();
@@ -72,9 +76,11 @@
 			(email.value.trim() ? password : email).focus();
 			return;
 		}
-		admin_api("/api/auth/login", { method: "POST", body: { email: email.value.trim(), password: password.value } })
+		if (!login_human.ready_for_submit(set_status)) return;
+		admin_api("/api/auth/login", { method: "POST", body: { email: email.value.trim(), password: password.value, turnstile_token: login_human.token() } })
 			.then(after_login, function (error) {
 				password.value = "";
+				login_human.reset();
 				fail(error);
 			});
 	});
@@ -99,7 +105,12 @@
 			set_status("이메일과 일회용 코드를 모두 입력해 주세요.", "error");
 			return;
 		}
-		admin_api("/api/auth/invite", { method: "POST", body: { email: email, code: code } }).then(after_login, fail);
+		if (!invite_human.ready_for_submit(set_status)) return;
+		admin_api("/api/auth/invite", { method: "POST", body: { email: email, code: code, turnstile_token: invite_human.token() } })
+			.then(after_login, function (error) {
+				invite_human.reset();
+				fail(error);
+			});
 	});
 
 	// 교회가 켜 둔 방식만 보여 줍니다.

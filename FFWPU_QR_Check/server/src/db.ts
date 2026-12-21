@@ -241,6 +241,89 @@ export async function require_visitor_device(request: Request, env: Env): Promis
   };
 }
 
+// ---------------------------------------------------------------------
+// 감사 로그 해시 체인 (변조 흔적 남기기)
+// - 새 기록마다 바로 앞 기록의 id·해시를 함께 적고, 자기 내용 + 앞 해시로 새 해시를 만듭니다.
+// - 중간 기록을 고치면 그 기록의 해시가, 지우면 뒤 기록이 가리키는 앞 기록이 맞지 않게 됩니다.
+// - 비밀 키(AUDIT_CHAIN_KEY)가 있으면 HMAC으로 만들어, DB만 손댄 사람은 해시를 다시 계산할 수 없습니다.
+// - 해시 앞의 "h1:"(HMAC) / "s1:"(SHA-256)로 만든 방식을 구분합니다.
+// ---------------------------------------------------------------------
+let audit_chain_key: string | undefined;
+
+/** 요청마다 index.ts가 서버 비밀 키를 알려 줍니다. */
+export function set_audit_chain_key(key: string | undefined): void {
+  audit_chain_key = key || undefined;
+}
+
+export interface AuditChainRow {
+  id: number;
+  org_id: string;
+  actor_id: string | null;
+  actor_name: string;
+  action: string;
+  target_label: string;
+  target_id: string | null;
+  detail: string;
+  created_at: string;
+  prev_id: number | null;
+  prev_hash: string | null;
+  row_hash: string | null;
+}
+
+export function audit_row_payload(row: Omit<AuditChainRow, "id" | "row_hash">): string {
+  return JSON.stringify([
+    row.org_id,
+    row.actor_id,
+    row.actor_name,
+    row.action,
+    row.target_label,
+    row.target_id,
+    row.detail,
+    row.created_at,
+    row.prev_id,
+    row.prev_hash ?? "",
+  ]);
+}
+
+async function hmac_sha256_hex(key: string, text: string): Promise<string> {
+  const crypto_key = await crypto.subtle.importKey("raw", new TextEncoder().encode(key), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const signature = await crypto.subtle.sign("HMAC", crypto_key, new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(signature), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** key가 있으면 "h1:" + HMAC, 없으면 "s1:" + SHA-256 */
+export async function compute_audit_hash(payload: string, key: string | undefined): Promise<string> {
+  return key ? `h1:${await hmac_sha256_hex(key, payload)}` : `s1:${await sha256_hex(payload)}`;
+}
+
+export interface AuditChainProblem {
+  id: number;
+  kind: "altered" | "previous_missing" | "previous_mismatch" | "key_missing";
+}
+
+/** 기록 목록(id 오름차순)을 검사해 문제 목록을 돌려줍니다. 체인 이전(해시 없는) 기록은 건너뜁니다. */
+export async function find_audit_chain_problems(rows: AuditChainRow[], key: string | undefined): Promise<AuditChainProblem[]> {
+  const by_id = new Map<number, AuditChainRow>();
+  rows.forEach((row) => by_id.set(row.id, row));
+  const problems: AuditChainProblem[] = [];
+  for (const row of rows) {
+    if (!row.row_hash) continue;
+    const uses_key = row.row_hash.startsWith("h1:");
+    if (uses_key && !key) {
+      problems.push({ id: row.id, kind: "key_missing" });
+      continue;
+    }
+    const expected = await compute_audit_hash(audit_row_payload(row), uses_key ? key : undefined);
+    if (expected !== row.row_hash) problems.push({ id: row.id, kind: "altered" });
+    if (row.prev_id !== null && row.prev_id !== undefined) {
+      const prev = by_id.get(row.prev_id);
+      if (!prev) problems.push({ id: row.id, kind: "previous_missing" });
+      else if ((prev.row_hash ?? "") !== (row.prev_hash ?? "")) problems.push({ id: row.id, kind: "previous_mismatch" });
+    }
+  }
+  return problems;
+}
+
 export async function write_audit(
   db: D1Database,
   org_id: string,
@@ -251,12 +334,47 @@ export async function write_audit(
   target_id: string | null = null,
   detail = "",
 ): Promise<void> {
+  const last = await db
+    .prepare("SELECT id, row_hash FROM audit_logs WHERE org_id = ? ORDER BY id DESC LIMIT 1")
+    .bind(org_id)
+    .first<{ id: number; row_hash: string | null }>();
+  const row = {
+    org_id,
+    actor_id,
+    actor_name: clean_text(actor_name, 60),
+    action: clean_text(action, 40),
+    target_label: clean_text(target_label, 80),
+    target_id,
+    detail: clean_text(detail, 200),
+    created_at: new Date().toISOString(),
+    prev_id: last?.id ?? null,
+    prev_hash: last?.row_hash ?? "",
+  };
+  const row_hash = await compute_audit_hash(audit_row_payload(row), audit_chain_key);
   await db
     .prepare(
-      "INSERT INTO audit_logs (org_id, actor_id, actor_name, action, target_label, target_id, detail, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+      "INSERT INTO audit_logs (org_id, actor_id, actor_name, action, target_label, target_id, detail, created_at, prev_id, prev_hash, row_hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
     )
-    .bind(org_id, actor_id, clean_text(actor_name, 60), clean_text(action, 40), clean_text(target_label, 80), target_id, clean_text(detail, 200), new Date().toISOString())
+    .bind(row.org_id, row.actor_id, row.actor_name, row.action, row.target_label, row.target_id, row.detail, row.created_at, row.prev_id, row.prev_hash, row_hash)
     .run();
+}
+
+/** 이 기관의 감사 로그 전체를 검사합니다(소유자 화면의 「기록 무결성 확인」). */
+export async function verify_audit_chain(db: D1Database, org_id: string): Promise<{
+  checked: number;
+  chained: number;
+  problems: AuditChainProblem[];
+  keyed: boolean;
+}> {
+  const rows = await db
+    .prepare(
+      "SELECT id, org_id, actor_id, actor_name, action, target_label, target_id, detail, created_at, prev_id, prev_hash, row_hash FROM audit_logs WHERE org_id = ? ORDER BY id ASC LIMIT 50000",
+    )
+    .bind(org_id)
+    .all<AuditChainRow>();
+  const list = rows.results;
+  const problems = await find_audit_chain_problems(list, audit_chain_key);
+  return { checked: list.length, chained: list.filter((r) => r.row_hash).length, problems, keyed: Boolean(audit_chain_key) };
 }
 
 export async function create_visitor_device_binding(

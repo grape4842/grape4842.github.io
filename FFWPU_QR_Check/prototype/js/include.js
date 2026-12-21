@@ -14,6 +14,19 @@
 // 주의: data-i18n, data-page, data-org-name 속성은 지우지 마세요.
 //       data-page 는 현재 페이지 표시(aria-current)에 쓰입니다.
 
+// 틀(iframe) 막기 ------------------------------------------------------------
+// 다른 사이트가 이 화면을 투명한 틀 안에 겹쳐 놓고 누르게 하는 속임수(클릭재킹)를 막습니다.
+// GitHub Pages는 X-Frame-Options·frame-ancestors 같은 응답 헤더를 바꿀 수 없어 스크립트로 막습니다.
+// 다른 사이트의 틀 안이면 화면을 숨기고, 이 페이지를 맨 위 창으로 다시 엽니다. 같은 사이트 안의 틀은 허용합니다.
+(function guard_against_framing() {
+	if (window.top === window.self) return;
+	var same_site = false;
+	try { same_site = window.top.location.origin === window.location.origin; } catch (error) { same_site = false; }
+	if (same_site) return;
+	document.documentElement.style.visibility = "hidden";
+	try { window.top.location.replace(window.location.href); } catch (error) { /* 막힌 틀(sandbox)이면 숨긴 채로 둡니다 */ }
+})();
+
 // 공통 헤더와 메뉴 ------------------------------------------------------------
 // iOS 내비게이션 바처럼 얇은 막대에 기관 이름만 둡니다. 큰 제목은 각 페이지 <h1>입니다.
 // 서버 연결 상태(.demo_badge)는 화면이 아니라 설정 > 시연 메뉴(settings.html)와
