@@ -70,47 +70,6 @@
 		return { html: stamp_img(stamp.logo_id || stamp.shape), name: stamp.name || "" };
 	}
 
-	/* 계절 테마 띠: 관리자가 저장한 season_band를 패스 상단에 표시합니다. */
-	var season_band_cache = null;
-	function render_season_band() {
-		var node = document.getElementById("season_band");
-		if (!node) return;
-		var band = load_admin_aux().season_band;
-		var cache_key = JSON.stringify(band || null);
-		if (cache_key === season_band_cache) return;
-		season_band_cache = cache_key;
-		/* 교회 이름은 위 헤더에 이미 있으므로, 관리자가 띠 문구나 그림을 직접 넣었을 때만 띠를 보입니다. */
-		if (!band || (!band.text && !band.image_url)) {
-			node.hidden = true;
-			node.innerHTML = "";
-			return;
-		}
-		var color = resolve_band_color(band.color_hex);
-		node.style.background = color;
-		node.style.color = typeof accessible_theme === "function"
-			? accessible_theme(color).foreground_hex : "#FFFFFF";
-		var html = "";
-		if (band.image_url) {
-			html += '<img class="season_band_image" src="' + esc_attr(band.image_url) + '" alt="">';
-		} else if (band.illustration && band.illustration !== "none") {
-			var c = /^#[0-9A-Fa-f]{6}$/.test(band.illustration_color || "") ? band.illustration_color : "#FFFFFF";
-			var art = {
-				hills: '<ellipse cx="60" cy="105" rx="90" ry="45" fill="' + c + '" opacity="0.55"/><ellipse cx="260" cy="110" rx="110" ry="50" fill="' + c + '" opacity="0.4"/>',
-				blossom: '<g fill="' + c + '"><circle cx="40" cy="30" r="12"/><circle cx="90" cy="55" r="9"/><circle cx="280" cy="35" r="12"/><circle cx="240" cy="65" r="8"/></g>',
-				leaves: '<g fill="' + c + '"><ellipse cx="45" cy="35" rx="16" ry="8" transform="rotate(-30 45 35)"/><ellipse cx="275" cy="45" rx="16" ry="8" transform="rotate(25 275 45)"/><ellipse cx="120" cy="75" rx="14" ry="7" transform="rotate(-15 120 75)"/></g>',
-				snow: '<g fill="' + c + '"><circle cx="40" cy="25" r="6"/><circle cx="110" cy="50" r="5"/><circle cx="210" cy="30" r="6"/><circle cx="290" cy="60" r="5"/><ellipse cx="160" cy="112" rx="190" ry="28" opacity="0.6"/></g>',
-				stars: '<g fill="' + c + '"><polygon points="45,15 50,30 65,30 53,39 57,54 45,45 33,54 37,39 25,30 40,30"/><polygon points="275,20 279,32 292,32 282,40 285,52 275,44 265,52 268,40 258,32 271,32"/></g>'
-			};
-			if (art[band.illustration]) {
-				html += '<span class="season_band_art" aria-hidden="true"><svg viewBox="0 0 320 110" preserveAspectRatio="none" focusable="false">'
-					+ art[band.illustration] + "</svg></span>";
-			}
-		}
-		if (band.text) html += '<p class="season_band_text">' + esc_attr(band.text) + "</p>";
-		node.innerHTML = html;
-		node.hidden = false;
-	}
-
 	// 실제 출석 기록(logs, 취소 제외)과 데모 누적 횟수를 합쳐 출석한 날짜를 만듭니다.
 	// 날짜마다 그날 찍힌 도장(행사 도장 우선, 없으면 고른 도장)을 함께 돌려줍니다.
 	function attended_dates(visitor) {
@@ -230,7 +189,6 @@
 		if (document.getElementById("pass_meta")) document.getElementById("pass_meta").textContent = t("attendance_count", { count: visitor.attendance_count })
 			+ (group_label ? " · " + group_label : "")
 			+ (blessing_label ? " · " + blessing_label : "");
-		render_season_band();
 		render_calendar(visitor);
 		render_profile(visitor);
 		render_change_state(visitor);

@@ -310,6 +310,38 @@
 	outline-offset: 2px;
 }
 
+/* 테마 색 목록(관리자 추가·수정·삭제): 줄마다 견본 + 번호·이름 제목 */
+.theme_palette_list {
+	margin-bottom: 1rem;
+}
+.theme_palette_row fieldset {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	min-width: 0;
+}
+.theme_palette_legend {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.75rem;
+	margin-bottom: 0.75rem;
+	font-size: 1.25rem;
+	font-weight: 700;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+.theme_palette_legend .swatch_color {
+	flex: none;
+}
+/* 이름은 한 줄 전체, 색 고르기·색 코드는 넓이가 되면 나란히(좁거나 확대하면 1열) */
+html body .theme_palette_fields {
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+}
+html body .theme_palette_fields .field:first-child {
+	grid-column: 1 / -1;
+}
+
 /* 로고·테마 미리보기 */
 .branding_preview {
 	border: 2px solid var(--placeholder);
@@ -335,13 +367,6 @@
 	object-fit: contain;
 }
 
-.preview_season {
-	padding: 0.25rem 0.75rem;
-	border: 2px solid var(--placeholder);
-	border-radius: var(--qr_chip_radius);
-	background: var(--qr_card_bg);
-	font-size: 1rem;
-}
 
 .preview_actions {
 	display: flex;
@@ -587,22 +612,18 @@
 .admin_tabs [aria-selected="true"] { background: var(--qr_theme_strong); color: var(--pure_white); }
 [data-admin-group][hidden] { display: none; }
 
-/* 도장·계절 띠·앱 아이콘·국기 */
+/* 도장·앱 아이콘·국기 */
 .stamp_head { display: flex; align-items: center; gap: 1rem; }
 .stamp_preview { display: inline-flex; flex: none; width: 3.5rem; height: 3.5rem; align-items: center; justify-content: center; }
 .stamp_preview_image { width: 3.5rem; height: 3.5rem; object-fit: contain; border-radius: 50%; }
 .event_stamp_field { margin: 0.5rem 0; }
 .event_stamp_field select { width: 100%; min-height: 2.75rem; }
-.season_band_preview { position: relative; overflow: hidden; min-height: 7rem; border-radius: var(--qr_card_radius); display: flex; align-items: center; padding: 1.25rem; }
-.season_band_art, .season_band_art svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.season_band_image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.season_band_text { position: relative; margin: 0; font-size: 1.5rem; font-weight: 700; overflow-wrap: anywhere; }
 .app_icon_preview { display: inline-flex; width: 4.5rem; height: 4.5rem; align-items: center; justify-content: center; flex: none; background: var(--qr_theme_strong); color: var(--pure_white); border: 2px solid var(--placeholder); font-weight: 900; font-size: 1.5rem; }
 .app_icon_rounded { border-radius: 22%; }
 .app_icon_circle { border-radius: 50%; }
 .app_icon_square { border-radius: 0; }
 @media (forced-colors: active) {
-	.app_icon_preview, .season_band_preview { border: 2px solid ButtonText; }
+	.app_icon_preview { border: 2px solid ButtonText; }
 }
 
 /* ===== 2026-12-19 출석 관리 레이아웃 리메이크 =====

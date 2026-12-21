@@ -583,48 +583,6 @@ html[data-font-large="true"] .settings_item {
 	}
 }
 
-/* 계절 테마 띠: 패스 카드 상단을 가로로 채우는 띠(관리자 season_band) */
-.season_band {
-	position: relative;
-	overflow: hidden;
-	margin: 0 -1.5rem 1rem;
-	min-height: 4.5rem;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-}
-.season_band[hidden] {
-	display: none;
-}
-.season_band_image {
-	position: absolute;
-	inset: 0;
-	width: 100%;
-	height: 100%;
-	object-fit: cover;
-}
-.season_band_art,
-.season_band_art svg {
-	position: absolute;
-	inset: 0;
-	width: 100%;
-	height: 100%;
-}
-.season_band_text {
-	position: relative;
-	margin: 0;
-	padding: 1rem 1.5rem;
-	font-size: 1.25rem;
-	font-weight: 700;
-	overflow-wrap: anywhere;
-}
-/* 띠 이미지 위 글자는 어두운 바탕을 깔아 대비를 지킵니다. */
-.season_band:has(.season_band_image) .season_band_text {
-	background: rgb(0 0 0 / 0.55);
-	color: #FFFFFF;
-	border-radius: var(--qr_chip_radius);
-}
-
 /* 행사 도장 이미지: 달력 칸 안에서 비율 그대로 보여 줍니다. */
 .calendar_day_attended .stamp_mark_image {
 	width: 2.25rem;

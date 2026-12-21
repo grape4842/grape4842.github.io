@@ -235,7 +235,7 @@
 		var code_input = document.getElementById("theme_color_code");
 		var theme_status = document.querySelector("[data-status]");
 		var choices = [{ value: "", label: t("theme_color_church"), hex: church_theme_hex() }].concat(
-			theme_color_presets.map(function (preset) { return { value: preset.hex, label: t(preset.key), hex: preset.hex }; }));
+			theme_palette_list().map(function (item) { return { value: item.hex, label: theme_palette_label(item), hex: item.hex }; }));
 		choices.forEach(function (choice, index) {
 			var label = document.createElement("label");
 			label.className = "settings_option theme_color_option";

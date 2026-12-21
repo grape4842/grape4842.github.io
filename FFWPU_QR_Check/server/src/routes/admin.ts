@@ -10,6 +10,7 @@ import {
 import {
   clean_birth_date,
   clean_hex,
+  clean_theme_palette,
   clean_image_data_url,
   clean_locale,
   clean_phone,
@@ -112,8 +113,9 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
       body.welcome_template !== undefined ? JSON.stringify(body.welcome_template) : org.welcome_template_json;
     const field_schemas_json = body.field_schemas !== undefined ? JSON.stringify(body.field_schemas) : org.field_schemas_json;
     const terminology_json = body.terminology !== undefined ? JSON.stringify(body.terminology) : org.terminology_json;
-    const seasonal_themes_json =
-      body.seasonal_themes !== undefined ? JSON.stringify(body.seasonal_themes) : org.seasonal_themes_json;
+    // 계절 테마는 기능을 없앴으므로 화면이 보내도 받지 않습니다(예전 값은 열에 그대로 둡니다).
+    const theme_palette_json =
+      body.theme_palette !== undefined ? JSON.stringify(clean_theme_palette(body.theme_palette)) : (org.theme_palette_json ?? "[]");
     const stamp_designs_json = body.stamp_designs !== undefined ? JSON.stringify(body.stamp_designs) : org.stamp_designs_json;
     const max_passes_per_device =
       body.max_passes_per_device !== undefined
@@ -127,7 +129,7 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
     await env.DB.prepare(
       `UPDATE organizations
        SET name = ?, logo_url = ?, theme_hex = ?, accessible_bg_hex = ?, accessible_fg_hex = ?, app_icon_preset = ?,
-           welcome_template_json = ?, field_schemas_json = ?, terminology_json = ?, seasonal_themes_json = ?, stamp_designs_json = ?,
+           welcome_template_json = ?, field_schemas_json = ?, terminology_json = ?, theme_palette_json = ?, stamp_designs_json = ?,
            max_passes_per_device = ?, duplicate_scan_minutes = ?, updated_at = ?
        WHERE id = ?`,
     )
@@ -141,7 +143,7 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
         welcome_template_json,
         field_schemas_json,
         terminology_json,
-        seasonal_themes_json,
+        theme_palette_json,
         stamp_designs_json,
         max_passes_per_device,
         duplicate_scan_minutes,
@@ -161,7 +163,7 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
       ["환영 문구", org.welcome_template_json, welcome_template_json],
       ["등록 항목", org.field_schemas_json, field_schemas_json],
       ["용어", org.terminology_json, terminology_json],
-      ["계절 테마", org.seasonal_themes_json, seasonal_themes_json],
+      ["테마 색 목록", org.theme_palette_json ?? "[]", theme_palette_json],
       ["도장 디자인", org.stamp_designs_json, stamp_designs_json],
       ["기기당 패스 수", org.max_passes_per_device, max_passes_per_device],
       ["중복 스캔 간격", org.duplicate_scan_minutes, duplicate_scan_minutes],

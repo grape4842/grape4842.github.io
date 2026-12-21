@@ -114,7 +114,10 @@ export interface OrgRow {
   welcome_template_json: string;
   field_schemas_json: string;
   terminology_json: string;
+  /** 계절 테마: 기능을 없앴고 예전 값 보존용으로만 남겨 둔 열 */
   seasonal_themes_json: string;
+  /** 관리자 테마 색 목록(JSON, 0007) */
+  theme_palette_json?: string;
   stamp_designs_json: string;
   max_passes_per_device: number;
   duplicate_scan_minutes: number;
