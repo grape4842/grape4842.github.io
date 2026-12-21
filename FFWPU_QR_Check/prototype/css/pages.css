@@ -3,10 +3,10 @@
    일관된 간격 리듬을 씁니다.
    색은 css/apple.css 토큰을 우선하고, 도장 색만 이 앱 전용이라 아래에 둡니다. */
 :root {
-	--qr_stamp_bg: color-mix(in srgb, var(--csw_purple) 10%, #FFFFFF);
-	--qr_stamp_color: color-mix(in srgb, var(--csw_purple) 58%, #000000);
-	--qr_stamp_bg: light-dark(color-mix(in srgb, var(--csw_purple) 10%, #FFFFFF), color-mix(in srgb, var(--csw_purple) 26%, #000000));
-	--qr_stamp_color: light-dark(color-mix(in srgb, var(--csw_purple) 58%, #000000), color-mix(in srgb, var(--csw_purple) 30%, #FFFFFF));
+	--qr_stamp_bg: color-mix(in srgb, var(--theme_tone) 10%, #FFFFFF);
+	--qr_stamp_color: color-mix(in srgb, var(--theme_tone) 58%, #000000);
+	--qr_stamp_bg: light-dark(color-mix(in srgb, var(--theme_tone) 10%, #FFFFFF), color-mix(in srgb, var(--theme_tone) 26%, #000000));
+	--qr_stamp_color: light-dark(color-mix(in srgb, var(--theme_tone) 58%, #000000), color-mix(in srgb, var(--theme_tone) 30%, #FFFFFF));
 }
 
 /* 첫 화면: 큰 둥근 카드 목록 */

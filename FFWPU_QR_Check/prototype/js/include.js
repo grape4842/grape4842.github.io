@@ -192,7 +192,6 @@ function load_demo_tour() {
 	var menu_items = {
 		member: tab_link("visitor.html", "visitor", "qrcode", "내 출석 QR", "menu_visitor")
 			+ tab_link("calendar.html", "calendar", "calendar", "출석 달력", "visitor_stamps")
-			+ tab_link("my.html", "my", "person_card", "내 정보")
 			+ tab_link("settings.html?app=member", "settings", "gear", "설정", "menu_settings"),
 		// 스캐너 앱은 스캔만 합니다. 현장 도구는 관리자 웹에만 있습니다.
 		scanner: tab_link("scanner.html", "scanner", "viewfinder", "QR 스캔", "menu_scanner")

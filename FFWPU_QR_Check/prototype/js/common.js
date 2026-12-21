@@ -151,6 +151,33 @@ var i18n = {
 		"settings_mode_dark": "어둡게",
 		"settings_access": "QR 보기·진동",
 		"settings_group_display": "화면",
+		"account_title": "내 정보·보안",
+		"account_lead": "개인정보가 담긴 설정은 이 화면 한곳에서만 바꿉니다. 이름·소속·구역·축복은 관리자가 확인한 뒤 반영됩니다.",
+		"account_group_personal": "개인 정보",
+		"account_group_security": "로그인·보안",
+		"account_group_family": "가족",
+		"account_group_data": "데이터·개인정보",
+		"account_open_hint": "이름·소속·생체인증·가족·삭제 요청",
+		"label_name": "이름",
+		"find_open": "내 정보 찾기",
+		"family_open": "가족 동반 출석",
+		"delete_open": "내 정보 삭제 요청",
+		"settings_theme_color": "테마 색",
+		"theme_name_purple": "보라",
+		"theme_name_navy": "남색",
+		"theme_name_teal": "청록",
+		"theme_name_green": "초록",
+		"theme_name_brown": "갈색",
+		"theme_name_plum": "자주",
+		"theme_name_black": "검정",
+		"theme_color_title": "테마 색",
+		"theme_color_lead": "이 기기에서만 앱의 강조 색을 바꿉니다. 고르지 않으면 교회가 정한 색을 씁니다.",
+		"theme_color_church": "교회 기본 색",
+		"theme_color_custom": "직접 고르기",
+		"theme_color_code": "색 코드",
+		"theme_color_saved": "테마 색을 바꿨습니다.",
+		"theme_color_invalid": "색 코드는 #1B3A6B처럼 # 뒤에 여섯 자리로 입력해 주세요.",
+		"moved_notice": "이 설정은 「설정 › 내 정보·보안」으로 옮겼습니다.",
 		"settings_group_attend": "QR·출석",
 		"settings_group_security": "보안",
 		"settings_group_help": "도움말·개인정보",
@@ -171,7 +198,7 @@ var i18n = {
 		"bio_unregistered": "생체인증을 해제했습니다.",
 		"bio_unsupported": "이 기기·브라우저에서는 생체인증을 쓸 수 없습니다. HTTPS(또는 localhost)와 지문 인증이 필요합니다. 이름으로 찾기를 이용해 주세요.",
 		"bio_none": "등록된 생체인증이 없습니다.",
-		"bio_find_none": "이 휴대폰에는 아직 지문을 등록하지 않았어요. 이름으로 패스를 찾은 뒤 내 출석 QR 화면이나 내 정보 → 생체인증에서 등록할 수 있어요.",
+		"bio_find_none": "이 휴대폰에는 아직 지문을 등록하지 않았어요. 이름으로 패스를 찾은 뒤 설정 → 내 정보·보안 → 생체인증에서 등록할 수 있어요.",
 		"place_checkin_open": "장소 QR로 출석",
 		"find_found": "{name}님의 패스를 찾았습니다.",
 		"claim_issue": "옮기기 코드 발급",
@@ -356,6 +383,33 @@ var i18n = {
 		"settings_mode_dark": "Dark",
 		"settings_access": "QR display & vibration",
 		"settings_group_display": "Display",
+		"account_title": "Personal info & security",
+		"account_lead": "Settings that involve personal information are changed only here. Name, group, zone and Blessing changes apply after an admin approves them.",
+		"account_group_personal": "Personal info",
+		"account_group_security": "Sign-in & security",
+		"account_group_family": "Family",
+		"account_group_data": "Data & privacy",
+		"account_open_hint": "Name, group, biometrics, family, deletion",
+		"label_name": "Name",
+		"find_open": "Find my info",
+		"family_open": "Family check-in",
+		"delete_open": "Request deletion",
+		"settings_theme_color": "Theme color",
+		"theme_name_purple": "Purple",
+		"theme_name_navy": "Navy",
+		"theme_name_teal": "Teal",
+		"theme_name_green": "Green",
+		"theme_name_brown": "Brown",
+		"theme_name_plum": "Plum",
+		"theme_name_black": "Black",
+		"theme_color_title": "Theme color",
+		"theme_color_lead": "Changes the accent color on this device only. If you don't pick one, the church color is used.",
+		"theme_color_church": "Church default",
+		"theme_color_custom": "Pick a color",
+		"theme_color_code": "Color code",
+		"theme_color_saved": "Theme color changed.",
+		"theme_color_invalid": "Enter a color code like #1B3A6B (# and six characters).",
+		"moved_notice": "This setting moved to Settings › Personal info & security.",
 		"settings_group_attend": "QR & attendance",
 		"settings_group_security": "Security",
 		"settings_group_help": "Help & privacy",
@@ -376,7 +430,7 @@ var i18n = {
 		"bio_unregistered": "Biometrics removed.",
 		"bio_unsupported": "Biometrics isn't available on this device/browser. It needs HTTPS (or localhost) and fingerprint unlock. Please find by name.",
 		"bio_none": "No biometrics registered yet.",
-		"bio_find_none": "No fingerprint is set up on this phone yet. Find your pass by name first, then set it up on the My QR screen or in My info → Biometrics.",
+		"bio_find_none": "No fingerprint is set up on this phone yet. Find your pass by name first, then set it up in Settings → Personal info & security → Biometrics.",
 		"place_checkin_open": "Check in with place QR",
 		"find_found": "Found the pass for {name}.",
 		"claim_issue": "Issue a transfer code",
@@ -561,6 +615,33 @@ var i18n = {
 		"settings_mode_dark": "暗く",
 		"settings_access": "QR表示・振動",
 		"settings_group_display": "表示",
+		"account_title": "個人情報・セキュリティ",
+		"account_lead": "個人情報を含む設定はこの画面だけで変更します。名前・所属・区域・祝福は管理者の確認後に反映されます。",
+		"account_group_personal": "個人情報",
+		"account_group_security": "ログイン・セキュリティ",
+		"account_group_family": "家族",
+		"account_group_data": "データ・プライバシー",
+		"account_open_hint": "名前・所属・生体認証・家族・削除依頼",
+		"label_name": "名前",
+		"find_open": "自分の情報を探す",
+		"family_open": "家族同伴の出席",
+		"delete_open": "情報の削除依頼",
+		"settings_theme_color": "テーマカラー",
+		"theme_name_purple": "紫",
+		"theme_name_navy": "紺",
+		"theme_name_teal": "青緑",
+		"theme_name_green": "緑",
+		"theme_name_brown": "茶",
+		"theme_name_plum": "赤紫",
+		"theme_name_black": "黒",
+		"theme_color_title": "テーマカラー",
+		"theme_color_lead": "この端末だけでアプリの強調色を変更します。選ばない場合は教会の色を使います。",
+		"theme_color_church": "教会の標準色",
+		"theme_color_custom": "自分で選ぶ",
+		"theme_color_code": "カラーコード",
+		"theme_color_saved": "テーマカラーを変更しました。",
+		"theme_color_invalid": "カラーコードは #1B3A6B のように # の後に6桁で入力してください。",
+		"moved_notice": "この設定は「設定 › 個人情報・セキュリティ」に移動しました。",
 		"settings_group_attend": "QR・出席",
 		"settings_group_security": "セキュリティ",
 		"settings_group_help": "ヘルプ・個人情報",
@@ -581,7 +662,7 @@ var i18n = {
 		"bio_unregistered": "生体認証を解除しました。",
 		"bio_unsupported": "この端末・ブラウザでは生体認証を使えません。HTTPS（またはlocalhost）と指紋・顔認証が必要です。名前で探してください。",
 		"bio_none": "登録された生体認証はありません。",
-		"bio_find_none": "このスマートフォンにはまだ指紋が登録されていません。名前でパスを探したあと、出席QR画面か「マイ情報 → 生体認証」で登録できます。",
+		"bio_find_none": "このスマートフォンにはまだ指紋が登録されていません。名前でパスを探したあと、「設定 → 個人情報・セキュリティ → 生体認証」で登録できます。",
 		"place_checkin_open": "場所QRで出席",
 		"find_found": "{name}さんのパスを見つけました。",
 		"claim_issue": "移行コードを発行",
@@ -766,6 +847,33 @@ var i18n = {
 		"settings_mode_dark": "深色",
 		"settings_access": "QR 顯示・震動",
 		"settings_group_display": "顯示",
+		"account_title": "個人資料與安全",
+		"account_lead": "涉及個人資料的設定只在此畫面變更。姓名、所屬、區域、祝福須經管理員確認後生效。",
+		"account_group_personal": "個人資料",
+		"account_group_security": "登入與安全",
+		"account_group_family": "家人",
+		"account_group_data": "資料與隱私",
+		"account_open_hint": "姓名、所屬、生物辨識、家人、刪除申請",
+		"label_name": "姓名",
+		"find_open": "尋找我的資料",
+		"family_open": "家人同行出席",
+		"delete_open": "申請刪除資料",
+		"settings_theme_color": "主題色",
+		"theme_name_purple": "紫",
+		"theme_name_navy": "深藍",
+		"theme_name_teal": "藍綠",
+		"theme_name_green": "綠",
+		"theme_name_brown": "棕",
+		"theme_name_plum": "紫紅",
+		"theme_name_black": "黑",
+		"theme_color_title": "主題色",
+		"theme_color_lead": "只在這台裝置變更 App 的強調色。未選擇時使用教會的顏色。",
+		"theme_color_church": "教會預設色",
+		"theme_color_custom": "自行選擇",
+		"theme_color_code": "色碼",
+		"theme_color_saved": "已變更主題色。",
+		"theme_color_invalid": "請輸入像 #1B3A6B 這樣的色碼（# 加六位）。",
+		"moved_notice": "此設定已移至「設定 › 個人資料與安全」。",
 		"settings_group_attend": "QR・出席",
 		"settings_group_security": "安全",
 		"settings_group_help": "說明・個人資料",
@@ -786,7 +894,7 @@ var i18n = {
 		"bio_unregistered": "已解除生物辨識。",
 		"bio_unsupported": "此裝置・瀏覽器無法使用生物辨識。需要 HTTPS（或 localhost）與指紋・臉部解鎖。請用姓名尋找。",
 		"bio_none": "尚未登記生物辨識。",
-		"bio_find_none": "這支手機尚未登錄指紋。請先用姓名找到通行證，再到出席 QR 畫面或「我的資料 → 生物辨識」登錄。",
+		"bio_find_none": "這支手機尚未登錄指紋。請先用姓名找到通行證，再到「設定 → 個人資料與安全 → 生物辨識」登錄。",
 		"place_checkin_open": "用場地 QR 出席",
 		"find_found": "已找到 {name} 的通行證。",
 		"claim_issue": "發行移轉代碼",
@@ -971,6 +1079,33 @@ var i18n = {
 		"settings_mode_dark": "深色",
 		"settings_access": "QR 显示・振动",
 		"settings_group_display": "显示",
+		"account_title": "个人信息与安全",
+		"account_lead": "涉及个人信息的设置只在此页面更改。姓名、所属、区域、祝福须经管理员确认后生效。",
+		"account_group_personal": "个人信息",
+		"account_group_security": "登录与安全",
+		"account_group_family": "家人",
+		"account_group_data": "数据与隐私",
+		"account_open_hint": "姓名、所属、生物识别、家人、删除申请",
+		"label_name": "姓名",
+		"find_open": "查找我的信息",
+		"family_open": "家人同行出席",
+		"delete_open": "申请删除信息",
+		"settings_theme_color": "主题色",
+		"theme_name_purple": "紫",
+		"theme_name_navy": "深蓝",
+		"theme_name_teal": "蓝绿",
+		"theme_name_green": "绿",
+		"theme_name_brown": "棕",
+		"theme_name_plum": "紫红",
+		"theme_name_black": "黑",
+		"theme_color_title": "主题色",
+		"theme_color_lead": "只在这台设备更改应用的强调色。未选择时使用教会的颜色。",
+		"theme_color_church": "教会默认色",
+		"theme_color_custom": "自行选择",
+		"theme_color_code": "色码",
+		"theme_color_saved": "已更改主题色。",
+		"theme_color_invalid": "请输入像 #1B3A6B 这样的色码（# 加六位）。",
+		"moved_notice": "此设置已移至“设置 › 个人信息与安全”。",
 		"settings_group_attend": "QR・出席",
 		"settings_group_security": "安全",
 		"settings_group_help": "帮助・个人信息",
@@ -991,7 +1126,7 @@ var i18n = {
 		"bio_unregistered": "已解除生物识别。",
 		"bio_unsupported": "此设备・浏览器无法使用生物识别。需要 HTTPS（或 localhost）与指纹・面部解锁。请用姓名查找。",
 		"bio_none": "尚未登记生物识别。",
-		"bio_find_none": "这部手机还没有登记指纹。请先用姓名找到通行证，再到出席 QR 页面或“我的信息 → 生物识别”登记。",
+		"bio_find_none": "这部手机还没有登记指纹。请先用姓名找到通行证，再到“设置 → 个人信息与安全 → 生物识别”登记。",
 		"place_checkin_open": "用场地 QR 出席",
 		"find_found": "已找到 {name} 的通行证。",
 		"claim_issue": "发行转移代码",
@@ -1176,6 +1311,33 @@ var i18n = {
 		"settings_mode_dark": "Madilim",
 		"settings_access": "QR display at vibration",
 		"settings_group_display": "Display",
+		"account_title": "Personal info & security",
+		"account_lead": "Settings that involve personal information are changed only here. Name, group, zone and Blessing changes apply after an admin approves them.",
+		"account_group_personal": "Personal info",
+		"account_group_security": "Sign-in & security",
+		"account_group_family": "Family",
+		"account_group_data": "Data & privacy",
+		"account_open_hint": "Name, group, biometrics, family, deletion",
+		"label_name": "Name",
+		"find_open": "Find my info",
+		"family_open": "Family check-in",
+		"delete_open": "Request deletion",
+		"settings_theme_color": "Theme color",
+		"theme_name_purple": "Purple",
+		"theme_name_navy": "Navy",
+		"theme_name_teal": "Teal",
+		"theme_name_green": "Green",
+		"theme_name_brown": "Brown",
+		"theme_name_plum": "Plum",
+		"theme_name_black": "Black",
+		"theme_color_title": "Theme color",
+		"theme_color_lead": "Changes the accent color on this device only. If you don't pick one, the church color is used.",
+		"theme_color_church": "Church default",
+		"theme_color_custom": "Pick a color",
+		"theme_color_code": "Color code",
+		"theme_color_saved": "Theme color changed.",
+		"theme_color_invalid": "Enter a color code like #1B3A6B (# and six characters).",
+		"moved_notice": "This setting moved to Settings › Personal info & security.",
 		"settings_group_attend": "QR at attendance",
 		"settings_group_security": "Seguridad",
 		"settings_group_help": "Tulong at privacy",
@@ -1196,7 +1358,7 @@ var i18n = {
 		"bio_unregistered": "Naalis ang biometrics.",
 		"bio_unsupported": "Hindi available ang biometrics sa device/browser na ito. Kailangan ng HTTPS (o localhost) at fingerprint unlock. Hanapin gamit ang pangalan.",
 		"bio_none": "Wala pang nakarehistrong biometrics.",
-		"bio_find_none": "Wala pang naka-set na fingerprint sa teleponong ito. Hanapin muna ang pass gamit ang pangalan, saka i-set ito sa My QR o sa My info → Biometrics.",
+		"bio_find_none": "Wala pang naka-set na fingerprint sa teleponong ito. Hanapin muna ang pass gamit ang pangalan, saka i-set ito sa Settings → Personal info & security → Biometrics.",
 		"place_checkin_open": "Mag-check in gamit ang place QR",
 		"find_found": "Natagpuan ang pass ni {name}.",
 		"claim_issue": "Mag-issue ng transfer code",
@@ -2277,12 +2439,27 @@ function fit_hero_square() {
 		});
 })();
 
-/* 관리자가 저장한 테마 색상 하나를 읽어 전체 UI에 반영합니다.
-   모든 파생 색(버튼 채움·글자·옅은 바탕·다크 모드 변형)은 CSS color-mix가 브랜드 색에서 계산하고,
-   그 비율은 기본색 #B03A9D의 밝기(상대 휘도 0.1466)에 맞춰 대비(글자 7:1, 표시 3:1)를 맞춘 값입니다.
-   그래서 고른 색의 색조·채도는 그대로 두고 밝기만 같은 휘도로 맞춘 색을 브랜드로 씁니다.
-   (아주 어둡거나 밝은 색을 그대로 쓰면 다크 모드 표시나 흰 글자 대비가 깨집니다.) */
+/* ---------- 테마 색 (관리자 → 로고·테마) ----------
+   관리자가 고른 색을 앱 전체에 그대로 씁니다(--csw_purple / --apple_brand / --qr_theme_base).
+   - 아이콘·스위치·선택 테두리처럼 3:1이 기준인 곳: 고른 색 그대로. 바탕과 3:1이 안 되는 경우에만
+     그 모드에서 가장 조금 어둡게(라이트)·밝게(다크) 맞춥니다.
+   - 글자·흰 글자 버튼처럼 7:1이 기준인 곳: CSS가 --theme_tone에서 섞어 만듭니다. --theme_tone은
+     고른 색과 색조·채도는 같고 밝기만 기본색(#B03A9D, 상대 휘도 0.1466)과 같은 숨은 기준색이라,
+     어떤 색을 골라도 대비 비율이 그대로 지켜집니다.
+   저장 위치: localStorage "<storage_key>_theme_hex" 하나(모든 화면·앱이 같이 읽음). 서버 연결 시 기관 정보(theme_hex)와 맞춥니다. */
+var theme_default_hex = "#B03A9D";
 var theme_reference_luminance = 0.1466;
+var theme_storage_suffix = "_theme_hex";
+/* 고르기 쉬운 테마 색(관리자 로고·테마 화면과 식구님 설정 › 테마 색이 함께 씁니다) */
+var theme_color_presets = [
+	{ key: "theme_name_purple", hex: "#B03A9D" },
+	{ key: "theme_name_navy", hex: "#1B3A6B" },
+	{ key: "theme_name_teal", hex: "#0B4F6C" },
+	{ key: "theme_name_green", hex: "#14532D" },
+	{ key: "theme_name_brown", hex: "#7A3B00" },
+	{ key: "theme_name_plum", hex: "#7A1F4D" },
+	{ key: "theme_name_black", hex: "#1C1C1E" }
+];
 
 function theme_hex_to_rgb(hex) {
 	var value = parseInt(hex.slice(1), 16);
@@ -2313,9 +2490,16 @@ function theme_hsl_to_rgb(hsl) {
 	var q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
 	return [hue(p, q, h + 1 / 3) * 255, hue(p, q, h) * 255, hue(p, q, h - 1 / 3) * 255];
 }
-/* 색조·채도는 두고 밝기(L)만 이분 탐색해 기준 휘도에 맞춥니다. */
-function theme_brand_from_hex(hex) {
-	if (!/^#[0-9A-Fa-f]{6}$/.test(hex || "")) return "#B03A9D";
+function theme_contrast(rgb_a, rgb_b) {
+	var a = theme_relative_luminance(rgb_a), b = theme_relative_luminance(rgb_b);
+	return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+function theme_valid_hex(hex) {
+	return /^#[0-9A-Fa-f]{6}$/.test(hex || "");
+}
+/* 색조·채도는 두고 밝기(L)만 이분 탐색해 기준 휘도에 맞춘 숨은 기준색(대비 계산용) */
+function theme_tone_from_hex(hex) {
+	if (!theme_valid_hex(hex)) return theme_default_hex;
 	var hsl = theme_rgb_to_hsl(theme_hex_to_rgb(hex));
 	var low = 0, high = 1;
 	for (var step = 0; step < 24; step++) {
@@ -2324,42 +2508,102 @@ function theme_brand_from_hex(hex) {
 	}
 	return theme_rgb_to_hex(theme_hsl_to_rgb([hsl[0], hsl[1], (low + high) / 2]));
 }
-/* 선택 상자·검색 칸 아이콘(SVG)은 CSS 변수를 못 읽으므로 테마 색을 넣은 아이콘을 만들어 변수로 넘깁니다. */
+/* 고른 색이 바탕들과 3:1이 안 되면 검정(라이트)·흰색(다크)을 조금씩 섞어 처음으로 3:1이 되는 색 */
+function theme_mark_for(hex, backgrounds, toward) {
+	var rgb = theme_hex_to_rgb(hex);
+	var target = toward === "white" ? [255, 255, 255] : [0, 0, 0];
+	for (var percent = 0; percent <= 100; percent += 1) {
+		var mixed = rgb.map(function (part, index) { return part + (target[index] - part) * percent / 100; });
+		var ok = backgrounds.every(function (bg) { return theme_contrast(mixed, theme_hex_to_rgb(bg)) >= 3; });
+		if (ok) return theme_rgb_to_hex(mixed);
+	}
+	return toward === "white" ? "#FFFFFF" : "#000000";
+}
 function theme_icon_url(svg) {
 	return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
 }
-function apply_theme_color(hex) {
-	var brand = theme_brand_from_hex(hex);
-	var root = document.documentElement.style;
-	if (brand === "#B03A9D") {
-		["--csw_purple", "--apple_brand", "--qr_theme_base", "--theme_icon_select", "--theme_icon_search"].forEach(function (name) { root.removeProperty(name); });
-		return brand;
-	}
-	root.setProperty("--csw_purple", brand);
-	root.setProperty("--apple_brand", brand);
-	root.setProperty("--qr_theme_base", brand);
-	root.setProperty("--theme_icon_select", theme_icon_url("<svg xmlns='http://www.w3.org/2000/svg' width='12' height='18' viewBox='0 0 12 18'><path d='M2 7l4-4 4 4M2 11l4 4 4-4' fill='none' stroke='" + brand + "' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>"));
-	root.setProperty("--theme_icon_search", theme_icon_url("<svg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24'><circle cx='10.5' cy='10.5' r='6.5' fill='none' stroke='" + brand + "' stroke-width='2.4'/><path d='M15.5 15.5 21 21' stroke='" + brand + "' stroke-width='2.4' stroke-linecap='round'/></svg>"));
-	return brand;
+/* 화면에 쓰는 테마 색 묶음: 표시색(라이트·다크)과 숨은 기준색 */
+function theme_palette(hex) {
+	var chosen = theme_valid_hex(hex) ? hex.toUpperCase() : theme_default_hex;
+	return {
+		chosen: chosen,
+		light: theme_mark_for(chosen, ["#FFFFFF", "#F2F2F7"], "black"),
+		dark: theme_mark_for(chosen, ["#1C1C1E"], "white"),
+		tone: theme_tone_from_hex(chosen),
+		/* 흰 글자(버튼)·회색 바탕(강조 글자) 모두 7:1이면 채움에도 고른 색을 그대로 씁니다. */
+		fill: theme_contrast(theme_hex_to_rgb(chosen), [255, 255, 255]) >= 7
+			&& theme_contrast(theme_hex_to_rgb(chosen), theme_hex_to_rgb("#F2F2F7")) >= 7 ? chosen : ""
+	};
 }
-/* 지금 적용된 테마 색(관리자가 고른 색을 밝기 보정한 값). 고르지 않았으면 #B03A9D. */
+function apply_theme_color(hex) {
+	var palette = theme_palette(hex);
+	var root = document.documentElement.style;
+	var names = ["--csw_purple", "--apple_brand", "--qr_theme_base", "--theme_tone", "--theme_fill", "--theme_icon_select", "--theme_icon_search"];
+	if (palette.chosen === theme_default_hex) {
+		names.forEach(function (name) { root.removeProperty(name); });
+		return palette;
+	}
+	var display = "light-dark(" + palette.light + ", " + palette.dark + ")";
+	root.setProperty("--csw_purple", display);
+	root.setProperty("--apple_brand", display);
+	root.setProperty("--qr_theme_base", display);
+	root.setProperty("--theme_tone", palette.tone);
+	if (palette.fill) root.setProperty("--theme_fill", palette.fill); else root.removeProperty("--theme_fill");
+	root.setProperty("--theme_icon_select", theme_icon_url("<svg xmlns='http://www.w3.org/2000/svg' width='12' height='18' viewBox='0 0 12 18'><path d='M2 7l4-4 4 4M2 11l4 4 4-4' fill='none' stroke='" + palette.light + "' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>"));
+	root.setProperty("--theme_icon_search", theme_icon_url("<svg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24'><circle cx='10.5' cy='10.5' r='6.5' fill='none' stroke='" + palette.light + "' stroke-width='2.4'/><path d='M15.5 15.5 21 21' stroke='" + palette.light + "' stroke-width='2.4' stroke-linecap='round'/></svg>"));
+	return palette;
+}
+/* 식구님이 이 기기에서 직접 고른 테마 색(설정 › 화면 › 테마 색). 없으면 "". 교회 색보다 우선합니다. */
+var theme_user_suffix = "_theme_hex_user";
+function user_theme_hex() {
+	try {
+		var own = localStorage.getItem(app_config.storage_key + theme_user_suffix);
+		return theme_valid_hex(own) ? own.toUpperCase() : "";
+	} catch (error) { return ""; }
+}
+function save_user_theme_hex(hex) {
+	try {
+		if (theme_valid_hex(hex)) localStorage.setItem(app_config.storage_key + theme_user_suffix, hex.toUpperCase());
+		else localStorage.removeItem(app_config.storage_key + theme_user_suffix);
+	} catch (error) {}
+	apply_theme_color(saved_theme_hex());
+}
+/* 교회가 정한 테마 색: 공용 키 → (예전 저장값) 관리자 보조 저장소 순서로 찾습니다. */
+function church_theme_hex() {
+	try {
+		var hex = localStorage.getItem(app_config.storage_key + theme_storage_suffix);
+		if (theme_valid_hex(hex)) return hex.toUpperCase();
+		var aux = JSON.parse(localStorage.getItem(app_config.storage_key + "_admin_aux_v1") || "null");
+		if (aux && aux.branding && theme_valid_hex(aux.branding.theme_hex)) return aux.branding.theme_hex.toUpperCase();
+	} catch (error) { /* 저장값이 깨져 있으면 기본색 */ }
+	return theme_default_hex;
+}
+/* 화면에 실제로 쓰는 테마 색: 이 기기에서 고른 색 → 교회 색 */
+function saved_theme_hex() {
+	return user_theme_hex() || church_theme_hex();
+}
+/* 교회 색 저장(관리자 → 로고·테마, 서버 기관 정보). 식구님이 고른 색이 있으면 화면은 그 색을 유지합니다. */
+function save_theme_hex(hex) {
+	var value = theme_valid_hex(hex) ? hex.toUpperCase() : theme_default_hex;
+	try { localStorage.setItem(app_config.storage_key + theme_storage_suffix, value); } catch (error) {}
+	apply_theme_color(saved_theme_hex());
+	return value;
+}
+/* 지금 적용된 테마의 표시색(라이트). 계절 띠 등 글자 대비를 따로 계산하는 곳에서 씁니다. */
 function current_theme_brand() {
-	var aux = load_admin_aux();
-	return theme_brand_from_hex(aux.branding && aux.branding.theme_hex);
+	return theme_palette(saved_theme_hex()).light;
 }
 /* 계절 띠 색: 따로 고르지 않은 기본값(#B03A9D)이면 테마 색을 따라갑니다. */
 function resolve_band_color(hex) {
-	if (!/^#[0-9A-Fa-f]{6}$/.test(hex || "") || hex.toUpperCase() === "#B03A9D") return current_theme_brand();
+	if (!theme_valid_hex(hex) || hex.toUpperCase() === theme_default_hex) return current_theme_brand();
 	return hex;
 }
 (function apply_saved_theme_color() {
-	try {
-		var raw = localStorage.getItem(app_config.storage_key + "_admin_aux_v1");
-		if (!raw) return;
-		var aux = JSON.parse(raw);
-		var hex = aux && aux.branding && aux.branding.theme_hex;
-		if (/^#[0-9A-Fa-f]{6}$/.test(hex || "") && hex.toUpperCase() !== "#B03A9D") apply_theme_color(hex);
-	} catch (error) { /* 저장값이 깨져 있으면 기본 브랜드 컬러를 씁니다. */ }
+	apply_theme_color(saved_theme_hex());
+	/* 다른 탭(예: 관리자 화면)에서 테마를 바꾸면 열려 있는 화면도 바로 바뀝니다. */
+	window.addEventListener("storage", function (event) {
+		if (event.key === app_config.storage_key + theme_storage_suffix || event.key === app_config.storage_key + theme_user_suffix) apply_theme_color(saved_theme_hex());
+	});
 })();
 
 /* ---------- 상태 문구 알림: 눌러서(Esc) 닫기 · 일반 문구는 10초 뒤 자동 닫기 ----------

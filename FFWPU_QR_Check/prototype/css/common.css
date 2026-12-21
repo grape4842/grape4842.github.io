@@ -8,14 +8,15 @@
 	/* 컬러 기준점은 --csw_purple(#B03A9D) 하나입니다. 다른 색을 기준으로
 	   잡지 않으며, 모든 색은 이 색에서 밝기·투명도만 바꿔 파생합니다. */
 	--csw_purple: #B03A9D;
+	--theme_tone: #B03A9D;
 	--qr_font_scale: 1;
 	--qr_button_height: 3.5rem;
 	/* iOS 그룹 목록 층위: 연한 회색 배경 위에 흰 그룹 카드가 놓인 구조.
 	   라이트는 연한 회색, 다크는 검정 배경에 어두운 회색 카드입니다. */
-	--qr_page_bg: color-mix(in srgb, var(--csw_purple) 4%, #FFFFFF);
+	--qr_page_bg: color-mix(in srgb, var(--theme_tone) 4%, #FFFFFF);
 	--qr_card_bg: #FFFFFF;
-	--qr_page_bg: light-dark(color-mix(in srgb, var(--csw_purple) 4%, #FFFFFF), #000000);
-	--qr_card_bg: light-dark(#FFFFFF, color-mix(in srgb, var(--csw_purple) 14%, #000000));
+	--qr_page_bg: light-dark(color-mix(in srgb, var(--theme_tone) 4%, #FFFFFF), #000000);
+	--qr_card_bg: light-dark(#FFFFFF, color-mix(in srgb, var(--theme_tone) 14%, #000000));
 	--qr_card_radius: 1.75rem;
 	--qr_chip_radius: 10rem;
 	--qr_card_shadow: 0 0.25rem 1.5rem rgba(0, 0, 0, 0.08);
@@ -28,9 +29,9 @@
 	--qr_theme_base: var(--csw_purple);
 	--qr_theme: var(--qr_theme_base);
 	--qr_theme_strong: var(--qr_theme_base);
-	--qr_theme_dark: color-mix(in srgb, var(--qr_theme_base) 78%, #000000);
-	--qr_theme_light: color-mix(in srgb, var(--qr_theme_base) 62%, #FFFFFF);
-	--qr_theme_tint: light-dark(color-mix(in srgb, var(--qr_theme_base) 14%, #FFFFFF), color-mix(in srgb, var(--qr_theme_base) 28%, #000000));
+	--qr_theme_dark: color-mix(in srgb, var(--theme_tone) 78%, #000000);
+	--qr_theme_light: color-mix(in srgb, var(--theme_tone) 62%, #FFFFFF);
+	--qr_theme_tint: light-dark(color-mix(in srgb, var(--theme_tone) 14%, #FFFFFF), color-mix(in srgb, var(--theme_tone) 28%, #000000));
 	--qr_theme_on_tint: light-dark(var(--qr_theme_base), #FFFFFF);
 }
 
@@ -1045,14 +1046,14 @@ dialog {
    다크 모드에서는 밝기를 높인 단계를 글자·제어에 씁니다. */
 :root {
 	--qr_theme: var(--csw_purple);
-	--qr_theme_dark: color-mix(in srgb, var(--csw_purple) 78%, #000000);
-	--qr_theme_light: color-mix(in srgb, var(--csw_purple) 65%, #FFFFFF);
-	--qr_theme_tint: light-dark(color-mix(in srgb, var(--csw_purple) 8%, #FFFFFF), color-mix(in srgb, var(--csw_purple) 35%, #000000));
-	--qr_theme_tint_strong: light-dark(color-mix(in srgb, var(--csw_purple) 22%, #FFFFFF), color-mix(in srgb, var(--csw_purple) 50%, #000000));
+	--qr_theme_dark: color-mix(in srgb, var(--theme_tone) 78%, #000000);
+	--qr_theme_light: color-mix(in srgb, var(--theme_tone) 65%, #FFFFFF);
+	--qr_theme_tint: light-dark(color-mix(in srgb, var(--theme_tone) 8%, #FFFFFF), color-mix(in srgb, var(--theme_tone) 35%, #000000));
+	--qr_theme_tint_strong: light-dark(color-mix(in srgb, var(--theme_tone) 22%, #FFFFFF), color-mix(in srgb, var(--theme_tone) 50%, #000000));
 	--qr_theme_on_tint: light-dark(var(--qr_theme_dark), #FFFFFF);
-	--qr_page_bg: light-dark(color-mix(in srgb, var(--csw_purple) 4%, #FFFFFF), #000000);
-	--qr_card_bg: light-dark(#FFFFFF, color-mix(in srgb, var(--csw_purple) 14%, #000000));
-	--qr_line: light-dark(color-mix(in srgb, var(--csw_purple) 22%, #FFFFFF), color-mix(in srgb, var(--csw_purple) 35%, #000000));
+	--qr_page_bg: light-dark(color-mix(in srgb, var(--theme_tone) 4%, #FFFFFF), #000000);
+	--qr_card_bg: light-dark(#FFFFFF, color-mix(in srgb, var(--theme_tone) 14%, #000000));
+	--qr_line: light-dark(color-mix(in srgb, var(--theme_tone) 22%, #FFFFFF), color-mix(in srgb, var(--theme_tone) 35%, #000000));
 }
 /* 주요 버튼은 브랜드 컬러 그대로, 흰 글자와 5.33:1입니다. */
 .primary_button {

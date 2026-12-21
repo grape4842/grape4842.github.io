@@ -5,7 +5,7 @@
 :root {
 	--admin_accent: var(--qr_theme_strong);
 	--admin_accent_fg: var(--pure_white);
-	--admin_danger_bg: color-mix(in srgb, var(--csw_purple) 60%, #000000);
+	--admin_danger_bg: color-mix(in srgb, var(--theme_tone) 60%, #000000);
 	--admin_danger_fg: #FFFFFF;
 }
 

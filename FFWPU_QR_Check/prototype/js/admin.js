@@ -63,7 +63,7 @@
 		"admin.password_set": "비밀번호 설정", "admin.passkey_add": "패스키 등록", "admin.google_link": "Google 연결"
 	};
 	/* 감사 로그 상세에 적힌 항목 키를 사람이 읽는 이름으로 바꿉니다. */
-	var audit_detail_labels = { f_group: "소속", f_zone: "구역", f_blessing: "축복" };
+	var audit_detail_labels = { f_name: "이름", f_group: "소속", f_zone: "구역", f_blessing: "축복" };
 	function audit_detail_text(detail) {
 		return String(detail || "").split(", ").map(function (part) { return audit_detail_labels[part] || part; }).join(", ");
 	}
@@ -78,7 +78,8 @@
 	}
 
 	function default_branding() {
-		return { logo_type: "default", logo_data_url: "", theme_hex: "#B03A9D", season: "none" };
+		/* 테마 색은 모든 화면이 같이 읽는 공용 저장값(saved_theme_hex)이 기준입니다. */
+		return { logo_type: "default", logo_data_url: "", theme_hex: typeof church_theme_hex === "function" ? church_theme_hex() : "#B03A9D", season: "none" };
 	}
 
 
@@ -198,6 +199,7 @@
 							if (parsed.branding[key] !== undefined) base.branding[key] = parsed.branding[key];
 						}
 					}
+					if (typeof church_theme_hex === "function") base.branding.theme_hex = church_theme_hex();
 				}
 			}
 		} catch (error) {
@@ -1584,21 +1586,23 @@
 		var season_badge = document.getElementById("preview_season");
 		season_badge.hidden = branding_draft.season === "none";
 		season_badge.textContent = season.name + " 테마";
-		var adjusted = result.background_hex.toUpperCase() !== String(branding_draft.theme_hex).toUpperCase();
+		var chosen = String(branding_draft.theme_hex).toUpperCase();
+		var palette = typeof theme_palette === "function" ? theme_palette(chosen) : { light: chosen, dark: chosen };
+		var notes = [];
+		if (palette.light !== chosen) notes.push("밝은 모드에서는 바탕과 구분되도록 " + palette.light);
+		if (palette.dark !== chosen) notes.push("어두운 모드에서는 " + palette.dark);
 		document.getElementById("theme_contrast_text").textContent =
-			"고른 색 " + String(branding_draft.theme_hex).toUpperCase() +
-			(adjusted ? "은(는) 대비를 맞추려고 " + result.background_hex + "로 보정해 씁니다. " : "을(를) 그대로 씁니다. ") +
-			"버튼 글자와의 대비는 " + result.ratio.toFixed(2) + ":1입니다." +
-			(typeof theme_brand_from_hex === "function"
-				? " 저장하면 탭·버튼·스위치·아이콘 등 앱 전체 강조색이 같은 색조로 밝기를 맞춘 " + theme_brand_from_hex(branding_draft.theme_hex) + "(으)로 바뀝니다(밝은·어두운 모드 모두 대비 기준 충족)."
-				: "");
+			"저장하면 탭·스위치·아이콘·선택 표시 등 앱 전체가 고른 색 " + chosen + "(으)로 바뀝니다." +
+			(notes.length ? " 다만 " + notes.join(", ") + "(으)로 조금 조정합니다(표시 대비 3:1)." : "") +
+			" 글자와 흰 글자 버튼은 같은 색 계열에서 읽기 쉬운 진하기(대비 7:1)로 맞춥니다." +
+			" 식구님이 설정 › 화면 › 테마 색에서 자기 기기 색을 따로 고르면 그 기기에서는 그 색이 먼저입니다.";
 	}
 
 	// 저장된 브랜딩을 이 화면(헤더 로고와 강조 색)에 적용합니다.
 	function apply_branding() {
 		var result = theme_result(aux.branding.theme_hex);
 		/* 저장한 테마 색을 이 화면 전체(버튼·탭·스위치·아이콘·옅은 바탕)에 바로 반영합니다. */
-		if (typeof apply_theme_color === "function") apply_theme_color(aux.branding.theme_hex);
+		if (typeof apply_theme_color === "function") apply_theme_color(typeof saved_theme_hex === "function" ? saved_theme_hex() : aux.branding.theme_hex);
 		
 		var header_logo = document.querySelector(".org_logo");
 		if (header_logo) {
@@ -1669,6 +1673,12 @@
 			season: branding_draft.season
 		};
 		save_aux();
+		/* 모든 화면·앱이 같이 읽는 공용 저장값에 테마 색을 남기고, 실제 데이터면 서버 기관 정보에도 저장합니다. */
+		if (typeof save_theme_hex === "function") save_theme_hex(aux.branding.theme_hex);
+		if (admin_session_is_server()) {
+			admin_api("/api/admin/organization", { method: "PATCH", body: { theme_hex: aux.branding.theme_hex } })
+				.catch(function (error) { set_status("테마 색을 서버에 저장하지 못했습니다: " + error.message, "error"); });
+		}
 		apply_branding();
 		// 다른 화면 통합을 위해 기관 정보에도 테마 값을 남깁니다(로고 이미지 본문 제외).
 		if (typeof update_organization === "function") {
@@ -1689,6 +1699,10 @@
 			"기본값으로 되돌리기",
 			event.currentTarget,
 			function () {
+				if (typeof save_theme_hex === "function") save_theme_hex("#B03A9D");
+				if (admin_session_is_server()) {
+					admin_api("/api/admin/organization", { method: "PATCH", body: { theme_hex: "#B03A9D" } }).catch(function () {});
+				}
 				branding_draft = default_branding();
 				aux.branding = default_branding();
 				save_aux();
@@ -2597,7 +2611,7 @@
 	// 식구님 본인 정보 수정 요청 (admin_change.html) -------------------------------
 	// 시연: store.js 상태에서 처리 / 실제 서버: /api/admin/change-requests 로 처리. 승인해야 실제 정보에 반영됩니다.
 	function change_field_label(key) {
-		return { f_group: "소속", f_zone: "구역", f_blessing: "축복" }[key] || key;
+		return { f_name: "이름", f_group: "소속", f_zone: "구역", f_blessing: "축복" }[key] || key;
 	}
 	function load_change_requests() {
 		if (admin_session_is_server()) {

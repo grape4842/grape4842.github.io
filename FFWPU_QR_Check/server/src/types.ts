@@ -19,7 +19,7 @@ export interface Env {
 
 export type LoginMethod = "password" | "passkey" | "google";
 /** 식구님이 앱에서 스스로 고칠 수 있는 항목(관리자 승인 후 반영). 이름·연락처·생일은 본인 확인이 필요해 제외합니다. */
-export const SELF_EDITABLE_PROFILE_KEYS: ReadonlyArray<string> = ["f_group", "f_zone", "f_blessing"];
+export const SELF_EDITABLE_PROFILE_KEYS: ReadonlyArray<string> = ["f_name", "f_group", "f_zone", "f_blessing"];
 
 export interface ChangeRequestRow {
   id: string;
