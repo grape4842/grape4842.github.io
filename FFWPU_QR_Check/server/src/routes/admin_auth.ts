@@ -400,6 +400,20 @@ async function handle_me(request: Request, env: Env, path: string): Promise<Resp
     });
   }
 
+  /* 내 이름 바꾸기: 감사 로그에 바꾸기 전·후 이름을 남깁니다. */
+  if (request.method === "PATCH" && path === "/api/admin/me/profile") {
+    const body = await read_json_body(request);
+    const display_name = clean_text(body.display_name, 40);
+    if (!display_name) throw new ApiError(400, "NAME_REQUIRED", "이름을 입력해 주세요.");
+    if (display_name !== user.display_name) {
+      await env.DB.prepare("UPDATE admin_users SET display_name = ?, updated_at = ? WHERE id = ?")
+        .bind(display_name, new Date().toISOString(), user.id)
+        .run();
+      await write_audit(env.DB, org.id, user.id, display_name, "admin.rename", display_name, user.id, `${user.display_name} → ${display_name}`);
+    }
+    return Response.json({ ok: true, display_name });
+  }
+
   if (request.method === "POST" && path === "/api/admin/me/password") {
     assert_method(methods, "password");
     const body = await read_json_body(request);

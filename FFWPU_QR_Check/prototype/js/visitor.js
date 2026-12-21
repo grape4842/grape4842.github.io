@@ -85,7 +85,7 @@
 			node.innerHTML = "";
 			return;
 		}
-		var color = /^#[0-9A-Fa-f]{6}$/.test(band.color_hex || "") ? band.color_hex : "#B03A9D";
+		var color = resolve_band_color(band.color_hex);
 		node.style.background = color;
 		node.style.color = typeof accessible_theme === "function"
 			? accessible_theme(color).foreground_hex : "#FFFFFF";
@@ -233,6 +233,7 @@
 		render_season_band();
 		render_calendar(visitor);
 		render_profile(visitor);
+		render_change_state(visitor);
 		render_family(visitor);
 		render_bio_status(visitor);
 	}
@@ -318,25 +319,69 @@
 		document.getElementById("profile_zone_field").hidden = !can_pick_zone(event.target.value);
 	});
 
-	on("profile_save","click", function () {
-		var visitor = current_visitor();
-		if (!visitor) return;
+	/* 식구님이 고친 소속·구역·축복은 바로 바뀌지 않고, 관리자 승인 후에 반영됩니다. */
+	function read_profile_form() {
 		var checked = document.querySelector('input[name="profile_blessing_choice"]:checked');
 		var choice = checked ? checked.value : "";
 		var blessing = choice === "blessed" ? document.getElementById("profile_blessing_name").value
 			: choice === "none" ? blessing_none
 			: choice === "peace" ? blessing_peace
 			: choice === "guest" ? blessing_guest : "";
-		visitor.f_group = document.getElementById("profile_group").value;
-		visitor.f_zone = can_pick_zone(visitor.f_group) ? document.getElementById("profile_zone").value : "";
-		visitor.f_blessing = blessing;
-		visitor.profile_data = visitor.profile_data || {};
-		visitor.profile_data.f_group = visitor.f_group;
-		visitor.profile_data.f_zone = visitor.f_zone;
-		visitor.profile_data.f_blessing = blessing;
-		save_state();
-		document.getElementById("profile_status").textContent = t("saved");
-		render();
+		var group = document.getElementById("profile_group").value;
+		return {
+			f_group: group,
+			f_zone: can_pick_zone(group) ? document.getElementById("profile_zone").value : "",
+			f_blessing: blessing
+		};
+	}
+
+	var change_field_i18n = { f_group: "label_group", f_zone: "zone_label", f_blessing: "label_blessing" };
+
+	function format_request_time(iso) {
+		var date = new Date(iso);
+		if (isNaN(date.getTime())) return "";
+		return new Intl.DateTimeFormat(tts_language[current_language()] || "ko-KR", {
+			month: "long", day: "numeric", hour: "numeric", minute: "2-digit"
+		}).format(date);
+	}
+
+	function render_change_state(visitor) {
+		var box = document.getElementById("profile_change_state");
+		if (!box || !visitor || typeof latest_change_for !== "function") return;
+		var request = latest_change_for(visitor.id);
+		box.hidden = !request;
+		if (!request) return;
+		var title_key = request.status === "pending" ? "change_pending"
+			: request.status === "approved" ? "change_approved" : "change_rejected";
+		box.setAttribute("data-change-status", request.status);
+		document.getElementById("profile_change_heading").textContent = t(title_key);
+		document.getElementById("profile_change_list").innerHTML = Object.keys(request.changes || {}).map(function (key) {
+			var value = request.changes[key] || "—";
+			return "<li><span class=\"change_state_key\">" + esc_attr(t(change_field_i18n[key] || key)) + "</span> " + esc_attr(value) + "</li>";
+		}).join("");
+		var meta = t("change_requested_at", { time: format_request_time(request.created_at) });
+		if (request.status === "rejected" && request.reject_reason) meta += " · " + t("change_reason", { reason: request.reject_reason });
+		document.getElementById("profile_change_meta").textContent = meta;
+		document.getElementById("profile_change_cancel").hidden = request.status !== "pending";
+	}
+
+	on("profile_save","click", function () {
+		var visitor = current_visitor();
+		if (!visitor) return;
+		var result = request_profile_change(visitor.id, read_profile_form());
+		var status_node = document.getElementById("profile_status");
+		status_node.textContent = result.status === "ok" ? t("change_sent")
+			: result.status === "no_changes" ? t("change_no_changes") : t("find_error_title");
+		render_change_state(visitor);
+	});
+
+	on("profile_change_cancel","click", function () {
+		var visitor = current_visitor();
+		if (!visitor) return;
+		if (cancel_profile_change(visitor.id)) document.getElementById("profile_status").textContent = t("change_canceled");
+		render_change_state(visitor);
+		var save_button = document.getElementById("profile_save");
+		if (save_button) save_button.focus();
 	});
 
 	/* ---------- 가족 동반 출석 ---------- */

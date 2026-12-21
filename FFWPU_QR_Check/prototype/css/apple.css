@@ -2,7 +2,7 @@
    근거: 첨부 인수인계서와 Apple HIG Color·Materials·Components.
    색 체계(2026-12-20): 사이트 공통 root/colors.css를 이 서비스에서는 불러오지
    않습니다. 그 파일의 purple 시리즈(color-mix(in srgb, var(--csw_purple) 100%, #000000) 계열)와 메인 컬러가 어울리지 않기
-   때문입니다. 메인 컬러는 --csw_purple(#B03A9D) 하나이며 절대 변경하지
+   때문입니다. 메인 컬러는 --csw_purple(#B03A9D, 관리자가 테마를 바꾸면 js/common.js apply_theme_color가 바꿈) 하나이며 임의로 변경하지
    않습니다. Apple HIG Color의 의미 기반 동적 색상 구조(systemGroupedBackground
    계층, label/secondaryLabel, separator, link, fill)를 그대로 따르되, 각 값은
    메인 컬러에 흰색·검정을 섞은 밝기 단계나 투명도로만 파생합니다. 기준점은
@@ -973,7 +973,7 @@ body select {
 	appearance: none;
 	-webkit-appearance: none;
 	background-color: var(--apple_fill);
-	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='18' viewBox='0 0 12 18'%3E%3Cpath d='M2 7l4-4 4 4M2 11l4 4 4-4' fill='none' stroke='%23B03A9D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+	background-image: var(--theme_icon_select, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='18' viewBox='0 0 12 18'%3E%3Cpath d='M2 7l4-4 4 4M2 11l4 4 4-4' fill='none' stroke='%23B03A9D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"));
 	background-repeat: no-repeat;
 	background-position: right 0.875rem center;
 	border: 1px solid transparent;
@@ -1018,7 +1018,7 @@ body input[type="search"], body .search_input {
 	appearance: none;
 	-webkit-appearance: none;
 	background-color: var(--apple_fill);
-	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5' fill='none' stroke='%23B03A9D' stroke-width='2.4'/%3E%3Cpath d='M15.5 15.5L21 21' stroke='%23B03A9D' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
+	background-image: var(--theme_icon_search, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5' fill='none' stroke='%23B03A9D' stroke-width='2.4'/%3E%3Cpath d='M15.5 15.5L21 21' stroke='%23B03A9D' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E"));
 	background-repeat: no-repeat;
 	background-position: left 0.875rem center;
 	border: 1px solid transparent;
@@ -2027,7 +2027,7 @@ body .password_reveal input::-ms-clear { display: none; }
 		height: 1.125rem;
 		margin-inline-start: auto; /* 셰브런은 항상 오른쪽 끝 */
 		padding-inline-start: 0.5rem;
-		background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='18' viewBox='0 0 12 18'%3E%3Cpath d='M2 7l4-4 4 4M2 11l4 4 4-4' fill='none' stroke='%23B03A9D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center;
+		background: var(--theme_icon_select, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='18' viewBox='0 0 12 18'%3E%3Cpath d='M2 7l4-4 4 4M2 11l4 4 4-4' fill='none' stroke='%23B03A9D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")) no-repeat center;
 		transform: none;
 	}
 	body select::picker(select) {
@@ -2978,8 +2978,9 @@ html body .status_chip {
    3) 스위치 행 글자: 다른 본문과 같은 기본 글자색(라이트 검정, 다크 흰색)·보통 굵기. */
 html body .menu_link[aria-current="page"] {
 	background: var(--apple_fill);
-	/* 회색 캡슐 위 글자 7:1: 라이트 64% + 검정, 다크 30% + 흰색 */
-	color: light-dark(color-mix(in srgb, var(--apple_brand) 64%, #000000), color-mix(in srgb, var(--apple_brand) 30%, #FFFFFF));
+	/* 회색 캡슐 위 글자 7:1: 라이트 64% + 검정, 다크 10% + 흰색
+	   (다크는 유리 뒤로 밝은 카드가 비칠 때 캡슐이 #515152까지 밝아져, 어떤 테마 색이어도 7:1이 되도록 옅게) */
+	color: light-dark(color-mix(in srgb, var(--apple_brand) 64%, #000000), color-mix(in srgb, var(--apple_brand) 10%, #FFFFFF));
 }
 html body .menu_link[aria-current="page"] .tab_icon {
 	color: var(--apple_mark);
@@ -3186,9 +3187,10 @@ html body :is(.menu_nav, .settings_back, .app_switch_button, .app_switch_menu, .
 	-webkit-backdrop-filter: blur(1.5rem) saturate(1.8);
 	backdrop-filter: blur(1.5rem) saturate(1.8);
 }
-/* 선택 탭: 유리 안의 한 겹 더 밝은 유리 캡슐 */
+/* 선택 탭: 유리 안의 한 겹 더 밝은 유리 캡슐.
+   다크는 0.08: 유리 뒤로 밝은 카드가 비쳐도 캡슐이 #494949 이하라 테마 색이 섞인 글자도 7:1 */
 html body .menu_link[aria-current="page"] {
-	background: light-dark(rgba(120, 120, 128, 0.16), rgba(255, 255, 255, 0.12));
+	background: light-dark(rgba(120, 120, 128, 0.16), rgba(255, 255, 255, 0.08));
 	box-shadow: inset 0 1px 0 var(--glass_highlight);
 }
 /* 누르면 유리가 살짝 부풀었다 돌아옵니다(iOS 26 눌림 반응). 동작 줄이기에서는 끔. */
@@ -3341,4 +3343,126 @@ html body :is(#confirm_dialog, #account_confirm_dialog) :is(.inline_button_row, 
 	html body :is(#confirm_dialog, #account_confirm_dialog) :is(.inline_button_row, .button_row) > button {
 		white-space: normal;
 	}
+}
+
+/* ---------- 정보 수정 요청 상태 카드(식구님) ---------- */
+html body .change_state {
+	margin-block-start: 1.5rem;
+	padding: 1rem;
+	border-radius: 1.25rem;
+	background: var(--apple_bg_secondary);
+	color: var(--apple_label);
+	border-inline-start: 0.25rem solid var(--apple_mark, var(--apple_brand));
+}
+html body .change_state[data-change-status="rejected"] {
+	border-inline-start-color: var(--apple_label_secondary);
+}
+html body .change_state .change_state_title {
+	margin: 0 0 0.5rem;
+	padding: 0;
+	font-size: 1.0625rem;
+	font-weight: 600;
+	color: var(--apple_label);
+}
+html body .change_state_list {
+	margin: 0 0 0.5rem;
+	padding: 0;
+	list-style: none;
+}
+html body .change_state_list li {
+	padding-block: 0.25rem;
+	font-size: 1.0625rem;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+html body .change_state_key {
+	display: inline-block;
+	min-width: 3rem;
+	color: var(--apple_label_secondary);
+}
+html body .change_state_meta {
+	margin: 0;
+	font-size: 1rem;
+	color: var(--apple_label_secondary);
+}
+html body .change_state .btn {
+	margin-block-start: 1rem;
+	min-height: 3.5rem;
+	background: var(--apple_tint_bg);
+	color: var(--apple_on_tint);
+}
+
+/* ---------- 연관 화면 바로가기(관리자) ---------- */
+html body .related_links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	margin: 1.5rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+html body .related_links a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 2.75rem;
+	padding: 0.5rem 1rem;
+	border-radius: 999px;
+	background: var(--apple_tint_bg);
+	color: var(--apple_on_tint);
+	font-size: 1rem;
+	font-weight: 600;
+	text-decoration: none;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+html body .related_links a::after {
+	content: "›";
+	margin-inline-start: 0.5rem;
+	font-weight: 400;
+}
+html body .related_links a:hover {
+	text-decoration: underline;
+}
+
+/* ---------- 빈 상태 안내 + 바로 고치러 가기(관리자) ---------- */
+html body .empty_notice {
+	margin-block: 1rem;
+	padding: 1rem;
+	border-radius: 1rem;
+	background: var(--apple_bg_secondary);
+	color: var(--apple_label);
+	border: 2px dashed var(--apple_control_border);
+	text-align: start;
+}
+html body .empty_notice p {
+	margin: 0 0 0.5rem;
+	font-size: 1rem;
+	color: var(--apple_label);
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+html body .empty_notice p:last-child,
+html body .empty_notice .related_links {
+	margin-block-end: 0;
+}
+html body .empty_notice .related_links {
+	margin-block-start: 0.5rem;
+}
+html body .empty_notice a:not(.related_links a) {
+	color: var(--apple_link);
+	font-weight: 600;
+}
+html body .empty_action_link {
+	display: inline-flex;
+	align-items: center;
+	min-height: 2.75rem;
+	margin-inline-start: 0.25rem;
+	color: var(--apple_link);
+	font-weight: 600;
+	text-decoration: underline;
+	text-underline-offset: 0.25rem;
+}
+/* 목록 행의 이동 링크(「QR 보기」 등)는 같은 줄 버튼과 똑같이 보입니다. */
+html body a.row_link_button {
+	text-decoration: none;
 }

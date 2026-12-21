@@ -70,7 +70,21 @@ function place_poster_places() {
 		places = load_schedule().places || [];
 	}
 	places = places.filter(function (place) { return place && place.id && place.name; });
-	return places.length ? places : [{ id: "main-hall", name: "3층 대성전", title: "", notice: place_notice_default }];
+	return places.length ? places : [{ id: "main-hall", name: "3층 대성전", title: "", notice: place_notice_default, is_example: true }];
+}
+
+/* 고정 장소 QR 화면에서 제목·안내 문구를 바로 고칩니다(시연 데이터). 관리자 화면과 같은 저장소(admin_aux.places)에 쓰고 감사 로그를 남깁니다. */
+function save_place_text(place_id, title, notice) {
+	var key = app_config.storage_key + "_admin_aux_v1";
+	var aux = load_admin_aux();
+	if (!Array.isArray(aux.places) || !aux.places.length) aux.places = JSON.parse(JSON.stringify(load_schedule().places || []));
+	var target = aux.places.find(function (item) { return item.id === place_id; });
+	if (!target) return null;
+	target.title = title;
+	target.notice = notice;
+	localStorage.setItem(key, JSON.stringify(aux));
+	if (typeof add_audit === "function") { add_audit("place.update", target.name, { detail: "QR 제목·안내 문구" }); save_state(); }
+	return target;
 }
 function init_place_poster() {
 	var places = place_poster_places();
@@ -83,6 +97,13 @@ function init_place_poster() {
 		pick.appendChild(option);
 	});
 	el("place_pick_field").hidden = places.length < 2;
+	/* 관리자 장소 목록의 「QR 보기」(?place=장소id)로 들어오면 그 장소를 먼저 보여 줍니다. */
+	var wanted_place = new URLSearchParams(location.search).get("place");
+	if (wanted_place && places.some(function (item) { return item.id === wanted_place; })) pick.value = wanted_place;
+	el("place_none_notice").hidden = !places[0].is_example;
+	var server_mode = typeof uses_server_data === "function" && uses_server_data();
+	el("place_quick_form").hidden = server_mode || !!places[0].is_example;
+	el("place_quick_server_note").hidden = !server_mode;
 	function show() {
 		var place = places.find(function (item) { return item.id === pick.value; }) || places[0];
 		var title = place.title || place.name;
@@ -93,19 +114,40 @@ function init_place_poster() {
 		el("place_poster_notice").textContent = place.notice || place_notice_default;
 		/* 이 장소에 정한 예배와 시간: 식구님이 이 시간에 찍어야 출석으로 인정됩니다. */
 		var place_events = (load_schedule().events || []).filter(function (item) { return item.place_id === place.id && item.time; });
-		el("place_match").textContent = place_events.length
-			? place_events.map(function (item) {
-				var days = item.repeat === "weekly" && item.weekdays && item.weekdays.length
-					? "매주 " + item.weekdays.slice().sort().map(function (day) { return ["일", "월", "화", "수", "목", "금", "토"][day]; }).join("·") + " "
-					: "";
-				return item.name + " · " + days + describe_event_time(item);
-			}).join(" / ")
-			: "이 장소에 정한 예배가 없습니다. 관리자 → 행사에서 장소를 정해 주세요.";
+		el("place_match").textContent = place_events.map(function (item) {
+			var days = item.repeat === "weekly" && item.weekdays && item.weekdays.length
+				? "매주 " + item.weekdays.slice().sort().map(function (day) { return ["일", "월", "화", "수", "목", "금", "토"][day]; }).join("·") + " "
+				: "";
+			return item.name + " · " + days + describe_event_time(item);
+		}).join(" / ");
+		el("place_match").hidden = !place_events.length;
+		/* 빈 상태: 인쇄물에는 나오지 않고, 화면에서 바로 예배를 정하러 갈 수 있게 합니다. */
+		el("place_match_empty").hidden = place_events.length > 0;
+		var place_query = encodeURIComponent(place.id);
+		el("place_add_event_link").href = "admin_event.html?event_place=" + place_query + "#event_form";
+		el("place_event_link").href = "admin_event.html?event_place=" + place_query + "#event_form";
+		el("place_edit_link").href = place.is_example ? "admin_event.html#place_form" : "admin_event.html?edit_place=" + place_query + "#place_form";
+		if (document.activeElement !== el("place_quick_title_input") && document.activeElement !== el("place_quick_notice_input")) {
+			el("place_quick_title_input").value = place.title || "";
+			el("place_quick_notice_input").value = place.notice || place_notice_default;
+		}
 		el("place_qr").setAttribute("aria-label", title + " · " + place.name + " 장소 출석 QR");
 		draw_qr(el("place_qr"), place.qr_text || place_checkin_url(place.id));
 	}
 	pick.addEventListener("change", show);
 	el("place_print").addEventListener("click", function () { window.print(); });
+	el("place_quick_form").addEventListener("submit", function (event) {
+		event.preventDefault();
+		var place = places.find(function (item) { return item.id === pick.value; }) || places[0];
+		var title = el("place_quick_title_input").value.trim().slice(0, 60);
+		var notice = el("place_quick_notice_input").value.trim().slice(0, 200);
+		var saved = save_place_text(place.id, title, notice);
+		if (!saved) { write_status(el("place_quick_status"), "이 장소를 찾지 못했습니다. 「장소 설정 전체 고치기」에서 확인해 주세요.", "error"); return; }
+		place.title = title;
+		place.notice = notice;
+		show();
+		write_status(el("place_quick_status"), "「" + place.name + "」 QR 문구를 저장했습니다. 위 미리보기에 반영했습니다.");
+	});
 	show();
 }
 

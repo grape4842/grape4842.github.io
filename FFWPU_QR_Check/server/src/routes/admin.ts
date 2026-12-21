@@ -20,7 +20,7 @@ import {
   read_json_body,
   sha256_hex,
 } from "../security";
-import { ApiError, type Env, type VisitorRow } from "../types";
+import { ApiError, type ChangeRequestRow, type Env, type VisitorRow } from "../types";
 
 export async function handle_admin(request: Request, env: Env, path: string): Promise<Response | null> {
   if (!path.startsWith("/api/admin/")) return null;
@@ -203,6 +203,76 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
     await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, "visitor.create", mask_name(profile_data.f_name), visitor_id, "관리자 등록");
     const created = await env.DB.prepare("SELECT * FROM visitors WHERE id = ?").bind(visitor_id).first<VisitorRow>();
     return Response.json({ visitor: created ? serialize_visitor(created, true) : null }, { status: 201 });
+  }
+
+  // 식구님 본인 정보 수정 요청: 목록·승인·거절 (승인해야 실제 정보에 반영)
+  if (request.method === "GET" && path === "/api/admin/change-requests") {
+    await require_admin(request, env, ["owner", "manager"]);
+    const org = await require_org(env.DB);
+    const rows = await env.DB.prepare(
+      `SELECT r.*, v.profile_data_json AS current_json
+       FROM visitor_change_requests r JOIN visitors v ON v.id = r.visitor_id
+       WHERE r.org_id = ? AND r.status = 'pending' AND v.deleted_at IS NULL
+       ORDER BY r.created_at ASC LIMIT 200`,
+    )
+      .bind(org.id)
+      .all<ChangeRequestRow & { current_json: string }>();
+    return Response.json({
+      requests: rows.results.map((row) => {
+        const current = JSON.parse(row.current_json) as Record<string, string>;
+        const changes = JSON.parse(row.changes_json) as Record<string, string>;
+        return {
+          id: row.id,
+          visitor_id: row.visitor_id,
+          name: current.f_name ?? current.name ?? "",
+          changes,
+          before: Object.fromEntries(Object.keys(changes).map((key) => [key, current[key] ?? ""])),
+          created_at: row.created_at,
+        };
+      }),
+    });
+  }
+  const change_match = /^\/api\/admin\/change-requests\/([a-zA-Z0-9-]+)\/(approve|reject)$/.exec(path);
+  if (request.method === "POST" && change_match) {
+    const admin = await require_admin(request, env, ["owner", "manager"]);
+    const org = await require_org(env.DB);
+    const row = await env.DB.prepare("SELECT * FROM visitor_change_requests WHERE id = ? AND org_id = ? AND status = 'pending'")
+      .bind(change_match[1]!, org.id)
+      .first<ChangeRequestRow>();
+    if (!row) throw new ApiError(404, "REQUEST_NOT_FOUND", "대기 중인 수정 요청이 없습니다. 이미 처리됐을 수 있습니다.");
+    const visitor = await env.DB.prepare("SELECT * FROM visitors WHERE id = ? AND deleted_at IS NULL")
+      .bind(row.visitor_id)
+      .first<VisitorRow>();
+    if (!visitor) throw new ApiError(404, "VISITOR_NOT_FOUND", "식구를 찾을 수 없습니다.");
+    const now = new Date().toISOString();
+    const changes = JSON.parse(row.changes_json) as Record<string, string>;
+    const label = mask_name(visitor_name(visitor));
+    if (change_match[2] === "approve") {
+      const profile = JSON.parse(visitor.profile_data_json) as Record<string, string>;
+      for (const [key, value] of Object.entries(changes)) {
+        if (value) profile[key] = value;
+        else delete profile[key];
+      }
+      await env.DB.prepare("UPDATE visitors SET profile_data_json = ?, updated_at = ? WHERE id = ?")
+        .bind(JSON.stringify(profile), now, visitor.id)
+        .run();
+      await env.DB.prepare(
+        "UPDATE visitor_change_requests SET status = 'approved', decided_by = ?, decided_by_name = ?, decided_at = ? WHERE id = ? AND status = 'pending'",
+      )
+        .bind(admin.admin_id, admin.display_name, now, row.id)
+        .run();
+      await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, "visitor.change_approve", label, visitor.id, Object.keys(changes).join(", "));
+    } else {
+      const body = await read_json_body(request);
+      const reason = clean_text(body.reason, 120) || null;
+      await env.DB.prepare(
+        "UPDATE visitor_change_requests SET status = 'rejected', decided_by = ?, decided_by_name = ?, decided_at = ?, reject_reason = ? WHERE id = ? AND status = 'pending'",
+      )
+        .bind(admin.admin_id, admin.display_name, now, reason, row.id)
+        .run();
+      await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, "visitor.change_reject", label, visitor.id, reason ?? "");
+    }
+    return Response.json({ ok: true });
   }
 
   // 방문자 정보 수정

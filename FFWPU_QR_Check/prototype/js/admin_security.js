@@ -47,6 +47,8 @@
 			summary.appendChild(el("dd", "", pair[1]));
 		});
 		document.getElementById("password_username").value = info.admin.email || "";
+		var name_input = document.getElementById("admin_display_name");
+		if (name_input && document.activeElement !== name_input) name_input.value = info.admin.display_name || "";
 
 		if (is_setup) {
 			document.getElementById("security_lead").textContent = has_any_method()
@@ -125,6 +127,30 @@
 			render();
 		}, function (error) { set_status(error.message, "error"); });
 	}
+
+	// 표시 이름 바꾸기: 세션 이름도 함께 바꾸고, 감사 로그에 "이전 → 새 이름"을 남깁니다.
+	document.getElementById("rename_form").addEventListener("submit", function (event) {
+		event.preventDefault();
+		var input = document.getElementById("admin_display_name");
+		var next_name = input.value.replace(/\s+/g, " ").trim().slice(0, 40);
+		var old_name = info.admin.display_name || "";
+		if (!next_name) { set_status("이름을 입력해 주세요.", "error"); input.focus(); return; }
+		if (next_name === old_name) { set_status("이름이 그대로입니다."); return; }
+		var done = function () {
+			info.admin.display_name = next_name;
+			var current = admin_session_get();
+			if (current) { current.admin.display_name = next_name; admin_session_save(current); }
+			set_status("이름을 「" + next_name + "」(으)로 바꿨습니다. 감사 로그에 남았습니다.");
+			render();
+		};
+		if (is_demo) {
+			if (typeof add_audit === "function") { add_audit("admin.rename", next_name, { actor_name: old_name, detail: old_name + " → " + next_name }); save_state(); }
+			done();
+			return;
+		}
+		admin_api("/api/admin/me/profile", { method: "PATCH", body: { display_name: next_name } })
+			.then(done, function (error) { set_status(error.message, "error"); });
+	});
 
 	// 비밀번호 저장
 	document.getElementById("password_form").addEventListener("submit", function (event) {

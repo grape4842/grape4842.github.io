@@ -27,6 +27,10 @@
 			var on = [prefs.auto_open_pass, prefs.boost_brightness, prefs.vibration].filter(Boolean).length;
 			return on + " / 3";
 		}
+		if (key === "admin_name") {
+			var session = typeof admin_session_get === "function" ? admin_session_get() : null;
+			return session && session.admin ? session.admin.display_name || "" : "";
+		}
 		return "";
 	}
 	document.querySelectorAll("[data-settings-value]").forEach(function (node) {
