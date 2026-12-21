@@ -311,13 +311,7 @@ html[data-font-large="true"] .scanner_summary div {
 	border-color: var(--apple_mark);
 }
 
-/* 카메라 켜기가 현장의 주요 조작이라 강조 채움색으로 둡니다(흰 글자 8.5:1).
-   버튼 순서와 이름은 바꾸지 않습니다. */
-#camera_button {
-	background: var(--apple_accent_fill);
-	border-color: var(--apple_accent_fill);
-	color: #FFFFFF;
-}
+/* 카메라 켜기는 다른 주요 버튼과 같은 primary_button 모양입니다(색을 따로 두지 않음). */
 
 /* 카메라 화면: 비율을 고정해 켜고 끌 때 배치가 흔들리지 않게 합니다. */
 .camera_video {

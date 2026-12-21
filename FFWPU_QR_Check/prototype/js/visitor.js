@@ -152,12 +152,11 @@
 		/* 제목: 양력을 먼저 크게, 그 아래 줄에 이 달의 천력 범위(1일 ~ 말일)를 작게 보여 줍니다. */
 		var title = document.getElementById("calendar_title");
 		title.textContent = new Intl.DateTimeFormat(tts_language[current_language()] || "ko-KR", { year: "numeric", month: "long" }).format(cursor);
-		var cheon_first = format_cheonryeok(new Date(year, month, 1), { with_year: false });
-		var cheon_last = format_cheonryeok(new Date(year, month + 1, 0), { with_year: false });
-		if (cheon_first && cheon_last) {
+		var cheon_range = format_cheonryeok_range(new Date(year, month, 1), new Date(year, month + 1, 0));
+		if (cheon_range) {
 			var sub = document.createElement("span");
 			sub.className = "calendar_title_sub";
-			sub.textContent = cheon_first + " ~ " + cheon_last.replace(/^천력 /, "");
+			sub.textContent = cheon_range;
 			title.appendChild(sub);
 		}
 		var dates = attended_dates(visitor);
@@ -185,6 +184,8 @@
 				+ "</td>";
 			if ((first_day + date) % 7 === 0 && date < last_date) html += "</tr><tr>";
 		}
+		/* 마지막 주의 빈 칸도 채워 주(週) 사이 구분선이 끝까지 이어지게 합니다. */
+		for (var pad = (first_day + last_date) % 7; pad !== 0 && pad < 7; pad++) html += "<td></td>";
 		html += "</tr></tbody>";
 		document.getElementById("calendar_table").innerHTML = html;
 	}

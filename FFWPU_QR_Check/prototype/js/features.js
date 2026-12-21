@@ -195,7 +195,7 @@ function init_care() {
 	// 16 주간 출석표
 	var days = ["월","화","수","목","금","토","일"];
 	var monday = new Date(); monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
-	el("weekly_table").innerHTML = "<table><caption>이번 주 출석표</caption><thead><tr><th scope=\"col\">이름</th>" + days.map(function (d) { return '<th scope="col">' + d + "</th>"; }).join("") + "</tr></thead><tbody>" +
+	el("weekly_table").innerHTML = "<table class=\"visitor_table\"><caption>이번 주 출석표</caption><thead><tr><th scope=\"col\">이름</th>" + days.map(function (d) { return '<th scope="col">' + d + "</th>"; }).join("") + "</tr></thead><tbody>" +
 		visitors().map(function (v) {
 			return "<tr><th scope=\"row\">" + esc(v.name) + "</th>" + days.map(function (_, i) {
 				var d = new Date(monday); d.setDate(d.getDate() + i); var iso = d.toISOString().slice(0, 10);

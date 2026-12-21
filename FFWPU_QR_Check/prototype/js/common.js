@@ -165,7 +165,7 @@ var i18n = {
 		"settings_saved": "설정을 저장했습니다.",
 		"font_reset": "글자 크기 초기화",
 		"guide_open": "이용 안내",
-		"cheonryeok_today": "오늘은 {date}입니다.",
+		"cheonryeok_today": "{date}",
 		"bio_title": "생체인증",
 		"bio_unregister": "생체인증 해제",
 		"bio_unregistered": "생체인증을 해제했습니다.",
@@ -1331,9 +1331,10 @@ function apply_prefs(prefs) {
 	for (var c = 0; c < cheon_nodes.length; c++) {
 		/* 양력을 먼저, 천력은 괄호 안에 함께 보여 줍니다. */
 		var today = new Date();
-		var cheon = format_cheonryeok(today);
-		var solar = new Intl.DateTimeFormat(tts_language[current_language()] || "ko-KR", { year: "numeric", month: "long", day: "numeric", weekday: "long" }).format(today);
-		cheon_nodes[c].textContent = cheon ? t("cheonryeok_today", { date: solar + " (" + cheon + ")" }) : "";
+		/* 한 줄에 들어가도록 연도를 빼고 요일은 짧게: "12월 21일 (월) · 천력 11월 13일" */
+		var cheon = format_cheonryeok(today, { with_year: false });
+		var solar = new Intl.DateTimeFormat(tts_language[current_language()] || "ko-KR", { month: "long", day: "numeric", weekday: "short" }).format(today);
+		cheon_nodes[c].textContent = cheon ? t("cheonryeok_today", { date: solar + " · " + cheon }) : "";
 		cheon_nodes[c].hidden = !cheon;
 	}
 }
@@ -1746,6 +1747,15 @@ function format_cheonryeok(date, options) {
 	if (!value) return "";
 	var month = (value.leap ? "윤" : "") + value.month + "월 " + value.day + "일";
 	return options && options.with_year === false ? "천력 " + month : "천력 " + value.year + "년 " + month;
+}
+
+/* 달 제목 아래 짧은 천력 범위: "천력 10.23~11.23" (윤달은 "윤6.1"). 두 줄로 꺾이지 않게 연도·"월"·"일" 글자를 뺍니다. 계산할 수 없으면 빈 글자 */
+function format_cheonryeok_range(first_date, last_date) {
+	var first = to_cheonryeok(first_date);
+	var last = to_cheonryeok(last_date);
+	if (!first || !last) return "";
+	function short_date(value) { return (value.leap ? "윤" : "") + value.month + "." + value.day; }
+	return "천력 " + short_date(first) + "~" + short_date(last);
 }
 
 /* ---------- 환영 음성 (원본 lib/speech.ts) ----------
