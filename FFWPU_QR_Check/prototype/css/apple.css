@@ -19,9 +19,9 @@
 	   - 채움(버튼 배경, 흰 글자): 72% + 검정 = 흰 글자 8.5:1
 	   - 글자·아이콘(라이트): 채움과 같은 값 = 회색 배경 7.61:1
 	   - 글자·아이콘(다크): 40% + 흰색 = #2C2C2E 위 7.53:1 */
-	--apple_accent_fill: color-mix(in srgb, var(--apple_brand) 72%, #000000);
-	--apple_accent: light-dark(var(--apple_accent_fill), color-mix(in srgb, var(--apple_brand) 40%, #FFFFFF));
-	--apple_accent_dark: var(--apple_accent_fill);
+	--apple_accent_fill: light-dark(color-mix(in srgb, var(--apple_brand) 72%, #000000), var(--apple_brand));
+	--apple_accent: light-dark(color-mix(in srgb, var(--apple_brand) 72%, #000000), color-mix(in srgb, var(--apple_brand) 40%, #FFFFFF));
+	--apple_accent_dark: color-mix(in srgb, var(--apple_brand) 72%, #000000);
 	--apple_accent_light: color-mix(in srgb, var(--apple_brand) 40%, #FFFFFF);
 	/* 표시색: 대비 기준이 3:1인 곳(아이콘, 스위치, 체크 표시, 선택 테두리, 초점 표시)은
 	   밝은 모드는 브랜드 컬러를 그대로 씁니다. #B03A9D 대비: 흰 5.33, #F2F2F7 4.78. */
@@ -51,7 +51,7 @@
 	--apple_fill: light-dark(rgba(120, 120, 128, 0.2), rgba(120, 120, 128, 0.36)); /* systemFill */
 	--apple_link: var(--apple_accent);
 	/* 선택된 항목 바탕. 다크 모드는 카드(#2C2C2E) 위에서도 보이도록 밝게(#6E3366, 흰 글자 9.0:1). */
-	--apple_tint_bg: light-dark(color-mix(in srgb, var(--apple_brand) 12%, #FFFFFF), color-mix(in srgb, var(--apple_brand) 50%, #2C2C2E));
+	--apple_tint_bg: light-dark(color-mix(in srgb, var(--apple_brand) 12%, #FFFFFF), var(--apple_brand));
 	--apple_on_tint: light-dark(var(--apple_accent_fill), #FFFFFF);
 	/* 오류·성공: 아이콘·표시에만 Apple 색. 문구는 --apple_label.
 	   라이트는 Apple 고대비 값(아이콘 3:1 이상), 다크는 Apple 기본 값. */
@@ -2950,4 +2950,23 @@ html body main .inline_button_row {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0.75rem;
+}
+
+/* ===== 다크 모드: 짙은 보라(#6E3365 계열) 채움을 브랜드 색으로 (2026-12-21) =====
+   채움(보조 버튼·선택 칩·배지·주 버튼)은 바탕과 3:1 이상이면 브랜드 #B03A9D 그대로 씁니다.
+   - 페이지 바탕(#1C1C1E): 브랜드 3.19:1 → 그대로
+   - 카드(#2C2C2E)는 브랜드가 2.61:1이라 3:1이 되는 최소만 밝힌 값(--apple_mark_card) */
+:is(.admin_card, .admin_dialog, .admin_list, .admin_tabs, .app_header, .button_row, .calendar_card, .choice_list, .choice_fieldset, .demo_panel, .feature_section, .font_size_card, .home_card, .label_card, .menu_nav, .pass_card, .result_card, .result_list, .scanner_card, .scanner_result, .settings_card, .settings_list, .stat_box, .table_wrap, .visitor_section, .app_switch_menu, .stamp_list, dialog, details) {
+	--apple_tint_bg: light-dark(color-mix(in srgb, var(--apple_brand) 12%, #FFFFFF), var(--apple_mark_card));
+	--apple_accent_fill: light-dark(color-mix(in srgb, var(--apple_brand) 72%, #000000), var(--apple_mark_card));
+}
+:is(.settings_option, .choice_item, .weekday_item, .stamp_chip, .status_chip, .preview_chip) {
+	--apple_tint_bg: light-dark(color-mix(in srgb, var(--apple_brand) 12%, #FFFFFF), var(--apple_mark_card));
+	--apple_accent_fill: light-dark(color-mix(in srgb, var(--apple_brand) 72%, #000000), var(--apple_mark_card));
+}
+
+/* 글자가 든 작은 상태 칩: 밝힌 브랜드 위 흰 글자는 3.75:1이라 채움은 짙게 두고 테두리를 브랜드로 */
+html body .status_chip {
+	--apple_tint_bg: light-dark(color-mix(in srgb, var(--apple_brand) 12%, #FFFFFF), color-mix(in srgb, var(--apple_brand) 50%, #2C2C2E));
+	--apple_accent_fill: light-dark(color-mix(in srgb, var(--apple_brand) 72%, #000000), color-mix(in srgb, var(--apple_brand) 50%, #2C2C2E));
 }
