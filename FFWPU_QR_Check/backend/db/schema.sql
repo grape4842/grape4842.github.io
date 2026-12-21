@@ -38,6 +38,9 @@ create table admin_users (
   email         varchar(254) not null,
   display_name  varchar(60) not null,
   role          admin_role not null default 'scanner',
+  -- 사용하지 않을 때 자동 로그아웃까지 시간(분): 30분 단위, 30분~5시간, 기본 1시간
+  session_minutes smallint not null default 60
+    check (session_minutes between 30 and 300 and session_minutes % 30 = 0),
   created_at    timestamptz not null default now(),
   unique (org_id, email)
 );

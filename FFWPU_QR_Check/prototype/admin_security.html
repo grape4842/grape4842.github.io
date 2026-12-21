@@ -58,6 +58,18 @@
 				</form>
 			</section>
 
+			<section class="admin_card" aria-labelledby="session_minutes_title">
+				<h2 id="session_minutes_title">자동 로그아웃</h2>
+				<form id="session_minutes_form" novalidate>
+					<div class="field">
+						<label for="session_minutes_select">사용하지 않을 때 로그아웃까지</label>
+						<select id="session_minutes_select" aria-describedby="session_minutes_hint"></select>
+						<p class="admin_hint" id="session_minutes_hint">30분 단위로 최대 5시간까지 고를 수 있습니다. 기본은 1시간입니다. 공용 컴퓨터에서는 짧게 두세요. 바꾸면 감사 로그에 남습니다. 쓰는 중에는 화면 위 「로그인 연장」으로 언제든 다시 늘릴 수 있습니다.</p>
+					</div>
+					<div class="button_row flat_button_row"><button type="submit" class="primary_button" id="session_minutes_submit">시간 저장</button></div>
+				</form>
+			</section>
+
 			<section class="admin_card" aria-labelledby="password_title" id="password_section" hidden>
 				<h2 id="password_title">비밀번호</h2>
 				<p class="admin_hint" id="password_state"></p>

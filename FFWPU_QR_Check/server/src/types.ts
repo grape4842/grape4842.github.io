@@ -47,6 +47,8 @@ export interface AdminUserRow {
   google_sub: string | null;
   disabled_at: string | null;
   must_change_password: number;
+  /** 사용하지 않을 때 자동 로그아웃까지 시간(분), 30분 단위 30~300 */
+  session_minutes: number;
   created_at: string;
   updated_at: string;
 }
@@ -60,6 +62,8 @@ export interface AdminContext {
   role: AdminRole;
   display_name: string;
   email: string;
+  /** 이 계정의 자동 로그아웃 시간(분) */
+  session_minutes: number;
 }
 
 export interface ScannerContext {

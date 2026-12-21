@@ -60,6 +60,7 @@
 		"visitor.change_approve": "정보 수정 요청 승인",
 		"visitor.change_reject": "정보 수정 요청 거절",
 		"admin.rename": "관리자 이름 변경",
+		"admin.session_minutes": "자동 로그아웃 시간 변경",
 		"admin.password_set": "비밀번호 설정", "admin.passkey_add": "패스키 등록", "admin.google_link": "Google 연결"
 	};
 	/* 감사 로그 상세에 적힌 항목 키를 사람이 읽는 이름으로 바꿉니다. */

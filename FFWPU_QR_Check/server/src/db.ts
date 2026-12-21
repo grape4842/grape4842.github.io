@@ -94,8 +94,35 @@ export function visitor_name(row: VisitorRow): string {
   return profile.f_name?.trim() || "(이름 없음)";
 }
 
-/** 관리자 세션 무조작 자동 로그아웃 시간(분) */
-export const ADMIN_IDLE_MINUTES = 30;
+/** 관리자 자동 로그아웃 시간(분): 기본값과 계정별로 고를 수 있는 범위(30분 단위, 최대 5시간) */
+export const ADMIN_SESSION_MINUTES_DEFAULT = 60;
+export const ADMIN_SESSION_MINUTES_MIN = 30;
+export const ADMIN_SESSION_MINUTES_MAX = 300;
+export const ADMIN_SESSION_MINUTES_STEP = 30;
+
+/** 30분 단위로 30~300분 사이인 정수인지 */
+export function is_valid_session_minutes(value: unknown): value is number {
+  return (
+    typeof value === "number" &&
+    Number.isInteger(value) &&
+    value >= ADMIN_SESSION_MINUTES_MIN &&
+    value <= ADMIN_SESSION_MINUTES_MAX &&
+    value % ADMIN_SESSION_MINUTES_STEP === 0
+  );
+}
+
+/** 감사 로그·안내용 표기: 90 → "1시간 30분" */
+export function format_session_minutes(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (!hours) return `${rest}분`;
+  return rest ? `${hours}시간 ${rest}분` : `${hours}시간`;
+}
+
+/** DB 값이 범위를 벗어났을 때도 안전한 값(기본 1시간)으로 씁니다. */
+export function effective_session_minutes(value: unknown): number {
+  return is_valid_session_minutes(value) ? value : ADMIN_SESSION_MINUTES_DEFAULT;
+}
 /** 관리자 세션 최대 유지 시간(시간) */
 export const ADMIN_SESSION_HOURS = 12;
 
@@ -123,7 +150,7 @@ export async function authenticate_admin(request: Request, env: Env): Promise<Ad
   const hash = await sha256_hex(token);
   const now = new Date().toISOString();
   const row = await env.DB.prepare(
-    `SELECT s.admin_id, s.org_id, s.role, s.expires_at, s.last_seen_at, u.display_name, u.email
+    `SELECT s.admin_id, s.org_id, s.role, s.expires_at, s.last_seen_at, u.display_name, u.email, u.session_minutes
      FROM admin_sessions s
      JOIN admin_users u ON u.id = s.admin_id
      WHERE s.token_hash = ? AND s.expires_at > ? AND u.disabled_at IS NULL`,
@@ -137,10 +164,12 @@ export async function authenticate_admin(request: Request, env: Env): Promise<Ad
       last_seen_at: string;
       display_name: string;
       email: string;
+      session_minutes: number;
     }>();
   if (!row) return null;
-  // 30분 동안 아무 요청이 없으면 로그아웃합니다(공용 PC에 열려 있는 일을 막기 위함).
-  if (Date.now() - new Date(row.last_seen_at).getTime() > ADMIN_IDLE_MINUTES * 60_000) {
+  // 계정별 시간(기본 1시간) 동안 아무 요청이 없으면 로그아웃합니다(공용 PC에 열려 있는 일을 막기 위함).
+  const session_minutes = effective_session_minutes(row.session_minutes);
+  if (Date.now() - new Date(row.last_seen_at).getTime() > session_minutes * 60_000) {
     await env.DB.prepare("DELETE FROM admin_sessions WHERE token_hash = ?").bind(hash).run();
     return null;
   }
@@ -152,6 +181,7 @@ export async function authenticate_admin(request: Request, env: Env): Promise<Ad
     role: row.role,
     display_name: row.display_name,
     email: row.email,
+    session_minutes,
   };
 }
 
