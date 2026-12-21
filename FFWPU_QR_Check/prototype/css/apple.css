@@ -3101,3 +3101,244 @@ html body main #search_input:focus-visible {
 html body main label[for="search_input"] {
 	color: inherit;
 }
+
+/* ===== 다크 모드 버튼 글자 7:1 (2026-12-21) =====
+   브랜드 #B03A9D 위 흰 글자는 5.33:1이라 AAA(7:1)에 못 미칩니다. 같은 색조에서 밝기만 낮춥니다.
+   - 채움 버튼(흰 글자): 브랜드 80% + 검정 = #8D2E7E, 흰 글자 7.45:1
+   - 옅은 채움(보조 버튼·칩·배지): iOS '틴트' 버튼처럼 브랜드 32% 반투명 + 밝은 보라 글자(25% + 흰색), 7:1 이상
+   라이트 모드는 그대로(채움 72% + 검정 = 흰 글자 8.5:1). 글자 없는 표시(스위치·체크·아이콘·테두리)는 브랜드 그대로. */
+:root,
+:is(.admin_card, .admin_dialog, .admin_list, .admin_tabs, .app_header, .button_row, .calendar_card, .choice_list, .choice_fieldset, .demo_panel, .feature_section, .font_size_card, .home_card, .label_card, .menu_nav, .pass_card, .result_card, .result_list, .scanner_card, .scanner_result, .settings_card, .settings_list, .stat_box, .table_wrap, .visitor_section, .app_switch_menu, .stamp_list, dialog, details),
+:is(.settings_option, .choice_item, .weekday_item, .stamp_chip, .status_chip, .preview_chip),
+html body .status_chip {
+	--apple_accent_fill: light-dark(color-mix(in srgb, var(--apple_brand) 72%, #000000), color-mix(in srgb, var(--apple_brand) 80%, #000000));
+	--apple_tint_bg: light-dark(color-mix(in srgb, var(--apple_brand) 12%, #FFFFFF), color-mix(in srgb, var(--apple_brand) 32%, transparent));
+	--apple_on_tint: light-dark(color-mix(in srgb, var(--apple_brand) 72%, #000000), color-mix(in srgb, var(--apple_brand) 25%, #FFFFFF));
+}
+
+/* ===== 같은 역할인데 모양이 달랐던 곳 통일 (2026-12-21) ===== */
+/* 제목 아래 소개 문단: 15쪽은 검정, 40쪽은 보조 회색이던 것을 보조 글자색 하나로(예: 내 정보 찾기 ↔ 내 정보 삭제 요청). */
+html body main h1 + p:not(:empty):not(.status_line):not(.demo_badge):not(.session_badge) {
+	color: var(--apple_label_secondary);
+	font-size: 1rem;
+	font-weight: 400;
+	line-height: 1.6;
+	margin-top: 0;
+	margin-bottom: 1.5rem;
+}
+/* 구역 제목(h2)·그룹 제목·입력 라벨: 15px로 최소 글자 1rem보다 작던 것을 1rem으로, 들여쓰기 하나로. */
+html body .app_main h2:is(:not([class]), .screen_block),
+html body .settings_group_title,
+html body .font_group_title {
+	font-size: 1rem;
+	line-height: 1.4;
+	font-weight: 600;
+	color: var(--apple_label_secondary);
+	margin-inline: 0;
+	padding-inline: 1rem;
+}
+html body .font_preview_title {
+	font-size: 1rem;
+}
+html body .field label,
+html body .field legend,
+html body label > span {
+	font-size: max(1rem, 1em);
+}
+/* 도움말은 보통 굵기 하나로(계정 화면 일부만 굵었음) */
+html body :is(.admin_hint, .field_hint) {
+	font-weight: 400;
+}
+/* 목록 행 제목 굵기 하나로(600) */
+html body .admin_list_title {
+	font-weight: 600;
+}
+/* 가족 선택 등 선택 행: 글자 크기·여백을 다른 선택 목록과 같게 */
+html body .choice_item {
+	font-size: 1.0625rem;
+	padding: 0.75rem 1rem;
+	min-height: 3.5rem;
+}
+/* 혼자 있는 동의 행도 카드 바탕 */
+html body .visitor_section .choice_item,
+html body form > .choice_item {
+	background: var(--apple_bg_secondary);
+}
+
+/* ===== 리퀴드 글래스 (iOS 26·27) 웹 표현 (2026-12-21) =====
+   방법: 반투명 바탕 + backdrop-filter 흐림·채도 + 위쪽 반사광(inset 하이라이트) + 가장자리 밝은 테두리 + 부드러운 그림자.
+   SVG 굴절(backdrop-filter: url())은 Chromium에서만 그려지고 Safari(WebKit 버그 245510)·Firefox에서는 무시되므로,
+   최종 대상인 iPhone Safari와 같은 모습이 나오는 흐림 방식만 씁니다.
+   투명도 줄이기(prefers-reduced-transparency)·고대비·강제 색 모드에서는 불투명한 바탕으로 바꿉니다.
+   글자 대비: 바탕 불투명도를 0.88로 두어 뒤에 가장 어둡거나 밝은 내용이 와도 뒤 내용과 상관없이 본문 글자 7:1을 지킵니다. */
+:root {
+	--glass_fill: light-dark(rgba(255, 255, 255, 0.88), rgba(30, 30, 32, 0.88));
+	--glass_rim: light-dark(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.16));
+	--glass_highlight: light-dark(rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.14));
+	--glass_shade: light-dark(rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.35));
+	--glass_shadow: 0 0.5rem 1.5rem light-dark(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.45)), 0 1px 0.25rem light-dark(rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.3));
+	--glass_blur: blur(1.5rem) saturate(1.8) brightness(light-dark(1.06, 0.92));
+}
+html body :is(.menu_nav, .settings_back, .app_switch_button, .app_switch_menu, .status_line:not(:empty)) {
+	background-color: var(--glass_fill);
+	border: 1px solid var(--glass_rim);
+	box-shadow: inset 0 1px 0 var(--glass_highlight), inset 0 -1px 0 var(--glass_shade), var(--glass_shadow);
+	-webkit-backdrop-filter: blur(1.5rem) saturate(1.8);
+	backdrop-filter: blur(1.5rem) saturate(1.8);
+}
+/* 선택 탭: 유리 안의 한 겹 더 밝은 유리 캡슐 */
+html body .menu_link[aria-current="page"] {
+	background: light-dark(rgba(120, 120, 128, 0.16), rgba(255, 255, 255, 0.12));
+	box-shadow: inset 0 1px 0 var(--glass_highlight);
+}
+/* 누르면 유리가 살짝 부풀었다 돌아옵니다(iOS 26 눌림 반응). 동작 줄이기에서는 끔. */
+@media (prefers-reduced-motion: no-preference) {
+	html body :is(.settings_back, .app_switch_button, .menu_link) {
+		transition: transform 0.2s var(--apple_motion), background-color 0.2s var(--apple_motion);
+	}
+	html body :is(.settings_back, .app_switch_button):active {
+		transform: scale(1.08);
+	}
+	html body .menu_link:active {
+		transform: scale(0.96);
+	}
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+	html body :is(.menu_nav, .settings_back, .app_switch_button, .app_switch_menu, .status_line:not(:empty)) {
+		background-color: light-dark(#FFFFFF, #1C1C1E);
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+		border-color: var(--apple_control_border);
+	}
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+	html body :is(.menu_nav, .settings_back, .app_switch_button, .app_switch_menu, .status_line:not(:empty)) {
+		background-color: light-dark(#FFFFFF, #1C1C1E);
+	}
+}
+@media (forced-colors: active) {
+	html body :is(.menu_nav, .settings_back, .app_switch_button, .app_switch_menu, .status_line:not(:empty)) {
+		box-shadow: none;
+		border: 1px solid CanvasText;
+	}
+}
+/* 장소 QR 포스터 제목: 본문 h2 규칙에 눌려 15px로 작아졌던 것을 원래 크기(2rem)로 */
+html body .place_poster .place_poster_title {
+	margin: 0 0 0.5rem;
+	padding: 0;
+	font-size: 2rem;
+	line-height: 1.3;
+	font-weight: 800;
+	color: #000;
+}
+/* 내 정보 화면의 묶음 제목: 화면 전용 h2 규칙(1.25rem) 때문에 설정 화면보다 크고 더 들여써졌던 것을 같게 */
+html body[data-current-page] main > h2.settings_group_title {
+	margin: 1.5rem 0 0.5rem;
+	padding-inline: 1rem;
+	font-size: 1rem;
+	line-height: 1.4;
+	font-weight: 600;
+}
+/* 목록 오른쪽 꺾쇠(›): iOS 3차 글자색(tertiaryLabel). 다크 모드에서 바탕과 거의 같은 #38383A라 안 보이던 것을 고침 */
+html body .settings_chevron {
+	color: light-dark(rgba(60, 60, 67, 0.3), rgba(235, 235, 245, 0.3));
+}
+
+/* ===== 현재 iOS(26·27)와 달랐던 점 (2026-12-21) =====
+   1) 슬라이더 손잡이: 원 → 가로 캡슐(스위치 손잡이와 같은 38×24).
+   2) 확인 알림창: 휴대폰에서도 아래 시트가 아니라 화면 가운데 뜨는 알림창. 모서리 크게(34px), 글은 왼쪽 정렬,
+      버튼은 같은 너비의 캡슐 두 개를 한 줄에(좁거나 글자가 크면 세로로). 계정 화면 확인창도 같은 모양.
+   3) 시트: 화면 가장자리에 붙지 않고 사방 0.5rem 띄운 채 떠 있는 둥근 시트(iOS 26 플로팅 시트). */
+html body input[type="range"]::-webkit-slider-thumb {
+	width: 2.375rem;
+	height: 1.5rem;
+	margin-top: -0.5625rem;
+	border-radius: 9999px;
+}
+html body input[type="range"]::-moz-range-thumb {
+	width: 2.375rem;
+	height: 1.5rem;
+	border-radius: 9999px;
+}
+
+html body :is(#confirm_dialog, #account_confirm_dialog) {
+	width: min(22.5rem, calc(100vw - 2rem));
+	max-width: calc(100vw - 2rem);
+	margin: auto;
+	padding: 1.5rem;
+	border-radius: 2.125rem;
+	text-align: left;
+}
+html body :is(#confirm_dialog, #account_confirm_dialog) h2 {
+	margin: 0 0 0.5rem;
+	padding: 0;
+	font-size: 1.0625rem;
+	font-weight: 600;
+	color: var(--apple_label);
+}
+html body :is(#confirm_dialog, #account_confirm_dialog) p {
+	margin: 0 0 1.25rem;
+}
+html body :is(#confirm_dialog, #account_confirm_dialog) :is(.inline_button_row, .button_row) {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	box-shadow: none;
+}
+html body :is(#confirm_dialog, #account_confirm_dialog) :is(.inline_button_row, .button_row) > button {
+	flex: 1 1 8rem;
+	min-height: 3.5rem;
+	margin: 0;
+	border-radius: 9999px;
+}
+@media (max-width: 599.98px) {
+	html body dialog:not(#confirm_dialog):not(#account_confirm_dialog),
+	html body .admin_dialog:not(#confirm_dialog):not(#account_confirm_dialog) {
+		width: calc(100vw - 1rem);
+		max-width: calc(100vw - 1rem);
+		margin: auto 0.5rem calc(0.5rem + env(safe-area-inset-bottom));
+		border-radius: 2.125rem;
+		padding-bottom: 1.5rem;
+	}
+}
+/* 알림창에는 시트 손잡이를 그리지 않고, 두 버튼은 같은 너비로 한 줄에 */
+html body :is(#confirm_dialog, #account_confirm_dialog)::before {
+	content: none;
+	display: none;
+}
+html body :is(#confirm_dialog, #account_confirm_dialog) :is(.inline_button_row, .button_row) > button {
+	width: auto;
+	min-width: 0;
+}
+/* 목록 행(장소·행사·계정 등): 제목·설명은 한 줄 전체, 버튼은 그 아래 오른쪽 정렬.
+   좁은 화면에서 버튼 두 개 옆에 끼어 제목이 한 글자씩 세로로 꺾이던 문제를 고칩니다. */
+html body .admin_list_item:has(> .admin_list_title) {
+	flex-wrap: wrap;
+	row-gap: 0.25rem;
+	padding-block: 0.75rem;
+}
+html body .admin_list_item:has(> .admin_list_title) > :is(.admin_list_title, .admin_list_meta, p, div:not(.inline_button_row)) {
+	flex: 1 1 100%;
+	min-width: 0;
+	margin: 0;
+}
+html body .admin_list_item:has(> .admin_list_title) > :is(button, a.row_button):first-of-type {
+	margin-left: auto;
+}
+html body .admin_list_item:has(> .admin_list_title) > :is(button, a.row_button) {
+	margin-top: 0.5rem;
+}
+/* 알림창 버튼 글자가 두 줄로 꺾이면 iOS처럼 버튼을 위아래로 쌓습니다(글자는 한 줄 유지, 아주 좁으면 줄바꿈 허용). */
+html body :is(#confirm_dialog, #account_confirm_dialog) :is(.inline_button_row, .button_row) > button {
+	flex: 1 1 max-content;
+	white-space: nowrap;
+}
+@media (max-width: 319.98px) {
+	html body :is(#confirm_dialog, #account_confirm_dialog) :is(.inline_button_row, .button_row) > button {
+		white-space: normal;
+	}
+}
