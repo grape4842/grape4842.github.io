@@ -2671,3 +2671,56 @@ html body .table_wrap caption {
 	text-align: start;
 	font-weight: 600;
 }
+
+/* ===== 상태 문구(저장했어요·오류 등): 화면 아래 알림으로 띄워 아래 내용을 밀지 않습니다 =====
+   문구가 생기거나 사라져도 영역이 움직이지 않습니다. 탭 바 바로 위에 뜨고, 눌러서 닫거나 10초 뒤 자동으로 닫힙니다.
+   화면 낭독기는 role="status" 그대로 읽습니다. */
+html body main .status_line:not(:empty) {
+	position: fixed;
+	left: 50%;
+	bottom: calc(1.5rem + env(safe-area-inset-bottom));
+	z-index: 35;
+	box-sizing: border-box;
+	width: max-content;
+	max-width: min(calc(100% - 2rem), 32rem);
+	margin: 0;
+	padding: 0.75rem 1.25rem;
+	transform: translateX(-50%);
+	border-radius: 1.25rem;
+	background: var(--apple_bg_secondary);
+	color: var(--apple_label);
+	border: 2px solid var(--apple_mark);
+	box-shadow: var(--apple_shadow);
+	text-align: center;
+	overflow-wrap: anywhere;
+	word-break: keep-all;
+	cursor: pointer;
+	animation: status_toast_in 0.25s var(--apple_motion, ease-out);
+}
+html body main .status_line[data-toast_hidden]:not(:focus) {
+	display: none;
+}
+@media not all and (min-width: 744px) and (min-height: 600px) {
+	html body main .status_line:not(:empty) {
+		bottom: calc(6.25rem + env(safe-area-inset-bottom));
+	}
+}
+@media (orientation: landscape) and (max-height: 599.98px) {
+	html body main .status_line:not(:empty) {
+		bottom: calc(4.75rem + env(safe-area-inset-bottom));
+	}
+}
+@keyframes status_toast_in {
+	from { opacity: 0; transform: translate(-50%, 0.5rem); }
+	to { opacity: 1; transform: translate(-50%, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+	html body main .status_line:not(:empty) {
+		animation: none;
+	}
+}
+@media print {
+	html body main .status_line:not(:empty) {
+		display: none;
+	}
+}

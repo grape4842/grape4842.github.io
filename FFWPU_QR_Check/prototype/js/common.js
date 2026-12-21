@@ -2200,3 +2200,28 @@ function fit_hero_square() {
 		}
 	} catch (error) { /* 저장값이 깨져 있으면 기본 브랜드 컬러를 씁니다. */ }
 })();
+
+/* ---------- 상태 문구 알림: 눌러서 닫기 · 10초 뒤 자동 닫기 ----------
+   .status_line은 화면 아래 알림으로 뜹니다(css/apple.css). 문구가 바뀌면 다시 보이고, 낭독기는 role="status"로 읽습니다. */
+(function () {
+	var hide_delay_ms = 10000;
+	function watch_status_line(node) {
+		var timer = 0;
+		function hide() { node.setAttribute("data-toast_hidden", ""); }
+		function show_again() {
+			node.removeAttribute("data-toast_hidden");
+			window.clearTimeout(timer);
+			if (node.textContent) timer = window.setTimeout(hide, hide_delay_ms);
+		}
+		new MutationObserver(show_again).observe(node, { childList: true, characterData: true, subtree: true });
+		node.addEventListener("click", hide);
+		node.setAttribute("title", "누르면 닫힙니다");
+		show_again();
+	}
+	function start() {
+		var nodes = document.querySelectorAll(".status_line");
+		for (var i = 0; i < nodes.length; i++) watch_status_line(nodes[i]);
+	}
+	if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+	else start();
+})();
