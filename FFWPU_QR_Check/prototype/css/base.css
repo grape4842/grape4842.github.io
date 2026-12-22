@@ -293,7 +293,7 @@ html body label > span {
 	font-size: max(1rem, 1em);
 }
 
-html body :is(#confirm_dialog, #account_confirm_dialog) {
+html body :is(#confirm_dialog, #account_confirm_dialog, #saved_dialog) {
 	width: min(22.5rem, calc(100vw - 2rem));
 	max-width: calc(100vw - 2rem);
 	margin: auto;
@@ -301,18 +301,18 @@ html body :is(#confirm_dialog, #account_confirm_dialog) {
 	border-radius: 2.125rem;
 	text-align: left;
 }
-html body :is(#confirm_dialog, #account_confirm_dialog) h2 {
+html body :is(#confirm_dialog, #account_confirm_dialog, #saved_dialog) h2 {
 	margin: 0 0 0.5rem;
 	padding: 0;
 	font-size: 1.0625rem;
 	font-weight: 600;
 	color: var(--apple_label);
 }
-html body :is(#confirm_dialog, #account_confirm_dialog) p {
+html body :is(#confirm_dialog, #account_confirm_dialog, #saved_dialog) p {
 	margin: 0 0 1.25rem;
 }
 /* 알림창에는 시트 손잡이를 그리지 않고, 두 버튼은 같은 너비로 한 줄에 */
-html body :is(#confirm_dialog, #account_confirm_dialog)::before {
+html body :is(#confirm_dialog, #account_confirm_dialog, #saved_dialog)::before {
 	content: none;
 	display: none;
 }

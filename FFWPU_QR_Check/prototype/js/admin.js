@@ -2515,16 +2515,13 @@
 				member_list.appendChild(item);
 			});
 		}
-		var query = document.getElementById("family_search").value.trim();
-		if (!query) {
-			candidate_list.appendChild(el("li", "admin_list_empty", "이름을 검색하면 묶을 분이 여기에 나옵니다."));
-			return;
-		}
+		/* 검색 전에는 묶을 수 있는 분 전체를 보여 주고, 검색하면 결과만 남깁니다. */
+		var query = document.getElementById("family_search").value.trim().toLowerCase();
 		var candidates = get_state().visitors.filter(function (v) {
-			return !v.deleted_at && v.id !== base.id && !(family && family_of(v) === family) && v.name.indexOf(query) !== -1;
-		}).slice(0, 6);
+			return !v.deleted_at && v.id !== base.id && !(family && family_of(v) === family) && v.name.toLowerCase().indexOf(query) !== -1;
+		}).sort(function (x, y) { return x.name.localeCompare(y.name, "ko"); });
 		if (!candidates.length) {
-			candidate_list.appendChild(el("li", "admin_list_empty", "검색 결과가 없습니다."));
+			candidate_list.appendChild(el("li", "admin_list_empty", query ? "검색 결과가 없습니다." : "묶을 수 있는 분이 없습니다."));
 			return;
 		}
 		candidates.forEach(function (candidate) {

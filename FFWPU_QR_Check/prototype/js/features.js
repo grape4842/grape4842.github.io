@@ -291,8 +291,21 @@ function init_care() {
 	// 27 가리기 옵션
 	document.querySelectorAll('input[name="masking"]').forEach(function (radio) {
 		radio.checked = radio.value === feature_data.masking;
-		radio.addEventListener("change", function () { feature_data.masking = radio.value; save_features(feature_data); location.reload(); });
 	});
+	var masking_radios = document.querySelectorAll('input[name="masking"]');
+	if (masking_radios.length) {
+		var masking_saver = setup_choice_save({
+			after: masking_radios[0].closest("fieldset"),
+			selected: function () { return checked_radio_value("masking"); },
+			saved: function () { return feature_data.masking; },
+			apply: function (value) { feature_data.masking = value; save_features(feature_data); },
+			describe: function (value) {
+				return document.querySelector('input[name="masking"][value="' + value + '"]').parentNode.textContent.trim();
+			},
+			on_close: function () { location.reload(); } /* 다른 목록의 가림 표시까지 새로 그립니다. */
+		});
+		masking_radios.forEach(function (radio) { radio.addEventListener("change", masking_saver.refresh); });
+	}
 	// 30 승인 절차
 	function render_approvals() {
 		el("approval_list").innerHTML = feature_data.cancel_requests.map(function (r, i) {

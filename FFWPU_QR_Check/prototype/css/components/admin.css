@@ -723,7 +723,7 @@ html body .admin_list_title {
 	font-weight: 600;
 }
 @media (max-width: 599.98px) {
-	html body .admin_dialog:not(#confirm_dialog):not(#account_confirm_dialog) {
+	html body .admin_dialog:not(#confirm_dialog):not(#account_confirm_dialog, #saved_dialog) {
 		width: calc(100vw - 1rem);
 		max-width: calc(100vw - 1rem);
 		margin: auto 0.5rem calc(0.5rem + env(safe-area-inset-bottom));

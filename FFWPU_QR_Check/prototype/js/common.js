@@ -188,6 +188,9 @@ var i18n = {
 		"settings_font_hint": "100%부터 175%까지 5%씩 조절할 수 있습니다.",
 		"settings_font_preview": "미리 보기: 천원궁 천승대교회 예배 안내",
 		"settings_saved": "설정을 저장했습니다.",
+		"saved_title": "저장되었습니다",
+		"saved_body": "반영한 값: {name}",
+		"confirm_ok": "확인",
 		"font_reset": "글자 크기 초기화",
 		"guide_open": "이용 안내",
 		"cheonryeok_today": "{date}",
@@ -424,6 +427,9 @@ var i18n = {
 		"settings_font_hint": "Adjust from 100% to 175% in 5% steps.",
 		"settings_font_preview": "Preview: Cheonwon-gung Cheonseungdae Church service guide",
 		"settings_saved": "Settings saved.",
+		"saved_title": "Saved",
+		"saved_body": "Now applied: {name}",
+		"confirm_ok": "OK",
 		"font_reset": "Reset text size",
 		"guide_open": "How to use",
 		"cheonryeok_today": "Today is {date}.",
@@ -660,6 +666,9 @@ var i18n = {
 		"settings_font_hint": "100%から175%まで5%ずつ調整できます。",
 		"settings_font_preview": "プレビュー：天苑宮天承大教会 礼拝案内",
 		"settings_saved": "設定を保存しました。",
+		"saved_title": "保存しました",
+		"saved_body": "反映した値：{name}",
+		"confirm_ok": "確認",
 		"font_reset": "文字サイズを初期化",
 		"guide_open": "利用案内",
 		"cheonryeok_today": "今日は{date}です。",
@@ -896,6 +905,9 @@ var i18n = {
 		"settings_font_hint": "可從 100% 到 175%，每次 5%。",
 		"settings_font_preview": "預覽：天苑宮天承大教會禮拜指引",
 		"settings_saved": "已儲存設定。",
+		"saved_title": "已儲存",
+		"saved_body": "已套用：{name}",
+		"confirm_ok": "確定",
 		"font_reset": "重設文字大小",
 		"guide_open": "使用說明",
 		"cheonryeok_today": "今天是 {date}。",
@@ -1132,6 +1144,9 @@ var i18n = {
 		"settings_font_hint": "可从 100% 到 175%，每次 5%。",
 		"settings_font_preview": "预览：天苑宫天承大教会礼拜指南",
 		"settings_saved": "已保存设置。",
+		"saved_title": "已保存",
+		"saved_body": "已应用：{name}",
+		"confirm_ok": "确定",
 		"font_reset": "重置文字大小",
 		"guide_open": "使用说明",
 		"cheonryeok_today": "今天是 {date}。",
@@ -1368,6 +1383,9 @@ var i18n = {
 		"settings_font_hint": "Maaaring ayusin mula 100% hanggang 175%, 5% bawat hakbang.",
 		"settings_font_preview": "Preview: Gabay sa serbisyo ng Cheonwon-gung Cheonseungdae Church",
 		"settings_saved": "Na-save ang mga setting.",
+		"saved_title": "Na-save na",
+		"saved_body": "Inilapat: {name}",
+		"confirm_ok": "OK",
 		"font_reset": "I-reset ang laki ng teksto",
 		"guide_open": "Paano gamitin",
 		"cheonryeok_today": "Ngayon ay {date}.",
@@ -2780,3 +2798,66 @@ function theme_palette_label(item) {
 	if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
 	else start();
 })();
+
+/* ---------- 값 고르기 → 저장 → 확인 팝업 ----------
+   고르기만 해서는 바뀌지 않고, "저장"을 눌러야 반영됩니다. 반영한 뒤 팝업으로 알려 줍니다.
+   options: { after: 저장 버튼을 둘 위치(이 요소 뒤), selected(): 고른 값, saved(): 저장된 값,
+              apply(value): 반영, describe(value): 팝업에 보일 이름, on_close(): 팝업을 닫은 뒤 }
+   돌려준 refresh()는 고른 값이 바뀔 때 불러 저장 버튼을 켜고 끕니다. */
+function setup_choice_save(options) {
+	var row = document.createElement("div");
+	row.className = "button_row";
+	var button = document.createElement("button");
+	button.type = "button";
+	button.className = "primary_button choice_save_button";
+	row.appendChild(button);
+	options.after.insertAdjacentElement("afterend", row);
+
+	function refresh() {
+		button.textContent = t("save"); /* 언어를 바꾸면 버튼 글자도 바뀝니다. */
+		button.disabled = options.selected() === options.saved();
+	}
+	button.addEventListener("click", function () {
+		var value = options.selected();
+		options.apply(value);
+		refresh();
+		show_saved_popup(options.describe(value), button, options.on_close);
+	});
+	refresh();
+	return { refresh: refresh };
+}
+
+function show_saved_popup(value_name, opener, on_close) {
+	var old = document.getElementById("saved_dialog");
+	if (old) old.remove();
+	var dialog = document.createElement("dialog");
+	dialog.id = "saved_dialog";
+	dialog.setAttribute("aria-labelledby", "saved_dialog_title");
+	dialog.setAttribute("aria-describedby", "saved_dialog_body");
+	var title = document.createElement("h2");
+	title.id = "saved_dialog_title";
+	title.textContent = t("saved_title");
+	var body = document.createElement("p");
+	body.id = "saved_dialog_body";
+	body.textContent = t("saved_body", { name: value_name });
+	var row = document.createElement("div");
+	row.className = "button_row";
+	var ok = document.createElement("button");
+	ok.type = "button";
+	ok.className = "primary_button";
+	ok.textContent = t("confirm_ok");
+	ok.addEventListener("click", function () { dialog.close(); });
+	row.appendChild(ok);
+	dialog.appendChild(title);
+	dialog.appendChild(body);
+	dialog.appendChild(row);
+	dialog.addEventListener("close", function () {
+		dialog.remove();
+		/* 저장 버튼은 꺼졌으므로, 켜져 있을 때만 초점을 돌려줍니다. */
+		if (opener && !opener.disabled) opener.focus();
+		if (on_close) on_close();
+	});
+	document.body.appendChild(dialog);
+	dialog.showModal();
+	ok.focus();
+}
