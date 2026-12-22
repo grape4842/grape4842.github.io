@@ -216,6 +216,7 @@ var i18n = {
 		"generation_1": "1세",
 		"generation_2": "2세",
 		"generation_3": "3세",
+		"generation_4": "4세",
 		"save": "저장",
 		"saved": "저장했습니다.",
 		"profile_request": "수정 요청 보내기",
@@ -450,6 +451,7 @@ var i18n = {
 		"generation_1": "1st generation",
 		"generation_2": "2nd generation",
 		"generation_3": "3rd generation",
+		"generation_4": "4th generation",
 		"save": "Save",
 		"saved": "Saved.",
 		"profile_request": "Send change request",
@@ -684,6 +686,7 @@ var i18n = {
 		"generation_1": "1世",
 		"generation_2": "2世",
 		"generation_3": "3世",
+		"generation_4": "4世",
 		"save": "保存",
 		"saved": "保存しました。",
 		"profile_request": "修正を申請",
@@ -918,6 +921,7 @@ var i18n = {
 		"generation_1": "1世",
 		"generation_2": "2世",
 		"generation_3": "3世",
+		"generation_4": "4世",
 		"save": "儲存",
 		"saved": "已儲存。",
 		"profile_request": "送出修改申請",
@@ -1152,6 +1156,7 @@ var i18n = {
 		"generation_1": "1世",
 		"generation_2": "2世",
 		"generation_3": "3世",
+		"generation_4": "4世",
 		"save": "保存",
 		"saved": "已保存。",
 		"profile_request": "提交修改申请",
@@ -1386,6 +1391,7 @@ var i18n = {
 		"generation_1": "Unang henerasyon",
 		"generation_2": "Ikalawang henerasyon",
 		"generation_3": "Ikatlong henerasyon",
+		"generation_4": "Ikaapat na henerasyon",
 		"save": "I-save",
 		"saved": "Na-save.",
 		"profile_request": "Ipadala ang hiling na pagbabago",
@@ -2200,7 +2206,7 @@ function blessing_options(birth_year) {
 /* 미축복 하위 선택: 몇 세인지. 저장값은 "미축복 2세"처럼 한국어 그대로이고,
    세대를 고르지 않았거나 예전에 저장한 값은 "미축복"입니다.
    세대를 늘리려면 이 목록에 한 줄 더하고 번역 키(generation_N)를 추가합니다. */
-var unblessed_generations = ["1세", "2세", "3세"];
+var unblessed_generations = ["1세", "2세", "3세", "4세"];
 
 function unblessed_value(generation) {
 	return unblessed_generations.indexOf(generation) === -1 ? blessing_none : blessing_none + " " + generation;
