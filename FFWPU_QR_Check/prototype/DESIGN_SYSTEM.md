@@ -224,3 +224,19 @@ https://developer.apple.com/documentation/webkit/configuring-your-web-applicatio
 3. 기관 색: 가정연합 그린 `#036457`, HJ 포인트 블루 `#006CBA`, 선문대학교 레드 `#D31945`, 선문대학교 그린 `#006A79` (`/root/colors.css`의 `--ffwpu_green`, `--hj_point_color`, `--sunmoon_red`, `--sunmoon_green`)
 
 색 이름만 있던 예전 기본 7색(보라·남색·청록·초록·갈색·자주·검정)은 뺐고, 저장된 목록에 남아 있어도 후보에서 거릅니다.
+
+### Apple HIG 수치 대조 (2026-12-22)
+근거: [Typography](https://developer.apple.com/design/human-interface-guidelines/typography) · [Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility) · [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons) · [Color](https://developer.apple.com/design/human-interface-guidelines/color)
+
+| 항목 | HIG 공식 | 이 앱 |
+|---|---|---|
+| 본문 | Body 17pt | `base.css` body 1.0625rem(17px). `/root/root.css`의 1rem은 다른 프로젝트 공용이라 그대로 |
+| 내비 바 제목 | Headline 17pt semibold | `.org_name` 1.0625rem, 600 |
+| 큰 제목 | Large Title 34pt, bold | 34px, 700 |
+| 누르는 영역 | 44×44pt 이상 | 모든 대상 44pt 이상, 문장 속 링크도 `min-height: 2.75rem` |
+| 핵심 버튼 | 치수 없음(캡슐 권장) | 캡슐, `--qr_button_height` 56px(이 앱 접근성 기준) |
+| 카드·그룹 모서리 | 치수 없음 | `--apple_radius_card`·`--apple_radius_group` 26px 한 곳에서 정의 |
+| 스위치 | 치수 없음 | 64×28(`--qr_switch_inline_size`·`--qr_switch_block_size`), iOS 26 기기 실측 |
+| 배경 | systemGray6 242,242,247 / 28,28,30 | 같음 |
+| 탭 글자·그룹 제목 | iOS 앱 10~13pt | 16px: 이 앱 최소 글자 1rem 규칙이 우선 |
+| 위험 빨강 | systemRed 기본 | 고대비 변형 #D70015: 대비 7:1 우선 |

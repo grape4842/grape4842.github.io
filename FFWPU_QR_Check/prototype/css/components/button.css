@@ -376,9 +376,10 @@ body .btn {
 	font-weight: 600;
 }
 
-/* 버튼: 눌림 상태 필수, 주요 버튼은 화면당 1~2개, 최소 44px(HIG Buttons). */
+/* 버튼: 눌림 상태 필수, 주요 버튼은 화면당 1~2개.
+   누르는 영역은 HIG 44pt보다 큰 이 앱 기준 56px(--qr_button_height). */
 body .primary_button, body .secondary_button, body .danger_button, body .btn {
-	min-height: 3.125rem;
+	min-height: var(--qr_button_height);
 	border-radius: 0.875rem;
 	font-size: 1.0625rem;
 }
@@ -410,7 +411,7 @@ body .primary_button:active, body .secondary_button:active, body .danger_button:
 /* 버튼: iOS 캡슐형. 주요=filled, 보조=tinted, 위험=tinted 위험색 */
 body .primary_button, body .secondary_button, body .danger_button, body .btn, body .row_button, body .row_button_accent, body .row_button_danger {
 	border-radius: 9999px;
-	min-height: 3.125rem;
+	min-height: var(--qr_button_height);
 	padding: 0.75rem 1.5rem;
 	font-size: 1.0625rem;
 	font-weight: 600;

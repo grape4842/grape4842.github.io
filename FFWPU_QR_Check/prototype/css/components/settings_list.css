@@ -562,7 +562,7 @@ body .settings_list {
 	margin: 0;
 	padding: 0;
 	border: 0;
-	border-radius: 1rem;
+	border-radius: var(--apple_radius_group);
 	overflow: hidden;
 	background: var(--apple_bg_secondary);
 	list-style: none;
@@ -623,7 +623,7 @@ body .settings_chevron {
 }
 body .settings_card, body .font_size_card {
 	border: 0;
-	border-radius: 1rem;
+	border-radius: var(--apple_radius_card);
 	padding: 1rem;
 	margin: 0 0 1.5rem;
 	box-shadow: none;

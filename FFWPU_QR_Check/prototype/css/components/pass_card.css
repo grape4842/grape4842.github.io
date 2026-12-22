@@ -242,7 +242,7 @@ html[data-font-large="true"] .pass_actions .btn {
 }
 body .pass_card {
 	border: 0;
-	border-radius: 1rem;
+	border-radius: var(--apple_radius_card);
 	padding: 1rem;
 	margin: 0 0 1.5rem;
 	box-shadow: none;

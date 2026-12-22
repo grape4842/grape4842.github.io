@@ -1,4 +1,8 @@
 @charset "utf-8";
+/* 본문 기본 글자: HIG Body 17pt(1.0625rem). /root/root.css(1rem)는 다른 프로젝트와 함께 쓰므로 이 앱에서만 올립니다. */
+body {
+	font-size: 1.0625rem;
+}
 /* ==========================================================================
    기본 바탕 (base)
    대상: body·초점 표시·움직임 줄이기 등 클래스 없는 전체 규칙
@@ -311,4 +315,10 @@ html body :is(#confirm_dialog, #account_confirm_dialog) p {
 html body :is(#confirm_dialog, #account_confirm_dialog)::before {
 	content: none;
 	display: none;
+}
+
+/* 문장 속 글자 링크: 누르는 영역 HIG 44pt 이상(위아래로만 늘려 줄 모양은 그대로). */
+:where(main) :is(p, li) > a[href]:not([class]) {
+	align-items: center;
+	min-height: 2.75rem;
 }

@@ -24,7 +24,6 @@
 	--qr_card_bg: #FFFFFF;
 	--qr_page_bg: light-dark(color-mix(in srgb, var(--theme_tone) 4%, #FFFFFF), #000000);
 	--qr_card_bg: light-dark(#FFFFFF, color-mix(in srgb, var(--theme_tone) 14%, #000000));
-	--qr_card_radius: 1.75rem;
 	--qr_chip_radius: 10rem;
 	--qr_card_shadow: 0 0.25rem 1.5rem rgba(0, 0, 0, 0.08);
 	--qr_card_shadow: light-dark(0 0.25rem 1.5rem rgba(0, 0, 0, 0.08), 0 0.25rem 1.5rem rgba(0, 0, 0, 0.5));
@@ -50,9 +49,7 @@ html {
 
 /* iOS 시트·카드 공통: 시트는 아래에서 올라오고(HIG Sheets), 넓은 화면에서는
    가운데 폼 시트로 뜹니다. 대비 7:1, 색만으로 구분하지 않습니다. */
-:root {
-	--qr_card_radius: 1.625rem;
-}
+/* 카드 모서리 값은 아래 --apple_radius_card 한 곳에서 정합니다. */
 
 /* ===== 브랜드 컬러 중심 밝기 단계와 크기 구간 최종 정리 =====
    중심 색상은 --csw_purple(#B03A9D) 하나입니다. 브랜드 컬러 자체는
@@ -113,15 +110,16 @@ html {
 
 /* ── 출처: 예전 controls-ios.css ── *//*
  * iOS 선택 컨트롤 규격 (HIG Toggles·Buttons)
- * 일반 라디오·체크박스는 22 × 22px, 스위치만 51 × 31px(iOS 규격)로 구분합니다.
+ * 일반 라디오·체크박스는 22 × 22px, 스위치는 64 × 28px로 구분합니다.
+ * (HIG Toggles에는 스위치 치수가 없어 iOS 26 기기 화면을 재어 정한 값입니다.)
  * 입력 요소 자체의 크기와 별도로 라벨/행 전체가 충분한 터치 영역을 제공합니다.
  * 기능, name/value, DOM 구조 및 기본 키보드 동작은 변경하지 않습니다.
  */
 
 :root {
 	--qr_choice_control_size: 1.375rem;
-	--qr_switch_inline_size: 3.1875rem;
-	--qr_switch_block_size: 1.9375rem;
+	--qr_switch_inline_size: 4rem;
+	--qr_switch_block_size: 1.75rem;
 }
 
 /* ── 출처: 예전 apple.css ── *//* Apple 디자인 시스템 전면 적용 레이어 (모든 화면의 최종 기준).
@@ -191,8 +189,9 @@ html {
 	--apple_success: var(--apple_green);
 	--apple_error_bg: light-dark(color-mix(in srgb, #D70015 10%, #FFFFFF), color-mix(in srgb, #FF453A 22%, #1C1C1E));
 	--apple_success_bg: light-dark(color-mix(in srgb, #248A3D 10%, #FFFFFF), color-mix(in srgb, #30D158 18%, #1C1C1E));
-	--apple_radius_card: 1rem;
-	--apple_radius_group: 0.75rem;
+	/* 카드·그룹 모서리: iOS 26 인셋 그룹 목록(26pt). 입력 칸 12pt는 그 안쪽과 동심. */
+	--apple_radius_card: 1.625rem;
+	--apple_radius_group: 1.625rem;
 	--apple_radius_control: 0.75rem;
 	--apple_glass: light-dark(rgba(255, 255, 255, 0.72), rgba(30, 30, 30, 0.72));
 	--apple_glass_border: light-dark(rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.18));
@@ -259,10 +258,6 @@ html {
 /* iOS·iPadOS 27 Figma(Examples) 시각 확인 반영 2026-12-20.
    탭 바: 떠 있는 유리 알약, 선택 항목은 중립 fill 알약 + 브랜드 아이콘·글자.
    목록: 인셋 그룹 큰 모서리, 구분선은 왼쪽 들여씀. 색은 #B03A9D 파생만. */
-:root {
-	--apple_radius_group: 1.625rem;
-	--apple_radius_card: 1.625rem;
-}
 @media (min-width: 744px) and (min-height: 600px) {
 /* 넓은 화면(iPad·컴퓨터): 정사각형 아래 이름(식구님 앱)·안내(스캐너 앱)가 첫 화면에 함께 보이게 남길 높이.
    두 앱이 같은 값을 써서 QR과 카메라 크기가 같게 유지됩니다. 휴대폰은 너비가 먼저 차므로 0. */

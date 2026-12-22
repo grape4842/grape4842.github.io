@@ -60,9 +60,9 @@ body .calendar_nav {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	width: 3rem;
-	min-width: 3rem;
-	min-height: 3rem;              /* 터치 44pt 이상 */
+	width: var(--qr_button_height);
+	min-width: var(--qr_button_height);
+	min-height: var(--qr_button_height); /* 핵심 버튼 56px */
 	padding: 0;
 	border: 0;
 	border-radius: 9999px;
