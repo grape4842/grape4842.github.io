@@ -18,7 +18,9 @@ section:first-child {
 }
 
 .centered {
-	max-width: 90vw;
+	/* 바깥(footer 등)에 안쪽 여백이 있어도 화면 밖으로 나가지 않게 부모 폭도 넘지 않습니다. */
+	max-width: min(90vw, 100%);
+	box-sizing: border-box;
 	margin: 0 auto;
 	padding: 1rem 0rem;
 }

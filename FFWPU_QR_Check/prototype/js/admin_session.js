@@ -266,16 +266,47 @@ function passkey_error_message(error) {
 
 // Google 로그인 스크립트 -----------------------------------------------
 // Google Identity Services: https://developers.google.com/identity/gsi/web
-function load_google_identity(callback) {
+/* Brave 실드·삼성 인터넷 광고 차단 같은 차단 기능이 스크립트를 막으면 load가 오지 않습니다.
+   그때는 on_fail을 한 번만 불러 안내를 보이게 합니다(오류 이벤트 또는 10초 안에 준비되지 않음). */
+var google_identity_timeout_ms = 10000;
+function load_google_identity(callback, on_fail) {
 	if (window.google && window.google.accounts && window.google.accounts.id) { callback(); return; }
+	var settled = false;
+	function succeed() {
+		if (settled) return;
+		if (!(window.google && window.google.accounts && window.google.accounts.id)) { fail(); return; }
+		settled = true;
+		callback();
+	}
+	function fail() {
+		if (settled) return;
+		settled = true;
+		if (typeof on_fail === "function") on_fail();
+	}
+	window.setTimeout(fail, google_identity_timeout_ms);
 	var existing = document.getElementById("google_identity_script");
-	if (existing) { existing.addEventListener("load", callback); return; }
+	if (existing) {
+		existing.addEventListener("load", succeed);
+		existing.addEventListener("error", fail);
+		return;
+	}
 	var script = document.createElement("script");
 	script.id = "google_identity_script";
 	script.src = "https://accounts.google.com/gsi/client";
 	script.async = true;
-	script.addEventListener("load", callback);
+	script.addEventListener("load", succeed);
+	script.addEventListener("error", fail);
 	document.head.appendChild(script);
+}
+
+/* Google 버튼을 못 불러왔을 때 버튼 자리에 남기는 안내 */
+function show_google_blocked_notice(container) {
+	container.textContent = "";
+	var note = document.createElement("p");
+	note.className = "admin_hint google_blocked_notice";
+	note.setAttribute("role", "status");
+	note.textContent = "Google 로그인 버튼을 불러오지 못했습니다. Brave는 주소창의 사자 아이콘(Shields)에서, 삼성 인터넷은 메뉴 › 광고 차단에서 이 사이트의 차단을 꺼 주세요. 비밀번호나 패스키로도 로그인할 수 있습니다.";
+	container.appendChild(note);
 }
 
 /* 앱 테마(html data-theme)에 맞는 Google 버튼 색. 다크 모드에서는 검은 버튼을 씁니다.
@@ -315,7 +346,7 @@ function render_google_button(container, client_id, on_credential) {
 			last_key = key;
 			draw_google_button(container);
 		}).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "lang"] });
-	});
+	}, function () { show_google_blocked_notice(container); });
 }
 
 // 페이지별 로그인 규칙 --------------------------------------------------
