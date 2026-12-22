@@ -1,4 +1,21 @@
 @charset "utf-8";
+/* ── 출처: 예전 apple.css ── */
+
+/* ---------- 테마 색 고르기 ---------- */
+html body .theme_color_card {
+	margin: 0 0 1rem;
+	padding: 0;
+	border: 0;
+}
+html body .theme_custom_card {
+	padding: 1rem;
+}
+html body .theme_custom_card input[type="color"] {
+	width: 100%;
+	min-height: 2.75rem;
+	padding: 0.25rem;
+}
+
 /* ==========================================================================
    테마 색 고르기의 색 견본 컴포넌트
    마크업(js/settings.js, settings_theme_color.html):

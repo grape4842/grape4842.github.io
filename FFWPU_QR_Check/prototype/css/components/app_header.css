@@ -1,0 +1,371 @@
+@charset "utf-8";
+/* ==========================================================================
+   앱 머리말 (app_header)
+   대상: .app_header .header_inner .org_name .org_logo .skip_link .settings_back
+   예전 common·pages·admin·features·scanner·controls-ios·apple.css에 흩어져 있던 이 컴포넌트 규칙을
+   원래 적용 순서 그대로 모았습니다(아래 "출처" 주석). 이 컴포넌트 모양은 이 파일에서만 고칩니다.
+   ========================================================================== */
+/* ── 출처: 예전 common.css ── */
+
+.skip_link {
+	position: absolute;
+	left: 1rem;
+	top: -4rem;
+	background: var(--qr_theme_strong);
+	color: var(--pure_white);
+	padding: 0.75rem 1rem;
+	border-radius: var(--qr_chip_radius);
+	z-index: 10;
+}
+
+.skip_link:focus {
+	top: 1rem;
+}
+
+/* 공통 헤더: iOS 내비게이션 바처럼 배경에 녹아드는 상단 영역. 메뉴는 아래 탭 바입니다. */
+.app_header {
+	background: var(--qr_page_bg);
+	color: var(--invert_pure_mono);
+}
+
+.header_inner {
+	padding-top: 2rem;
+	padding-bottom: 0.75rem;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1rem;
+	align-items: baseline;
+	justify-content: space-between;
+}
+
+.org_name {
+	margin: 0;
+	font-size: 1.75rem;
+	font-weight: 700;
+	letter-spacing: 0;
+}
+.org_name { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; min-width: 0; }
+.org_logo { width: 3rem; height: 3rem; object-fit: contain; }
+.settings_back_row {
+	margin: 0 0 0.5rem;
+}
+.settings_back {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25rem;
+	min-height: 3rem;
+	padding: 0.5rem 1rem 0.5rem 0.5rem;
+	border-radius: var(--qr_chip_radius);
+	background: var(--qr_card_bg);
+	color: var(--invert_pure_mono);
+	font-weight: 700;
+	text-decoration: none;
+	box-shadow: var(--qr_card_shadow);
+}
+@media (orientation: landscape) and (max-height: 500px) {
+/* 모바일 가로처럼 높이가 낮은 화면: 제목 여백을 줄여
+   보는 영역이 인터랙션 영역을 밀어내지 않게 합니다. */
+	.header_inner {
+		padding-top: 0.75rem;
+	}
+}
+
+/* ===== 2026-12-19 레이아웃 리메이크 (배치·시각 위계만, 기능·옵션값 무변경) =====
+   참조: 지저스온(검색 먼저, 스캔 즉시 처리, 현황 한눈에), 디모데QR 등 교회
+   출석 서비스의 공통 패턴과 iOS(큰 제목, 그룹 카드, 하단 탭 바/사이드바,
+   알약 버튼). 최우선 목적은 QR 제시·스캔으로 수기 출석부를 대체해 간사님
+   업무를 줄이는 것이므로, 보는 영역(제목·설명)은 짧게, 조작 영역(검색·버튼·
+   목록)은 크고 가깝게 둡니다. 브랜드 컬러 --csw_purple(#B03A9D)은 그대로이며
+   흰 글자와 5.33:1, 어두운 단계 글자는 옅은 배경과 5.6:1 이상입니다. */
+
+/* 헤더: 기관명은 한 줄로 작게, 데모 표시는 칩으로. 본문이 빨리 시작됩니다. */
+.header_inner {
+	align-items: center;
+	padding-top: 1.25rem;
+	padding-bottom: 0;
+}
+.org_name {
+	font-size: 1.25rem;
+	gap: 0.5rem;
+}
+.org_logo {
+	width: 2.5rem;
+	height: 2.5rem;
+}
+@media (orientation: landscape) and (max-height: 500px) {
+
+/* 모바일 가로처럼 높이가 낮은 화면: 헤더·제목을 더 줄여 조작 영역을 확보합니다. */
+	.header_inner {
+		padding-top: 0.5rem;
+	}
+	.org_logo {
+		width: 2rem;
+		height: 2rem;
+	}
+}
+
+@media print {
+	.app_header,
+	.skip_link {
+		display: none;
+	}
+}
+.app_header {
+	background: var(--qr_surface_low);
+}
+
+/* ── 출처: 예전 admin.css ── */
+@media print {
+
+	.app_header,
+	.skip_link {
+		display: none;
+	}
+}
+
+/* ── 출처: 예전 features.css ── */
+@media print {
+	.app_header { display: none !important; }
+}
+
+/* ── 출처: 예전 apple.css ── */
+/* Liquid Glass: 내비게이션·컨트롤 계층에만. 콘텐츠 카드는 불투명 표면. */
+.app_header {
+	background: var(--apple_glass);
+	-webkit-backdrop-filter: blur(1.25rem) saturate(1.8);
+	backdrop-filter: blur(1.25rem) saturate(1.8);
+	border-bottom: 1px solid var(--apple_separator);
+}
+@supports not (backdrop-filter: blur(1px)) {
+	.app_header {
+		background: var(--apple_bg_secondary);
+	}
+}
+.settings_back {
+	color: var(--apple_accent);
+	font-weight: 600;
+}
+@media (prefers-reduced-transparency: reduce) {
+	.app_header {
+		background: var(--apple_bg_secondary);
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+	}
+}
+
+/* QA 수정 (2026-12-20): 실제 구현 페이지 점검 결과 반영.
+   1) 헤더의 backdrop-filter는 고정 하단 탭의 포함 블록을 만들어 탭이
+      화면 아래가 아닌 헤더 위에 겹쳤습니다. 헤더는 불투명 배경으로 두고,
+      Liquid Glass는 탭 바·버튼 행·관리자 탭에만 유지합니다(HIG Materials:
+      글래스는 내비게이션 계층, 콘텐츠와 겹치는 고정 요소의 기준을 깨지 않음). */
+body .app_header {
+	background: var(--apple_bg);
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+}
+
+/* 내비게이션 바 (2026-12-20 2차, HIG Navigation bars): 높이 44pt, 가운데 제목
+   17pt semibold. 큰 제목(Large Title)은 각 페이지 본문 <h1>이 맡습니다.
+   개발용 바는 없앴고, 역할 바꾸기는 demo.html과 설정 > 시연 메뉴에 있습니다. */
+body .app_header {
+	position: sticky;
+	top: 0;
+	z-index: 20;
+	padding: 0;
+	background: var(--apple_bg);
+	border-bottom: 0;
+}
+body .header_inner {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	min-height: 2.75rem;
+	padding: 0.25rem 1rem;
+}
+body .org_name {
+	display: flex;
+	flex-wrap: nowrap;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	margin: 0;
+	color: var(--apple_label);
+	font-size: 1rem;
+	font-weight: 600;
+	line-height: 1.3;
+	text-align: center;
+}
+body .org_logo {
+	flex: none;
+	width: 1.75rem;
+	height: 1.75rem;
+	border-radius: 9999px;
+	background: none; /* 원형 로고라 배경 없이 그대로 보입니다. */
+}
+body .header_inner .demo_badge {
+	display: none;
+}
+
+/* 뒤로 가기·탭: iOS 내비게이션 셰브런과 선택 알약 */
+body .settings_back::before {
+	content: "";
+	display: inline-block;
+	width: 0.625rem;
+	height: 0.625rem;
+	margin-right: 0.375rem;
+	border: solid var(--apple_mark);
+	border-width: 0 0 3px 3px;
+	transform: rotate(45deg);
+	vertical-align: 0.0625rem;
+}
+
+/* 좁은 iPhone(320px)·글자 175%: 띄어쓰기 없는 긴 기관 이름이 Safari에서
+   줄을 못 바꿔 넘치지 않게, 넘칠 때만 글자 단위로 줄을 바꿉니다. */
+body .org_name,
+body .org_name > span {
+	min-width: 0;
+	max-width: 100%;
+	overflow-wrap: anywhere;
+}
+
+/* iOS 뒤로 가기: 상자 없는 글자 버튼 + 셰브런 하나 (HIG Navigation bars).
+   안쪽 SVG 화살표는 ::before 셰브런과 겹치므로 숨깁니다. */
+body .settings_back {
+	min-height: 2.75rem;
+	padding: 0.5rem 0.5rem 0.5rem 0;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
+	font-weight: 400;
+	font-size: 1.0625rem;
+}
+body .settings_back > svg {
+	display: none;
+}
+/* iOS 뒤로 단추: 브랜드 색 꺾쇠(‹) + 이전 화면 이름 */
+body .settings_back::before {
+	content: "";
+	display: inline-block;
+	flex: none;
+	width: 0.75rem;
+	height: 0.75rem;
+	margin-right: 0.25rem;
+	border-left: 3px solid currentColor;
+	border-bottom: 3px solid currentColor;
+	transform: rotate(45deg);
+}
+@media (min-width: 744px) and (min-height: 600px) {
+	body .app_header {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		padding-bottom: 0.5rem;
+	}
+}
+@media (orientation: landscape) and (max-height: 599.98px) {
+	body .app_header .org_name { min-height: 2.25rem; }
+}
+
+/* ===== 앱 구분 + 앱 바꾸기 버튼 (2026-12-20, 5차: 헤더로 옮김) =====
+   - 식구님 앱·스캐너 앱·관리자 웹은 별개의 앱입니다. 헤더 기관 이름 옆에 지금 앱 이름을 작게 보여 줍니다.
+   - 앱 바꾸기 버튼은 iOS 내비게이션 바의 오른쪽 버튼처럼 헤더 오른쪽 끝에 둡니다. 내용을 가리지 않습니다.
+     좁은 화면(600px 미만)에서는 아이콘만 보이고, 이름은 화면 낭독기에 그대로 읽힙니다.
+   - iPhone 가로(헤더 숨김)에서는 아래 탭 바 오른쪽 끝에 둡니다(아래 '큰 정사각 영역' 가로 규칙). */
+body .app_label {
+	display: inline-flex;
+	align-items: center;
+	padding: 0.125rem 0.625rem;
+	border-radius: 9999px;
+	background: var(--apple_tint_bg);
+	color: var(--apple_on_tint);
+	font-size: 1rem;
+	font-weight: 600;
+	line-height: 1.4;
+	white-space: nowrap;
+}
+
+/* 헤더: 가운데 제목, 오른쪽 버튼. 왼쪽 칸은 버튼과 같은 너비로 비워 제목이 정확히 가운데 옵니다. */
+body .header_inner:has(> .app_switch) {
+	display: grid;
+	grid-template-columns: minmax(2.75rem, 1fr) minmax(0, auto) minmax(2.75rem, 1fr);
+	align-items: center;
+	column-gap: 0.5rem;
+	padding-inline: 0;
+}
+body .header_inner:has(> .app_switch) > .org_name {
+	grid-column: 2;
+}
+@media (orientation: landscape) and (max-height: 599.98px) {
+
+/* iPhone 가로(높이가 낮음): 헤더 제목을 숨겨 세로 공간을 QR·카메라에 줍니다.
+   앱 바꾸기 버튼은 아래 탭 바 오른쪽 끝으로 옮기고, 탭 바는 그만큼 좁혀 겹치지 않게 합니다. */
+	body .header_inner,
+	body .header_inner:has(> .app_switch) {
+		display: block;
+		min-height: 0;
+		padding: 0;
+	}
+	body .header_inner > .org_name {
+		display: none;
+	}
+}
+@media (orientation: landscape) and (max-height: 599.98px) {
+	body .app_header .org_name {
+		min-height: 2.25rem;
+	}
+}
+@media (max-width: 599.98px) {
+
+/* 좁은 화면 헤더: 제목을 가운데 두려고 비워 둔 왼쪽 칸 때문에 이름이 글자 중간에서 끊기지 않도록
+   왼쪽 칸을 없애고 제목은 왼쪽부터, 버튼은 오른쪽 끝에 둡니다. 줄바꿈은 띄어쓰기에서만 합니다. */
+	body .header_inner:has(> .app_switch) {
+		grid-template-columns: minmax(0, 1fr) auto;
+		padding-inline-start: 0;
+	}
+	body .header_inner:has(> .app_switch) > .org_name {
+		grid-column: 1;
+		justify-content: flex-start;
+		text-align: start;
+	}
+	body .header_inner:has(> .app_switch) > .app_switch {
+		grid-column: 2;
+	}
+}
+body .org_name > span {
+	word-break: keep-all;
+}
+
+html body .settings_back {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.75rem;
+	min-width: 2.75rem;
+	height: 2.75rem;
+	min-height: 2.75rem;
+	padding: 0;
+	border-radius: 50%;
+	background: var(--apple_fill);
+	color: var(--apple_label);
+	font-size: 0;
+	line-height: 0;
+	box-shadow: 0 0.125rem 0.5rem rgba(0, 0, 0, 0.08);
+}
+html body .settings_back > span {
+	font-size: 0;
+}
+html body .settings_back::before {
+	width: 0.6875rem;
+	height: 0.6875rem;
+	margin: 0 0 0 0.25rem;
+	border: 0;
+	border-left: 3px solid currentColor;
+	border-bottom: 3px solid currentColor;
+	transform: rotate(45deg);
+}
+@media (forced-colors: active) {
+	html body .settings_back {
+		border: 2px solid ButtonText;
+	}
+}

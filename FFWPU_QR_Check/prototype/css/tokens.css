@@ -1,0 +1,319 @@
+@charset "utf-8";
+/* ==========================================================================
+   디자인 토큰 (tokens)
+   대상: 색·모서리·그림자·글자 크기 같은 공통 값(:root 변수). 다른 파일은 var(--이름)으로만 씁니다.
+   예전 common·pages·admin·features·scanner·controls-ios·apple.css에 흩어져 있던 이 컴포넌트 규칙을
+   원래 적용 순서 그대로 모았습니다(아래 "출처" 주석). 이 컴포넌트 모양은 이 파일에서만 고칩니다.
+   ========================================================================== */
+/* ── 출처: 예전 common.css ── *//* QR 출석 앱 공통 모양: 헤더, 탭 바, 버튼, 폼, 푸터의 기초 레이어.
+   디자인 기준은 Apple HIG(iOS 내장 앱)입니다. 이 파일은 배치·간격의 뼈대만
+   정하고, 색·재질·컨트롤의 최종 모양은 마지막에 읽는 css/apple.css가 덮습니다.
+   글꼴은 root/font.css, 본문 너비와 기본 모양은 root/root.css 에서 정합니다.
+   연한 회색 글자는 대비가 낮아 쓰지 않고 대비 7:1 이상인 값만 씁니다.
+   HIG·KRDS 대조: 줄 간격 150% 이상, 터치 영역 44pt 이상, 탭 바 5개 이하, 다크 모드. */
+:root {
+	/* 컬러 기준점은 --csw_purple(#B03A9D) 하나입니다. 다른 색을 기준으로
+	   잡지 않으며, 모든 색은 이 색에서 밝기·투명도만 바꿔 파생합니다. */
+	--csw_purple: #B03A9D;
+	--theme_tone: #B03A9D;
+	--qr_font_scale: 1;
+	--qr_button_height: 3.5rem;
+	/* iOS 그룹 목록 층위: 연한 회색 배경 위에 흰 그룹 카드가 놓인 구조.
+	   라이트는 연한 회색, 다크는 검정 배경에 어두운 회색 카드입니다. */
+	--qr_page_bg: color-mix(in srgb, var(--theme_tone) 4%, #FFFFFF);
+	--qr_card_bg: #FFFFFF;
+	--qr_page_bg: light-dark(color-mix(in srgb, var(--theme_tone) 4%, #FFFFFF), #000000);
+	--qr_card_bg: light-dark(#FFFFFF, color-mix(in srgb, var(--theme_tone) 14%, #000000));
+	--qr_card_radius: 1.75rem;
+	--qr_chip_radius: 10rem;
+	--qr_card_shadow: 0 0.25rem 1.5rem rgba(0, 0, 0, 0.08);
+	--qr_card_shadow: light-dark(0 0.25rem 1.5rem rgba(0, 0, 0, 0.08), 0 0.25rem 1.5rem rgba(0, 0, 0, 0.5));
+	--qr_pressed_scale: 0.98;
+	/* 테마 컬러는 --csw_purple(#B03A9D)을 변경하지 않고 그대로 씁니다.
+	   흰 글자와 5.33:1로 4.5:1 이상입니다. */
+	/* 테마 색상 하나(--qr_theme_base)를 기준으로 밝기 단계를 자동 계산합니다.
+	   기준점은 브랜드 컬러 --csw_purple(#B03A9D) 하나로 고정합니다. */
+	--qr_theme_base: var(--csw_purple);
+	--qr_theme: var(--qr_theme_base);
+	--qr_theme_strong: var(--qr_theme_base);
+	--qr_theme_dark: color-mix(in srgb, var(--theme_tone) 78%, #000000);
+	--qr_theme_light: color-mix(in srgb, var(--theme_tone) 62%, #FFFFFF);
+	--qr_theme_tint: light-dark(color-mix(in srgb, var(--theme_tone) 14%, #FFFFFF), color-mix(in srgb, var(--theme_tone) 28%, #000000));
+	--qr_theme_on_tint: light-dark(var(--qr_theme_base), #FFFFFF);
+}
+
+/* 글자 크기 기준: 100% = 16px 고정. 기기·브라우저 글자 크기 설정에 따라
+   기준 자체가 흔들리지 않고, 설정한 퍼센트만큼만 확대됩니다. */
+html {
+	font-size: calc(16px * var(--qr_font_scale));
+}
+
+/* iOS 시트·카드 공통: 시트는 아래에서 올라오고(HIG Sheets), 넓은 화면에서는
+   가운데 폼 시트로 뜹니다. 대비 7:1, 색만으로 구분하지 않습니다. */
+:root {
+	--qr_card_radius: 1.625rem;
+}
+
+/* ===== 브랜드 컬러 중심 밝기 단계와 크기 구간 최종 정리 =====
+   중심 색상은 --csw_purple(#B03A9D) 하나입니다. 브랜드 컬러 자체는
+   바꾸지 않고, 흰색·검정과 섞어 밝기만 바꾼 단계만 씁니다.
+   iOS 색 역할(HIG Color: tint)에 맞춘 역할:
+   주요 색상 = 브랜드 컬러 그대로(선택 항목, 주요 버튼, 입력 강조),
+   어두운 주요 색상 = 밝기를 낮춘 단계(라이트 모드 글자 버튼·선택 글자),
+   제어 활성화 색상 = 브랜드 컬러(체크박스·라디오·스위치),
+   다크 모드에서는 밝기를 높인 단계를 글자·제어에 씁니다. */
+:root {
+	--qr_theme: var(--csw_purple);
+	--qr_theme_dark: color-mix(in srgb, var(--theme_tone) 78%, #000000);
+	--qr_theme_light: color-mix(in srgb, var(--theme_tone) 65%, #FFFFFF);
+	--qr_theme_tint: light-dark(color-mix(in srgb, var(--theme_tone) 8%, #FFFFFF), color-mix(in srgb, var(--theme_tone) 35%, #000000));
+	--qr_theme_tint_strong: light-dark(color-mix(in srgb, var(--theme_tone) 22%, #FFFFFF), color-mix(in srgb, var(--theme_tone) 50%, #000000));
+	--qr_theme_on_tint: light-dark(var(--qr_theme_dark), #FFFFFF);
+	--qr_page_bg: light-dark(color-mix(in srgb, var(--theme_tone) 4%, #FFFFFF), #000000);
+	--qr_card_bg: light-dark(#FFFFFF, color-mix(in srgb, var(--theme_tone) 14%, #000000));
+	--qr_line: light-dark(color-mix(in srgb, var(--theme_tone) 22%, #FFFFFF), color-mix(in srgb, var(--theme_tone) 35%, #000000));
+}
+
+/* iOS 레이아웃: 큰 제목 아래에 그룹 목록·카드를 두고, 전체 화면을 채웁니다
+   (레터박스 없음). 가로 방향과 iPad 크기를 지원하며 safe area를 지킵니다.
+   근거: HIG Layout, HIG Lists and tables. */
+html {
+	min-height: 100dvh;
+}
+
+/* ===== iOS 공통 마감: visitor.html과 React 앱의 표면·간격 통일 ===== */
+:root {
+	--qr_surface_low: var(--apple_bg);
+	--qr_surface_high: var(--apple_bg_secondary);
+	--qr_outline: var(--apple_control_border);
+	--qr_outline_soft: var(--apple_separator);
+}
+
+/* ── 출처: 예전 pages.css ── *//* 화면별 모양: 첫 화면 카드, 방문자 패스, 도장, 스캐너, 명단 표.
+   디자인 기준은 Apple HIG(iOS 내장 앱)입니다. 그룹 카드와
+   일관된 간격 리듬을 씁니다.
+   색은 css/apple.css 토큰을 우선하고, 도장 색만 이 앱 전용이라 아래에 둡니다. */
+:root {
+	--qr_stamp_bg: color-mix(in srgb, var(--theme_tone) 10%, #FFFFFF);
+	--qr_stamp_color: color-mix(in srgb, var(--theme_tone) 58%, #000000);
+	--qr_stamp_bg: light-dark(color-mix(in srgb, var(--theme_tone) 10%, #FFFFFF), color-mix(in srgb, var(--theme_tone) 26%, #000000));
+	--qr_stamp_color: light-dark(color-mix(in srgb, var(--theme_tone) 58%, #000000), color-mix(in srgb, var(--theme_tone) 30%, #FFFFFF));
+}
+
+/* ── 출처: 예전 admin.css ── *//* 관리자 화면 전용 모양: 검색·필터, 목록 카드, 대화상자, 미리보기, 인쇄.
+   색은 css/apple.css 토큰과 common.css 토큰을 그대로 씁니다.
+   관리자 테마 색은 js/admin.js 가 --admin_accent / --admin_accent_fg 로 넣고,
+   대비 7:1 이상으로 보정한 값만 들어옵니다(store.js accessible_theme). */
+:root {
+	--admin_accent: var(--qr_theme_strong);
+	--admin_accent_fg: var(--pure_white);
+	--admin_danger_bg: color-mix(in srgb, var(--theme_tone) 60%, #000000);
+	--admin_danger_fg: #FFFFFF;
+}
+
+/* ── 출처: 예전 controls-ios.css ── *//*
+ * iOS 선택 컨트롤 규격 (HIG Toggles·Buttons)
+ * 일반 라디오·체크박스는 22 × 22px, 스위치만 51 × 31px(iOS 규격)로 구분합니다.
+ * 입력 요소 자체의 크기와 별도로 라벨/행 전체가 충분한 터치 영역을 제공합니다.
+ * 기능, name/value, DOM 구조 및 기본 키보드 동작은 변경하지 않습니다.
+ */
+
+:root {
+	--qr_choice_control_size: 1.375rem;
+	--qr_switch_inline_size: 3.1875rem;
+	--qr_switch_block_size: 1.9375rem;
+}
+
+/* ── 출처: 예전 apple.css ── *//* Apple 디자인 시스템 전면 적용 레이어 (모든 화면의 최종 기준).
+   근거: 첨부 인수인계서와 Apple HIG Color·Materials·Components.
+   색 체계(2026-12-20): 사이트 공통 root/colors.css를 이 서비스에서는 불러오지
+   않습니다. 그 파일의 purple 시리즈(color-mix(in srgb, var(--theme_tone) 100%, #000000) 계열)와 메인 컬러가 어울리지 않기
+   때문입니다. 메인 컬러는 --csw_purple(#B03A9D, 관리자가 테마를 바꾸면 js/common.js apply_theme_color가 바꿈) 하나이며 임의로 변경하지
+   않습니다. Apple HIG Color의 의미 기반 동적 색상 구조(systemGroupedBackground
+   계층, label/secondaryLabel, separator, link, fill)를 그대로 따르되, 각 값은
+   메인 컬러에 흰색·검정을 섞은 밝기 단계나 투명도로만 파생합니다. 기준점은
+   --csw_purple(#B03A9D) 하나로 고정하며 다른 색으로 바꾸지 않습니다.
+   상태 색(오류·성공)도 기준 색에서 밝기만 바꿔 파생합니다.
+   SF Symbols·SF Pro는 웹 재배포 권한이 명확하지 않아 내려받아 쓰지 않습니다.
+   아이콘은 기존 인라인 SVG를 유지하고 크기·정렬만 SF Symbols 비례에 맞춥니다. */
+:root {
+	color-scheme: light dark;
+	--csw_purple: #B03A9D;
+	--apple_brand: var(--csw_purple);
+	/* 대비 계산용 숨은 기준색: 테마 색과 색조·채도는 같고 밝기는 #B03A9D와 같은 값(js/common.js apply_theme_color) */
+	--theme_tone: #B03A9D;
+	/* 라이트 모드 채움·강조 글자: 고른 색이 흰 글자·회색 바탕과 7:1이면 고른 색 그대로(JS), 아니면 기준색 72% + 검정 */
+	--theme_fill: color-mix(in srgb, var(--theme_tone) 72%, #000000);
+	/* 강조색 (2026-12-20 2차): iOS 기본 앱처럼 csw_purple은 버튼·링크·선택·스위치에만 씁니다.
+	   #B03A9D에 흰 글자는 5.33:1이라, 같은 색조에서 밝기만 보정한 값을 씁니다.
+	   - 채움(버튼 배경, 흰 글자): 72% + 검정 = 흰 글자 8.5:1
+	   - 글자·아이콘(라이트): 채움과 같은 값 = 회색 배경 7.61:1
+	   - 글자·아이콘(다크): 40% + 흰색 = #2C2C2E 위 7.53:1 */
+	--apple_accent_fill: light-dark(var(--theme_fill), var(--theme_tone));
+	--apple_accent: light-dark(var(--theme_fill), color-mix(in srgb, var(--theme_tone) 40%, #FFFFFF));
+	--apple_accent_dark: var(--theme_fill);
+	--apple_accent_light: color-mix(in srgb, var(--theme_tone) 40%, #FFFFFF);
+	/* 표시색: 대비 기준이 3:1인 곳(아이콘, 스위치, 체크 표시, 선택 테두리, 초점 표시)은
+	   밝은 모드는 브랜드 컬러를 그대로 씁니다. #B03A9D 대비: 흰 5.33, #F2F2F7 4.78. */
+	/* 선택 표시(라디오·체크·스위치·체크 표시·초점) 색.
+	   DESIGN-apple.md: 강조색은 하나, 어두운 바탕에서는 밝은 변형(#0066cc → #2997ff)을 씁니다.
+	   밝은 모드는 브랜드 #B03A9D 그대로, 다크 모드는 70% + 흰색 = #C875BA (카드 #2C2C2E 위 4.45:1). */
+	--apple_mark: var(--apple_brand);
+	/* 다크 모드 (2026-12-21): 표시색은 3:1 이상이면 브랜드 컬러(#B03A9D)를 그대로 씁니다.
+	   - 바탕 #1C1C1E 위: 3.19:1, 검정 위: 3.94:1 → 그대로
+	   - 카드 #2C2C2E 위: 2.61:1 → 3:1에 닿는 가장 작은 보정(흰색 9%, #B74CA6, 3.05:1)
+	   - 한 단계 올린 면 #3A3A3C 위: 흰색 20%(#C061B1, 3.02:1)
+	   밝은 모드는 모든 면에서 브랜드 그대로입니다(흰 5.33:1, #F2F2F7 4.78:1). 카드류 면은 아래 '표면별 표시색' 규칙이 바꿔 줍니다. */
+	--apple_mark_card: light-dark(var(--apple_brand), color-mix(in srgb, var(--theme_tone) 91%, #FFFFFF));
+	--apple_mark_raised: light-dark(var(--apple_brand), color-mix(in srgb, var(--theme_tone) 80%, #FFFFFF));
+	/* 바탕·글자·구분선: Apple 시스템 색 (HIG Color, UIKit 동적 색) 그대로.
+	   보조 글자는 Apple 값이 반투명(60%)이라 7:1에 못 미쳐 불투명 값으로 바꿨습니다. */
+	/* 다크 바탕: 순수 검정은 '빈 공간'에만 씁니다(DESIGN-apple.md). 화면은 iOS 올림(elevated) 단계 회색. */
+	--apple_bg: light-dark(#F2F2F7, #1C1C1E);                 /* systemGroupedBackground (다크: elevated) */
+	--apple_bg_secondary: light-dark(#FFFFFF, #2C2C2E);       /* secondarySystemGroupedBackground (다크: elevated) */
+	--apple_bg_tertiary: light-dark(#F2F2F7, #3A3A3C);        /* tertiarySystemGroupedBackground (다크: elevated) */
+	--apple_label: light-dark(#000000, #FFFFFF);              /* label */
+	--apple_label_secondary: light-dark(#3C3C43, #D1D1D6);    /* secondaryLabel 불투명화: 9.8:1 / 8.9:1 */
+	--apple_placeholder: light-dark(#48484A, #C7C7CC);        /* 7:1 이상 */
+	--apple_separator: light-dark(rgba(60, 60, 67, 0.29), rgba(84, 84, 88, 0.6));   /* separator */
+	--apple_separator_opaque: light-dark(#C6C6C8, #38383A);  /* opaqueSeparator */
+	--apple_control_border: light-dark(#767680, #98989D);     /* 입력 테두리: 바탕 대비 3:1 이상 */
+	--apple_fill: light-dark(rgba(120, 120, 128, 0.2), rgba(120, 120, 128, 0.36)); /* systemFill */
+	--apple_link: var(--apple_accent);
+	/* 선택된 항목 바탕. 다크 모드는 카드(#2C2C2E) 위에서도 보이도록 밝게(#6E3366, 흰 글자 9.0:1). */
+	--apple_tint_bg: light-dark(color-mix(in srgb, var(--theme_tone) 12%, #FFFFFF), var(--theme_tone));
+	--apple_on_tint: light-dark(var(--apple_accent_fill), #FFFFFF);
+	/* 오류·성공: 아이콘·표시에만 Apple 색. 문구는 --apple_label.
+	   라이트는 Apple 고대비 값(아이콘 3:1 이상), 다크는 Apple 기본 값. */
+	--apple_red: light-dark(#D70015, #FF453A);
+	--apple_green: light-dark(#248A3D, #30D158);
+	--apple_error: var(--apple_red);
+	--apple_success: var(--apple_green);
+	--apple_error_bg: light-dark(color-mix(in srgb, #D70015 10%, #FFFFFF), color-mix(in srgb, #FF453A 22%, #1C1C1E));
+	--apple_success_bg: light-dark(color-mix(in srgb, #248A3D 10%, #FFFFFF), color-mix(in srgb, #30D158 18%, #1C1C1E));
+	--apple_radius_card: 1rem;
+	--apple_radius_group: 0.75rem;
+	--apple_radius_control: 0.75rem;
+	--apple_glass: light-dark(rgba(255, 255, 255, 0.72), rgba(30, 30, 30, 0.72));
+	--apple_glass_border: light-dark(rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.18));
+	--apple_shadow: light-dark(0 0.5rem 2rem rgba(0, 0, 0, 0.12), 0 0.5rem 2rem rgba(0, 0, 0, 0.55));
+	--apple_motion: cubic-bezier(0.32, 0.72, 0, 1);
+	--qr_page_bg: var(--apple_bg);
+	--qr_card_bg: var(--apple_bg_secondary);
+	--qr_card_radius: var(--apple_radius_card);
+	--qr_card_shadow: none;
+	--qr_chip_radius: 9999px;
+}
+
+/* 색 체계 연결 (2026-12-20): colors.css를 불러오지 않으므로, 기존 CSS와
+   root.css가 참조하던 색 변수를 전부 위 Apple 의미 토큰으로 연결합니다.
+   purple 시리즈 값은 어디에도 남지 않습니다. */
+:root {
+	--pure_mono: var(--apple_bg_secondary);
+	--invert_pure_mono: var(--apple_label);
+	--pure_white: #FFFFFF;
+	--pure_black: #000000;
+	--alpha_gray: light-dark(color-mix(in srgb, #FFFFFF 66%, transparent), color-mix(in srgb, #000000 66%, transparent));
+	--gray_line_color: var(--apple_separator);
+	--placeholder: var(--apple_placeholder);
+	--warning: var(--apple_red);         /* 입력 오류 테두리(3:1 이상)에만 쓰입니다 */
+	--focus_ring: var(--apple_mark);
+	--focus_ring_halo: var(--apple_bg_secondary);
+	--default_purple: var(--apple_accent_fill);
+	--transparent_purple: color-mix(in srgb, var(--theme_tone) 40%, transparent);
+	--border_purple: var(--apple_separator_opaque);
+	--light_purple: var(--apple_tint_bg);
+	--dark_purple: var(--apple_accent_dark);
+	--variable_purple: light-dark(var(--apple_tint_bg), var(--apple_accent_dark));
+	--variable_invert_purple: var(--apple_link);
+	--high_variable_purple: var(--apple_tint_bg);
+	--high_variable_invert_purple: var(--apple_on_tint);
+	--qr_theme: var(--apple_accent_fill);
+	--qr_theme_dark: var(--apple_accent_dark);
+	--qr_theme_light: var(--apple_accent_light);
+	--qr_theme_strong: var(--apple_accent_fill);
+	--qr_theme_tint: var(--apple_tint_bg);
+	--qr_theme_tint_strong: light-dark(color-mix(in srgb, var(--theme_tone) 22%, #FFFFFF), color-mix(in srgb, var(--theme_tone) 55%, #2C2C2E));
+	--qr_theme_on_tint: var(--apple_on_tint);
+	--qr_line: var(--apple_separator);
+	/* 예전 공통 바탕(다크에서 검정·보라 섞인 검정)도 Apple 다크 회색 단계로 맞춥니다. */
+	--qr_page_bg: light-dark(color-mix(in srgb, var(--theme_tone) 4%, #FFFFFF), #1C1C1E);
+	--qr_card_bg: light-dark(#FFFFFF, #2C2C2E);
+	--qr_surface_low: var(--apple_bg);
+	--qr_surface_high: var(--apple_bg_secondary);
+	--qr_outline: var(--apple_control_border);
+	--qr_outline_soft: var(--apple_separator);
+	--admin_accent: var(--apple_accent_fill);
+	--admin_accent_fg: #FFFFFF;
+	--admin_danger_bg: var(--apple_error_bg);
+	--admin_danger_fg: var(--apple_label);
+}
+@media (prefers-contrast: more) {
+	:root {
+		--apple_separator: var(--apple_separator_opaque);
+		--apple_label_secondary: var(--apple_label);
+		--apple_placeholder: var(--apple_label_secondary);
+	}
+}
+
+/* iOS·iPadOS 27 Figma(Examples) 시각 확인 반영 2026-12-20.
+   탭 바: 떠 있는 유리 알약, 선택 항목은 중립 fill 알약 + 브랜드 아이콘·글자.
+   목록: 인셋 그룹 큰 모서리, 구분선은 왼쪽 들여씀. 색은 #B03A9D 파생만. */
+:root {
+	--apple_radius_group: 1.625rem;
+	--apple_radius_card: 1.625rem;
+}
+@media (min-width: 744px) and (min-height: 600px) {
+/* 넓은 화면(iPad·컴퓨터): 정사각형 아래 이름(식구님 앱)·안내(스캐너 앱)가 첫 화면에 함께 보이게 남길 높이.
+   두 앱이 같은 값을 써서 QR과 카메라 크기가 같게 유지됩니다. 휴대폰은 너비가 먼저 차므로 0. */
+	:root {
+		--hero_reserve: 8rem;
+	}
+}
+
+/* ===== 다크 모드 버튼 글자 7:1 (2026-12-21) =====
+   브랜드 #B03A9D 위 흰 글자는 5.33:1이라 AAA(7:1)에 못 미칩니다. 같은 색조에서 밝기만 낮춥니다.
+   - 채움 버튼(흰 글자): 브랜드 80% + 검정 = #8D2E7E, 흰 글자 7.45:1
+   - 옅은 채움(보조 버튼·칩·배지): iOS '틴트' 버튼처럼 브랜드 32% 반투명 + 밝은 보라 글자(25% + 흰색), 7:1 이상
+   라이트 모드는 그대로(채움 72% + 검정 = 흰 글자 8.5:1). 글자 없는 표시(스위치·체크·아이콘·테두리)는 브랜드 그대로. */
+:root {
+	--apple_accent_fill: light-dark(var(--theme_fill), color-mix(in srgb, var(--theme_tone) 80%, #000000));
+	--apple_tint_bg: light-dark(color-mix(in srgb, var(--theme_tone) 12%, #FFFFFF), color-mix(in srgb, var(--theme_tone) 32%, transparent));
+	--apple_on_tint: light-dark(var(--theme_fill), color-mix(in srgb, var(--theme_tone) 25%, #FFFFFF));
+}
+
+/* ===== 리퀴드 글래스 (iOS 26·27) 웹 표현 (2026-12-21) =====
+   방법: 반투명 바탕 + backdrop-filter 흐림·채도 + 위쪽 반사광(inset 하이라이트) + 가장자리 밝은 테두리 + 부드러운 그림자.
+   SVG 굴절(backdrop-filter: url())은 Chromium에서만 그려지고 Safari(WebKit 버그 245510)·Firefox에서는 무시되므로,
+   최종 대상인 iPhone Safari와 같은 모습이 나오는 흐림 방식만 씁니다.
+   투명도 줄이기(prefers-reduced-transparency)·고대비·강제 색 모드에서는 불투명한 바탕으로 바꿉니다.
+   글자 대비: 바탕 불투명도를 0.88로 두어 뒤에 가장 어둡거나 밝은 내용이 와도 뒤 내용과 상관없이 본문 글자 7:1을 지킵니다. */
+:root {
+	--glass_fill: light-dark(rgba(255, 255, 255, 0.88), rgba(30, 30, 32, 0.88));
+	--glass_rim: light-dark(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.16));
+	--glass_highlight: light-dark(rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.14));
+	--glass_shade: light-dark(rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.35));
+	--glass_shadow: 0 0.5rem 1.5rem light-dark(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.45)), 0 1px 0.25rem light-dark(rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.3));
+	--glass_blur: blur(1.5rem) saturate(1.8) brightness(light-dark(1.06, 0.92));
+}
+
+/* ── 출처: 예전 components/calendar.css ── */
+/* ==========================================================================
+   출석 달력 컴포넌트 — iOS 캘린더 월 보기 모양
+   마크업(js/visitor.js render_calendar):
+     <div class="calendar_card">
+       <div class="calendar_head"> <button class="calendar_nav" id="calendar_prev"> <p class="calendar_title"> … <span class="calendar_title_sub"> <button class="calendar_nav" id="calendar_next"> </div>
+       <table class="calendar_table"> … <td class="calendar_day [calendar_day_attended] [calendar_today]">
+             <span class="calendar_date">22</span>
+             <span class="calendar_stamp_slot">[도장 img]</span>   ← 도장이 없어도 같은 크기로 늘 있습니다
+             [<span class="calendar_badge">2</span>]
+   크기 일관성: 표 칸(td)에는 min-height가 먹지 않아 예전에는 도장 있는 주만 높았습니다.
+   이제 모든 날짜 칸에 같은 크기의 도장 자리(.calendar_stamp_slot)를 두어 도장이 있든 없든 칸 크기가 같습니다.
+   ========================================================================== */
+:root {
+	--calendar_stamp_size: 2rem;     /* 도장 지름 (넓은 화면 2.5rem) */
+	--calendar_date_size: 2rem;      /* 날짜 숫자 원 지름 (터치 영역이 아니라 표시용) */
+}
+@media (min-width: 744px) {
+	:root { --calendar_stamp_size: 2.5rem; }
+}

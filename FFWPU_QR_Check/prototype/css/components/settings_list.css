@@ -1,0 +1,923 @@
+@charset "utf-8";
+/* ==========================================================================
+   설정 목록 (settings_list)
+   대상: .settings_list .settings_item .settings_option .settings_switch_row .account_ .font_ .login_
+   예전 common·pages·admin·features·scanner·controls-ios·apple.css에 흩어져 있던 이 컴포넌트 규칙을
+   원래 적용 순서 그대로 모았습니다(아래 "출처" 주석). 이 컴포넌트 모양은 이 파일에서만 고칩니다.
+   ========================================================================== */
+/* ── 출처: 예전 common.css ── */
+/* 앱 설정 방식(iOS 설정 앱): 목록에서 항목을 누르면 항목별 페이지로 이동합니다.
+   행 전체가 터치 영역이고, 선택 상태는 색만 바뀌어 배치가 흔들리지 않습니다. */
+.settings_list {
+	list-style: none;
+	margin: 0;
+	padding: 0.5rem;
+	border-radius: var(--qr_card_radius);
+	background: var(--qr_card_bg);
+	box-shadow: var(--qr_card_shadow);
+}
+.settings_list li + li {
+	border-top: 1px solid var(--gray_line_color);
+}
+.settings_item {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	min-height: 4.5rem;
+	padding: 0.75rem 1rem;
+	border-radius: 1.25rem;
+	color: var(--invert_pure_mono);
+	text-decoration: none;
+	transition: transform 0.15s ease;
+}
+.settings_item:active {
+	transform: scale(var(--qr_pressed_scale));
+}
+.settings_item_icon {
+	flex: none;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 3rem;
+	height: 3rem;
+	border-radius: 50%;
+	background: var(--qr_theme_tint);
+	color: var(--qr_theme_on_tint);
+}
+.settings_item_text {
+	flex: 1 1 auto;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+}
+.settings_item_name {
+	font-size: 1.125rem;
+	font-weight: 700;
+	overflow-wrap: anywhere;
+}
+.settings_item_value {
+	color: var(--placeholder);
+	overflow-wrap: anywhere;
+}
+.settings_chevron {
+	flex: none;
+	color: var(--placeholder);
+}
+.settings_card {
+	border-radius: var(--qr_card_radius);
+	background: var(--qr_card_bg);
+	box-shadow: var(--qr_card_shadow);
+	padding: 0.5rem;
+	margin-bottom: 1rem;
+}
+.settings_option {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	min-height: 4rem;
+	padding: 0.75rem 1rem;
+	border-radius: 1.25rem;
+	font-size: 1.125rem;
+	font-weight: 700;
+	cursor: pointer;
+}
+.settings_option + .settings_option {
+	border-top: 1px solid var(--gray_line_color);
+}
+.settings_option_label {
+	flex: 1 1 auto;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+}
+.settings_option_label span {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.settings_option input[type="radio"] {
+	flex: none;
+	width: 1.5rem;
+	height: 1.5rem;
+	margin: 0;
+}
+.settings_option:has(input:checked) {
+	background: var(--qr_theme_tint);
+}
+.settings_option:has(input:focus-visible) {
+	outline: 3px solid var(--focus_ring);
+	outline-offset: 2px;
+}
+.settings_switch_row {
+	margin-bottom: 0;
+	padding: 0.25rem 1rem;
+}
+.settings_switch_row + .settings_switch_row {
+	border-top: 1px solid var(--gray_line_color);
+}
+.settings_switch_row label span {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+/* 글자 크기 조절: 큰 마이너스/플러스 버튼과 가운데 직접 입력 */
+.font_size_card {
+	padding: 1.25rem;
+}
+.font_size_hint {
+	margin: 0 0 1rem;
+	color: var(--placeholder);
+}
+.font_stepper {
+	display: flex;
+	align-items: stretch;
+	gap: 0.75rem;
+}
+.font_percent {
+	flex: 1 1 auto;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.25rem;
+	border-radius: 1.25rem;
+	background: var(--qr_page_bg);
+	font-size: 1.5rem;
+	font-weight: 700;
+}
+.font_percent input {
+	width: 5rem;
+	min-height: 4rem;
+	border: none;
+	background: transparent;
+	color: var(--invert_pure_mono);
+	font-size: 1.5rem;
+	font-weight: 700;
+	text-align: right;
+}
+.font_percent input:disabled {
+	color: var(--placeholder);
+}
+.font_preview {
+	margin: 1rem 0 0;
+	padding: 1rem;
+	border-radius: 1.25rem;
+	background: var(--qr_page_bg);
+	font-size: 1.125rem;
+	overflow-wrap: anywhere;
+}
+@media (forced-colors: active) {
+	.settings_item,
+	.settings_option {
+		border: 2px solid ButtonText;
+	}
+
+	.settings_option:has(input:checked) {
+		outline: 3px solid Highlight;
+		outline-offset: -3px;
+	}
+}
+.settings_switch_row input[type="checkbox"] {
+	width: 3.5rem;
+	height: 2rem;
+	border-radius: var(--qr_chip_radius);
+}
+
+.settings_switch_row input[type="checkbox"]::after {
+	left: 0.25rem;
+	top: 50%;
+	width: 1.25rem;
+	height: 1.25rem;
+	border: none;
+	border-radius: 50%;
+	background: var(--placeholder);
+	transform: translateY(-50%);
+	transition: left 0.15s ease, background-color 0.15s ease;
+}
+
+.settings_switch_row input[type="checkbox"]:checked {
+	background: var(--qr_theme);
+	border-color: var(--qr_theme);
+}
+
+.settings_switch_row input[type="checkbox"]:checked::after {
+	left: 1.75rem;
+	background: var(--pure_white);
+}
+@media (min-width: 840px) {
+	.settings_list {
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		gap: 1rem;
+		align-items: start;
+	}
+}
+/* 글자로 쓰는 테마 색은 밝기 단계로 대비 4.5:1 이상을 지킵니다. */
+.settings_item_icon {
+	color: var(--qr_theme_on_tint);
+}
+.settings_switch_row input[type="checkbox"]:checked {
+	background: var(--qr_theme);
+	border-color: var(--qr_theme);
+}
+.settings_option_label,
+.font_percent {
+	min-width: 0;
+}
+@media (min-width: 840px) {
+	.settings_list {
+		display: block;
+	}
+}
+/* 목록 제목·보조 텍스트는 왼쪽 정렬(가이드 42쪽 리스트). */
+.settings_item_text {
+	align-items: flex-start;
+	text-align: left;
+}
+.settings_card {
+	margin-bottom: 1rem;
+}
+
+/* ── 출처: 예전 pages.css ── */
+
+/* 천력·밝기 안내 */
+.cheonryeok_line {
+	font-weight: 700;
+	color: var(--placeholder);
+}
+html[data-font-large="true"] .settings_item {
+	flex-wrap: wrap;
+}
+
+/* ===== 2026-12-19 화면별 레이아웃 리메이크 =====
+   첫 화면은 QR 제시(내 출석 QR)와 QR 스캔이 주인공이라 크게, 나머지는 작게.
+   방문자 패스는 QR이 가장 크게 보이게 합니다. 기능·옵션값 무변경. */
+
+/* 천력 안내: 칩으로 */
+.cheonryeok_line:not(:empty) {
+	display: inline-block;
+	margin: 0 0 1rem;
+	padding: 0.375rem 1rem;
+	border-radius: var(--qr_chip_radius);
+	background: var(--qr_theme_tint);
+	color: var(--qr_theme_on_tint);
+}
+
+/* 관리자 로그인·계정 화면 */
+.login_method + .login_method {
+	margin-top: 1.5rem;
+	padding-top: 1.5rem;
+	border-top: 1px solid var(--apple_separator);
+}
+.login_method h3 {
+	margin: 0 0 0.5rem;
+	font-size: 1.0625rem;
+}
+.login_invite summary {
+	min-height: 2.75rem;
+	cursor: pointer;
+	font-weight: 600;
+}
+.login_notice {
+	margin-top: 1.5rem;
+}
+.account_summary {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	gap: 0.25rem 1rem;
+	margin: 0;
+}
+.account_summary dt {
+	font-weight: 600;
+}
+.account_summary dd {
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+.account_item .account_controls {
+	margin-top: 0.75rem;
+}
+.account_disabled .admin_list_title {
+	text-decoration: line-through;
+}
+.invite_code {
+	margin: 0.75rem 0;
+	font-size: 2rem;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	font-variant-numeric: tabular-nums;
+	overflow-wrap: anywhere;
+}
+.invite_card:focus {
+	outline: 3px solid var(--apple_mark);
+	outline-offset: 2px;
+}
+@media (max-width: 30rem) {
+	.account_summary {
+		grid-template-columns: 1fr;
+	}
+	.account_summary dd {
+		margin-bottom: 0.5rem;
+	}
+}
+.account_item .admin_list_title,
+.passkey_item .admin_list_title {
+	margin: 0;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+.account_item .admin_hint,
+.passkey_item .admin_hint {
+	margin: 0.25rem 0 0;
+	overflow-wrap: anywhere;
+}
+
+/* ── 출처: 예전 features.css ── */
+body.big_text_mode { font-size: 125%; }
+body.big_text_mode .primary_button, body.big_text_mode .secondary_button { min-height: 4.5rem; font-size: 1.25rem; }
+
+/* 큰 글자 1열 재배치: 큰 글씨 모드와 글자 크기 125% 이상 모두 */
+body.big_text_mode .feature_grid,
+body.big_text_mode .stat_grid {
+	grid-template-columns: 1fr;
+}
+body.big_text_mode .button_row {
+	flex-direction: column;
+	align-items: stretch;
+}
+body.big_text_mode .button_row .primary_button,
+body.big_text_mode .button_row .secondary_button {
+	width: 100%;
+}
+
+/* ── 출처: 예전 controls-ios.css ── */
+.settings_switch_row input[type="checkbox"] {
+	inline-size: var(--qr_switch_inline_size);
+	block-size: var(--qr_switch_block_size);
+	min-inline-size: var(--qr_switch_inline_size);
+	min-block-size: var(--qr_switch_block_size);
+	flex: 0 0 var(--qr_switch_inline_size);
+}
+
+/* 터치 대상은 작은 원형/사각형 자체가 아니라 선택 행 전체 */
+.settings_option {
+	min-block-size: 2.75rem;
+}
+
+/* ── 출처: 예전 apple.css ── */
+.font_size_hint {
+	color: var(--apple_label_secondary);
+	font-size: 1rem;
+	line-height: 1.5;
+}
+.settings_item_icon .ios_symbol {
+	width: 1.5rem;
+	height: 1.5rem;
+}
+.settings_card, .font_size_card {
+	background: var(--apple_bg_secondary);
+	border: 1px solid var(--apple_separator);
+	border-radius: var(--apple_radius_card);
+	box-shadow: none;
+}
+.settings_item_icon {
+	background: var(--apple_mark);
+	color: #FFFFFF;
+	border-radius: 0.625rem;
+}
+.settings_list {
+	background: var(--apple_bg_secondary);
+	border-radius: var(--apple_radius_group);
+}
+.settings_item {
+	border-bottom: 1px solid var(--apple_separator);
+	min-height: 3.5rem;
+}
+.settings_chevron {
+	color: var(--apple_label_secondary);
+}
+.settings_item_value {
+	color: var(--apple_label_secondary);
+}
+.settings_option {
+	background: var(--apple_bg_secondary);
+	border: 1px solid var(--apple_separator);
+	border-radius: var(--apple_radius_group);
+}
+.settings_option:has(input:checked) {
+	background: var(--apple_tint_bg);
+	border-color: var(--apple_mark);
+	color: var(--apple_on_tint);
+}
+/* 토글: iOS 스위치 비례. 켜짐 색은 브랜드 컬러 유지 */
+.settings_switch_row input[type="checkbox"] {
+	width: 3.25rem;
+	height: 2rem;
+	border-radius: 9999px;
+	background: var(--apple_fill);
+	border: 1px solid var(--apple_separator);
+}
+.settings_switch_row input[type="checkbox"]:checked {
+	background: var(--apple_mark);
+	border-color: var(--apple_mark);
+}
+@media (forced-colors: active) {
+	.settings_card {
+		border: 1px solid CanvasText;
+	}
+}
+/* 5) 그룹 목록 마지막 행 구분선과 둥근 모서리가 겹쳐 곡선이 보였습니다. */
+body .settings_list {
+	overflow: hidden;
+}
+body .settings_item:last-child {
+	border-bottom: 0;
+}
+
+/* Apple HIG 재점검 (2026-12-20)
+   근거: developer.apple.com/design/ 및 HIG Components 하위 문서
+   Toggles, Buttons, Segmented Controls, Materials, Accessibility.
+   핵심 정정: 체크박스·라디오 버튼은 macOS 컴포넌트입니다. iOS·iPadOS는
+   켜짐·꺼짐을 목록 행의 스위치로, 단일 선택을 목록 오른쪽 체크 표시로,
+   다중 선택을 원형 체크 표시로 보여 줍니다. 실제 input과 name/value,
+   키보드·스크린리더 동작은 그대로 두고 보이는 모양만 바꿉니다.
+   브랜드 컬러 --csw_purple(#B03A9D)은 변경하지 않습니다. */
+
+/* 단일 선택 목록: iOS Settings식 행 + 오른쪽 체크 표시. 라디오 원은 숨깁니다. */
+body .settings_option {
+	position: relative;
+	min-height: 3.5rem;
+	padding: 0.75rem 3rem 0.75rem 1rem;
+	border-radius: 0;
+	background: transparent;
+	font-weight: 400;
+}
+body .settings_option:has(input:checked) {
+	background: transparent;
+	color: var(--apple_label);
+	font-weight: 400; /* iOS 목록처럼 선택은 체크 표시로만 알리고 글자 굵기는 그대로 둡니다. */
+}
+body .settings_option input[type="radio"] {
+	position: absolute;
+	right: 1rem;
+	top: 50%;
+	width: 1.375rem;
+	height: 1.375rem;
+	margin: 0;
+	opacity: 0;
+	transform: translateY(-50%);
+}
+body .settings_option:has(input:checked)::after {
+	content: "";
+	position: absolute;
+	right: 1.375rem;
+	top: 50%;
+	width: 0.4375rem;
+	height: 0.8125rem;
+	border: solid var(--apple_mark);
+	border-width: 0 3px 3px 0;
+	transform: translateY(-60%) rotate(45deg);
+}
+body .settings_option:has(input:focus-visible) {
+	outline: 3px solid var(--apple_mark);
+	outline-offset: 2px;
+}
+body .settings_switch_row input[type="checkbox"] {
+	appearance: none;
+	-webkit-appearance: none;
+	order: 2;
+	flex: none;
+	width: 3.1875rem;
+	height: 1.9375rem;
+	min-width: 3.1875rem;
+	margin: 0;
+	border: 0;
+	border-radius: 9999px;
+	background: light-dark(#E9E9EA, #39393D); /* iOS 스위치 꺼짐 트랙 */
+	position: relative;
+	cursor: pointer;
+	transition: background-color 0.25s var(--apple_motion);
+}
+body .settings_switch_row label > span {
+	order: 1;
+}
+body .settings_switch_row input[type="checkbox"]::after {
+	content: "";
+	position: absolute;
+	left: 2px;
+	top: 2px;
+	width: 1.6875rem;
+	height: 1.6875rem;
+	border: 0;
+	border-radius: 50%;
+	background: #FFFFFF;
+	box-shadow: 0 0.1875rem 0.5rem rgba(0, 0, 0, 0.15), 0 0.1875rem 0.0625rem rgba(0, 0, 0, 0.06);
+	transform: none;
+	transition: transform 0.25s var(--apple_motion);
+}
+body .settings_switch_row input[type="checkbox"]:checked {
+	background: var(--apple_mark);
+	border-color: transparent;
+}
+body .settings_switch_row input[type="checkbox"]:checked::after {
+	left: 2px;
+	background: #FFFFFF;
+	transform: translateX(1.25rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	body .settings_switch_row input[type="checkbox"],
+	body .settings_switch_row input[type="checkbox"]::after {
+		transition: none;
+	}
+}
+@media (forced-colors: active) {
+	body .settings_option:has(input:checked)::after {
+		border-color: Highlight;
+	}
+	body .settings_switch_row input[type="checkbox"]:checked {
+		background: Highlight;
+		border-color: Highlight;
+		color: HighlightText;
+	}
+	body .settings_switch_row input[type="checkbox"] {
+		border: 2px solid ButtonText;
+	}
+}
+body .settings_option {
+	border-bottom: 1px solid var(--apple_separator);
+}
+body .settings_option:active, body .settings_item:active {
+	background: var(--apple_fill);
+}
+body .settings_switch_row input[type="checkbox"]:active::after {
+	width: 2rem;
+}
+body .settings_switch_row input[type="checkbox"]:checked:active::after {
+	transform: translateX(0.9375rem);
+}
+
+/* 그룹 목록: 컨테이너 하나, 행은 붙이고 구분선만 */
+body .settings_list {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 1rem;
+	overflow: hidden;
+	background: var(--apple_bg_secondary);
+	list-style: none;
+}
+body .settings_list li {
+	margin: 0;
+	padding: 0;
+}
+body .settings_item {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	min-height: 3.5rem;
+	margin: 0;
+	padding: 0.5rem 1rem;
+	border: 0;
+	border-bottom: 1px solid var(--apple_separator);
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
+}
+body .settings_list li:last-child .settings_item {
+	border-bottom: 0;
+}
+body .settings_item_icon {
+	width: 1.875rem;
+	height: 1.875rem;
+	min-width: 1.875rem;
+	border-radius: 0.4375rem;
+}
+body .settings_item_icon .ios_symbol {
+	width: 1.125rem;
+	height: 1.125rem;
+}
+body .settings_item_text {
+	display: flex;
+	flex: 1;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 1rem;
+	min-width: 0;
+}
+body .settings_item_name {
+	font-size: 1.0625rem;
+	font-weight: 400;
+}
+body .settings_item_value {
+	font-size: 1.0625rem;
+	color: var(--apple_label_secondary);
+	text-align: right;
+	white-space: nowrap;
+}
+body .settings_chevron {
+	width: 0.875rem;
+	height: 0.875rem;
+	flex: none;
+	color: var(--apple_separator_opaque);
+}
+body .settings_card, body .font_size_card {
+	border: 0;
+	border-radius: 1rem;
+	padding: 1rem;
+	margin: 0 0 1.5rem;
+	box-shadow: none;
+}
+body .settings_card .settings_card {
+	border: 0;
+	border-radius: 0;
+	padding: 0;
+	margin: 0;
+	background: transparent;
+}
+body .settings_list .settings_item {
+	min-height: 3.25rem;
+	padding: 0.375rem 1rem;
+}
+body .settings_list .settings_item_text {
+	flex-direction: row;
+	align-items: center;
+}
+body .settings_list .settings_item_name,
+body .settings_list .settings_item_value {
+	display: block;
+	line-height: 1.35;
+}
+.settings_item {
+	border-bottom: 0;
+	position: relative;
+}
+.settings_item::after {
+	content: "";
+	position: absolute;
+	left: 1rem;
+	right: 0;
+	bottom: 0;
+	border-bottom: 1px solid var(--apple_separator);
+}
+.settings_item:last-child::after {
+	border-bottom: 0;
+}
+/* 글꼴 미리 보기: 고른 글꼴로 한 줄을 크게 보여 줍니다. */
+.font_preview {
+	margin: 0 0 1.5rem;
+	padding: 1rem;
+	border-radius: var(--apple_radius_group);
+	background: var(--apple_bg_secondary);
+}
+.font_preview_title {
+	margin: 0 0 0.5rem;
+	font-size: 1rem;
+	color: var(--apple_label_secondary, var(--apple_label));
+}
+.font_preview_text {
+	margin: 0;
+	font-size: 1.5rem;
+	line-height: 1.5;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+.font_group_title {
+	margin: 1.5rem 1rem 0.5rem;
+	font-size: 1rem;
+	font-weight: 400;
+	color: var(--apple_label_secondary, var(--apple_label));
+}
+.font_size_note {
+	display: block;
+	font-size: 1rem;
+	color: var(--apple_label_secondary, var(--apple_label));
+}
+
+/* iOS 설정 목록(inset grouped): 행마다 상자를 두지 않고, 행 사이에 가는 구분선만 둡니다.
+   선택은 오른쪽 체크 표시와 굵은 글자로 알립니다(색만으로 알리지 않음). */
+body .settings_card {
+	padding: 0;
+	overflow: hidden;
+}
+body .settings_card .settings_option,
+body .settings_card .settings_option:has(input:checked) {
+	border: 0;
+	border-bottom: 1px solid var(--apple_separator);
+	border-radius: 0;
+	background: transparent;
+	color: var(--apple_label);
+}
+body .settings_card .settings_option:last-child {
+	border-bottom: 0;
+}
+/* 글꼴 이름과 크기 안내는 위아래로 쌓아 좁은 화면에서도 이름이 잘게 쪼개지지 않게 합니다. */
+body .settings_option_label {
+	display: block;
+	min-width: 0;
+	flex: 1 1 auto;
+}
+
+/* iOS 부제목 목록(Subtitle cell): 제목 아래에 설명을 작은 회색 글자로 둡니다.
+   설명이 긴 목록(내 정보 등)에서 제목이 잘게 쪼개지거나 설명이 잘리지 않게 합니다. */
+body .settings_list_subtitle .settings_item_text {
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0.125rem;
+}
+body .settings_list_subtitle .settings_item_value {
+	font-size: 1rem;
+	text-align: left;
+	white-space: normal;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+body .settings_list_subtitle .settings_item {
+	padding-top: 0.75rem;
+	padding-bottom: 0.75rem;
+}
+/* iOS 설정 앱의 묶음 제목(목록 위 작은 회색 글씨) */
+.settings_group_title {
+	margin: 1.5rem 1rem 0.5rem;
+	font-size: 1rem;
+	font-weight: 400;
+	color: var(--apple_label_secondary, var(--apple_label));
+}
+/* 목록 안의 버튼 줄(로그아웃): 브랜드 색 글자, 가운데 정렬 */
+body .settings_item_button {
+	width: 100%;
+	justify-content: center;
+	border: 0;
+	background: transparent;
+	color: var(--apple_accent);
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+body .settings_item_button .settings_item_text {
+	flex: 0 1 auto;
+	text-align: center;
+}
+/* 그룹 목록 구분선은 iOS처럼 왼쪽을 띄운 얇은 선(::after) 하나만 둡니다(테두리와 겹쳐 두 줄로 보였습니다). */
+body .settings_item {
+	border-bottom: 0;
+}
+/* 아이콘이 있는 줄의 구분선은 iOS처럼 글자 시작점부터 긋습니다(여백 1rem + 아이콘 + 간격). */
+body .settings_item:has(.settings_item_icon)::after {
+	left: calc(1rem + 1.875rem + 0.75rem);
+}
+body[data-current-page="visitor"] .cheonryeok_line {
+	display: block;
+	width: fit-content;
+	max-width: 100%;
+	margin-inline: auto;
+	text-align: center;
+}
+/* 내 정보 화면의 묶음 제목도 설정 화면과 같은 간격(위 1.5rem · 아래 0.5rem) */
+body[data-current-page="my"] main > h2.settings_group_title {
+	margin: 1.5rem 1rem 0.5rem;
+}
+/* 글자 크기 조절 카드: 목록형 설정 카드(padding 0)와 달리 안에 글·슬라이더가 있으므로 안쪽 여백을 둡니다. */
+html body .settings_card.font_size_card {
+	padding: 1rem;
+}
+html body .font_size_card > :last-child {
+	margin-bottom: 0;
+}
+html body .settings_switch_row input[type="checkbox"] {
+	width: 4rem;
+	min-width: 4rem;
+	height: 1.75rem;
+	min-height: 1.75rem;
+}
+html body .settings_switch_row input[type="checkbox"]::after {
+	top: 2px;
+	left: 2px;
+	width: 2.375rem;
+	height: 1.5rem;
+	border-radius: 9999px;
+}
+html body .settings_switch_row input[type="checkbox"]:checked::after,
+html body .settings_switch_row input[type="checkbox"]:checked:active::after {
+	transform: translateX(1.375rem);
+}
+html body .settings_switch_row input[type="checkbox"]:active::after {
+	width: 2.375rem;
+}
+html body .settings_group_title, html body .font_group_title {
+	font-size: 1rem;
+	line-height: 1.4;
+	font-weight: 600;
+	color: var(--apple_label_secondary);
+	margin-inline: 0;
+	padding-inline: 1rem;
+}
+html body .font_preview_title {
+	font-size: 1rem;
+}
+/* 내 정보 화면의 묶음 제목: 화면 전용 h2 규칙(1.25rem) 때문에 설정 화면보다 크고 더 들여써졌던 것을 같게 */
+html body[data-current-page] main > h2.settings_group_title {
+	margin: 1.5rem 0 0.5rem;
+	padding-inline: 1rem;
+	font-size: 1rem;
+	line-height: 1.4;
+	font-weight: 600;
+}
+/* 목록 오른쪽 꺾쇠(›): iOS 3차 글자색(tertiaryLabel). 다크 모드에서 바탕과 거의 같은 #38383A라 안 보이던 것을 고침 */
+html body .settings_chevron {
+	color: light-dark(rgba(60, 60, 67, 0.3), rgba(235, 235, 245, 0.3));
+}
+
+/* ---------- 설정 맨 위 계정 카드 (iOS 설정의 Apple 계정 줄) ---------- */
+html body .account_entry {
+	margin-block-end: 1.5rem;
+}
+html body .account_item {
+	gap: 1rem;
+	min-height: 4.5rem;
+	padding-block: 0.75rem;
+}
+html body .account_avatar {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	width: 3.5rem;
+	height: 3.5rem;
+	border-radius: 50%;
+	background: var(--apple_accent_fill);
+	color: #FFFFFF;
+	font-size: 1.5rem;
+	font-weight: 600;
+}
+html body .account_avatar:empty::before {
+	content: "";
+	width: 1.5rem;
+	height: 1.5rem;
+	border-radius: 50%;
+	background: currentColor;
+}
+html body .account_name {
+	font-size: 1.25rem;
+	font-weight: 600;
+}
+html body .account_hint {
+	display: block;
+	font-size: 1rem;
+	color: var(--apple_label_secondary);
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+
+/* ---------- 내 정보·보안 (account.html) ---------- */
+html body .account_section {
+	margin-block-end: 1.5rem;
+	scroll-margin-top: 5rem;
+}
+html body .account_card {
+	margin-block-end: 0.75rem;
+	padding: 1rem;
+	border-radius: 1.25rem;
+	background: var(--apple_bg_secondary);
+	color: var(--apple_label);
+}
+html body .account_card > p {
+	margin: 0 0 0.75rem;
+	font-size: 1rem;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+html body .account_card_title {
+	margin: 0 0 0.5rem;
+	font-size: 1.0625rem;
+	font-weight: 600;
+	color: var(--apple_label);
+}
+html body .account_item .settings_item_text {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0.25rem;
+	min-width: 0;
+}
+html body .account_item .account_name {
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+
+/* ── 출처: 예전 components/flag_icon.css ── */
+/* ==========================================================================
+   언어 고르기의 국기 컴포넌트
+   마크업(settings_language.html):
+     <label class="settings_option"><span class="settings_option_label"><img class="flag_icon" …><span lang="ko">한국어</span></span><input type="radio"></label>
+   - 흰 바탕을 깔지 않습니다: 국기 그림 자체에 바탕이 있어 따로 칠할 필요가 없고, 다크 모드에서 흰 네모가 튀어 보였습니다.
+     대신 가는 구분선(헤어라인)만 둘러, 흰 부분이 많은 국기(한국·일본)도 라이트 모드 바탕에서 경계가 보이게 합니다.
+   - 국기와 글자 사이: iOS 설정 목록의 아이콘-글자 간격처럼 1rem(16pt).
+     (예전에는 apple.css가 이 줄을 display:block으로 바꿔 간격이 0이 되어 붙어 보였습니다.)
+   ========================================================================== */
+body .settings_option_label:has(> .flag_icon) {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+}

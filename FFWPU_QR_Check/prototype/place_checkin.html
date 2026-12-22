@@ -26,16 +26,13 @@
 		<link rel="icon" type="image/png" sizes="32x32" href="img/favicon_32.png">
 		<link rel="icon" type="image/png" sizes="192x192" href="img/favicon_192.png">
 		<link rel="apple-touch-icon" href="img/apple_touch_icon.png">
-		<!-- 사이트 공통 파일(저장소 root/ 폴더, 수정 금지): font.css → root.css → 이 앱 CSS(색은 css/apple.css).
-		     배치 위치 FFWPU_QR_Check/prototype/ 기준 상대 경로입니다. 색은 css/apple.css,
+		<!-- 사이트 공통 파일(저장소 root/ 폴더, 수정 금지): font.css → root.css → 이 앱 CSS(css/app.css).
+		     배치 위치 FFWPU_QR_Check/prototype/ 기준 상대 경로입니다. 색 토큰은 css/tokens.css,
 		     글꼴은 ../../root/font.css, 본문 너비(.content_width)는 ../../root/root.css 에서 정합니다. -->
 		<link rel="stylesheet" href="../../root/font.css">
 		<link rel="stylesheet" href="../../root/root.css">
-		<link rel="stylesheet" href="css/common.css">
-		<link rel="stylesheet" href="css/pages.css">
-			<link rel="stylesheet" href="css/controls-ios.css">
-		<link rel="stylesheet" href="css/apple.css">
-		<link rel="stylesheet" href="css/components.css">
+		<!-- 앱 CSS 입구 하나: 실제 규칙은 css/tokens.css·base.css·components/ 에 컴포넌트별로 있습니다. -->
+		<link rel="stylesheet" href="css/app.css">
 	</head>
 	<body data-current-page="visitor" data-app="member">
 	<noscript><p>이 서비스는 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 허용해 주세요.</p></noscript>

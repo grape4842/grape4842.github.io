@@ -3,7 +3,7 @@
 // 식구 본 데이터는 store.js 함수(get_state, register_visitor, update_visitor,
 // delete_visitor, restore_visitor, reissue_token, export_visitors_csv 등)를 쓰고,
 // store.js 에 없는 행사 장소·반복, 등록 항목, 가정명, 브랜딩은 이 파일의
-// 보조 저장(localStorage)에 둡니다. 화면 문구는 admin.html, 모양은 css/admin.css 입니다.
+// 보조 저장(localStorage)에 둡니다. 화면 문구는 admin.html, 모양은 css/components/admin.css 입니다.
 (function () {
 	"use strict";
 

@@ -1,0 +1,114 @@
+@charset "utf-8";
+/* ==========================================================================
+   첫 실행 화면 (welcome)
+   대상: .welcome_
+   예전 common·pages·admin·features·scanner·controls-ios·apple.css에 흩어져 있던 이 컴포넌트 규칙을
+   원래 적용 순서 그대로 모았습니다(아래 "출처" 주석). 이 컴포넌트 모양은 이 파일에서만 고칩니다.
+   ========================================================================== */
+/* ── 출처: 예전 pages.css ── */
+
+/* ===== 첫 실행 화면 (index.html, 2026-12-20 2차) =====
+   iOS 앱 첫 실행 환영 화면 구성: 앱 아이콘 → 큰 제목 → 기능 3줄 → 아래 버튼.
+   기능 아이콘만 강조색, 글자는 기본·보조 글자색(7:1 이상). */
+.welcome_main {
+	max-width: 40rem;
+}
+.welcome_hero {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 1rem;
+	padding-top: 1.5rem;
+	text-align: center;
+}
+.welcome_icon {
+	width: 6rem;
+	height: 6rem;
+	border-radius: 50%; /* 원형 로고: 바탕·그림자 없이 그대로 */
+}
+.welcome_lead {
+	margin: 0;
+	color: var(--apple_label_secondary);
+	font-size: 1.0625rem;
+	line-height: 1.5;
+}
+.welcome_features {
+	display: grid;
+	gap: 1.5rem;
+	margin: 2.5rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+.welcome_features li {
+	display: grid;
+	grid-template-columns: 2.5rem 1fr;
+	gap: 1rem;
+	align-items: start;
+}
+.welcome_feature_icon {
+	width: 2.5rem;
+	height: 2.5rem;
+	fill: var(--apple_mark);
+}
+.welcome_feature_text {
+	display: grid;
+	gap: 0.25rem;
+	font-size: 1.0625rem;
+	line-height: 1.5;
+}
+.welcome_feature_text span {
+	color: var(--apple_label_secondary);
+}
+.welcome_actions {
+	display: grid;
+	gap: 0.75rem;
+	margin-top: 2.5rem;
+}
+.welcome_button {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	text-align: center;
+	text-decoration: none;
+}
+body .welcome_actions a.primary_button {
+	color: #FFFFFF;
+}
+body .welcome_actions a.secondary_button {
+	color: var(--apple_on_tint);
+}
+.welcome_link {
+	justify-self: center;
+	display: inline-flex;
+	align-items: center;
+	min-height: 2.75rem;
+	padding: 0 0.75rem;
+	font-weight: 600;
+}
+.welcome_demo {
+	margin-top: 3rem;
+	padding-top: 1.5rem;
+	border-top: 1px solid var(--apple_separator);
+}
+.welcome_demo_lead {
+	margin: 0 0 1rem;
+	color: var(--apple_label_secondary);
+}
+@media (prefers-reduced-motion: no-preference) {
+	.welcome_hero, .welcome_features li {
+		animation: welcome_fade 0.4s var(--apple_motion, ease) both;
+	}
+	.welcome_features li:nth-child(2) { animation-delay: 0.05s; }
+	.welcome_features li:nth-child(3) { animation-delay: 0.1s; }
+}
+@keyframes welcome_fade {
+	from { opacity: 0; transform: translateY(0.5rem); }
+	to { opacity: 1; transform: none; }
+}
+
+/* ── 출처: 예전 apple.css ── */
+/* 첫 화면: 시작 버튼과 시연 영역 사이 */
+html body main :is(.welcome_actions, nav) + .welcome_demo {
+	margin-top: 2rem;
+}

@@ -1506,14 +1506,14 @@ function apply_prefs(prefs) {
 	var dark = prefs.theme === "dark" || (prefs.theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
 	document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
 	document.documentElement.setAttribute("data-font-family", prefs.font_family);
-	/* 고른 글꼴을 실제로 적용합니다(css/apple.css가 --app_font_family를 씁니다). */
+	/* 고른 글꼴을 실제로 적용합니다(css/base.css가 --app_font_family를 씁니다). */
 	var font_stack = font_family_stack(font_family_entry(prefs.font_family));
 	if (font_stack) document.documentElement.style.setProperty("--app_font_family", font_stack);
 	else document.documentElement.style.removeProperty("--app_font_family");
 	/* 기준은 100% = 16px 고정입니다. 기기에 맞춤(system)은 이 고정 기준 100%를 뜻합니다. */
 	var percent = prefs.font_scale === "system" ? 100 : normalize_font_percent(prefs.font_scale_manual);
 	document.documentElement.style.setProperty("--qr_font_scale", String(percent / 100));
-	/* 큰 글자(125% 이상)에서는 카드·버튼을 1열로 재배치합니다(css/pages.css 등). */
+	/* 큰 글자(125% 이상)에서는 카드·버튼을 1열로 재배치합니다(css/components/ 각 컴포넌트 파일). */
 	document.documentElement.setAttribute("data-font-large", percent >= 125 ? "true" : "false");
 	var dict = i18n[prefs.language] || i18n.ko;
 	var nodes = document.querySelectorAll("[data-i18n]");
@@ -1577,7 +1577,7 @@ function fill_church_contact() {
 	}
 }
 
-/* 상태 문구 쓰기. kind가 "error"면 직접 닫을 때까지 남습니다(css/apple.css 알림).
+/* 상태 문구 쓰기. kind가 "error"면 직접 닫을 때까지 남습니다(css/components/status.css 알림).
    같은 문구가 또 오면 문구를 비우지 않고 알림을 새로 고치기만 합니다(알림이 늘어나거나 깜박이지 않음).
    같은 문구여도 낭독기에는 다시 알립니다. */
 var status_tokens = typeof WeakMap === "function" ? new WeakMap() : null;
@@ -2318,7 +2318,7 @@ apply_prefs(load_prefs());
 // 스캔이 잘 되도록 헤더 바로 아래에서 화면에 꽉 차는 가장 큰 정사각형으로 맞춥니다(애플 여백 기준보다 우선).
 // 크기 = min(담는 칸의 안쪽 너비, 화면 높이에서 위쪽 헤더와 아래 탭 바를 뺀 높이).
 // 두 앱이 같은 계산을 쓰므로 같은 화면에서는 QR과 카메라가 같은 크기가 됩니다.
-// 결과는 --hero_size(px)로 넣고, 모양은 css/apple.css 의 '큰 정사각 영역'에서 바꿉니다.
+// 결과는 --hero_size(px)로 넣고, 모양은 css/components/pass_card.css·scanner.css 의 '큰 정사각 영역'에서 바꿉니다.
 var hero_square_gap = 12;     // 아래 고정 요소와 띄울 간격(px)
 var hero_square_min = 160;    // 아주 낮은 화면에서도 이보다 작게 만들지 않습니다(px, 10rem)
 
@@ -2350,7 +2350,7 @@ function fit_hero_square() {
 	var width = box.clientWidth - parseFloat(box_style.paddingLeft) - parseFloat(box_style.paddingRight);
 	// 문서 맨 위 기준 위치(스크롤과 무관): 처음 화면을 열었을 때 보이는 크기로 계산합니다.
 	var hero_top = hero.getBoundingClientRect().top + window.scrollY;
-	// 넓은 화면은 정사각형 아래에 이름 카드가 함께 보이도록 --hero_reserve 만큼 남깁니다(css/apple.css).
+	// 넓은 화면은 정사각형 아래에 이름 카드가 함께 보이도록 --hero_reserve 만큼 남깁니다(css/tokens.css).
 	var height = hero_bottom_limit() - hero_top - hero_square_gap - hero_reserve_px();
 	var size = Math.min(width, height);
 	document.documentElement.style.setProperty("--hero_size", Math.max(hero_square_min, Math.floor(size)) + "px");
@@ -2641,7 +2641,7 @@ function theme_palette_label(item) {
 })();
 
 /* ---------- 상태 문구 알림: 눌러서(Esc) 닫기 · 일반 문구는 10초 뒤 자동 닫기 ----------
-   .status_line은 화면 아래 알림으로 뜹니다(css/apple.css). 오류(data-status_kind="error")는 직접 닫을 때까지 남습니다.
+   .status_line은 화면 아래 알림으로 뜹니다(css/components/status.css). 오류(data-status_kind="error")는 직접 닫을 때까지 남습니다.
    알림은 한 줄 자리뿐이라 같은 문구가 여러 번 와도 늘어나지 않고, 문구가 바뀌면 그 자리에서 바뀝니다. */
 (function () {
 	var hide_delay_ms = 10000;

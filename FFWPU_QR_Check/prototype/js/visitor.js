@@ -1,4 +1,4 @@
-// 내 출석 QR 화면 동작. 화면 문구와 모양은 visitor.html 과 css/pages.css 에서 고칩니다.
+// 내 출석 QR 화면 동작. 화면 문구와 모양은 visitor.html 과 css/components/pass_card.css 에서 고칩니다.
 // 출석 기록은 원본 앱처럼 달력 형태에 도장이 찍힌 디자인으로 보여 줍니다.
 (function () {
 	// 화면이 나뉘어 패스 선택이 없는 화면에서는, 보이지 않는 선택 요소로 현재 패스만 정합니다.

@@ -1,22 +1,35 @@
 @charset "utf-8";
-/* ==========================================================================
-   출석 달력 컴포넌트 — iOS 캘린더 월 보기 모양
-   마크업(js/visitor.js render_calendar):
-     <div class="calendar_card">
-       <div class="calendar_head"> <button class="calendar_nav" id="calendar_prev"> <p class="calendar_title"> … <span class="calendar_title_sub"> <button class="calendar_nav" id="calendar_next"> </div>
-       <table class="calendar_table"> … <td class="calendar_day [calendar_day_attended] [calendar_today]">
-             <span class="calendar_date">22</span>
-             <span class="calendar_stamp_slot">[도장 img]</span>   ← 도장이 없어도 같은 크기로 늘 있습니다
-             [<span class="calendar_badge">2</span>]
-   크기 일관성: 표 칸(td)에는 min-height가 먹지 않아 예전에는 도장 있는 주만 높았습니다.
-   이제 모든 날짜 칸에 같은 크기의 도장 자리(.calendar_stamp_slot)를 두어 도장이 있든 없든 칸 크기가 같습니다.
-   ========================================================================== */
-:root {
-	--calendar_stamp_size: 2rem;     /* 도장 지름 (넓은 화면 2.5rem) */
-	--calendar_date_size: 2rem;      /* 날짜 숫자 원 지름 (터치 영역이 아니라 표시용) */
+/* ── 출처: 예전 common.css ── */
+.calendar_card {
+	margin-bottom: 1rem;
 }
-@media (min-width: 744px) {
-	:root { --calendar_stamp_size: 2.5rem; }
+
+/* ── 출처: 예전 pages.css ── */
+@media (forced-colors: active) {
+	.calendar_card {
+		border: 2px solid CanvasText;
+		box-shadow: none;
+	}
+}
+
+/* ── 출처: 예전 apple.css ── */
+.calendar_card {
+	background: var(--apple_bg_secondary);
+	border: 1px solid var(--apple_separator);
+	border-radius: var(--apple_radius_card);
+	box-shadow: none;
+}
+@media (forced-colors: active) {
+	.calendar_card {
+		border: 1px solid CanvasText;
+	}
+}
+body .calendar_card {
+	border: 0;
+	border-radius: 1rem;
+	padding: 1rem;
+	margin: 0 0 1.5rem;
+	box-shadow: none;
 }
 
 /* 카드 */

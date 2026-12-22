@@ -1,0 +1,537 @@
+@charset "utf-8";
+/* ==========================================================================
+   버튼 (button)
+   대상: .primary_button .secondary_button .danger_button .btn .row_button .button_row .inline_button_row .password_reveal
+   예전 common·pages·admin·features·scanner·controls-ios·apple.css에 흩어져 있던 이 컴포넌트 규칙을
+   원래 적용 순서 그대로 모았습니다(아래 "출처" 주석). 이 컴포넌트 모양은 이 파일에서만 고칩니다.
+   ========================================================================== */
+/* ── 출처: 예전 common.css ── */
+
+.primary_button,
+.secondary_button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: var(--qr_button_height);
+	padding: 0.75rem 1.75rem;
+	font-size: 1.125rem;
+	font-weight: 700;
+	border-radius: var(--qr_chip_radius);
+	cursor: pointer;
+	text-decoration: none;
+	transition: transform 0.15s ease;
+}
+
+.primary_button:active,
+.secondary_button:active {
+	transform: scale(var(--qr_pressed_scale));
+}
+
+.primary_button {
+	background: var(--qr_theme_strong);
+	color: var(--pure_white);
+	border: 2px solid var(--qr_theme_strong);
+	box-shadow: var(--qr_card_shadow);
+}
+
+.secondary_button {
+	background: var(--qr_card_bg);
+	color: var(--invert_pure_mono);
+	border: 2px solid var(--placeholder);
+	box-shadow: var(--qr_card_shadow);
+}
+
+/* 주요 조작은 아래쪽 엄지 영역에: 스크롤해도 화면 아래에 붙어 있는 알약형 바 */
+.button_row {
+	position: sticky;
+	bottom: 6.5rem;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	margin: 1.5rem 0;
+	padding: 0.75rem;
+	border-radius: 2rem;
+	background: var(--qr_card_bg);
+	box-shadow: var(--qr_card_shadow);
+	z-index: 5;
+}
+
+.button_row .primary_button,
+.button_row .secondary_button {
+	flex: 1 1 10rem;
+}
+.stepper_button {
+	flex: none;
+	width: 4rem;
+	min-height: 4rem;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border: 2px solid transparent;
+	border-radius: 1.25rem;
+	background: var(--qr_theme_tint);
+	color: var(--qr_theme_on_tint);
+	cursor: pointer;
+	transition: transform 0.15s ease;
+}
+.stepper_button:active:not(:disabled) {
+	transform: scale(var(--qr_pressed_scale));
+}
+.stepper_button:disabled {
+	background: var(--qr_page_bg);
+	color: var(--placeholder);
+	cursor: not-allowed;
+}
+@media (forced-colors: active) {
+	.primary_button,
+	.secondary_button,
+	.stepper_button {
+		border: 2px solid ButtonText;
+	}
+}
+/* 주요 버튼은 브랜드 컬러 그대로, 흰 글자와 5.33:1입니다. */
+.primary_button {
+	background: var(--qr_theme);
+	border-color: var(--qr_theme);
+}
+.stepper_button {
+	color: var(--qr_theme_on_tint);
+}
+@media (min-width: 600px) {
+	.button_row {
+		bottom: 1rem;
+	}
+}
+/* 버튼 너비: iOS 버튼처럼 좌우 여백 24px·최소 너비를 두고,
+   PC에서 불필요하게 길어지지 않게 내용 크기로 둡니다. */
+.primary_button, .secondary_button { padding-left: 1.5rem; padding-right: 1.5rem; min-width: 4rem; width: auto; }
+.button_row .primary_button, .button_row .secondary_button { flex: 0 1 auto; }
+@media (max-width: 37.5rem) {
+	.button_row .primary_button, .button_row .secondary_button { flex: 1 1 10rem; }
+}
+@media (spanning: single-fold-horizontal) {
+	.button_row { bottom: 1rem; }
+}
+
+/* 주요 버튼 바: 그림자를 줄이고 버튼이 내용 크기만큼만 차지하게 합니다. */
+.button_row {
+	padding: 0.5rem;
+	border-radius: 1.75rem;
+}
+.btn,
+.primary_button,
+.secondary_button {
+	min-height: 3.5rem;
+	border-radius: 100vmax;
+	font-weight: 700;
+}
+.btn {
+	border: 2px solid var(--qr_outline);
+	background: var(--qr_surface_high);
+	color: var(--apple_label);
+}
+.btn:focus-visible,
+.primary_button:focus-visible,
+.secondary_button:focus-visible {
+	outline: 3px solid var(--qr_theme_strong);
+	outline-offset: 3px;
+}
+@media (forced-colors: active) {
+	.btn,
+	.primary_button,
+	.secondary_button {
+		border: 2px solid ButtonText;
+	}
+}
+
+/* ── 출처: 예전 pages.css ── */
+html[data-font-large="true"] .button_row {
+	flex-direction: column;
+	align-items: stretch;
+}
+html[data-font-large="true"] .button_row .primary_button,
+html[data-font-large="true"] .button_row .secondary_button {
+	width: 100%;
+}
+.google_button_slot {
+	min-height: 2.75rem;
+}
+
+/* 로그인·계정 화면의 버튼 줄: 떠 있는 바가 아니라 제자리에 둡니다(입력칸을 가리지 않게). */
+/* 현장 도구 화면처럼 짧은 양식의 버튼은 떠 있지 않게 둡니다(떠 있으면 입력칸을 가림). */
+body .button_row.flat_button_row {
+	position: static;
+	margin: 1rem 0 0;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+}
+
+/* Google 버튼 iframe: 페이지(다크)와 iframe 문서(색 체계 미지정)의 color-scheme 이 다르면
+   브라우저가 iframe 뒤를 불투명한 흰색으로 칠합니다. iframe 쪽 색 체계를 밝게 고정하면 뒤가 투명해집니다.
+   (CSS Color Adjustment: 'color-scheme' 과 iframe 배경) */
+.google_button_slot iframe {
+	color-scheme: light;
+	background: transparent;
+}
+
+/* ── 출처: 예전 admin.css ── */
+
+.inline_button_row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	margin-top: 1rem;
+}
+
+.inline_button_row .primary_button,
+.inline_button_row .secondary_button,
+.inline_button_row .danger_button {
+	flex: 1 1 10rem;
+}
+
+.danger_button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: var(--qr_button_height);
+	padding: 0.75rem 1.75rem;
+	font-size: 1.125rem;
+	font-weight: 700;
+	border-radius: var(--qr_chip_radius);
+	border: 2px solid var(--admin_danger_bg);
+	background: var(--admin_danger_bg);
+	color: var(--admin_danger_fg);
+	cursor: pointer;
+}
+
+.danger_button:active {
+	transform: scale(var(--qr_pressed_scale));
+}
+
+/* 표 안 작은 조작 버튼도 터치 영역 44px 이상을 지킵니다. */
+.row_button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 2.75rem;
+	padding: 0.5rem 1rem;
+	margin: 0.25rem 0.25rem 0.25rem 0;
+	border: 2px solid var(--placeholder);
+	border-radius: var(--qr_chip_radius);
+	background: var(--qr_card_bg);
+	color: var(--invert_pure_mono);
+	font-weight: 700;
+	cursor: pointer;
+	white-space: nowrap;
+}
+
+.row_button:active {
+	transform: scale(var(--qr_pressed_scale));
+}
+
+.row_button_danger {
+	border-color: var(--admin_danger_bg);
+	background: var(--admin_danger_bg);
+	color: var(--admin_danger_fg);
+}
+
+.row_button_accent {
+	border-color: var(--admin_accent);
+	background: var(--admin_accent);
+	color: var(--admin_accent_fg);
+}
+
+@media (forced-colors: active) {
+	.row_button,
+	.danger_button {
+		border: 2px solid ButtonText;
+	}
+}
+
+/* 관리자 화면 버튼 바: 떠 있는 바가 겹치지 않게 제자리에서 오른쪽 정렬합니다.
+   모바일에서는 손가락 영역을 넓게 전체 폭으로 둡니다. */
+body[data-current-page="admin"] .button_row {
+	position: static;
+	justify-content: flex-end;
+	margin: 1rem 0;
+	padding: 0;
+	background: transparent;
+	box-shadow: none;
+}
+.inline_button_row {
+	justify-content: flex-end;
+}
+.inline_button_row .primary_button,
+.inline_button_row .secondary_button,
+.inline_button_row .danger_button {
+	flex: 0 1 auto;
+	min-width: 10rem;
+}
+@media (max-width: 37.5rem) {
+	body[data-current-page="admin"] .button_row .primary_button,
+	body[data-current-page="admin"] .button_row .secondary_button,
+	.inline_button_row .primary_button,
+	.inline_button_row .secondary_button,
+	.inline_button_row .danger_button {
+		flex: 1 1 100%;
+	}
+}
+
+/* 표 안 조작 버튼과 상태 칩 */
+.row_button {
+	border-color: var(--qr_line);
+	background: var(--qr_page_bg);
+}
+
+/* ── 출처: 예전 features.css ── */
+html[data-font-large="true"] .button_row {
+	flex-direction: column;
+	align-items: stretch;
+}
+html[data-font-large="true"] .button_row .primary_button,
+html[data-font-large="true"] .button_row .secondary_button {
+	width: 100%;
+}
+
+/* ── 출처: 예전 apple.css ── */
+@supports not (backdrop-filter: blur(1px)) {
+	.button_row {
+		background: var(--apple_bg_secondary);
+	}
+}
+/* 버튼: HIG filled / tinted / plain. 주요 버튼만 브랜드 컬러. */
+.primary_button, .row_button_accent {
+	background: var(--apple_accent_fill);
+	color: #FFFFFF;
+	border: 0;
+	border-radius: var(--apple_radius_control);
+	min-height: 3rem;
+	padding: 0.75rem 1.5rem;
+	font-weight: 600;
+	box-shadow: none;
+	transition: opacity 0.2s var(--apple_motion), transform 0.2s var(--apple_motion);
+}
+.primary_button:active, .row_button_accent:active {
+	opacity: 0.75;
+	transform: scale(0.98);
+}
+.secondary_button, .row_button {
+	background: var(--apple_tint_bg);
+	color: var(--apple_on_tint);
+	border: 0;
+	border-radius: var(--apple_radius_control);
+	min-height: 3rem;
+	padding: 0.75rem 1.5rem;
+	font-weight: 600;
+}
+.danger_button, .row_button_danger {
+	background: var(--apple_error_bg);
+	color: var(--apple_label);
+	border: 0;
+	border-radius: var(--apple_radius_control);
+	min-height: 3rem;
+	font-weight: 600;
+}
+.button_row {
+	background: var(--apple_glass);
+	-webkit-backdrop-filter: blur(1.25rem) saturate(1.8);
+	backdrop-filter: blur(1.25rem) saturate(1.8);
+	border: 1px solid var(--apple_glass_border);
+	border-radius: 1.5rem;
+	box-shadow: var(--apple_shadow);
+}
+@media (prefers-reduced-motion: reduce) {
+	.primary_button, .row_button_accent {
+		transition: none;
+	}
+	.primary_button:active, .row_button_accent:active {
+		transform: none;
+	}
+}
+@media (prefers-reduced-transparency: reduce) {
+	.button_row {
+		background: var(--apple_bg_secondary);
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+	}
+}
+@media (forced-colors: active) {
+	.button_row {
+		border: 1px solid CanvasText;
+	}
+}
+/* 4) 일반 .btn이 Apple 버튼 규격 밖에 있어 회색 테두리로 남았습니다. */
+body .btn {
+	background: var(--apple_tint_bg);
+	color: var(--apple_on_tint);
+	border: 0;
+	border-radius: var(--apple_radius_control);
+	min-height: 3rem;
+	padding: 0.75rem 1.5rem;
+	font-weight: 600;
+}
+
+/* 버튼: 눌림 상태 필수, 주요 버튼은 화면당 1~2개, 최소 44px(HIG Buttons). */
+body .primary_button, body .secondary_button, body .danger_button, body .btn {
+	min-height: 3.125rem;
+	border-radius: 0.875rem;
+	font-size: 1.0625rem;
+}
+body .primary_button:active, body .secondary_button:active, body .danger_button:active, body .btn:active {
+	opacity: 0.7;
+	transform: scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	body .primary_button,
+	body .secondary_button,
+	body .danger_button,
+	body .btn {
+		transition: none;
+	}
+	body .primary_button:active, body .secondary_button:active, body .danger_button:active, body .btn:active {
+		transform: none;
+	}
+}
+
+/* iOS 설정 앱식 전 UI 마감 (2026-12-20)
+   근거: Apple HIG Buttons·Menus·Pickers·Text Fields·Search Fields·Sheets·
+   Alerts·Toggles·Sliders·Steppers·Disclosure Controls와 실제 iOS 설정 앱.
+   셀렉트는 메뉴 버튼(값 + 위아래 셰브런), 검색은 알약+돋보기, 버튼은
+   캡슐형 filled/tinted, 수정창은 아래에서 올라오는 시트, 단일 선택은
+   행 오른쪽 체크, 다중 선택은 원형 체크, 켜짐·꺼짐은 스위치입니다.
+   모든 색은 기준점 --csw_purple(#B03A9D)에서 밝기·투명도만 바꿉니다. */
+
+/* 버튼: iOS 캡슐형. 주요=filled, 보조=tinted, 위험=tinted 위험색 */
+body .primary_button, body .secondary_button, body .danger_button, body .btn, body .row_button, body .row_button_accent, body .row_button_danger {
+	border-radius: 9999px;
+	min-height: 3.125rem;
+	padding: 0.75rem 1.5rem;
+	font-size: 1.0625rem;
+	font-weight: 600;
+	letter-spacing: -0.01em;
+	transition: opacity 0.2s var(--apple_motion), transform 0.2s var(--apple_motion), background-color 0.2s var(--apple_motion);
+}
+/* 위험 버튼: Apple 빨강은 테두리(표시)에만, 문구는 기본 글자색(7:1 이상) */
+body .danger_button, body .row_button_danger {
+	background: var(--apple_error_bg);
+	color: var(--apple_label);
+	box-shadow: inset 0 0 0 2px var(--apple_red);
+}
+body .primary_button:hover, body .secondary_button:hover, body .danger_button:hover, body .btn:hover {
+	opacity: 0.88;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	body .primary_button, body .secondary_button, body .danger_button, body .btn {
+		transition: none;
+	}
+}
+/* 조작 버튼 줄은 화면 아래에 붙이지 않고 제자리에 둡니다.
+   버튼이 여러 개면 붙어 있는 줄이 화면 절반을 가려 스캔 방식·입력칸이 안 보였습니다(WCAG 2.4.11). */
+body .button_row {
+	position: static;
+}
+
+/* 비밀번호 보기 버튼(js/common.js enhance_password_inputs): 입력칸 안 오른쪽의 눈 아이콘, 터치 영역 44pt 이상. */
+body .password_reveal {
+	position: relative;
+	display: block;
+}
+body .password_reveal input {
+	width: 100%;
+	padding-right: 3.5rem;
+}
+body .password_reveal_button {
+	position: absolute;
+	top: 50%;
+	right: 0.25rem;
+	transform: translateY(-50%);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.75rem;
+	min-width: 2.75rem;
+	height: 2.75rem;
+	min-height: 2.75rem;
+	padding: 0;
+	margin: 0;
+	border: 0;
+	border-radius: 9999px;
+	background: transparent;
+	color: var(--apple_label_secondary);
+	box-shadow: none;
+}
+body .password_reveal_button .ios_symbol {
+	width: 1.5rem;
+	height: 1.5rem;
+}
+body .password_reveal_button[aria-pressed="true"] { color: var(--apple_accent); }
+body .password_reveal_button[aria-pressed="false"] .password_eye_open,
+body .password_reveal_button[aria-pressed="true"] .password_eye_closed { display: none; }
+body .password_reveal_button:focus-visible {
+	outline: 3px solid var(--apple_mark);
+	outline-offset: 0;
+}
+/* Edge·IE 계열이 자체로 붙이는 보기 단추와 겹치지 않게 숨깁니다. */
+body .password_reveal input::-ms-reveal,
+body .password_reveal input::-ms-clear { display: none; }
+html body main .password_reveal + .admin_hint {
+	margin-top: 0.5rem;
+}
+
+/* 한 줄에 놓인 작은 조작 버튼 묶음: 버튼 사이 12px(0.75rem). 붙어 있어 잘못 누르기 쉽던 곳 */
+html body main .inline_button_row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+}
+html body :is(#confirm_dialog, #account_confirm_dialog) :is(.inline_button_row, .button_row) {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	box-shadow: none;
+}
+html body :is(#confirm_dialog, #account_confirm_dialog) :is(.inline_button_row, .button_row) > button {
+	flex: 1 1 8rem;
+	min-height: 3.5rem;
+	margin: 0;
+	border-radius: 9999px;
+}
+html body :is(#confirm_dialog, #account_confirm_dialog) :is(.inline_button_row, .button_row) > button {
+	width: auto;
+	min-width: 0;
+}
+/* 알림창 버튼 글자가 두 줄로 꺾이면 iOS처럼 버튼을 위아래로 쌓습니다(글자는 한 줄 유지, 아주 좁으면 줄바꿈 허용). */
+html body :is(#confirm_dialog, #account_confirm_dialog) :is(.inline_button_row, .button_row) > button {
+	flex: 1 1 max-content;
+	white-space: nowrap;
+}
+@media (max-width: 319.98px) {
+	html body :is(#confirm_dialog, #account_confirm_dialog) :is(.inline_button_row, .button_row) > button {
+		white-space: normal;
+	}
+}
+html body .empty_action_link {
+	display: inline-flex;
+	align-items: center;
+	min-height: 2.75rem;
+	margin-inline-start: 0.25rem;
+	color: var(--apple_link);
+	font-weight: 600;
+	text-decoration: underline;
+	text-underline-offset: 0.25rem;
+}
+/* 목록 행의 이동 링크(「QR 보기」 등)는 같은 줄 버튼과 똑같이 보입니다. */
+html body a.row_link_button {
+	text-decoration: none;
+}

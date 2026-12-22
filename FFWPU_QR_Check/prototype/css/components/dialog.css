@@ -1,0 +1,159 @@
+@charset "utf-8";
+/* ==========================================================================
+   대화상자(시트) (dialog)
+   대상: dialog, ::backdrop
+   예전 common·pages·admin·features·scanner·controls-ios·apple.css에 흩어져 있던 이 컴포넌트 규칙을
+   원래 적용 순서 그대로 모았습니다(아래 "출처" 주석). 이 컴포넌트 모양은 이 파일에서만 고칩니다.
+   ========================================================================== */
+/* ── 출처: 예전 common.css ── */
+
+/* 대화상자 */
+dialog {
+	border: none;
+	border-radius: 1.75rem;
+	background: var(--qr_card_bg);
+	color: var(--invert_pure_mono);
+	padding: 1.5rem;
+	max-width: min(92dvw, 34rem);
+	box-shadow: var(--qr_card_shadow);
+}
+
+dialog::backdrop {
+	background: rgba(0, 0, 0, 0.45);
+}
+@media (forced-colors: active) {
+	dialog {
+		border: 2px solid ButtonText;
+	}
+}
+dialog {
+	border-radius: 1.625rem 1.625rem 0 0;
+	margin-top: auto;
+	margin-bottom: 0;
+	max-width: min(100%, 37.5rem);
+}
+@media (min-width: 840px) {
+	dialog {
+		border-radius: 1.625rem;
+		margin: auto;
+	}
+}
+/* 다이얼로그: 폰에서는 아래에서 올라오는 시트(가이드 37·40쪽),
+   큰 화면에서는 가운데 팝업입니다. */
+dialog {
+	width: min(100%, 37.5rem);
+	margin-inline: auto;
+	animation: qr_dialog_up 0.2s ease;
+}
+@media (min-width: 840px) {
+	dialog {
+		width: min(60%, 37.5rem);
+	}
+}
+
+/* ── 출처: 예전 pages.css ── */
+dialog {
+	padding: clamp(1.25rem, 4vw, 1.75rem);
+	border: 1px solid var(--qr_outline);
+	border-radius: 1.75rem 1.75rem 0.5rem 0.5rem;
+	background: var(--qr_surface_high, var(--qr_card_bg));
+	color: var(--apple_label);
+}
+dialog form[method="dialog"] {
+	display: flex;
+	justify-content: flex-end;
+	margin-top: 1.25rem;
+}
+@media (min-width: 48rem) {
+	dialog {
+		border-radius: 1.75rem;
+	}
+}
+@media (forced-colors: active) {
+	dialog {
+		border: 2px solid CanvasText;
+		box-shadow: none;
+	}
+}
+
+/* ── 출처: 예전 apple.css ── */
+/* 시트·다이얼로그 */
+dialog {
+	background: var(--apple_bg_secondary);
+	color: var(--apple_label);
+	border: 1px solid var(--apple_separator);
+	border-radius: 1.25rem;
+	box-shadow: var(--apple_shadow);
+	padding: 1.5rem;
+}
+dialog::backdrop {
+	background: rgba(0, 0, 0, 0.4);
+}
+@media (forced-colors: active) {
+	dialog {
+		border: 1px solid CanvasText;
+	}
+}
+
+/* 시트: 위 모서리 크게, 손잡이 표시. */
+body dialog {
+	border-radius: 1.25rem;
+}
+body dialog::before {
+	content: "";
+	display: block;
+	width: 2.25rem;
+	height: 0.3125rem;
+	margin: -0.75rem auto 1rem;
+	border-radius: 9999px;
+	background: var(--apple_separator);
+}
+
+/* 수정창·시트: 모바일은 아래 시트, 넓은 화면은 가운데 시트 */
+body dialog {
+	width: min(34rem, calc(100vw - 2rem));
+	max-height: 92dvh;
+	overflow: auto;
+	border: 0;
+	border-radius: 1.75rem;
+	padding: 1.5rem;
+	box-shadow: var(--apple_shadow);
+}
+body dialog::backdrop {
+	background: rgba(0, 0, 0, 0.4); /* iOS 흐림 배경 */
+	-webkit-backdrop-filter: blur(0.25rem);
+	backdrop-filter: blur(0.25rem);
+}
+@media (max-width: 599.98px) {
+	body dialog {
+		width: 100vw;
+		max-width: 100vw;
+		margin: auto 0 0;
+		border-radius: 1.75rem 1.75rem 0 0;
+		padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+	}
+}
+body dialog[open] {
+	animation: apple_sheet_in 0.35s var(--apple_motion);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	body dialog[open] {
+		animation: none;
+	}
+}
+@media (prefers-reduced-transparency: reduce) {
+	body dialog::backdrop {
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+	}
+}
+@media (max-width: 599.98px) {
+	html body dialog:not(#confirm_dialog):not(#account_confirm_dialog) {
+		width: calc(100vw - 1rem);
+		max-width: calc(100vw - 1rem);
+		margin: auto 0.5rem calc(0.5rem + env(safe-area-inset-bottom));
+		border-radius: 2.125rem;
+		padding-bottom: 1.5rem;
+	}
+}

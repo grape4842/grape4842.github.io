@@ -1,4 +1,22 @@
-/* 현장 스캐너 전용 모양: 관리자 인증 자리, 기기 행사 고정, 스캔 방식,
+@charset "utf-8";
+/* ==========================================================================
+   스캐너 앱 (scanner)
+   대상: .scanner_card .scanner_result .scan_stage .camera_video, body[data-result-flash]
+   예전 common·pages·admin·features·scanner·controls-ios·apple.css에 흩어져 있던 이 컴포넌트 규칙을
+   원래 적용 순서 그대로 모았습니다(아래 "출처" 주석). 이 컴포넌트 모양은 이 파일에서만 고칩니다.
+   ========================================================================== */
+/* ── 출처: 예전 pages.css ── */
+
+/* 스캐너: 카메라 화면도 둥근 카드 층위로 */
+.camera_video {
+	width: 100%;
+	max-height: 24rem;
+	background: #000000;
+	border-radius: var(--qr_card_radius);
+	box-shadow: var(--qr_card_shadow);
+}
+
+/* ── 출처: 예전 scanner.css ── *//* 현장 스캐너 전용 모양: 관리자 인증 자리, 기기 행사 고정, 스캔 방식,
    큰 결과 표시, 오프라인 대기열, 처음 온 분 등록 단계.
    색은 css/apple.css 토큰과 대비 7:1 이상인 고정 색만 씁니다.
    터치 영역은 44px(2.75rem) 이상, 주요 버튼은 공통 3.5rem을 따릅니다. */
@@ -34,43 +52,6 @@
 	background: var(--apple_error_bg);
 	color: var(--apple_label);
 	font-weight: 700;
-}
-
-/* 스캔 방식 선택: 행 전체가 터치 영역입니다. */
-.scanner_mode {
-	margin: 0 0 1rem;
-	padding: 0.5rem;
-	background: var(--qr_page_bg);
-	box-shadow: none;
-}
-
-.scanner_mode_option {
-	display: flex;
-	align-items: center;
-	gap: 0.75rem;
-	min-height: 3.5rem;
-	padding: 0.75rem 1rem;
-	border-radius: 1.25rem;
-	font-size: 1.125rem;
-	font-weight: 700;
-	cursor: pointer;
-}
-
-.scanner_mode_option:has(input:checked) {
-	background: var(--qr_theme_tint);
-	color: var(--invert_pure_mono);
-}
-
-.scanner_mode_option:has(input:focus-visible) {
-	outline: 3px solid var(--focus_ring);
-	outline-offset: 2px;
-}
-
-.scanner_mode_option input[type="radio"] {
-	flex: none;
-	width: 1.5rem;
-	height: 1.5rem;
-	margin: 0;
 }
 
 /* 큰 결과 표시 (2026-12-20 2차): iOS 알림처럼 흰(다크: 짙은 회색) 카드에 기본 글자색.
@@ -152,29 +133,6 @@
 	color: var(--invert_pure_mono);
 }
 
-.field.scanner_consent label {
-	display: flex;
-	align-items: center;
-	justify-content: flex-start;
-	gap: 0.75rem;
-	min-height: 3.5rem;
-	cursor: pointer;
-}
-
-.field.scanner_consent input[type="checkbox"] {
-	flex: none;
-	width: 1.75rem;
-	height: 1.75rem;
-	margin: 0;
-	border: none;
-	border-radius: 0;
-	background: transparent;
-}
-
-.field.scanner_consent input[type="checkbox"]::after {
-	content: none;
-}
-
 .scanner_summary {
 	margin: 0 0 1rem;
 }
@@ -214,17 +172,15 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.scanner_result,
-	.scanner_mode_option {
+	.scanner_result {
 		transition: none;
 	}
 }
+@media (forced-colors: active) {
 
 /* 강제 색상 모드: 결과와 선택 상태가 테두리로 구분되게 합니다. */
-@media (forced-colors: active) {
 	.scanner_result,
-	.scanner_error,
-	.scanner_mode_option:has(input:checked) {
+	.scanner_error {
 		border: 2px solid ButtonText;
 	}
 }
@@ -292,25 +248,6 @@ html[data-font-large="true"] .scanner_summary div {
 	padding: 1.5rem;
 }
 
-/* 스캔 방식: 넓은 화면에서 나란히 골라 한눈에 비교합니다. */
-@media (min-width: 600px) {
-	.scanner_mode {
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-		gap: 0.5rem;
-	}
-	.scanner_mode legend {
-		grid-column: 1 / -1;
-	}
-}
-.scanner_mode_option {
-	border: 2px solid var(--qr_line);
-	background: var(--qr_card_bg);
-}
-.scanner_mode_option:has(input:checked) {
-	border-color: var(--apple_mark);
-}
-
 /* 카메라 켜기는 다른 주요 버튼과 같은 primary_button 모양입니다(색을 따로 두지 않음). */
 
 /* 카메라 화면: 비율을 고정해 켜고 끌 때 배치가 흔들리지 않게 합니다. */
@@ -326,16 +263,16 @@ html[data-font-large="true"] .scanner_summary div {
 	text-align: center;
 	font-size: 2rem;
 }
+@media (min-width: 600px) {
 
 /* 코드 직접 입력: 입력과 버튼을 한 줄로(좁으면 쌓입니다) */
-@media (min-width: 600px) {
 	.scanner_card .field:has(> input[type="text"]) {
 		max-width: 36rem;
 	}
 }
+@media (orientation: landscape) and (max-height: 500px) {
 
 /* 모바일 가로: 카메라가 화면 높이를 넘지 않게 */
-@media (orientation: landscape) and (max-height: 500px) {
 	.scanner_card {
 		padding: 1rem 1.25rem;
 	}
@@ -382,9 +319,9 @@ body[data-result-flash="error"] { --flash_color: var(--apple_red); }
 	justify-self: center;
 	font-size: 1.125rem;
 }
+@media (max-width: 479.98px) {
 
 /* 좁은 화면: 아이콘을 글 위로 올려 글이 한 글자씩 꺾이지 않게 합니다. */
-@media (max-width: 479.98px) {
 	.scanner_result {
 		grid-template-columns: 1fr;
 		justify-items: center;
@@ -398,4 +335,108 @@ body[data-result-flash="error"] { --flash_color: var(--apple_red); }
 	.scanner_result > * {
 		grid-column: 1;
 	}
+}
+
+/* ── 출처: 예전 controls-ios.css ── */
+.scanner_blessing .choice_item {
+	min-block-size: 2.75rem;
+}
+
+/* ── 출처: 예전 apple.css ── */
+.scanner_note {
+	color: var(--apple_label_secondary);
+	font-size: 1rem;
+	line-height: 1.5;
+}
+.scanner_card {
+	background: var(--apple_bg_secondary);
+	border: 1px solid var(--apple_separator);
+	border-radius: var(--apple_radius_card);
+	box-shadow: none;
+}
+.scanner_error {
+	color: var(--apple_label);
+	font-weight: 600;
+}
+.camera_video {
+	border-radius: var(--apple_radius_card);
+}
+@media (forced-colors: active) {
+	.scanner_card {
+		border: 1px solid CanvasText;
+	}
+}
+body .scanner_card {
+	border: 0;
+	border-radius: 1rem;
+	padding: 1rem;
+	margin: 0 0 1.5rem;
+	box-shadow: none;
+}
+body .scan_stage[data-hero-square] {
+	box-sizing: border-box;
+	display: block;
+	width: var(--hero_size, min(100%, 20rem));
+	height: var(--hero_size, min(100%, 20rem));
+	max-width: none;
+	max-height: none;
+	margin-inline: auto;
+}
+
+/* 스캐너 앱: 카메라 정사각 무대. 꺼져 있을 때도 같은 크기로 자리를 지키고 안내 글을 보여 줍니다. */
+body .scan_stage {
+	position: relative;
+	margin-top: 0.5rem;
+	margin-bottom: 1rem;
+	overflow: hidden;
+	border-radius: 1rem;
+	background: #000000;
+}
+body .scan_stage .camera_video {
+	display: block;
+	width: 100%;
+	height: 100%;
+	max-height: none;
+	aspect-ratio: auto;
+	object-fit: cover;
+	border-radius: 0;
+	box-shadow: none;
+}
+body .scan_stage .camera_video[hidden] {
+	display: none;
+}
+body .scan_stage_note {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin: 0;
+	padding: 1.5rem;
+	overflow-y: auto;
+	color: #FFFFFF;
+	font-size: 1.125rem;
+	text-align: center;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+body .scan_stage:has(.camera_video:not([hidden])) .scan_stage_note {
+	display: none;
+}
+@media (forced-colors: active) {
+	body .scan_stage {
+		border: 2px solid CanvasText;
+	}
+}
+@media (orientation: landscape) and (max-height: 599.98px) {
+	body .scan_stage {
+		margin-top: 0.25rem;
+	}
+}
+
+/* 스캐너 장소 QR 안내: 번역용으로 나눈 조각(span·code)이 한 문단으로 이어지게 합니다. */
+body .scanner_note > span,
+body .scanner_note > code,
+body .scanner_note > code > span {
+	display: inline;
 }

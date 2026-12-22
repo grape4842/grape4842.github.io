@@ -1,0 +1,64 @@
+@charset "utf-8";
+/* ==========================================================================
+   여러 컴포넌트 공통 규칙 (shared)
+   대상: :is(카드, 목록, …)처럼 여러 컴포넌트를 함께 묶은 규칙. 한 컴포넌트만의 규칙은 여기 두지 마세요.
+   예전 common·pages·admin·features·scanner·controls-ios·apple.css에 흩어져 있던 이 컴포넌트 규칙을
+   원래 적용 순서 그대로 모았습니다(아래 "출처" 주석). 이 컴포넌트 모양은 이 파일에서만 고칩니다.
+   ========================================================================== */
+/* ── 출처: 예전 apple.css ── */
+html body main p:not(:is(.admin_list_item, .settings_item, .pass_card, label, td, th, .place_poster, .branding_preview) p):has(+ p) {
+	margin-bottom: 0.75rem;
+}
+
+/* ===== 표면별 표시색 (다크 모드) =====
+   카드·목록·표처럼 #2C2C2E 면 안에서는 브랜드 컬러가 2.61:1이라 3:1에 닿는 최소 보정색을 씁니다.
+   페이지 바탕(#1C1C1E)에 바로 놓이는 표시(초점 고리 등)는 브랜드 그대로입니다. */
+:is(.admin_card, .admin_dialog, .admin_list, .admin_tabs, .app_header, .button_row, .calendar_card, .choice_list, .choice_fieldset,
+	.demo_panel, .feature_section, .font_size_card, .home_card, .label_card, .menu_nav, .pass_card, .result_card, .result_list,
+	.scanner_card, .scanner_result, .settings_card, .settings_list, .stat_box, .table_wrap, .visitor_section, .app_switch_menu,
+	.stamp_list, dialog, details) {
+	--apple_mark: var(--apple_mark_card);
+}
+/* 한 단계 올린 면(#3A3A3C) 위의 표시 */
+:is(.settings_option, .choice_item, .weekday_item, .stamp_chip, .status_chip, .preview_chip) {
+	--apple_mark: var(--apple_mark_raised);
+}
+
+/* ===== 다크 모드: 짙은 보라(#6E3365 계열) 채움을 브랜드 색으로 (2026-12-21) =====
+   채움(보조 버튼·선택 칩·배지·주 버튼)은 바탕과 3:1 이상이면 브랜드 #B03A9D 그대로 씁니다.
+   - 페이지 바탕(#1C1C1E): 브랜드 3.19:1 → 그대로
+   - 카드(#2C2C2E)는 브랜드가 2.61:1이라 3:1이 되는 최소만 밝힌 값(--apple_mark_card) */
+:is(.admin_card, .admin_dialog, .admin_list, .admin_tabs, .app_header, .button_row, .calendar_card, .choice_list, .choice_fieldset, .demo_panel, .feature_section, .font_size_card, .home_card, .label_card, .menu_nav, .pass_card, .result_card, .result_list, .scanner_card, .scanner_result, .settings_card, .settings_list, .stat_box, .table_wrap, .visitor_section, .app_switch_menu, .stamp_list, dialog, details) {
+	--apple_tint_bg: light-dark(color-mix(in srgb, var(--theme_tone) 12%, #FFFFFF), var(--apple_mark_card));
+	--apple_accent_fill: light-dark(var(--theme_fill), var(--apple_mark_card));
+}
+:is(.settings_option, .choice_item, .weekday_item, .stamp_chip, .status_chip, .preview_chip) {
+	--apple_tint_bg: light-dark(color-mix(in srgb, var(--theme_tone) 12%, #FFFFFF), var(--apple_mark_card));
+	--apple_accent_fill: light-dark(var(--theme_fill), var(--apple_mark_card));
+}
+html body :is(.settings_switch_row, .field) > label:has(input[type="checkbox"]:not(.scanner_consent input)) {
+	color: var(--apple_label);
+	font-weight: 400;
+}
+html body :is(.settings_switch_row, .field) > label:has(input[type="checkbox"]) > span {
+	color: var(--apple_label);
+}
+:is(.admin_card, .admin_dialog, .admin_list, .admin_tabs, .app_header, .button_row, .calendar_card, .choice_list, .choice_fieldset, .demo_panel, .feature_section, .font_size_card, .home_card, .label_card, .menu_nav, .pass_card, .result_card, .result_list, .scanner_card, .scanner_result, .settings_card, .settings_list, .stat_box, .table_wrap, .visitor_section, .app_switch_menu, .stamp_list, dialog, details),
+:is(.settings_option, .choice_item, .weekday_item, .stamp_chip, .status_chip, .preview_chip) {
+	--apple_accent_fill: light-dark(var(--theme_fill), color-mix(in srgb, var(--theme_tone) 80%, #000000));
+	--apple_tint_bg: light-dark(color-mix(in srgb, var(--theme_tone) 12%, #FFFFFF), color-mix(in srgb, var(--theme_tone) 32%, transparent));
+	--apple_on_tint: light-dark(var(--theme_fill), color-mix(in srgb, var(--theme_tone) 25%, #FFFFFF));
+}
+/* 도움말은 보통 굵기 하나로(계정 화면 일부만 굵었음) */
+html body :is(.admin_hint, .field_hint) {
+	font-weight: 400;
+}
+@media (prefers-reduced-motion: no-preference) {
+/* 누르면 유리가 살짝 부풀었다 돌아옵니다(iOS 26 눌림 반응). 동작 줄이기에서는 끔. */
+	html body :is(.settings_back, .app_switch_button, .menu_link) {
+		transition: transform 0.2s var(--apple_motion), background-color 0.2s var(--apple_motion);
+	}
+	html body :is(.settings_back, .app_switch_button):active {
+		transform: scale(1.08);
+	}
+}

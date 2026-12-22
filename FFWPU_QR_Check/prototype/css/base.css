@@ -1,0 +1,314 @@
+@charset "utf-8";
+/* ==========================================================================
+   기본 바탕 (base)
+   대상: body·초점 표시·움직임 줄이기 등 클래스 없는 전체 규칙
+   예전 common·pages·admin·features·scanner·controls-ios·apple.css에 흩어져 있던 이 컴포넌트 규칙을
+   원래 적용 순서 그대로 모았습니다(아래 "출처" 주석). 이 컴포넌트 모양은 이 파일에서만 고칩니다.
+   ========================================================================== */
+/* ── 출처: 예전 common.css ── */
+
+/* 설정 화면의 화면 모드: 기존 light-dark() 색이 이 값을 따릅니다. */
+html[data-theme="light"] {
+	color-scheme: light;
+}
+
+html[data-theme="dark"] {
+	color-scheme: dark;
+}
+
+body {
+	background: var(--qr_page_bg);
+	overflow-x: hidden;
+	overflow-x: clip;
+	line-height: 1.5;
+	/* 하단 탭 바에 본문이 가려지지 않게 합니다. */
+	padding-bottom: 6.5rem;
+}
+
+/* 본문 너비는 root/root.css 의 .content_width 영역값을 그대로 따릅니다
+   (기본 90dvw, 화면 폭별 60/75/80dvw). 앱용으로 좁히는 여백이나 너비 제한을
+   여기서 더하지 않습니다. 너비를 바꾸려면 root/root.css 를 고치세요. */
+
+/* .a11y-txt 는 root/root.css 에 이미 있습니다. */
+/* 스크린리더 라이브 안내(announcer)는 root.css 없이 열어도 보이지 않게 합니다. */
+#sr_announcer_polite,
+#sr_announcer_assertive {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+}
+
+:focus-visible {
+	outline: 3px solid var(--focus_ring);
+	outline-offset: 2px;
+}
+
+html[data-strong-focus="true"] :focus-visible {
+	outline-width: 5px;
+}
+
+/* 설정 그룹 카드: 테두리 상자 대신 둥근 카드 안에 항목을 모읍니다 */
+fieldset {
+	min-width: 0;
+	max-width: 100%;
+	border: none;
+	border-radius: var(--qr_card_radius);
+	margin: 0 0 1rem;
+	padding: 1.25rem;
+	background: var(--qr_card_bg);
+	box-shadow: var(--qr_card_shadow);
+}
+
+legend {
+	font-weight: 700;
+	font-size: 1.25rem;
+	padding: 0;
+	margin-bottom: 0.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	* {
+		animation: none;
+		transition: none;
+	}
+}
+
+html[data-reduce-motion="true"] * {
+	animation: none;
+	transition: none;
+}
+body {
+	padding-bottom: 7.5rem;
+}
+@media (min-width: 600px) {
+	body {
+		padding-bottom: 2rem;
+		padding-left: 7rem;
+	}
+}
+:focus-visible {
+	outline-color: var(--qr_theme);
+}
+@keyframes qr_dialog_up {
+	from { transform: translateY(1.5rem); opacity: 0; }
+	to { transform: translateY(0); opacity: 1; }
+}
+@media (min-width: 600px) {
+	body {
+		padding-left: 7.5rem;
+	}
+}
+body {
+	min-height: 100dvh;
+}
+
+@media print {
+	body {
+		padding: 0;
+	}
+}
+body {
+	background: var(--qr_surface_low);
+	color: var(--apple_label);
+}
+@media (min-width: 600px) {
+	body {
+		padding-bottom: 2rem;
+		padding-left: 7.5rem;
+	}
+}
+@media (max-width: 599.98px) {
+	body {
+		padding-left: 0;
+		padding-bottom: calc(7.5rem + env(safe-area-inset-bottom));
+	}
+}
+
+/* ── 출처: 예전 admin.css ── */
+@media print {
+
+/* 인쇄할 때는 인쇄 미리보기 영역만 종이에 나옵니다. */
+	body {
+		background: #FFFFFF;
+		padding-bottom: 0;
+	}
+
+	#print_section > *:not(#print_area) {
+		display: none;
+	}
+}
+label[for="search_input"] {
+	color: var(--qr_theme_on_tint);
+}
+@media (min-width: 840px) {
+
+/* 새로 등록 양식: 넓은 화면에서 두 열로 채워 스크롤을 줄입니다. */
+	#register_fields {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+		gap: 0 1.5rem;
+		align-items: start;
+	}
+}
+
+/* ── 출처: 예전 apple.css ── */
+body {
+	background: var(--apple_bg);
+	color: var(--apple_label);
+	line-height: 1.5;
+	letter-spacing: -0.01em;
+}
+:focus-visible {
+	outline: 3px solid var(--apple_mark);
+	outline-offset: 2px;
+}
+::selection {
+	background: var(--apple_tint_bg);
+	color: var(--apple_label);
+}
+body a {
+	color: var(--apple_link);
+}
+body a:visited {
+	color: var(--apple_link);
+}
+* {
+	scrollbar-color: var(--apple_separator_opaque) transparent;
+}
+@keyframes apple_sheet_in {
+	from { transform: translateY(2rem); opacity: 0; }
+	to { transform: translateY(0); opacity: 1; }
+}
+
+/* 레이아웃 점검: 글자가 세로로 쪼개지지 않게 */
+body { word-break: keep-all; overflow-wrap: break-word; }
+h1,h2,h3,p,li,a,label,legend { min-width: 0; }
+
+/* 고른 글꼴 적용 (설정 → 글꼴). 기본(ud)은 언어별 글꼴(root/font.css)을 그대로 둡니다. */
+html[data-font-family]:not([data-font-family="ud"]) body {
+	font-family: var(--app_font_family, inherit);
+}
+body #preview_org_name {
+	min-width: 0;
+	max-width: 100%;
+	white-space: normal;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+body[data-current-page="my"] main > h2 {
+	margin: 2rem 0 0.75rem;
+	font-size: 1.25rem;
+}
+body[data-current-page="my"] main > ul,
+body[data-current-page="my"] main > ol {
+	margin: 0 0 1rem;
+	padding-left: 1.5rem;
+	line-height: 1.6;
+}
+body[data-current-page="my"] main > ul > li,
+body[data-current-page="my"] main > ol > li {
+	margin-bottom: 0.5rem;
+}
+body[data-current-page="my"] main > p {
+	line-height: 1.6;
+}
+/* hidden 속성은 언제나 숨깁니다(다른 display 규칙이 이겨서 숨긴 파일 칸이 보이던 문제). */
+[hidden] {
+	display: none !important;
+}
+@media not all and (min-width: 744px) and (min-height: 600px) {
+	body {
+		padding-left: 0;
+		padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
+	}
+}
+@media (orientation: landscape) and (max-height: 599.98px) {
+	body {
+		padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+	}
+}
+@media (min-width: 744px) and (min-height: 600px) {
+
+/* 위 탭 바: iPad 세로·가로, 컴퓨터 */
+	body {
+		padding-left: 0;
+		padding-bottom: 2rem;
+	}
+}
+@media (orientation: landscape) and (max-height: 599.98px) {
+
+/* iPhone 가로(높이가 낮음): 큰 정사각형(식구님 앱 QR·스캐너 앱 카메라)은 왼쪽, 나머지는 오른쪽 열에 둡니다.
+   오른쪽 아래에 앱 바꾸기 버튼이 떠 있으므로 정사각형을 왼쪽에 두어 가리지 않게 합니다. */
+	body main:has(> [data-hero-square]) {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		column-gap: 1.5rem;
+		align-items: start;
+	}
+	body main:has(> [data-hero-square]) > * {
+		grid-column: 2;
+		min-width: 0;
+	}
+	body main:has(> [data-hero-square]) > [data-hero-square] {
+		grid-column: 1;
+		grid-row: 1 / span 30;
+		margin-inline: 0;
+	}
+}
+
+/* ===== 큰 정사각 영역: 식구님 앱 QR · 스캐너 앱 카메라 (2026-12-20) =====
+   스캔이 잘 되는 것이 애플 여백·크기 기준보다 우선입니다.
+   - 둘 다 헤더 바로 아래, 같은 크기의 정사각형으로 화면에 꽉 차게 둡니다.
+   - 한 변 길이(--hero_size)는 js/common.js 의 fit_hero_square()가 화면에 맞춰 계산합니다.
+     JS가 계산하기 전에는 min(100%, 20rem)으로 보입니다. */
+/* 큰 정사각형이 있는 화면은 본문 안쪽 여백을 없애 본문 너비(.content_width)를 다 씁니다.
+   오른쪽 끝이 앱 바꾸기 버튼과도 맞습니다. */
+body main:has(> [data-hero-square]) {
+	padding-inline: 0;
+}
+html body main h3:has(+ :is(ul, ol, form, div, fieldset)) {
+	margin-bottom: 0.5rem;
+}
+@keyframes status_toast_in {
+	from { opacity: 0; transform: translate(-50%, 0.5rem); }
+	to { opacity: 1; transform: translate(-50%, 0); }
+}
+html body main :is(input[type="search"], input[type="text"], input[type="email"], input[type="tel"], input[type="date"], input[type="time"], input[type="password"], input[type="number"]) {
+	font-weight: 400;
+}
+html body main label[for="search_input"] {
+	color: inherit;
+}
+html body label > span {
+	font-size: max(1rem, 1em);
+}
+
+html body :is(#confirm_dialog, #account_confirm_dialog) {
+	width: min(22.5rem, calc(100vw - 2rem));
+	max-width: calc(100vw - 2rem);
+	margin: auto;
+	padding: 1.5rem;
+	border-radius: 2.125rem;
+	text-align: left;
+}
+html body :is(#confirm_dialog, #account_confirm_dialog) h2 {
+	margin: 0 0 0.5rem;
+	padding: 0;
+	font-size: 1.0625rem;
+	font-weight: 600;
+	color: var(--apple_label);
+}
+html body :is(#confirm_dialog, #account_confirm_dialog) p {
+	margin: 0 0 1.25rem;
+}
+/* 알림창에는 시트 손잡이를 그리지 않고, 두 버튼은 같은 너비로 한 줄에 */
+html body :is(#confirm_dialog, #account_confirm_dialog)::before {
+	content: none;
+	display: none;
+}

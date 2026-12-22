@@ -196,7 +196,7 @@ function init_field() {
 	on("queue_retry","click", render_queue);
 	on("big_text","change", function () {
 		document.body.classList.toggle("big_text_mode", el("big_text").checked);
-		// 큰 글씨에서는 카드·버튼을 1열로 재배치합니다(css/features.css).
+		// 큰 글씨에서는 카드·버튼을 1열로 재배치합니다(css/components/feature.css).
 		document.documentElement.setAttribute("data-font-large", el("big_text").checked ? "true" : "false");
 		if (el("big_text").checked) speak(t("big_text"));
 	});

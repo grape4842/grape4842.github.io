@@ -1,0 +1,186 @@
+@charset "utf-8";
+/* ==========================================================================
+   인쇄·장소 QR 포스터 (print)
+   대상: .print_ .place_poster .no_print
+   예전 common·pages·admin·features·scanner·controls-ios·apple.css에 흩어져 있던 이 컴포넌트 규칙을
+   원래 적용 순서 그대로 모았습니다(아래 "출처" 주석). 이 컴포넌트 모양은 이 파일에서만 고칩니다.
+   ========================================================================== */
+/* ── 출처: 예전 admin.css ── */
+
+/* 인쇄 미리보기와 인쇄물: 종이에서는 흰 배경에 검은 글자로 고정합니다. */
+.print_area {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1rem;
+	border: 2px dashed var(--placeholder);
+	border-radius: var(--qr_card_radius);
+	padding: 1.25rem;
+	background: var(--qr_card_bg);
+}
+
+.print_card {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.5rem;
+	text-align: center;
+	background: #FFFFFF;
+	color: #000000;
+	border: 2px solid #000000;
+	border-radius: 1rem;
+	padding: 1rem;
+	break-inside: avoid;
+}
+
+.print_name_tag {
+	width: 16rem;
+	min-height: 10rem;
+	justify-content: center;
+}
+
+.print_sticker {
+	width: 10rem;
+	min-height: 10rem;
+	justify-content: center;
+	border-radius: 50%;
+}
+
+.print_place_qr {
+	width: 18rem;
+	min-height: 22rem;
+	justify-content: center;
+}
+
+.print_org {
+	margin: 0;
+	font-weight: 700;
+}
+
+.print_name {
+	margin: 0;
+	font-size: 2rem;
+	line-height: 1.5;
+	font-weight: 700;
+	overflow-wrap: anywhere;
+}
+
+.print_family,
+.print_meta {
+	margin: 0;
+	font-size: 1.125rem;
+	overflow-wrap: anywhere;
+}
+
+.print_qr {
+	width: 7rem;
+	height: 7rem;
+	background: #FFFFFF;
+}
+
+.print_place_qr .print_qr {
+	width: 12rem;
+	height: 12rem;
+}
+
+/* 장소 QR: 맨 위 행사·용도 제목, QR 아래 안내 문구(관리자가 쓴 줄바꿈 유지) */
+.print_place_qr {
+	max-width: 100%;
+}
+.print_title {
+	margin: 0;
+	font-size: 1.75rem;
+	line-height: 1.4;
+	font-weight: 800;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+.print_notice {
+	margin: 0;
+	font-size: 1.125rem;
+	line-height: 1.6;
+	white-space: pre-line;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+
+.print_sticker .print_qr {
+	width: 5rem;
+	height: 5rem;
+}
+
+@media (forced-colors: active) {
+	.print_card {
+		border: 2px solid ButtonText;
+	}
+}
+@media print {
+
+	.print_area {
+		border: none;
+		border-radius: 0;
+		padding: 0;
+		background: #FFFFFF;
+	}
+
+	.print_card {
+		box-shadow: none;
+	}
+}
+
+/* 인쇄 미리보기: 빈 상태 문구를 가운데로 */
+.print_area {
+	justify-content: center;
+}
+.print_area .admin_hint {
+	text-align: center;
+}
+
+/* ── 출처: 예전 features.css ── */
+@media print {
+	.no_print { display: none !important; }
+}
+
+/* 고정 장소 QR 포스터: 입구에 세우거나 인쇄하는 판. QR 영역 규칙에 맞춰
+   다크 모드에서도 흰 바탕·검은 글자로 둡니다. */
+.place_poster {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.75rem;
+	max-width: 30rem;
+	margin: 0 auto;
+	padding: 1.5rem 1rem;
+	border-radius: var(--qr_card_radius);
+	background: #fff;
+	color: #000;
+	text-align: center;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+.place_poster p, .place_poster h2 { margin: 0; color: #000; }
+.place_poster_org { font-weight: 700; }
+.place_poster_title { font-size: 2rem; line-height: 1.3; font-weight: 800; }
+.place_poster_name { font-size: 1.25rem; font-weight: 700; }
+.place_poster_match { font-size: 1rem; }
+.place_poster .qr_canvas { width: min(100%, 18rem); height: auto; aspect-ratio: 1; }
+.place_poster_notice { font-size: 1.25rem; line-height: 1.6; white-space: pre-line; }
+@media print {
+	.place_poster { max-width: none; border: 2px solid #000; }
+}
+
+/* ── 출처: 예전 apple.css ── */
+
+/* 장소 QR 포스터: 다크 모드의 제목 색(h2)이 흰 판 위로 오지 않게 검정으로 고정합니다. */
+body .place_poster .place_poster_title,
+body .place_poster p {
+	color: #000;
+}
+/* 장소 QR 포스터 제목: 본문 h2 규칙에 눌려 15px로 작아졌던 것을 원래 크기(2rem)로 */
+html body .place_poster .place_poster_title {
+	margin: 0 0 0.5rem;
+	padding: 0;
+	font-size: 2rem;
+	line-height: 1.3;
+	font-weight: 800;
+	color: #000;
+}

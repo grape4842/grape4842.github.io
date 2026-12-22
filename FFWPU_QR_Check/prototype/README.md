@@ -7,7 +7,8 @@
 
 이 앱은 사이트 공통 파일을 새로 만들지 않고, 저장소 `root/` 폴더의 기존 파일을
 그대로 불러옵니다. 불러오는 순서는 `colors.css` → `font.css` → `root.css` →
-이 앱의 `css/common.css`, `css/pages.css` 입니다.
+이 앱의 `css/app.css`(입구 한 파일) 입니다. `app.css`가 `css/tokens.css` → `css/base.css` →
+`css/components/*.css`를 정해진 순서로 불러옵니다.
 
 HTML의 경로는 배치 위치 `FFWPU_QR_Check/prototype/` 기준 상대 경로
 (`../../root/colors.css` 등)입니다. 그래서 이 폴더만 따로 복사해 열면 공통
@@ -29,9 +30,11 @@ CSS를 찾지 못해 색과 글꼴과 본문 너비가 깨집니다. 로컬에�
 | `settings.html` | 설정 목록 (항목을 누르면 항목별 페이지로 이동) |
 | `settings_language.html` `settings_font_size.html` `settings_font_family.html` `settings_theme.html` `settings_access.html` | 설정 항목별 페이지 (언어, 글자 크기, 글꼴, 화면 모드, 편의 설정) |
 | `../../root/colors.css` `../../root/font.css` `../../root/root.css` | 사이트 공통 파일 (저장소 `root/` 폴더, 이 앱에서 수정하지 않음) |
-| `css/common.css` | 헤더, 메뉴, 버튼, 폼, 푸터 |
-| `css/pages.css` | 화면별 모양 (카드, 패스, 도장, 표) |
-| `css/components.css` + `css/components/*.css` | 컴포넌트 하나 = 파일 하나 (달력·도장 고르기·국기·테마 색 견본). 맨 마지막에 불러옴 |
+| `css/app.css` | 앱 CSS 입구. 모든 화면이 이 파일 하나만 불러오고, 아래 파일들을 순서대로 `@import` 함 |
+| `css/tokens.css` | 공통 값(색·모서리·그림자·글자 크기 등 `:root` 변수) |
+| `css/base.css` | 클래스 없는 전체 규칙(body, 초점 표시, 움직임 줄이기 등) |
+| `css/components/*.css` | 컴포넌트 하나 = 파일 하나 (머리말·탭 바·버튼·입력·선택지·설정 목록·카드·패스·표·대화상자·관리자·스캐너·인쇄·달력·도장 고르기·국기·테마 색 견본 등 30개) |
+| `css/font_names.css` | 글꼴 고르기 화면 전용 |
 | `admin_src/` | 관리자 기능 화면 27개의 원본(공통 틀·섹션·화면 목록). `npm run build:admin`으로 `admin_*.html`을 만듦 |
 | `js/config.js` | 기관 이름, 서버 주소 (한 곳) |
 | `js/include.js` | 공통 영역 한 곳: 건너뛰기 링크, 헤더, 공통 메뉴, 푸터 마크업 |
@@ -63,19 +66,19 @@ CSS를 찾지 못해 색과 글꼴과 본문 너비가 깨집니다. 로컬에�
 | 본문 너비 | 저장소 `root/root.css`의 `.content_width` (기본 `90dvw`, 화면 폭 87.5rem 이상 `60dvw`, 68.75rem 이상 `75dvw`, 43.75rem 이상 `80dvw`). 이 앱 전 페이지가 이 클래스를 씁니다 |
 | 대표 색상 | 저장소 `root/colors.css`의 `--default_purple` 등 기존 변수. 이 앱 헤더와 기본 버튼이 `--default_purple` 배경에 `--pure_white` 글자를 씁니다 |
 | 배경·글자·테두리 색 | 저장소 `root/colors.css`의 `--pure_mono`, `--invert_pure_mono`, `--placeholder`, `--high_variable_purple` 등 |
-| 어두운 화면 색 | 저장소 `root/colors.css`의 `light-dark()` 값. 설정 화면의 화면 모드는 `css/common.css`에서 `color-scheme`만 바꿔 이 값을 따르게 합니다 |
-| 헤더·메뉴 모양 | `css/common.css`의 `.app_header`, `.menu_link` (iOS 탭 바) |
-| iOS 그룹 목록 층위·둥근 정도 | `css/common.css` 위쪽 `--qr_page_bg`, `--qr_card_bg`, `--qr_card_radius`, `--qr_card_shadow` |
-| 큰 제목 크기 | `css/common.css`의 `.app_main h1` |
-| 아래쪽 고정 조작 바 | `css/common.css`의 `.button_row` (스크롤해도 화면 아래에 붙음) |
-| 설정 목록·항목 행·스위치 | `css/common.css`의 `.settings_list`, `.settings_option`, `.field input[type="checkbox"]` |
+| 어두운 화면 색 | 저장소 `root/colors.css`의 `light-dark()` 값. 설정 화면의 화면 모드는 `css/base.css`에서 `color-scheme`만 바꿔 이 값을 따르게 합니다 |
+| 헤더·메뉴 모양 | `css/components/app_header.css`의 `.app_header`, `css/components/tab_bar.css`의 `.menu_link` (iOS 탭 바) |
+| iOS 그룹 목록 층위·둥근 정도 | `css/tokens.css`의 `--qr_page_bg`, `--qr_card_bg`, `--qr_card_radius`, `--qr_card_shadow` |
+| 큰 제목 크기 | `css/components/layout.css`의 `.app_main h1` |
+| 아래쪽 고정 조작 바 | `css/components/button.css`의 `.button_row` (스크롤해도 화면 아래에 붙음) |
+| 설정 목록·항목 행·스위치 | `css/components/settings_list.css`의 `.settings_list`, `.settings_option`, 스위치 모양은 `css/components/form_control.css` |
 | 헤더·메뉴·푸터 마크업 | `js/include.js`의 `header_html`, `footer_html` (전 페이지 공통, 한 곳) |
 | 메뉴 이름·순서·링크 | `js/include.js`의 `header_html` 안 `<nav>` 부분 한 곳, 일본어는 `js/common.js`의 `menu_...` |
-| 버튼 모양 | `css/common.css`의 `.primary_button`, `.secondary_button` |
-| 첫 화면 카드 | `css/pages.css`의 `.home_card`, 문구는 `index.html` |
-| 패스 카드 | `css/pages.css`의 `.pass_card`, 문구는 `visitor.html` |
-| 출석 도장 | `css/pages.css`의 `.stamp_item`, 이 앱 전용 색은 같은 파일 위쪽 `--qr_stamp_bg`, `--qr_stamp_color` |
-| 명단 표 | `css/pages.css`의 `.visitor_table`, 문구는 `admin.html` |
+| 버튼 모양 | `css/components/button.css`의 `.primary_button`, `.secondary_button` |
+| 첫 화면 카드 | `css/components/home_card.css`의 `.home_card`, 문구는 `index.html` |
+| 패스 카드 | `css/components/pass_card.css`의 `.pass_card`, 문구는 `visitor.html` |
+| 출석 도장 | `css/components/admin.css`의 `.stamp_item`, 이 앱 전용 색은 `css/tokens.css`의 `--qr_stamp_bg`, `--qr_stamp_color` |
+| 명단 표 | `css/components/table.css`의 `.visitor_table`, 문구는 `admin.html` |
 | 각 화면 문구 | 해당 `.html` 파일에서 한국어 문구를 직접 수정 (공통 영역 문구는 `js/include.js`), 일본어는 `js/common.js` |
 | 기관 이름 | `js/config.js` 5행 `organization_name` |
 | 서버 주소 | `js/config.js` 4행 `api_base_url` (비우면 데모 모드) |
@@ -99,8 +102,8 @@ WCAG 2.2 AAA 우선, 글자 대비 7:1 목표(최소 4.5:1), 정확한 HEX, `sna
 
 모든 화면과 점검 환경의 기준은 iOS입니다(Apple HIG, iOS 내장 앱 모양).
 csw_purple(#B03A9D)을 강조색으로, Apple 회색 바탕·그룹 목록·큰 제목·하단 탭 바·
-iOS 스위치(51 × 31)와 원형 선택(22 × 22)을 씁니다. 최종 모양은 마지막에 읽는
-`css/apple.css`가 정하고, 선택 컨트롤 규격은 `css/controls-ios.css`에 있습니다.
+iOS 스위치(51 × 31)와 원형 선택(22 × 22)을 씁니다. 모양은 `css/components/`의 컴포넌트별 파일이 정하고,
+선택 컨트롤 규격은 `css/components/form_control.css`에 있습니다.
 연한 회색 글자는 대비가 낮아 쓰지 않고 대비 7:1 이상인 값만 씁니다.
 모든 화면에 iOS 홈 화면 앱 설정(apple-mobile-web-app-*, theme-color,
 apple-touch-icon, 전화번호 자동 링크 끔)이 들어 있습니다.

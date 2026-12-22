@@ -226,7 +226,7 @@
 		}
 	}
 
-	// 진동 대체 표시: body에 data-result-flash를 잠깐 붙입니다. 모양은 css/scanner.css.
+	// 진동 대체 표시: body에 data-result-flash를 잠깐 붙입니다. 모양은 css/components/scanner.css.
 	function flash_result(kind) {
 		var tone = kind === "ok" ? "ok" : (kind === "duplicate" || kind === "pending" || kind === "queued") ? "wait" : "error";
 		document.body.removeAttribute("data-result-flash");
