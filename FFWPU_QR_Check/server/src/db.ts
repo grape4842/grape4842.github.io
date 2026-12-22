@@ -51,7 +51,7 @@ export function serialize_org(row: OrgRow) {
       member_noun: "방문자",
       org_noun: "기관",
     }),
-    seasonal_themes: parse_json<Array<Record<string, unknown>>>(row.seasonal_themes_json, []),
+    theme_palette: parse_json<Array<Record<string, unknown>>>(row.theme_palette_json, []),
     stamp_designs: parse_json<Array<Record<string, unknown>>>(row.stamp_designs_json, []),
     max_passes_per_device: row.max_passes_per_device,
     duplicate_scan_minutes: row.duplicate_scan_minutes,
@@ -94,16 +94,66 @@ export function visitor_name(row: VisitorRow): string {
   return profile.f_name?.trim() || "(이름 없음)";
 }
 
+/** 관리자 자동 로그아웃 시간(분): 기본값과 계정별로 고를 수 있는 범위(30분 단위, 최대 5시간) */
+export const ADMIN_SESSION_MINUTES_DEFAULT = 60;
+export const ADMIN_SESSION_MINUTES_MIN = 30;
+export const ADMIN_SESSION_MINUTES_MAX = 300;
+export const ADMIN_SESSION_MINUTES_STEP = 30;
+
+/** 30분 단위로 30~300분 사이인 정수인지 */
+export function is_valid_session_minutes(value: unknown): value is number {
+  return (
+    typeof value === "number" &&
+    Number.isInteger(value) &&
+    value >= ADMIN_SESSION_MINUTES_MIN &&
+    value <= ADMIN_SESSION_MINUTES_MAX &&
+    value % ADMIN_SESSION_MINUTES_STEP === 0
+  );
+}
+
+/** 감사 로그·안내용 표기: 90 → "1시간 30분" */
+export function format_session_minutes(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (!hours) return `${rest}분`;
+  return rest ? `${hours}시간 ${rest}분` : `${hours}시간`;
+}
+
+/** DB 값이 범위를 벗어났을 때도 안전한 값(기본 1시간)으로 씁니다. */
+export function effective_session_minutes(value: unknown): number {
+  return is_valid_session_minutes(value) ? value : ADMIN_SESSION_MINUTES_DEFAULT;
+}
+/** 관리자 세션 최대 유지 시간(시간) */
+export const ADMIN_SESSION_HOURS = 12;
+
+/** 관리자 세션을 새로 만들고 원문 토큰을 돌려줍니다(DB에는 해시만 저장). */
+export async function create_admin_session(
+  db: D1Database,
+  user: { id: string; org_id: string; role: "owner" | "manager" | "scanner" },
+): Promise<{ token: string; expires_at: string }> {
+  const token = random_hex(32);
+  const token_hash = await sha256_hex(token);
+  const now = new Date().toISOString();
+  const expires_at = new Date(Date.now() + ADMIN_SESSION_HOURS * 3600_000).toISOString();
+  await db
+    .prepare(
+      "INSERT INTO admin_sessions (token_hash, admin_id, org_id, role, expires_at, created_at, last_seen_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+    )
+    .bind(token_hash, user.id, user.org_id, user.role, expires_at, now, now)
+    .run();
+  return { token, expires_at };
+}
+
 export async function authenticate_admin(request: Request, env: Env): Promise<AdminContext | null> {
   const token = read_bearer_token(request);
   if (!token) return null;
   const hash = await sha256_hex(token);
   const now = new Date().toISOString();
   const row = await env.DB.prepare(
-    `SELECT s.admin_id, s.org_id, s.role, s.expires_at, u.display_name, u.email
+    `SELECT s.admin_id, s.org_id, s.role, s.expires_at, s.last_seen_at, u.display_name, u.email, u.session_minutes
      FROM admin_sessions s
      JOIN admin_users u ON u.id = s.admin_id
-     WHERE s.token_hash = ? AND s.expires_at > ?`,
+     WHERE s.token_hash = ? AND s.expires_at > ? AND u.disabled_at IS NULL`,
   )
     .bind(hash, now)
     .first<{
@@ -111,10 +161,18 @@ export async function authenticate_admin(request: Request, env: Env): Promise<Ad
       org_id: string;
       role: "owner" | "manager" | "scanner";
       expires_at: string;
+      last_seen_at: string;
       display_name: string;
       email: string;
+      session_minutes: number;
     }>();
   if (!row) return null;
+  // 계정별 시간(기본 1시간) 동안 아무 요청이 없으면 로그아웃합니다(공용 PC에 열려 있는 일을 막기 위함).
+  const session_minutes = effective_session_minutes(row.session_minutes);
+  if (Date.now() - new Date(row.last_seen_at).getTime() > session_minutes * 60_000) {
+    await env.DB.prepare("DELETE FROM admin_sessions WHERE token_hash = ?").bind(hash).run();
+    return null;
+  }
   await env.DB.prepare("UPDATE admin_sessions SET last_seen_at = ? WHERE token_hash = ?").bind(now, hash).run();
   return {
     kind: "admin",
@@ -123,6 +181,7 @@ export async function authenticate_admin(request: Request, env: Env): Promise<Ad
     role: row.role,
     display_name: row.display_name,
     email: row.email,
+    session_minutes,
   };
 }
 
@@ -182,6 +241,89 @@ export async function require_visitor_device(request: Request, env: Env): Promis
   };
 }
 
+// ---------------------------------------------------------------------
+// 감사 로그 해시 체인 (변조 흔적 남기기)
+// - 새 기록마다 바로 앞 기록의 id·해시를 함께 적고, 자기 내용 + 앞 해시로 새 해시를 만듭니다.
+// - 중간 기록을 고치면 그 기록의 해시가, 지우면 뒤 기록이 가리키는 앞 기록이 맞지 않게 됩니다.
+// - 비밀 키(AUDIT_CHAIN_KEY)가 있으면 HMAC으로 만들어, DB만 손댄 사람은 해시를 다시 계산할 수 없습니다.
+// - 해시 앞의 "h1:"(HMAC) / "s1:"(SHA-256)로 만든 방식을 구분합니다.
+// ---------------------------------------------------------------------
+let audit_chain_key: string | undefined;
+
+/** 요청마다 index.ts가 서버 비밀 키를 알려 줍니다. */
+export function set_audit_chain_key(key: string | undefined): void {
+  audit_chain_key = key || undefined;
+}
+
+export interface AuditChainRow {
+  id: number;
+  org_id: string;
+  actor_id: string | null;
+  actor_name: string;
+  action: string;
+  target_label: string;
+  target_id: string | null;
+  detail: string;
+  created_at: string;
+  prev_id: number | null;
+  prev_hash: string | null;
+  row_hash: string | null;
+}
+
+export function audit_row_payload(row: Omit<AuditChainRow, "id" | "row_hash">): string {
+  return JSON.stringify([
+    row.org_id,
+    row.actor_id,
+    row.actor_name,
+    row.action,
+    row.target_label,
+    row.target_id,
+    row.detail,
+    row.created_at,
+    row.prev_id,
+    row.prev_hash ?? "",
+  ]);
+}
+
+async function hmac_sha256_hex(key: string, text: string): Promise<string> {
+  const crypto_key = await crypto.subtle.importKey("raw", new TextEncoder().encode(key), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const signature = await crypto.subtle.sign("HMAC", crypto_key, new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(signature), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** key가 있으면 "h1:" + HMAC, 없으면 "s1:" + SHA-256 */
+export async function compute_audit_hash(payload: string, key: string | undefined): Promise<string> {
+  return key ? `h1:${await hmac_sha256_hex(key, payload)}` : `s1:${await sha256_hex(payload)}`;
+}
+
+export interface AuditChainProblem {
+  id: number;
+  kind: "altered" | "previous_missing" | "previous_mismatch" | "key_missing";
+}
+
+/** 기록 목록(id 오름차순)을 검사해 문제 목록을 돌려줍니다. 체인 이전(해시 없는) 기록은 건너뜁니다. */
+export async function find_audit_chain_problems(rows: AuditChainRow[], key: string | undefined): Promise<AuditChainProblem[]> {
+  const by_id = new Map<number, AuditChainRow>();
+  rows.forEach((row) => by_id.set(row.id, row));
+  const problems: AuditChainProblem[] = [];
+  for (const row of rows) {
+    if (!row.row_hash) continue;
+    const uses_key = row.row_hash.startsWith("h1:");
+    if (uses_key && !key) {
+      problems.push({ id: row.id, kind: "key_missing" });
+      continue;
+    }
+    const expected = await compute_audit_hash(audit_row_payload(row), uses_key ? key : undefined);
+    if (expected !== row.row_hash) problems.push({ id: row.id, kind: "altered" });
+    if (row.prev_id !== null && row.prev_id !== undefined) {
+      const prev = by_id.get(row.prev_id);
+      if (!prev) problems.push({ id: row.id, kind: "previous_missing" });
+      else if ((prev.row_hash ?? "") !== (row.prev_hash ?? "")) problems.push({ id: row.id, kind: "previous_mismatch" });
+    }
+  }
+  return problems;
+}
+
 export async function write_audit(
   db: D1Database,
   org_id: string,
@@ -192,12 +334,47 @@ export async function write_audit(
   target_id: string | null = null,
   detail = "",
 ): Promise<void> {
+  const last = await db
+    .prepare("SELECT id, row_hash FROM audit_logs WHERE org_id = ? ORDER BY id DESC LIMIT 1")
+    .bind(org_id)
+    .first<{ id: number; row_hash: string | null }>();
+  const row = {
+    org_id,
+    actor_id,
+    actor_name: clean_text(actor_name, 60),
+    action: clean_text(action, 40),
+    target_label: clean_text(target_label, 80),
+    target_id,
+    detail: clean_text(detail, 200),
+    created_at: new Date().toISOString(),
+    prev_id: last?.id ?? null,
+    prev_hash: last?.row_hash ?? "",
+  };
+  const row_hash = await compute_audit_hash(audit_row_payload(row), audit_chain_key);
   await db
     .prepare(
-      "INSERT INTO audit_logs (org_id, actor_id, actor_name, action, target_label, target_id, detail, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+      "INSERT INTO audit_logs (org_id, actor_id, actor_name, action, target_label, target_id, detail, created_at, prev_id, prev_hash, row_hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
     )
-    .bind(org_id, actor_id, clean_text(actor_name, 60), clean_text(action, 40), clean_text(target_label, 80), target_id, clean_text(detail, 200), new Date().toISOString())
+    .bind(row.org_id, row.actor_id, row.actor_name, row.action, row.target_label, row.target_id, row.detail, row.created_at, row.prev_id, row.prev_hash, row_hash)
     .run();
+}
+
+/** 이 기관의 감사 로그 전체를 검사합니다(소유자 화면의 「기록 무결성 확인」). */
+export async function verify_audit_chain(db: D1Database, org_id: string): Promise<{
+  checked: number;
+  chained: number;
+  problems: AuditChainProblem[];
+  keyed: boolean;
+}> {
+  const rows = await db
+    .prepare(
+      "SELECT id, org_id, actor_id, actor_name, action, target_label, target_id, detail, created_at, prev_id, prev_hash, row_hash FROM audit_logs WHERE org_id = ? ORDER BY id ASC LIMIT 50000",
+    )
+    .bind(org_id)
+    .all<AuditChainRow>();
+  const list = rows.results;
+  const problems = await find_audit_chain_problems(list, audit_chain_key);
+  return { checked: list.length, chained: list.filter((r) => r.row_hash).length, problems, keyed: Boolean(audit_chain_key) };
 }
 
 export async function create_visitor_device_binding(
@@ -293,14 +470,48 @@ function parse_hm(hm: string): number {
   return (h ?? 0) * 60 + (m ?? 0);
 }
 
+const day_ms = 86_400_000;
+
+/** 끝 시각이 시작 시각보다 이르면 자정을 넘는 일정입니다 (예: 22:00~01:00). */
+export function crosses_midnight(schedule: Pick<ScheduleRow, "start_time" | "end_time">): boolean {
+  return parse_hm(schedule.end_time) < parse_hm(schedule.start_time);
+}
+
+/**
+ * 지금(now)이 이 일정의 어느 회차 시간 안에 드는지 알려 줍니다.
+ * 0 = 오늘 시작한 회차, 1 = 어제 시작해 자정을 넘은 회차(예: 월 22:00~화 01:00 의 화요일 00:30),
+ * -1 = 내일 0시대에 시작하는데 여유 시간이 오늘 밤으로 당겨진 회차. 어느 회차에도 들지 않으면 null.
+ * before_min/after_min: 시작 전·끝난 뒤 인정 여유(분).
+ */
+export function schedule_occurrence_offset(
+  schedule: Pick<ScheduleRow, "weekday" | "start_time" | "end_time">,
+  now: Date,
+  before_min: number,
+  after_min: number,
+): -1 | 0 | 1 | null {
+  const { weekday, minutes } = kst_parts(now);
+  const start = parse_hm(schedule.start_time);
+  const end = parse_hm(schedule.end_time) + (crosses_midnight(schedule) ? 1440 : 0);
+  for (const days_ago of [0, 1, -1] as const) {
+    if (schedule.weekday !== (weekday - days_ago + 7) % 7) continue;
+    const at = minutes + days_ago * 1440; // 회차 시작일 0시 기준 분
+    if (at >= start - before_min && at <= end + after_min) return days_ago;
+  }
+  return null;
+}
+
 export async function ensure_schedule_occurrence(db: D1Database, org_id: string, schedule: ScheduleRow, now: Date): Promise<EventRow> {
-  const { date_key } = kst_parts(now);
+  // 자정을 넘은 회차(새벽 0~1시)는 전날 시작한 회차로 묶습니다.
+  const offset = schedule_occurrence_offset(schedule, now, Math.max(schedule.grace_before_min, place_qr_open_before_min), schedule.grace_after_min) ?? 0;
+  const { date_key } = kst_parts(new Date(now.getTime() - offset * day_ms));
   const occ_id = `${schedule.id}__${date_key}`;
   const existing = await db.prepare("SELECT * FROM attendance_events WHERE id = ? AND org_id = ?").bind(occ_id, org_id).first<EventRow>();
   if (existing) return existing;
 
   const starts_at = new Date(`${date_key}T${schedule.start_time}:00+09:00`).toISOString();
-  const ends_at = new Date(`${date_key}T${schedule.end_time}:00+09:00`).toISOString();
+  const ends_at = new Date(
+    new Date(`${date_key}T${schedule.end_time}:00+09:00`).getTime() + (crosses_midnight(schedule) ? day_ms : 0),
+  ).toISOString();
   await db
     .prepare(
       "INSERT OR IGNORE INTO attendance_events (id, org_id, name, starts_at, ends_at, place_id, schedule_id, stamp_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
@@ -313,11 +524,32 @@ export async function ensure_schedule_occurrence(db: D1Database, org_id: string,
 }
 
 export function is_schedule_open_now(schedule: ScheduleRow, now: Date): boolean {
+  return schedule_occurrence_offset(schedule, now, schedule.grace_before_min, schedule.grace_after_min) !== null;
+}
+
+/** 장소 QR(봉사자 없이 혼자 찍는 출석)은 예배 시작 30분 전부터 끝날 때까지만 인정합니다.
+ *  봉사자 스캔(is_schedule_open_now)보다 좁게 잡아 예배를 보지 않고 찍기만 하는 부정을 줄입니다. */
+export const place_qr_open_before_min = 30;
+
+export function is_schedule_open_for_place_qr(
+  schedule: Pick<ScheduleRow, "weekday" | "start_time" | "end_time">,
+  now: Date,
+): boolean {
+  return schedule_occurrence_offset(schedule, now, place_qr_open_before_min, 0) !== null;
+}
+
+/** 다음 장소 QR 출석 가능 일정(요일·시작 시각). 안내 문구용이며 없으면 null. */
+export function next_place_qr_schedule(schedules: readonly ScheduleRow[], now: Date): { weekday: number; start_time: string; name: string } | null {
   const { weekday, minutes } = kst_parts(now);
-  if (schedule.weekday !== weekday) return false;
-  const start = parse_hm(schedule.start_time) - schedule.grace_before_min;
-  const end = parse_hm(schedule.end_time) + schedule.grace_after_min;
-  return minutes >= start && minutes <= end;
+  let best: { gap: number; row: ScheduleRow } | null = null;
+  for (const row of schedules) {
+    const open_at = parse_hm(row.start_time) - place_qr_open_before_min;
+    let day_gap = (row.weekday - weekday + 7) % 7;
+    if (day_gap === 0 && open_at <= minutes) day_gap = 7;
+    const gap = day_gap * 1440 + open_at - minutes;
+    if (!best || gap < best.gap) best = { gap, row };
+  }
+  return best ? { weekday: best.row.weekday, start_time: best.row.start_time, name: best.row.name } : null;
 }
 
 export async function perform_check_in(

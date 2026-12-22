@@ -2,19 +2,39 @@
 <html lang="ko">
 	<head>
 		<meta charset="utf-8">
+		<!-- 보안 정책(CSP): eval·인라인 스크립트·외부 스크립트를 막고, 필요한 출처(서버 API, Google 로그인, 글꼴 CDN)만 허용합니다.
+		     출처를 추가하면 모든 화면에서 같이 바꿔야 합니다. -->
+		<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://accounts.google.com/gsi/style; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob: https://grape4842.github.io https://*.googleusercontent.com; connect-src 'self' https://ffwpu-qr-check-api.grape4842.workers.dev wss://ffwpu-qr-check-api.grape4842.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<!-- 삼성 인터넷·Chrome 강제 다크: 이 화면은 밝은·어두운 모양을 직접 지원하므로 브라우저가 색을 뒤집지 않게 알립니다. -->
+		<meta name="color-scheme" content="light dark">
+		<!-- iOS: 홈 화면에 추가하면 앱처럼 전체 화면으로 열립니다. -->
+		<meta name="apple-mobile-web-app-capable" content="yes">
+		<meta name="mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-title" content="QR 출석">
+		<meta name="apple-mobile-web-app-status-bar-style" content="default">
+		<meta name="format-detection" content="telephone=no">
+		<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+		<meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)">
 		<title>화면 모드 · QR 출석 시제품</title>
 		<meta name="description" content="QR 출석 웹 시제품">
-		<!-- 사이트 공통 파일(저장소 root/ 폴더, 수정 금지): colors.css → font.css → root.css → 이 앱 CSS.
+		<meta property="og:image" content="https://grape4842.github.io/FFWPU_QR_Check/prototype/img/og_church.jpg">
+		<meta property="og:image:width" content="1200">
+		<meta property="og:image:height" content="630">
+		<meta property="og:image:alt" content="하늘부모님성회 세계평화통일가정연합 천원궁 천승대교회. 연두표어: 창조주 하늘부모님을 실체로 모시고 사는 천일국 13년, 전 세계 축복가정들은 참부모님과 하나된 선민으로서 책임을 다하는 천일국의 참자녀가 되자!">
+		<meta name="twitter:card" content="summary_large_image">
+		<link rel="icon" type="image/png" sizes="32x32" href="img/favicon_32.png">
+		<link rel="icon" type="image/png" sizes="192x192" href="img/favicon_192.png">
+		<link rel="apple-touch-icon" href="img/apple_touch_icon.png">
+		<!-- 사이트 공통 파일(저장소 root/ 폴더, 수정 금지): font.css → root.css → 이 앱 CSS(색은 css/apple.css).
 		     배치 위치 FFWPU_QR_Check/prototype/ 기준 상대 경로입니다. -->
-		<link rel="stylesheet" href="../../root/colors.css">
 		<link rel="stylesheet" href="../../root/font.css">
 		<link rel="stylesheet" href="../../root/root.css">
 		<link rel="stylesheet" href="css/common.css">
 		<link rel="stylesheet" href="css/pages.css">
-		<link rel="stylesheet" href="css/material.css">
-			<link rel="stylesheet" href="css/controls-one-ui.css">
+			<link rel="stylesheet" href="css/controls-ios.css">
 		<link rel="stylesheet" href="css/apple.css">
+		<link rel="stylesheet" href="css/components.css">
 	</head>
 	<body data-current-page="settings">
 	<noscript><p>이 서비스는 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 허용해 주세요.</p></noscript>
@@ -22,7 +42,7 @@
 		<div data-include="header"></div>
 		<main id="main" class="content_width app_main" tabindex="-1">
 			<p class="settings_back_row">
-				<a class="settings_back" href="settings.html"><svg class="material_symbol" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M590-190 310-480l280-290 75 75-215 215 215 215Z"/></svg><span data-i18n="settings_back">설정</span></a>
+				<a class="settings_back" href="settings.html"><svg class="ios_symbol" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M590-190 310-480l280-290 75 75-215 215 215 215Z"/></svg><span data-i18n="settings_back">설정</span></a>
 			</p>
 			<h1 data-i18n="settings_mode">화면 모드</h1>
 			<p class="status_line" role="status" data-status></p>
@@ -46,6 +66,7 @@
 		<!-- 공통 푸터 자리: 실제 마크업은 js/include.js 한 곳에 있습니다. -->
 		<div data-include="footer"></div>
 		<script src="js/config.js"></script>
+		<script src="js/admin_session.js"></script>
 		<script src="js/include.js"></script>
 		<script src="js/common.js"></script>
 		<script src="js/settings.js"></script>

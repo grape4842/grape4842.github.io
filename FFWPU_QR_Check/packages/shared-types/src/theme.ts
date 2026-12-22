@@ -94,60 +94,14 @@ export function get_theme_alternative_candidates(source_hex: string, dominant_he
   return [...new Set(list.filter((hex): hex is string => !!hex))].slice(0, 6);
 }
 
-/* ---------------- 계절·행사 테마 ---------------- */
+/* ---------------- 테마 색 목록 ---------------- */
 
-export interface illustration_part_setting {
-  visible: boolean;
-  color_hex: string;
-}
-
-export interface seasonal_theme {
-  id: uuid;
+/** 관리자가 추가·수정·삭제하는 테마 색 (서버 theme_palette, 최대 12개). name_key가 있으면 언어별 기본 이름 */
+export interface theme_palette_item {
+  id: string;
   name: string;
-  theme_hex: string;
-  /** 기본 일러스트 id (없으면 단색) */
-  illustration_id: string | null;
-  /** 부품 id → 켜기/끄기·색 */
-  parts: Record<string, illustration_part_setting>;
-  /** 이름 글자 뒤에 단색 판 깔기 */
-  text_plate: boolean;
-  /** "MM-DD". 둘 다 null이면 기간 없음(기본 테마) */
-  starts_md: string | null;
-  ends_md: string | null;
-  /** 기간에 맞는 테마가 없을 때 쓰는 테마 */
-  is_default: boolean;
-}
-
-const MD_PATTERN = /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
-
-export function is_valid_month_day(value: string): boolean {
-  return MD_PATTERN.test(value);
-}
-
-function to_md(date: Date): string {
-  return `${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-}
-
-/** 기간 포함 여부. 12-01 ~ 01-06처럼 해를 넘는 기간도 처리 */
-export function is_theme_in_period(theme: seasonal_theme, date: Date): boolean {
-  if (!theme.starts_md || !theme.ends_md) return false;
-  const today = to_md(date);
-  return theme.starts_md <= theme.ends_md
-    ? today >= theme.starts_md && today <= theme.ends_md
-    : today >= theme.starts_md || today <= theme.ends_md;
-}
-
-/** 오늘 적용할 테마: 기간이 맞는 테마 중 기간이 가장 짧은 것 → 기본 테마 → 첫 테마 */
-export function find_active_theme(themes: readonly seasonal_theme[], date: Date): seasonal_theme | null {
-  const length = (t: seasonal_theme) => {
-    const [sm, sd] = (t.starts_md ?? "01-01").split("-").map(Number);
-    const [em, ed] = (t.ends_md ?? "12-31").split("-").map(Number);
-    const start = (sm ?? 1) * 31 + (sd ?? 1);
-    const end = (em ?? 12) * 31 + (ed ?? 31);
-    return end >= start ? end - start : end + 12 * 31 - start;
-  };
-  const in_period = themes.filter((t) => is_theme_in_period(t, date)).sort((a, b) => length(a) - length(b));
-  return in_period[0] ?? themes.find((t) => t.is_default) ?? themes[0] ?? null;
+  hex: string;
+  name_key?: string;
 }
 
 /* ---------------- 출석 도장 ---------------- */

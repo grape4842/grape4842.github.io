@@ -1,0 +1,45 @@
+			<section id="audit_section" data-admin-group="ops" aria-labelledby="audit_title">
+				<h2 id="audit_title">감사 로그</h2>
+				<p class="admin_hint">등록·수정·삭제·승인 등 관리자 작업 기록입니다. 최신 기록이 위에 옵니다.</p>
+				<div class="filter_grid">
+					<div class="field">
+						<label for="audit_filter">작업 종류</label>
+						<select id="audit_filter">
+							<option value="all">전체 작업</option>
+							<option value="visitor">식구 등록·수정·삭제</option>
+							<option value="approval">승인 처리 (등록·정보 수정 요청)</option>
+							<option value="account">관리자 계정 (이름·로그인)</option>
+							<option value="event">행사·장소</option>
+							<option value="field">등록 항목</option>
+							<option value="branding">로고·테마</option>
+							<option value="print">인쇄</option>
+							<option value="csv">CSV 내려받기</option>
+						</select>
+					</div>
+					<div class="field">
+						<label for="audit_search">대상 검색</label>
+						<input id="audit_search" type="search" autocomplete="off" placeholder="예: 김민준">
+					</div>
+				</div>
+				<p class="result_count" id="audit_count" aria-live="polite"></p>
+				<div class="table_wrap" tabindex="0" role="region" aria-label="감사 로그 표">
+					<table class="visitor_table">
+						<caption class="a11y-txt">감사 로그</caption>
+						<thead>
+							<tr>
+								<th scope="col">시각</th>
+								<th scope="col">작업</th>
+								<th scope="col">대상</th>
+								<th scope="col">작업자</th>
+							</tr>
+						</thead>
+						<tbody id="audit_rows"></tbody>
+					</table>
+				</div>
+				<div class="admin_card audit_verify_card" id="audit_verify_card">
+					<h3>기록 무결성 확인</h3>
+					<p class="admin_hint">기록마다 바로 앞 기록의 해시(지문)를 이어 붙여 둡니다. 누군가 중간 기록을 고치거나 지우면 여기서 드러납니다. 실제 서버에서는 소유자만 확인할 수 있습니다.</p>
+					<div class="button_row flat_button_row"><button type="button" class="secondary_button" id="audit_verify_button">기록 무결성 확인</button></div>
+					<p class="admin_hint" id="audit_verify_result"></p>
+				</div>
+			</section>

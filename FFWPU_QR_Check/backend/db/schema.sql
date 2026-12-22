@@ -38,6 +38,9 @@ create table admin_users (
   email         varchar(254) not null,
   display_name  varchar(60) not null,
   role          admin_role not null default 'scanner',
+  -- 사용하지 않을 때 자동 로그아웃까지 시간(분): 30분 단위, 30분~5시간, 기본 1시간
+  session_minutes smallint not null default 60
+    check (session_minutes between 30 and 300 and session_minutes % 30 = 0),
   created_at    timestamptz not null default now(),
   unique (org_id, email)
 );
@@ -177,7 +180,11 @@ create table audit_logs (
   action      varchar(40) not null,  -- visitor.update | visitor.delete | visitor.restore | csv.export | qr.reissue ...
   target_id   uuid,
   detail      jsonb not null default '{}'::jsonb,
-  created_at  timestamptz not null default now()
+  created_at  timestamptz not null default now(),
+  -- 해시 체인(변조 흔적): 바로 앞 기록 id·해시와 이 기록의 해시(HMAC이면 'h1:', SHA-256이면 's1:')
+  prev_id     bigint,
+  prev_hash   text,
+  row_hash    text
 );
 create index audit_logs_org_time_idx on audit_logs (org_id, created_at desc);
 

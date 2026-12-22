@@ -1,6 +1,6 @@
 // 공통 동작: 언어(6개), 글자 크기, 화면 모드, 편의 설정, 천력, 환영 음성,
 // 생체인증(WebAuthn) 자리, 축복·구역 선택지를 모든 페이지에 똑같이 적용합니다.
-// 번역 문구는 원본 앱(FFWPU_QR_Check/apps/web-prototype/src/lib/i18n.ts)의
+// 번역 문구는 예전 React 시제품(지금은 지움)의 i18n.ts에서 옮겨 온 뒤 이 파일에서 관리하는
 // 6개 언어 문구를 가져왔고, 홈·스캐너·설정 주요 UI 문구를 같은 형식으로 더했습니다.
 // 한국어(ko)가 기본값이며, 없는 문구는 한국어로 돌아갑니다.
 var i18n = {
@@ -90,6 +90,14 @@ var i18n = {
 		"menu_scanner": "QR 스캔",
 		"menu_admin": "출석 관리",
 		"menu_settings": "설정",
+		"app_switch": "앱 바꾸기",
+		"app_member": "식구님 앱",
+		"app_scanner": "스캐너 앱",
+		"app_admin": "관리자 웹",
+		"app_label_member": "식구님",
+		"app_label_scanner": "스캐너",
+		"app_label_admin": "관리자",
+		"scan_stage_off": "카메라가 꺼져 있습니다. 아래 ‘카메라 켜기’를 눌러 주세요.",
 		"footer": "시제품이라 실제 개인정보는 입력하지 마세요.",
 		"home_title": "QR 출석 시제품",
 		"home_lead": "내 출석 QR, QR 스캔, 출석 관리를 한눈에 보여 주는 시제품입니다.",
@@ -99,12 +107,12 @@ var i18n = {
 		"home_settings_desc": "언어, 글자 크기, 화면 모드를 바꿉니다.",
 		"home_field": "현장 도구",
 		"home_field_desc": "고정 장소 QR과 큰 글씨 안내를 확인합니다.",
-		"visitor_lead": "예배당 입구에서 아래 QR을 보여 주세요. QR에는 개인정보가 담기지 않고 출석 확인용 토큰만 들어 있습니다.",
+		"visitor_lead": "예배당 입구에서 위 QR을 보여 주세요. QR에는 개인정보가 담기지 않고 출석 확인용 토큰만 들어 있습니다.",
 		"visitor_select": "데모 패스 선택",
 		"visitor_stamps": "출석 달력",
 		"visitor_stamps_desc": "출석한 날에 도장이 찍혀 있습니다.",
 		"visitor_stamp_choice": "출석 도장 고르기",
-		"scanner_lead": "예배·모임을 고르고 QR을 스캔하세요. 카메라가 없으면 시험 스캔으로 확인할 수 있습니다.",
+		"scanner_lead": "열면 카메라가 바로 켜집니다. QR을 비춰 주세요. 카메라가 없으면 시험 스캔으로 확인할 수 있습니다.",
 		"scanner_event": "행사",
 		"scanner_demo_person": "시험 삼아 출석 처리할 분",
 		"scanner_demo_button": "시험 스캔",
@@ -128,11 +136,52 @@ var i18n = {
 		"settings_font_system": "기기에 맞춤",
 		"settings_font_family": "글꼴",
 		"settings_font_ud": "KoddiUD 온고딕",
+		"font_family_system": "시스템 글꼴 (기기 기본)",
+		"font_group_basic": "기본",
+		"font_group_korean": "한글 글꼴",
+		"font_group_latin": "영문 글꼴 (한글은 기본 글꼴로 표시)",
+		"font_group_japanese": "일본어 글꼴 (한글은 기본 글꼴로 표시)",
+		"font_preview_title": "미리 보기",
+		"font_preview_text": "가나다라 천원궁 천승대교회 ABC 123",
+		"font_size_note": "처음 고르면 글꼴 파일 {size}MB를 받습니다. 모바일 데이터에서는 시간이 걸릴 수 있습니다.",
+		"font_loading": "글꼴을 받는 중입니다…",
 		"settings_mode": "화면 모드",
 		"settings_mode_system": "기기 설정 따르기",
 		"settings_mode_light": "밝게",
 		"settings_mode_dark": "어둡게",
-		"settings_access": "편의 설정",
+		"settings_access": "QR 보기·진동",
+		"settings_group_display": "화면",
+		"account_title": "내 정보·보안",
+		"account_lead": "개인정보가 담긴 설정은 이 화면 한곳에서만 바꿉니다. 이름·소속·구역·축복은 관리자가 확인한 뒤 반영됩니다.",
+		"account_group_personal": "개인 정보",
+		"account_group_security": "로그인·보안",
+		"account_group_family": "가족",
+		"account_group_data": "데이터·개인정보",
+		"account_open_hint": "이름·소속·생체인증·가족·삭제 요청",
+		"label_name": "이름",
+		"find_open": "내 정보 찾기",
+		"family_open": "가족 동반 출석",
+		"delete_open": "내 정보 삭제 요청",
+		"settings_theme_color": "테마 색",
+		"theme_name_default": "천심원 퍼플(기본)",
+		"theme_name_ffwpugreen": "가정연합 그린",
+		"theme_name_hjblue": "HJ 포인트 블루",
+		"theme_name_sunmoonred": "선문대학교 레드",
+		"theme_name_sunmoongreen": "선문대학교 그린",
+		"theme_color_title": "테마 색",
+		"theme_color_lead": "이 기기에서만 앱의 강조 색을 바꿉니다. 처음에는 천심원 퍼플이고, 교회가 다른 색을 정하면 그 색을 씁니다.",
+		"theme_color_church": "교회 지정 색",
+		"theme_color_custom": "직접 고르기",
+		"theme_color_code": "색 코드",
+		"theme_color_saved": "테마 색을 바꿨습니다.",
+		"theme_color_invalid": "색 코드는 #1B3A6B처럼 # 뒤에 여섯 자리로 입력해 주세요.",
+		"moved_notice": "이 설정은 「설정 › 내 정보·보안」으로 옮겼습니다.",
+		"settings_group_attend": "QR·출석",
+		"settings_group_security": "보안",
+		"settings_group_help": "도움말·개인정보",
+		"settings_privacy": "개인정보 처리방침",
+		"settings_on": "켜짐",
+		"settings_off": "꺼짐",
 		"settings_auto_open": "실행 시 QR 바로 보기",
 		"settings_boost": "QR 볼 때 화면 밝게",
 		"settings_vibration": "출석 시 진동",
@@ -141,12 +190,14 @@ var i18n = {
 		"settings_saved": "설정을 저장했습니다.",
 		"font_reset": "글자 크기 초기화",
 		"guide_open": "이용 안내",
-		"cheonryeok_today": "오늘은 {date}입니다.",
+		"cheonryeok_today": "{date}",
 		"bio_title": "생체인증",
 		"bio_unregister": "생체인증 해제",
 		"bio_unregistered": "생체인증을 해제했습니다.",
 		"bio_unsupported": "이 기기·브라우저에서는 생체인증을 쓸 수 없습니다. HTTPS(또는 localhost)와 지문 인증이 필요합니다. 이름으로 찾기를 이용해 주세요.",
 		"bio_none": "등록된 생체인증이 없습니다.",
+		"bio_find_none": "이 휴대폰에는 아직 지문을 등록하지 않았어요. 이름으로 패스를 찾은 뒤 설정 → 내 정보·보안 → 생체인증에서 등록할 수 있어요.",
+		"place_checkin_open": "장소 QR로 출석",
 		"find_found": "{name}님의 패스를 찾았습니다.",
 		"claim_issue": "옮기기 코드 발급",
 		"claim_issue_hint": "새 휴대폰에서 아래 코드를 10분 안에 입력하면 패스를 옮길 수 있습니다. 코드는 한 번만 쓸 수 있습니다.",
@@ -163,10 +214,22 @@ var i18n = {
 		"blessing_status": "식구 여부",
 		"save": "저장",
 		"saved": "저장했습니다.",
+		"profile_request": "수정 요청 보내기",
+		"profile_request_hint": "바꾼 내용은 관리자가 승인한 뒤에 반영됩니다.",
+		"change_sent": "수정 요청을 보냈습니다. 관리자가 승인하면 반영됩니다.",
+		"change_no_changes": "바뀐 내용이 없습니다.",
+		"change_pending": "승인을 기다리는 수정 요청",
+		"change_approved": "최근 수정 요청이 승인되어 반영되었습니다.",
+		"change_rejected": "최근 수정 요청은 반영되지 않았습니다.",
+		"change_reason": "사유: {reason}",
+		"change_cancel": "요청 취소",
+		"change_canceled": "수정 요청을 취소했습니다.",
+		"change_requested_at": "요청 시각: {time}",
 		"auto_mode": "자동 모드 (연속 스캔)",
 		"auto_mode_hint": "자동 모드에서는 출석 처리 뒤에도 카메라가 켜진 채 다음 QR을 기다립니다. 끄면 한 번 처리한 뒤 카메라가 꺼집니다.",
 		"auto_ready": "다음 QR을 비춰 주세요. (연속 스캔 {count}건 처리)",
 		"stamp_logo": "기본 도장",
+		"stamp_choice_current": "고른 도장",
 		"field_title": "현장 도구",
 		"big_text": "큰 글씨 모드",
 		"voice_listen": "음성으로 듣기"
@@ -257,6 +320,14 @@ var i18n = {
 		"menu_scanner": "QR scan",
 		"menu_admin": "Attendance admin",
 		"menu_settings": "Settings",
+		"app_switch": "Switch app",
+		"app_member": "Member app",
+		"app_scanner": "Scanner app",
+		"app_admin": "Admin web",
+		"app_label_member": "Member",
+		"app_label_scanner": "Scanner",
+		"app_label_admin": "Admin",
+		"scan_stage_off": "The camera is off. Tap “Turn on camera” below.",
 		"footer": "Prototype: please do not enter real personal information.",
 		"home_title": "QR Attendance Prototype",
 		"home_lead": "A prototype showing your attendance QR, QR scanning, and attendance admin at a glance.",
@@ -266,12 +337,12 @@ var i18n = {
 		"home_settings_desc": "Change language, text size, and display mode.",
 		"home_field": "Field tools",
 		"home_field_desc": "Place QR and large-text guidance.",
-		"visitor_lead": "Please show the QR below at the entrance. It contains only an attendance token, no personal information.",
+		"visitor_lead": "Please show the QR above at the entrance. It contains only an attendance token, no personal information.",
 		"visitor_select": "Choose a demo pass",
 		"visitor_stamps": "Attendance calendar",
 		"visitor_stamps_desc": "Days you attended are stamped.",
 		"visitor_stamp_choice": "Choose your attendance stamp",
-		"scanner_lead": "Choose a service or meeting and scan a QR. Without a camera, use a test scan.",
+		"scanner_lead": "The camera turns on as soon as you open this. Point it at a QR. Without a camera, use a test scan.",
 		"scanner_event": "Event",
 		"scanner_demo_person": "Person for a test check-in",
 		"scanner_demo_button": "Test scan",
@@ -295,11 +366,52 @@ var i18n = {
 		"settings_font_system": "Match device",
 		"settings_font_family": "Font",
 		"settings_font_ud": "KoddiUD OnGothic",
+		"font_family_system": "System font (device default)",
+		"font_group_basic": "Basic",
+		"font_group_korean": "Korean fonts",
+		"font_group_latin": "Latin fonts (Korean uses the default font)",
+		"font_group_japanese": "Japanese fonts (Korean uses the default font)",
+		"font_preview_title": "Preview",
+		"font_preview_text": "가나다라 Cheonwongung ABC 123",
+		"font_size_note": "Choosing this downloads a {size} MB font file the first time. It may take a while on mobile data.",
+		"font_loading": "Downloading the font…",
 		"settings_mode": "Display mode",
 		"settings_mode_system": "Match device",
 		"settings_mode_light": "Light",
 		"settings_mode_dark": "Dark",
-		"settings_access": "Convenience",
+		"settings_access": "QR display & vibration",
+		"settings_group_display": "Display",
+		"account_title": "Personal info & security",
+		"account_lead": "Settings that involve personal information are changed only here. Name, group, zone and Blessing changes apply after an admin approves them.",
+		"account_group_personal": "Personal info",
+		"account_group_security": "Sign-in & security",
+		"account_group_family": "Family",
+		"account_group_data": "Data & privacy",
+		"account_open_hint": "Name, group, biometrics, family, deletion",
+		"label_name": "Name",
+		"find_open": "Find my info",
+		"family_open": "Family check-in",
+		"delete_open": "Request deletion",
+		"settings_theme_color": "Theme color",
+		"theme_name_default": "Cheonshimwon Purple (default)",
+		"theme_name_ffwpugreen": "FFWPU Green",
+		"theme_name_hjblue": "HJ Point Blue",
+		"theme_name_sunmoonred": "Sun Moon University Red",
+		"theme_name_sunmoongreen": "Sun Moon University Green",
+		"theme_color_title": "Theme color",
+		"theme_color_lead": "Changes the accent color on this device only. It starts as Cheonshimwon Purple; if the church sets another color, that color is used.",
+		"theme_color_church": "Church color",
+		"theme_color_custom": "Pick a color",
+		"theme_color_code": "Color code",
+		"theme_color_saved": "Theme color changed.",
+		"theme_color_invalid": "Enter a color code like #1B3A6B (# and six characters).",
+		"moved_notice": "This setting moved to Settings › Personal info & security.",
+		"settings_group_attend": "QR & attendance",
+		"settings_group_security": "Security",
+		"settings_group_help": "Help & privacy",
+		"settings_privacy": "Privacy policy",
+		"settings_on": "On",
+		"settings_off": "Off",
 		"settings_auto_open": "Show QR when the app opens",
 		"settings_boost": "Brighten screen while showing QR",
 		"settings_vibration": "Vibrate on check-in",
@@ -314,6 +426,8 @@ var i18n = {
 		"bio_unregistered": "Biometrics removed.",
 		"bio_unsupported": "Biometrics isn't available on this device/browser. It needs HTTPS (or localhost) and fingerprint unlock. Please find by name.",
 		"bio_none": "No biometrics registered yet.",
+		"bio_find_none": "No fingerprint is set up on this phone yet. Find your pass by name first, then set it up in Settings → Personal info & security → Biometrics.",
+		"place_checkin_open": "Check in with place QR",
 		"find_found": "Found the pass for {name}.",
 		"claim_issue": "Issue a transfer code",
 		"claim_issue_hint": "Enter this code on the new phone within 10 minutes to move the pass. It can be used once.",
@@ -330,10 +444,22 @@ var i18n = {
 		"blessing_status": "Membership / blessing",
 		"save": "Save",
 		"saved": "Saved.",
+		"profile_request": "Send change request",
+		"profile_request_hint": "Changes take effect after an admin approves them.",
+		"change_sent": "Change request sent. It will apply once an admin approves it.",
+		"change_no_changes": "Nothing has changed.",
+		"change_pending": "Change request awaiting approval",
+		"change_approved": "Your last change request was approved and applied.",
+		"change_rejected": "Your last change request was not applied.",
+		"change_reason": "Reason: {reason}",
+		"change_cancel": "Cancel request",
+		"change_canceled": "Change request canceled.",
+		"change_requested_at": "Requested: {time}",
 		"auto_mode": "Auto mode (continuous scan)",
 		"auto_mode_hint": "In auto mode the camera stays on for the next QR after each check-in. When off, the camera stops after one scan.",
 		"auto_ready": "Show the next QR. ({count} scanned in a row)",
 		"stamp_logo": "Default stamp",
+		"stamp_choice_current": "Selected stamp",
 		"field_title": "Field tools",
 		"big_text": "Large text mode",
 		"voice_listen": "Listen"
@@ -424,6 +550,14 @@ var i18n = {
 		"menu_scanner": "現場スキャナー",
 		"menu_admin": "管理者名簿",
 		"menu_settings": "設定",
+		"app_switch": "アプリ切り替え",
+		"app_member": "会員アプリ",
+		"app_scanner": "スキャナーアプリ",
+		"app_admin": "管理者ウェブ",
+		"app_label_member": "会員",
+		"app_label_scanner": "スキャナー",
+		"app_label_admin": "管理者",
+		"scan_stage_off": "カメラがオフです。下の「カメラをオンにする」を押してください。",
 		"footer": "試作品です。実際の個人情報を入れないでください。",
 		"home_title": "QR出席試作品",
 		"home_lead": "訪問者パス、現場スキャナー、管理者名簿を一度に見せる試作品です。",
@@ -433,12 +567,12 @@ var i18n = {
 		"home_settings_desc": "言語、文字サイズ、画面モードを変更します。",
 		"home_field": "現場ツール",
 		"home_field_desc": "固定場所QR、キオスク、電話番号チェックイン、大きな文字案内を確認します。",
-		"visitor_lead": "入口で下のQRを見せてください。QRには個人情報なしで出席トークンだけが入っています。",
+		"visitor_lead": "入口で上のQRを見せてください。QRには個人情報なしで出席トークンだけが入っています。",
 		"visitor_select": "デモパス選択",
 		"visitor_stamps": "出席スタンプ",
 		"visitor_stamps_desc": "最近の出席をスタンプで表示します。",
 		"visitor_stamp_choice": "出席スタンプを選ぶ",
-		"scanner_lead": "行事を選んでQRをスキャンしてください。カメラがなければデモスキャンで試せます。",
+		"scanner_lead": "開くとすぐにカメラがオンになります。QRをかざしてください。カメラがなければデモスキャンで試せます。",
 		"scanner_event": "行事",
 		"scanner_demo_person": "デモスキャンする方",
 		"scanner_demo_button": "デモスキャン",
@@ -462,11 +596,52 @@ var i18n = {
 		"settings_font_system": "端末に合わせる",
 		"settings_font_family": "フォント",
 		"settings_font_ud": "KoddiUD オンゴシック",
+		"font_family_system": "システムフォント (端末標準)",
+		"font_group_basic": "基本",
+		"font_group_korean": "韓国語フォント",
+		"font_group_latin": "英字フォント (韓国語は標準フォント)",
+		"font_group_japanese": "日本語フォント (韓国語は標準フォント)",
+		"font_preview_title": "プレビュー",
+		"font_preview_text": "가나다라 あいうえお 天苑宮 ABC 123",
+		"font_size_note": "初回は {size}MB のフォントファイルを読み込みます。モバイル通信では時間がかかる場合があります。",
+		"font_loading": "フォントを読み込み中…",
 		"settings_mode": "画面モード",
 		"settings_mode_system": "端末の設定に従う",
 		"settings_mode_light": "明るく",
 		"settings_mode_dark": "暗く",
-		"settings_access": "便利設定",
+		"settings_access": "QR表示・振動",
+		"settings_group_display": "表示",
+		"account_title": "個人情報・セキュリティ",
+		"account_lead": "個人情報を含む設定はこの画面だけで変更します。名前・所属・区域・祝福は管理者の確認後に反映されます。",
+		"account_group_personal": "個人情報",
+		"account_group_security": "ログイン・セキュリティ",
+		"account_group_family": "家族",
+		"account_group_data": "データ・プライバシー",
+		"account_open_hint": "名前・所属・生体認証・家族・削除依頼",
+		"label_name": "名前",
+		"find_open": "自分の情報を探す",
+		"family_open": "家族同伴の出席",
+		"delete_open": "情報の削除依頼",
+		"settings_theme_color": "テーマカラー",
+		"theme_name_default": "天心苑パープル（標準）",
+		"theme_name_ffwpugreen": "家庭連合グリーン",
+		"theme_name_hjblue": "HJポイントブルー",
+		"theme_name_sunmoonred": "鮮文大学レッド",
+		"theme_name_sunmoongreen": "鮮文大学グリーン",
+		"theme_color_title": "テーマカラー",
+		"theme_color_lead": "この端末だけでアプリの強調色を変更します。選ばない場合は教会の色を使います。",
+		"theme_color_church": "教会の指定色",
+		"theme_color_custom": "自分で選ぶ",
+		"theme_color_code": "カラーコード",
+		"theme_color_saved": "テーマカラーを変更しました。",
+		"theme_color_invalid": "カラーコードは #1B3A6B のように # の後に6桁で入力してください。",
+		"moved_notice": "この設定は「設定 › 個人情報・セキュリティ」に移動しました。",
+		"settings_group_attend": "QR・出席",
+		"settings_group_security": "セキュリティ",
+		"settings_group_help": "ヘルプ・個人情報",
+		"settings_privacy": "個人情報の取り扱い",
+		"settings_on": "オン",
+		"settings_off": "オフ",
 		"settings_auto_open": "起動時にQRをすぐ表示",
 		"settings_boost": "QR表示時に画面を明るく",
 		"settings_vibration": "出席時に振動",
@@ -481,6 +656,8 @@ var i18n = {
 		"bio_unregistered": "生体認証を解除しました。",
 		"bio_unsupported": "この端末・ブラウザでは生体認証を使えません。HTTPS（またはlocalhost）と指紋・顔認証が必要です。名前で探してください。",
 		"bio_none": "登録された生体認証はありません。",
+		"bio_find_none": "このスマートフォンにはまだ指紋が登録されていません。名前でパスを探したあと、「設定 → 個人情報・セキュリティ → 生体認証」で登録できます。",
+		"place_checkin_open": "場所QRで出席",
 		"find_found": "{name}さんのパスを見つけました。",
 		"claim_issue": "移行コードを発行",
 		"claim_issue_hint": "新しい携帯で10分以内に下のコードを入力するとパスを移せます。コードは一度だけ使えます。",
@@ -497,10 +674,22 @@ var i18n = {
 		"blessing_status": "食口かどうか",
 		"save": "保存",
 		"saved": "保存しました。",
+		"profile_request": "修正を申請",
+		"profile_request_hint": "変更内容は管理者の承認後に反映されます。",
+		"change_sent": "修正申請を送りました。管理者が承認すると反映されます。",
+		"change_no_changes": "変更された内容がありません。",
+		"change_pending": "承認待ちの修正申請",
+		"change_approved": "直近の修正申請が承認され、反映されました。",
+		"change_rejected": "直近の修正申請は反映されませんでした。",
+		"change_reason": "理由: {reason}",
+		"change_cancel": "申請を取り消す",
+		"change_canceled": "修正申請を取り消しました。",
+		"change_requested_at": "申請日時: {time}",
 		"auto_mode": "自動モード（連続スキャン）",
 		"auto_mode_hint": "自動モードでは処理後もカメラが次のQRを待ちます。オフでは一度処理するとカメラが止まります。",
 		"auto_ready": "次のQRをかざしてください。（連続{count}件処理）",
 		"stamp_logo": "基本スタンプ",
+		"stamp_choice_current": "選んだスタンプ",
 		"field_title": "現場ツール",
 		"big_text": "大きな文字モード",
 		"voice_listen": "音声で聞く"
@@ -591,6 +780,14 @@ var i18n = {
 		"menu_scanner": "QR 掃描",
 		"menu_admin": "出席管理",
 		"menu_settings": "設定",
+		"app_switch": "切換應用程式",
+		"app_member": "會員應用程式",
+		"app_scanner": "掃描應用程式",
+		"app_admin": "管理者網頁",
+		"app_label_member": "會員",
+		"app_label_scanner": "掃描",
+		"app_label_admin": "管理者",
+		"scan_stage_off": "相機已關閉。請按下方的「開啟相機」。",
 		"footer": "此為原型，請勿輸入真實個人資料。",
 		"home_title": "QR 出席原型",
 		"home_lead": "一次呈現我的出席 QR、QR 掃描與出席管理的原型。",
@@ -600,12 +797,12 @@ var i18n = {
 		"home_settings_desc": "變更語言、文字大小與顯示模式。",
 		"home_field": "現場工具",
 		"home_field_desc": "固定地點 QR、自助機、電話號碼簽到與大字指引。",
-		"visitor_lead": "請在入口出示下方 QR。QR 只含出席權杖，不含個人資料。",
+		"visitor_lead": "請在入口出示上方 QR。QR 只含出席權杖，不含個人資料。",
 		"visitor_select": "選擇示範通行證",
 		"visitor_stamps": "出席月曆",
 		"visitor_stamps_desc": "出席的日子會蓋上印章。",
 		"visitor_stamp_choice": "選擇出席印章",
-		"scanner_lead": "選擇禮拜或聚會並掃描 QR。沒有相機可用試掃。",
+		"scanner_lead": "開啟後相機會立即啟動,請對準 QR。沒有相機可用試掃。",
 		"scanner_event": "活動",
 		"scanner_demo_person": "試掃簽到的人",
 		"scanner_demo_button": "試掃",
@@ -629,11 +826,52 @@ var i18n = {
 		"settings_font_system": "配合裝置",
 		"settings_font_family": "字體",
 		"settings_font_ud": "KoddiUD OnGothic",
+		"font_family_system": "系統字型 (裝置預設)",
+		"font_group_basic": "基本",
+		"font_group_korean": "韓文字型",
+		"font_group_latin": "英文字型 (韓文用預設字型)",
+		"font_group_japanese": "日文字型 (韓文用預設字型)",
+		"font_preview_title": "預覽",
+		"font_preview_text": "가나다라 天苑宮 ABC 123",
+		"font_size_note": "第一次選擇時會下載 {size}MB 的字型檔。使用行動數據可能需要一些時間。",
+		"font_loading": "正在下載字型…",
 		"settings_mode": "顯示模式",
 		"settings_mode_system": "配合裝置設定",
 		"settings_mode_light": "淺色",
 		"settings_mode_dark": "深色",
-		"settings_access": "便利設定",
+		"settings_access": "QR 顯示・震動",
+		"settings_group_display": "顯示",
+		"account_title": "個人資料與安全",
+		"account_lead": "涉及個人資料的設定只在此畫面變更。姓名、所屬、區域、祝福須經管理員確認後生效。",
+		"account_group_personal": "個人資料",
+		"account_group_security": "登入與安全",
+		"account_group_family": "家人",
+		"account_group_data": "資料與隱私",
+		"account_open_hint": "姓名、所屬、生物辨識、家人、刪除申請",
+		"label_name": "姓名",
+		"find_open": "尋找我的資料",
+		"family_open": "家人同行出席",
+		"delete_open": "申請刪除資料",
+		"settings_theme_color": "主題色",
+		"theme_name_default": "天心苑紫（預設）",
+		"theme_name_ffwpugreen": "家庭聯合綠",
+		"theme_name_hjblue": "HJ 重點藍",
+		"theme_name_sunmoonred": "鮮文大學紅",
+		"theme_name_sunmoongreen": "鮮文大學綠",
+		"theme_color_title": "主題色",
+		"theme_color_lead": "只在這台裝置變更 App 的強調色。未選擇時使用教會的顏色。",
+		"theme_color_church": "教會指定色",
+		"theme_color_custom": "自行選擇",
+		"theme_color_code": "色碼",
+		"theme_color_saved": "已變更主題色。",
+		"theme_color_invalid": "請輸入像 #1B3A6B 這樣的色碼（# 加六位）。",
+		"moved_notice": "此設定已移至「設定 › 個人資料與安全」。",
+		"settings_group_attend": "QR・出席",
+		"settings_group_security": "安全",
+		"settings_group_help": "說明・個人資料",
+		"settings_privacy": "隱私權政策",
+		"settings_on": "開啟",
+		"settings_off": "關閉",
 		"settings_auto_open": "開啟時直接顯示 QR",
 		"settings_boost": "顯示 QR 時提高螢幕亮度",
 		"settings_vibration": "出席時震動",
@@ -648,6 +886,8 @@ var i18n = {
 		"bio_unregistered": "已解除生物辨識。",
 		"bio_unsupported": "此裝置・瀏覽器無法使用生物辨識。需要 HTTPS（或 localhost）與指紋・臉部解鎖。請用姓名尋找。",
 		"bio_none": "尚未登記生物辨識。",
+		"bio_find_none": "這支手機尚未登錄指紋。請先用姓名找到通行證，再到「設定 → 個人資料與安全 → 生物辨識」登錄。",
+		"place_checkin_open": "用場地 QR 出席",
 		"find_found": "已找到 {name} 的通行證。",
 		"claim_issue": "發行移轉代碼",
 		"claim_issue_hint": "在新手機 10 分鐘內輸入下方代碼即可移轉通行證。代碼只能用一次。",
@@ -664,10 +904,22 @@ var i18n = {
 		"blessing_status": "成員／祝福狀態",
 		"save": "儲存",
 		"saved": "已儲存。",
+		"profile_request": "送出修改申請",
+		"profile_request_hint": "修改內容需經管理員核准後才會生效。",
+		"change_sent": "已送出修改申請，管理員核准後生效。",
+		"change_no_changes": "沒有變更的內容。",
+		"change_pending": "等待核准的修改申請",
+		"change_approved": "最近的修改申請已核准並生效。",
+		"change_rejected": "最近的修改申請未被採用。",
+		"change_reason": "原因：{reason}",
+		"change_cancel": "取消申請",
+		"change_canceled": "已取消修改申請。",
+		"change_requested_at": "申請時間：{time}",
 		"auto_mode": "自動模式（連續掃描）",
 		"auto_mode_hint": "自動模式下處理後相機仍開啟等待下一個 QR。關閉時掃描一次後相機停止。",
 		"auto_ready": "請出示下一個 QR。（已連續處理 {count} 件）",
 		"stamp_logo": "預設印章",
+		"stamp_choice_current": "已選印章",
 		"field_title": "現場工具",
 		"big_text": "大字模式",
 		"voice_listen": "語音聆聽"
@@ -758,6 +1010,14 @@ var i18n = {
 		"menu_scanner": "QR 扫描",
 		"menu_admin": "出席管理",
 		"menu_settings": "设置",
+		"app_switch": "切换应用",
+		"app_member": "会员应用",
+		"app_scanner": "扫描应用",
+		"app_admin": "管理员网页",
+		"app_label_member": "会员",
+		"app_label_scanner": "扫描",
+		"app_label_admin": "管理员",
+		"scan_stage_off": "相机已关闭。请点击下方的“打开相机”。",
 		"footer": "此为原型，请勿输入真实个人信息。",
 		"home_title": "QR 出席原型",
 		"home_lead": "一次呈现我的出席 QR、QR 扫描与出席管理的原型。",
@@ -767,12 +1027,12 @@ var i18n = {
 		"home_settings_desc": "更改语言、文字大小与显示模式。",
 		"home_field": "现场工具",
 		"home_field_desc": "固定地点 QR、自助机、电话号码签到与大字指引。",
-		"visitor_lead": "请在入口出示下方 QR。QR 只含出席令牌，不含个人信息。",
+		"visitor_lead": "请在入口出示上方 QR。QR 只含出席令牌，不含个人信息。",
 		"visitor_select": "选择演示通行证",
 		"visitor_stamps": "出席日历",
 		"visitor_stamps_desc": "出席的日子会盖上印章。",
 		"visitor_stamp_choice": "选择出席印章",
-		"scanner_lead": "选择礼拜或聚会并扫描 QR。没有相机可用试扫。",
+		"scanner_lead": "打开后相机会立即启动,请对准 QR。没有相机可用试扫。",
 		"scanner_event": "活动",
 		"scanner_demo_person": "试扫签到的人",
 		"scanner_demo_button": "试扫",
@@ -796,11 +1056,52 @@ var i18n = {
 		"settings_font_system": "配合设备",
 		"settings_font_family": "字体",
 		"settings_font_ud": "KoddiUD OnGothic",
+		"font_family_system": "系统字体 (设备默认)",
+		"font_group_basic": "基本",
+		"font_group_korean": "韩文字体",
+		"font_group_latin": "英文字体 (韩文用默认字体)",
+		"font_group_japanese": "日文字体 (韩文用默认字体)",
+		"font_preview_title": "预览",
+		"font_preview_text": "가나다라 天苑宫 ABC 123",
+		"font_size_note": "首次选择时会下载 {size}MB 的字体文件。使用移动数据可能需要一些时间。",
+		"font_loading": "正在下载字体…",
 		"settings_mode": "显示模式",
 		"settings_mode_system": "配合设备设置",
 		"settings_mode_light": "浅色",
 		"settings_mode_dark": "深色",
-		"settings_access": "便利设置",
+		"settings_access": "QR 显示・振动",
+		"settings_group_display": "显示",
+		"account_title": "个人信息与安全",
+		"account_lead": "涉及个人信息的设置只在此页面更改。姓名、所属、区域、祝福须经管理员确认后生效。",
+		"account_group_personal": "个人信息",
+		"account_group_security": "登录与安全",
+		"account_group_family": "家人",
+		"account_group_data": "数据与隐私",
+		"account_open_hint": "姓名、所属、生物识别、家人、删除申请",
+		"label_name": "姓名",
+		"find_open": "查找我的信息",
+		"family_open": "家人同行出席",
+		"delete_open": "申请删除信息",
+		"settings_theme_color": "主题色",
+		"theme_name_default": "天心苑紫（默认）",
+		"theme_name_ffwpugreen": "家庭联合绿",
+		"theme_name_hjblue": "HJ 重点蓝",
+		"theme_name_sunmoonred": "鲜文大学红",
+		"theme_name_sunmoongreen": "鲜文大学绿",
+		"theme_color_title": "主题色",
+		"theme_color_lead": "只在这台设备更改应用的强调色。未选择时使用教会的颜色。",
+		"theme_color_church": "教会指定色",
+		"theme_color_custom": "自行选择",
+		"theme_color_code": "色码",
+		"theme_color_saved": "已更改主题色。",
+		"theme_color_invalid": "请输入像 #1B3A6B 这样的色码（# 加六位）。",
+		"moved_notice": "此设置已移至“设置 › 个人信息与安全”。",
+		"settings_group_attend": "QR・出席",
+		"settings_group_security": "安全",
+		"settings_group_help": "帮助・个人信息",
+		"settings_privacy": "隐私政策",
+		"settings_on": "开启",
+		"settings_off": "关闭",
 		"settings_auto_open": "打开时直接显示 QR",
 		"settings_boost": "显示 QR 时提高屏幕亮度",
 		"settings_vibration": "出席时振动",
@@ -815,6 +1116,8 @@ var i18n = {
 		"bio_unregistered": "已解除生物识别。",
 		"bio_unsupported": "此设备・浏览器无法使用生物识别。需要 HTTPS（或 localhost）与指纹・面部解锁。请用姓名查找。",
 		"bio_none": "尚未登记生物识别。",
+		"bio_find_none": "这部手机还没有登记指纹。请先用姓名找到通行证，再到“设置 → 个人信息与安全 → 生物识别”登记。",
+		"place_checkin_open": "用场地 QR 出席",
 		"find_found": "已找到 {name} 的通行证。",
 		"claim_issue": "发行转移代码",
 		"claim_issue_hint": "在新手机 10 分钟内输入下方代码即可转移通行证。代码只能用一次。",
@@ -831,10 +1134,22 @@ var i18n = {
 		"blessing_status": "成员／祝福状态",
 		"save": "保存",
 		"saved": "已保存。",
+		"profile_request": "提交修改申请",
+		"profile_request_hint": "修改内容需经管理员批准后才会生效。",
+		"change_sent": "已提交修改申请，管理员批准后生效。",
+		"change_no_changes": "没有变更的内容。",
+		"change_pending": "等待批准的修改申请",
+		"change_approved": "最近的修改申请已批准并生效。",
+		"change_rejected": "最近的修改申请未被采用。",
+		"change_reason": "原因：{reason}",
+		"change_cancel": "取消申请",
+		"change_canceled": "已取消修改申请。",
+		"change_requested_at": "申请时间：{time}",
 		"auto_mode": "自动模式（连续扫描）",
 		"auto_mode_hint": "自动模式下处理后相机仍开启等待下一个 QR。关闭时扫描一次后相机停止。",
 		"auto_ready": "请出示下一个 QR。（已连续处理 {count} 件）",
 		"stamp_logo": "默认印章",
+		"stamp_choice_current": "已选印章",
 		"field_title": "现场工具",
 		"big_text": "大字模式",
 		"voice_listen": "语音聆听"
@@ -925,6 +1240,14 @@ var i18n = {
 		"menu_scanner": "QR scan",
 		"menu_admin": "Pamamahala ng attendance",
 		"menu_settings": "Mga setting",
+		"app_switch": "Lumipat ng app",
+		"app_member": "App ng miyembro",
+		"app_scanner": "Scanner app",
+		"app_admin": "Admin web",
+		"app_label_member": "Miyembro",
+		"app_label_scanner": "Scanner",
+		"app_label_admin": "Admin",
+		"scan_stage_off": "Naka-off ang camera. Pindutin ang “I-on ang camera” sa ibaba.",
 		"footer": "Prototype ito; huwag maglagay ng tunay na personal na impormasyon.",
 		"home_title": "Prototype ng QR Attendance",
 		"home_lead": "Prototype na nagpapakita ng iyong attendance QR, QR scan, at pamamahala ng attendance.",
@@ -934,12 +1257,12 @@ var i18n = {
 		"home_settings_desc": "Palitan ang wika, laki ng teksto, at display mode.",
 		"home_field": "Mga field tool",
 		"home_field_desc": "Place QR at malaking teksto na gabay.",
-		"visitor_lead": "Ipakita ang QR sa ibaba sa pasukan. Token lang ito para sa attendance, walang personal na impormasyon.",
+		"visitor_lead": "Ipakita ang QR sa itaas sa pasukan. Token lang ito para sa attendance, walang personal na impormasyon.",
 		"visitor_select": "Pumili ng demo pass",
 		"visitor_stamps": "Kalendaryo ng attendance",
 		"visitor_stamps_desc": "May stamp ang mga araw na dumalo ka.",
 		"visitor_stamp_choice": "Piliin ang attendance stamp",
-		"scanner_lead": "Pumili ng serbisyo o pulong at i-scan ang QR. Kung walang camera, gumamit ng test scan.",
+		"scanner_lead": "Bubukas agad ang camera pagbukas nito. Itapat ito sa QR. Kung walang camera, gumamit ng test scan.",
 		"scanner_event": "Event",
 		"scanner_demo_person": "Tao para sa test check-in",
 		"scanner_demo_button": "Test scan",
@@ -963,11 +1286,52 @@ var i18n = {
 		"settings_font_system": "Ayon sa device",
 		"settings_font_family": "Font",
 		"settings_font_ud": "KoddiUD OnGothic",
+		"font_family_system": "System font (default ng device)",
+		"font_group_basic": "Basic",
+		"font_group_korean": "Mga Korean font",
+		"font_group_latin": "Mga Latin font (default font para sa Korean)",
+		"font_group_japanese": "Mga Japanese font (default font para sa Korean)",
+		"font_preview_title": "Preview",
+		"font_preview_text": "가나다라 Cheonwongung ABC 123",
+		"font_size_note": "Sa unang pagpili, magda-download ng {size} MB na font file. Maaaring matagalan sa mobile data.",
+		"font_loading": "Dina-download ang font…",
 		"settings_mode": "Display mode",
 		"settings_mode_system": "Ayon sa device",
 		"settings_mode_light": "Maliwanag",
 		"settings_mode_dark": "Madilim",
-		"settings_access": "Convenience",
+		"settings_access": "QR display at vibration",
+		"settings_group_display": "Display",
+		"account_title": "Personal info & security",
+		"account_lead": "Settings that involve personal information are changed only here. Name, group, zone and Blessing changes apply after an admin approves them.",
+		"account_group_personal": "Personal info",
+		"account_group_security": "Sign-in & security",
+		"account_group_family": "Family",
+		"account_group_data": "Data & privacy",
+		"account_open_hint": "Name, group, biometrics, family, deletion",
+		"label_name": "Name",
+		"find_open": "Find my info",
+		"family_open": "Family check-in",
+		"delete_open": "Request deletion",
+		"settings_theme_color": "Theme color",
+		"theme_name_default": "Cheonshimwon Purple (default)",
+		"theme_name_ffwpugreen": "FFWPU Green",
+		"theme_name_hjblue": "HJ Point Blue",
+		"theme_name_sunmoonred": "Sun Moon University Red",
+		"theme_name_sunmoongreen": "Sun Moon University Green",
+		"theme_color_title": "Theme color",
+		"theme_color_lead": "Changes the accent color on this device only. It starts as Cheonshimwon Purple; if the church sets another color, that color is used.",
+		"theme_color_church": "Church color",
+		"theme_color_custom": "Pick a color",
+		"theme_color_code": "Color code",
+		"theme_color_saved": "Theme color changed.",
+		"theme_color_invalid": "Enter a color code like #1B3A6B (# and six characters).",
+		"moved_notice": "This setting moved to Settings › Personal info & security.",
+		"settings_group_attend": "QR at attendance",
+		"settings_group_security": "Seguridad",
+		"settings_group_help": "Tulong at privacy",
+		"settings_privacy": "Patakaran sa privacy",
+		"settings_on": "Naka-on",
+		"settings_off": "Naka-off",
 		"settings_auto_open": "Ipakita agad ang QR pagbukas",
 		"settings_boost": "Paliwanagin ang screen habang ipinapakita ang QR",
 		"settings_vibration": "Mag-vibrate sa check-in",
@@ -982,6 +1346,8 @@ var i18n = {
 		"bio_unregistered": "Naalis ang biometrics.",
 		"bio_unsupported": "Hindi available ang biometrics sa device/browser na ito. Kailangan ng HTTPS (o localhost) at fingerprint unlock. Hanapin gamit ang pangalan.",
 		"bio_none": "Wala pang nakarehistrong biometrics.",
+		"bio_find_none": "Wala pang naka-set na fingerprint sa teleponong ito. Hanapin muna ang pass gamit ang pangalan, saka i-set ito sa Settings → Personal info & security → Biometrics.",
+		"place_checkin_open": "Mag-check in gamit ang place QR",
 		"find_found": "Natagpuan ang pass ni {name}.",
 		"claim_issue": "Mag-issue ng transfer code",
 		"claim_issue_hint": "Ilagay ang code sa bagong phone sa loob ng 10 minuto para ilipat ang pass. Isang beses lang ito magagamit.",
@@ -998,10 +1364,22 @@ var i18n = {
 		"blessing_status": "Membership / blessing",
 		"save": "I-save",
 		"saved": "Na-save.",
+		"profile_request": "Ipadala ang hiling na pagbabago",
+		"profile_request_hint": "Magkakabisa ang mga pagbabago kapag inaprubahan ng admin.",
+		"change_sent": "Naipadala ang hiling. Magkakabisa ito kapag inaprubahan ng admin.",
+		"change_no_changes": "Walang nabago.",
+		"change_pending": "Hiling na naghihintay ng pag-apruba",
+		"change_approved": "Inaprubahan at nailapat na ang huling hiling mo.",
+		"change_rejected": "Hindi nailapat ang huling hiling mo.",
+		"change_reason": "Dahilan: {reason}",
+		"change_cancel": "Kanselahin ang hiling",
+		"change_canceled": "Nakansela ang hiling.",
+		"change_requested_at": "Hiniling: {time}",
 		"auto_mode": "Auto mode (tuloy-tuloy na scan)",
 		"auto_mode_hint": "Sa auto mode, mananatiling naka-on ang camera para sa susunod na QR. Kapag naka-off, hihinto ito pagkatapos ng isang scan.",
 		"auto_ready": "Ipakita ang susunod na QR. ({count} ang na-scan)",
 		"stamp_logo": "Default stamp",
+		"stamp_choice_current": "Napiling tatak",
 		"field_title": "Mga field tool",
 		"big_text": "Malaking teksto",
 		"voice_listen": "Pakinggan"
@@ -1027,6 +1405,63 @@ function t(key, vars) {
 	return text;
 }
 
+/* 글꼴 목록: 설정 화면과 실제 적용이 모두 이 목록 하나를 씁니다.
+   글꼴 파일(@font-face)은 저장소 root/font.css에 있고, 고른 글꼴만 받습니다.
+   ud: 언어별 기본(한국어 KoddiUD, 일본어 BIZ UD)이라 따로 덮지 않습니다.
+   size_mb: 처음 고를 때 받는 대략의 파일 크기(보통 굵기, WOFF2 기준).
+   langs: 그 언어의 글자를 모두 가진 앱 언어(글꼴 파일의 글자표로 확인). 설정 화면은 지금 언어를 지원하는 글꼴만 보여 줍니다.
+          system·ud(기본)는 langs 가 없고 언제나 보입니다. */
+var font_family_fallback = '"KoddiUDOnGothic", "Pretendard Variable"';
+var font_family_catalog = [
+	{ id: "system", group: "basic", label_key: "font_family_system", stack: 'system-ui, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif' },
+	{ id: "ud", group: "basic", label_key: "settings_font_ud", stack: "" },
+	{ id: "pretendard", langs: ["ko", "en", "ja", "zh-TW", "fil"], group: "korean", label: "Pretendard", stack: '"Pretendard Variable"' },
+	{ id: "pretendard_gov", langs: ["ko", "en", "ja", "zh-TW", "fil"], group: "korean", label: "Pretendard GOV", stack: '"PretendardGOV Variable"', size_mb: 5.4 },
+	{ id: "nanum_barun", langs: ["ko", "en", "ja", "zh-TW"], group: "korean", label: "나눔바른고딕", stack: '"NanumBarunGothic"', size_mb: 1.3 },
+	{ id: "spoqa", langs: ["ko", "en", "ja", "zh-TW", "zh-CN", "fil"], group: "korean", label: "Spoqa Han Sans Neo", stack: '"Spoqa Han Sans Neo"', size_mb: 8.5 },
+	{ id: "s_core_dream", langs: ["ko", "en"], group: "korean", label: "에스코어 드림", stack: '"S-Core Dream"', size_mb: 0.2 },
+	{ id: "kopub_dotum", langs: ["ko", "en", "ja", "zh-TW", "fil"], group: "korean", label: "KoPub 돋움", stack: '"KoPubWorld Dotum"', size_mb: 1.7 },
+	{ id: "kopub_batang", langs: ["ko", "en", "ja", "zh-TW", "fil"], group: "korean", label: "KoPub 바탕", stack: '"KoPubWorld Batang"', serif: true, size_mb: 2.7 },
+	{ id: "chosun_gulim", langs: ["ko", "en", "ja", "zh-TW"], group: "korean", label: "조선가는고딕", stack: '"Chosun Gulim Thin"', size_mb: 0.8 },
+	{ id: "chosun_gothic", langs: ["ko", "en", "ja", "zh-TW"], group: "korean", label: "조선견고딕", stack: '"Chosun Gothic Bold"', size_mb: 1.2 },
+	{ id: "chosun_shin_myeongjo", langs: ["ko", "en", "ja", "zh-TW"], group: "korean", label: "조선신명조", stack: '"Chosun Shin Myeongjo"', serif: true, size_mb: 1.6 },
+	{ id: "chosun_bold_myeongjo", langs: ["ko", "en", "ja", "zh-TW"], group: "korean", label: "조선굵은명조", stack: '"Chosun Bold Myeongjo"', serif: true, size_mb: 1.6 },
+	{ id: "chosun_gungseo", langs: ["ko", "en", "ja", "zh-TW"], group: "korean", label: "조선궁서체", stack: '"Chosun Gungseo"', serif: true, size_mb: 2.2 },
+	{ id: "chosun_centennial", langs: ["ko", "en"], group: "korean", label: "조선100년체", stack: '"Chosun Centennial"', serif: true, size_mb: 1.1 },
+	{ id: "inter", langs: ["en", "fil"], group: "latin", label: "Inter", stack: '"Inter Variable"' },
+	{ id: "roboto", langs: ["en", "fil"], group: "latin", label: "Roboto", stack: '"Roboto"' },
+	{ id: "google_sans", langs: ["en", "fil"], group: "latin", label: "Google Sans", stack: '"Google Sans"' },
+	{ id: "biz_ud_pgothic", langs: ["en", "ja", "zh-TW", "fil"], group: "japanese", label: "BIZ UDPゴシック", stack: '"BIZ-UDPGothic"', size_mb: 2.1 },
+	{ id: "biz_ud_gothic", langs: ["en", "ja", "zh-TW", "fil"], group: "japanese", label: "BIZ UDゴシック", stack: '"BIZ-UDGothic"', size_mb: 2.1 },
+	{ id: "biz_ud_pmincho", langs: ["en", "ja", "zh-TW", "fil"], group: "japanese", label: "BIZ UDP明朝", stack: '"BIZ-UDPMincho"', serif: true, size_mb: 2.8 },
+	{ id: "biz_ud_mincho", langs: ["en", "ja", "zh-TW", "fil"], group: "japanese", label: "BIZ UD明朝", stack: '"BIZ-UDMincho"', serif: true, size_mb: 2.8 }
+];
+var font_family_groups = ["basic", "korean", "latin", "japanese"];
+
+function font_family_entry(id) {
+	for (var i = 0; i < font_family_catalog.length; i++) {
+		if (font_family_catalog[i].id === id) return font_family_catalog[i];
+	}
+	return null;
+}
+
+/* 이 글꼴이 앱 언어(lang)의 글자를 모두 갖고 있는지. langs 가 없으면(기본 묶음) 언제나 참. */
+function font_family_supports(entry, lang) {
+	return !entry.langs || entry.langs.indexOf(lang) !== -1;
+}
+
+function font_family_label(entry) {
+	return entry.label_key ? t(entry.label_key) : entry.label;
+}
+
+/* 고른 글꼴 뒤에 기본 글꼴을 이어 붙여, 글꼴에 없는 글자(한글 등)는 기본 글꼴로 보입니다.
+   serif·sans-serif 같은 일반 이름은 뒤 글꼴을 막으므로 맨 끝에만 둡니다. */
+function font_family_stack(entry) {
+	if (!entry || !entry.stack) return "";
+	if (entry.id === "system") return entry.stack;
+	return entry.stack + ", " + font_family_fallback + ", " + (entry.serif ? "serif" : "sans-serif");
+}
+
 function load_prefs() {
 	var defaults = { language: "ko", font_scale: "system", font_scale_manual: 100, font_family: "ud", theme: "system", auto_open_pass: true, boost_brightness: true, vibration: true };
 	try {
@@ -1047,6 +1482,7 @@ function load_prefs() {
 	}
 	defaults.font_scale_manual = normalize_font_percent(defaults.font_scale_manual);
 	if (!i18n[defaults.language]) defaults.language = "ko";
+	if (!font_family_entry(defaults.font_family)) defaults.font_family = "ud";
 	return defaults;
 }
 
@@ -1070,6 +1506,10 @@ function apply_prefs(prefs) {
 	var dark = prefs.theme === "dark" || (prefs.theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
 	document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
 	document.documentElement.setAttribute("data-font-family", prefs.font_family);
+	/* 고른 글꼴을 실제로 적용합니다(css/apple.css가 --app_font_family를 씁니다). */
+	var font_stack = font_family_stack(font_family_entry(prefs.font_family));
+	if (font_stack) document.documentElement.style.setProperty("--app_font_family", font_stack);
+	else document.documentElement.style.removeProperty("--app_font_family");
 	/* 기준은 100% = 16px 고정입니다. 기기에 맞춤(system)은 이 고정 기준 100%를 뜻합니다. */
 	var percent = prefs.font_scale === "system" ? 100 : normalize_font_percent(prefs.font_scale_manual);
 	document.documentElement.style.setProperty("--qr_font_scale", String(percent / 100));
@@ -1088,32 +1528,82 @@ function apply_prefs(prefs) {
 		if (!aria_nodes[k].dataset.ko_aria) aria_nodes[k].dataset.ko_aria = aria_nodes[k].getAttribute("aria-label");
 		aria_nodes[k].setAttribute("aria-label", dict[aria_key] || aria_nodes[k].dataset.ko_aria);
 	}
+	var placeholder_nodes = document.querySelectorAll("[data-i18n-placeholder]");
+	for (var m = 0; m < placeholder_nodes.length; m++) {
+		var placeholder_key = placeholder_nodes[m].getAttribute("data-i18n-placeholder");
+		if (!placeholder_nodes[m].dataset.ko_placeholder) placeholder_nodes[m].dataset.ko_placeholder = placeholder_nodes[m].getAttribute("placeholder") || "";
+		placeholder_nodes[m].setAttribute("placeholder", dict[placeholder_key] || placeholder_nodes[m].dataset.ko_placeholder);
+	}
 	var org_nodes = document.querySelectorAll("[data-org-name]");
 	for (var j = 0; j < org_nodes.length; j++) {
-		org_nodes[j].textContent = app_config.organization_name;
+		/* data-org-name="short" 는 짧은 이름(헤더), 나머지는 전체 이름 */
+		org_nodes[j].textContent = org_nodes[j].getAttribute("data-org-name") === "short"
+			? (app_config.organization_short_name || app_config.organization_name)
+			: app_config.organization_name;
 	}
+	fill_church_contact();
 	/* 천력 표시 자리: <p data-cheonryeok></p>에 오늘 천력을 채웁니다. */
 	var cheon_nodes = document.querySelectorAll("[data-cheonryeok]");
 	for (var c = 0; c < cheon_nodes.length; c++) {
-		var cheon = format_cheonryeok(new Date());
-		cheon_nodes[c].textContent = cheon ? t("cheonryeok_today", { date: cheon }) : "";
+		/* 양력을 먼저, 천력은 괄호 안에 함께 보여 줍니다. */
+		var today = new Date();
+		/* 한 줄에 들어가도록 연도를 빼고 요일은 짧게: "12월 21일 (월) · 천력 11월 13일" */
+		var cheon = format_cheonryeok(today, { with_year: false });
+		var solar = new Intl.DateTimeFormat(tts_language[current_language()] || "ko-KR", { month: "long", day: "numeric", weekday: "short" }).format(today);
+		cheon_nodes[c].textContent = cheon ? t("cheonryeok_today", { date: solar + " · " + cheon }) : "";
 		cheon_nodes[c].hidden = !cheon;
 	}
 }
 
-var status_token = 0;
-function set_status(message) {
-	var node = document.querySelector("[data-status]");
-	if (node) {
-		/* 같은 문구를 다시 넣어도 스크린리더가 다시 읽도록 비웠다가 채웁니다. */
-		var token = ++status_token;
-		node.textContent = "";
-		window.setTimeout(function () {
-			if (token === status_token) node.textContent = message;
-		}, 30);
-	} else {
-		announce(message);
+/* 교회 연락처 자리(data-church-contact): config.js 의 church_contact_* 로 채웁니다.
+   전화·메일은 눌러서 바로 걸거나 보낼 수 있는 링크로 만들고, 값이 없으면 줄을 숨깁니다. */
+function fill_church_contact() {
+	var nodes = document.querySelectorAll("[data-church-contact]");
+	for (var i = 0; i < nodes.length; i++) {
+		var kind = nodes[i].getAttribute("data-church-contact");
+		var value = String(app_config["church_contact_" + kind] || "").trim();
+		var row = nodes[i].closest("[data-church-contact-row]");
+		if (row) row.hidden = !value;
+		if (!value) continue;
+		if (kind === "phone" || kind === "email") {
+			var link = document.createElement("a");
+			link.href = (kind === "phone" ? "tel:" + value.replace(/[^0-9+]/g, "") : "mailto:" + value);
+			link.textContent = value;
+			nodes[i].textContent = "";
+			nodes[i].appendChild(link);
+		} else {
+			nodes[i].textContent = value;
+		}
 	}
+}
+
+/* 상태 문구 쓰기. kind가 "error"면 직접 닫을 때까지 남습니다(css/apple.css 알림).
+   같은 문구가 또 오면 문구를 비우지 않고 알림을 새로 고치기만 합니다(알림이 늘어나거나 깜박이지 않음).
+   같은 문구여도 낭독기에는 다시 알립니다. */
+var status_tokens = typeof WeakMap === "function" ? new WeakMap() : null;
+function write_status(node, message, kind) {
+	if (!node) return;
+	var kind_text = kind || "";
+	if (node.textContent === message && (node.getAttribute("data-status_kind") || "") === kind_text) {
+		node.dispatchEvent(new CustomEvent("status_refresh"));
+		announce(message, kind_text === "error");
+		return;
+	}
+	/* 스크린리더가 바뀐 문구를 읽도록 비웠다가 채웁니다. */
+	var token = (status_tokens && status_tokens.get(node) || 0) + 1;
+	if (status_tokens) status_tokens.set(node, token);
+	node.textContent = "";
+	window.setTimeout(function () {
+		if (status_tokens && status_tokens.get(node) !== token) return;
+		if (kind_text) node.setAttribute("data-status_kind", kind_text);
+		else node.removeAttribute("data-status_kind");
+		node.textContent = message;
+	}, 30);
+}
+function set_status(message, kind) {
+	var node = document.querySelector("[data-status]");
+	if (node) write_status(node, message, kind);
+	else announce(message, kind === "error");
 }
 
 /* ---------- 스크린리더 라이브 안내(announcer) ----------
@@ -1153,17 +1643,275 @@ if (document.body) {
 	});
 }
 
+/* ---------- 파일 고르기 칸을 iOS 버튼 모양으로 ----------
+   브라우저 기본 모양('파일 선택 | 선택된 파일 없음') 대신 브랜드 색 버튼 하나와 고른 파일 이름을 보여 줍니다.
+   실제 <input type="file"> 은 버튼 위에 투명하게 겹쳐 두어 터치·키보드·VoiceOver 가 그대로 그 칸을 누릅니다.
+   새로 만든 칸은 enhance_file_inputs(그 칸을 담은 요소) 로 한 번 더 부르면 됩니다. */
+function file_pick_button_text(input) {
+	var accept = String(input.getAttribute("accept") || "").toLowerCase();
+	if (accept.indexOf("csv") !== -1) return "CSV 파일 고르기";
+	if (accept.indexOf("image") !== -1 || /\.(png|svg|jpe?g)/.test(accept)) return "사진 고르기";
+	return "파일 고르기";
+}
+
+function enhance_file_inputs(root) {
+	var inputs = (root || document).querySelectorAll("input[type='file']:not([data-file-pick]):not([hidden])");
+	for (var i = 0; i < inputs.length; i++) {
+		(function (input) {
+			input.setAttribute("data-file-pick", "");
+			var wrap = document.createElement("span");
+			wrap.className = "file_pick";
+			var face = document.createElement("span");
+			face.className = "file_pick_button";
+			face.setAttribute("aria-hidden", "true");
+			face.textContent = file_pick_button_text(input);
+			var name = document.createElement("span");
+			name.className = "file_pick_name";
+			name.textContent = "고른 파일 없음";
+			input.parentNode.insertBefore(wrap, input);
+			wrap.appendChild(face);
+			wrap.appendChild(input);
+			wrap.appendChild(name);
+			var show_name = function () {
+				var file = input.files && input.files[0];
+				name.textContent = file ? file.name : "고른 파일 없음";
+			};
+			input.addEventListener("change", show_name);
+			if (input.form) input.form.addEventListener("reset", function () { window.setTimeout(show_name, 0); });
+		})(inputs[i]);
+	}
+}
+
+/* 비밀번호 확인: 모든 비밀번호 입력칸 오른쪽에 '보기' 버튼을 붙입니다.
+   - 누르면 글자를 보이고(aria-pressed="true"), 다시 누르면 가립니다.
+   - 폼을 보내거나 비우면 다시 가립니다(브라우저 비밀번호 저장이 제대로 되도록).
+   - 이미 붙인 칸은 data-password-reveal 로 건너뜁니다. */
+function enhance_password_inputs(root) {
+	var inputs = (root || document).querySelectorAll("input[type='password']:not([data-password-reveal])");
+	for (var i = 0; i < inputs.length; i++) {
+		(function (input) {
+			input.setAttribute("data-password-reveal", "true");
+			if (!input.id) input.id = "password_input_" + Math.random().toString(36).slice(2, 8);
+			var wrap = document.createElement("span");
+			wrap.className = "password_reveal";
+			input.parentNode.insertBefore(wrap, input);
+			wrap.appendChild(input);
+			var button = document.createElement("button");
+			button.type = "button";
+			button.className = "password_reveal_button";
+			button.setAttribute("aria-controls", input.id);
+			button.setAttribute("aria-pressed", "false");
+			/* 이름은 '비밀번호 보기'로 고정하고 상태는 aria-pressed 로 알립니다(토글 버튼 패턴). 아이콘은 눈 / 눈 가림. */
+			button.innerHTML = '<svg class="ios_symbol ios_line password_eye_open" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'
+				+ '<svg class="ios_symbol ios_line password_eye_closed" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg>'
+				+ '<span class="visually_hidden">비밀번호 보기</span>';
+			wrap.appendChild(button);
+			function set_visible(visible) {
+				input.type = visible ? "text" : "password";
+				button.setAttribute("aria-pressed", visible ? "true" : "false");
+			}
+			button.addEventListener("click", function () {
+				set_visible(input.type === "password");
+				input.focus();
+			});
+			if (input.form) {
+				input.form.addEventListener("submit", function () { set_visible(false); });
+				input.form.addEventListener("reset", function () { set_visible(false); });
+			}
+		})(inputs[i]);
+	}
+}
+
+function enhance_form_inputs() {
+	enhance_file_inputs(document);
+	enhance_password_inputs(document);
+}
+
+if (document.readyState === "loading") {
+	document.addEventListener("DOMContentLoaded", enhance_form_inputs);
+} else {
+	enhance_form_inputs();
+}
+
 /* ---------- 관리자 보조 설정 읽기 ----------
    계절 테마 띠·도장 목록·운영 설정은 관리자 화면이
    localStorage(<storage_key>_admin_aux_v1)에 저장합니다.
    방문자 패스·출석 처리도 같은 값을 읽어 실제로 반영합니다. */
+/* 장소 QR 안내 문구 기본값: 관리자가 장소마다 바꿀 수 있습니다(관리자 → 장소). */
+var place_notice_default = "휴대폰 카메라로 이 QR을 찍으면 출석이 됩니다.\n어려우시면 안내 봉사자에게 말씀해 주세요.";
+
 function load_admin_aux() {
 	try {
-		var parsed = JSON.parse(localStorage.getItem(app_config.storage_key + "_admin_aux_v1") || "null");
+		var storage = typeof uses_server_data === "function" && uses_server_data() ? sessionStorage : localStorage;
+		var parsed = JSON.parse(storage.getItem(app_config.storage_key + "_admin_aux_v1") || "null");
 		return parsed && typeof parsed === "object" ? parsed : {};
 	} catch (error) {
 		return {};
 	}
+}
+
+/* ---------- 행사 일정과 장소 (원본 packages/shared-types/src/schedule.ts) ----------
+   관리자가 행사·장소를 정하면 admin_aux(events, places)에 저장됩니다.
+   아직 정한 적이 없으면 아래 데모 일정을 씁니다. 실제 교회 일정에 맞게 바꾸려면 관리자 → 행사·장소에서 고칩니다.
+   - 끝 시각이 시작보다 이르면 자정을 넘는 일정입니다(예: 22:00~01:00). 새벽 0~1시는 전날 회차입니다. */
+var demo_places = [
+	{ id: "place_1", name: "3층 대성전", address: "", note: "데모 장소입니다. 실제 장소로 바꿔 주세요.", title: "대예배 출석", notice: place_notice_default },
+	{ id: "place_2", name: "2층 강당", address: "", note: "데모 장소입니다. 실제 장소로 바꿔 주세요.", title: "효정 청년모임 출석", notice: place_notice_default }
+];
+var demo_event_schedules = {
+	event_1: { time: "10:00", end_time: "11:30", place_id: "place_1", repeat: "weekly", weekdays: [0] },
+	event_2: { time: "22:00", end_time: "01:00", place_id: "", repeat: "weekly", weekdays: [1, 2, 3, 4, 5] },
+	/* 청년부예배: 주일 10:00~11:00 (카페 예배 안내 + 교회 확인) */
+	event_3: { time: "10:00", end_time: "11:00", place_id: "place_2", repeat: "weekly", weekdays: [0] }
+};
+/* 장소 QR 출석은 시작 30분 전부터 끝날 때까지만 인정합니다(서버 place_qr_open_before_min과 같음). */
+var place_qr_open_before_min = 30;
+
+/* 예전 저장값에 데모 일정(시각·장소·요일)과 2층 강당을 한 번만 채웁니다. 바뀌었으면 true */
+function apply_demo_schedule(aux) {
+	var changed = false;
+	if (!aux.schedule_seeded_v2) {
+		seed_demo_schedule(aux);
+		aux.schedule_seeded_v2 = true;
+		changed = true;
+	}
+	/* v3: 예전 데모 시각(효정 청년모임 일 14:00~15:30)을 그대로 두었다면 카페 안내 시각(10:00)으로 옮깁니다. 직접 고친 값은 두고요. */
+	if (!aux.schedule_seeded_v3) {
+		(aux.events || []).forEach(function (event_item) {
+			if (event_item.id === "event_3" && event_item.time === "14:00" && event_item.end_time === "15:30") {
+				/* 예전 데모 시각 → 실제 시각 */
+				event_item.time = demo_event_schedules.event_3.time;
+				event_item.end_time = demo_event_schedules.event_3.end_time;
+			}
+		});
+		aux.schedule_seeded_v3 = true;
+		changed = true;
+	}
+	/* v4: 잠시 배포된 추정 끝 시각(10:00~11:30)을 실제 끝 시각 11:00으로 고칩니다. 직접 고친 값은 둡니다. */
+	if (!aux.schedule_seeded_v4) {
+		(aux.events || []).forEach(function (event_item) {
+			if (event_item.id === "event_3" && event_item.time === "10:00" && event_item.end_time === "11:30") {
+				event_item.end_time = demo_event_schedules.event_3.end_time;
+			}
+		});
+		aux.schedule_seeded_v4 = true;
+		changed = true;
+	}
+	return changed;
+}
+
+function seed_demo_schedule(aux) {
+	if (!Array.isArray(aux.places) || !aux.places.length) aux.places = JSON.parse(JSON.stringify(demo_places));
+	if (!aux.places.some(function (place) { return place.id === "place_2"; })) aux.places.push(JSON.parse(JSON.stringify(demo_places[1])));
+	(aux.events || []).forEach(function (event_item) {
+		var demo = demo_event_schedules[event_item.id];
+		if (!demo || event_item.time) return;
+		for (var key in demo) event_item[key] = JSON.parse(JSON.stringify(demo[key]));
+	});
+}
+
+/* 식구님 화면에서 쓰는 행사·장소. 관리자 저장값이 없으면 데모 일정으로 채웁니다. */
+function load_schedule() {
+	var aux = load_admin_aux();
+	var source = Array.isArray(aux.events) && aux.events.length ? aux.events
+		: (typeof get_state === "function" ? get_state().events || [] : []);
+	var copy = {
+		places: aux.places,
+		events: JSON.parse(JSON.stringify(source)),
+		schedule_seeded_v2: aux.schedule_seeded_v2 && Array.isArray(aux.events) && aux.events.length > 0,
+		schedule_seeded_v3: aux.schedule_seeded_v3 && Array.isArray(aux.events) && aux.events.length > 0,
+		schedule_seeded_v4: aux.schedule_seeded_v4 && Array.isArray(aux.events) && aux.events.length > 0
+	};
+	apply_demo_schedule(copy);
+	return copy;
+}
+
+function parse_hm_text(value) {
+	var match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(value || "");
+	return match ? Number(match[1]) * 60 + Number(match[2]) : null;
+}
+
+function local_midnight(date) {
+	return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+/* 행사가 그날(0시) 열리는지: 반복 없음·매일·매주(요일)·매월 같은 날, 시작일과 반복 종료일 안 */
+function event_occurs_on(event_item, day) {
+	var start_parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(event_item.date || "");
+	if (!start_parts) return false;
+	var start = new Date(Number(start_parts[1]), Number(start_parts[2]) - 1, Number(start_parts[3]));
+	if (day < start) return false;
+	var until_parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(event_item.repeat_until || "");
+	if (until_parts && day > new Date(Number(until_parts[1]), Number(until_parts[2]) - 1, Number(until_parts[3]))) return false;
+	var repeat = event_item.repeat || "none";
+	if (repeat === "none") return day.getTime() === start.getTime();
+	if (repeat === "daily") return true;
+	if (repeat === "weekly") {
+		var weekdays = event_item.weekdays && event_item.weekdays.length ? event_item.weekdays : [start.getDay()];
+		return weekdays.indexOf(day.getDay()) !== -1;
+	}
+	if (repeat === "monthly") return day.getDate() === start.getDate();
+	return false;
+}
+
+/* 끝 시각이 시작보다 이르면 자정을 넘는 일정 */
+function event_crosses_midnight(event_item) {
+	var start = parse_hm_text(event_item.time);
+	var end = parse_hm_text(event_item.end_time);
+	return start !== null && end !== null && end < start;
+}
+
+/* 지금 출석을 받는 회차가 시작한 날(0시)을 돌려줍니다. 없으면 null.
+   오늘 시작한 회차, 어제 시작해 자정을 넘은 회차, 내일 0시대에 시작하는데 여유 시간이 오늘 밤으로 당겨진 회차를 봅니다. */
+function event_open_occurrence(event_item, now, before_min, after_min) {
+	var start = parse_hm_text(event_item.time);
+	if (start === null) return null;
+	var end = parse_hm_text(event_item.end_time);
+	if (end === null) end = start + 120;
+	else if (end < start) end += 1440;
+	var minutes = now.getHours() * 60 + now.getMinutes();
+	var days = [0, 1, -1];
+	for (var i = 0; i < days.length; i++) {
+		var day = local_midnight(now);
+		day.setDate(day.getDate() - days[i]);
+		if (!event_occurs_on(event_item, day)) continue;
+		var at = minutes + days[i] * 1440;
+		if (at >= start - before_min && at <= end + after_min) return day;
+	}
+	return null;
+}
+
+/* 다음 회차 시작 시각(Date). 14일 안에 없으면 null */
+function event_next_start(event_item, now) {
+	var start = parse_hm_text(event_item.time);
+	if (start === null) return null;
+	for (var i = 0; i < 15; i++) {
+		var day = local_midnight(now);
+		day.setDate(day.getDate() + i);
+		if (!event_occurs_on(event_item, day)) continue;
+		var at = new Date(day.getTime());
+		at.setMinutes(start);
+		if (at > now) return at;
+	}
+	return null;
+}
+
+/* "22:00~다음 날 01:00" 처럼 시간 범위를 글자로 */
+function describe_event_time(event_item) {
+	if (!event_item.time) return "";
+	if (!event_item.end_time) return event_item.time;
+	return event_item.time + "~" + (event_crosses_midnight(event_item) ? "다음 날 " : "") + event_item.end_time;
+}
+
+/* 회차 키: "<행사 id>@2026-12-14" (새벽 출석도 시작한 날짜로) */
+function occurrence_key(event_id, day) {
+	return event_id + "@" + day.getFullYear() + "-" + String(day.getMonth() + 1).padStart(2, "0") + "-" + String(day.getDate()).padStart(2, "0");
+}
+
+/* 인쇄용 장소 QR에 담는 값: 휴대폰 기본 카메라로 찍어도 바로 장소 출석 화면이 열리는 주소.
+   장소 이름이나 개인정보는 담지 않고 장소 id만 담습니다. */
+function place_checkin_url(place_id) {
+	return new URL("place_checkin.html?place=" + encodeURIComponent(place_id), location.href).href;
 }
 
 /* 개인정보 가리기 수준(features.js의 masking 옵션과 같은 저장값):
@@ -1217,6 +1965,15 @@ function format_cheonryeok(date, options) {
 	return options && options.with_year === false ? "천력 " + month : "천력 " + value.year + "년 " + month;
 }
 
+/* 달 제목 아래 짧은 천력 범위: "천력 10.23~11.23" (윤달은 "윤6.1"). 두 줄로 꺾이지 않게 연도·"월"·"일" 글자를 뺍니다. 계산할 수 없으면 빈 글자 */
+function format_cheonryeok_range(first_date, last_date) {
+	var first = to_cheonryeok(first_date);
+	var last = to_cheonryeok(last_date);
+	if (!first || !last) return "";
+	function short_date(value) { return (value.leap ? "윤" : "") + value.month + "." + value.day; }
+	return "천력 " + short_date(first) + "~" + short_date(last);
+}
+
 /* ---------- 환영 음성 (원본 lib/speech.ts) ----------
    언어별 음성으로 말합니다. 지원하지 않는 브라우저에서는 조용히 넘어갑니다. */
 function speak_text(text, language) {
@@ -1258,26 +2015,160 @@ var blessing_none = "미축복";
 var blessing_peace = "평화대사";
 var blessing_guest = "아직 식구 아님";
 var blessing_unnamed = "축복가정";
-var blessing_history = [
-	["36가정", 1961], ["72가정", 1962], ["124가정", 1963], ["430가정", 1968],
-	["777가정", 1970], ["1800가정", 1975], ["6000가정", 1982], ["6500가정", 1988],
-	["3만쌍", 1992], ["36만쌍", 1995], ["360만쌍", 1997], ["3600만쌍", 1998]
+/* 축복 목록 (2026-12-20 2차): 교회 자료 「축복식 연력」 표를 그대로 옮겼습니다.
+   이름과 날짜는 표의 표기를 따릅니다. 근거: docs/blessing_timeline.md
+   - 새 축복은 이 목록 끝에 ["이름", "YYYY.MM.DD"] 한 줄을 더하면 됩니다.
+   - 저장값(= 보이는 이름)은 언어와 상관없이 "이름 (날짜)" 한국어 그대로입니다. */
+/* ---------------------------------------------------------------
+   출석 도장 그림 목록 (식구 도장 고르기·관리자 도장 공통)
+   모두 가정연합·천일국 로고입니다. 첫째 "logo"가 기본 도장입니다.
+   그림을 바꿀 때는 이 목록 한 곳만 고칩니다.
+   --------------------------------------------------------------- */
+var stamp_logo_catalog = [
+	{ id: "logo", name: "천원궁 천승대교회", src: "img/logo_church.png" },
+	{ id: "cheonilguk", name: "천일국", src: "img/stamps/cheonilguk.png" },
+	{ id: "ffwpu", name: "가정연합", src: "img/stamps/ffwpu.svg" },
+	{ id: "ffwpu_purple", name: "가정연합 보라", src: "img/stamps/ffwpu_purple.png" },
+	{ id: "ffwpu_gold_purple", name: "가정연합 금·보라", src: "img/stamps/ffwpu_gold_purple.png" },
+	{ id: "ffwpu_gold", name: "가정연합 금색", src: "img/stamps/ffwpu_gold.png" },
+	{ id: "ffwpu_gold_blue", name: "가정연합 금·파랑", src: "img/stamps/ffwpu_gold_blue.png" },
+	{ id: "ffwpu_blue", name: "가정연합 파랑", src: "img/stamps/ffwpu_blue.png" },
+	{ id: "ffwpu_green", name: "가정연합 초록", src: "img/stamps/ffwpu_green.svg" },
+	{ id: "ffwpu_contrast", name: "가정연합 고대비", src: "img/stamps/ffwpu_contrast.png" }
+];
+
+/* 예전에 저장된 모양 도장(seal·sun·heart·star·dove)을 로고로 이어 줍니다. */
+var stamp_legacy_shapes = {
+	seal: "ffwpu", sun: "ffwpu_gold", heart: "ffwpu_purple", star: "cheonilguk", dove: "ffwpu_blue"
+};
+
+function stamp_logo_of(id) {
+	var key = stamp_legacy_shapes[id] || id;
+	for (var i = 0; i < stamp_logo_catalog.length; i++) {
+		if (stamp_logo_catalog[i].id === key) return stamp_logo_catalog[i];
+	}
+	return stamp_logo_catalog[0];
+}
+
+var blessing_timeline = [
+	["3가정", "1960.04.16"],
+	["36가정", "1961.05.15"],
+	["72가정", "1962.06.04"],
+	["기성26가정", "1963.02.08"],
+	["독신41명 축복식", "1963.03.28"],
+	["124가정", "1963.07.24"],
+	["430가정", "1968.02.22"],
+	["43가정 워싱턴(2.28)·에쎈(3.28)·도쿄(5.1)", "1969.02.28"],
+	["777가정", "1970.10.21"],
+	["1,800가정", "1975.02.28"],
+	["74가정", "1977.02.21"],
+	["118가정", "1978.05.21"],
+	["2075가정", "1982.07.01"],
+	["6,000가정", "1982.10.14"],
+	["축복가정2세 제1회(36가정)", "1986.04.12"],
+	["6,500가정", "1988.10.30"],
+	["축복2세72가정", "1989.01.11"],
+	["1275가정", "1989.01.12"],
+	["1200 세계기성가정", "1992.04.10"],
+	["30,000가정(2세200가정)", "1992.08.25"],
+	["360,000가정(2세300가정)", "1995.08.25"],
+	["39,600,000가정(2세400가정)", "1997.11.29"],
+	["3억6천만(1차)", "1998.06.13"],
+	["3억6천만(2차)", "1999.02.07"],
+	["4억쌍(1차)", "2000.02.13"],
+	["4억쌍(2차)", "2001.01.27"],
+	["4억쌍(3차)", "2002.02.16"],
+	["144,000 성직자 축복식", "2002.04.27"],
+	["180만쌍 초종교초국가", "2002.07.03"],
+	["2천100만쌍 초종교 성직자", "2002.09.14"],
+	["초종교 국제축복식 종교간 화해 선포식", "2002.12.07"],
+	["4억쌍(4차)", "2003.07.13"],
+	["4억쌍(5차)", "2004.07.26"],
+	["2004년 특별축복결혼식", "2004.12.26"],
+	["2005년 특별축복결혼식", "2005.02.09"],
+	["4억쌍(6차)", "2005.08.01"],
+	["세계평화국제합동 교차축복식", "2005.12.29"],
+	["평화세계 실현을 위한 태평성대 평화 교차·교체 축복결혼식(1차)", "2007.02.22"],
+	["평화세계 실현을 위한 태평성대 평화 교차·교체 축복결혼식(2차)", "2007.07.05"],
+	["태평성대 신문명 평화 축복결혼식(1차)", "2008.07.06"],
+	["태평성대 신문명 평화 축복결혼식(2차)", "2008.10.12"],
+	["참부모님 구순기념 2009 태평성대 신문명 평화 축복결혼식", "2009.01.31"],
+	["10.14 참부모님 천주 축복식", "2009.10.14"],
+	["11.16 2세 축복식", "2009.11.16"],
+	["1.4 참부모님 천주 축복식", "2010.02.17"],
+	["천지인참부모 정착완료 10.14축복식", "2010.10.10"],
+	["천지인참부모승리해방완성 개문시대 축복식", "2012.03.24"],
+	["2013 천지인참부모 천주 축복식", "2013.02.17"],
+	["2014 천지인참부모 천주 축복식", "2014.02.12"],
+	["2015 천지인참부모 천주 축복식", "2015.03.03"],
+	["2016 천지인참부모 천주 축복식", "2016.02.20"],
+	["2017 천지인참부모 효정 천주 축복식", "2017.09.07"],
+	["2018 천지인참부모 효정 천주 축복식", "2018.08.27"],
+	["2020 천지인참부모 효정 천주 축복식", "2020.02.07"],
+	["2020 천지인참부모 효정 천주 축복식", "2020.10.09"],
+	["2021 천지인참부모 효정 천주 축복축제", "2021.04.25"],
+	["2022 천지인참부모 효정 천주 축복축제", "2022.04.16"],
+	["2023 천지인참부모 효정 천주축복축제", "2023.05.07"],
+	["2024 신탑건 특별축복식", "2024.02.15"],
+	["2024 천지인참부모 효정 천주축복식", "2024.04.24"],
+	["2025 천지인참부모 효정 천주축복식", "2025.04.12"]
 ];
 var blessing_min_age = 19;
 var blessing_span_years = 25;
 
-/* 축복 목록: 역대 축복 + 1999년부터 올해까지 천주축복.
+function blessing_label(item) {
+	return item[0] + " (" + item[1] + ")";
+}
+
+/* 축복 해: 끝의 "(YYYY.MM.DD)"에서 읽습니다. 이름 속 숫자("2075가정")와 헷갈리지 않게
+   괄호 날짜를 먼저 보고, 없으면(예전 값 "2025 천주축복") 이름에서 찾습니다. */
+function blessing_year_of(value) {
+	var text = String(value || "");
+	var dated = /\(((?:19|20)\d{2})(?:\.\d{2}\.\d{2})?\)\s*$/.exec(text);
+	if (dated) return Number(dated[1]);
+	var match = /(?:^|\D)((?:19|20)\d{2})(?!\d)/.exec(text);
+	return match ? Number(match[1]) : null;
+}
+
+function blessing_label_on(date) {
+	for (var i = 0; i < blessing_timeline.length; i++) {
+		if (blessing_timeline[i][1] === date) return blessing_label(blessing_timeline[i]);
+	}
+	return "";
+}
+
+/* 예전 저장값을 새 이름으로 바꿉니다. 못 찾으면 그대로 돌려줍니다. */
+var blessing_legacy_dates = {
+	"36가정 (1961)": "1961.05.15", "72가정 (1962)": "1962.06.04", "124가정 (1963)": "1963.07.24",
+	"430가정 (1968)": "1968.02.22", "777가정 (1970)": "1970.10.21", "1800가정 (1975)": "1975.02.28",
+	"6000가정 (1982)": "1982.10.14", "6500가정 (1988)": "1988.10.30", "3만쌍 (1992)": "1992.08.25",
+	"36만쌍 (1995)": "1995.08.25", "360만쌍 (1997)": "1997.11.29", "3600만쌍 (1998)": "1997.11.29"
+};
+function blessing_canonical(value) {
+	var v = String(value || "").trim();
+	if (!v) return v;
+	if (blessing_legacy_dates[v]) return blessing_label_on(blessing_legacy_dates[v]) || v;
+	// "2025 천주축복": 그해 천주 축복식이 하나면 그것으로
+	if (/^\d{4} 천주축복$/.test(v)) {
+		var year = v.slice(0, 4);
+		var same_year = blessing_timeline.filter(function (item) {
+			return item[1].slice(0, 4) === year && item[0].indexOf("천주") !== -1;
+		});
+		if (same_year.length === 1) return blessing_label(same_year[0]);
+	}
+	return v;
+}
+
+/* 축복 목록: 오래된 축복부터.
    태어난 해를 주면 19살이 되는 해부터 25년 동안의 축복만 보입니다. */
 function blessing_options(birth_year) {
-	var list = blessing_history.map(function (item) { return item[0] + " (" + item[1] + ")"; });
-	var this_year = new Date().getFullYear();
-	for (var year = 1999; year <= this_year; year++) list.push(year + " 천주축복");
+	var list = blessing_timeline.map(blessing_label);
 	if (!birth_year) return list;
+	var this_year = new Date().getFullYear();
 	var first = birth_year + blessing_min_age;
 	var last = Math.min(first + blessing_span_years - 1, this_year);
 	return list.filter(function (value) {
-		var match = /(?:^|\D)((?:19|20)\d{2})(?!\d)/.exec(value);
-		var value_year = match ? Number(match[1]) : null;
+		var value_year = blessing_year_of(value);
 		return value_year === null || (value_year >= first && value_year <= last);
 	});
 }
@@ -1304,9 +2195,10 @@ function format_group_label(group, zone) {
 /* 방문자 객체에서 축복·구역 값을 읽습니다(새 필드와 profile_data 양쪽). */
 function visitor_profile_value(visitor, key) {
 	if (!visitor) return "";
-	if (visitor[key]) return visitor[key];
-	if (visitor.profile_data && visitor.profile_data[key]) return visitor.profile_data[key];
-	return "";
+	var value = visitor[key] || (visitor.profile_data && visitor.profile_data[key]) || "";
+	// 축복은 예전 저장값("36만쌍 (1995)" 등)도 새 목록 이름으로 보여 줍니다.
+	if (key === "f_blessing" && value) return blessing_canonical(value);
+	return value;
 }
 
 /* ---------- 생체인증 WebAuthn 자리 (원본 lib/biometric.ts) ----------
@@ -1421,6 +2313,77 @@ function unregister_biometric(visitor_id) {
 
 apply_prefs(load_prefs());
 
+/* 테마가 '시스템'일 때 화면을 연 채로 기기 다크 모드가 바뀌면 data-theme 도 따라 바꿉니다. */
+// 큰 정사각 영역(식구님 앱의 QR, 스캐너 앱의 카메라) -----------------------------
+// 스캔이 잘 되도록 헤더 바로 아래에서 화면에 꽉 차는 가장 큰 정사각형으로 맞춥니다(애플 여백 기준보다 우선).
+// 크기 = min(담는 칸의 안쪽 너비, 화면 높이에서 위쪽 헤더와 아래 탭 바를 뺀 높이).
+// 두 앱이 같은 계산을 쓰므로 같은 화면에서는 QR과 카메라가 같은 크기가 됩니다.
+// 결과는 --hero_size(px)로 넣고, 모양은 css/apple.css 의 '큰 정사각 영역'에서 바꿉니다.
+var hero_square_gap = 12;     // 아래 고정 요소와 띄울 간격(px)
+var hero_square_min = 160;    // 아주 낮은 화면에서도 이보다 작게 만들지 않습니다(px, 10rem)
+
+// 아래에 고정된 탭 바(iPhone)가 있으면 그 위까지만 씁니다.
+// iPhone 가로의 앱 바꾸기 버튼은 탭 바와 같은 줄에 있어 탭 바 기준이면 충분합니다.
+function hero_bottom_limit() {
+	var bottom = window.innerHeight;
+	var nav = document.querySelector(".menu_nav");
+	if (nav && getComputedStyle(nav).position === "fixed") {
+		bottom = Math.min(bottom, nav.getBoundingClientRect().top);
+	}
+	return bottom;
+}
+
+// --hero_reserve 값(rem 또는 px)을 px로 바꿉니다. 글자 크기 설정을 따르도록 rem 을 씁니다.
+function hero_reserve_px() {
+	var raw = getComputedStyle(document.documentElement).getPropertyValue("--hero_reserve").trim();
+	var number = parseFloat(raw);
+	if (!number) return 0;
+	if (/rem$/.test(raw)) return number * parseFloat(getComputedStyle(document.documentElement).fontSize);
+	return number;
+}
+
+function fit_hero_square() {
+	var hero = document.querySelector("[data-hero-square]");
+	if (!hero || !hero.parentElement) return;
+	var box = hero.parentElement;
+	var box_style = getComputedStyle(box);
+	var width = box.clientWidth - parseFloat(box_style.paddingLeft) - parseFloat(box_style.paddingRight);
+	// 문서 맨 위 기준 위치(스크롤과 무관): 처음 화면을 열었을 때 보이는 크기로 계산합니다.
+	var hero_top = hero.getBoundingClientRect().top + window.scrollY;
+	// 넓은 화면은 정사각형 아래에 이름 카드가 함께 보이도록 --hero_reserve 만큼 남깁니다(css/apple.css).
+	var height = hero_bottom_limit() - hero_top - hero_square_gap - hero_reserve_px();
+	var size = Math.min(width, height);
+	document.documentElement.style.setProperty("--hero_size", Math.max(hero_square_min, Math.floor(size)) + "px");
+}
+
+(function watch_hero_square() {
+	if (!document.querySelector("[data-hero-square]")) return;
+	var pending = 0;
+	function schedule() {
+		if (pending) return;
+		pending = requestAnimationFrame(function () { pending = 0; fit_hero_square(); });
+	}
+	schedule();
+	window.addEventListener("resize", schedule);
+	window.addEventListener("orientationchange", schedule);
+	window.addEventListener("load", schedule);
+	if (window.visualViewport) window.visualViewport.addEventListener("resize", schedule);
+	// 글자 크기·언어를 바꾸면 헤더 높이가 달라지므로 헤더 크기 변화도 지켜봅니다.
+	var header = document.querySelector(".app_header");
+	if (header && window.ResizeObserver) new ResizeObserver(schedule).observe(header);
+})();
+
+(function watch_system_theme() {
+	if (!window.matchMedia) return;
+	var media = window.matchMedia("(prefers-color-scheme: dark)");
+	var on_change = function () {
+		if (load_prefs().theme !== "system") return;
+		document.documentElement.setAttribute("data-theme", media.matches ? "dark" : "light");
+	};
+	if (media.addEventListener) media.addEventListener("change", on_change);
+	else if (media.addListener) media.addListener(on_change);
+})();
+
 /* 실행 시 QR 바로 보기: 첫 화면을 열면 한 번만 내 출석 QR로 바로 이동합니다.
    같은 세션에서 메뉴로 첫 화면에 돌아오면 다시 이동하지 않습니다.
    ?home=1 로 열면 이동하지 않습니다. */
@@ -1428,6 +2391,13 @@ apply_prefs(load_prefs());
 	if (!document.body || document.body.getAttribute("data-current-page") !== "home") return;
 	if (!load_prefs().auto_open_pass) return;
 	if (/[?&]home=1\b/.test(location.search)) return;
+	// 실제 앱처럼, 이 기기에서 등록(또는 내 QR 찾기)을 마친 경우에만 바로 QR로 갑니다.
+	// 처음 연 사람에게는 첫 실행 화면(등록·찾기)이 보입니다.
+	try {
+		if (!localStorage.getItem("my_pass_id")) return;
+	} catch (error) {
+		return;
+	}
 	try {
 		if (sessionStorage.getItem("ffwpu_auto_open_done")) return;
 		sessionStorage.setItem("ffwpu_auto_open_done", "1");
@@ -1457,16 +2427,244 @@ apply_prefs(load_prefs());
 		});
 })();
 
-/* 관리자가 저장한 테마 색상 하나를 읽어 전체 UI에 반영합니다.
-   밝기 단계는 CSS color-mix가 자동 계산합니다. 기본값은 --csw_purple입니다. */
-(function apply_saved_theme_color() {
+/* ---------- 테마 색 (관리자 → 로고·테마) ----------
+   관리자가 고른 색을 앱 전체에 그대로 씁니다(--csw_purple / --apple_brand / --qr_theme_base).
+   - 아이콘·스위치·선택 테두리처럼 3:1이 기준인 곳: 고른 색 그대로. 바탕과 3:1이 안 되는 경우에만
+     그 모드에서 가장 조금 어둡게(라이트)·밝게(다크) 맞춥니다.
+   - 글자·흰 글자 버튼처럼 7:1이 기준인 곳: CSS가 --theme_tone에서 섞어 만듭니다. --theme_tone은
+     고른 색과 색조·채도는 같고 밝기만 기본색(#B03A9D, 상대 휘도 0.1466)과 같은 숨은 기준색이라,
+     어떤 색을 골라도 대비 비율이 그대로 지켜집니다.
+   저장 위치: localStorage "<storage_key>_theme_hex" 하나(모든 화면·앱이 같이 읽음). 서버 연결 시 기관 정보(theme_hex)와 맞춥니다. */
+var theme_default_hex = "#B03A9D";
+var theme_reference_luminance = 0.1466;
+var theme_storage_suffix = "_theme_hex";
+/* 기본 테마 색 7개: 관리자가 테마 색 목록을 정하지 않았을 때 쓰는 처음 목록입니다(theme_palette_list). */
+/* 고를 수 있는 기관 색(가정연합과 유관기관). 단순한 색 이름(보라·남색…)만 있는 색은 두지 않습니다.
+ * 값은 /root/colors.css의 같은 이름 변수와 맞춥니다. 화면에는 대비(3:1·7:1)를 맞춘 색으로 자동 조정해 씁니다. */
+var theme_color_presets = [
+	{ key: "theme_name_ffwpugreen", hex: "#036457" },    /* --ffwpu_green 가정연합 그린 */
+	{ key: "theme_name_hjblue", hex: "#006CBA" },        /* --hj_point_color HJ 포인트 색 */
+	{ key: "theme_name_sunmoonred", hex: "#D31945" },    /* --sunmoon_red 선문대학교 */
+	{ key: "theme_name_sunmoongreen", hex: "#006A79" }   /* --sunmoon_green 선문대학교 */
+];
+/* 예전 기본 목록(색 이름뿐인 7색)의 이름 키: 저장된 목록에 남아 있어도 후보에서 뺍니다. */
+var theme_retired_name_keys = ["theme_name_purple", "theme_name_navy", "theme_name_teal", "theme_name_green", "theme_name_brown", "theme_name_plum", "theme_name_black"];
+
+function theme_hex_to_rgb(hex) {
+	var value = parseInt(hex.slice(1), 16);
+	return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
+}
+function theme_rgb_to_hex(rgb) {
+	return "#" + rgb.map(function (part) { return Math.round(part).toString(16).padStart(2, "0"); }).join("").toUpperCase();
+}
+function theme_relative_luminance(rgb) {
+	var lin = rgb.map(function (part) { var v = part / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+	return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+}
+function theme_rgb_to_hsl(rgb) {
+	var r = rgb[0] / 255, g = rgb[1] / 255, b = rgb[2] / 255;
+	var max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, h = 0, s = 0;
+	if (max !== min) {
+		var d = max - min;
+		s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+		h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+		h /= 6;
+	}
+	return [h, s, l];
+}
+function theme_hsl_to_rgb(hsl) {
+	var h = hsl[0], s = hsl[1], l = hsl[2];
+	if (s === 0) return [l * 255, l * 255, l * 255];
+	function hue(p, q, t) { if (t < 0) t += 1; if (t > 1) t -= 1; if (t < 1 / 6) return p + (q - p) * 6 * t; if (t < 1 / 2) return q; if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6; return p; }
+	var q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+	return [hue(p, q, h + 1 / 3) * 255, hue(p, q, h) * 255, hue(p, q, h - 1 / 3) * 255];
+}
+function theme_contrast(rgb_a, rgb_b) {
+	var a = theme_relative_luminance(rgb_a), b = theme_relative_luminance(rgb_b);
+	return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+function theme_valid_hex(hex) {
+	return /^#[0-9A-Fa-f]{6}$/.test(hex || "");
+}
+/* 색조·채도는 두고 밝기(L)만 이분 탐색해 기준 휘도에 맞춘 숨은 기준색(대비 계산용) */
+function theme_tone_from_hex(hex) {
+	if (!theme_valid_hex(hex)) return theme_default_hex;
+	var hsl = theme_rgb_to_hsl(theme_hex_to_rgb(hex));
+	var low = 0, high = 1;
+	for (var step = 0; step < 24; step++) {
+		var middle = (low + high) / 2;
+		if (theme_relative_luminance(theme_hsl_to_rgb([hsl[0], hsl[1], middle])) < theme_reference_luminance) low = middle; else high = middle;
+	}
+	return theme_rgb_to_hex(theme_hsl_to_rgb([hsl[0], hsl[1], (low + high) / 2]));
+}
+/* 고른 색이 바탕들과 3:1이 안 되면 검정(라이트)·흰색(다크)을 조금씩 섞어 처음으로 3:1이 되는 색 */
+function theme_mark_for(hex, backgrounds, toward) {
+	var rgb = theme_hex_to_rgb(hex);
+	var target = toward === "white" ? [255, 255, 255] : [0, 0, 0];
+	for (var percent = 0; percent <= 100; percent += 1) {
+		var mixed = rgb.map(function (part, index) { return part + (target[index] - part) * percent / 100; });
+		var ok = backgrounds.every(function (bg) { return theme_contrast(mixed, theme_hex_to_rgb(bg)) >= 3; });
+		if (ok) return theme_rgb_to_hex(mixed);
+	}
+	return toward === "white" ? "#FFFFFF" : "#000000";
+}
+function theme_icon_url(svg) {
+	return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+}
+/* 화면에 쓰는 테마 색 묶음: 표시색(라이트·다크)과 숨은 기준색 */
+function theme_palette(hex) {
+	var chosen = theme_valid_hex(hex) ? hex.toUpperCase() : theme_default_hex;
+	return {
+		chosen: chosen,
+		light: theme_mark_for(chosen, ["#FFFFFF", "#F2F2F7"], "black"),
+		dark: theme_mark_for(chosen, ["#1C1C1E"], "white"),
+		tone: theme_tone_from_hex(chosen),
+		/* 흰 글자(버튼)·회색 바탕(강조 글자) 모두 7:1이면 채움에도 고른 색을 그대로 씁니다. */
+		fill: theme_contrast(theme_hex_to_rgb(chosen), [255, 255, 255]) >= 7
+			&& theme_contrast(theme_hex_to_rgb(chosen), theme_hex_to_rgb("#F2F2F7")) >= 7 ? chosen : ""
+	};
+}
+function apply_theme_color(hex) {
+	var palette = theme_palette(hex);
+	var root = document.documentElement.style;
+	var names = ["--csw_purple", "--apple_brand", "--qr_theme_base", "--theme_tone", "--theme_fill", "--theme_icon_select", "--theme_icon_search"];
+	if (palette.chosen === theme_default_hex) {
+		names.forEach(function (name) { root.removeProperty(name); });
+		return palette;
+	}
+	var display = "light-dark(" + palette.light + ", " + palette.dark + ")";
+	root.setProperty("--csw_purple", display);
+	root.setProperty("--apple_brand", display);
+	root.setProperty("--qr_theme_base", display);
+	root.setProperty("--theme_tone", palette.tone);
+	if (palette.fill) root.setProperty("--theme_fill", palette.fill); else root.removeProperty("--theme_fill");
+	root.setProperty("--theme_icon_select", theme_icon_url("<svg xmlns='http://www.w3.org/2000/svg' width='12' height='18' viewBox='0 0 12 18'><path d='M2 7l4-4 4 4M2 11l4 4 4-4' fill='none' stroke='" + palette.light + "' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>"));
+	root.setProperty("--theme_icon_search", theme_icon_url("<svg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24'><circle cx='10.5' cy='10.5' r='6.5' fill='none' stroke='" + palette.light + "' stroke-width='2.4'/><path d='M15.5 15.5 21 21' stroke='" + palette.light + "' stroke-width='2.4' stroke-linecap='round'/></svg>"));
+	return palette;
+}
+/* 식구님이 이 기기에서 직접 고른 테마 색(설정 › 화면 › 테마 색). 없으면 "". 교회 색보다 우선합니다. */
+var theme_user_suffix = "_theme_hex_user";
+function user_theme_hex() {
 	try {
-		var raw = localStorage.getItem(app_config.storage_key + "_admin_aux_v1");
-		if (!raw) return;
-		var aux = JSON.parse(raw);
-		var hex = aux && aux.branding && aux.branding.theme_hex;
-		if (/^#[0-9A-Fa-f]{6}$/.test(hex || "")) {
-			document.documentElement.style.setProperty("--qr_theme_base", hex.toUpperCase());
+		var own = localStorage.getItem(app_config.storage_key + theme_user_suffix);
+		return theme_valid_hex(own) ? own.toUpperCase() : "";
+	} catch (error) { return ""; }
+}
+function save_user_theme_hex(hex) {
+	try {
+		if (theme_valid_hex(hex)) localStorage.setItem(app_config.storage_key + theme_user_suffix, hex.toUpperCase());
+		else localStorage.removeItem(app_config.storage_key + theme_user_suffix);
+	} catch (error) {}
+	apply_theme_color(saved_theme_hex());
+}
+/* 교회가 정한 테마 색: 공용 키 → (예전 저장값) 관리자 보조 저장소 순서로 찾습니다. */
+function church_theme_hex() {
+	try {
+		var hex = localStorage.getItem(app_config.storage_key + theme_storage_suffix);
+		if (theme_valid_hex(hex)) return hex.toUpperCase();
+		var aux = JSON.parse(localStorage.getItem(app_config.storage_key + "_admin_aux_v1") || "null");
+		if (aux && aux.branding && theme_valid_hex(aux.branding.theme_hex)) return aux.branding.theme_hex.toUpperCase();
+	} catch (error) { /* 저장값이 깨져 있으면 기본색 */ }
+	return theme_default_hex;
+}
+/* 화면에 실제로 쓰는 테마 색: 이 기기에서 고른 색 → 교회 색 */
+function saved_theme_hex() {
+	return user_theme_hex() || church_theme_hex();
+}
+/* 교회 색 저장(관리자 → 로고·테마, 서버 기관 정보). 식구님이 고른 색이 있으면 화면은 그 색을 유지합니다. */
+function save_theme_hex(hex) {
+	var value = theme_valid_hex(hex) ? hex.toUpperCase() : theme_default_hex;
+	try { localStorage.setItem(app_config.storage_key + theme_storage_suffix, value); } catch (error) {}
+	apply_theme_color(saved_theme_hex());
+	return value;
+}
+/* ---------- 테마 색 목록: 관리자가 추가·수정·삭제하고, 식구님 설정 › 테마 색이 고르는 후보 ----------
+   항목: { id, name, hex, name_key? } (name_key가 있으면 언어별 이름, 관리자가 이름을 고치면 name만 씀)
+   저장 위치: localStorage "<storage_key>_theme_palette". 서버 연결 시 기관 정보(theme_palette)와 맞춥니다.
+   저장값이 없거나 비어 있으면 기본 기관 색(theme_color_presets)을 씁니다. */
+var theme_palette_suffix = "_theme_palette";
+var theme_palette_max = 12;
+var theme_palette_name_max = 20;
+function default_theme_palette() {
+	return theme_color_presets.map(function (preset) {
+		return { id: preset.key.replace("theme_name_", ""), name: "", name_key: preset.key, hex: preset.hex };
+	});
+}
+/* 깨졌거나 규칙(최대 12개·#RRGGBB·같은 색 중복 금지·이름 필수)에 맞지 않는 항목은 버립니다. */
+function clean_theme_palette(list) {
+	if (!Array.isArray(list)) return [];
+	var seen = {};
+	var result = [];
+	list.forEach(function (item) {
+		if (!item || result.length >= theme_palette_max || !theme_valid_hex(item.hex)) return;
+		var hex = String(item.hex).toUpperCase();
+		if (seen[hex]) return;
+		var name = String(item.name || "").trim().slice(0, theme_palette_name_max);
+		var name_key = /^theme_name_[a-z]{1,20}$/.test(item.name_key || "") ? item.name_key : "";
+		if (!name && theme_retired_name_keys.indexOf(name_key) !== -1) return;
+		if (!name && !name_key) return;
+		seen[hex] = true;
+		var id = /^[a-z0-9_-]{1,40}$/.test(item.id || "") ? item.id : "color_" + hex.slice(1).toLowerCase();
+		var cleaned = { id: id, name: name, hex: hex };
+		if (name_key) cleaned.name_key = name_key;
+		result.push(cleaned);
+	});
+	return result;
+}
+function theme_palette_list() {
+	try {
+		var saved = clean_theme_palette(JSON.parse(localStorage.getItem(app_config.storage_key + theme_palette_suffix) || "null"));
+		if (saved.length) return saved;
+	} catch (error) { /* 저장값이 깨져 있으면 기본 목록 */ }
+	return default_theme_palette();
+}
+/* 비운 목록을 저장하면 기본 기관 색으로 돌아갑니다. 저장한(정리된) 목록을 돌려줍니다. */
+function save_theme_palette(list) {
+	var cleaned = clean_theme_palette(list);
+	try {
+		if (cleaned.length) localStorage.setItem(app_config.storage_key + theme_palette_suffix, JSON.stringify(cleaned));
+		else localStorage.removeItem(app_config.storage_key + theme_palette_suffix);
+	} catch (error) {}
+	return cleaned.length ? cleaned : default_theme_palette();
+}
+/* 화면에 보일 색 이름: 관리자가 정한 이름 → 언어별 기본 이름 */
+function theme_palette_label(item) {
+	if (item.name) return item.name;
+	return item.name_key && typeof t === "function" ? t(item.name_key) : item.hex;
+}
+(function apply_saved_theme_color() {
+	apply_theme_color(saved_theme_hex());
+	/* 다른 탭(예: 관리자 화면)에서 테마를 바꾸면 열려 있는 화면도 바로 바뀝니다. */
+	window.addEventListener("storage", function (event) {
+		if (event.key === app_config.storage_key + theme_storage_suffix || event.key === app_config.storage_key + theme_user_suffix) apply_theme_color(saved_theme_hex());
+	});
+})();
+
+/* ---------- 상태 문구 알림: 눌러서(Esc) 닫기 · 일반 문구는 10초 뒤 자동 닫기 ----------
+   .status_line은 화면 아래 알림으로 뜹니다(css/apple.css). 오류(data-status_kind="error")는 직접 닫을 때까지 남습니다.
+   알림은 한 줄 자리뿐이라 같은 문구가 여러 번 와도 늘어나지 않고, 문구가 바뀌면 그 자리에서 바뀝니다. */
+(function () {
+	var hide_delay_ms = 10000;
+	function watch_status_line(node) {
+		var timer = 0;
+		function hide() { node.setAttribute("data-toast_hidden", ""); }
+		function show_again() {
+			window.clearTimeout(timer);
+			if (!node.textContent) return;
+			node.removeAttribute("data-toast_hidden");
+			if (node.getAttribute("data-status_kind") !== "error") timer = window.setTimeout(hide, hide_delay_ms);
 		}
-	} catch (error) { /* 저장값이 깨져 있으면 기본 브랜드 컬러를 씁니다. */ }
+		new MutationObserver(show_again).observe(node, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ["data-status_kind"] });
+		node.addEventListener("status_refresh", show_again);
+		node.addEventListener("click", hide);
+		document.addEventListener("keydown", function (event) { if (event.key === "Escape" && node.textContent) hide(); });
+		node.setAttribute("title", "누르면 닫힙니다");
+		show_again();
+	}
+	function start() {
+		var nodes = document.querySelectorAll(".status_line");
+		for (var i = 0; i < nodes.length; i++) watch_status_line(nodes[i]);
+	}
+	if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+	else start();
 })();

@@ -1,0 +1,24 @@
+			<section id="family_section" data-admin-group="roster" aria-labelledby="family_title">
+				<h2 id="family_title">가족 묶기 관리</h2>
+				<p class="admin_hint">출석은 한 분씩 따로 기록됩니다. 가족으로 묶으면 명단에서 같은 가정으로 함께 볼 수 있습니다.</p>
+				<div class="admin_card">
+					<div class="filter_grid">
+						<div class="field"><label for="family_base_visitor">기준 식구</label><select id="family_base_visitor"></select></div>
+						<div class="field"><label for="family_name_input">가정명</label><input id="family_name_input" autocomplete="off" placeholder="예: 김민준 가정"></div>
+						<div class="field"><label for="family_relation">기준 식구의 가족 관계</label>
+							<select id="family_relation">
+								<option value="">정하지 않음</option><option value="가장">가장</option><option value="배우자">배우자</option>
+								<option value="아들">아들</option><option value="딸">딸</option><option value="부모">부모</option>
+								<option value="형제자매">형제자매</option><option value="믿음의 부모">믿음의 부모</option>
+								<option value="믿음의 자녀">믿음의 자녀</option><option value="기타">기타</option>
+							</select>
+						</div>
+						<div class="field"><label for="family_search">가족으로 묶을 분 이름 검색</label><input id="family_search" type="search" autocomplete="off" placeholder="예: 김민준"></div>
+					</div>
+					<div class="inline_button_row"><button type="button" class="primary_button" id="family_save_button">가정명·관계 저장하기</button></div>
+					<h3>지금 묶인 가족</h3>
+					<ul class="admin_list" id="family_member_list"></ul>
+					<h3>검색 결과</h3>
+					<ul class="admin_list" id="family_candidate_list" aria-label="가족으로 묶을 분 검색 결과"></ul>
+				</div>
+			</section>

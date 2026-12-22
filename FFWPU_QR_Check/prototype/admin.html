@@ -2,23 +2,45 @@
 <html lang="ko">
 	<head>
 		<meta charset="utf-8">
+		<!-- 보안 정책(CSP): eval·인라인 스크립트·외부 스크립트를 막고, 필요한 출처(서버 API, Google 로그인, 글꼴 CDN)만 허용합니다.
+		     출처를 추가하면 모든 화면에서 같이 바꿔야 합니다. -->
+		<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://accounts.google.com/gsi/style; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob: https://grape4842.github.io https://*.googleusercontent.com; connect-src 'self' https://ffwpu-qr-check-api.grape4842.workers.dev wss://ffwpu-qr-check-api.grape4842.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<!-- 삼성 인터넷·Chrome 강제 다크: 이 화면은 밝은·어두운 모양을 직접 지원하므로 브라우저가 색을 뒤집지 않게 알립니다. -->
+		<meta name="color-scheme" content="light dark">
+		<!-- 관리자·현장 화면은 검색엔진에 나오지 않게 합니다. -->
+		<meta name="robots" content="noindex, nofollow">
+		<!-- iOS: 홈 화면에 추가하면 앱처럼 전체 화면으로 열립니다. -->
+		<meta name="apple-mobile-web-app-capable" content="yes">
+		<meta name="mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-title" content="QR 출석">
+		<meta name="apple-mobile-web-app-status-bar-style" content="default">
+		<meta name="format-detection" content="telephone=no">
+		<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+		<meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)">
 		<title>출석 관리 · QR 출석 시제품</title>
 		<meta name="description" content="QR 출석 웹 시제품">
-		<!-- 사이트 공통 파일(저장소 root/ 폴더, 수정 금지): colors.css → font.css → root.css → 이 앱 CSS.
-		     배치 위치 FFWPU_QR_Check/prototype/ 기준 상대 경로입니다. 색은 ../../root/colors.css,
+		<meta property="og:image" content="https://grape4842.github.io/FFWPU_QR_Check/prototype/img/og_church.jpg">
+		<meta property="og:image:width" content="1200">
+		<meta property="og:image:height" content="630">
+		<meta property="og:image:alt" content="하늘부모님성회 세계평화통일가정연합 천원궁 천승대교회. 연두표어: 창조주 하늘부모님을 실체로 모시고 사는 천일국 13년, 전 세계 축복가정들은 참부모님과 하나된 선민으로서 책임을 다하는 천일국의 참자녀가 되자!">
+		<meta name="twitter:card" content="summary_large_image">
+		<link rel="icon" type="image/png" sizes="32x32" href="img/favicon_32.png">
+		<link rel="icon" type="image/png" sizes="192x192" href="img/favicon_192.png">
+		<link rel="apple-touch-icon" href="img/apple_touch_icon.png">
+		<!-- 사이트 공통 파일(저장소 root/ 폴더, 수정 금지): font.css → root.css → 이 앱 CSS(색은 css/apple.css).
+		     배치 위치 FFWPU_QR_Check/prototype/ 기준 상대 경로입니다. 색은 css/apple.css,
 		     글꼴은 ../../root/font.css, 본문 너비(.content_width)는 ../../root/root.css 에서 정합니다.
 		     관리자 화면 전용 모양은 css/admin.css 에 있습니다. -->
-		<link rel="stylesheet" href="../../root/colors.css">
 		<link rel="stylesheet" href="../../root/font.css">
 		<link rel="stylesheet" href="../../root/root.css">
 		<link rel="stylesheet" href="css/common.css">
 		<link rel="stylesheet" href="css/pages.css">
 		<link rel="stylesheet" href="css/admin.css">
 		<link rel="stylesheet" href="css/features.css">
-		<link rel="stylesheet" href="css/material.css">
-			<link rel="stylesheet" href="css/controls-one-ui.css">
+			<link rel="stylesheet" href="css/controls-ios.css">
 		<link rel="stylesheet" href="css/apple.css">
+		<link rel="stylesheet" href="css/components.css">
 	</head>
 	<body data-current-page="admin" data-app="admin">
 	<noscript><p>이 서비스는 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 허용해 주세요.</p></noscript>
@@ -30,55 +52,64 @@
 			<p class="status_line" role="status" data-status></p>
 			<h2>명단</h2>
 			<div class="settings_list">
-				<a class="settings_item" href="admin_roster.html"><span class="settings_item_text"><span>식구 명단</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
-				<a class="settings_item" href="admin_register.html"><span class="settings_item_text"><span>새로 등록</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
-				<a class="settings_item" href="admin_trash.html"><span class="settings_item_text"><span>휴지통</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
-				<a class="settings_item" href="admin_family.html"><span class="settings_item_text"><span>가족 묶기 관리</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
-				<a class="settings_item" href="admin_consent.html"><span class="settings_item_text"><span>동의 현황</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
-				<a class="settings_item" href="admin_device.html"><span class="settings_item_text"><span>연결 기기 목록</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
+				<a class="settings_item" href="admin_roster.html"><span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.2c2.9.3 5 2.4 5 5.8"/></svg></span><span class="settings_item_text"><span>식구 명단</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
+				<a class="settings_item" href="admin_register.html"><span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10" cy="8" r="4"/><path d="M3 21c0-4 3-7 7-7 1.5 0 2.8.4 3.9 1M19 14v6M16 17h6"/></svg></span><span class="settings_item_text"><span>새로 등록</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
+				<a class="settings_item" href="admin_change.html"><span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg></span><span class="settings_item_text"><span>정보 수정 요청</span><span class="settings_item_value" data-change-count></span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
+				<a class="settings_item" href="admin_trash.html"><span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span><span class="settings_item_text"><span>휴지통</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
+				<a class="settings_item" href="admin_family.html"><span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10"/></svg></span><span class="settings_item_text"><span>가족 묶기 관리</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
+				<a class="settings_item" href="admin_consent.html"><span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="m9 12 2 2 4-4"/></svg></span><span class="settings_item_text"><span>동의 현황</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
+				<a class="settings_item" href="admin_device.html"><span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span><span class="settings_item_text"><span>연결 기기 목록</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
 			</div>
 			<h2>행사</h2>
 			<div class="settings_list">
-				<a class="settings_item" href="admin_event.html"><span class="settings_item_text"><span>행사·장소·반복 일정</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
-				<a class="settings_item" href="admin_cancel.html"><span class="settings_item_text"><span>출석 취소 신청</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
-				<a class="settings_item" href="admin_approval.html"><span class="settings_item_text"><span>출석 수정 승인 절차</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
+				<a class="settings_item" href="admin_event.html"><span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span class="settings_item_text"><span>행사·장소·반복 일정</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
+				<a class="settings_item" href="admin_cancel.html"><span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg></span><span class="settings_item_text"><span>출석 취소 신청</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
+				<a class="settings_item" href="admin_approval.html"><span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></span><span class="settings_item_text"><span>출석 수정 승인 절차</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
 			</div>
 			<h2>통계·돌봄</h2>
 			<div class="settings_list">
-				<a class="settings_item" href="admin_stage.html"><span class="settings_item_text"><span>새 식구 정착 단계</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
-				<a class="settings_item" href="admin_absent.html"><span class="settings_item_text"><span>미출석자 목록</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
-				<a class="settings_item" href="admin_pattern.html"><span class="settings_item_text"><span>출석 패턴 감지</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
-				<a class="settings_item" href="admin_weekly.html"><span class="settings_item_text"><span>주간 출석표</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
-				<a class="settings_item" href="admin_stats.html"><span class="settings_item_text"><span>통계</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
-				<a class="settings_item" href="admin_birthday.html"><span class="settings_item_text"><span>생일·기념일 알림</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
-				<a class="settings_item" href="admin_visit.html"><span class="settings_item_text"><span>심방 연결</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
+				<a class="settings_item" href="admin_stage.html"><span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21V11M12 11C12 7 9 5 5 5c0 4 3 6 7 6zM12 13c0-3 2-5 6-5 0 3-2 5-6 5z"/></svg></span><span class="settings_item_text"><span>새 식구 정착 단계</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
+				<a class="settings_item" href="admin_absent.html"><span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10" cy="8" r="4"/><path d="M3 21c0-4 3-7 7-7M16 15l5 5M21 15l-5 5"/></svg></span><span class="settings_item_text"><span>미출석자 목록</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
+				<a class="settings_item" href="admin_pattern.html"><span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span><span class="settings_item_text"><span>출석 패턴 감지</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
+				<a class="settings_item" href="admin_weekly.html"><span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M15 4v16"/></svg></span><span class="settings_item_text"><span>주간 출석표</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
+				<a class="settings_item" href="admin_stats.html"><span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 20h18M7 16v-5M12 16V6M17 16v-8"/></svg></span><span class="settings_item_text"><span>통계</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
+				<a class="settings_item" href="admin_birthday.html"><span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v8h14v-8M12 8v13M12 8C10 4 6 4 6 6.5S9 8 12 8zM12 8c2-4 6-4 6-1.5S15 8 12 8z"/></svg></span><span class="settings_item_text"><span>생일·기념일 알림</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
+				<a class="settings_item" href="admin_visit.html"><span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="7" r="3.5"/><path d="M5 21c0-4 3-7 7-7s7 3 7 7"/></svg></span><span class="settings_item_text"><span>심방 연결</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
 			</div>
 			<h2>꾸미기</h2>
 			<div class="settings_list">
-				<a class="settings_item" href="admin_field.html"><span class="settings_item_text"><span>등록 항목 빌더</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
-				<a class="settings_item" href="admin_branding.html"><span class="settings_item_text"><span>로고·테마·계절 테마</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
-				<a class="settings_item" href="admin_print.html"><span class="settings_item_text"><span>인쇄</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
-				<a class="settings_item" href="admin_stamp.html"><span class="settings_item_text"><span>출석 달력 도장</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
-				<a class="settings_item" href="admin_season.html"><span class="settings_item_text"><span>계절 테마 띠와 일러스트</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
-				<a class="settings_item" href="admin_icon.html"><span class="settings_item_text"><span>앱 아이콘 모양·국기 관리</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
+				<a class="settings_item" href="admin_field.html"><span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6h11M9 12h11M9 18h11M4 6h.5M4 12h.5M4 18h.5"/></svg></span><span class="settings_item_text"><span>등록 항목 빌더</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
+				<a class="settings_item" href="admin_branding.html"><span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-2 0-3 4 0 5-2 1-2 1-3c0-4.4-3.6-8-8-8z"/><circle cx="8" cy="11" r=".8"/><circle cx="12" cy="7.5" r=".8"/><circle cx="16" cy="10" r=".8"/></svg></span><span class="settings_item_text"><span>로고·테마 색</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
+				<a class="settings_item" href="admin_print.html"><span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6M6 18H4v-7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7h-2"/><rect x="7" y="14" width="10" height="7"/></svg></span><span class="settings_item_text"><span>인쇄</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
+				<a class="settings_item" href="admin_stamp.html"><span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="7" r="4"/><path d="M10 11v3H5v4h14v-4h-5v-3M5 21h14"/></svg></span><span class="settings_item_text"><span>출석 달력 도장</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
+				<a class="settings_item" href="admin_icon.html"><span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M9 9h2v2H9zM13 13h2v2h-2z"/></svg></span><span class="settings_item_text"><span>앱 아이콘 모양</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
 			</div>
+			<h2>계정·보안</h2>
+			<!-- 로그아웃 줄과 아래 설명은 js/admin_session.js 의 admin_render_account_menu() 가 채웁니다. -->
+			<div class="settings_list" id="admin_account_list">
+				<a class="settings_item" href="admin_security.html"><span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M16 7l3 3M14 9l2 2"/></svg></span><span class="settings_item_text"><span>내 로그인 방법</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
+				<a class="settings_item" href="admin_accounts.html"><span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.2c2.9.3 5 2.4 5 5.8"/></svg></span><span class="settings_item_text"><span>관리자 계정·로그인 방식 (교회장님)</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
+			</div>
+			<p class="settings_footer" id="admin_account_footer"></p>
 			<h2>운영</h2>
 			<div class="settings_list">
-				<a class="settings_item" href="admin_audit.html"><span class="settings_item_text"><span>감사 로그</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
-				<a class="settings_item" href="admin_import.html"><span class="settings_item_text"><span>엑셀 가져오기</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
-				<a class="settings_item" href="admin_masking.html"><span class="settings_item_text"><span>개인정보 가리기 옵션</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
-				<a class="settings_item" href="admin_backup.html"><span class="settings_item_text"><span>백업·삭제 요청</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
-				<a class="settings_item" href="admin_operation.html"><span class="settings_item_text"><span>운영 설정</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
-				<a class="settings_item" href="server_setup.html"><span class="settings_item_text"><span>서버 초기 설정</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
+				<a class="settings_item" href="admin_audit.html"><span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span><span class="settings_item_text"><span>감사 로그</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
+				<a class="settings_item" href="admin_import.html"><span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg></span><span class="settings_item_text"><span>엑셀 가져오기</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
+				<a class="settings_item" href="admin_masking.html"><span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3l18 18M10.6 6.1A10 10 0 0 1 12 6c5 0 9 6 9 6a16 16 0 0 1-3.2 3.7M6.3 7.6C4 9.3 3 12 3 12s4 6 9 6c1.4 0 2.7-.4 3.8-1M9.9 10a3 3 0 0 0 4.2 4.2"/></svg></span><span class="settings_item_text"><span>개인정보 가리기 옵션</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
+				<a class="settings_item" href="admin_backup.html"><span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h18v5H3zM5 9v11h14V9M10 13h4"/></svg></span><span class="settings_item_text"><span>백업·삭제 요청</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
+				<a class="settings_item" href="admin_operation.html"><span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></span><span class="settings_item_text"><span>운영 설정</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
+				<a class="settings_item" href="server_setup.html"><span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.5M7 16.5h.5"/></svg></span><span class="settings_item_text"><span>서버 초기 설정</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
 			</div>
 		</main>
 		<!-- 공통 푸터 자리: 실제 마크업은 js/include.js 한 곳에 있습니다. -->
 		<div data-include="footer"></div>
 
 		<script src="js/config.js"></script>
+		<script src="js/admin_session.js"></script>
 		<script src="js/include.js"></script>
 		<script src="js/common.js"></script>
 		<script src="js/store.js"></script>
 		<script src="js/qr.js"></script>
+		<script src="js/admin_home.js"></script>
 	</body>
 </html>

@@ -1,0 +1,23 @@
+/* 글꼴 고르기 화면 전용: 글꼴 이름 글자만 담은 작은 글꼴(수 KB).
+   전체 글꼴(최대 수 MB)을 받지 않고도 이름을 그 글꼴 모양으로 보여 줍니다.
+   다시 만들기: 이 파일과 font_names/*.woff2 는 저장소의 font/ 원본에서 pyftsubset 으로 만들었습니다(docs/decisions_ios_demo.md). */
+@font-face { font-family: "font_name_pretendard"; src: url("../font_names/pretendard.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "font_name_pretendard_gov"; src: url("../font_names/pretendard_gov.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "font_name_nanum_barun"; src: url("../font_names/nanum_barun.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "font_name_spoqa"; src: url("../font_names/spoqa.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "font_name_s_core_dream"; src: url("../font_names/s_core_dream.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "font_name_kopub_dotum"; src: url("../font_names/kopub_dotum.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "font_name_kopub_batang"; src: url("../font_names/kopub_batang.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "font_name_chosun_gulim"; src: url("../font_names/chosun_gulim.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "font_name_chosun_gothic"; src: url("../font_names/chosun_gothic.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "font_name_chosun_shin_myeongjo"; src: url("../font_names/chosun_shin_myeongjo.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "font_name_chosun_bold_myeongjo"; src: url("../font_names/chosun_bold_myeongjo.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "font_name_chosun_gungseo"; src: url("../font_names/chosun_gungseo.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "font_name_chosun_centennial"; src: url("../font_names/chosun_centennial.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "font_name_inter"; src: url("../font_names/inter.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "font_name_roboto"; src: url("../font_names/roboto.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "font_name_google_sans"; src: url("../font_names/google_sans.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "font_name_biz_ud_pgothic"; src: url("../font_names/biz_ud_pgothic.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "font_name_biz_ud_gothic"; src: url("../font_names/biz_ud_gothic.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "font_name_biz_ud_pmincho"; src: url("../font_names/biz_ud_pmincho.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "font_name_biz_ud_mincho"; src: url("../font_names/biz_ud_mincho.woff2") format("woff2"); font-display: swap; }

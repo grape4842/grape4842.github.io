@@ -1,0 +1,187 @@
+@charset "utf-8";
+/* ==========================================================================
+   출석 달력 컴포넌트 — iOS 캘린더 월 보기 모양
+   마크업(js/visitor.js render_calendar):
+     <div class="calendar_card">
+       <div class="calendar_head"> <button class="calendar_nav" id="calendar_prev"> <p class="calendar_title"> … <span class="calendar_title_sub"> <button class="calendar_nav" id="calendar_next"> </div>
+       <table class="calendar_table"> … <td class="calendar_day [calendar_day_attended] [calendar_today]">
+             <span class="calendar_date">22</span>
+             <span class="calendar_stamp_slot">[도장 img]</span>   ← 도장이 없어도 같은 크기로 늘 있습니다
+             [<span class="calendar_badge">2</span>]
+   크기 일관성: 표 칸(td)에는 min-height가 먹지 않아 예전에는 도장 있는 주만 높았습니다.
+   이제 모든 날짜 칸에 같은 크기의 도장 자리(.calendar_stamp_slot)를 두어 도장이 있든 없든 칸 크기가 같습니다.
+   ========================================================================== */
+:root {
+	--calendar_stamp_size: 2rem;     /* 도장 지름 (넓은 화면 2.5rem) */
+	--calendar_date_size: 2rem;      /* 날짜 숫자 원 지름 (터치 영역이 아니라 표시용) */
+}
+@media (min-width: 744px) {
+	:root { --calendar_stamp_size: 2.5rem; }
+}
+
+/* 카드 */
+body .calendar_card {
+	padding: 1rem 0.75rem 0.5rem;
+	border: 0;
+	border-radius: var(--apple_radius_card);
+	background: var(--apple_bg_secondary);
+	box-shadow: none;
+}
+@media (min-width: 744px) {
+	body .calendar_card { padding: 1.5rem 1.5rem 1rem; }
+}
+
+/* 머리: 이전 달 · 제목 · 다음 달 */
+body .calendar_head {
+	display: grid;
+	grid-template-columns: 3rem minmax(0, 1fr) 3rem;
+	align-items: center;
+	gap: 0.5rem;
+	margin: 0 0 1rem;
+}
+@media (min-width: 744px) {
+	body .calendar_head { margin-bottom: 1.25rem; }
+}
+body .calendar_nav {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 3rem;
+	min-width: 3rem;
+	min-height: 3rem;              /* 터치 44pt 이상 */
+	padding: 0;
+	border: 0;
+	border-radius: 9999px;
+	background: transparent;
+	box-shadow: none;
+	color: var(--apple_accent);
+	font-size: 0;                  /* ‹ › 글자 대신 꺾쇠 그림 (글자 세로 위치가 글꼴마다 어긋나는 문제) */
+	line-height: 0;
+}
+body .calendar_nav::before {
+	content: "";
+	width: 0.75rem;
+	height: 0.75rem;
+	border-left: 3px solid currentColor;
+	border-bottom: 3px solid currentColor;
+	border-radius: 1px;
+	transform: translateX(3px) rotate(45deg);
+}
+body .calendar_nav#calendar_next::before {
+	transform: translateX(-3px) rotate(225deg);
+}
+body .calendar_nav:active,
+body .calendar_nav:hover {
+	background: var(--apple_tint_bg);
+}
+body .calendar_title {
+	margin: 0;
+	font-size: 1.25rem;
+	font-weight: 700;
+	line-height: 1.375;
+	text-align: center;
+}
+/* 양력 제목 아래 그 달의 천력 범위 */
+body .calendar_title_sub {
+	display: block;
+	font-size: 1rem;
+	font-weight: 400;
+	color: var(--apple_label_secondary);
+}
+
+/* 표: 세로선 없이 주(週) 사이 가는 구분선만 */
+body .calendar_table {
+	width: 100%;
+	table-layout: fixed;
+	border-collapse: separate;
+	border-spacing: 0;
+	border: 0;
+	background: transparent;
+	text-align: center;
+}
+body .calendar_table th,
+body .calendar_table td {
+	width: calc(100% / 7);
+	box-sizing: border-box;
+}
+body .calendar_table th {
+	padding: 0.5rem 0;
+	border: 0;
+	border-bottom: 1px solid var(--apple_separator);
+	border-radius: 0;
+	background: transparent;
+	color: var(--apple_label_secondary);
+	font-size: 1rem;
+	font-weight: 600;
+	text-align: center;
+}
+body .calendar_table td {
+	padding: 0.375rem 0 0.25rem;
+	border: 0;
+	border-top: 1px solid var(--apple_separator);
+	border-radius: 0;
+	text-align: center;
+	vertical-align: top;
+}
+/* 첫 주는 선을 투명하게만 해서(지우지 않음) 다른 주와 칸 높이가 1px도 다르지 않게 합니다. */
+body .calendar_table tbody tr:first-child td {
+	border-top-color: transparent;
+}
+
+/* 날짜 칸: 도장 찍은 날도 바탕색은 그대로 두고 도장 그림으로만 표시합니다(머리글·오늘 표시와 헷갈리지 않게). */
+body .calendar_day {
+	position: relative;
+	height: auto;
+	overflow: visible;
+	background: transparent;
+	color: inherit;
+}
+body .calendar_date {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: var(--calendar_date_size);
+	min-height: var(--calendar_date_size);
+	padding: 0 0.25rem;
+	border-radius: 9999px;
+	font-weight: 400;
+	line-height: 1;
+}
+/* 오늘: 날짜 숫자를 테마 색으로 채운 원(흰 글자 7:1 이상), 화면 낭독기에는 aria-current="date" */
+body .calendar_today .calendar_date {
+	background: var(--apple_accent_fill);
+	color: #fff;
+	font-weight: 700;
+}
+/* 도장 자리: 모든 날짜에 같은 크기로 있습니다. */
+body .calendar_stamp_slot {
+	display: block;
+	width: var(--calendar_stamp_size);
+	height: var(--calendar_stamp_size);
+	margin: 0.125rem auto 0;
+}
+body .calendar_stamp_slot > .stamp_mark {
+	display: block;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	object-fit: contain;
+	color: var(--qr_stamp_color);
+}
+/* 같은 날 여러 번 출석: 도장 오른쪽 위 숫자 */
+body .calendar_badge {
+	position: absolute;
+	top: 0.375rem;
+	right: 50%;
+	margin-right: -2rem;
+	min-width: 1.5rem;
+	border-radius: var(--qr_chip_radius);
+	background: var(--qr_theme_strong);
+	color: #fff;
+	font-weight: 700;
+}
+@media (forced-colors: active) {
+	body .calendar_card { border: 2px solid CanvasText; }
+	body .calendar_today .calendar_date { border: 2px solid CanvasText; }
+}

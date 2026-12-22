@@ -8,25 +8,8 @@
 	"use strict";
 
 	var aux_key = app_config.storage_key + "_admin_aux_v1";
-	var default_logo_src = "img/logo_stamp.svg";
+	var default_logo_src = "img/logo_church.png";
 	var weekday_labels = ["일", "월", "화", "수", "목", "금", "토"];
-	var theme_presets = [
-		{ name: "보라", hex: "#B03A9D" },
-		{ name: "남색", hex: "#1B3A6B" },
-		{ name: "청록", hex: "#0B4F6C" },
-		{ name: "초록", hex: "#14532D" },
-		{ name: "갈색", hex: "#7A3B00" },
-		{ name: "자주", hex: "#7A1F4D" },
-		{ name: "검정", hex: "#1C1C1E" }
-	];
-	var season_presets = [
-		{ value: "none", name: "계절 테마 없음", hex: "" },
-		{ value: "auto", name: "지금 계절에 맞추기", hex: "" },
-		{ value: "spring", name: "봄", hex: "#7A1F4D" },
-		{ value: "summer", name: "여름", hex: "#0B4F6C" },
-		{ value: "autumn", name: "가을", hex: "#7A3B00" },
-		{ value: "winter", name: "겨울", hex: "#1B3A6B" }
-	];
 	var audit_labels = {
 		"visitor.create": "식구 등록",
 		"visitor.update": "식구 수정",
@@ -44,16 +27,33 @@
 		"place.create": "장소 추가",
 		"place.update": "장소 수정",
 		"place.delete": "장소 삭제",
+		"place.any_time_on": "예배 시간 외 출석 허용 켬",
+		"place.any_time_off": "예배 시간 외 출석 허용 끔",
 		"field.update": "등록 항목 변경",
 		"branding.update": "로고·테마 저장",
 		"print.create": "인쇄 미리보기 만들기",
 		"stamp.create": "도장 추가", "stamp.update": "도장 수정", "stamp.delete": "도장 삭제",
 		"event.stamp": "행사 도장 지정", "family.link": "가족 묶기", "family.unlink": "가족 묶음에서 빼기",
 		"consent.record": "동의 기록", "consent.withdraw": "동의 철회", "device.revoke": "기기 연결 해제",
-		"season_band.update": "계절 테마 띠 저장", "icon.update": "앱 아이콘 모양 변경",
+		"season_band.update": "계절 테마 띠 저장(없어진 기능)", "theme_palette.update": "테마 색 목록 변경",
+		"icon.update": "앱 아이콘 모양 변경",
 		"flag.update": "국기 관리 변경", "operation.update": "운영 설정 저장",
-		"attendance.cancel": "출석 취소 승인"
+		"attendance.cancel": "출석 취소 승인",
+		"visitor.change_request": "정보 수정 요청 (식구 본인)",
+		"visitor.change_cancel": "정보 수정 요청 취소 (식구 본인)",
+		"visitor.change_approve": "정보 수정 요청 승인",
+		"visitor.change_reject": "정보 수정 요청 거절",
+		"admin.rename": "관리자 이름 변경",
+		"admin.session_minutes": "자동 로그아웃 시간 변경",
+		"admin.create": "관리자 계정 추가", "admin.update": "관리자 역할·상태 변경", "admin.reset_login": "관리자 로그인 초기화",
+		"org.update": "교회 설정 변경", "org.login_methods": "로그인 방식 변경", "org.setup": "서버 초기 설정",
+		"admin.password_set": "비밀번호 설정", "admin.passkey_add": "패스키 등록", "admin.google_link": "Google 연결"
 	};
+	/* 감사 로그 상세에 적힌 항목 키를 사람이 읽는 이름으로 바꿉니다. */
+	var audit_detail_labels = { f_name: "이름", f_group: "소속", f_zone: "구역", f_blessing: "축복" };
+	function audit_detail_text(detail) {
+		return String(detail || "").split(", ").map(function (part) { return audit_detail_labels[part] || part; }).join(", ");
+	}
 
 	function default_fields() {
 		return [
@@ -65,41 +65,52 @@
 	}
 
 	function default_branding() {
-		return { logo_type: "default", logo_data_url: "", theme_hex: "#B03A9D", season: "none" };
+		/* 테마 색은 모든 화면이 같이 읽는 공용 저장값(saved_theme_hex)이 기준입니다. */
+		return { logo_type: "default", logo_data_url: "", theme_hex: typeof church_theme_hex === "function" ? church_theme_hex() : "#B03A9D" };
 	}
 
 
-	var stamp_shape_labels = { seal: "원형 도장", sun: "해", heart: "하트", star: "별", dove: "비둘기" };
 	var consent_labels = { personal_info: "개인정보", sensitive_info: "민감정보", guardian: "보호자" };
-	var flag_defaults = [
-		{ code: "ko", label: "한국어", file: "KR.svg", enabled: true },
-		{ code: "en", label: "English", file: "US.gif", enabled: true },
-		{ code: "ja", label: "日本語", file: "JP.gif", enabled: true },
-		{ code: "zh-TW", label: "繁體中文(台灣)", file: "TW.svg", enabled: true },
-		{ code: "zh-CN", label: "简体中文", file: "CN.gif", enabled: true },
-		{ code: "fil", label: "Filipino", file: "PH.gif", enabled: true }
-	];
-	var flag_files = ["KR.svg", "US.gif", "JP.gif", "TW.svg", "CN.gif", "PH.gif"];
 
-	// 기본 도장: 첫째는 첨부 로고(img/logo_stamp.svg), 나머지는 형제 폴더 FFWPU/img 로고와 원본 모양 도장입니다.
+	// 기본 도장: 모두 가정연합·천일국 로고입니다(common.js stamp_logo_catalog).
+	// 첫째가 기본 도장이고, 나머지는 행사에 정해 줄 수 있는 예시입니다.
 	function default_stamps() {
 		return [
-			{ id: "stamp_logo", name: "천원궁 천승대교회 로고", shape: "seal", color_hex: "#B03A9D", image_url: "img/logo_stamp.svg" },
-			{ id: "stamp_cheonwongung", name: "천원궁 로고", shape: "seal", color_hex: "#B03A9D", image_url: "../../FFWPU/img/Cheonwongung_Logo.png" },
-			{ id: "stamp_ffwp", name: "가정연합 로고", shape: "seal", color_hex: "#B03A9D", image_url: "../../FFWPU/img/ffwp-logo.svg" },
-			{ id: "stamp_ffwp_gold", name: "가정연합 로고 (금색)", shape: "seal", color_hex: "#7A3B00", image_url: "../../FFWPU/img/ffwp-logo-transparent-gold.png" },
-			{ id: "stamp_ffwp_purple", name: "가정연합 로고 (보라)", shape: "seal", color_hex: "#B03A9D", image_url: "../../FFWPU/img/ffwp-logo-transparent-purple-gradient.png" },
-			{ id: "stamp_tongil", name: "통일 마크", shape: "seal", color_hex: "#C62828", image_url: "../../FFWPU/img/tongil-mark-red.svg" },
-			{ id: "stamp_ilhwa", name: "일화 로고", shape: "seal", color_hex: "#C62828", image_url: "../../FFWPU/img/ilshinstone-logo-red.png" },
-			{ id: "stamp_seal", name: "동그라미 도장", shape: "seal", color_hex: "#C62828", image_url: "" },
-			{ id: "stamp_sun", name: "주일예배", shape: "sun", color_hex: "#B03A9D", image_url: "" },
-			{ id: "stamp_star", name: "훈독회", shape: "star", color_hex: "#7A3B00", image_url: "" },
-			{ id: "stamp_dove", name: "청년대학부", shape: "dove", color_hex: "#1565C0", image_url: "" },
-			{ id: "stamp_heart", name: "영아부", shape: "heart", color_hex: "#C2185B", image_url: "" }
+			{ id: "stamp_logo", name: "천원궁 천승대교회 로고", logo_id: "logo", image_url: "" },
+			{ id: "stamp_cheonilguk", name: "천일국 로고", logo_id: "cheonilguk", image_url: "" },
+			{ id: "stamp_ffwp", name: "가정연합 로고", logo_id: "ffwpu", image_url: "" },
+			{ id: "stamp_ffwp_gold", name: "가정연합 로고 (금색)", logo_id: "ffwpu_gold", image_url: "" },
+			{ id: "stamp_ffwp_purple", name: "가정연합 로고 (보라)", logo_id: "ffwpu_purple", image_url: "" },
+			{ id: "stamp_sun", name: "대예배", logo_id: "ffwpu_gold_purple", image_url: "" },
+			{ id: "stamp_star", name: "훈독회", logo_id: "cheonilguk", image_url: "" },
+			{ id: "stamp_dove", name: "청년대학부", logo_id: "ffwpu_blue", image_url: "" },
+			{ id: "stamp_heart", name: "영아부", logo_id: "ffwpu_gold_blue", image_url: "" }
 		];
 	}
-	function default_season_band() {
-		return { text: "", color_hex: "#B03A9D", illustration: "hills", illustration_color: "#FFFFFF", image_url: "" };
+	// 예전 기본 도장 중 가정연합·천일국 로고가 아닌 것(통일 마크·일화·천원궁·동그라미)은 뺍니다.
+	var removed_default_stamp_ids = ["stamp_cheonwongung", "stamp_tongil", "stamp_ilhwa", "stamp_seal"];
+	// 저장된 도장을 새 기준에 맞춥니다: 기본 도장은 로고로, 모양 도장은 로고로 바꿉니다.
+	function migrate_saved_stamps(saved) {
+		var defaults = default_stamps();
+		var list = saved.filter(function (item) {
+			return item && removed_default_stamp_ids.indexOf(item.id) === -1;
+		}).map(function (item) {
+			var preset = defaults.find(function (d) { return d.id === item.id; });
+			var is_old_preset_image = /FFWPU\/img\/|img\/logo_stamp\.svg/.test(item.image_url || "");
+			if (preset && (!item.image_url || is_old_preset_image)) {
+				item.logo_id = preset.logo_id;
+				item.image_url = "";
+			}
+			if (!item.image_url && !item.logo_id) item.logo_id = stamp_logo_of(item.shape).id;
+			if (item.id === "stamp_sun" && item.name === "주일예배") item.name = "대예배";
+			delete item.shape;
+			delete item.color_hex;
+			return item;
+		});
+		defaults.forEach(function (item) {
+			if (!list.some(function (saved_item) { return saved_item.id === item.id; })) list.push(item);
+		});
+		return list;
 	}
 	function default_operation() {
 		return { duplicate_scan_minutes: app_config.duplicate_scan_minutes || 30, max_passes_per_device: 4 };
@@ -109,13 +120,12 @@
 		return {
 			visitor_meta: {},
 			events: [],
-			places: [{ id: "place_1", name: "본당", address: "", note: "데모 장소입니다. 실제 장소로 바꿔 주세요." }],
+			/* 데모 장소(3층 대성전·2층 강당)와 일정은 common.js demo_places·demo_event_schedules 한 곳에 있습니다. */
+			places: JSON.parse(JSON.stringify(demo_places)),
 			fields: default_fields(),
 			branding: default_branding(),
 			stamps: default_stamps(),
-			season_band: default_season_band(),
 			app_icon_preset: "rounded",
-			flags: JSON.parse(JSON.stringify(flag_defaults)),
 			operation: default_operation(),
 			consents: [],
 			devices: [],
@@ -131,21 +141,37 @@
 	var last_opener = null;
 	var print_ready = false;
 
+	/* 실제 데이터로 로그인했으면 보조 설정도 이 탭에만 둡니다(시연 데이터와 섞지 않음). */
+	function aux_storage() {
+		return typeof uses_server_data === "function" && uses_server_data() ? sessionStorage : localStorage;
+	}
+	// 예전 기본 장소(본당·주일 예배 출석)를 교회에서 쓰는 이름으로 바꿉니다. 고친 적 없는 값만 바꿉니다.
+	function rename_demo_place(place) {
+		if (place && place.id === "place_1") {
+			if (place.name === "본당") place.name = "3층 대성전";
+			if (place.title === "주일 예배 출석") place.title = "대예배 출석";
+		}
+		return place;
+	}
+
 	function load_aux() {
 		var base = default_aux();
 		try {
-			var raw = localStorage.getItem(aux_key);
+			var raw = aux_storage().getItem(aux_key);
 			if (raw) {
 				var parsed = JSON.parse(raw);
 				if (parsed && typeof parsed === "object") {
 					if (parsed.visitor_meta) base.visitor_meta = parsed.visitor_meta;
 					if (Array.isArray(parsed.events)) base.events = parsed.events;
-					if (Array.isArray(parsed.places)) base.places = parsed.places;
+					if (Array.isArray(parsed.places)) base.places = parsed.places.map(rename_demo_place);
+					base.schedule_seeded_v2 = !!parsed.schedule_seeded_v2;
+					base.schedule_seeded_v3 = !!parsed.schedule_seeded_v3;
+					base.schedule_seeded_v4 = !!parsed.schedule_seeded_v4;
 					if (Array.isArray(parsed.fields) && parsed.fields.length) base.fields = parsed.fields;
-					if (Array.isArray(parsed.stamps) && parsed.stamps.length) base.stamps = parsed.stamps;
-					if (parsed.season_band) { for (var bk in base.season_band) if (parsed.season_band[bk] !== undefined) base.season_band[bk] = parsed.season_band[bk]; }
+					if (Array.isArray(parsed.stamps) && parsed.stamps.length) {
+				base.stamps = migrate_saved_stamps(parsed.stamps);
+			}
 					if (parsed.app_icon_preset) base.app_icon_preset = parsed.app_icon_preset;
-					if (Array.isArray(parsed.flags) && parsed.flags.length) base.flags = parsed.flags;
 					if (parsed.operation) { for (var ok in base.operation) if (parsed.operation[ok] !== undefined) base.operation[ok] = parsed.operation[ok]; }
 					if (Array.isArray(parsed.consents)) base.consents = parsed.consents;
 					if (Array.isArray(parsed.devices)) base.devices = parsed.devices;
@@ -155,6 +181,7 @@
 							if (parsed.branding[key] !== undefined) base.branding[key] = parsed.branding[key];
 						}
 					}
+					if (typeof church_theme_hex === "function") base.branding.theme_hex = church_theme_hex();
 				}
 			}
 		} catch (error) {
@@ -165,9 +192,9 @@
 
 	function save_aux() {
 		try {
-			localStorage.setItem(aux_key, JSON.stringify(aux));
+			aux_storage().setItem(aux_key, JSON.stringify(aux));
 		} catch (error) {
-			set_status("브라우저 저장 공간이 부족해 일부 설정을 저장하지 못했습니다. 로고 이미지를 줄여 주세요.");
+			set_status("브라우저 저장 공간이 부족해 일부 설정을 저장하지 못했습니다. 로고 이미지를 줄여 주세요.", "error");
 		}
 	}
 
@@ -196,7 +223,7 @@
 
 	// 동의·기기 데모 기록을 한 번만 채웁니다. 실제 상태(state)에 기록이 있으면 그쪽을 씁니다.
 	function seed_consent_devices() {
-		if (aux.demo_seeded) return;
+		if (aux.demo_seeded || (typeof uses_server_data === "function" && uses_server_data())) return;
 		aux.demo_seeded = true;
 		var now = new Date().toISOString();
 		get_state().visitors.forEach(function (visitor, index) {
@@ -254,6 +281,29 @@
 		var node = document.createElement(tag_name);
 		if (class_name) node.className = class_name;
 		if (text !== undefined && text !== null) node.textContent = text;
+		return node;
+	}
+
+	/* 빈 상태 + 바로 고치러 가기: 「없습니다」만 알리지 않고, 그 자리에서 할 일을 링크로 붙입니다.
+	   actions: [{ label, href }] 또는 [{ label, focus_id }](같은 화면의 입력칸으로 이동) */
+	function empty_with_links(tag_name, class_name, text, actions) {
+		var node = el(tag_name, class_name);
+		node.appendChild(el("span", "", text));
+		(actions || []).forEach(function (action) {
+			var link = el("a", "empty_action_link", action.label);
+			link.href = action.href || ("#" + action.focus_id);
+			if (action.focus_id) {
+				link.addEventListener("click", function (event) {
+					var target = document.getElementById(action.focus_id);
+					if (!target) return;
+					event.preventDefault();
+					target.scrollIntoView({ block: "center" });
+					target.focus();
+				});
+			}
+			node.appendChild(document.createTextNode(" "));
+			node.appendChild(link);
+		});
 		return node;
 	}
 
@@ -430,7 +480,7 @@
 		tbody.innerHTML = "";
 		if (!list.length) {
 			var empty_row = el("tr");
-			var empty_cell = el("td", "", "조건에 맞는 식구가 없습니다. 검색어나 필터를 바꿔 보세요.");
+			var empty_cell = empty_with_links("td", "", "조건에 맞는 식구가 없습니다. 검색어나 필터를 바꿔 보세요.", [{ label: "검색·필터 초기화로 이동", focus_id: "filter_reset_button" }, { label: "새로 등록", href: "admin_register.html" }]);
 			empty_cell.colSpan = 7;
 			empty_row.appendChild(empty_cell);
 			tbody.appendChild(empty_row);
@@ -441,9 +491,9 @@
 			var name_cell = el("th", "", visitor.name);
 			name_cell.scope = "row";
 			row.appendChild(name_cell);
-			row.appendChild(el("td", "", visitor.birth_date ? format_date_ko(visitor.birth_date) : "미입력"));
+			row.appendChild(el("td", "cell_nowrap", visitor.birth_date ? format_date_ko(visitor.birth_date) : "미입력"));
 			/* 개인정보 가리기 옵션(전부/일부/그대로)을 관리자 명단에도 적용합니다. */
-			row.appendChild(el("td", "", mask_phone_by_level(visitor.phone) || "미입력"));
+			row.appendChild(el("td", "cell_nowrap", mask_phone_by_level(visitor.phone) || "미입력"));
 			row.appendChild(el("td", "", family_of(visitor) || "미지정"));
 			var status_cell = el("td");
 			var chip = el("span",
@@ -575,7 +625,7 @@
 		event.preventDefault();
 		var values = read_field_values("register");
 		if (!values.name) {
-			set_status("이름을 입력해 주세요.");
+			set_status("이름을 입력해 주세요.", "error");
 			var name_input = document.getElementById("register_name");
 			if (name_input) name_input.focus();
 			return;
@@ -649,7 +699,7 @@
 		if (!visitor) return;
 		var values = read_field_values("edit");
 		if (!values.name) {
-			set_status("이름을 입력해 주세요.");
+			set_status("이름을 입력해 주세요.", "error");
 			return;
 		}
 		var new_status = document.getElementById("edit_status").value;
@@ -781,11 +831,14 @@
 	// 4. 감사 로그 보기 -------------------------------------------------------
 	function audit_group(action) {
 		if (action.indexOf("event.") === 0 || action.indexOf("place.") === 0) return "event";
+		if (action === "org.login_methods" || action === "org.setup") return "account";
+		if (action.indexOf("org.") === 0) return "branding";
 		if (action.indexOf("field.") === 0) return "field";
-		if (action.indexOf("branding.") === 0 || action.indexOf("stamp.") === 0 || action.indexOf("season_band.") === 0 || action.indexOf("icon.") === 0 || action.indexOf("flag.") === 0 || action.indexOf("operation.") === 0 || action === "organization.update") return "branding";
+		if (action.indexOf("branding.") === 0 || action.indexOf("stamp.") === 0 || action.indexOf("season_band.") === 0 || action.indexOf("theme_palette.") === 0 || action.indexOf("icon.") === 0 || action.indexOf("flag.") === 0 || action.indexOf("operation.") === 0 || action === "organization.update") return "branding";
 		if (action.indexOf("print.") === 0) return "print";
 		if (action.indexOf("csv.") === 0) return "csv";
-		if (action === "visitor.approve" || action === "visitor.unapprove") return "approval";
+		if (action === "visitor.approve" || action === "visitor.unapprove" || action.indexOf("visitor.change_") === 0) return "approval";
+		if (action.indexOf("admin.") === 0) return "account";
 		return "visitor";
 	}
 
@@ -799,21 +852,19 @@
 			if (query && String(log.target_label || "").toLowerCase().indexOf(query) === -1) return false;
 			return true;
 		});
-		document.getElementById("audit_count").textContent = "기록 " + logs.length + "건을 보여 줍니다.";
 		tbody.innerHTML = "";
-		if (!logs.length) {
-			var empty_row = el("tr");
-			var empty_cell = el("td", "", "아직 기록이 없습니다. 등록·수정 같은 작업을 하면 여기에 남습니다.");
-			empty_cell.colSpan = 4;
-			empty_row.appendChild(empty_cell);
-			tbody.appendChild(empty_row);
-			return;
-		}
+		/* 기록이 없으면 가로로 넓은 표 대신 안내 한 줄만 보여 줍니다(좁은 화면에서 안내 글이 표 밖으로 잘리던 문제). */
+		var audit_wrap = tbody.closest(".table_wrap");
+		if (audit_wrap) audit_wrap.hidden = !logs.length;
+		document.getElementById("audit_count").textContent = logs.length
+			? "기록 " + logs.length + "건을 보여 줍니다."
+			: "아직 기록이 없습니다. 등록·수정 같은 작업을 하면 여기에 남습니다.";
+		if (!logs.length) return;
 		logs.forEach(function (log) {
 			var row = el("tr");
-			row.appendChild(el("td", "", format_datetime_ko(log.created_at)));
+			row.appendChild(el("td", "cell_nowrap", format_datetime_ko(log.created_at)));
 			row.appendChild(el("td", "", audit_labels[log.action] || log.action));
-			row.appendChild(el("td", "", log.target_label || "-"));
+			row.appendChild(el("td", "", (log.target_label || "-") + (log.detail ? " · " + audit_detail_text(log.detail) : "")));
 			row.appendChild(el("td", "", log.actor_name || "관리자"));
 			tbody.appendChild(row);
 		});
@@ -824,7 +875,11 @@
 	function sync_events_to_store() {
 		var state = get_state();
 		state.events = aux.events.map(function (event_item) {
-			return { id: event_item.id, name: event_item.name, date: event_item.date, stamp_id: event_item.stamp_id || "" };
+			return {
+				id: event_item.id, name: event_item.name, date: event_item.date, stamp_id: event_item.stamp_id || "",
+				time: event_item.time || "", end_time: event_item.end_time || "", place_id: event_item.place_id || "",
+				repeat: event_item.repeat || "none", repeat_until: event_item.repeat_until || "", weekdays: event_item.weekdays || []
+			};
 		});
 		if (typeof save_state === "function") save_state();
 	}
@@ -838,8 +893,9 @@
 					id: event_item.id,
 					name: event_item.name,
 					date: event_item.date,
-					time: "",
-					place_id: aux.places.length ? aux.places[0].id : "",
+					time: event_item.time || "",
+					end_time: event_item.end_time || "",
+					place_id: event_item.place_id !== undefined ? event_item.place_id : (aux.places.length ? aux.places[0].id : ""),
 					repeat: "none",
 					repeat_until: "",
 					weekdays: [],
@@ -940,14 +996,14 @@
 		var list = document.getElementById("event_list");
 		list.innerHTML = "";
 		if (!aux.events.length) {
-			list.appendChild(el("li", "admin_list_empty", "아직 행사가 없습니다. 위에서 행사를 추가해 주세요."));
+			list.appendChild(empty_with_links("li", "admin_list_empty", "아직 행사가 없습니다.", [{ label: "행사 추가 양식으로", focus_id: "event_name" }]));
 			return;
 		}
 		aux.events.forEach(function (event_item) {
 			var item = el("li", "admin_list_item");
 			item.appendChild(el("p", "admin_list_title", event_item.name));
 			var meta_text = format_date_ko(event_item.date) +
-				(event_item.time ? " " + event_item.time : "") +
+				(event_item.time ? " " + describe_event_time(event_item) : "") +
 				" · " + place_name(event_item.place_id) + " · " + repeat_text(event_item);
 			if (event_item.repeat !== "none" && event_item.repeat_until) {
 				meta_text += " · " + format_date_ko(event_item.repeat_until) + "까지";
@@ -956,7 +1012,7 @@
 			var upcoming = next_occurrences(event_item, 3);
 			item.appendChild(el("p", "admin_list_meta", upcoming.length
 				? "다음 일정: " + upcoming.map(function (date) {
-					return format_occurrence(date, event_item.time);
+					return format_occurrence(date, describe_event_time(event_item));
 				}).join(", ")
 				: "다음 일정: 없습니다. 날짜나 반복 종료일을 확인해 주세요."));
 			var stamp_wrap = el("div", "field event_stamp_field");
@@ -1029,6 +1085,7 @@
 		document.getElementById("event_name").value = event_item.name;
 		document.getElementById("event_date").value = event_item.date;
 		document.getElementById("event_time").value = event_item.time || "";
+		document.getElementById("event_end_time").value = event_item.end_time || "";
 		document.getElementById("event_place").value = event_item.place_id || "";
 		document.getElementById("event_repeat").value = event_item.repeat || "none";
 		fill_stamp_options(document.getElementById("event_stamp"), event_item.stamp_id || "");
@@ -1049,11 +1106,11 @@
 		var repeat = document.getElementById("event_repeat").value;
 		var repeat_until = document.getElementById("event_repeat_until").value;
 		if (!name || !date) {
-			set_status("행사 이름과 날짜를 입력해 주세요.");
+			set_status("행사 이름과 날짜를 입력해 주세요.", "error");
 			return;
 		}
 		if (repeat !== "none" && repeat_until && repeat_until < date) {
-			set_status("반복 종료일은 행사 날짜보다 빠를 수 없습니다.");
+			set_status("반복 종료일은 행사 날짜보다 빠를 수 없습니다.", "error");
 			document.getElementById("event_repeat_until").focus();
 			return;
 		}
@@ -1069,6 +1126,7 @@
 			name: name,
 			date: date,
 			time: document.getElementById("event_time").value,
+			end_time: document.getElementById("event_end_time").value,
 			place_id: document.getElementById("event_place").value,
 			repeat: repeat,
 			repeat_until: repeat === "none" ? "" : repeat_until,
@@ -1100,19 +1158,25 @@
 		var list = document.getElementById("place_list");
 		list.innerHTML = "";
 		if (!aux.places.length) {
-			list.appendChild(el("li", "admin_list_empty", "아직 장소가 없습니다. 위에서 장소를 추가해 주세요."));
+			list.appendChild(empty_with_links("li", "admin_list_empty", "아직 장소가 없습니다.", [{ label: "장소 추가 양식으로", focus_id: "place_name" }]));
 		}
 		aux.places.forEach(function (place) {
 			var item = el("li", "admin_list_item");
 			item.appendChild(el("p", "admin_list_title", place.name));
 			var meta_parts = [];
+			if (place.title) meta_parts.push("QR 제목: " + place.title);
 			if (place.address) meta_parts.push(place.address);
 			if (place.note) meta_parts.push(place.note);
+			if (place.allow_any_time) meta_parts.push("예외: 예배 시간 외 출석 허용 중");
 			var used = aux.events.filter(function (event_item) { return event_item.place_id === place.id; }).length;
 			meta_parts.push("행사 " + used + "개에서 사용 중");
 			item.appendChild(el("p", "admin_list_meta", meta_parts.join(" · ")));
 			item.appendChild(make_button("수정", "row_button",
 				place.name + " 장소 수정", function () { start_edit_place(place.id); }));
+			var qr_link = el("a", "row_button row_link_button", "QR 보기");
+			qr_link.href = "field_place.html?place=" + encodeURIComponent(place.id);
+			qr_link.setAttribute("aria-label", place.name + " 고정 장소 QR 보기");
+			item.appendChild(qr_link);
 			item.appendChild(make_button("삭제", "row_button row_button_danger",
 				place.name + " 장소 삭제", function (event) {
 					ask_confirm(
@@ -1151,6 +1215,9 @@
 		document.getElementById("place_name").value = place.name;
 		document.getElementById("place_address").value = place.address || "";
 		document.getElementById("place_note").value = place.note || "";
+		document.getElementById("place_title").value = place.title || "";
+		document.getElementById("place_notice").value = place.notice || "";
+		document.getElementById("place_any_time").checked = place.allow_any_time === true;
 		document.getElementById("place_form_legend").textContent = "장소 수정";
 		document.getElementById("place_submit_button").textContent = "수정 저장하기";
 		document.getElementById("place_cancel_button").hidden = false;
@@ -1161,25 +1228,31 @@
 		event.preventDefault();
 		var name = document.getElementById("place_name").value.trim();
 		if (!name) {
-			set_status("장소 이름을 입력해 주세요.");
+			set_status("장소 이름을 입력해 주세요.", "error");
 			return;
 		}
 		var data = {
 			name: name,
 			address: document.getElementById("place_address").value.trim(),
-			note: document.getElementById("place_note").value.trim()
+			note: document.getElementById("place_note").value.trim(),
+			title: document.getElementById("place_title").value.trim().slice(0, 60),
+			notice: document.getElementById("place_notice").value.trim().slice(0, 200),
+			allow_any_time: document.getElementById("place_any_time").checked
 		};
 		if (editing_place_id) {
 			var target = aux.places.find(function (item) { return item.id === editing_place_id; });
+			var was_any_time = !!(target && target.allow_any_time);
 			if (target) {
 				for (var key in data) target[key] = data[key];
 			}
 			log_admin("place.update", name);
+			if (was_any_time !== data.allow_any_time) log_admin(data.allow_any_time ? "place.any_time_on" : "place.any_time_off", name);
 			set_status("「" + name + "」 장소를 수정했습니다.");
 		} else {
 			data.id = "place_" + Date.now();
 			aux.places.push(data);
 			log_admin("place.create", name);
+			if (data.allow_any_time) log_admin("place.any_time_on", name);
 			set_status("「" + name + "」 장소를 추가했습니다.");
 		}
 		save_aux();
@@ -1231,7 +1304,7 @@
 				var new_label = label_input.value.trim();
 				if (!new_label) {
 					label_input.value = field.label;
-					set_status("항목 이름은 비울 수 없습니다.");
+					set_status("항목 이름은 비울 수 없습니다.", "error");
 					return;
 				}
 				field.label = new_label;
@@ -1303,7 +1376,7 @@
 			row.appendChild(required_field);
 			item.appendChild(row);
 
-			var actions = el("div");
+			var actions = el("div", "inline_button_row");
 			var up_button = make_button("위로", "row_button",
 				"「" + field.label + "」 항목을 위로 이동", function () {
 					if (index === 0) return;
@@ -1350,17 +1423,17 @@
 		var type = document.getElementById("new_field_type").value;
 		var options = document.getElementById("new_field_options").value.trim();
 		if (!label) {
-			set_status("항목 이름을 입력해 주세요.");
+			set_status("항목 이름을 입력해 주세요.", "error");
 			return;
 		}
 		var duplicated = aux.fields.some(function (field) { return field.label === label; });
 		if (duplicated) {
-			set_status("같은 이름의 항목이 이미 있습니다. 다른 이름을 써 주세요.");
+			set_status("같은 이름의 항목이 이미 있습니다. 다른 이름을 써 주세요.", "error");
 			document.getElementById("new_field_label").focus();
 			return;
 		}
 		if (type === "select" && !options) {
-			set_status("목록에서 고르기 항목은 선택지를 쉼표로 구분해 입력해 주세요.");
+			set_status("목록에서 고르기 항목은 선택지를 쉼표로 구분해 입력해 주세요.", "error");
 			document.getElementById("new_field_options").focus();
 			return;
 		}
@@ -1389,21 +1462,8 @@
 			});
 	});
 
-	// 7. 로고·테마·계절 테마 ---------------------------------------------------
+	// 7. 로고·테마 색 ---------------------------------------------------------
 	var branding_draft = null;
-
-	function current_season_value() {
-		var month = new Date().getMonth() + 1;
-		if (month >= 3 && month <= 5) return "spring";
-		if (month >= 6 && month <= 8) return "summer";
-		if (month >= 9 && month <= 11) return "autumn";
-		return "winter";
-	}
-
-	function season_preset(value) {
-		var resolved = value === "auto" ? current_season_value() : value;
-		return season_presets.find(function (preset) { return preset.value === resolved; }) || season_presets[0];
-	}
 
 	function theme_result(hex) {
 		if (typeof accessible_theme === "function" && /^#[0-9A-Fa-f]{6}$/.test(hex)) {
@@ -1415,19 +1475,23 @@
 	function build_branding_choices() {
 		var swatch_list = document.getElementById("theme_swatch_list");
 		swatch_list.innerHTML = "";
-		theme_presets.forEach(function (preset) {
+		/* 맨 앞은 늘 기본 색(천심원 퍼플 #B03A9D), 그 뒤에 테마 색 목록(기관 색). 같은 색은 한 번만 보입니다. */
+		var church_choices = [{ name_key: "theme_name_default", name: "", hex: theme_default_hex }].concat(
+			theme_palette_list().filter(function (item) { return item.hex !== theme_default_hex; }));
+		church_choices.forEach(function (preset) {
+			var name = theme_palette_label(preset);
 			var label = el("label", "swatch_item");
 			var color = el("span", "swatch_color");
 			color.style.background = preset.hex;
 			color.setAttribute("aria-hidden", "true");
 			label.appendChild(color);
-			label.appendChild(el("span", "", preset.name));
+			label.appendChild(el("span", "", name));
 			label.appendChild(el("span", "", preset.hex));
 			var radio = el("input");
 			radio.type = "radio";
 			radio.name = "theme_preset";
 			radio.value = preset.hex;
-			radio.setAttribute("aria-label", preset.name + " " + preset.hex);
+			radio.setAttribute("aria-label", name + " " + preset.hex);
 			radio.addEventListener("change", function () {
 				branding_draft.theme_hex = preset.hex;
 				sync_branding_inputs();
@@ -1435,29 +1499,6 @@
 			});
 			label.appendChild(radio);
 			swatch_list.appendChild(label);
-		});
-		var season_list = document.getElementById("season_choice_list");
-		season_list.innerHTML = "";
-		season_presets.forEach(function (preset) {
-			var label = el("label", "choice_item");
-			var radio = el("input");
-			radio.type = "radio";
-			radio.name = "season_theme";
-			radio.value = preset.value;
-			radio.addEventListener("change", function () {
-				branding_draft.season = preset.value;
-				var resolved = season_preset(preset.value);
-				if (resolved.hex) branding_draft.theme_hex = resolved.hex;
-				sync_branding_inputs();
-				render_branding_preview();
-			});
-			label.appendChild(radio);
-			var text = preset.name;
-			if (preset.value === "auto") {
-				text += " (지금은 " + season_preset("auto").name + ")";
-			}
-			label.appendChild(el("span", "", text));
-			season_list.appendChild(label);
 		});
 	}
 
@@ -1467,9 +1508,6 @@
 		});
 		document.querySelectorAll("input[name='theme_preset']").forEach(function (radio) {
 			radio.checked = radio.value.toUpperCase() === String(branding_draft.theme_hex).toUpperCase();
-		});
-		document.querySelectorAll("input[name='season_theme']").forEach(function (radio) {
-			radio.checked = radio.value === branding_draft.season;
 		});
 		if (/^#[0-9A-Fa-f]{6}$/.test(branding_draft.theme_hex)) {
 			document.getElementById("theme_color_input").value = branding_draft.theme_hex;
@@ -1493,22 +1531,23 @@
 		logo.hidden = !src;
 		if (src) logo.src = src;
 		document.getElementById("preview_org_name").textContent = app_config.organization_name;
-		var season = season_preset(branding_draft.season);
-		var season_badge = document.getElementById("preview_season");
-		season_badge.hidden = branding_draft.season === "none";
-		season_badge.textContent = season.name + " 테마";
-		var adjusted = result.background_hex.toUpperCase() !== String(branding_draft.theme_hex).toUpperCase();
+		var chosen = String(branding_draft.theme_hex).toUpperCase();
+		var palette = typeof theme_palette === "function" ? theme_palette(chosen) : { light: chosen, dark: chosen };
+		var notes = [];
+		if (palette.light !== chosen) notes.push("밝은 모드에서는 바탕과 구분되도록 " + palette.light);
+		if (palette.dark !== chosen) notes.push("어두운 모드에서는 " + palette.dark);
 		document.getElementById("theme_contrast_text").textContent =
-			"고른 색 " + String(branding_draft.theme_hex).toUpperCase() +
-			(adjusted ? "은(는) 대비를 맞추려고 " + result.background_hex + "로 보정해 씁니다. " : "을(를) 그대로 씁니다. ") +
-			"버튼 글자와의 대비는 " + result.ratio.toFixed(2) + ":1입니다.";
+			"저장하면 탭·스위치·아이콘·선택 표시 등 앱 전체가 고른 색 " + chosen + "(으)로 바뀝니다." +
+			(notes.length ? " 다만 " + notes.join(", ") + "(으)로 조금 조정합니다(표시 대비 3:1)." : "") +
+			" 글자와 흰 글자 버튼은 같은 색 계열에서 읽기 쉬운 진하기(대비 7:1)로 맞춥니다." +
+			" 식구님이 설정 › 화면 › 테마 색에서 자기 기기 색을 따로 고르면 그 기기에서는 그 색이 먼저입니다.";
 	}
 
 	// 저장된 브랜딩을 이 화면(헤더 로고와 강조 색)에 적용합니다.
 	function apply_branding() {
 		var result = theme_result(aux.branding.theme_hex);
-		/* 승인 버튼도 다른 주요 버튼과 같은 브랜드 컬러를 씁니다. */
-		document.documentElement.style.setProperty("--qr_theme_base", aux.branding.theme_hex);
+		/* 저장한 테마 색을 이 화면 전체(버튼·탭·스위치·아이콘·옅은 바탕)에 바로 반영합니다. */
+		if (typeof apply_theme_color === "function") apply_theme_color(typeof saved_theme_hex === "function" ? saved_theme_hex() : aux.branding.theme_hex);
 		
 		var header_logo = document.querySelector(".org_logo");
 		if (header_logo) {
@@ -1529,7 +1568,7 @@
 		var file = event.target.files && event.target.files[0];
 		if (!file) return;
 		if (file.size > 1024 * 1024) {
-			set_status("로고 이미지는 1MB 이하로 올려 주세요.");
+			set_status("로고 이미지는 1MB 이하로 올려 주세요.", "error");
 			event.target.value = "";
 			return;
 		}
@@ -1542,7 +1581,7 @@
 			set_status("로고 이미지를 불러왔습니다. 저장하기를 눌러야 적용됩니다.");
 		});
 		reader.addEventListener("error", function () {
-			set_status("로고 이미지를 읽지 못했습니다. 다른 파일로 다시 시도해 주세요.");
+			set_status("로고 이미지를 읽지 못했습니다. 다른 파일로 다시 시도해 주세요.", "error");
 		});
 		reader.readAsDataURL(file);
 	});
@@ -1556,7 +1595,7 @@
 	document.getElementById("theme_hex_input").addEventListener("change", function (event) {
 		var value = event.target.value.trim();
 		if (!/^#[0-9A-Fa-f]{6}$/.test(value)) {
-			set_status("색 코드는 #B03A9D처럼 # 뒤에 여섯 자리로 입력해 주세요.");
+			set_status("색 코드는 #B03A9D처럼 # 뒤에 여섯 자리로 입력해 주세요.", "error");
 			event.target.value = branding_draft.theme_hex;
 			return;
 		}
@@ -1568,28 +1607,31 @@
 	document.getElementById("branding_form").addEventListener("submit", function (event) {
 		event.preventDefault();
 		if (branding_draft.logo_type === "custom" && !branding_draft.logo_data_url) {
-			set_status("직접 올린 로고를 쓰려면 먼저 이미지 파일을 골라 주세요.");
+			set_status("직접 올린 로고를 쓰려면 먼저 이미지 파일을 골라 주세요.", "error");
 			document.getElementById("logo_file").focus();
 			return;
 		}
 		aux.branding = {
 			logo_type: branding_draft.logo_type,
 			logo_data_url: branding_draft.logo_data_url,
-			theme_hex: branding_draft.theme_hex.toUpperCase(),
-			season: branding_draft.season
+			theme_hex: branding_draft.theme_hex.toUpperCase()
 		};
 		save_aux();
+		/* 모든 화면·앱이 같이 읽는 공용 저장값에 테마 색을 남기고, 실제 데이터면 서버 기관 정보에도 저장합니다. */
+		if (typeof save_theme_hex === "function") save_theme_hex(aux.branding.theme_hex);
+		if (admin_session_is_server()) {
+			admin_api("/api/admin/organization", { method: "PATCH", body: { theme_hex: aux.branding.theme_hex } })
+				.catch(function (error) { set_status("테마 색을 서버에 저장하지 못했습니다: " + error.message, "error"); });
+		}
 		apply_branding();
 		// 다른 화면 통합을 위해 기관 정보에도 테마 값을 남깁니다(로고 이미지 본문 제외).
 		if (typeof update_organization === "function") {
 			update_organization({
 				theme_hex: aux.branding.theme_hex,
-				season_theme: aux.branding.season,
 				logo_type: aux.branding.logo_type
 			});
 		}
-		log_admin("branding.update",
-			"테마 " + aux.branding.theme_hex + " · " + season_preset(aux.branding.season).name);
+		log_admin("branding.update", "테마 " + aux.branding.theme_hex);
 		set_status("로고와 테마를 저장했습니다.");
 	});
 
@@ -1599,6 +1641,10 @@
 			"기본값으로 되돌리기",
 			event.currentTarget,
 			function () {
+				if (typeof save_theme_hex === "function") save_theme_hex("#B03A9D");
+				if (admin_session_is_server()) {
+					admin_api("/api/admin/organization", { method: "PATCH", body: { theme_hex: "#B03A9D" } }).catch(function () {});
+				}
 				branding_draft = default_branding();
 				aux.branding = default_branding();
 				save_aux();
@@ -1679,16 +1725,17 @@
 			for (var i = 0; i < copies; i++) {
 				var place_card = el("article", "print_card print_place_qr");
 				place_card.appendChild(el("p", "print_org", app_config.organization_name));
+				if (place.title) place_card.appendChild(el("p", "print_title", place.title));
 				place_card.appendChild(el("p", "print_name", place.name));
 				if (event_item) {
 					place_card.appendChild(el("p", "print_meta",
 						event_item.name + " · " + format_date_ko(event_item.date) +
-						(event_item.time ? " " + event_item.time : "")));
+						(event_item.time ? " " + describe_event_time(event_item) : "")));
 				}
 				if (place.address) place_card.appendChild(el("p", "print_meta", place.address));
 				place_card.appendChild(make_qr_canvas(
-					"ffwpu-place:" + place.id, place.name + " 장소 QR 코드"));
-				place_card.appendChild(el("p", "print_meta", "입구에서 QR을 보여 주세요."));
+					place.qr_text || place_checkin_url(place.id), place.name + " 장소 QR 코드"));
+				place_card.appendChild(el("p", "print_notice", place.notice || place_notice_default));
 				append_qr_card(area, place_card);
 				made++;
 			}
@@ -1704,7 +1751,7 @@
 				targets = filtered_visitors();
 			}
 			if (!targets.length) {
-				area.appendChild(el("p", "admin_hint", "인쇄할 식구가 없습니다. 명단 필터를 확인해 주세요."));
+				area.appendChild(empty_with_links("p", "admin_hint", "인쇄할 식구가 없습니다.", [{ label: "식구 명단에서 필터 확인", href: "admin_roster.html" }, { label: "새로 등록", href: "admin_register.html" }]));
 				print_ready = false;
 				return;
 			}
@@ -1747,7 +1794,7 @@
 		if (print_ready) window.print();
 	});
 
-	// 9. 도장·계절 띠·아이콘·국기·운영·동의·기기·가족 -------------------------
+	// 9. 도장·계절 띠·아이콘·운영·동의·기기·가족 -------------------------
 	function stamp_name(stamp_id) {
 		var stamp = aux.stamps.find(function (item) { return item.id === stamp_id; });
 		return stamp ? stamp.name : "정하지 않음 (식구가 고른 도장)";
@@ -1766,32 +1813,28 @@
 		select.value = selected || "";
 		if (select.value !== (selected || "")) select.value = "";
 	}
+	function stamp_src(stamp) {
+		return stamp.image_url || stamp_logo_of(stamp.logo_id).src;
+	}
 	function stamp_preview(stamp) {
 		var wrap = el("span", "stamp_preview");
 		wrap.setAttribute("aria-hidden", "true");
-		if (stamp.image_url) {
-			var img = el("img", "stamp_preview_image");
-			img.src = stamp.image_url;
-			img.alt = "";
-			img.width = 56; img.height = 56;
-			wrap.appendChild(img);
-			return wrap;
-		}
-		var color = /^#[0-9A-Fa-f]{6}$/.test(stamp.color_hex || "") ? stamp.color_hex : "#B03A9D";
-		var shapes = {
-			seal: '<g fill="none" stroke="' + color + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="20" r="16"/><circle cx="20" cy="20" r="12" stroke-width="1.5"/><path d="M13 20.5 L18 25.5 L27.5 15"/></g>',
-			sun: '<g fill="' + color + '"><circle cx="20" cy="20" r="9"/></g>',
-			heart: '<path d="M20 34 C8 25 4 19 4 13 C4 8 8 5 12.5 5 C16 5 18.5 7 20 9.5 C21.5 7 24 5 27.5 5 C32 5 36 8 36 13 C36 19 32 25 20 34 Z" fill="' + color + '"/>',
-			star: '<polygon points="20,3 24.7,14.5 37,15.3 27.5,23.2 30.5,35.3 20,28.7 9.5,35.3 12.5,23.2 3,15.3 15.3,14.5" fill="' + color + '"/>',
-			dove: '<path d="M5 22 C10 22 13 19 15 15 C16 10 20 7 24 8 C26 6 29 6 31 8 L35 9 L31 11 C31 17 28 24 20 27 L24 33 L19 30 L16 34 L15 28 C10 28 7 26 5 22 Z" fill="' + color + '"/>'
-		};
-		if (stamp.shape === "sun") {
-			var rays = "";
-			for (var i = 0; i < 12; i++) rays += '<rect x="18.5" y="2" width="3" height="7" rx="1.5" transform="rotate(' + (i * 30) + ' 20 20)"/>';
-			shapes.sun = '<g fill="' + color + '"><circle cx="20" cy="20" r="9"/>' + rays + "</g>";
-		}
-		wrap.innerHTML = '<svg viewBox="0 0 40 40" width="56" height="56" focusable="false">' + (shapes[stamp.shape] || shapes.seal) + "</svg>";
+		var img = el("img", "stamp_preview_image");
+		img.src = stamp_src(stamp);
+		img.alt = "";
+		img.width = 56; img.height = 56;
+		wrap.appendChild(img);
 		return wrap;
+	}
+	function fill_logo_options(select, selected) {
+		if (!select) return;
+		select.innerHTML = "";
+		stamp_logo_catalog.forEach(function (item) {
+			var option = el("option", "", item.name);
+			option.value = item.id;
+			select.appendChild(option);
+		});
+		select.value = stamp_logo_of(selected).id;
 	}
 	// 도장에 맞게 자동 편집: 투명 여백 자르기, 가운데 정사각형 맞추기, 256px로 줄이기.
 	// 띠 이미지(options.wide)는 원형으로 자르지 않고 가로 비율 그대로 줄이기만 합니다.
@@ -1848,7 +1891,7 @@
 	function read_image_file(file, max_bytes, callback, options) {
 		if (!file) { callback(""); return; }
 		if (!/^image\//.test(file.type) && !/\.(png|svg|jpe?g|webp|gif)$/i.test(file.name)) {
-			set_status("그림 파일만 올릴 수 있습니다.");
+			set_status("그림 파일만 올릴 수 있습니다.", "error");
 			return;
 		}
 		var reader = new FileReader();
@@ -1856,215 +1899,413 @@
 			var url = String(reader.result || "");
 			if (/svg/i.test(file.type) || /\.svg$/i.test(file.name)) { callback(url); return; }
 			auto_edit_stamp_image(url, function (edited) {
-				if (edited.length > max_bytes * 1.4) { set_status("그림이 너무 큽니다. 더 작은 그림으로 올려 주세요."); return; }
+				if (edited.length > max_bytes * 1.4) { set_status("그림이 너무 큽니다. 더 작은 그림으로 올려 주세요.", "error"); return; }
 				set_status(options && options.wide
 					? "띠 이미지를 가로 비율 그대로 크기를 맞췄습니다."
 					: "도장에 맞게 배경을 지우고 원형으로 잘라 크기를 맞췄습니다.");
 				callback(edited);
 			}, options);
 		});
-		reader.addEventListener("error", function () { set_status("그림을 읽지 못했습니다. 다른 파일로 다시 시도해 주세요."); });
+		reader.addEventListener("error", function () { set_status("그림을 읽지 못했습니다. 다른 파일로 다시 시도해 주세요.", "error"); });
 		reader.readAsDataURL(file);
 	}
+	/* 도장 목록: iOS 설정 앱처럼 한 줄(도장 그림 + 이름 + ›)씩 보여 주고,
+	   줄을 누르면 도장 고치기 시트(stamp_dialog)에서 이름·로고·그림을 바꿉니다. */
+	var stamp_dialog = document.getElementById("stamp_dialog");
+	var editing_stamp_id = "";
+
 	function render_stamps() {
 		fill_stamp_options(document.getElementById("event_stamp"), document.getElementById("event_stamp").value);
 		var list = document.getElementById("stamp_list");
 		if (!list) return;
 		list.innerHTML = "";
 		aux.stamps.forEach(function (stamp, index) {
-			var item = el("li", "admin_list_item stamp_item");
-			var head = el("div", "stamp_head");
-			head.appendChild(stamp_preview(stamp));
-			head.appendChild(el("p", "admin_list_title", stamp.name + (index === 0 ? " (기본 도장)" : "")));
-			item.appendChild(head);
-			var grid = el("div", "filter_grid");
-			function field(label_text, control) {
-				var wrap = el("div", "field");
-				var label = el("label", "", label_text);
-				label.htmlFor = control.id;
-				wrap.appendChild(label); wrap.appendChild(control);
-				return wrap;
-			}
-			var name_input = el("input"); name_input.id = "stamp_name_" + stamp.id; name_input.value = stamp.name;
-			name_input.addEventListener("change", function () {
-				stamp.name = name_input.value.trim() || stamp_shape_labels[stamp.shape] || "도장";
-				save_aux(); log_admin("stamp.update", stamp.name); render_stamps(); render_events();
-				set_status("도장 이름을 저장했습니다.");
-			});
-			grid.appendChild(field("이름", name_input));
-			var shape_select = el("select"); shape_select.id = "stamp_shape_" + stamp.id;
-			Object.keys(stamp_shape_labels).forEach(function (shape) {
-				var option = el("option", "", stamp_shape_labels[shape]); option.value = shape; shape_select.appendChild(option);
-			});
-			shape_select.value = stamp.shape;
-			shape_select.addEventListener("change", function () {
-				stamp.shape = shape_select.value; save_aux(); log_admin("stamp.update", stamp.name); render_stamps();
-			});
-			grid.appendChild(field("모양", shape_select));
-			var color_input = el("input"); color_input.type = "color"; color_input.id = "stamp_color_" + stamp.id;
-			color_input.value = /^#[0-9A-Fa-f]{6}$/.test(stamp.color_hex || "") ? stamp.color_hex : "#B03A9D";
-			color_input.addEventListener("change", function () {
-				stamp.color_hex = color_input.value.toUpperCase(); save_aux(); log_admin("stamp.update", stamp.name); render_stamps();
-			});
-			grid.appendChild(field("색", color_input));
-			var file_input = el("input"); file_input.type = "file"; file_input.id = "stamp_file_" + stamp.id;
-			file_input.accept = "image/png,image/svg+xml,.png,.svg";
-			file_input.addEventListener("change", function () {
-				var file = file_input.files && file_input.files[0];
-				read_image_file(file, 300 * 1024, function (data_url) {
-					if (!data_url) return;
-					stamp.image_url = data_url; save_aux();
-					log_admin("stamp.update", stamp.name + " 그림");
-					render_stamps(); render_events();
-					set_status("「" + stamp.name + "」 도장 그림을 저장했습니다.");
-				});
-				file_input.value = "";
-			});
-			grid.appendChild(field(stamp.image_url ? "그림 바꾸기" : "그림 올리기", file_input));
-			item.appendChild(grid);
-			if (stamp.image_url) {
-				item.appendChild(make_button("그림 삭제", "row_button", stamp.name + " 그림 삭제", function () {
-					stamp.image_url = ""; save_aux(); log_admin("stamp.update", stamp.name + " 그림 삭제");
-					render_stamps(); render_events(); set_status("도장 그림을 삭제했습니다. 모양 도장으로 찍힙니다.");
-				}));
-			}
-			if (aux.stamps.length > 1) {
-				item.appendChild(make_button("도장 삭제", "row_button row_button_danger", stamp.name + " 도장 삭제", function (event) {
-					ask_confirm("「" + stamp.name + "」 도장을 삭제할까요? 이 도장을 정한 행사는 도장 미지정이 됩니다.", "도장 삭제하기", event.currentTarget, function () {
-						aux.stamps = aux.stamps.filter(function (item2) { return item2.id !== stamp.id; });
-						aux.events.forEach(function (event_item) { if (event_item.stamp_id === stamp.id) event_item.stamp_id = ""; });
-						save_aux(); sync_events_to_store(); log_admin("stamp.delete", stamp.name);
-						render_stamps(); render_events(); set_status("「" + stamp.name + "」 도장을 삭제했습니다.");
-					});
-				}));
-			}
+			var item = el("li", "stamp_admin_item");
+			var row = el("button", "stamp_row");
+			row.type = "button";
+			row.id = "stamp_row_" + stamp.id;
+			row.setAttribute("aria-haspopup", "dialog");
+			row.appendChild(stamp_preview(stamp));
+			var text = el("span", "stamp_row_text");
+			text.appendChild(el("span", "stamp_row_name", stamp.name));
+			text.appendChild(el("span", "stamp_row_value", (index === 0 ? "기본 도장 · " : "") + (stamp.image_url ? "올린 그림" : stamp_logo_of(stamp.logo_id).name)));
+			row.appendChild(text);
+			var chevron = el("span", "settings_chevron", "›");
+			chevron.setAttribute("aria-hidden", "true");
+			row.appendChild(chevron);
+			row.addEventListener("click", function () { open_stamp_editor(stamp.id, row); });
+			item.appendChild(row);
 			list.appendChild(item);
 		});
+		if (stamp_dialog && stamp_dialog.open && editing_stamp_id) fill_stamp_editor(editing_stamp_id);
 	}
+
+	function stamp_changed(stamp, message) {
+		save_aux(); log_admin("stamp.update", stamp.name);
+		render_stamps(); render_events();
+		if (message) set_status(message);
+	}
+
+	function fill_stamp_editor(stamp_id) {
+		var index = aux.stamps.findIndex(function (item) { return item.id === stamp_id; });
+		var stamp = aux.stamps[index];
+		var body = document.getElementById("stamp_dialog_body");
+		if (!stamp || !body) return;
+		body.innerHTML = "";
+		var head = el("div", "stamp_head");
+		head.appendChild(stamp_preview(stamp));
+		head.appendChild(el("p", "admin_list_title", stamp.name + (index === 0 ? " (기본 도장)" : "")));
+		body.appendChild(head);
+		function field(label_text, control) {
+			var wrap = el("div", "field");
+			var label = el("label", "", label_text);
+			label.htmlFor = control.id;
+			wrap.appendChild(label); wrap.appendChild(control);
+			return wrap;
+		}
+		var name_input = el("input"); name_input.id = "stamp_edit_name"; name_input.value = stamp.name;
+		name_input.maxLength = 30;
+		name_input.addEventListener("change", function () {
+			stamp.name = name_input.value.trim() || stamp_logo_of(stamp.logo_id).name;
+			stamp_changed(stamp, "도장 이름을 저장했습니다.");
+		});
+		body.appendChild(field("이름", name_input));
+		var logo_select = el("select"); logo_select.id = "stamp_edit_logo";
+		fill_logo_options(logo_select, stamp.logo_id);
+		logo_select.addEventListener("change", function () {
+			stamp.logo_id = logo_select.value; stamp.image_url = "";
+			stamp_changed(stamp, "도장 로고를 바꿨습니다.");
+		});
+		body.appendChild(field("로고", logo_select));
+		var file_input = el("input"); file_input.type = "file"; file_input.id = "stamp_edit_file";
+		file_input.accept = "image/png,image/svg+xml,.png,.svg";
+		file_input.addEventListener("change", function () {
+			var file = file_input.files && file_input.files[0];
+			read_image_file(file, 300 * 1024, function (data_url) {
+				if (!data_url) return;
+				stamp.image_url = data_url;
+				stamp_changed(stamp, "「" + stamp.name + "」 도장 그림을 저장했습니다.");
+			});
+		});
+		var file_field = field(stamp.image_url ? "그림 바꾸기 (PNG·SVG)" : "그림 올리기 (PNG·SVG)", file_input);
+		body.appendChild(file_field);
+		if (typeof enhance_file_inputs === "function") enhance_file_inputs(file_field);
+		var actions = el("div", "inline_button_row");
+		if (stamp.image_url) {
+			actions.appendChild(make_button("그림 삭제", "secondary_button", stamp.name + " 그림 삭제", function () {
+				stamp.image_url = "";
+				stamp_changed(stamp, "올린 그림을 지웠습니다. 고른 로고로 찍힙니다.");
+			}));
+		}
+		if (aux.stamps.length > 1) {
+			actions.appendChild(make_button("도장 삭제", "danger_button", stamp.name + " 도장 삭제", function () {
+				var row = document.getElementById("stamp_row_" + stamp.id);
+				close_dialog(stamp_dialog);
+				ask_confirm("「" + stamp.name + "」 도장을 삭제할까요? 이 도장을 정한 행사는 도장 미지정이 됩니다.", "도장 삭제하기", row, function () {
+					aux.stamps = aux.stamps.filter(function (item2) { return item2.id !== stamp.id; });
+					aux.events.forEach(function (event_item) { if (event_item.stamp_id === stamp.id) event_item.stamp_id = ""; });
+					save_aux(); sync_events_to_store(); log_admin("stamp.delete", stamp.name);
+					render_stamps(); render_events(); set_status("「" + stamp.name + "」 도장을 삭제했습니다.");
+					var list_title = document.getElementById("stamp_list");
+					if (list_title) { var first = list_title.querySelector("button"); if (first) first.focus(); }
+				});
+			}));
+		}
+		if (actions.childNodes.length) body.appendChild(actions);
+	}
+
+	function open_stamp_editor(stamp_id, opener) {
+		if (!stamp_dialog) return;
+		editing_stamp_id = stamp_id;
+		fill_stamp_editor(stamp_id);
+		open_dialog(stamp_dialog, opener);
+	}
+
+	if (stamp_dialog) {
+		document.getElementById("stamp_dialog_close").addEventListener("click", function () {
+			close_dialog(stamp_dialog);
+		});
+		stamp_dialog.addEventListener("close", function () {
+			// 고치는 동안 목록을 다시 그리면 처음 누른 줄이 새 줄로 바뀌므로 아이디로 다시 찾습니다.
+			var row = document.getElementById("stamp_row_" + editing_stamp_id);
+			editing_stamp_id = "";
+			if (row) row.focus();
+			else if (last_opener && document.contains(last_opener)) last_opener.focus();
+		});
+	}
+
+	fill_logo_options(document.getElementById("stamp_logo"), "logo");
 	document.getElementById("stamp_form").addEventListener("submit", function (event) {
 		event.preventDefault();
 		var name = document.getElementById("stamp_name").value.trim();
-		if (!name) { set_status("도장 이름을 입력해 주세요."); return; }
+		if (!name) { set_status("도장 이름을 입력해 주세요.", "error"); return; }
 		var file_input = document.getElementById("stamp_file");
 		var file = file_input.files && file_input.files[0];
 		read_image_file(file, 300 * 1024, function (data_url) {
 			aux.stamps.push({
 				id: "stamp_" + Date.now(), name: name,
-				shape: document.getElementById("stamp_shape").value,
-				color_hex: document.getElementById("stamp_color").value.toUpperCase(),
+				logo_id: document.getElementById("stamp_logo").value,
 				image_url: data_url || ""
 			});
 			save_aux(); log_admin("stamp.create", name);
 			document.getElementById("stamp_form").reset();
-			document.getElementById("stamp_color").value = "#C2185B";
+			fill_logo_options(document.getElementById("stamp_logo"), "logo");
 			render_stamps(); render_events();
 			set_status("「" + name + "」 도장을 추가했습니다.");
 		});
 	});
 
-	// 계절 테마 띠
-	var band_draft = null;
-	function band_preview_html(band) {
-		var result = theme_result(band.color_hex);
-		var preview = document.getElementById("season_band_preview");
-		preview.style.background = band.color_hex;
-		preview.style.color = result.foreground_hex;
-		preview.innerHTML = "";
-		if (band.image_url) {
-			var img = el("img", "season_band_image"); img.src = band.image_url; img.alt = "";
-			preview.appendChild(img);
-		} else if (band.illustration !== "none") {
-			var c = band.illustration_color;
-			var art = {
-				hills: '<ellipse cx="60" cy="105" rx="90" ry="45" fill="' + c + '" opacity="0.55"/><ellipse cx="260" cy="110" rx="110" ry="50" fill="' + c + '" opacity="0.4"/>',
-				blossom: '<g fill="' + c + '"><circle cx="40" cy="30" r="12"/><circle cx="90" cy="55" r="9"/><circle cx="280" cy="35" r="12"/><circle cx="240" cy="65" r="8"/></g>',
-				leaves: '<g fill="' + c + '"><ellipse cx="45" cy="35" rx="16" ry="8" transform="rotate(-30 45 35)"/><ellipse cx="275" cy="45" rx="16" ry="8" transform="rotate(25 275 45)"/><ellipse cx="120" cy="75" rx="14" ry="7" transform="rotate(-15 120 75)"/></g>',
-				snow: '<g fill="' + c + '"><circle cx="40" cy="25" r="6"/><circle cx="110" cy="50" r="5"/><circle cx="210" cy="30" r="6"/><circle cx="290" cy="60" r="5"/><ellipse cx="160" cy="112" rx="190" ry="28" opacity="0.6"/></g>',
-				stars: '<g fill="' + c + '"><polygon points="45,15 50,30 65,30 53,39 57,54 45,45 33,54 37,39 25,30 40,30"/><polygon points="275,20 279,32 292,32 282,40 285,52 275,44 265,52 268,40 258,32 271,32"/></g>'
-			};
-			var svg_wrap = el("span", "season_band_art");
-			svg_wrap.setAttribute("aria-hidden", "true");
-			svg_wrap.innerHTML = '<svg viewBox="0 0 320 110" preserveAspectRatio="none" focusable="false">' + (art[band.illustration] || "") + "</svg>";
-			preview.appendChild(svg_wrap);
-		}
-		var text = el("p", "season_band_text", band.text || app_config.organization_name);
-		preview.appendChild(text);
-	}
-	function sync_band_inputs() {
-		document.getElementById("band_text").value = band_draft.text || "";
-		document.getElementById("band_color").value = band_draft.color_hex;
-		document.getElementById("band_illustration").value = band_draft.illustration;
-		document.getElementById("band_illustration_color").value = band_draft.illustration_color;
-		band_preview_html(band_draft);
-	}
-	["band_text", "band_color", "band_illustration", "band_illustration_color"].forEach(function (id) {
-		document.getElementById(id).addEventListener("input", function () {
-			band_draft.text = document.getElementById("band_text").value;
-			band_draft.color_hex = document.getElementById("band_color").value.toUpperCase();
-			band_draft.illustration = document.getElementById("band_illustration").value;
-			band_draft.illustration_color = document.getElementById("band_illustration_color").value.toUpperCase();
-			band_preview_html(band_draft);
+	// 테마 색 목록 (추가·수정·삭제) ------------------------------------------
+	/* 저장하면 위 ‘테마 색’ 견본과 식구님 설정 › 화면 › 테마 색이 같은 목록을 씁니다.
+	   규칙(최대 12개·이름 필수 20자·#RRGGBB·같은 색 중복 금지)은 서버 clean_theme_palette와 같습니다.
+	   이름·색 수정은 ‘변경 내용 저장하기’로, 추가·삭제는 누르는 즉시 목록 전체를 저장합니다. */
+	var palette_draft = [];
+	var palette_hex_pattern = /^#[0-9A-Fa-f]{6}$/;
+
+	function palette_copy(list) {
+		return list.map(function (item) {
+			var copy = { id: item.id, name: item.name, hex: item.hex.toUpperCase() };
+			if (item.name_key) copy.name_key = item.name_key;
+			return copy;
 		});
-	});
-	document.getElementById("band_file").addEventListener("change", function (event) {
-		var file = event.target.files && event.target.files[0];
-		read_image_file(file, 1024 * 1024, function (data_url) {
-			if (!data_url) return;
-			band_draft.image_url = data_url;
-			band_preview_html(band_draft);
-			set_status("띠 이미지를 불러왔습니다. 저장하기를 눌러야 적용됩니다.");
-		}, { wide: true });
-		event.target.value = "";
-	});
-	document.getElementById("band_image_remove_button").addEventListener("click", function () {
-		band_draft.image_url = "";
-		band_preview_html(band_draft);
-		set_status("띠 이미지를 지웠습니다. 저장하기를 눌러야 적용됩니다.");
-	});
-	document.getElementById("season_band_form").addEventListener("submit", function (event) {
+	}
+
+	function palette_new_id(hex) {
+		var base_id = "color_" + hex.slice(1).toLowerCase();
+		var id = base_id;
+		var suffix = 2;
+		while (palette_draft.some(function (item) { return item.id === id; })) {
+			id = base_id + "_" + suffix;
+			suffix += 1;
+		}
+		return id;
+	}
+
+	/* 문제가 있으면 { text, focus_id }를, 없으면 null을 돌려줍니다. */
+	function palette_problem(list) {
+		if (!list.length) return { text: "테마 색이 하나 이상 있어야 합니다.", focus_id: "palette_new_name" };
+		if (list.length > theme_palette_max) return { text: "테마 색은 " + theme_palette_max + "개까지 둘 수 있습니다.", focus_id: "" };
+		var seen = {};
+		for (var index = 0; index < list.length; index += 1) {
+			var item = list[index];
+			var number = index + 1;
+			if (!String(item.name || "").trim() && !item.name_key) {
+				return { text: number + "번 색의 이름을 입력해 주세요.", focus_id: "palette_name_" + item.id };
+			}
+			if (!palette_hex_pattern.test(item.hex)) {
+				return { text: number + "번 색의 색 코드를 #B03A9D처럼 # 뒤에 여섯 자리로 입력해 주세요.", focus_id: "palette_hex_" + item.id };
+			}
+			var hex = item.hex.toUpperCase();
+			if (seen[hex]) {
+				return { text: seen[hex] + "번 색과 " + number + "번 색이 같은 색(" + hex + ")입니다. 한 가지만 남겨 주세요.", focus_id: "palette_hex_" + item.id };
+			}
+			seen[hex] = number;
+		}
+		return null;
+	}
+
+	function palette_field(id, label_text, input) {
+		var field = el("div", "field");
+		var label = el("label", "", label_text);
+		label.htmlFor = id;
+		input.id = id;
+		field.appendChild(label);
+		field.appendChild(input);
+		return field;
+	}
+
+	function draw_palette_rows(focus_id) {
+		var list_node = document.getElementById("theme_palette_list");
+		list_node.innerHTML = "";
+		palette_draft.forEach(function (item, index) {
+			var row = el("li", "admin_list_item theme_palette_row");
+			var fieldset = el("fieldset");
+			var legend = el("legend", "theme_palette_legend");
+			var swatch = el("span", "swatch_color");
+			swatch.setAttribute("aria-hidden", "true");
+			swatch.style.background = item.hex;
+			var legend_text = el("span", "", (index + 1) + "번 색 · " + theme_palette_label(item));
+			legend.appendChild(swatch);
+			legend.appendChild(legend_text);
+			fieldset.appendChild(legend);
+
+			var grid = el("div", "filter_grid theme_palette_fields");
+			var name_input = el("input");
+			name_input.maxLength = theme_palette_name_max;
+			name_input.autocomplete = "off";
+			name_input.value = theme_palette_label(item);
+			var color_input = el("input");
+			color_input.type = "color";
+			color_input.value = item.hex.toLowerCase();
+			var hex_input = el("input");
+			hex_input.autocomplete = "off";
+			hex_input.spellcheck = false;
+			hex_input.value = item.hex;
+			hex_input.setAttribute("pattern", "#[0-9A-Fa-f]{6}");
+			grid.appendChild(palette_field("palette_name_" + item.id, "색 이름 (20자 이하)", name_input));
+			grid.appendChild(palette_field("palette_color_" + item.id, "색 고르기", color_input));
+			grid.appendChild(palette_field("palette_hex_" + item.id, "색 코드 (HEX)", hex_input));
+			fieldset.appendChild(grid);
+
+			name_input.addEventListener("input", function () {
+				var value = name_input.value;
+				/* 기본 색의 언어별 이름을 그대로 두면 다른 언어 화면에서도 그 언어 이름으로 보입니다. */
+				if (item.name_key && value.trim() === t(item.name_key)) {
+					item.name = "";
+				} else {
+					item.name = value;
+					delete item.name_key;
+				}
+				legend_text.textContent = (index + 1) + "번 색 · " + (value.trim() || "이름 없음");
+			});
+			function set_row_hex(hex) {
+				item.hex = hex.toUpperCase();
+				swatch.style.background = item.hex;
+				color_input.value = item.hex.toLowerCase();
+				hex_input.value = item.hex;
+			}
+			color_input.addEventListener("input", function () { set_row_hex(color_input.value); });
+			hex_input.addEventListener("change", function () {
+				var value = hex_input.value.trim();
+				if (!palette_hex_pattern.test(value)) {
+					set_status("색 코드는 #B03A9D처럼 # 뒤에 여섯 자리로 입력해 주세요.", "error");
+					hex_input.value = item.hex;
+					return;
+				}
+				set_row_hex(value);
+			});
+
+			var actions = el("div", "inline_button_row");
+			var delete_button = el("button", "danger_button", "삭제하기");
+			delete_button.type = "button";
+			delete_button.setAttribute("aria-label", "「" + theme_palette_label(item) + "」 색 삭제하기");
+			delete_button.addEventListener("click", function () {
+				if (palette_draft.length <= 1) {
+					set_status("마지막 남은 색은 지울 수 없습니다. 다른 색을 먼저 추가해 주세요.", "error");
+					return;
+				}
+				var label = theme_palette_label(item);
+				ask_confirm(
+					"「" + label + "」(" + item.hex + ") 색을 목록에서 지울까요? 이미 이 색을 고른 기기는 그 색을 계속 씁니다.",
+					"삭제하기",
+					delete_button,
+					function () {
+						var position = palette_draft.indexOf(item);
+						palette_draft.splice(position, 1);
+						var next = palette_draft[Math.min(position, palette_draft.length - 1)];
+						commit_palette("「" + label + "」 색을 목록에서 지웠습니다.", "삭제 · " + label + " " + item.hex,
+							next ? "palette_name_" + next.id : "palette_new_name");
+					});
+			});
+			actions.appendChild(delete_button);
+			fieldset.appendChild(actions);
+			row.appendChild(fieldset);
+			list_node.appendChild(row);
+		});
+		var add_button = document.querySelector("#theme_palette_add_form button[type='submit']");
+		if (add_button) add_button.disabled = palette_draft.length >= theme_palette_max;
+		if (focus_id && document.getElementById(focus_id)) document.getElementById(focus_id).focus();
+	}
+
+	/* 관리자 견본·이 기기 저장값·서버 기관 정보를 함께 맞추고 감사 로그를 남깁니다. */
+	function commit_palette(message, log_label, focus_id) {
+		var problem = palette_problem(palette_draft);
+		if (problem) {
+			set_status(problem.text, "error");
+			if (problem.focus_id && document.getElementById(problem.focus_id)) document.getElementById(problem.focus_id).focus();
+			return false;
+		}
+		var saved = save_theme_palette(palette_draft);
+		palette_draft = palette_copy(saved);
+		if (admin_session_is_server()) {
+			admin_api("/api/admin/organization", { method: "PATCH", body: { theme_palette: saved } })
+				.catch(function (error) { set_status("테마 색 목록을 서버에 저장하지 못했습니다: " + error.message, "error"); });
+		}
+		log_admin("theme_palette.update", log_label);
+		build_branding_choices();
+		sync_branding_inputs();
+		draw_palette_rows(focus_id);
+		set_status(message);
+		return true;
+	}
+
+	function render_theme_palette_editor() {
+		palette_draft = palette_copy(theme_palette_list());
+		draw_palette_rows();
+	}
+
+	document.getElementById("theme_palette_form").addEventListener("submit", function (event) {
 		event.preventDefault();
-		aux.season_band = JSON.parse(JSON.stringify(band_draft));
-		save_aux(); log_admin("season_band.update", aux.season_band.text || "계절 테마 띠");
-		set_status("계절 테마 띠를 저장했습니다.");
+		commit_palette("테마 색 목록을 저장했습니다.", "수정 · 색 " + palette_draft.length + "개");
 	});
 
-	// 앱 아이콘·국기
-	function render_icon_flags() {
+	document.getElementById("theme_palette_reset_button").addEventListener("click", function (event) {
+		ask_confirm(
+			"테마 색 목록을 기본 기관 색 목록으로 되돌릴까요? 추가하거나 고친 색은 목록에서 없어집니다.",
+			"기본 기관 색으로 되돌리기",
+			event.currentTarget,
+			function () {
+				palette_draft = palette_copy(default_theme_palette());
+				save_theme_palette([]);
+				if (admin_session_is_server()) {
+					admin_api("/api/admin/organization", { method: "PATCH", body: { theme_palette: [] } })
+						.catch(function (error) { set_status("테마 색 목록을 서버에 저장하지 못했습니다: " + error.message, "error"); });
+				}
+				log_admin("theme_palette.update", "기본 기관 색으로 되돌림");
+				build_branding_choices();
+				sync_branding_inputs();
+				draw_palette_rows();
+				set_status("테마 색 목록을 기본 기관 색 목록으로 되돌렸습니다.");
+			});
+	});
+
+	var palette_new_color = document.getElementById("palette_new_color");
+	var palette_new_hex = document.getElementById("palette_new_hex");
+	palette_new_color.addEventListener("input", function () {
+		palette_new_hex.value = palette_new_color.value.toUpperCase();
+	});
+	palette_new_hex.addEventListener("change", function () {
+		var value = palette_new_hex.value.trim();
+		if (palette_hex_pattern.test(value)) palette_new_color.value = value.toLowerCase();
+	});
+
+	document.getElementById("theme_palette_add_form").addEventListener("submit", function (event) {
+		event.preventDefault();
+		var name_input = document.getElementById("palette_new_name");
+		var name = name_input.value.trim();
+		var hex = palette_new_hex.value.trim().toUpperCase();
+		if (!name) {
+			set_status("추가할 색의 이름을 입력해 주세요.", "error");
+			name_input.focus();
+			return;
+		}
+		if (!palette_hex_pattern.test(hex)) {
+			set_status("색 코드는 #B03A9D처럼 # 뒤에 여섯 자리로 입력해 주세요.", "error");
+			palette_new_hex.focus();
+			return;
+		}
+		if (palette_draft.length >= theme_palette_max) {
+			set_status("테마 색은 " + theme_palette_max + "개까지 둘 수 있습니다. 쓰지 않는 색을 먼저 지워 주세요.", "error");
+			return;
+		}
+		var same = palette_draft.filter(function (item) { return item.hex.toUpperCase() === hex; })[0];
+		if (same) {
+			set_status(hex + "는 이미 「" + theme_palette_label(same) + "」(으)로 목록에 있습니다.", "error");
+			palette_new_hex.focus();
+			return;
+		}
+		palette_draft.push({ id: palette_new_id(hex), name: name.slice(0, theme_palette_name_max), hex: hex });
+		if (commit_palette("「" + name + "」 색을 목록에 추가했습니다.", "추가 · " + name + " " + hex, "palette_new_name")) {
+			name_input.value = "";
+		} else {
+			palette_draft.pop();
+		}
+	});
+
+	// 앱 아이콘 모양
+	function render_app_icon() {
 		document.querySelectorAll("input[name='app_icon_preset']").forEach(function (radio) {
 			radio.checked = radio.value === aux.app_icon_preset;
-		});
-		var list = document.getElementById("flag_list");
-		list.innerHTML = "";
-		aux.flags.forEach(function (flag) {
-			var item = el("li", "admin_list_item flag_item");
-			var img = el("img", "flag_preview");
-			img.src = "../../icon/country_flags/" + flag.file;
-			img.alt = ""; img.width = 48; img.height = 36;
-			item.appendChild(img);
-			item.appendChild(el("p", "admin_list_title", flag.label + " (" + flag.code + ")"));
-			var grid = el("div", "filter_grid");
-			var select_wrap = el("div", "field");
-			var select_label = el("label", "", flag.label + " 국기 파일");
-			select_label.htmlFor = "flag_file_" + flag.code;
-			var select = el("select"); select.id = "flag_file_" + flag.code;
-			flag_files.forEach(function (file) {
-				var option = el("option", "", file); option.value = file; select.appendChild(option);
-			});
-			select.value = flag.file;
-			select.addEventListener("change", function () { flag.file = select.value; img.src = "../../icon/country_flags/" + flag.file; });
-			select_wrap.appendChild(select_label); select_wrap.appendChild(select);
-			grid.appendChild(select_wrap);
-			var check_wrap = el("div", "field");
-			var check_label = el("label", "choice_item");
-			var checkbox = el("input"); checkbox.type = "checkbox"; checkbox.checked = !!flag.enabled;
-			checkbox.setAttribute("aria-label", flag.label + " 언어와 국기 표시");
-			checkbox.addEventListener("change", function () { flag.enabled = checkbox.checked; });
-			check_label.appendChild(checkbox);
-			check_label.appendChild(el("span", "", "언어 선택에 표시"));
-			check_wrap.appendChild(check_label);
-			grid.appendChild(check_wrap);
-			item.appendChild(grid);
-			list.appendChild(item);
 		});
 	}
 	document.getElementById("icon_flag_form").addEventListener("submit", function (event) {
@@ -2073,12 +2314,11 @@
 		if (checked) aux.app_icon_preset = checked.value;
 		save_aux();
 		if (typeof update_organization === "function") {
-			update_organization({ app_icon_preset: aux.app_icon_preset, language_flags: aux.flags });
+			update_organization({ app_icon_preset: aux.app_icon_preset });
 		}
 		log_admin("icon.update", aux.app_icon_preset);
-		log_admin("flag.update", aux.flags.filter(function (f) { return f.enabled; }).map(function (f) { return f.code; }).join(", "));
-		render_icon_flags();
-		set_status("앱 아이콘 모양과 국기 설정을 저장했습니다.");
+		render_app_icon();
+		set_status("앱 아이콘 모양을 저장했습니다.");
 	});
 
 	// 운영 설정
@@ -2133,7 +2373,7 @@
 	function change_consent(withdraw) {
 		var visitor_id = document.getElementById("consent_visitor").value;
 		var type = document.getElementById("consent_type").value;
-		if (!visitor_id) { set_status("식구를 골라 주세요."); return; }
+		if (!visitor_id) { set_status("식구를 골라 주세요.", "error"); return; }
 		var list = consent_source();
 		if (withdraw) {
 			list.forEach(function (c) {
@@ -2250,7 +2490,7 @@
 		var family = family_of(base);
 		var members = family_members_of(base);
 		if (members.length < 2) {
-			member_list.appendChild(el("li", "admin_list_empty", "아직 가족으로 묶인 분이 없습니다."));
+			member_list.appendChild(empty_with_links("li", "admin_list_empty", "아직 가족으로 묶인 분이 없습니다.", [{ label: "아래에서 식구 찾기", focus_id: "family_search" }]));
 		} else {
 			members.forEach(function (member) {
 				var item = el("li", "admin_list_item");
@@ -2379,9 +2619,8 @@
 				seed_family_meta();
 				sync_all_family_groups();
 				seed_consent_devices();
-				band_draft = JSON.parse(JSON.stringify(aux.season_band));
-				sync_band_inputs();
 				merge_store_events();
+				apply_demo_schedule(aux);
 				save_aux();
 				sync_events_to_store();
 				branding_draft = default_branding();
@@ -2426,6 +2665,56 @@
 	document.getElementById("audit_filter").addEventListener("change", render_audit);
 	document.getElementById("audit_search").addEventListener("input", render_audit);
 
+	// 감사 로그 무결성 확인 (소유자, 실제 서버): 기록마다 앞 기록의 해시를 이어 두었으므로
+	// 서버가 다시 계산해 고쳐지거나 지워진 기록을 찾아 줍니다.
+	var audit_verify_kind_labels = {
+		altered: "내용이 바뀜",
+		previous_missing: "바로 앞 기록이 지워짐",
+		previous_mismatch: "바로 앞 기록이 바뀜",
+		key_missing: "서버 비밀 키가 없어 확인 못 함"
+	};
+	function render_audit_verify_card() {
+		var card = document.getElementById("audit_verify_card");
+		if (!card) return;
+		var session = typeof admin_session_get === "function" ? admin_session_get() : null;
+		// 서버 모드에서는 소유자만 확인할 수 있습니다(서버도 소유자만 받습니다).
+		card.hidden = Boolean(session && session.mode === "server" && session.admin.role !== "owner");
+	}
+	function audit_verify_message(result) {
+		if (!result.problems.length) {
+			return "기록 " + result.checked + "건을 확인했습니다. 해시로 이어진 " + result.chained + "건 모두 고치거나 지운 흔적이 없습니다."
+				+ (result.checked > result.chained ? " (해시 기능을 넣기 전 기록 " + (result.checked - result.chained) + "건은 확인 대상이 아닙니다.)" : "");
+		}
+		var list = result.problems.slice(0, 10).map(function (problem) {
+			return "#" + problem.id + " " + (audit_verify_kind_labels[problem.kind] || problem.kind);
+		}).join(", ");
+		return "문제가 있는 기록 " + result.problems.length + "건을 찾았습니다: " + list
+			+ (result.problems.length > 10 ? " 외" : "") + ". 교회장님과 서버 관리자에게 알려 주세요.";
+	}
+	var audit_verify_button = document.getElementById("audit_verify_button");
+	if (audit_verify_button) {
+		render_audit_verify_card();
+		audit_verify_button.addEventListener("click", function () {
+			var result_node = document.getElementById("audit_verify_result");
+			if (typeof admin_session_is_server !== "function" || !admin_session_is_server()) {
+				var demo_text = "시연 데이터는 이 브라우저에만 있어 서버 기록 확인 대상이 아닙니다. 실제 서버에 로그인하면 확인할 수 있습니다.";
+				result_node.textContent = demo_text;
+				set_status(demo_text);
+				return;
+			}
+			audit_verify_button.disabled = true;
+			result_node.textContent = "확인하고 있습니다…";
+			admin_api("/api/admin/audit/verify").then(function (result) {
+				var text = audit_verify_message(result);
+				result_node.textContent = text;
+				set_status(text, result.problems.length ? "error" : "");
+			}, function (error) {
+				result_node.textContent = error.message;
+				set_status(error.message, "error");
+			}).then(function () { audit_verify_button.disabled = false; });
+		});
+	}
+
 	function render_all() {
 		render_roster();
 		render_trash();
@@ -2436,7 +2725,7 @@
 		refresh_print_visitors();
 		sync_print_fields();
 		render_stamps();
-		render_icon_flags();
+		render_app_icon();
 		render_operation();
 		render_consents();
 		render_devices();
@@ -2448,23 +2737,109 @@
 	sync_all_family_groups();
 	seed_consent_devices();
 	merge_store_events();
+	apply_demo_schedule(aux);
 	save_aux();
 	build_weekday_checkboxes();
 	document.getElementById("new_field_options_field").hidden = true;
 	branding_draft = {
 		logo_type: aux.branding.logo_type,
 		logo_data_url: aux.branding.logo_data_url,
-		theme_hex: aux.branding.theme_hex,
-		season: aux.branding.season
+		theme_hex: aux.branding.theme_hex
 	};
-	band_draft = JSON.parse(JSON.stringify(aux.season_band));
-	sync_band_inputs();
+	render_theme_palette_editor();
 	build_branding_choices();
 	sync_branding_inputs();
 	render_branding_preview();
 	apply_branding();
 	render_register_fields();
 	render_all();
+	render_change_requests();
+	open_from_related_link();
+
+	// 다른 화면의 바로가기(예: 고정 장소 QR → 「이 장소 고치기」)로 들어오면 해당 양식을 바로 엽니다.
+	// ?edit_place=장소id : 장소 수정 양식 / ?event_place=장소id : 그 장소로 새 행사 추가
+	function open_from_related_link() {
+		var params = new URLSearchParams(location.search);
+		var edit_place = params.get("edit_place");
+		var event_place = params.get("event_place");
+		var form = null;
+		if (edit_place && document.getElementById("place_form")) {
+			start_edit_place(edit_place);
+			form = document.getElementById("place_form");
+		} else if (event_place && document.getElementById("event_form")) {
+			var select = document.getElementById("event_place");
+			if (select && Array.prototype.some.call(select.options, function (option) { return option.value === event_place; })) select.value = event_place;
+			form = document.getElementById("event_form");
+			document.getElementById("event_name").focus();
+		}
+		if (form && form.scrollIntoView) form.scrollIntoView({ block: "start" });
+	}
+
+	// 식구님 본인 정보 수정 요청 (admin_change.html) -------------------------------
+	// 시연: store.js 상태에서 처리 / 실제 서버: /api/admin/change-requests 로 처리. 승인해야 실제 정보에 반영됩니다.
+	function change_field_label(key) {
+		return { f_name: "이름", f_group: "소속", f_zone: "구역", f_blessing: "축복" }[key] || key;
+	}
+	function load_change_requests() {
+		if (admin_session_is_server()) {
+			return admin_api("/api/admin/change-requests").then(function (data) { return data.requests || []; });
+		}
+		var state = get_state();
+		var list = (state.change_requests || []).filter(function (item) { return item.status === "pending"; }).map(function (item) {
+			var visitor = state.visitors.find(function (v) { return v.id === item.visitor_id && !v.deleted_at; });
+			if (!visitor) return null;
+			var before = {};
+			Object.keys(item.changes).forEach(function (key) {
+				before[key] = String(visitor[key] !== undefined ? visitor[key] : (visitor.profile_data || {})[key] || "");
+			});
+			return { id: item.id, visitor_id: item.visitor_id, name: visitor.name, changes: item.changes, before: before, created_at: item.created_at };
+		}).filter(Boolean);
+		return Promise.resolve(list);
+	}
+	function decide_change(request, approve) {
+		var done = function () {
+			set_status("「" + request.name + "」 님의 정보 수정 요청을 " + (approve ? "승인해 반영했습니다." : "거절했습니다."));
+			if (!admin_session_is_server()) render_all();
+			render_audit();
+			render_change_requests();
+		};
+		if (admin_session_is_server()) {
+			admin_api("/api/admin/change-requests/" + encodeURIComponent(request.id) + "/" + (approve ? "approve" : "reject"), { method: "POST", body: {} })
+				.then(done, function (error) { set_status(error.message, "error"); });
+			return;
+		}
+		var result = decide_change_request(request.id, approve, "");
+		if (result.status !== "ok") { set_status("이미 처리된 요청입니다. 목록을 새로 고쳤습니다.", "error"); render_change_requests(); return; }
+		done();
+	}
+	function render_change_requests() {
+		var counters = document.querySelectorAll("[data-change-count]");
+		var list = document.getElementById("change_list");
+		if (!list && !counters.length) return;
+		load_change_requests().then(function (requests) {
+			counters.forEach(function (node) { node.textContent = requests.length ? "승인 대기 " + requests.length + "건" : "대기 없음"; });
+			if (!list) return;
+			var count = document.getElementById("change_count");
+			if (count) count.textContent = requests.length ? "승인을 기다리는 요청 " + requests.length + "건" : "기다리는 요청이 없습니다.";
+			list.innerHTML = "";
+			requests.forEach(function (request) {
+				var item = el("li", "admin_list_item");
+				item.appendChild(el("p", "admin_list_title", request.name));
+				Object.keys(request.changes).forEach(function (key) {
+					item.appendChild(el("p", "admin_list_meta", change_field_label(key) + ": " + (request.before[key] || "(비어 있음)") + " → " + (request.changes[key] || "(비움)")));
+				});
+				item.appendChild(el("p", "admin_list_meta", "요청 " + format_datetime_ko(request.created_at)));
+				item.appendChild(make_button("승인", "row_button row_button_accent", request.name + " 정보 수정 승인", function () { decide_change(request, true); }));
+				item.appendChild(make_button("거절", "row_button row_button_danger", request.name + " 정보 수정 거절", function (event) {
+					ask_confirm("「" + request.name + "」 님의 정보 수정 요청을 거절할까요? 식구님 앱에 거절됐다고 보입니다.", "거절하기", event.currentTarget, function () { decide_change(request, false); });
+				}));
+				list.appendChild(item);
+			});
+		}, function (error) {
+			counters.forEach(function (node) { node.textContent = ""; });
+			if (list) set_status(error.message, "error");
+		});
+	}
 })();
 
 // 목적별 카테고리 탭 (명단·행사·통계·돌봄·꾸미기·운영)
@@ -2476,6 +2851,14 @@
 		document.querySelectorAll("[data-admin-group]").forEach(function (section) {
 			section.hidden = section.dataset.adminGroup !== group;
 		});
+	}
+	// 기능별 화면(body[data-admin-screen])은 그 화면의 기능(.screen_only) 하나만 보여 줍니다.
+	// 탭으로 숨기면 그 기능까지 숨겨져 본문이 비므로, 이때는 탭 전환을 쓰지 않습니다.
+	if (document.body.hasAttribute("data-admin-screen")) {
+		document.querySelectorAll("[data-admin-group]").forEach(function (section) {
+			section.hidden = !section.classList.contains("screen_only");
+		});
+		return;
 	}
 	document.querySelectorAll("[data-admin-tab]").forEach(function (tab) {
 		tab.addEventListener("click", function () { show_group(tab.dataset.adminTab); });

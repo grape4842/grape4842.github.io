@@ -1,0 +1,74 @@
+/*
+ * iOS 선택 컨트롤 규격 (HIG Toggles·Buttons)
+ * 일반 라디오·체크박스는 22 × 22px, 스위치만 51 × 31px(iOS 규격)로 구분합니다.
+ * 입력 요소 자체의 크기와 별도로 라벨/행 전체가 충분한 터치 영역을 제공합니다.
+ * 기능, name/value, DOM 구조 및 기본 키보드 동작은 변경하지 않습니다.
+ */
+
+:root {
+	--qr_choice_control_size: 1.375rem;
+	--qr_switch_inline_size: 3.1875rem;
+	--qr_switch_block_size: 1.9375rem;
+}
+
+/* 모든 일반 선택 컨트롤: 브라우저·페이지별 크기 차이를 제거 */
+input[type="radio"],
+input[type="checkbox"] {
+	box-sizing: border-box;
+	inline-size: var(--qr_choice_control_size);
+	block-size: var(--qr_choice_control_size);
+	min-inline-size: var(--qr_choice_control_size);
+	min-block-size: var(--qr_choice_control_size);
+	flex: 0 0 var(--qr_choice_control_size);
+}
+
+/* Apple 스위치: 일반 체크박스와 구분되는 고정 가로형 규격 */
+.field input[type="checkbox"],
+.settings_switch_row input[type="checkbox"] {
+	inline-size: var(--qr_switch_inline_size);
+	block-size: var(--qr_switch_block_size);
+	min-inline-size: var(--qr_switch_inline_size);
+	min-block-size: var(--qr_switch_block_size);
+	flex: 0 0 var(--qr_switch_inline_size);
+}
+
+/* 개인정보 동의는 스위치가 아닌 일반 체크박스로 표시 */
+.field.scanner_consent input[type="checkbox"] {
+	inline-size: var(--qr_choice_control_size);
+	block-size: var(--qr_choice_control_size);
+	min-inline-size: var(--qr_choice_control_size);
+	min-block-size: var(--qr_choice_control_size);
+	flex: 0 0 var(--qr_choice_control_size);
+}
+
+/* 필드 안의 단독 라디오 항목도 44px 높이의 선택 행으로 만듭니다 */
+.field label:has(> input[type="radio"]) {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	min-block-size: 2.75rem;
+	cursor: pointer;
+}
+
+/* 터치 대상은 작은 원형/사각형 자체가 아니라 선택 행 전체 */
+.settings_option,
+.choice_item,
+.weekday_item,
+.scanner_mode_option,
+.scanner_blessing .choice_item {
+	min-block-size: 2.75rem;
+}
+
+/* 브라우저 기본 외형을 제거한 컨트롤도 키보드 초점을 명확히 표시 */
+input[type="radio"]:focus-visible,
+input[type="checkbox"]:focus-visible {
+	outline: 3px solid var(--focus_ring);
+	outline-offset: 3px;
+}
+
+@media (forced-colors: active) {
+	input[type="radio"],
+	input[type="checkbox"] {
+		forced-color-adjust: auto;
+	}
+}

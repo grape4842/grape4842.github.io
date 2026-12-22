@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - master
-      - docs/one-ui-design-system
     paths:
       - "FFWPU_QR_Check/**"
       - ".github/workflows/ffwpu-qr-check.yml"
@@ -23,7 +22,7 @@ concurrency:
 
 jobs:
   quality:
-    name: Typecheck, tests, build, and accessibility smoke test
+    name: Typecheck, tests, and iOS smoke test
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -46,28 +45,24 @@ jobs:
       - name: Test shared types
         run: npm test
 
-      - name: Type-check web prototype
-        run: npm run typecheck --workspace apps/web-prototype
+      - name: Type-check shared types
+        run: npm run typecheck
 
-      - name: Build web prototype
-        run: npm run build
+      - name: Admin pages match admin_src (no hand edits)
+        run: npm run check:admin
+
+      - name: Server type-check and tests
+        working-directory: FFWPU_QR_Check/server
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
 
       - name: Install browser audit tools
         run: npm install --no-save --package-lock=false playwright axe-core
 
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium firefox webkit
+      - name: Install WebKit (Safari engine), Chromium and Firefox
+        run: npx playwright install --with-deps webkit chromium firefox
 
-      - name: Run prototype One UI control geometry smoke tests
-        run: node prototype/tests/controls-one-ui-smoke.mjs
-
-      - name: Run responsive WCAG 2.2 AA smoke tests
-        run: npm run a11y:smoke --workspace apps/web-prototype
-
-      - name: Upload responsive overflow screenshots
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: a11y-debug-screenshots
-          path: FFWPU_QR_Check/apps/web-prototype/a11y-*.png
-          if-no-files-found: ignore
+      - name: Run prototype iOS smoke tests (WebKit, iPhone and iPad)
+        run: node prototype/tests/controls-ios-smoke.mjs

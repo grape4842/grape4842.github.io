@@ -1,33 +1,56 @@
 <!DOCTYPE html>
+<!-- 자동 생성 파일: admin_src/ 원본을 고친 뒤 npm run build:admin 으로 다시 만드세요. 이 파일을 직접 고치면 덮어써집니다. -->
 <html lang="ko">
 	<head>
 		<meta charset="utf-8">
+		<!-- 보안 정책(CSP): eval·인라인 스크립트·외부 스크립트를 막고, 필요한 출처(서버 API, Google 로그인, 글꼴 CDN)만 허용합니다.
+		     출처를 추가하면 모든 화면에서 같이 바꿔야 합니다. -->
+		<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://accounts.google.com/gsi/style; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob: https://grape4842.github.io https://*.googleusercontent.com; connect-src 'self' https://ffwpu-qr-check-api.grape4842.workers.dev wss://ffwpu-qr-check-api.grape4842.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<!-- 삼성 인터넷·Chrome 강제 다크: 이 화면은 밝은·어두운 모양을 직접 지원하므로 브라우저가 색을 뒤집지 않게 알립니다. -->
+		<meta name="color-scheme" content="light dark">
+		<!-- 관리자·현장 화면은 검색엔진에 나오지 않게 합니다. -->
+		<meta name="robots" content="noindex, nofollow">
+		<!-- iOS: 홈 화면에 추가하면 앱처럼 전체 화면으로 열립니다. -->
+		<meta name="apple-mobile-web-app-capable" content="yes">
+		<meta name="mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-title" content="QR 출석">
+		<meta name="apple-mobile-web-app-status-bar-style" content="default">
+		<meta name="format-detection" content="telephone=no">
+		<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+		<meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)">
+		<link rel="icon" type="image/png" sizes="32x32" href="img/favicon_32.png">
+		<link rel="icon" type="image/png" sizes="192x192" href="img/favicon_192.png">
+		<link rel="apple-touch-icon" href="img/apple_touch_icon.png">
 		<title>휴지통 · QR 출석 시제품</title>
 		<meta name="description" content="QR 출석 웹 시제품">
-		<!-- 사이트 공통 파일(저장소 root/ 폴더, 수정 금지): colors.css → font.css → root.css → 이 앱 CSS.
-		     배치 위치 FFWPU_QR_Check/prototype/ 기준 상대 경로입니다. 색은 ../../root/colors.css,
+		<meta property="og:image" content="https://grape4842.github.io/FFWPU_QR_Check/prototype/img/og_church.jpg">
+		<meta property="og:image:width" content="1200">
+		<meta property="og:image:height" content="630">
+		<meta property="og:image:alt" content="하늘부모님성회 세계평화통일가정연합 천원궁 천승대교회. 연두표어: 창조주 하늘부모님을 실체로 모시고 사는 천일국 13년, 전 세계 축복가정들은 참부모님과 하나된 선민으로서 책임을 다하는 천일국의 참자녀가 되자!">
+		<meta name="twitter:card" content="summary_large_image">
+		<!-- 사이트 공통 파일(저장소 root/ 폴더, 수정 금지): font.css → root.css → 이 앱 CSS(색은 css/apple.css).
+		     배치 위치 FFWPU_QR_Check/prototype/ 기준 상대 경로입니다. 색은 css/apple.css,
 		     글꼴은 ../../root/font.css, 본문 너비(.content_width)는 ../../root/root.css 에서 정합니다.
 		     관리자 화면 전용 모양은 css/admin.css 에 있습니다. -->
-		<link rel="stylesheet" href="../../root/colors.css">
 		<link rel="stylesheet" href="../../root/font.css">
 		<link rel="stylesheet" href="../../root/root.css">
 		<link rel="stylesheet" href="css/common.css">
 		<link rel="stylesheet" href="css/pages.css">
 		<link rel="stylesheet" href="css/admin.css">
 		<link rel="stylesheet" href="css/features.css">
-		<link rel="stylesheet" href="css/material.css">
-			<link rel="stylesheet" href="css/controls-one-ui.css">
+			<link rel="stylesheet" href="css/controls-ios.css">
 		<link rel="stylesheet" href="css/apple.css">
+		<link rel="stylesheet" href="css/components.css">
 	</head>
 	<body data-current-page="admin" data-app="admin" data-admin-screen="trash_section">
 	<noscript><p>이 서비스는 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 허용해 주세요.</p></noscript>
 		<!-- 공통 헤더와 메뉴 자리: 실제 마크업은 js/include.js 한 곳에 있습니다. -->
 		<div data-include="header"></div>
 		<main id="main" class="content_width app_main" tabindex="-1">
-			<p><a class="settings_back" href="admin.html">← 출석 관리</a></p>
+			<p><a class="settings_back" href="admin.html">출석 관리</a></p>
 			<h1>휴지통</h1>
-			<p class="lead" data-i18n="admin_lead">전화번호는 일부만 보여 줍니다. CSV 파일에도 전화번호는 넣지 않습니다.</p>
+			<p class="lead screen_desc">지운 식구는 30일 동안 여기 있다가 자동으로 완전히 지워집니다. 그 전에는 되살릴 수 있습니다.</p>
 			<p class="status_line" role="status" data-status></p>
 
 			<div class="admin_tabs" role="tablist" aria-label="관리 기능 구분">
@@ -152,7 +175,8 @@
 						<select id="audit_filter">
 							<option value="all">전체 작업</option>
 							<option value="visitor">식구 등록·수정·삭제</option>
-							<option value="approval">승인 처리</option>
+							<option value="approval">승인 처리 (등록·정보 수정 요청)</option>
+							<option value="account">관리자 계정 (이름·로그인)</option>
 							<option value="event">행사·장소</option>
 							<option value="field">등록 항목</option>
 							<option value="branding">로고·테마</option>
@@ -180,6 +204,12 @@
 						<tbody id="audit_rows"></tbody>
 					</table>
 				</div>
+				<div class="admin_card audit_verify_card" id="audit_verify_card">
+					<h3>기록 무결성 확인</h3>
+					<p class="admin_hint">기록마다 바로 앞 기록의 해시(지문)를 이어 붙여 둡니다. 누군가 중간 기록을 고치거나 지우면 여기서 드러납니다. 실제 서버에서는 소유자만 확인할 수 있습니다.</p>
+					<div class="button_row flat_button_row"><button type="button" class="secondary_button" id="audit_verify_button">기록 무결성 확인</button></div>
+					<p class="admin_hint" id="audit_verify_result"></p>
+				</div>
 			</section>
 
 			<section id="event_section" data-admin-group="event" aria-labelledby="event_title">
@@ -190,7 +220,7 @@
 						<div class="filter_grid">
 							<div class="field">
 								<label for="event_name">행사 이름 (필수)</label>
-								<input id="event_name" name="event_name" required autocomplete="off" placeholder="예: 주일예배">
+								<input id="event_name" name="event_name" required autocomplete="off" placeholder="예: 대예배">
 							</div>
 							<div class="field">
 								<label for="event_date">날짜 (필수)</label>
@@ -199,6 +229,11 @@
 							<div class="field">
 								<label for="event_time">시작 시각</label>
 								<input id="event_time" name="event_time" type="time">
+							</div>
+							<div class="field">
+								<label for="event_end_time">끝 시각</label>
+								<input id="event_end_time" name="event_end_time" type="time" aria-describedby="event_end_time_hint">
+								<p class="field_hint" id="event_end_time_hint">시작보다 이르면 다음 날로 봅니다. 예: 22:00~01:00 철야정성</p>
 							</div>
 							<div class="field">
 								<label for="event_place">장소</label>
@@ -245,7 +280,7 @@
 						<div class="filter_grid">
 							<div class="field">
 								<label for="place_name">장소 이름 (필수)</label>
-								<input id="place_name" name="place_name" required autocomplete="off" placeholder="예: 본당">
+								<input id="place_name" name="place_name" required autocomplete="off" placeholder="예: 3층 대성전">
 							</div>
 							<div class="field">
 								<label for="place_address">주소</label>
@@ -255,6 +290,23 @@
 								<label for="place_note">메모</label>
 								<input id="place_note" name="place_note" autocomplete="off" placeholder="예: 2층 입구">
 							</div>
+						</div>
+						<div class="field">
+							<label for="place_title">장소 QR 제목 (행사·용도)</label>
+							<input id="place_title" name="place_title" autocomplete="off" maxlength="60" aria-describedby="place_title_hint" placeholder="예: 대예배 출석">
+							<p class="admin_hint" id="place_title_hint">장소 QR 맨 위에 크게 나옵니다. 비우면 장소 이름만 나옵니다.</p>
+						</div>
+						<div class="field">
+							<label for="place_notice">장소 QR 안내 문구</label>
+							<textarea id="place_notice" name="place_notice" rows="3" maxlength="200" aria-describedby="place_notice_hint" placeholder="예: 휴대폰 카메라로 이 QR을 찍으면 출석이 됩니다. 어려우시면 안내 봉사자에게 말씀해 주세요."></textarea>
+							<p class="admin_hint" id="place_notice_hint">QR 아래에 나옵니다. 줄바꿈도 그대로 나옵니다. 200자까지.</p>
+						</div>
+						<div class="field settings_switch_row">
+							<label for="place_any_time">
+								<span>예배 시간 외 출석 허용 (예외)</span>
+								<input type="checkbox" id="place_any_time" name="place_any_time" role="switch" aria-describedby="place_any_time_hint">
+							</label>
+							<p class="admin_hint" id="place_any_time_hint">기본은 꺼짐입니다. 켜면 이 장소 QR은 예배 시간이 아니어도 오늘 가장 가까운 예배로 출석 처리됩니다. 행사 연장 등 예외일 때만 켜고, 끝나면 꺼 주세요. 켜고 끈 기록은 감사 로그에 남습니다.</p>
 						</div>
 						<div class="inline_button_row">
 							<button type="submit" class="primary_button" id="place_submit_button">장소 추가하기</button>
@@ -307,7 +359,7 @@
 			</section>
 
 			<section id="branding_section" data-admin-group="design" aria-labelledby="branding_title">
-				<h2 id="branding_title">로고·테마·계절 테마</h2>
+				<h2 id="branding_title">로고·테마 색</h2>
 				<p class="admin_hint">고른 내용은 이 브라우저에 저장되고, 이 관리자 화면에 바로 적용됩니다. 다른 화면 적용은 공통 파일 통합이 필요합니다.</p>
 				<form id="branding_form" class="admin_card">
 					<fieldset>
@@ -341,23 +393,17 @@
 							</div>
 							<div class="field">
 								<label for="theme_hex_input">색 코드 (HEX)</label>
-								<input id="theme_hex_input" autocomplete="off" spellcheck="false" value="#B03A9D" pattern="#[0-9A-Fa-f]{6}">
+								<input id="theme_hex_input" autocomplete="off" spellcheck="false" value="#B03A9D" pattern="#[0-9A-Fa-f]{6}" placeholder="예: #B03A9D">
 							</div>
 						</div>
 						<p class="admin_hint" id="theme_contrast_text" aria-live="polite"></p>
 					</fieldset>
 					<fieldset>
-						<legend>계절 테마</legend>
-						<div class="choice_list" id="season_choice_list"></div>
-						<p class="admin_hint">계절을 고르면 그 계절에 어울리는 테마 색으로 함께 바뀝니다.</p>
-					</fieldset>
-					<fieldset>
 						<legend>미리보기</legend>
 						<div class="branding_preview" id="branding_preview">
 							<p class="preview_org">
-								<img class="preview_logo" id="preview_logo" src="img/logo_stamp.svg" alt="" width="48" height="48">
+								<img class="preview_logo" id="preview_logo" src="img/logo_church.png" alt="" width="48" height="48">
 								<span id="preview_org_name"></span>
-								<span class="preview_season" id="preview_season" hidden></span>
 							</p>
 							<p class="preview_actions">
 								<span class="preview_button" id="preview_button">주요 버튼</span>
@@ -369,6 +415,38 @@
 						<button type="submit" class="primary_button">로고·테마 저장하기</button>
 						<button type="button" class="secondary_button" id="branding_reset_button">기본값으로 되돌리기</button>
 					</div>
+				</form>
+				<form id="theme_palette_form" class="admin_card" novalidate>
+					<fieldset>
+						<legend>테마 색 목록</legend>
+						<p class="admin_hint">위 ‘테마 색’과 식구님 설정 › 화면 › 테마 색에서 고를 수 있는 색입니다. 최대 12개까지 두고, 같은 색은 한 번만 넣을 수 있습니다. 이름이나 색을 고친 뒤 ‘변경 내용 저장하기’를 누르세요.</p>
+						<ol class="admin_list theme_palette_list" id="theme_palette_list"></ol>
+						<div class="inline_button_row">
+							<button type="submit" class="primary_button">변경 내용 저장하기</button>
+							<button type="button" class="secondary_button" id="theme_palette_reset_button">기본 기관 색으로 되돌리기</button>
+						</div>
+					</fieldset>
+				</form>
+				<form id="theme_palette_add_form" class="admin_card" novalidate>
+					<fieldset>
+						<legend>테마 색 추가</legend>
+						<div class="filter_grid">
+							<div class="field">
+								<label for="palette_new_name">색 이름 (20자 이하)</label>
+								<input id="palette_new_name" maxlength="20" autocomplete="off" placeholder="예: 성탄 빨강" aria-describedby="palette_new_hint">
+							</div>
+							<div class="field">
+								<label for="palette_new_color">색 고르기</label>
+								<input id="palette_new_color" type="color" value="#8B1A1A">
+							</div>
+							<div class="field">
+								<label for="palette_new_hex">색 코드 (HEX)</label>
+								<input id="palette_new_hex" autocomplete="off" spellcheck="false" value="#8B1A1A" pattern="#[0-9A-Fa-f]{6}" placeholder="예: #8B1A1A">
+							</div>
+						</div>
+						<p class="admin_hint" id="palette_new_hint">글자 대비(7:1)는 자동으로 맞춰지므로 어떤 색을 넣어도 읽기 쉬움은 유지됩니다.</p>
+						<button type="submit" class="primary_button">목록에 추가하기</button>
+					</fieldset>
 				</form>
 			</section>
 
@@ -413,7 +491,7 @@
 						</div>
 						<div class="field">
 							<label for="print_copies">장수 (한 대상당)</label>
-							<input id="print_copies" type="number" min="1" max="50" step="1" value="1" inputmode="numeric">
+							<input id="print_copies" type="number" min="1" max="50" step="1" value="1" inputmode="numeric" placeholder="예: 1">
 						</div>
 					</div>
 					<div class="inline_button_row">
@@ -428,17 +506,36 @@
 			</section>
 
 			<!-- 돌봄·통계: 확인·관리 성격이라 관리자 화면에 둡니다. -->
-			<section class="feature_section" id="cancel_section" data-admin-group="event" aria-labelledby="cancel_section_title"><h2 id="cancel_section_title">출석 취소 신청</h2><form id="cancel_form"><div class="field"><label for="cancel_visitor">식구</label><select id="cancel_visitor"></select></div><div class="field"><label for="cancel_date">취소할 날짜</label><input type="date" id="cancel_date" required></div><div class="field"><label for="cancel_reason">사유</label><input type="text" id="cancel_reason" required></div><div class="button_row"><button type="submit" class="primary_button">취소 신청</button></div></form><p id="cancel_status" role="status"></p></section>
+			<section class="feature_section" id="cancel_section" data-admin-group="event" aria-labelledby="cancel_section_title"><h2 id="cancel_section_title">출석 취소 신청</h2><form id="cancel_form"><div class="field"><label for="cancel_visitor">식구</label><select id="cancel_visitor"></select></div><div class="field"><label for="cancel_date">취소할 날짜</label><input type="date" id="cancel_date" required></div><div class="field"><label for="cancel_reason">사유</label><input type="text" id="cancel_reason" required placeholder="예: 개인 사정으로 참석하지 못했습니다"></div><div class="button_row"><button type="submit" class="primary_button">취소 신청</button></div></form><p id="cancel_status" role="status"></p></section>
+
 			<section class="feature_section" id="stage_section" data-admin-group="care" aria-labelledby="stage_section_title"><h2 id="stage_section_title">새 식구 정착 단계</h2><ul class="result_list" id="stage_list"></ul></section>
+
 			<section class="feature_section" id="absent_section" data-admin-group="care" aria-labelledby="absent_section_title"><h2 id="absent_section_title">미출석자 목록</h2><ul class="result_list" id="absent_list"></ul></section>
+
 			<section class="feature_section" id="pattern_section" data-admin-group="care" aria-labelledby="pattern_section_title"><h2 id="pattern_section_title">출석 패턴 감지</h2><ul class="result_list" id="pattern_list"></ul></section>
+
 			<section class="feature_section" id="weekly_section" data-admin-group="care" aria-labelledby="weekly_section_title"><h2 id="weekly_section_title">주간 출석표</h2><div class="table_wrap" id="weekly_table" tabindex="0"></div></section>
+
 			<section class="feature_section" id="stats_section" data-admin-group="care" aria-labelledby="stats_section_title"><h2 id="stats_section_title">통계</h2><div class="stat_grid" id="stats"></div></section>
+
 			<section class="feature_section" id="birthday_section" data-admin-group="care" aria-labelledby="birthday_section_title"><h2 id="birthday_section_title">생일·기념일 알림</h2><ul class="result_list" id="birthday_list"></ul></section>
+
 			<section class="feature_section" id="import_section" data-admin-group="ops" aria-labelledby="import_section_title"><h2 id="import_section_title">엑셀 가져오기</h2><p class="feature_note">엑셀에서 CSV로 저장한 파일을 올려 주세요. 이름·생년월일·전화 칸을 자동으로 찾습니다.</p><div class="field"><label for="import_file">CSV 파일</label><input type="file" id="import_file" accept=".csv,text/csv"></div><p id="import_status" role="status"></p></section>
-			<section class="feature_section" id="visit_section" data-admin-group="care" aria-labelledby="visit_section_title"><h2 id="visit_section_title">심방 연결</h2><form id="visit_form"><div class="field"><label for="visit_visitor">식구</label><select id="visit_visitor"></select></div><div class="field"><label for="visit_date">희망 날짜</label><input type="date" id="visit_date" required></div><div class="field"><label for="visit_memo">메모</label><input type="text" id="visit_memo"></div><div class="button_row"><button type="submit" class="primary_button">심방 신청</button></div></form><ul class="result_list" id="visit_list"></ul></section>
+
+			<section class="feature_section" id="visit_section" data-admin-group="care" aria-labelledby="visit_section_title"><h2 id="visit_section_title">심방 연결</h2><form id="visit_form"><div class="field"><label for="visit_visitor">식구</label><select id="visit_visitor"></select></div><div class="field"><label for="visit_date">희망 날짜</label><input type="date" id="visit_date" required></div><div class="field"><label for="visit_memo">메모</label><input type="text" id="visit_memo" placeholder="예: 저녁 시간에 연락 부탁드립니다"></div><div class="button_row"><button type="submit" class="primary_button">심방 신청</button></div></form><ul class="result_list" id="visit_list"></ul></section>
+
 			<section class="feature_section" id="masking_section" data-admin-group="ops" aria-labelledby="masking_section_title"><h2 id="masking_section_title">개인정보 가리기 옵션</h2><fieldset><legend>전화번호 표시 수준</legend><div class="field"><label><input type="radio" name="masking" value="full"> 전부 가리기</label></div><div class="field"><label><input type="radio" name="masking" value="partial"> 일부만 보이기</label></div><div class="field"><label><input type="radio" name="masking" value="none"> 그대로 보이기</label></div></fieldset></section>
+
 			<section class="feature_section" id="approval_section" data-admin-group="event" aria-labelledby="approval_section_title"><h2 id="approval_section_title">출석 수정 승인 절차</h2><ul class="result_list" id="approval_list"></ul></section>
+
+			<section class="feature_section" id="change_section" data-admin-group="roster" aria-labelledby="change_section_title">
+				<h2 id="change_section_title">정보 수정 요청</h2>
+				<p class="admin_hint">식구님이 앱에서 고친 소속·구역·축복은 바로 바뀌지 않고 여기서 승인해야 반영됩니다. 승인·거절은 감사 로그에 남고, 식구님 앱에 결과가 보입니다.</p>
+				<p class="result_count" id="change_count" role="status"></p>
+				<ul class="admin_list" id="change_list"></ul>
+				<nav aria-label="관련 화면"><ul class="related_links"><li><a href="admin_roster.html">식구 명단에서 직접 고치기</a></li><li><a href="admin_approval.html">출석 수정 승인</a></li><li><a href="admin_audit.html">감사 로그 보기</a></li></ul></nav>
+			</section>
+
 			<section class="feature_section" id="backup_section" data-admin-group="ops" aria-labelledby="backup_section_title"><h2 id="backup_section_title">백업·삭제 요청</h2><div class="button_row"><button type="button" class="secondary_button" id="backup_download">백업 내려받기</button></div><form id="delete_form"><div class="field"><label for="delete_visitor">삭제 요청 식구</label><select id="delete_visitor"></select></div><div class="button_row"><button type="submit" class="primary_button">삭제 요청 접수</button></div></form><p id="delete_status" role="status"></p></section>
 
 			<section id="family_section" data-admin-group="roster" aria-labelledby="family_title">
@@ -456,7 +553,7 @@
 								<option value="믿음의 자녀">믿음의 자녀</option><option value="기타">기타</option>
 							</select>
 						</div>
-						<div class="field"><label for="family_search">가족으로 묶을 분 이름 검색</label><input id="family_search" type="search" autocomplete="off" placeholder="이름을 입력하세요"></div>
+						<div class="field"><label for="family_search">가족으로 묶을 분 이름 검색</label><input id="family_search" type="search" autocomplete="off" placeholder="예: 김민준"></div>
 					</div>
 					<div class="inline_button_row"><button type="button" class="primary_button" id="family_save_button">가정명·관계 저장하기</button></div>
 					<h3>지금 묶인 가족</h3>
@@ -502,39 +599,18 @@
 				<p class="admin_hint">출석한 날 달력에 찍히는 도장입니다. 그림을 올리면 여백을 자르고 도장 크기에 맞게 자동 편집되어 찍히고, 이 브라우저에 저장됩니다. 첫 번째 도장이 기본입니다. 행사에 도장을 정해 두면 그 도장이 먼저 찍힙니다.</p>
 				<form id="stamp_form" class="admin_card"><fieldset><legend>도장 추가</legend>
 					<div class="filter_grid">
-						<div class="field"><label for="stamp_name">도장 이름 (필수)</label><input id="stamp_name" required autocomplete="off" placeholder="예: 주일예배"></div>
-						<div class="field"><label for="stamp_shape">모양</label>
-							<select id="stamp_shape"><option value="seal">원형 도장</option><option value="sun">해</option><option value="heart">하트</option><option value="star">별</option><option value="dove">비둘기</option></select></div>
-						<div class="field"><label for="stamp_color">색</label><input id="stamp_color" type="color" value="#C2185B"></div>
-						<div class="field"><label for="stamp_file">그림 파일 (자동 편집)</label><input id="stamp_file" type="file" accept="image/*"></div>
+						<div class="field"><label for="stamp_name">도장 이름 (필수)</label><input id="stamp_name" required autocomplete="off" placeholder="예: 대예배"></div>
+						<div class="field"><label for="stamp_logo">로고</label>
+							<select id="stamp_logo"><option value="logo">천원궁 천승대교회</option></select></div>
+						<div class="field"><label for="stamp_file">다른 그림 파일 (선택, 자동 편집)</label><input id="stamp_file" type="file" accept="image/*"></div>
 					</div>
 					<div class="inline_button_row"><button type="submit" class="primary_button">도장 추가하기</button></div>
 				</fieldset></form>
 				<ul class="admin_list" id="stamp_list"></ul>
 			</section>
 
-			<section id="season_band_section" data-admin-group="design" aria-labelledby="season_band_title">
-				<h2 id="season_band_title">계절 테마 띠와 일러스트</h2>
-				<p class="admin_hint">방문자 패스 윗부분 이름 띠의 문구·색·일러스트를 바꿉니다. 버튼 같은 앱 기본 색은 브랜드 컬러로 고정됩니다.</p>
-				<form id="season_band_form" class="admin_card"><fieldset><legend>띠 편집</legend>
-					<div class="filter_grid">
-						<div class="field"><label for="band_text">띠 문구</label><input id="band_text" autocomplete="off" placeholder="예: 봄맞이 예배"></div>
-						<div class="field"><label for="band_color">띠 색</label><input id="band_color" type="color" value="#B03A9D"></div>
-						<div class="field"><label for="band_illustration">일러스트</label>
-							<select id="band_illustration"><option value="none">그림 없음 (단색)</option><option value="hills">언덕</option><option value="blossom">꽃</option><option value="leaves">낙엽</option><option value="snow">눈</option><option value="stars">별</option></select></div>
-						<div class="field"><label for="band_illustration_color">일러스트 색</label><input id="band_illustration_color" type="color" value="#FFFFFF"></div>
-						<div class="field"><label for="band_file">띠 이미지 파일 (PNG·SVG, 1MB 이하)</label><input id="band_file" type="file" accept="image/*"></div>
-					</div>
-					<fieldset><legend>미리보기</legend><div class="season_band_preview" id="season_band_preview"></div></fieldset>
-					<div class="inline_button_row">
-						<button type="submit" class="primary_button">계절 테마 띠 저장하기</button>
-						<button type="button" class="secondary_button" id="band_image_remove_button">띠 이미지 삭제</button>
-					</div>
-				</fieldset></form>
-			</section>
-
 			<section id="icon_flag_section" data-admin-group="design" aria-labelledby="icon_flag_title">
-				<h2 id="icon_flag_title">앱 아이콘 모양·국기 관리</h2>
+				<h2 id="icon_flag_title">앱 아이콘 모양</h2>
 				<form id="icon_flag_form" class="admin_card">
 					<fieldset><legend>앱 아이콘 모양</legend>
 						<div class="choice_list" id="app_icon_choice_list">
@@ -544,11 +620,7 @@
 						</div>
 						<p class="admin_hint">실제 앱 아이콘은 스토어 앱 업데이트 때 반영됩니다.</p>
 					</fieldset>
-					<fieldset><legend>언어 국기</legend>
-						<p class="admin_hint">언어 선택에 보여 줄 국기와 표시 여부를 정합니다. 국기만으로 언어를 알리지 않고 언어 이름도 함께 보여 줍니다.</p>
-						<ul class="admin_list" id="flag_list"></ul>
-					</fieldset>
-					<div class="inline_button_row"><button type="submit" class="primary_button">앱 아이콘·국기 저장하기</button></div>
+					<div class="inline_button_row"><button type="submit" class="primary_button">앱 아이콘 모양 저장하기</button></div>
 				</form>
 			</section>
 
@@ -563,9 +635,9 @@
 				<form id="operation_form" class="admin_card"><fieldset><legend>출석 운영</legend>
 					<div class="filter_grid">
 						<div class="field"><label for="duplicate_scan_minutes">행사를 지정하지 않았을 때 중복 출석으로 볼 시간 (분)</label>
-							<input id="duplicate_scan_minutes" type="number" min="0" max="1440" step="1" inputmode="numeric"></div>
+							<input id="duplicate_scan_minutes" type="number" min="0" max="1440" step="1" inputmode="numeric" placeholder="예: 60"></div>
 						<div class="field"><label for="max_passes_per_device">휴대폰 한 대에 보관할 수 있는 패스 수</label>
-							<input id="max_passes_per_device" type="number" min="1" max="10" step="1" inputmode="numeric" aria-describedby="max_passes_hint">
+							<input id="max_passes_per_device" type="number" min="1" max="10" step="1" inputmode="numeric" aria-describedby="max_passes_hint" placeholder="예: 2">
 							<p class="admin_hint" id="max_passes_hint">1이면 1인 1기기. 2 이상이면 부부·가족이 휴대폰 하나를 같이 쓸 수 있습니다.</p></div>
 					</div>
 					<div class="inline_button_row"><button type="submit" class="primary_button">운영 설정 저장하기</button></div>
@@ -594,6 +666,15 @@
 			</form>
 		</dialog>
 
+		<!-- 도장 고치기 시트: 도장 목록의 줄을 누르면 열립니다(js/admin.js open_stamp_editor). -->
+		<dialog id="stamp_dialog" class="admin_dialog" aria-labelledby="stamp_dialog_title">
+			<h2 id="stamp_dialog_title">도장 고치기</h2>
+			<div id="stamp_dialog_body"></div>
+			<div class="inline_button_row">
+				<button type="button" class="secondary_button" id="stamp_dialog_close">완료</button>
+			</div>
+		</dialog>
+
 		<dialog id="confirm_dialog" class="admin_dialog" aria-labelledby="confirm_dialog_title" aria-describedby="confirm_message">
 			<h2 id="confirm_dialog_title">확인해 주세요</h2>
 			<p id="confirm_message"></p>
@@ -604,6 +685,7 @@
 		</dialog>
 
 		<script src="js/config.js"></script>
+		<script src="js/admin_session.js"></script>
 		<script src="js/include.js"></script>
 		<script src="js/common.js"></script>
 		<script src="js/store.js"></script>

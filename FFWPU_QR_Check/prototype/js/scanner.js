@@ -21,6 +21,7 @@
 	var sound_toggle = document.getElementById("sound_toggle");
 
 	var camera_stream = null;
+	var camera_starting = false;
 	var scan_timer = null;
 	var barcode_detector = null;
 	var jsqr_loading = null;
@@ -70,9 +71,9 @@
 			saved = null;
 		}
 		if (saved && saved === event_select.value) {
-			note.textContent = "이 기기의 행사가 " + selected_event_name() + "로 고정되어 있습니다. 다음에 열어도 같은 행사로 시작합니다.";
+			note.textContent = t("sc_event_fixed_note", { event: selected_event_name() });
 		} else {
-			note.textContent = "행사를 고르면 이 기기에 고정되어 다음에 열어도 같은 행사로 시작합니다.";
+			note.textContent = t("sc_event_pick_note");
 		}
 	}
 
@@ -96,7 +97,7 @@
 			// 저장 공간이 없어도 이번 화면에서는 선택을 유지합니다.
 		}
 		update_event_fixed_note();
-		set_status("이 기기 행사를 " + selected_event_name() + "로 고정했습니다.");
+		set_status(t("sc_event_fixed", { event: selected_event_name() }));
 	});
 
 	document.getElementById("event_unfix_button").addEventListener("click", function () {
@@ -106,7 +107,7 @@
 			// 지우지 못해도 화면 동작은 계속합니다.
 		}
 		update_event_fixed_note();
-		set_status("이 기기 행사 고정을 해제했습니다. 지금 고른 행사는 이 화면에서만 유지됩니다.");
+		set_status(t("sc_event_unfixed"));
 	});
 
 	/* ---------- 관리자 인증 자리 (9 일부) ---------- */
@@ -117,9 +118,9 @@
 		if (message) {
 			status.textContent = message;
 		} else if (app_config.api_base_url) {
-			status.textContent = "서버 모드입니다. 출석 처리는 Cloudflare Access 관리자 로그인이 필요하며, 인증되지 않으면 서버가 거부합니다.";
+			status.textContent = t("sc_auth_server");
 		} else {
-			status.textContent = "데모 모드입니다. 서버 연결 전에는 인증 없이 시험할 수 있으니 실제 개인정보를 넣지 마세요. 서버를 연결하면 관리자 인증이 필요합니다.";
+			status.textContent = t("sc_auth_demo");
 		}
 		if (app_config.api_base_url) {
 			login_link.href = app_config.api_base_url;
@@ -207,7 +208,13 @@
 
 	function vibrate_result(kind) {
 		// 진동은 편의 설정(settings_access)의 vibration 값을 따릅니다.
-		if (!load_prefs().vibration || !navigator.vibrate) {
+		if (!load_prefs().vibration) {
+			return;
+		}
+		// 아이폰 사파리 등 진동을 지원하지 않는 브라우저: 소리(play_result_sound)에 더해
+		// 화면 가장자리를 한 번 깜빡여 알립니다. 앱에서는 실제로 진동합니다.
+		if (!navigator.vibrate) {
+			flash_result(kind);
 			return;
 		}
 		if (kind === "ok") {
@@ -219,15 +226,38 @@
 		}
 	}
 
+	// 진동 대체 표시: body에 data-result-flash를 잠깐 붙입니다. 모양은 css/scanner.css.
+	function flash_result(kind) {
+		var tone = kind === "ok" ? "ok" : (kind === "duplicate" || kind === "pending" || kind === "queued") ? "wait" : "error";
+		document.body.removeAttribute("data-result-flash");
+		void document.body.offsetWidth; // 같은 결과가 이어져도 다시 깜빡이게 합니다.
+		document.body.setAttribute("data-result-flash", tone);
+		window.setTimeout(function () {
+			document.body.removeAttribute("data-result-flash");
+		}, 700);
+	}
+
+	/* 오류 결과 닫기: 카드와 처음 오신 분 등록 버튼, 같은 내용의 알림을 함께 닫습니다. */
+	function close_result() {
+		result.hidden = true;
+		result.textContent = "";
+		result_register_button.hidden = true;
+		var toast = document.querySelector(".status_line[data-status]");
+		if (toast) toast.setAttribute("data-toast_hidden", "");
+	}
+	document.addEventListener("keydown", function (event) {
+		if (event.key === "Escape" && !result.hidden && result.querySelector(".scanner_result_close")) close_result();
+	});
+
 	function show_result(outcome, detail_text) {
 		var messages = {
 			ok: t("welcome_done"),
 			duplicate: t("welcome_duplicate"),
-			pending: "아직 승인 대기 중입니다.",
+			pending: t("sc_result_pending"),
 			not_found: t("find_error_title"),
-			queued: "오프라인이라 대기열에 넣었습니다. 다시 연결되면 처리합니다.",
-			server_error: "서버에 기록하지 못했습니다. 연결과 로그인을 확인해 주세요.",
-			error: "처리하지 못했습니다."
+			queued: t("sc_result_queued"),
+			server_error: t("sc_result_server_error"),
+			error: t("sc_result_error")
 		};
 		var kind = outcome.status || "error";
 		var name = outcome.visitor ? t("greeting", { name: outcome.visitor.name }) + " " : "";
@@ -242,11 +272,22 @@
 			detail_node.textContent = detail_text;
 			result.appendChild(detail_node);
 		}
+		/* 오류(찾지 못함·오류·서버 오류)는 직접 닫을 때까지 남습니다. 닫기 버튼과 Esc로 닫습니다. */
+		var is_error = kind === "not_found" || kind === "error" || kind === "server_error";
+		if (is_error) {
+			var close_button = document.createElement("button");
+			close_button.type = "button";
+			close_button.className = "secondary_button scanner_result_close";
+			close_button.textContent = t("sc_result_close");
+			close_button.addEventListener("click", close_result);
+			result.appendChild(close_button);
+		}
 		result.dataset.resultKind = kind;
 		result.setAttribute("role", kind === "not_found" || kind === "error" ? "alert" : "status");
 		result.hidden = false;
 		result_register_button.hidden = kind !== "not_found";
-		set_status(headline);
+		/* 오류는 결과 카드(role=alert)가 이미 읽어 주고 화면에 남으므로 같은 문구의 알림은 띄우지 않습니다. */
+		if (!is_error) set_status(headline);
 		play_result_sound(kind);
 		vibrate_result(kind);
 	}
@@ -273,10 +314,10 @@
 
 	function update_queue_status() {
 		var count = load_queue().length;
-		document.getElementById("queue_count").textContent = "대기 중인 출석 " + count + "건";
+		document.getElementById("queue_count").textContent = t("sc_queue_count", { count: count });
 		document.getElementById("connection_status").textContent = navigator.onLine
-			? "인터넷에 연결되어 있습니다."
-			: "인터넷이 끊겨 있습니다.";
+			? t("sc_online")
+			: t("sc_offline");
 	}
 
 	function enqueue_check_in(token, event_id, place_id) {
@@ -300,7 +341,7 @@
 		}
 		if (!navigator.onLine) {
 			update_queue_status();
-			set_status("아직 오프라인입니다. 다시 연결되면 대기열을 처리합니다.");
+			set_status(t("sc_still_offline"));
 			return Promise.resolve();
 		}
 		var queue = load_queue();
@@ -317,7 +358,7 @@
 				save_queue([]);
 				is_flushing_queue = false;
 				if (last_outcome) {
-					show_result(last_outcome, "대기열 " + done_count + "건을 처리했습니다.");
+					show_result(last_outcome, t("sc_queue_done", { count: done_count }));
 				}
 				return Promise.resolve();
 			}
@@ -341,7 +382,7 @@
 	document.getElementById("queue_flush_button").addEventListener("click", function () {
 		unlock_audio();
 		if (load_queue().length === 0) {
-			set_status("대기 중인 출석이 없습니다.");
+			set_status(t("sc_queue_empty"));
 			return;
 		}
 		flush_queue();
@@ -349,13 +390,13 @@
 
 	window.addEventListener("online", function () {
 		update_queue_status();
-		set_status("다시 연결되었습니다. 대기열을 처리합니다.");
+		set_status(t("sc_reconnected"));
 		flush_queue();
 	});
 
 	window.addEventListener("offline", function () {
 		update_queue_status();
-		set_status("인터넷이 끊겼습니다. 스캔한 출석은 대기열에 쌓입니다.");
+		set_status(t("sc_disconnected"));
 	});
 
 	/* ---------- 토큰 파싱과 출석 처리 (10, 15) ---------- */
@@ -364,6 +405,11 @@
 		var text = String(raw_text || "").trim();
 		if (!text) {
 			return { kind: "empty", token: "", place_id: "" };
+		}
+		/* 서버가 만드는 장소 QR 형식: QRCHECK:PLACE:<장소 토큰>[:분 코드] */
+		var server_place = /^QRCHECK:PLACE:([A-Za-z0-9_-]{1,64})(?::(\d+))?$/i.exec(text);
+		if (server_place) {
+			return { kind: "place", token: "", place_id: server_place[1] };
 		}
 		if (text.toLowerCase().indexOf("ffwpu-place:") === 0) {
 			return { kind: "place", token: "", place_id: text.slice(12).trim() };
@@ -388,6 +434,11 @@
 		if (/^https?:\/\//i.test(text)) {
 			try {
 				var url = new URL(text);
+				/* 인쇄용 장소 QR(place_checkin.html?place=<id>)을 스캐너로 찍어도 장소로 읽습니다. */
+				var url_place = url.searchParams.get("place") || "";
+				if (/place_checkin\.html$/.test(url.pathname) && /^[A-Za-z0-9_-]{1,64}$/.test(url_place)) {
+					return { kind: "place", token: "", place_id: url_place };
+				}
 				var url_token = url.searchParams.get("qr_token") || url.searchParams.get("token") || url.searchParams.get("t") || "";
 				if (url_token) {
 					return parse_qr_text(url_token);
@@ -405,13 +456,13 @@
 	}
 
 	function handle_check_in_error(error, from_queue) {
-		var message = error && error.message ? error.message : "알 수 없는 오류";
+		var message = error && error.message ? error.message : t("sc_unknown_error");
 		if (message.indexOf("401") !== -1 || message.indexOf("403") !== -1) {
-			update_admin_auth_status("관리자 인증이 필요합니다. 관리자 로그인을 마친 뒤 다시 스캔해 주세요. (" + message + ")");
-			show_result({ status: "error", visitor: null }, "관리자 인증이 필요합니다.");
+			update_admin_auth_status(t("sc_auth_needed_detail", { message: message }));
+			show_result({ status: "error", visitor: null }, t("sc_auth_needed"));
 			return;
 		}
-		show_result({ status: "error", visitor: null }, from_queue ? "대기열 처리에 실패해 남겨 두었습니다. " + message : message);
+		show_result({ status: "error", visitor: null }, from_queue ? t("sc_queue_failed", { message: message }) : message);
 	}
 
 	function submit_check_in(token, event_id, place_id) {
@@ -420,14 +471,14 @@
 			var visitor = find_by_token(token);
 			show_result(
 				{ status: "queued", visitor: visitor },
-				(place_id ? "장소 " + place_id + " · " : "") + "대기 중인 출석 " + count + "건"
+				(place_id ? t("sc_place_prefix", { place: place_id }) : "") + t("sc_queue_count", { count: count })
 			);
 			return Promise.resolve();
 		}
 		return check_in(token, event_id).then(function (outcome) {
-			var detail = place_id ? "장소 QR(" + place_id + ")로 기록했습니다." : "";
+			var detail = place_id ? t("sc_place_recorded", { place: place_id }) : "";
 			if (outcome.status === "duplicate" && outcome.first_checked_in_at) {
-				detail = (detail ? detail + " " : "") + "처음 출석 시각: " + new Date(outcome.first_checked_in_at).toLocaleString("ko-KR");
+				detail = (detail ? detail + " " : "") + t("sc_first_checkin", { time: new Date(outcome.first_checked_in_at).toLocaleString(document.documentElement.lang || "ko-KR") });
 			}
 			/* 가족 동반 출석: 고른 가족(또는 같은 가족의 어린이 부서)을 같은 행사에 함께 처리합니다. */
 			var companions_done = [];
@@ -471,7 +522,7 @@
 				var queued_count = enqueue_check_in(token, event_id, place_id);
 				show_result(
 					{ status: "queued", visitor: find_by_token(token) },
-					"연결에 실패해 대기열에 넣었습니다. 대기 중인 출석 " + queued_count + "건"
+					t("sc_queued_on_fail", { count: queued_count })
 				);
 				return;
 			}
@@ -479,20 +530,46 @@
 		});
 	}
 
+	/* 장소 QR은 예배 시작 30분 전부터 끝날 때까지만 출석으로 인정합니다(서버 pass.ts 와 같은 규칙).
+	   시연 행사에는 끝 시각이 없어 시작 후 2시간을 예배 시간으로 봅니다. 시작 시각이 없는 행사는 막지 않습니다.
+	   출석 가능하면 빈 문자열, 아니면 안내 문구를 돌려줍니다. */
+	var place_qr_open_before_min = 30;
+	var place_qr_demo_length_min = 120;
+
+	function place_qr_closed_message(event_id, now) {
+		var aux = typeof load_admin_aux === "function" ? load_admin_aux() : {};
+		var event_item = (Array.isArray(aux.events) ? aux.events : []).find(function (item) { return item.id === event_id; });
+		if (!event_item || !/^\d{1,2}:\d{2}$/.test(event_item.time || "")) {
+			return "";
+		}
+		var today_key = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+		var is_today = event_item.repeat === "weekly"
+			? (event_item.weekdays || []).indexOf(now.getDay()) !== -1 && event_item.date <= today_key
+				&& (!event_item.repeat_until || today_key <= event_item.repeat_until)
+			: event_item.date === today_key;
+		var parts = event_item.time.split(":");
+		var start_min = Number(parts[0]) * 60 + Number(parts[1]);
+		var now_min = now.getHours() * 60 + now.getMinutes();
+		if (is_today && now_min >= start_min - place_qr_open_before_min && now_min <= start_min + place_qr_demo_length_min) {
+			return "";
+		}
+		return t("sc_not_service_time", { event: event_item.name, time: event_item.time });
+	}
+
 	function process_qr_text(raw_text) {
 		var parsed = parse_qr_text(raw_text);
 		var mode = current_scan_mode();
 		if (parsed.kind === "empty") {
-			show_result({ status: "error", visitor: null }, "QR 내용을 읽지 못했습니다.");
+			show_result({ status: "error", visitor: null }, t("sc_qr_unreadable"));
 			return Promise.resolve();
 		}
 		if (mode === "place") {
 			if (parsed.kind !== "place" || !parsed.place_id) {
-				show_result({ status: "error", visitor: null }, "장소 QR 방식입니다. place:로 시작하는 장소 QR을 비춰 주세요.");
+				show_result({ status: "error", visitor: null }, t("sc_place_mode_hint"));
 				return Promise.resolve();
 			}
 			if (!demo_select.value) {
-				show_result({ status: "error", visitor: null }, "먼저 출석 처리할 분을 골라 주세요.");
+				show_result({ status: "error", visitor: null }, t("sc_pick_person_first"));
 				return Promise.resolve();
 			}
 			// 장소 이름이 행사 아이디와 같으면 그 행사로, 아니면 고른 행사로 기록합니다.
@@ -503,10 +580,15 @@
 				event_select.value = event_id;
 				update_event_fixed_note();
 			}
+			var closed_message = place_qr_closed_message(event_id, new Date());
+			if (closed_message) {
+				show_result({ status: "error", visitor: null }, closed_message);
+				return Promise.resolve();
+			}
 			return submit_check_in(demo_select.value, event_id, parsed.place_id);
 		}
 		if (parsed.kind === "place") {
-			show_result({ status: "error", visitor: null }, "장소 QR입니다. 스캔 방식을 장소 QR 스캔으로 바꿔 주세요.");
+			show_result({ status: "error", visitor: null }, t("sc_is_place_qr"));
 			return Promise.resolve();
 		}
 		return submit_check_in(parsed.token, event_select.value, "");
@@ -515,16 +597,16 @@
 	document.querySelectorAll("input[name=\"scan_mode\"]").forEach(function (radio) {
 		radio.addEventListener("change", function () {
 			document.getElementById("scan_mode_note").textContent = current_scan_mode() === "place"
-				? "장소 QR을 비추면 위에서 고른 분의 출석으로 기록합니다."
-				: "방문자 QR을 비추면 그 분의 출석으로 기록합니다.";
-			set_status(current_scan_mode() === "place" ? "장소 QR 스캔 방식으로 바꿨습니다." : "방문자 QR 스캔 방식으로 바꿨습니다.");
+				? t("sc_mode_note_place")
+				: t("sc_mode_note_visitor");
+			set_status(current_scan_mode() === "place" ? t("sc_mode_set_place") : t("sc_mode_set_visitor"));
 		});
 	});
 
 	document.getElementById("demo_scan_button").addEventListener("click", function () {
 		unlock_audio();
 		if (!demo_select.value) {
-			show_result({ status: "error", visitor: null }, "시험 스캔할 분이 없습니다.");
+			show_result({ status: "error", visitor: null }, t("sc_no_demo_person"));
 			return;
 		}
 		if (current_scan_mode() === "place") {
@@ -566,12 +648,12 @@
 				if (window.jsQR) {
 					resolve(window.jsQR);
 				} else {
-					reject(new Error("jsQR을 불러오지 못했습니다."));
+					reject(new Error(t("sc_jsqr_load_fail")));
 				}
 			};
 			script.onerror = function () {
 				jsqr_loading = null;
-				reject(new Error("QR 인식 파일을 불러오지 못했습니다."));
+				reject(new Error(t("sc_qr_file_load_fail")));
 			};
 			document.head.appendChild(script);
 		});
@@ -661,6 +743,8 @@
 	}
 
 	function stop_camera() {
+		camera_starting = false;
+		camera_button.disabled = false;
 		if (scan_timer) {
 			clearTimeout(scan_timer);
 			scan_timer = null;
@@ -675,42 +759,147 @@
 		camera_button.setAttribute("aria-pressed", "false");
 	}
 
-	function start_camera() {
-		if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-			show_result({ status: "error", visitor: null }, "이 브라우저에서는 카메라를 쓸 수 없습니다. 코드 직접 입력을 이용해 주세요.");
+	function request_camera_stream() {
+		return navigator.mediaDevices.getUserMedia({
+			video: { facingMode: { ideal: "environment" } },
+			audio: false
+		}).catch(function (error) {
+			var name = error && error.name ? error.name : "";
+			if (name === "OverconstrainedError" || name === "NotFoundError" || name === "NotReadableError") {
+				return navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+			}
+			throw error;
+		});
+	}
+
+	/* from_auto: 화면을 열 때 저절로 켠 경우입니다. 이때 실패하면 화면을 아래로 옮기지 않고
+	   맨 위 카메라 자리(.scan_stage_note)에 이유를 보여 줍니다. */
+	var stage_note = document.querySelector(".scan_stage_note");
+	function start_camera(from_auto) {
+		if (camera_stream || camera_starting) {
 			return;
 		}
-		set_status("카메라와 QR 인식을 준비하고 있습니다.");
-		prepare_detector().then(function (detector_kind) {
-			return navigator.mediaDevices.getUserMedia({
-				video: { facingMode: "environment" },
-				audio: false
-			}).then(function (stream) {
-				camera_stream = stream;
-				video.srcObject = stream;
-				video.hidden = false;
-				return video.play().then(function () {
-					camera_button.textContent = t("scanner_camera_off");
-					camera_button.setAttribute("aria-pressed", "true");
-					set_status(detector_kind === "barcode_detector"
-						? "카메라를 켰습니다. QR을 비춰 주세요."
-						: "카메라를 켰습니다. jsQR로 QR을 인식합니다. QR을 비춰 주세요.");
-					scan_loop();
-				});
+		if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+			show_result({ status: "error", visitor: null }, t("sc_no_inline_camera"));
+			return;
+		}
+		/* 중요: 인식기(jsQR) 준비를 먼저 기다리면 클릭 직후의 사용자 동작이
+		   만료되어 일부 모바일 브라우저가 권한 창을 띄우지 않습니다.
+		   그래서 카메라 요청을 클릭 처리 안에서 바로 먼저 보냅니다. */
+		camera_starting = true;
+		camera_button.disabled = true;
+		set_status(t("sc_camera_opening"));
+		request_camera_stream().then(function (stream) {
+			camera_stream = stream;
+			video.muted = true;
+			video.setAttribute("playsinline", "");
+			video.srcObject = stream;
+			video.hidden = false;
+			/* play()가 거부되어도 스트림 자체는 유지합니다. */
+			return Promise.resolve(video.play()).catch(function () {}).then(function () {
+				return prepare_detector();
+			}).then(function (detector_kind) {
+				camera_starting = false;
+				camera_button.disabled = false;
+				camera_button.textContent = t("scanner_camera_off");
+				camera_button.setAttribute("aria-pressed", "true");
+				set_status(detector_kind === "barcode_detector"
+					? t("sc_camera_on")
+					: t("sc_camera_on_jsqr"));
+				video.scrollIntoView({ block: "nearest" });
+				scan_loop();
 			});
 		}).catch(function (error) {
 			stop_camera();
-			var message = error && error.name === "NotAllowedError"
-				? "카메라 권한이 필요합니다. 브라우저에서 카메라를 허용해 주세요."
-				: "카메라를 켜지 못했습니다. " + (error && error.message ? error.message : "");
+			var name = error && error.name ? error.name : "";
+			var message = name === "NotAllowedError" || name === "SecurityError"
+				? t("sc_camera_permission_detail")
+				: name === "NotFoundError"
+					? t("sc_camera_not_found_detail")
+					: t("sc_camera_fail_detail", { message: error && error.message ? error.message : "" }).trim();
 			show_result({ status: "error", visitor: null }, message);
+			/* 카메라 자리는 작을 수 있어 짧은 이유만 보여 주고, 자세한 안내는 결과 칸에 둡니다. */
+			if (stage_note) {
+				stage_note.textContent = name === "NotAllowedError" || name === "SecurityError"
+					? t("sc_camera_permission")
+					: name === "NotFoundError" ? t("sc_camera_not_found") : t("sc_camera_fail");
+			}
+			if (!from_auto) result.scrollIntoView({ block: "nearest" });
+		});
+	}
+
+	/* 카메라 앱으로 찍어 스캔: 화면 안 카메라(getUserMedia)가 막힌
+	   브라우저·인앱 화면에서도 기본 카메라 앱이 열리도록 하는 대체 경로입니다. */
+	var camera_app_button = document.getElementById("camera_app_button");
+	var camera_app_input = document.getElementById("camera_app_input");
+
+	function decode_qr_image(file) {
+		return load_jsqr().then(function () {
+			var draw_and_decode = function (source, width, height) {
+				var scale = Math.min(1, 1600 / Math.max(width, height));
+				scan_canvas.width = Math.max(1, Math.round(width * scale));
+				scan_canvas.height = Math.max(1, Math.round(height * scale));
+				var context = scan_canvas.getContext("2d", { willReadFrequently: true });
+				context.drawImage(source, 0, 0, scan_canvas.width, scan_canvas.height);
+				var image_data = context.getImageData(0, 0, scan_canvas.width, scan_canvas.height);
+				var decoded = window.jsQR(image_data.data, image_data.width, image_data.height, {
+					inversionAttempts: "attemptBoth"
+				});
+				return decoded && decoded.data ? decoded.data : "";
+			};
+			if (window.createImageBitmap) {
+				return window.createImageBitmap(file).then(function (bitmap) {
+					var text = draw_and_decode(bitmap, bitmap.width, bitmap.height);
+					if (bitmap.close) bitmap.close();
+					return text;
+				});
+			}
+			return new Promise(function (resolve, reject) {
+				var image = new Image();
+				var object_url = URL.createObjectURL(file);
+				image.onload = function () {
+					var text = draw_and_decode(image, image.naturalWidth, image.naturalHeight);
+					URL.revokeObjectURL(object_url);
+					resolve(text);
+				};
+				image.onerror = function () {
+					URL.revokeObjectURL(object_url);
+					reject(new Error(t("sc_photo_open_fail")));
+				};
+				image.src = object_url;
+			});
+		});
+	}
+
+	if (camera_app_button && camera_app_input) {
+		camera_app_button.addEventListener("click", function () {
+			unlock_audio();
+			camera_app_input.value = "";
+			camera_app_input.click();
+		});
+		camera_app_input.addEventListener("change", function () {
+			var file = camera_app_input.files && camera_app_input.files[0];
+			camera_app_input.value = "";
+			if (!file) {
+				return;
+			}
+			set_status(t("sc_photo_reading"));
+			decode_qr_image(file).then(function (text) {
+				if (!text) {
+					show_result({ status: "error", visitor: null }, t("sc_photo_no_qr"));
+					return null;
+				}
+				return process_qr_text(text);
+			}).catch(function (error) {
+				show_result({ status: "error", visitor: null }, t("sc_photo_read_fail", { message: error && error.message ? error.message : "" }).trim());
+			});
 		});
 	}
 
 	/* 자동 모드(연속 스캔): 켜면 처리 뒤에도 카메라가 다음 QR을 기다리고,
 	   끄면 한 번 처리한 뒤 카메라가 꺼집니다. 선택은 이 기기에 저장됩니다. */
 	var auto_mode_toggle = document.getElementById("auto_mode_toggle");
-	try { auto_mode_toggle.checked = localStorage.getItem(auto_mode_key) === "on"; } catch (error) {}
+	try { auto_mode_toggle.checked = localStorage.getItem(auto_mode_key) !== "off"; } catch (error) {}
 	function update_auto_mode_status() {
 		document.getElementById("auto_mode_status").textContent = auto_mode_toggle.checked
 			? t("auto_ready", { count: auto_scan_count })
@@ -730,22 +919,45 @@
 			set_status(t("auto_ready", { count: auto_scan_count }));
 		} else {
 			stop_camera();
-			set_status("한 번 스캔해 카메라를 껐습니다. 계속 스캔하려면 자동 모드를 켜 주세요.");
+			set_status(t("sc_auto_off_stopped"));
 		}
 	}
 	update_auto_mode_status();
 
+	var camera_user_stopped = false; // 사용자가 '카메라 끄기'를 누르면 자동으로 다시 켜지 않습니다.
 	camera_button.addEventListener("click", function () {
 		unlock_audio();
 		if (camera_stream) {
+			camera_user_stopped = true;
 			stop_camera();
-			set_status("카메라를 껐습니다.");
+			set_status(t("sc_camera_stopped"));
 		} else {
+			camera_user_stopped = false;
 			start_camera();
 		}
 	});
 
 	window.addEventListener("pagehide", stop_camera);
+
+	/* 스캐너를 열면 바로 카메라를 켜서 곧장 스캔할 수 있게 합니다(스캔 화면에서만).
+	   다른 앱으로 나가면 카메라를 끄고(배터리·개인정보), 돌아오면 다시 켭니다.
+	   사용자가 직접 끈 경우에는 다시 켜지 않습니다. */
+	function auto_start_camera() {
+		if (document.body.getAttribute("data-scanner-screen") !== "scan") return;
+		if (document.hidden || camera_user_stopped || camera_stream || camera_starting) return;
+		start_camera(true);
+	}
+	document.addEventListener("visibilitychange", function () {
+		if (document.hidden) {
+			if (camera_stream) stop_camera();
+		} else {
+			auto_start_camera();
+		}
+	});
+	window.addEventListener("pageshow", function (event) {
+		if (event.persisted) auto_start_camera();
+	});
+	auto_start_camera();
 
 	/* ---------- 처음 온 분 등록 (11) ---------- */
 
@@ -767,9 +979,9 @@
 		document.querySelectorAll(".register_step").forEach(function (node) {
 			node.hidden = Number(node.dataset.step) !== step;
 		});
-		document.getElementById("register_progress").textContent = step + " / " + total_steps + " 단계";
+		document.getElementById("register_progress").textContent = t("sc_step", { step: step, total: total_steps });
 		register_back_button.disabled = step === 1;
-		register_next_button.textContent = step === total_steps ? "등록하고 출석하기" : "다음";
+		register_next_button.textContent = step === total_steps ? t("sc_register_submit") : t("sc_next");
 		show_register_error("");
 		if (step === total_steps) {
 			document.getElementById("summary_name").textContent = document.getElementById("register_name").value.trim();
@@ -777,8 +989,8 @@
 			document.getElementById("summary_phone").textContent = mask_phone(document.getElementById("register_phone").value);
 			document.getElementById("summary_group").textContent = format_group_label(
 				document.getElementById("register_group").value,
-				document.getElementById("register_zone").value) || "안 고름";
-			document.getElementById("summary_blessing").textContent = selected_blessing_value() || "안 고름";
+				document.getElementById("register_zone").value) || t("sc_not_chosen");
+			document.getElementById("summary_blessing").textContent = selected_blessing_value() || t("sc_not_chosen");
 			document.getElementById("summary_event").textContent = selected_event_name();
 		}
 		var heading = register_wizard.querySelector("[data-step=\"" + step + "\"] [data-step-heading]");
@@ -804,25 +1016,25 @@
 	function validate_step(step) {
 		if (step === 1) {
 			if (!document.getElementById("consent_checkbox").checked) {
-				return "개인정보 수집·이용 동의에 체크해 주세요.";
+				return t("sc_consent_required");
 			}
 		} else if (step === 2) {
 			if (!document.getElementById("register_name").value.trim()) {
-				return "이름을 입력해 주세요.";
+				return t("sc_name_required");
 			}
 		} else if (step === 3) {
 			var birth_value = document.getElementById("register_birth").value;
 			if (!birth_value) {
-				return "생년월일을 입력해 주세요.";
+				return t("sc_birth_required");
 			}
 			var birth_date = new Date(birth_value + "T00:00:00");
 			if (isNaN(birth_date.getTime()) || birth_date.getFullYear() < 1900 || birth_date > new Date()) {
-				return "생년월일을 다시 확인해 주세요.";
+				return t("sc_birth_invalid");
 			}
 		} else if (step === 4) {
 			var digits = document.getElementById("register_phone").value.replace(/\D/g, "");
 			if (digits.length < 9 || digits.length > 11 || digits.charAt(0) !== "0") {
-				return "전화번호를 다시 확인해 주세요. 예: 010-1234-5678";
+				return t("sc_phone_invalid");
 			}
 		}
 		return "";
@@ -851,15 +1063,22 @@
 		if (current) node.value = current;
 	}
 
+	// innerHTML 에 넣는 글자(번역 문구 포함)는 항상 이 함수로 이스케이프합니다.
+	function escape_html(value) {
+		return String(value).replace(/[&<>"']/g, function (character) {
+			return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character];
+		});
+	}
+
 	function init_register_profile_fields() {
-		document.getElementById("register_group").innerHTML = '<option value="">안 고름</option>'
+		document.getElementById("register_group").innerHTML = '<option value="">' + escape_html(t("sc_not_chosen")) + '</option>'
 			+ group_options.map(function (option) { return '<option value="' + option + '">' + option + "</option>"; }).join("");
-		document.getElementById("register_zone").innerHTML = '<option value="">구역 안 고름</option>'
+		document.getElementById("register_zone").innerHTML = '<option value="">' + escape_html(t("sc_zone_not_chosen")) + '</option>'
 			+ adult_zones.map(function (zone) { return '<option value="' + zone + '">' + zone + "</option>"; }).join("");
 		document.getElementById("register_blessing_choices").innerHTML = [
-			["blessed", "축복가정"], ["none", blessing_none], ["peace", blessing_peace], ["guest", blessing_guest]
+			["blessed", t("sc_blessed")], ["none", t("sc_blessing_none")], ["peace", t("sc_blessing_peace")], ["guest", t("sc_blessing_guest")]
 		].map(function (option) {
-			return '<label class="choice_item"><input type="radio" name="register_blessing_choice" value="' + option[0] + '"><span>' + option[1] + "</span></label>";
+			return '<label class="choice_item"><input type="radio" name="register_blessing_choice" value="' + option[0] + '"><span>' + escape_html(option[1]) + "</span></label>";
 		}).join("");
 		document.getElementById("register_group").addEventListener("change", function (event) {
 			document.getElementById("register_zone_field").hidden = !can_pick_zone(event.target.value);
@@ -882,7 +1101,7 @@
 		}) || null;
 		if (existing_visitor) {
 			document.getElementById("existing_checkin_button").hidden = false;
-			show_register_error("이미 등록된 전화번호입니다. 아래 버튼으로 기존 정보 출석 처리를 할 수 있습니다.");
+			show_register_error(t("sc_phone_exists"));
 			return;
 		}
 		var visitor = register_visitor({
@@ -950,6 +1169,7 @@
 	restore_device_event();
 	update_admin_auth_status("");
 	update_queue_status();
+	document.getElementById("scan_mode_note").textContent = current_scan_mode() === "place" ? t("sc_mode_note_place") : t("sc_mode_note_visitor");
 	if (navigator.onLine && load_queue().length > 0) {
 		flush_queue();
 	}

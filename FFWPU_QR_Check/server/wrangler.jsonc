@@ -6,7 +6,18 @@
   "workers_dev": true,
   "vars": {
     "ALLOWED_ORIGINS": "https://grape4842.github.io,https://ffwpu-qr-check.vercel.app",
-    "ALLOW_LOCALHOST_DEV": "true"
+    // 운영 서버에서는 내 컴퓨터(localhost) 개발 화면을 받지 않습니다. 로컬 개발은 .dev.vars에서 켭니다.
+    "ALLOW_LOCALHOST_DEV": "false",
+    // 앱 안 웹 화면(Capacitor·Android WebView) 출처. 그런 앱을 실제로 낼 때만 "true"로 바꿉니다.
+    "ALLOW_APP_WEBVIEW_ORIGINS": "false",
+    // Cloudflare Turnstile(무료 사람 확인) 공개 키. 비밀 키(wrangler secret put TURNSTILE_SECRET_KEY)와
+    // 둘 다 있을 때만 로그인·코드 입력에서 사람 확인을 요구합니다. 비워 두면 꺼집니다.
+    "TURNSTILE_SITE_KEY": "",
+    // Google 로그인용 OAuth 클라이언트 ID(공개 값, 비밀 아님). 비워 두면 Google 로그인이 꺼집니다.
+    // Google Cloud 프로젝트 ffwpu-qr-check의 웹 클라이언트. 만드는 방법: docs/admin_login.md
+    "GOOGLE_CLIENT_ID": "560706139436-dk5vkcmil5ir03g6jvnd86o0h2hmir74.apps.googleusercontent.com",
+    // 네이티브 앱용 클라이언트 ID(쉼표 구분). 지금은 iOS. Android는 SHA-1이 정해지면 추가합니다.
+    "GOOGLE_NATIVE_CLIENT_IDS": "560706139436-jvmlm5eoppmvgbrmjkrbajssr9q42q2s.apps.googleusercontent.com"
   },
   "d1_databases": [
     {
@@ -14,6 +25,12 @@
       "database_name": "ffwpu-qr-check-db",
       "database_id": "db6c2919-5b2d-47a4-a6ae-11245ea31d4d"
     }
+  ],
+  // 서버 전체 속도 제한(IP 해시 기준, 1분마다 초기화). 교회 와이파이 한 곳에서
+  // 스캐너 여러 대와 식구 휴대폰이 함께 써도 넉넉하게, 봇의 대량 요청만 막는 수준입니다.
+  "ratelimits": [
+    { "name": "API_RATE_LIMITER", "namespace_id": "4842001", "simple": { "limit": 600, "period": 60 } },
+    { "name": "WRITE_RATE_LIMITER", "namespace_id": "4842002", "simple": { "limit": 300, "period": 60 } }
   ],
   "durable_objects": {
     "bindings": [

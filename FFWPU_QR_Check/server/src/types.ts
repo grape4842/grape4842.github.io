@@ -2,11 +2,64 @@ export interface Env {
   DB: D1Database;
   ATTENDANCE_HUB: DurableObjectNamespace;
   ALLOWED_ORIGINS: string;
+  /** "true"면 http://localhost·127.0.0.1 출처를 받습니다. 운영에서는 끄고, 로컬 개발은 .dev.vars에서 켭니다. */
   ALLOW_LOCALHOST_DEV?: string;
+  /** "true"면 앱 안 웹 화면(Capacitor iOS·Android WebView) 출처를 받습니다. 그런 앱을 쓸 때만 켭니다. */
+  ALLOW_APP_WEBVIEW_ORIGINS?: string;
+  /** Cloudflare Turnstile(무료 사람 확인) 공개 키. 비밀 키와 둘 다 있을 때만 사람 확인을 요구합니다. */
+  TURNSTILE_SITE_KEY?: string;
+  /** Turnstile 비밀 키 (wrangler secret put TURNSTILE_SECRET_KEY) */
+  TURNSTILE_SECRET_KEY?: string;
+  /** 감사 로그 해시 체인용 비밀 키 (wrangler secret put AUDIT_CHAIN_KEY). 없으면 일반 SHA-256으로 잇습니다. */
+  AUDIT_CHAIN_KEY?: string;
   /** 선택적 초기 설정 보안 키 (설정되어 있으면 /api/auth/setup 시 X-Setup-Secret 또는 body.setup_secret 일치 필요) */
   BOOTSTRAP_SECRET?: string;
   /** IP 해시용 서버 솔트 (wrangler secret put RATE_LIMIT_PEPPER 권장) */
   RATE_LIMIT_PEPPER?: string;
+  /** Google 로그인용 OAuth 클라이언트 ID (공개 값, 비어 있으면 Google 로그인 비활성) */
+  GOOGLE_CLIENT_ID?: string;
+  /** 네이티브 앱(iOS·Android) Google 클라이언트 ID, 쉼표로 구분. ID 토큰의 aud로 함께 받습니다. */
+  GOOGLE_NATIVE_CLIENT_IDS?: string;
+  /** 서버 전체 요청 속도 제한(Cloudflare Rate Limiting 바인딩). 없으면 건너뜁니다. */
+  API_RATE_LIMITER?: RateLimit;
+  /** 본인 등록 등 쓰기 요청 전용 속도 제한. 없으면 건너뜁니다. */
+  WRITE_RATE_LIMITER?: RateLimit;
+}
+
+export type LoginMethod = "password" | "passkey" | "google";
+/** 식구님이 앱에서 스스로 고칠 수 있는 항목(관리자 승인 후 반영). 이름·연락처·생일은 본인 확인이 필요해 제외합니다. */
+export const SELF_EDITABLE_PROFILE_KEYS: ReadonlyArray<string> = ["f_name", "f_group", "f_zone", "f_blessing"];
+
+export interface ChangeRequestRow {
+  id: string;
+  org_id: string;
+  visitor_id: string;
+  changes_json: string;
+  status: "pending" | "approved" | "rejected" | "canceled";
+  decided_by: string | null;
+  decided_by_name: string | null;
+  decided_at: string | null;
+  reject_reason: string | null;
+  created_at: string;
+}
+
+export const LOGIN_METHODS: ReadonlyArray<LoginMethod> = ["password", "passkey", "google"];
+
+export interface AdminUserRow {
+  id: string;
+  org_id: string;
+  email: string;
+  display_name: string;
+  role: AdminRole;
+  password_salt: string;
+  password_hash: string;
+  google_sub: string | null;
+  disabled_at: string | null;
+  must_change_password: number;
+  /** 사용하지 않을 때 자동 로그아웃까지 시간(분), 30분 단위 30~300 */
+  session_minutes: number;
+  created_at: string;
+  updated_at: string;
 }
 
 export type AdminRole = "owner" | "manager" | "scanner";
@@ -18,6 +71,8 @@ export interface AdminContext {
   role: AdminRole;
   display_name: string;
   email: string;
+  /** 이 계정의 자동 로그아웃 시간(분) */
+  session_minutes: number;
 }
 
 export interface ScannerContext {
@@ -59,11 +114,15 @@ export interface OrgRow {
   welcome_template_json: string;
   field_schemas_json: string;
   terminology_json: string;
+  /** 계절 테마: 기능을 없앴고 예전 값 보존용으로만 남겨 둔 열 */
   seasonal_themes_json: string;
+  /** 관리자 테마 색 목록(JSON, 0007) */
+  theme_palette_json?: string;
   stamp_designs_json: string;
   max_passes_per_device: number;
   duplicate_scan_minutes: number;
   privacy_policy_version: string;
+  login_methods_json?: string;
   created_at: string;
   updated_at: string;
 }

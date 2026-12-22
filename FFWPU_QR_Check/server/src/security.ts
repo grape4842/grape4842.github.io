@@ -138,6 +138,17 @@ export function clean_text(value: unknown, max_len = 120): string {
     .slice(0, max_len);
 }
 
+/** 여러 줄 글(안내 문구 등): 줄바꿈만 남기고 나머지 제어·방향 문자는 지웁니다. */
+export function clean_multiline_text(value: unknown, max_len = 200): string {
+  return String(value ?? "")
+    .normalize("NFC")
+    .replace(/\r\n?/g, "\n")
+    .replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim()
+    .slice(0, max_len);
+}
+
 export function clean_locale(value: unknown): "ko" | "en" | "ja" | "zh-TW" | "zh-CN" | "fil" {
   const s = typeof value === "string" ? value.trim() : "";
   return LOCALES.has(s) ? (s as "ko" | "en" | "ja" | "zh-TW" | "zh-CN" | "fil") : "ko";
@@ -168,6 +179,44 @@ export function clean_birth_date(value: unknown): string | null {
 export function clean_hex(value: unknown, fallback: string): string {
   const raw = typeof value === "string" ? value.trim().toLowerCase() : "";
   return HEX_PATTERN.test(raw) ? raw : fallback;
+}
+
+export const THEME_PALETTE_MAX = 12;
+export const THEME_PALETTE_NAME_MAX = 20;
+export interface theme_palette_item {
+  id: string;
+  name: string;
+  hex: string;
+  name_key?: string;
+}
+
+/**
+ * 관리자 테마 색 목록 검증: 배열 최대 12개, 이름 1~20자(필수), #RRGGBB, 같은 색 중복 금지.
+ * 잘못된 값은 조용히 고치지 않고 400으로 돌려보내 화면이 사용자에게 알리게 합니다.
+ */
+export function clean_theme_palette(value: unknown): theme_palette_item[] {
+  if (!Array.isArray(value)) throw new ApiError(400, "INVALID_THEME_PALETTE", "테마 색 목록 형식이 올바르지 않습니다.");
+  if (value.length > THEME_PALETTE_MAX) {
+    throw new ApiError(400, "THEME_PALETTE_TOO_MANY", `테마 색은 ${THEME_PALETTE_MAX}개까지 둘 수 있습니다.`);
+  }
+  const seen_ids = new Set<string>();
+  const seen_hex = new Set<string>();
+  return value.map((raw) => {
+    const item = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+    const hex = clean_hex(item.hex, "");
+    if (!hex) throw new ApiError(400, "INVALID_THEME_HEX", "색 코드는 #B03A9D처럼 # 뒤에 여섯 자리로 입력해 주세요.");
+    if (seen_hex.has(hex)) throw new ApiError(400, "DUPLICATE_THEME_HEX", "같은 색이 목록에 두 번 있습니다.");
+    seen_hex.add(hex);
+    const name = clean_text(item.name, THEME_PALETTE_NAME_MAX);
+    const name_key = typeof item.name_key === "string" && /^theme_name_[a-z]{1,20}$/.test(item.name_key) ? item.name_key : "";
+    if (!name && !name_key) throw new ApiError(400, "THEME_NAME_REQUIRED", "테마 색 이름을 입력해 주세요.");
+    let id = typeof item.id === "string" && /^[a-z0-9_-]{1,40}$/.test(item.id) ? item.id : `color_${hex.slice(1)}`;
+    if (seen_ids.has(id)) id = `color_${hex.slice(1)}`;
+    seen_ids.add(id);
+    const cleaned: theme_palette_item = { id, name, hex: hex.toUpperCase() };
+    if (name_key) cleaned.name_key = name_key;
+    return cleaned;
+  });
 }
 
 /** 로고/도장 이미지 URL 검증: 안전한 data:image/(png|jpeg|webp)만 허용 (SVG 스크립트 및 외부 임의 URL 차단) */
@@ -211,5 +260,96 @@ export async function read_json_body<T extends Record<string, unknown>>(request:
   } catch (err) {
     if (err instanceof ApiError) throw err;
     throw new ApiError(400, "INVALID_JSON", "요청 본문을 해석할 수 없습니다.");
+  }
+}
+
+/** 성공·실패와 상관없이 요청마다 세는 제한(본인 등록처럼 맞혀야 할 답이 없는 요청용).
+ *  창(window_ms) 안에 max_attempts 를 넘으면 lock_ms 동안 막습니다. */
+export async function count_rate_request(db: D1Database, key: string, policy: RateLimitPolicy): Promise<void> {
+  await assert_rate_limit(db, key, policy);
+  await record_rate_failure(db, key, policy);
+}
+
+/** 자동화 도구·크롤러가 흔히 쓰는 User-Agent. 정상 앱·브라우저는 해당하지 않습니다.
+ *  (속이기 쉬운 값이라 1차 거름망일 뿐이고, 실제 방어는 속도 제한·기기 인증이 맡습니다.) */
+const BOT_USER_AGENT = /(curl|wget|python-requests|python-urllib|aiohttp|httpx|go-http-client|java\/|okhttp\/[0-2]\.|libwww-perl|scrapy|httpclient|node-fetch|axios\/|postmanruntime|insomnia|headlesschrome|phantomjs|selenium|puppeteer|playwright|crawler|spider|bot\b|gptbot|ccbot|claudebot|bytespider|petalbot|semrush|ahrefs|mj12bot|dotbot|masscan|zgrab|nikto|sqlmap|nmap)/i;
+
+export function is_bot_user_agent(request: Request): boolean {
+  const ua = request.headers.get("User-Agent") ?? "";
+  if (!ua.trim()) return true;
+  return BOT_USER_AGENT.test(ua);
+}
+
+// ---------------------------------------------------------------------
+// Cloudflare Turnstile (무료 사람 확인)
+// - 공개 키·비밀 키가 둘 다 있을 때만 요구합니다(없으면 그냥 통과).
+// - 화면은 GET /api/auth/human-check 로 공개 키를 받아 같은 상태로 맞춥니다.
+// - 토큰은 한 번만 쓸 수 있어 서버가 Cloudflare에 직접 확인합니다(화면 쪽 확인만으로는 막을 수 없음).
+// ---------------------------------------------------------------------
+const TURNSTILE_VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+/** Cloudflare가 시험용으로 공개한 비밀 키(항상 통과/실패). 이때는 hostname을 검사하지 않습니다. */
+const TURNSTILE_TEST_SECRETS = new Set([
+  "1x0000000000000000000000000000000AA",
+  "2x0000000000000000000000000000000AA",
+  "3x0000000000000000000000000000000AA",
+]);
+
+export interface TurnstileResult {
+  success?: boolean;
+  action?: string;
+  hostname?: string;
+  "error-codes"?: string[];
+}
+
+export function human_check_enabled(env: Env): boolean {
+  return Boolean(env.TURNSTILE_SITE_KEY && env.TURNSTILE_SECRET_KEY);
+}
+
+/** 허용된 화면 주소(ALLOWED_ORIGINS)의 호스트 이름 목록 */
+export function allowed_hostnames(env: Env): string[] {
+  return (env.ALLOWED_ORIGINS ?? "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .map((origin) => {
+      try {
+        return new URL(origin).hostname;
+      } catch {
+        return "";
+      }
+    })
+    .filter(Boolean);
+}
+
+/** Siteverify 응답이 이 요청에 맞는지: 성공 + 같은 동작 이름 + 우리 화면에서 풀었는지 */
+export function turnstile_result_ok(result: TurnstileResult, expected_action: string, hostnames: string[] | null): boolean {
+  if (!result || result.success !== true) return false;
+  if (result.action && result.action !== expected_action) return false;
+  if (hostnames && hostnames.length && (!result.hostname || !hostnames.includes(result.hostname))) return false;
+  return true;
+}
+
+export async function assert_human(request: Request, env: Env, token: unknown, action: string): Promise<void> {
+  if (!human_check_enabled(env)) return;
+  const response = typeof token === "string" ? token.trim() : "";
+  if (!response || response.length > 2048) {
+    throw new ApiError(403, "HUMAN_CHECK_REQUIRED", "사람 확인이 끝난 뒤 다시 눌러 주세요.");
+  }
+  const form = new FormData();
+  form.append("secret", env.TURNSTILE_SECRET_KEY ?? "");
+  form.append("response", response);
+  const ip = request.headers.get("CF-Connecting-IP");
+  if (ip) form.append("remoteip", ip);
+  form.append("idempotency_key", crypto.randomUUID());
+  let result: TurnstileResult;
+  try {
+    const res = await fetch(TURNSTILE_VERIFY_URL, { method: "POST", body: form, signal: AbortSignal.timeout(5000) });
+    result = (await res.json()) as TurnstileResult;
+  } catch {
+    throw new ApiError(503, "HUMAN_CHECK_UNAVAILABLE", "사람 확인 서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.");
+  }
+  const hostnames = TURNSTILE_TEST_SECRETS.has(env.TURNSTILE_SECRET_KEY ?? "") ? null : allowed_hostnames(env);
+  if (!turnstile_result_ok(result, action, hostnames)) {
+    throw new ApiError(403, "HUMAN_CHECK_FAILED", "사람 확인을 통과하지 못했습니다. 확인을 다시 한 뒤 눌러 주세요.");
   }
 }

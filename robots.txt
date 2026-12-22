@@ -1,2 +1,27 @@
 User-agent: *
 Disallow: /booklove/
+# QR 출석 시제품: 관리자·현장·스캐너·서버 설정 화면은 검색에 나오지 않게 합니다.
+Disallow: /FFWPU_QR_Check/prototype/admin
+Disallow: /FFWPU_QR_Check/prototype/field
+Disallow: /FFWPU_QR_Check/prototype/scanner
+Disallow: /FFWPU_QR_Check/prototype/server_setup
+
+# QR 출석 시제품: AI 학습·수집용 크롤러는 QR 출석 전체를 수집하지 않게 합니다(검색엔진 일반 크롤러는 위 규칙).
+User-agent: GPTBot
+User-agent: ChatGPT-User
+User-agent: OAI-SearchBot
+User-agent: ClaudeBot
+User-agent: Claude-Web
+User-agent: anthropic-ai
+User-agent: CCBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: PerplexityBot
+User-agent: Bytespider
+User-agent: Amazonbot
+User-agent: meta-externalagent
+User-agent: Diffbot
+User-agent: cohere-ai
+# 이 묶음의 크롤러는 위 "*" 규칙을 따르지 않으므로 기존 막음(booklove)도 다시 적습니다.
+Disallow: /booklove/
+Disallow: /FFWPU_QR_Check/

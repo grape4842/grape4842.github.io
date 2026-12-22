@@ -19,19 +19,11 @@
 		if (my_pass_id && select.querySelector('option[value="' + my_pass_id + '"]')) select.value = my_pass_id;
 	} catch (error) {}
 
-	// 초기 도장은 로고 이미지(img/logo_stamp.svg)이고, 그 외 도장은 기존 5종(seal, sun, heart, star, dove)을 유지합니다.
-	var logo_stamp_src = "img/logo_stamp.svg";
-	var stamp_shapes = {
-		seal: '<g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="20" r="16"/><circle cx="20" cy="20" r="12" stroke-width="1.5"/><path d="M13 20.5 L18 25.5 L27.5 15"/></g>',
-		sun: '<g fill="currentColor"><circle cx="20" cy="20" r="9"/></g>',
-		heart: '<path d="M20 34 C8 25 4 19 4 13 C4 8 8 5 12.5 5 C16 5 18.5 7 20 9.5 C21.5 7 24 5 27.5 5 C32 5 36 8 36 13 C36 19 32 25 20 34 Z" fill="currentColor"/>',
-		star: '<polygon points="20,3 24.7,14.5 37,15.3 27.5,23.2 30.5,35.3 20,28.7 9.5,35.3 12.5,23.2 3,15.3 15.3,14.5" fill="currentColor"/>',
-		dove: '<path d="M5 22 C10 22 13 19 15 15 C16 10 20 7 24 8 C26 6 29 6 31 8 L35 9 L31 11 C31 17 28 24 20 27 L24 33 L19 30 L16 34 L15 28 C10 28 7 26 5 22 Z" fill="currentColor"/>'
-	};
-	var stamp_names = { logo: "기본 도장", seal: "도장", sun: "해", heart: "하트", star: "별", dove: "비둘기" };
-	var chosen_stamp = "logo";
-	try { chosen_stamp = localStorage.getItem("qr_stamp_shape") || "logo"; } catch (error) {}
-	if (chosen_stamp !== "logo" && !stamp_shapes[chosen_stamp]) chosen_stamp = "logo";
+	// 도장 그림은 common.js의 stamp_logo_catalog(가정연합·천일국 로고)에서 고릅니다.
+	var chosen_stamp = stamp_logo_of(read_chosen_stamp()).id;
+	function read_chosen_stamp() {
+		try { return localStorage.getItem("qr_stamp_shape") || "logo"; } catch (error) { return "logo"; }
+	}
 
 	function open_dialog(id) {
 		var dialog = document.getElementById(id);
@@ -42,11 +34,8 @@
 	var cursor = new Date();
 	cursor.setDate(1);
 
-	function stamp_svg(shape) {
-		if (shape === "logo") {
-			return '<img class="stamp_mark stamp_mark_logo" src="' + logo_stamp_src + '" alt="" aria-hidden="true">';
-		}
-		return '<svg class="stamp_mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">' + stamp_shapes[shape] + "</svg>";
+	function stamp_img(id) {
+		return '<img class="stamp_mark stamp_mark_logo" src="' + stamp_logo_of(id).src + '" alt="" aria-hidden="true">';
 	}
 
 	function esc_attr(text) {
@@ -70,60 +59,15 @@
 
 	function stamp_html_for_log(log) {
 		var stamp = admin_stamp_of(log);
-		if (!stamp) return { html: stamp_svg(chosen_stamp), name: "" };
-		if (stamp.image_url) {
+		if (!stamp) return { html: stamp_img(chosen_stamp), name: "" };
+		/* 관리자가 직접 올린 그림만 그대로 쓰고, 예전 기본 그림 경로(FFWPU/img)는 로고 목록으로 바꿉니다. */
+		if (stamp.image_url && !/FFWPU\/img\//.test(stamp.image_url)) {
 			return {
 				html: '<img class="stamp_mark stamp_mark_image" src="' + esc_attr(stamp.image_url) + '" alt="" aria-hidden="true">',
 				name: stamp.name || ""
 			};
 		}
-		var shape = stamp_shapes[stamp.shape] ? stamp.shape : "seal";
-		var color = /^#[0-9A-Fa-f]{6}$/.test(stamp.color_hex || "") ? stamp.color_hex : "";
-		return {
-			html: '<svg class="stamp_mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false"'
-				+ (color ? ' style="color:' + color + '"' : "") + ">" + stamp_shapes[shape] + "</svg>",
-			name: stamp.name || ""
-		};
-	}
-
-	/* 계절 테마 띠: 관리자가 저장한 season_band를 패스 상단에 표시합니다. */
-	var season_band_cache = null;
-	function render_season_band() {
-		var node = document.getElementById("season_band");
-		if (!node) return;
-		var band = load_admin_aux().season_band;
-		var cache_key = JSON.stringify(band || null);
-		if (cache_key === season_band_cache) return;
-		season_band_cache = cache_key;
-		if (!band || (!band.text && !band.image_url && (!band.illustration || band.illustration === "none"))) {
-			node.hidden = true;
-			node.innerHTML = "";
-			return;
-		}
-		var color = /^#[0-9A-Fa-f]{6}$/.test(band.color_hex || "") ? band.color_hex : "#B03A9D";
-		node.style.background = color;
-		node.style.color = typeof accessible_theme === "function"
-			? accessible_theme(color).foreground_hex : "#FFFFFF";
-		var html = "";
-		if (band.image_url) {
-			html += '<img class="season_band_image" src="' + esc_attr(band.image_url) + '" alt="">';
-		} else if (band.illustration && band.illustration !== "none") {
-			var c = /^#[0-9A-Fa-f]{6}$/.test(band.illustration_color || "") ? band.illustration_color : "#FFFFFF";
-			var art = {
-				hills: '<ellipse cx="60" cy="105" rx="90" ry="45" fill="' + c + '" opacity="0.55"/><ellipse cx="260" cy="110" rx="110" ry="50" fill="' + c + '" opacity="0.4"/>',
-				blossom: '<g fill="' + c + '"><circle cx="40" cy="30" r="12"/><circle cx="90" cy="55" r="9"/><circle cx="280" cy="35" r="12"/><circle cx="240" cy="65" r="8"/></g>',
-				leaves: '<g fill="' + c + '"><ellipse cx="45" cy="35" rx="16" ry="8" transform="rotate(-30 45 35)"/><ellipse cx="275" cy="45" rx="16" ry="8" transform="rotate(25 275 45)"/><ellipse cx="120" cy="75" rx="14" ry="7" transform="rotate(-15 120 75)"/></g>',
-				snow: '<g fill="' + c + '"><circle cx="40" cy="25" r="6"/><circle cx="110" cy="50" r="5"/><circle cx="210" cy="30" r="6"/><circle cx="290" cy="60" r="5"/><ellipse cx="160" cy="112" rx="190" ry="28" opacity="0.6"/></g>',
-				stars: '<g fill="' + c + '"><polygon points="45,15 50,30 65,30 53,39 57,54 45,45 33,54 37,39 25,30 40,30"/><polygon points="275,20 279,32 292,32 282,40 285,52 275,44 265,52 268,40 258,32 271,32"/></g>'
-			};
-			if (art[band.illustration]) {
-				html += '<span class="season_band_art" aria-hidden="true"><svg viewBox="0 0 320 110" preserveAspectRatio="none" focusable="false">'
-					+ art[band.illustration] + "</svg></span>";
-			}
-		}
-		html += '<p class="season_band_text">' + esc_attr(band.text || app_config.organization_name) + "</p>";
-		node.innerHTML = html;
-		node.hidden = false;
+		return { html: stamp_img(stamp.logo_id || stamp.shape), name: stamp.name || "" };
 	}
 
 	// 실제 출석 기록(logs, 취소 제외)과 데모 누적 횟수를 합쳐 출석한 날짜를 만듭니다.
@@ -142,16 +86,16 @@
 			/* 같은 날 여러 건이면 행사 도장이 있는 쪽을 보여 줍니다. */
 			if (!dates[key].stamp.name) dates[key].stamp = stamp_html_for_log(log);
 		});
-		// 데모 데이터: 실제 로그를 뺀 나머지 누적 횟수만큼 지난 주일·수요일에 출석한 것으로 보여 줍니다.
+		// 데모 데이터: 실제 로그를 뺀 나머지 누적 횟수만큼 지난 주일(대예배)에 출석한 것으로 보여 줍니다.
 		var remaining = Math.max(0, visitor.attendance_count - real_count);
 		var day = new Date();
 		var guard = 0;
 		while (remaining > 0 && guard < 3650) {
 			guard++;
-			if (day.getDay() === 0 || day.getDay() === 3) {
+			if (day.getDay() === 0) {
 				var key = day.getFullYear() + "-" + String(day.getMonth() + 1).padStart(2, "0") + "-" + String(day.getDate()).padStart(2, "0");
 				if (!dates[key]) {
-					dates[key] = { count: 1, stamp: { html: stamp_svg(chosen_stamp), name: "" } };
+					dates[key] = { count: 1, stamp: { html: stamp_img(chosen_stamp), name: "" } };
 					remaining--;
 				}
 			}
@@ -164,9 +108,16 @@
 		if (!document.getElementById("calendar_table")) return;
 		var year = cursor.getFullYear();
 		var month = cursor.getMonth();
-		document.getElementById("calendar_title").textContent =
-			new Intl.DateTimeFormat(tts_language[current_language()] || "ko-KR", { year: "numeric", month: "long" }).format(cursor)
-			+ (format_cheonryeok(new Date(year, month, 1)) ? " · " + format_cheonryeok(new Date(year, month, 1), { with_year: false }) : "");
+		/* 제목: 양력을 먼저 크게, 그 아래 줄에 이 달의 천력 범위(1일 ~ 말일)를 작게 보여 줍니다. */
+		var title = document.getElementById("calendar_title");
+		title.textContent = new Intl.DateTimeFormat(tts_language[current_language()] || "ko-KR", { year: "numeric", month: "long" }).format(cursor);
+		var cheon_range = format_cheonryeok_range(new Date(year, month, 1), new Date(year, month + 1, 0));
+		if (cheon_range) {
+			var sub = document.createElement("span");
+			sub.className = "calendar_title_sub";
+			sub.textContent = cheon_range;
+			title.appendChild(sub);
+		}
 		var dates = attended_dates(visitor);
 		var first_day = new Date(year, month, 1).getDay();
 		var last_date = new Date(year, month + 1, 0).getDate();
@@ -175,36 +126,57 @@
 		var html = "<caption class=\"a11y-txt\">" + year + "년 " + (month + 1) + "월 출석 달력</caption><thead><tr>"
 			+ weekdays.map(function (w) { return "<th scope=\"col\">" + w + "</th>"; }).join("") + "</tr></thead><tbody><tr>";
 		for (var i = 0; i < first_day; i++) html += "<td></td>";
+		var now = new Date();
+		var today_date = now.getFullYear() === year && now.getMonth() === month ? now.getDate() : 0;
 		for (var date = 1; date <= last_date; date++) {
 			var key = year + "-" + String(month + 1).padStart(2, "0") + "-" + String(date).padStart(2, "0");
+			var is_today = date === today_date;
 			var entry = dates[key];
 			var count = entry ? entry.count : 0;
-			var label = (month + 1) + "월 " + date + "일" + (count ? ", 출석 " + count + "건" : "")
+			var label = (is_today ? "오늘, " : "") + (month + 1) + "월 " + date + "일" + (count ? ", 출석 " + count + "건" : "")
 				+ (entry && entry.stamp.name ? ", " + entry.stamp.name + " 도장" : "");
-			html += "<td class=\"calendar_day" + (count ? " calendar_day_attended" : "") + "\" aria-label=\"" + esc_attr(label) + "\">"
+			/* 오늘: iOS 캘린더처럼 날짜 숫자를 채운 원으로 표시하고, 화면 낭독기에는 aria-current="date"로 알립니다. */
+			html += "<td class=\"calendar_day" + (count ? " calendar_day_attended" : "") + (is_today ? " calendar_today" : "") + "\""
+				+ (is_today ? " aria-current=\"date\"" : "") + " aria-label=\"" + esc_attr(label) + "\">"
 				+ "<span class=\"calendar_date\">" + date + "</span>"
-				+ (count ? entry.stamp.html + (count > 1 ? "<span class=\"calendar_badge\">" + count + "</span>" : "") : "")
+				/* 도장 자리는 도장이 없어도 같은 크기로 둡니다(모든 날짜 칸 크기 일관, css/components/calendar.css). */
+				+ "<span class=\"calendar_stamp_slot\">" + (count ? entry.stamp.html : "") + "</span>"
+				+ (count > 1 ? "<span class=\"calendar_badge\">" + count + "</span>" : "")
 				+ "</td>";
 			if ((first_day + date) % 7 === 0 && date < last_date) html += "</tr><tr>";
 		}
+		/* 마지막 주의 빈 칸도 채워 주(週) 사이 구분선이 끝까지 이어지게 합니다. */
+		for (var pad = (first_day + last_date) % 7; pad !== 0 && pad < 7; pad++) html += "<td></td>";
 		html += "</tr></tbody>";
 		document.getElementById("calendar_table").innerHTML = html;
+	}
+
+	function stamp_label(id) {
+		return id === "logo" ? t("stamp_logo") : stamp_logo_of(id).name;
+	}
+
+	function show_chosen_stamp_name() {
+		var node = document.getElementById("stamp_choice_current");
+		if (node) node.textContent = stamp_label(chosen_stamp);
 	}
 
 	function render_stamp_choice() {
 		var group = document.getElementById("stamp_choice_group");
 		if (!group) return;
-		group.innerHTML = ["logo"].concat(Object.keys(stamp_shapes)).map(function (shape) {
-			return "<label class=\"radio_chip stamp_chip\"><input type=\"radio\" name=\"stamp_shape\" value=\"" + shape + "\""
-				+ (shape === chosen_stamp ? " checked" : "") + ">" + stamp_svg(shape)
-				+ "<span>" + (shape === "logo" ? t("stamp_logo") : stamp_names[shape]) + "</span></label>";
+		group.innerHTML = stamp_logo_catalog.map(function (item) {
+			/* 화면에는 로고만 보이고, 이름은 화면 낭독기용으로 숨깁니다. 고른 도장 이름은 아래 한 줄에 보입니다. */
+			return "<label class=\"stamp_tile\"><input type=\"radio\" name=\"stamp_shape\" value=\"" + item.id + "\""
+				+ (item.id === chosen_stamp ? " checked" : "") + ">" + stamp_img(item.id)
+				+ "<span class=\"stamp_tile_name\">" + esc_attr(stamp_label(item.id)) + "</span></label>";
 		}).join("");
+		show_chosen_stamp_name();
 		group.querySelectorAll("input").forEach(function (input) {
 			input.addEventListener("change", function () {
 				chosen_stamp = input.value;
 				localStorage.setItem("qr_stamp_shape", chosen_stamp);
+				show_chosen_stamp_name();
 				render();
-				announce("출석 도장을 " + (chosen_stamp === "logo" ? t("stamp_logo") : stamp_names[chosen_stamp]) + "(으)로 바꿨습니다. 행사 도장이 정해진 날은 그 도장이 찍힙니다.");
+				announce("출석 도장을 " + stamp_label(chosen_stamp) + "(으)로 바꿨습니다. 행사 도장이 정해진 날은 그 도장이 찍힙니다.");
 			});
 		});
 	}
@@ -213,15 +185,15 @@
 		var visitor = get_state().visitors.find(function (v) { return v.id === select.value; });
 		if (!visitor) return;
 		if (document.getElementById("pass_name")) document.getElementById("pass_name").textContent = visitor.name;
-		if (document.getElementById("pass_qr")) draw_qr_with_logo(document.getElementById("pass_qr"), visitor.qr_token, logo_stamp_src);
+		if (document.getElementById("pass_qr")) draw_qr_with_logo(document.getElementById("pass_qr"), visitor.qr_token, stamp_logo_catalog[0].src, 1024);
 		var group_label = format_group_label(visitor_profile_value(visitor, "f_group"), visitor_profile_value(visitor, "f_zone"));
 		var blessing_label = visitor_profile_value(visitor, "f_blessing");
 		if (document.getElementById("pass_meta")) document.getElementById("pass_meta").textContent = t("attendance_count", { count: visitor.attendance_count })
 			+ (group_label ? " · " + group_label : "")
 			+ (blessing_label ? " · " + blessing_label : "");
-		render_season_band();
 		render_calendar(visitor);
 		render_profile(visitor);
+		render_change_state(visitor);
 		render_family(visitor);
 		render_bio_status(visitor);
 	}
@@ -276,7 +248,8 @@
 		var options = blessing_options(birth_year);
 		if (value && value !== blessing_unnamed && options.indexOf(value) === -1) options = [value].concat(options);
 		node.innerHTML = '<option value="' + blessing_unnamed + '">' + blessing_unnamed + "</option>" + options.map(function (option) {
-			return '<option value="' + option + '"' + (option === value ? " selected" : "") + ">" + option + "</option>";
+			/* 저장된 값(value)이 목록에 섞여 들어오므로 이스케이프합니다. */
+			return '<option value="' + esc_attr(option) + '"' + (option === value ? " selected" : "") + ">" + esc_attr(option) + "</option>";
 		}).join("");
 		if (value) node.value = value;
 	}
@@ -287,6 +260,8 @@
 		var group = visitor_profile_value(visitor, "f_group");
 		var zone = visitor_profile_value(visitor, "f_zone");
 		var blessing = visitor_profile_value(visitor, "f_blessing");
+		var name_input = document.getElementById("profile_name");
+		if (name_input && document.activeElement !== name_input) name_input.value = visitor.name || "";
 		fill_group_select(group_node, group);
 		fill_zone_select(document.getElementById("profile_zone"), zone);
 		document.getElementById("profile_zone_field").hidden = !can_pick_zone(group);
@@ -306,25 +281,73 @@
 		document.getElementById("profile_zone_field").hidden = !can_pick_zone(event.target.value);
 	});
 
-	on("profile_save","click", function () {
-		var visitor = current_visitor();
-		if (!visitor) return;
+	/* 식구님이 고친 소속·구역·축복은 바로 바뀌지 않고, 관리자 승인 후에 반영됩니다. */
+	function read_profile_form() {
 		var checked = document.querySelector('input[name="profile_blessing_choice"]:checked');
 		var choice = checked ? checked.value : "";
 		var blessing = choice === "blessed" ? document.getElementById("profile_blessing_name").value
 			: choice === "none" ? blessing_none
 			: choice === "peace" ? blessing_peace
 			: choice === "guest" ? blessing_guest : "";
-		visitor.f_group = document.getElementById("profile_group").value;
-		visitor.f_zone = can_pick_zone(visitor.f_group) ? document.getElementById("profile_zone").value : "";
-		visitor.f_blessing = blessing;
-		visitor.profile_data = visitor.profile_data || {};
-		visitor.profile_data.f_group = visitor.f_group;
-		visitor.profile_data.f_zone = visitor.f_zone;
-		visitor.profile_data.f_blessing = blessing;
-		save_state();
-		document.getElementById("profile_status").textContent = t("saved");
-		render();
+		var group = document.getElementById("profile_group").value;
+		var name_node = document.getElementById("profile_name");
+		var result = {
+			f_group: group,
+			f_zone: can_pick_zone(group) ? document.getElementById("profile_zone").value : "",
+			f_blessing: blessing
+		};
+		/* 이름이 비어 있으면 바꾸지 않습니다(이름은 지울 수 없음). */
+		if (name_node && name_node.value.trim()) result.f_name = name_node.value.replace(/\s+/g, " ").trim().slice(0, 40);
+		return result;
+	}
+
+	var change_field_i18n = { f_name: "label_name", f_group: "label_group", f_zone: "zone_label", f_blessing: "label_blessing" };
+
+	function format_request_time(iso) {
+		var date = new Date(iso);
+		if (isNaN(date.getTime())) return "";
+		return new Intl.DateTimeFormat(tts_language[current_language()] || "ko-KR", {
+			month: "long", day: "numeric", hour: "numeric", minute: "2-digit"
+		}).format(date);
+	}
+
+	function render_change_state(visitor) {
+		var box = document.getElementById("profile_change_state");
+		if (!box || !visitor || typeof latest_change_for !== "function") return;
+		var request = latest_change_for(visitor.id);
+		box.hidden = !request;
+		if (!request) return;
+		var title_key = request.status === "pending" ? "change_pending"
+			: request.status === "approved" ? "change_approved" : "change_rejected";
+		box.setAttribute("data-change-status", request.status);
+		document.getElementById("profile_change_heading").textContent = t(title_key);
+		document.getElementById("profile_change_list").innerHTML = Object.keys(request.changes || {}).map(function (key) {
+			var value = request.changes[key] || "—";
+			return "<li><span class=\"change_state_key\">" + esc_attr(t(change_field_i18n[key] || key)) + "</span> " + esc_attr(value) + "</li>";
+		}).join("");
+		var meta = t("change_requested_at", { time: format_request_time(request.created_at) });
+		if (request.status === "rejected" && request.reject_reason) meta += " · " + t("change_reason", { reason: request.reject_reason });
+		document.getElementById("profile_change_meta").textContent = meta;
+		document.getElementById("profile_change_cancel").hidden = request.status !== "pending";
+	}
+
+	on("profile_save","click", function () {
+		var visitor = current_visitor();
+		if (!visitor) return;
+		var result = request_profile_change(visitor.id, read_profile_form());
+		var status_node = document.getElementById("profile_status");
+		status_node.textContent = result.status === "ok" ? t("change_sent")
+			: result.status === "no_changes" ? t("change_no_changes") : t("find_error_title");
+		render_change_state(visitor);
+	});
+
+	on("profile_change_cancel","click", function () {
+		var visitor = current_visitor();
+		if (!visitor) return;
+		if (cancel_profile_change(visitor.id)) document.getElementById("profile_status").textContent = t("change_canceled");
+		render_change_state(visitor);
+		var save_button = document.getElementById("profile_save");
+		if (save_button) save_button.focus();
 	});
 
 	/* ---------- 가족 동반 출석 ---------- */
@@ -343,8 +366,9 @@
 		node.innerHTML = get_state().visitors.filter(function (v) {
 			return !v.deleted_at && v.id !== visitor.id;
 		}).map(function (v) {
-			return '<label class="choice_item"><input type="checkbox" name="family_companion" value="' + v.id + '"'
-				+ (chosen.indexOf(v.id) !== -1 ? " checked" : "") + "><span>" + v.name + "</span></label>";
+			/* 이름은 식구가 직접 입력한 값이라 반드시 이스케이프합니다(XSS 방지). */
+			return '<label class="choice_item"><input type="checkbox" name="family_companion" value="' + esc_attr(v.id) + '"'
+				+ (chosen.indexOf(v.id) !== -1 ? " checked" : "") + "><span>" + esc_attr(v.name) + "</span></label>";
 		}).join("");
 	}
 
@@ -514,6 +538,9 @@
 		var status = document.getElementById("bio_status");
 		if (!status) return;
 		is_biometric_available().then(function (available) {
+			/* 내 출석 QR 화면의 등록 권유는 지문을 쓸 수 있고 아직 등록하지 않았을 때만 보입니다. */
+			var offer = document.getElementById("bio_offer");
+			if (offer) offer.hidden = !available || !visitor || has_biometric_link(visitor.id);
 			if (!available) {
 				status.textContent = t("bio_unsupported");
 			} else if (visitor && has_biometric_link(visitor.id)) {
@@ -532,7 +559,10 @@
 			if (!available) { status.textContent = t("bio_unsupported"); return; }
 			register_biometric(visitor.id, visitor.name).then(function (ok) {
 				status.textContent = ok ? t("bio_setup_done") : t("bio_setup_failed");
-				if (ok) render_bio_status(visitor);
+				if (ok) {
+					announce(t("bio_setup_done"));
+					render_bio_status(visitor);
+				}
 			});
 		});
 	});
@@ -545,7 +575,8 @@
 
 	on("bio_find","click", function () {
 		var status = document.getElementById("find_status");
-		if (!has_biometric_link()) { status.textContent = t("bio_none") + " " + t("bio_failed"); return; }
+		/* 아직 등록 전이면 어디서 등록하는지 알려 줍니다. */
+		if (!has_biometric_link()) { status.textContent = t("bio_find_none"); return; }
 		authenticate_biometric().then(function (visitor_id) {
 			var visitor = get_state().visitors.find(function (v) { return v.id === visitor_id && !v.deleted_at; });
 			if (visitor) show_found_pass(visitor);

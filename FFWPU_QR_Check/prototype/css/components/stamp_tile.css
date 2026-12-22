@@ -1,0 +1,81 @@
+@charset "utf-8";
+/* ==========================================================================
+   출석 도장 고르기 타일 컴포넌트
+   마크업(js/visitor.js render_stamp_choice):
+     <fieldset class="stamp_choice"><legend>출석 도장 고르기</legend>
+       <div class="stamp_tile_group">
+         <label class="stamp_tile"><input type="radio" name="stamp_shape"><img class="stamp_mark …"><span class="stamp_tile_name">이름</span></label>
+       </div>
+       <p class="stamp_choice_current_row">고른 도장: <strong id="stamp_choice_current"></strong></p>
+     </fieldset>
+   선택 표시: 바탕은 그대로 두고 테마 색 테두리 + 체크 표시(iOS 사진 선택처럼). 색만으로 알리지 않도록 체크를 함께 씁니다(WCAG 1.4.1).
+   테두리는 선택하지 않은 타일도 투명하게 같은 두께로 두어, 고를 때 타일 크기·위치가 흔들리지 않습니다.
+   ========================================================================== */
+.stamp_tile_group {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
+	gap: 0.75rem;
+}
+body .stamp_tile {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 4.5rem;
+	padding: 0.5rem;
+	border: 3px solid transparent;
+	border-radius: var(--apple_radius_group, 0.75rem);
+	background: var(--apple_bg_secondary);
+	color: inherit;
+	cursor: pointer;
+}
+/* 라디오는 키보드·화면 낭독기용으로 남기고 눈에는 숨깁니다(타일 전체가 누르는 곳). */
+.stamp_tile input[type="radio"] {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+body .stamp_tile .stamp_mark {
+	width: 3.5rem;
+	height: 3.5rem;
+}
+/* 선택: 테마 색 테두리(바탕과 3:1 이상) + 오른쪽 위 체크. 바탕색은 바꾸지 않습니다. */
+body .stamp_tile:has(input:checked) {
+	border-color: var(--apple_mark);
+}
+body .stamp_tile:has(input:checked)::after {
+	content: "";
+	position: absolute;
+	top: 0.25rem;
+	right: 0.25rem;
+	width: 1.25rem;
+	height: 1.25rem;
+	border-radius: 50%;
+	background: var(--apple_mark) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3 3 7-7' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% no-repeat;
+	box-shadow: 0 0 0 2px var(--apple_bg_secondary); /* 도장 그림 위에서도 체크 원이 또렷하게 */
+}
+/* 키보드 포커스: 선택 테두리와 구분되게 바깥으로 띄운 링 */
+body .stamp_tile:has(input:focus-visible) {
+	outline: 3px solid var(--focus_ring, var(--apple_mark));
+	outline-offset: 3px;
+}
+.stamp_tile_name {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+.stamp_choice_current_row {
+	margin: 0.75rem 0 0;
+}
+@media (forced-colors: active) {
+	body .stamp_tile { border-color: CanvasText; border-width: 1px; }
+	body .stamp_tile:has(input:checked) { border: 3px solid Highlight; }
+	body .stamp_tile:has(input:checked)::after { background-color: Highlight; forced-color-adjust: none; }
+}

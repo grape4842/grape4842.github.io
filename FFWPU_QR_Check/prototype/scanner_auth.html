@@ -2,62 +2,84 @@
 <html lang="ko">
 	<head>
 		<meta charset="utf-8">
+		<!-- 보안 정책(CSP): eval·인라인 스크립트·외부 스크립트를 막고, 필요한 출처(서버 API, Google 로그인, 글꼴 CDN)만 허용합니다.
+		     출처를 추가하면 모든 화면에서 같이 바꿔야 합니다. -->
+		<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://accounts.google.com/gsi/style; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob: https://grape4842.github.io https://*.googleusercontent.com; connect-src 'self' https://ffwpu-qr-check-api.grape4842.workers.dev wss://ffwpu-qr-check-api.grape4842.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<!-- 삼성 인터넷·Chrome 강제 다크: 이 화면은 밝은·어두운 모양을 직접 지원하므로 브라우저가 색을 뒤집지 않게 알립니다. -->
+		<meta name="color-scheme" content="light dark">
+		<!-- 관리자·현장 화면은 검색엔진에 나오지 않게 합니다. -->
+		<meta name="robots" content="noindex, nofollow">
+		<!-- iOS: 홈 화면에 추가하면 앱처럼 전체 화면으로 열립니다. -->
+		<meta name="apple-mobile-web-app-capable" content="yes">
+		<meta name="mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-title" content="QR 출석">
+		<meta name="apple-mobile-web-app-status-bar-style" content="default">
+		<meta name="format-detection" content="telephone=no">
+		<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+		<meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)">
+		<link rel="icon" type="image/png" sizes="32x32" href="img/favicon_32.png">
+		<link rel="icon" type="image/png" sizes="192x192" href="img/favicon_192.png">
+		<link rel="apple-touch-icon" href="img/apple_touch_icon.png">
 		<title>관리자 인증 · QR 출석 시제품</title>
 		<meta name="description" content="QR 출석 웹 시제품">
-		<!-- 사이트 공통 파일(저장소 root/ 폴더, 수정 금지): colors.css → font.css → root.css → 이 앱 CSS.
-		     배치 위치 FFWPU_QR_Check/prototype/ 기준 상대 경로입니다. 색은 ../../root/colors.css,
+		<meta property="og:image" content="https://grape4842.github.io/FFWPU_QR_Check/prototype/img/og_church.jpg">
+		<meta property="og:image:width" content="1200">
+		<meta property="og:image:height" content="630">
+		<meta property="og:image:alt" content="하늘부모님성회 세계평화통일가정연합 천원궁 천승대교회. 연두표어: 창조주 하늘부모님을 실체로 모시고 사는 천일국 13년, 전 세계 축복가정들은 참부모님과 하나된 선민으로서 책임을 다하는 천일국의 참자녀가 되자!">
+		<meta name="twitter:card" content="summary_large_image">
+		<!-- 사이트 공통 파일(저장소 root/ 폴더, 수정 금지): font.css → root.css → 이 앱 CSS(색은 css/apple.css).
+		     배치 위치 FFWPU_QR_Check/prototype/ 기준 상대 경로입니다. 색은 css/apple.css,
 		     글꼴은 ../../root/font.css, 본문 너비(.content_width)는 ../../root/root.css 에서 정합니다. -->
-		<link rel="stylesheet" href="../../root/colors.css">
 		<link rel="stylesheet" href="../../root/font.css">
 		<link rel="stylesheet" href="../../root/root.css">
 		<link rel="stylesheet" href="css/common.css">
 		<link rel="stylesheet" href="css/pages.css">
 		<link rel="stylesheet" href="css/scanner.css">
-		<link rel="stylesheet" href="css/material.css">
-			<link rel="stylesheet" href="css/controls-one-ui.css">
+			<link rel="stylesheet" href="css/controls-ios.css">
 		<link rel="stylesheet" href="css/apple.css">
+		<link rel="stylesheet" href="css/components.css">
 	</head>
 	<body data-current-page="scanner" data-app="scanner" data-scanner-screen="auth">
 	<noscript><p>이 서비스는 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 허용해 주세요.</p></noscript>
 		<!-- 공통 헤더와 메뉴 자리: 실제 마크업은 js/include.js 한 곳에 있습니다. -->
 		<div data-include="header"></div>
 		<main id="main" class="content_width app_main" tabindex="-1">
-			<p><a class="settings_back" href="scanner.html">← QR 스캔</a></p>
-			<h1>관리자 인증</h1>
+			<p><a class="settings_back" href="scanner.html" data-i18n="sc_back_to_scan">QR 스캔</a></p>
+			<h1 data-i18n="sc_admin_auth">관리자 인증</h1>
 			<p class="lead" data-i18n="scanner_lead">예배·모임을 고르고 QR을 스캔하세요. 카메라가 없으면 시험 스캔으로 확인할 수 있습니다.</p>
 			<p class="status_line" role="status" data-status></p>
 
 			<!-- 9. 관리자 인증 자리: 실제 인증은 서버 모드에서 Cloudflare Access가 맡습니다.
 			     데모 모드에서는 인증이 없으므로 실제 개인정보를 넣지 않습니다. -->
 			<section class="scanner_card screen_block screen_auth" aria-labelledby="admin_auth_heading">
-				<h2 id="admin_auth_heading">관리자 인증</h2>
+				<h2 id="admin_auth_heading" data-i18n="sc_admin_auth">관리자 인증</h2>
 				<p id="admin_auth_status" role="status">인증 상태를 확인하고 있습니다.</p>
 				<p>
-					<a class="secondary_button" id="admin_login_link" href="#" hidden>관리자 로그인 열기</a>
+					<a class="secondary_button" id="admin_login_link" href="#" hidden data-i18n="sc_admin_login_open">관리자 로그인 열기</a>
 				</p>
 			</section>
 
 			<!-- 12. 기기별 행사 지정: 고른 행사는 이 기기의 localStorage에 고정됩니다. -->
 			<section class="scanner_card screen_block screen_scan" aria-labelledby="event_heading">
-				<h2 id="event_heading">행사와 스캔 방식</h2>
+				<h2 id="event_heading" data-i18n="sc_event_and_mode">행사와 스캔 방식</h2>
 				<div class="field">
 					<label for="event_select" data-i18n="scanner_event">행사</label>
 					<select id="event_select"></select>
 				</div>
 				<p class="scanner_note" id="event_fixed_note" role="status"></p>
 				<p>
-					<button type="button" class="secondary_button" id="event_unfix_button">이 기기 행사 고정 해제</button>
+					<button type="button" class="secondary_button" id="event_unfix_button" data-i18n="sc_event_unfix_button">이 기기 행사 고정 해제</button>
 				</p>
 				<fieldset class="scanner_mode">
-					<legend>스캔 방식</legend>
+					<legend data-i18n="sc_scan_mode">스캔 방식</legend>
 					<label class="scanner_mode_option">
 						<input type="radio" name="scan_mode" value="visitor" checked>
-						<span>방문자 QR 스캔</span>
+						<span data-i18n="sc_mode_visitor">방문자 QR 스캔</span>
 					</label>
 					<label class="scanner_mode_option">
 						<input type="radio" name="scan_mode" value="place">
-						<span>장소 QR 스캔</span>
+						<span data-i18n="sc_mode_place">장소 QR 스캔</span>
 					</label>
 				</fieldset>
 				<p class="scanner_note" id="scan_mode_note">방문자 QR을 비추면 그 분의 출석으로 기록합니다.</p>
@@ -73,182 +95,184 @@
 					<label for="demo_select" data-i18n="scanner_demo_person">시험 삼아 출석 처리할 분</label>
 					<select id="demo_select"></select>
 				</div>
-				<p class="scanner_note">장소 QR 방식에서는 위에서 고른 분의 출석으로 기록합니다. 장소 QR 형식은 <code>place:장소이름</code>이며, 행사 아이디와 같으면 그 행사로 기록합니다. 예: <code>place:main_hall</code></p>
+				<p class="scanner_note"><span data-i18n="sc_place_format_1">장소 QR 방식에서는 위에서 고른 분의 출석으로 기록합니다. 장소 QR 형식은</span> <code>place:<span data-i18n="sc_place_name">장소이름</span></code><span data-i18n="sc_place_format_2">이며, 행사 아이디와 같으면 그 행사로 기록합니다. 예:</span> <code>place:main_hall</code></p>
 			</section>
 
 			<div class="button_row screen_block screen_scan">
 				<button type="button" class="primary_button" id="demo_scan_button" data-i18n="scanner_demo_button">시험 스캔</button>
-				<button type="button" class="secondary_button" id="camera_button" aria-pressed="false" data-i18n="scanner_camera_button">카메라 켜기</button>
+				<button type="button" class="primary_button" id="camera_button" aria-pressed="false" data-i18n="scanner_camera_button">카메라 켜기</button>
 			</div>
-			<video class="camera_video screen_block screen_scan" id="camera_video" playsinline muted hidden aria-label="QR 스캔 카메라 화면"></video>
+			<video class="camera_video screen_block screen_scan" id="camera_video" playsinline muted hidden aria-label="QR 스캔 카메라 화면" data-i18n-aria="sc_camera_aria"></video>
 			<canvas id="scan_canvas" hidden aria-hidden="true"></canvas>
 
 			<section class="scanner_card screen_block screen_manual" aria-labelledby="manual_heading">
-				<h2 id="manual_heading">코드 직접 입력</h2>
+				<h2 id="manual_heading" data-i18n="sc_manual_entry">코드 직접 입력</h2>
 				<div class="field">
-					<label for="manual_token_input">QR 코드 내용</label>
-					<input type="text" id="manual_token_input" autocomplete="off" placeholder="예: demo-token-0001 또는 place:main_hall">
+					<label for="manual_token_input" data-i18n="sc_qr_content">QR 코드 내용</label>
+					<input type="text" id="manual_token_input" autocomplete="off" placeholder="예: demo-token-0001 또는 place:main_hall" data-i18n-placeholder="sc_manual_placeholder">
 				</div>
 				<p>
-					<button type="button" class="secondary_button" id="manual_scan_button">입력한 코드로 처리하기</button>
+					<button type="button" class="secondary_button" id="manual_scan_button" data-i18n="sc_manual_submit">입력한 코드로 처리하기</button>
 				</p>
 			</section>
 
 			<!-- 13. 결과 피드백: 큰 표시와 함께 소리(WebAudio), 진동(편의 설정 연동)으로 알립니다. -->
-			<div class="scanner_result screen_block screen_scan" id="scan_result" role="status" hidden></div>
-			<p class="screen_block screen_scan">
-				<button type="button" class="primary_button" id="result_register_button" hidden>처음 오신 분으로 등록하기</button>
+			<div class="scanner_result screen_block screen_scan screen_manual screen_queue" id="scan_result" role="status" hidden></div>
+			<p class="screen_block screen_scan screen_manual screen_queue">
+				<button type="button" class="primary_button" id="result_register_button" hidden data-i18n="sc_register_as_new">처음 오신 분으로 등록하기</button>
 			</p>
 			<div class="field scanner_sound_field screen_block screen_scan">
 				<label for="sound_toggle">
-					<span>결과 소리 알림</span>
+					<span data-i18n="sc_result_sound">결과 소리 알림</span>
 					<input type="checkbox" id="sound_toggle" checked>
 				</label>
 			</div>
-			<p class="scanner_note">진동은 설정의 편의 설정에서 켠 경우에만 울립니다.</p>
+			<p class="scanner_note" data-i18n="sc_vibration_note">진동은 설정의 편의 설정에서 켠 경우에만 울립니다.</p>
 
 			<!-- 14. 오프라인 큐 -->
 			<section class="scanner_card screen_block screen_queue" aria-labelledby="queue_heading">
-				<h2 id="queue_heading">오프라인 대기열</h2>
+				<h2 id="queue_heading" data-i18n="sc_offline_queue">오프라인 대기열</h2>
 				<p role="status">
 					<span id="connection_status">연결 상태를 확인하고 있습니다.</span>
 					<span id="queue_count">대기 중인 출석 0건</span>
 				</p>
-				<p class="scanner_note">인터넷이 끊긴 동안 스캔한 출석은 이 기기에 쌓아 두고, 다시 연결되면 자동으로 처리합니다.</p>
+				<p class="scanner_note" data-i18n="sc_queue_note">인터넷이 끊긴 동안 스캔한 출석은 이 기기에 쌓아 두고, 다시 연결되면 자동으로 처리합니다.</p>
 				<p>
-					<button type="button" class="secondary_button" id="queue_flush_button">대기열 지금 처리하기</button>
+					<button type="button" class="secondary_button" id="queue_flush_button" data-i18n="sc_queue_flush">대기열 지금 처리하기</button>
 				</p>
 			</section>
 
 			<!-- 11. 처음 온 분 등록: 한 번에 한 질문씩 묻습니다. -->
 			<section class="scanner_card screen_block screen_register" aria-labelledby="register_heading">
-				<h2 id="register_heading">처음 오신 분</h2>
-				<p class="scanner_note">등록 정보가 없는 분은 한 번에 한 질문씩 등록하고 바로 출석 처리합니다.</p>
+				<h2 id="register_heading" data-i18n="sc_newcomer">처음 오신 분</h2>
+				<p class="scanner_note" data-i18n="sc_newcomer_note">등록 정보가 없는 분은 한 번에 한 질문씩 등록하고 바로 출석 처리합니다.</p>
 				<p>
-					<button type="button" class="primary_button" id="register_open_button" aria-expanded="false" aria-controls="register_wizard">처음 오신 분 등록하기</button>
+					<button type="button" class="primary_button" id="register_open_button" aria-expanded="false" aria-controls="register_wizard" data-i18n="sc_newcomer_open">처음 오신 분 등록하기</button>
 				</p>
 				<div id="register_wizard" hidden>
 					<p class="scanner_note" id="register_progress" role="status"></p>
 					<p class="scanner_error" id="register_error" role="alert" hidden></p>
 
 					<div class="register_step" data-step="1">
-						<h3 tabindex="-1" data-step-heading>개인정보 수집·이용 동의</h3>
+						<h3 tabindex="-1" data-step-heading data-i18n="sc_consent_title">개인정보 수집·이용 동의</h3>
 						<div class="scanner_consent_text">
-							<p>출석 확인을 위해 이름, 생년월일, 전화번호를 수집·이용합니다.</p>
+							<p data-i18n="sc_consent_intro">출석 확인을 위해 이름, 생년월일, 전화번호를 수집·이용합니다.</p>
 							<ul>
-								<li>수집 항목: 이름, 생년월일, 전화번호, 소속(구역·부서), 식구 여부(축복)</li>
-								<li>이용 목적: 행사 출석 확인과 본인 확인</li>
-								<li>보유 기간: 목적 달성 후 기관 방침에 따라 파기합니다. 실제 운영 전 보유 기간을 확정해 안내해야 합니다.</li>
-								<li>동의를 거부할 수 있으나, 거부하면 QR 출석 등록을 할 수 없습니다.</li>
+								<li data-i18n="sc_consent_items">수집 항목: 이름, 생년월일, 전화번호, 소속(구역·부서), 식구 여부(축복)</li>
+								<li data-i18n="sc_consent_purpose">이용 목적: 행사 출석 확인과 본인 확인</li>
+								<li data-i18n="sc_consent_period">보유 기간: 목적 달성 후 기관 방침에 따라 파기합니다. 실제 운영 전 보유 기간을 확정해 안내해야 합니다.</li>
+								<li data-i18n="sc_consent_refuse">동의를 거부할 수 있으나, 거부하면 QR 출석 등록을 할 수 없습니다.</li>
 							</ul>
-							<p>이 화면은 시제품입니다. 실제 개인정보를 넣지 마세요.</p>
+							<p data-i18n="sc_prototype_warning">이 화면은 시제품입니다. 실제 개인정보를 넣지 마세요.</p>
 						</div>
 						<div class="field scanner_consent">
 							<label for="consent_checkbox">
 								<input type="checkbox" id="consent_checkbox" aria-describedby="consent_hint">
-								<span>위 개인정보 수집·이용에 동의합니다. (필수)</span>
+								<span data-i18n="sc_consent_agree">위 개인정보 수집·이용에 동의합니다. (필수)</span>
 							</label>
 						</div>
-						<p class="scanner_note" id="consent_hint">동의에 체크해야 다음 단계로 갈 수 있습니다.</p>
+						<p class="scanner_note" id="consent_hint" data-i18n="sc_consent_hint">동의에 체크해야 다음 단계로 갈 수 있습니다.</p>
 					</div>
 
 					<div class="register_step" data-step="2" hidden>
-						<h3 tabindex="-1" data-step-heading>이름을 알려 주세요</h3>
+						<h3 tabindex="-1" data-step-heading data-i18n="sc_ask_name">이름을 알려 주세요</h3>
 						<div class="field">
-							<label for="register_name">이름</label>
-							<input type="text" id="register_name" autocomplete="name" maxlength="50">
+							<label for="register_name" data-i18n="sc_name">이름</label>
+							<input type="text" id="register_name" autocomplete="name" maxlength="50" placeholder="예: 김민준" data-i18n-placeholder="sc_name_placeholder">
 						</div>
 					</div>
 
 					<div class="register_step" data-step="3" hidden>
-						<h3 tabindex="-1" data-step-heading>생년월일을 알려 주세요</h3>
+						<h3 tabindex="-1" data-step-heading data-i18n="sc_ask_birth">생년월일을 알려 주세요</h3>
 						<div class="field">
-							<label for="register_birth">생년월일</label>
+							<label for="register_birth" data-i18n="sc_birth">생년월일</label>
 							<input type="date" id="register_birth" autocomplete="bday">
 						</div>
 					</div>
 
 					<div class="register_step" data-step="4" hidden>
-						<h3 tabindex="-1" data-step-heading>전화번호를 알려 주세요</h3>
+						<h3 tabindex="-1" data-step-heading data-i18n="sc_ask_phone">전화번호를 알려 주세요</h3>
 						<div class="field">
-							<label for="register_phone">전화번호</label>
-							<input type="tel" id="register_phone" autocomplete="tel" inputmode="tel" placeholder="예: 010-1234-5678">
+							<label for="register_phone" data-i18n="sc_phone">전화번호</label>
+							<input type="tel" id="register_phone" autocomplete="tel" inputmode="tel" placeholder="예: 010-1234-5678" data-i18n-placeholder="sc_phone_placeholder">
 						</div>
 					</div>
 
 					<div class="register_step" data-step="5" hidden>
-						<h3 tabindex="-1" data-step-heading>소속과 축복을 알려 주세요</h3>
+						<h3 tabindex="-1" data-step-heading data-i18n="sc_ask_group">소속과 축복을 알려 주세요</h3>
 						<div class="field">
-							<label for="register_group">소속 (구역·부서)</label>
+							<label for="register_group" data-i18n="sc_group_label">소속 (구역·부서)</label>
 							<select id="register_group"></select>
 						</div>
 						<div class="field" id="register_zone_field" hidden>
-							<label for="register_zone">구역 (선택)</label>
+							<label for="register_zone" data-i18n="sc_zone_optional">구역 (선택)</label>
 							<select id="register_zone"></select>
 						</div>
 						<fieldset class="scanner_blessing">
-							<legend>식구 여부</legend>
+							<legend data-i18n="sc_member_status">식구 여부</legend>
 							<div class="choice_list" id="register_blessing_choices"></div>
 						</fieldset>
 						<div class="field" id="register_blessing_name_field" hidden>
-							<label for="register_blessing_name">축복 (선택)</label>
+							<label for="register_blessing_name" data-i18n="sc_blessing_optional">축복 (선택)</label>
 							<select id="register_blessing_name"></select>
 						</div>
 					</div>
 
 					<div class="register_step" data-step="6" hidden>
-						<h3 tabindex="-1" data-step-heading>등록 내용을 확인해 주세요</h3>
+						<h3 tabindex="-1" data-step-heading data-i18n="sc_confirm_title">등록 내용을 확인해 주세요</h3>
 						<dl class="scanner_summary">
 							<div>
-								<dt>이름</dt>
+								<dt data-i18n="sc_name">이름</dt>
 								<dd id="summary_name"></dd>
 							</div>
 							<div>
-								<dt>생년월일</dt>
+								<dt data-i18n="sc_birth">생년월일</dt>
 								<dd id="summary_birth"></dd>
 							</div>
 							<div>
-								<dt>전화번호</dt>
+								<dt data-i18n="sc_phone">전화번호</dt>
 								<dd id="summary_phone"></dd>
 							</div>
 							<div>
-								<dt>소속</dt>
+								<dt data-i18n="sc_group">소속</dt>
 								<dd id="summary_group"></dd>
 							</div>
 							<div>
-								<dt>축복</dt>
+								<dt data-i18n="sc_blessing">축복</dt>
 								<dd id="summary_blessing"></dd>
 							</div>
 							<div>
-								<dt>행사</dt>
+								<dt data-i18n="sc_event">행사</dt>
 								<dd id="summary_event"></dd>
 							</div>
 						</dl>
 						<p>
-							<button type="button" class="secondary_button" id="existing_checkin_button" hidden>이미 등록된 정보로 출석 처리하기</button>
+							<button type="button" class="secondary_button" id="existing_checkin_button" hidden data-i18n="sc_existing_checkin">이미 등록된 정보로 출석 처리하기</button>
 						</p>
 					</div>
 
 					<div class="scanner_wizard_buttons">
-						<button type="button" class="secondary_button" id="register_back_button">이전</button>
-						<button type="button" class="secondary_button" id="register_cancel_button">취소</button>
+						<button type="button" class="secondary_button" id="register_back_button" data-i18n="sc_back">이전</button>
+						<button type="button" class="secondary_button" id="register_cancel_button" data-i18n="sc_cancel">취소</button>
 						<button type="button" class="primary_button" id="register_next_button">다음</button>
 					</div>
 				</div>
 			</section>
-			<h2 class="screen_block screen_scan">스캐너 메뉴</h2>
+			<h2 class="screen_block screen_scan" data-i18n="sc_scanner_menu">스캐너 메뉴</h2>
 			<div class="settings_list screen_block screen_scan">
-				<a class="settings_item" href="scanner_auth.html"><span class="settings_item_text"><span>관리자 인증</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
-				<a class="settings_item" href="scanner_manual.html"><span class="settings_item_text"><span>코드 직접 입력</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
-				<a class="settings_item" href="scanner_queue.html"><span class="settings_item_text"><span>오프라인 대기열</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
-				<a class="settings_item" href="scanner_register.html"><span class="settings_item_text"><span>처음 오신 분 등록</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
+				<a class="settings_item" href="scanner_auth.html"><span class="settings_item_text"><span data-i18n="sc_admin_auth">관리자 인증</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
+				<a class="settings_item" href="scanner_manual.html"><span class="settings_item_text"><span data-i18n="sc_manual_entry">코드 직접 입력</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
+				<a class="settings_item" href="scanner_queue.html"><span class="settings_item_text"><span data-i18n="sc_offline_queue">오프라인 대기열</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
+				<a class="settings_item" href="scanner_register.html"><span class="settings_item_text"><span data-i18n="sc_newcomer_register">처음 오신 분 등록</span></span><span class="settings_chevron" aria-hidden="true">›</span></a>
 			</div>
 		</main>
 		<!-- 공통 푸터 자리: 실제 마크업은 js/include.js 한 곳에 있습니다. -->
 		<div data-include="footer"></div>
 		<script src="js/config.js"></script>
+		<script src="js/admin_session.js"></script>
 		<script src="js/include.js"></script>
 		<script src="js/common.js"></script>
+		<script src="js/scanner_i18n.js"></script>
 		<script src="js/store.js"></script>
 		<script src="js/scanner.js"></script>
 	</body>

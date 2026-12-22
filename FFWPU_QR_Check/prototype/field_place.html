@@ -2,27 +2,97 @@
 <html lang="ko">
 	<head>
 		<meta charset="utf-8">
+		<!-- 보안 정책(CSP): eval·인라인 스크립트·외부 스크립트를 막고, 필요한 출처(서버 API, Google 로그인, 글꼴 CDN)만 허용합니다.
+		     출처를 추가하면 모든 화면에서 같이 바꿔야 합니다. -->
+		<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://accounts.google.com/gsi/style; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob: https://grape4842.github.io https://*.googleusercontent.com; connect-src 'self' https://ffwpu-qr-check-api.grape4842.workers.dev wss://ffwpu-qr-check-api.grape4842.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<!-- 삼성 인터넷·Chrome 강제 다크: 이 화면은 밝은·어두운 모양을 직접 지원하므로 브라우저가 색을 뒤집지 않게 알립니다. -->
+		<meta name="color-scheme" content="light dark">
+		<!-- 관리자·현장 화면은 검색엔진에 나오지 않게 합니다. -->
+		<meta name="robots" content="noindex, nofollow">
+		<!-- iOS: 홈 화면에 추가하면 앱처럼 전체 화면으로 열립니다. -->
+		<meta name="apple-mobile-web-app-capable" content="yes">
+		<meta name="mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-title" content="QR 출석">
+		<meta name="apple-mobile-web-app-status-bar-style" content="default">
+		<meta name="format-detection" content="telephone=no">
+		<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+		<meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)">
 		<title>고정 장소 QR · QR 출석 시제품</title>
-		<link rel="stylesheet" href="../../root/colors.css">
+		<meta property="og:image" content="https://grape4842.github.io/FFWPU_QR_Check/prototype/img/og_church.jpg">
+		<meta property="og:image:width" content="1200">
+		<meta property="og:image:height" content="630">
+		<meta property="og:image:alt" content="하늘부모님성회 세계평화통일가정연합 천원궁 천승대교회. 연두표어: 창조주 하늘부모님을 실체로 모시고 사는 천일국 13년, 전 세계 축복가정들은 참부모님과 하나된 선민으로서 책임을 다하는 천일국의 참자녀가 되자!">
+		<meta name="twitter:card" content="summary_large_image">
+		<link rel="icon" type="image/png" sizes="32x32" href="img/favicon_32.png">
+		<link rel="icon" type="image/png" sizes="192x192" href="img/favicon_192.png">
+		<link rel="apple-touch-icon" href="img/apple_touch_icon.png">
 		<link rel="stylesheet" href="../../root/font.css">
 		<link rel="stylesheet" href="../../root/root.css">
 		<link rel="stylesheet" href="css/common.css">
 		<link rel="stylesheet" href="css/pages.css">
 		<link rel="stylesheet" href="css/features.css">
-		<link rel="stylesheet" href="css/material.css">
-			<link rel="stylesheet" href="css/controls-one-ui.css">
+			<link rel="stylesheet" href="css/controls-ios.css">
 		<link rel="stylesheet" href="css/apple.css">
+		<link rel="stylesheet" href="css/components.css">
 	</head>
 	<body data-current-page="field" data-app="admin">
 	<noscript><p>이 서비스는 자바스크립트가 필요합니다.</p></noscript>
 		<div data-include="header"></div>
 		<main id="main" class="content_width app_main" tabindex="-1">
-			<p><a href="field.html">← 현장 도구</a></p>
-			<section class="feature_section"><h1>고정 장소 QR</h1><p id="place_match"></p><canvas id="place_qr" class="qr_canvas" width="480" height="480" role="img" aria-label="예배당 입구 고정 장소 QR"></canvas><div class="button_row no_print"><button type="button" class="secondary_button" onclick="window.print()">인쇄</button></div></section>
+			<p class="settings_back_row"><a class="settings_back" href="field.html">현장 도구</a></p>
+			<section class="feature_section">
+				<h1>고정 장소 QR</h1>
+				<p class="admin_hint no_print">인쇄해서 예배 장소에 붙여 두면, 식구님이 자기 휴대폰 카메라나 식구님 앱으로 찍어 출석합니다. 정한 예배 시간(시작 30분 전부터 끝날 때까지)에만 출석으로 인정됩니다. 제목과 안내 문구는 아래 「이 장소 바로 고치기」에서 바로 바꿀 수 있습니다.</p>
+				<div class="empty_notice no_print" id="place_none_notice" role="status" hidden>
+					<p>아직 정한 장소가 없어 예시 장소로 보여 드립니다.</p>
+					<nav aria-label="장소 정하기"><ul class="related_links"><li><a href="admin_event.html#place_form">장소 추가하기</a></li></ul></nav>
+				</div>
+				<div class="field no_print" id="place_pick_field" hidden>
+					<label for="place_pick">장소</label>
+					<select id="place_pick"></select>
+				</div>
+				<article class="place_poster" aria-labelledby="place_poster_title">
+					<p class="place_poster_org" id="place_poster_org"></p>
+					<h2 class="place_poster_title" id="place_poster_title"></h2>
+					<p class="place_poster_name" id="place_poster_name"></p>
+					<p class="place_poster_match" id="place_match"></p>
+					<div class="empty_notice no_print" id="place_match_empty" hidden>
+						<p>이 장소에 정한 예배가 없어, 지금은 찍어도 출석으로 인정되지 않습니다.</p>
+						<p><a id="place_add_event_link" href="admin_event.html#event_form">이 장소에 예배 정하기</a></p>
+					</div>
+					<canvas id="place_qr" class="qr_canvas" width="480" height="480" role="img" aria-label="장소 QR"></canvas>
+					<p class="place_poster_notice" id="place_poster_notice"></p>
+				</article>
+				<div class="button_row flat_button_row no_print"><button type="button" class="secondary_button" id="place_print">인쇄</button></div>
+			</section>
+			<section class="feature_section no_print" aria-labelledby="place_quick_title">
+				<h2 id="place_quick_title">이 장소 바로 고치기</h2>
+				<form id="place_quick_form" novalidate>
+					<div class="field">
+						<label for="place_quick_title_input">QR 제목</label>
+						<input id="place_quick_title_input" maxlength="60" autocomplete="off" aria-describedby="place_quick_title_hint" placeholder="예: 대예배 출석">
+						<p class="admin_hint" id="place_quick_title_hint">QR 맨 위에 크게 나옵니다. 비우면 장소 이름만 나옵니다.</p>
+					</div>
+					<div class="field">
+						<label for="place_quick_notice_input">안내 문구</label>
+						<textarea id="place_quick_notice_input" rows="3" maxlength="200" aria-describedby="place_quick_notice_hint"></textarea>
+						<p class="admin_hint" id="place_quick_notice_hint">QR 아래에 나옵니다. 200자까지. 바꾸면 감사 로그에 남습니다.</p>
+					</div>
+					<div class="button_row flat_button_row"><button type="submit" class="primary_button" id="place_quick_save">저장하고 미리보기</button></div>
+					<p class="status_line" role="status" id="place_quick_status" data-status></p>
+				</form>
+				<p class="admin_hint" id="place_quick_server_note" hidden>실제 데이터를 쓰는 중에는 아래 「장소 설정 전체 고치기」에서 바꿉니다.</p>
+				<nav aria-label="관련 화면"><ul class="related_links">
+					<li><a id="place_edit_link" href="admin_event.html#place_form">장소 설정 전체 고치기</a></li>
+					<li><a id="place_event_link" href="admin_event.html#event_form">이 장소에 예배 추가</a></li>
+					<li><a href="admin_print.html">이름표·QR 인쇄</a></li>
+				</ul></nav>
+			</section>
 		</main>
 		<div data-include="footer"></div>
 		<script src="js/config.js"></script>
+		<script src="js/admin_session.js"></script>
 		<script src="js/include.js"></script>
 		<script src="js/common.js"></script>
 		<script src="js/store.js"></script>

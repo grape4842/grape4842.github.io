@@ -2,6 +2,7 @@ import {
   require_admin,
   require_org,
   serialize_org,
+  verify_audit_chain,
   serialize_visitor,
   visitor_name,
   write_audit,
@@ -9,17 +10,19 @@ import {
 import {
   clean_birth_date,
   clean_hex,
+  clean_theme_palette,
   clean_image_data_url,
   clean_locale,
   clean_phone,
   clean_text,
+  clean_multiline_text,
   create_qr_token,
   create_short_code,
   mask_name,
   read_json_body,
   sha256_hex,
 } from "../security";
-import { ApiError, type Env, type VisitorRow } from "../types";
+import { ApiError, type ChangeRequestRow, type Env, type VisitorRow } from "../types";
 
 export async function handle_admin(request: Request, env: Env, path: string): Promise<Response | null> {
   if (!path.startsWith("/api/admin/")) return null;
@@ -80,9 +83,18 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
         name: p.name,
         place_token: p.place_token,
         rotating_qr: Boolean(p.rotating_qr),
+        qr_title: p.qr_title ?? "",
+        qr_notice: p.qr_notice ?? "",
       })),
       scanner_devices: scanner_devices.results,
     });
+  }
+
+  /* 감사 로그 무결성 확인(소유자): 해시 체인을 다시 계산해 고쳐지거나 지워진 기록을 찾습니다. */
+  if (request.method === "GET" && path === "/api/admin/audit/verify") {
+    const admin = await require_admin(request, env, ["owner"]);
+    const result = await verify_audit_chain(env.DB, admin.org_id);
+    return Response.json({ ...result, verified_at: new Date().toISOString() });
   }
 
   if (request.method === "PATCH" && path === "/api/admin/organization") {
@@ -101,8 +113,9 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
       body.welcome_template !== undefined ? JSON.stringify(body.welcome_template) : org.welcome_template_json;
     const field_schemas_json = body.field_schemas !== undefined ? JSON.stringify(body.field_schemas) : org.field_schemas_json;
     const terminology_json = body.terminology !== undefined ? JSON.stringify(body.terminology) : org.terminology_json;
-    const seasonal_themes_json =
-      body.seasonal_themes !== undefined ? JSON.stringify(body.seasonal_themes) : org.seasonal_themes_json;
+    // 계절 테마는 기능을 없앴으므로 화면이 보내도 받지 않습니다(예전 값은 열에 그대로 둡니다).
+    const theme_palette_json =
+      body.theme_palette !== undefined ? JSON.stringify(clean_theme_palette(body.theme_palette)) : (org.theme_palette_json ?? "[]");
     const stamp_designs_json = body.stamp_designs !== undefined ? JSON.stringify(body.stamp_designs) : org.stamp_designs_json;
     const max_passes_per_device =
       body.max_passes_per_device !== undefined
@@ -116,7 +129,7 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
     await env.DB.prepare(
       `UPDATE organizations
        SET name = ?, logo_url = ?, theme_hex = ?, accessible_bg_hex = ?, accessible_fg_hex = ?, app_icon_preset = ?,
-           welcome_template_json = ?, field_schemas_json = ?, terminology_json = ?, seasonal_themes_json = ?, stamp_designs_json = ?,
+           welcome_template_json = ?, field_schemas_json = ?, terminology_json = ?, theme_palette_json = ?, stamp_designs_json = ?,
            max_passes_per_device = ?, duplicate_scan_minutes = ?, updated_at = ?
        WHERE id = ?`,
     )
@@ -130,7 +143,7 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
         welcome_template_json,
         field_schemas_json,
         terminology_json,
-        seasonal_themes_json,
+        theme_palette_json,
         stamp_designs_json,
         max_passes_per_device,
         duplicate_scan_minutes,
@@ -139,9 +152,25 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
       )
       .run();
 
-    const audit_action = clean_text(body.audit_action, 40);
-    if (audit_action) {
-      await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, audit_action, name, org.id, clean_text(body.audit_detail, 120));
+    // 감사 로그는 화면이 보낸 값이 아니라 서버가 바꾸기 전·후를 비교해 항상 남깁니다(기록 위조·누락 방지).
+    const before_after: Array<[string, unknown, unknown]> = [
+      ["이름", org.name, name],
+      ["로고", org.logo_url, logo_url],
+      ["테마 색", org.theme_hex, theme_hex],
+      ["대비 배경색", org.accessible_bg_hex, accessible_bg_hex],
+      ["대비 글자색", org.accessible_fg_hex, accessible_fg_hex],
+      ["앱 아이콘", org.app_icon_preset, app_icon_preset],
+      ["환영 문구", org.welcome_template_json, welcome_template_json],
+      ["등록 항목", org.field_schemas_json, field_schemas_json],
+      ["용어", org.terminology_json, terminology_json],
+      ["테마 색 목록", org.theme_palette_json ?? "[]", theme_palette_json],
+      ["도장 디자인", org.stamp_designs_json, stamp_designs_json],
+      ["기기당 패스 수", org.max_passes_per_device, max_passes_per_device],
+      ["중복 스캔 간격", org.duplicate_scan_minutes, duplicate_scan_minutes],
+    ];
+    const changed = before_after.filter(([, before, after]) => String(before ?? "") !== String(after ?? "")).map(([label]) => label);
+    if (changed.length) {
+      await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, "org.update", name, org.id, changed.join(", "));
     }
     const updated = await require_org(env.DB);
     return Response.json({ organization: serialize_org(updated) });
@@ -200,6 +229,76 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
     await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, "visitor.create", mask_name(profile_data.f_name), visitor_id, "관리자 등록");
     const created = await env.DB.prepare("SELECT * FROM visitors WHERE id = ?").bind(visitor_id).first<VisitorRow>();
     return Response.json({ visitor: created ? serialize_visitor(created, true) : null }, { status: 201 });
+  }
+
+  // 식구님 본인 정보 수정 요청: 목록·승인·거절 (승인해야 실제 정보에 반영)
+  if (request.method === "GET" && path === "/api/admin/change-requests") {
+    await require_admin(request, env, ["owner", "manager"]);
+    const org = await require_org(env.DB);
+    const rows = await env.DB.prepare(
+      `SELECT r.*, v.profile_data_json AS current_json
+       FROM visitor_change_requests r JOIN visitors v ON v.id = r.visitor_id
+       WHERE r.org_id = ? AND r.status = 'pending' AND v.deleted_at IS NULL
+       ORDER BY r.created_at ASC LIMIT 200`,
+    )
+      .bind(org.id)
+      .all<ChangeRequestRow & { current_json: string }>();
+    return Response.json({
+      requests: rows.results.map((row) => {
+        const current = JSON.parse(row.current_json) as Record<string, string>;
+        const changes = JSON.parse(row.changes_json) as Record<string, string>;
+        return {
+          id: row.id,
+          visitor_id: row.visitor_id,
+          name: current.f_name ?? current.name ?? "",
+          changes,
+          before: Object.fromEntries(Object.keys(changes).map((key) => [key, current[key] ?? ""])),
+          created_at: row.created_at,
+        };
+      }),
+    });
+  }
+  const change_match = /^\/api\/admin\/change-requests\/([a-zA-Z0-9-]+)\/(approve|reject)$/.exec(path);
+  if (request.method === "POST" && change_match) {
+    const admin = await require_admin(request, env, ["owner", "manager"]);
+    const org = await require_org(env.DB);
+    const row = await env.DB.prepare("SELECT * FROM visitor_change_requests WHERE id = ? AND org_id = ? AND status = 'pending'")
+      .bind(change_match[1]!, org.id)
+      .first<ChangeRequestRow>();
+    if (!row) throw new ApiError(404, "REQUEST_NOT_FOUND", "대기 중인 수정 요청이 없습니다. 이미 처리됐을 수 있습니다.");
+    const visitor = await env.DB.prepare("SELECT * FROM visitors WHERE id = ? AND deleted_at IS NULL")
+      .bind(row.visitor_id)
+      .first<VisitorRow>();
+    if (!visitor) throw new ApiError(404, "VISITOR_NOT_FOUND", "식구를 찾을 수 없습니다.");
+    const now = new Date().toISOString();
+    const changes = JSON.parse(row.changes_json) as Record<string, string>;
+    const label = mask_name(visitor_name(visitor));
+    if (change_match[2] === "approve") {
+      const profile = JSON.parse(visitor.profile_data_json) as Record<string, string>;
+      for (const [key, value] of Object.entries(changes)) {
+        if (value) profile[key] = value;
+        else delete profile[key];
+      }
+      await env.DB.prepare("UPDATE visitors SET profile_data_json = ?, updated_at = ? WHERE id = ?")
+        .bind(JSON.stringify(profile), now, visitor.id)
+        .run();
+      await env.DB.prepare(
+        "UPDATE visitor_change_requests SET status = 'approved', decided_by = ?, decided_by_name = ?, decided_at = ? WHERE id = ? AND status = 'pending'",
+      )
+        .bind(admin.admin_id, admin.display_name, now, row.id)
+        .run();
+      await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, "visitor.change_approve", label, visitor.id, Object.keys(changes).join(", "));
+    } else {
+      const body = await read_json_body(request);
+      const reason = clean_text(body.reason, 120) || null;
+      await env.DB.prepare(
+        "UPDATE visitor_change_requests SET status = 'rejected', decided_by = ?, decided_by_name = ?, decided_at = ?, reject_reason = ? WHERE id = ? AND status = 'pending'",
+      )
+        .bind(admin.admin_id, admin.display_name, now, reason, row.id)
+        .run();
+      await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, "visitor.change_reject", label, visitor.id, reason ?? "");
+    }
+    return Response.json({ ok: true });
   }
 
   // 방문자 정보 수정
@@ -399,15 +498,17 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
     const name = clean_text(body.name, 80);
     if (!name) throw new ApiError(400, "INVALID_PLACE", "장소 이름을 입력해 주세요.");
     const rotating_qr = body.rotating_qr ? 1 : 0;
+    const qr_title = clean_text(body.qr_title, 60);
+    const qr_notice = clean_multiline_text(body.qr_notice, 200);
     const now = new Date().toISOString();
     const existing = await env.DB.prepare("SELECT id FROM places WHERE id = ? AND org_id = ?").bind(id, org.id).first();
     if (existing) {
-      await env.DB.prepare("UPDATE places SET name = ?, rotating_qr = ?, updated_at = ? WHERE id = ?")
-        .bind(name, rotating_qr, now, id)
+      await env.DB.prepare("UPDATE places SET name = ?, rotating_qr = ?, qr_title = ?, qr_notice = ?, updated_at = ? WHERE id = ?")
+        .bind(name, rotating_qr, qr_title, qr_notice, now, id)
         .run();
     } else {
-      await env.DB.prepare("INSERT INTO places (id, org_id, name, place_token, rotating_qr, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
-        .bind(id, org.id, name, create_qr_token(), rotating_qr, now, now)
+      await env.DB.prepare("INSERT INTO places (id, org_id, name, place_token, rotating_qr, qr_title, qr_notice, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
+        .bind(id, org.id, name, create_qr_token(), rotating_qr, qr_title, qr_notice, now, now)
         .run();
     }
     await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, existing ? "place.update" : "place.create", name, id);

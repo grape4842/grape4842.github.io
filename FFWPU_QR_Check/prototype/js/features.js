@@ -1,10 +1,14 @@
 // 추가 기능 공용: 서버 초기 설정 전에는 이 기기(localStorage)에만 저장합니다.
 // 실제 개인정보는 입력하지 마세요. 서버 연동 시 이 파일의 저장 부분만 API로 바꿉니다.
 var feature_key = "ffwpu_qr_check_features_v1";
-function load_features() {
-	try { return JSON.parse(localStorage.getItem(feature_key)) || {}; } catch { return {}; }
+/* 실제 데이터로 로그인한 관리자 화면에서는 이 탭에만 둡니다(심방 메모 등이 브라우저에 남지 않게). */
+function feature_storage() {
+	return typeof uses_server_data === "function" && uses_server_data() ? sessionStorage : localStorage;
 }
-function save_features(data) { try { localStorage.setItem(feature_key, JSON.stringify(data)); } catch {} }
+function load_features() {
+	try { return JSON.parse(feature_storage().getItem(feature_key)) || {}; } catch { return {}; }
+}
+function save_features(data) { try { feature_storage().setItem(feature_key, JSON.stringify(data)); } catch {} }
 var feature_data = load_features();
 ["cancel_requests","visit_requests","deletion_requests","guardian_checks"].forEach(function (k) {
 	if (!Array.isArray(feature_data[k])) feature_data[k] = [];
@@ -28,11 +32,11 @@ function fill_visitor_select(id, filter_fn) {
 function demo_logs() {
 	var logs = get_state().logs.filter(function (l) { return !l.cancelled_at; });
 	if (logs.length) return logs;
-	// 데모: 누적 횟수를 지난 주일·수요일 기록으로 펼쳐 통계 화면을 보여 줍니다.
+	// 데모: 누적 횟수를 지난 주일(대예배) 기록으로 펼쳐 통계 화면을 보여 줍니다.
 	visitors().forEach(function (v) {
 		for (var i = 0; i < Math.min(v.attendance_count, 12); i++) {
-			var d = new Date(); d.setDate(d.getDate() - i * 7 - (i % 2 ? 3 : 0));
-			logs.push({ visitor_id: v.id, event_id: i % 2 ? "event_2" : "event_1", checked_in_at: d.toISOString() });
+			var d = new Date(); d.setDate(d.getDate() - d.getDay() - i * 7);
+			logs.push({ visitor_id: v.id, event_id: "event_1", checked_in_at: d.toISOString() });
 		}
 	});
 	return logs;
@@ -51,15 +55,109 @@ function speak(text) {
 	else if ("speechSynthesis" in window) { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(text)); }
 }
 
+/* 고정 장소 QR: 관리자가 정한 장소·제목·안내 문구로 입구용 QR을 만듭니다. */
+function place_poster_places() {
+	var places;
+	if (typeof uses_server_data === "function" && uses_server_data()) {
+		// 실제 데이터: 서버 장소(qr_title·qr_notice)와 서버가 읽는 QR 형식(QRCHECK:PLACE:토큰)을 씁니다.
+		var data = {};
+		try { data = JSON.parse(sessionStorage.getItem(admin_data_key) || "{}") || {}; } catch (error) {}
+		places = (data.places || []).map(function (place) {
+			return { id: place.id, name: place.name, title: place.qr_title || "", notice: place.qr_notice || "",
+				qr_text: "QRCHECK:PLACE:" + place.place_token };
+		});
+	} else {
+		places = load_schedule().places || [];
+	}
+	places = places.filter(function (place) { return place && place.id && place.name; });
+	return places.length ? places : [{ id: "main-hall", name: "3층 대성전", title: "", notice: place_notice_default, is_example: true }];
+}
+
+/* 고정 장소 QR 화면에서 제목·안내 문구를 바로 고칩니다(시연 데이터). 관리자 화면과 같은 저장소(admin_aux.places)에 쓰고 감사 로그를 남깁니다. */
+function save_place_text(place_id, title, notice) {
+	var key = app_config.storage_key + "_admin_aux_v1";
+	var aux = load_admin_aux();
+	if (!Array.isArray(aux.places) || !aux.places.length) aux.places = JSON.parse(JSON.stringify(load_schedule().places || []));
+	var target = aux.places.find(function (item) { return item.id === place_id; });
+	if (!target) return null;
+	target.title = title;
+	target.notice = notice;
+	localStorage.setItem(key, JSON.stringify(aux));
+	if (typeof add_audit === "function") { add_audit("place.update", target.name, { detail: "QR 제목·안내 문구" }); save_state(); }
+	return target;
+}
+function init_place_poster() {
+	var places = place_poster_places();
+	var pick = el("place_pick");
+	pick.innerHTML = "";
+	places.forEach(function (place) {
+		var option = document.createElement("option");
+		option.value = place.id;
+		option.textContent = place.name;
+		pick.appendChild(option);
+	});
+	el("place_pick_field").hidden = places.length < 2;
+	/* 관리자 장소 목록의 「QR 보기」(?place=장소id)로 들어오면 그 장소를 먼저 보여 줍니다. */
+	var wanted_place = new URLSearchParams(location.search).get("place");
+	if (wanted_place && places.some(function (item) { return item.id === wanted_place; })) pick.value = wanted_place;
+	el("place_none_notice").hidden = !places[0].is_example;
+	var server_mode = typeof uses_server_data === "function" && uses_server_data();
+	el("place_quick_form").hidden = server_mode || !!places[0].is_example;
+	el("place_quick_server_note").hidden = !server_mode;
+	function show() {
+		var place = places.find(function (item) { return item.id === pick.value; }) || places[0];
+		var title = place.title || place.name;
+		el("place_poster_org").textContent = app_config.organization_name;
+		el("place_poster_title").textContent = title;
+		el("place_poster_name").textContent = place.title ? place.name : "";
+		el("place_poster_name").hidden = !place.title;
+		el("place_poster_notice").textContent = place.notice || place_notice_default;
+		/* 이 장소에 정한 예배와 시간: 식구님이 이 시간에 찍어야 출석으로 인정됩니다. */
+		var place_events = (load_schedule().events || []).filter(function (item) { return item.place_id === place.id && item.time; });
+		el("place_match").textContent = place_events.map(function (item) {
+			var days = item.repeat === "weekly" && item.weekdays && item.weekdays.length
+				? "매주 " + item.weekdays.slice().sort().map(function (day) { return ["일", "월", "화", "수", "목", "금", "토"][day]; }).join("·") + " "
+				: "";
+			return item.name + " · " + days + describe_event_time(item);
+		}).join(" / ");
+		el("place_match").hidden = !place_events.length;
+		/* 빈 상태: 인쇄물에는 나오지 않고, 화면에서 바로 예배를 정하러 갈 수 있게 합니다. */
+		el("place_match_empty").hidden = place_events.length > 0;
+		var place_query = encodeURIComponent(place.id);
+		el("place_add_event_link").href = "admin_event.html?event_place=" + place_query + "#event_form";
+		el("place_event_link").href = "admin_event.html?event_place=" + place_query + "#event_form";
+		el("place_edit_link").href = place.is_example ? "admin_event.html#place_form" : "admin_event.html?edit_place=" + place_query + "#place_form";
+		if (document.activeElement !== el("place_quick_title_input") && document.activeElement !== el("place_quick_notice_input")) {
+			el("place_quick_title_input").value = place.title || "";
+			el("place_quick_notice_input").value = place.notice || place_notice_default;
+		}
+		el("place_qr").setAttribute("aria-label", title + " · " + place.name + " 장소 출석 QR");
+		draw_qr(el("place_qr"), place.qr_text || place_checkin_url(place.id));
+	}
+	pick.addEventListener("change", show);
+	el("place_print").addEventListener("click", function () { window.print(); });
+	el("place_quick_form").addEventListener("submit", function (event) {
+		event.preventDefault();
+		var place = places.find(function (item) { return item.id === pick.value; }) || places[0];
+		var title = el("place_quick_title_input").value.trim().slice(0, 60);
+		var notice = el("place_quick_notice_input").value.trim().slice(0, 200);
+		var saved = save_place_text(place.id, title, notice);
+		if (!saved) { write_status(el("place_quick_status"), "이 장소를 찾지 못했습니다. 「장소 설정 전체 고치기」에서 확인해 주세요.", "error"); return; }
+		place.title = title;
+		place.notice = notice;
+		show();
+		write_status(el("place_quick_status"), "「" + place.name + "」 QR 문구를 저장했습니다. 위 미리보기에 반영했습니다.");
+	});
+	show();
+}
+
 /* 현장 도구 ------------------------------------------------------------ */
 function init_field() {
 	// 도구마다 화면이 나뉘어 있어, 있는 요소만 초기화합니다.
-	if (el("place_qr")) draw_qr(el("place_qr"), "ffwpu-place:main-hall");
+	if (el("place_qr")) init_place_poster();
 	if (el("display_qr")) draw_qr(el("display_qr"), new URL("register.html", location.href).href);
 	if (el("register_qr")) draw_qr(el("register_qr"), new URL("register.html", location.href).href);
 	if (el("register_link")) el("register_link").value = new URL("register.html", location.href).href;
-	var today_event = get_state().events[0];
-	if (el("place_match")) el("place_match").textContent = "오늘 날짜와 맞는 예배: " + (today_event ? today_event.name : "없음");
 	function on(id, event_name, handler) { if (el(id)) el(id).addEventListener(event_name, handler); }
 
 	on("display_full","click", async function () {
@@ -139,7 +237,7 @@ function init_care() {
 	// 16 주간 출석표
 	var days = ["월","화","수","목","금","토","일"];
 	var monday = new Date(); monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
-	el("weekly_table").innerHTML = "<table><caption>이번 주 출석표</caption><thead><tr><th scope=\"col\">이름</th>" + days.map(function (d) { return '<th scope="col">' + d + "</th>"; }).join("") + "</tr></thead><tbody>" +
+	el("weekly_table").innerHTML = "<table class=\"visitor_table\"><caption>이번 주 출석표</caption><thead><tr><th scope=\"col\">이름</th>" + days.map(function (d) { return '<th scope="col">' + d + "</th>"; }).join("") + "</tr></thead><tbody>" +
 		visitors().map(function (v) {
 			return "<tr><th scope=\"row\">" + esc(v.name) + "</th>" + days.map(function (_, i) {
 				var d = new Date(monday); d.setDate(d.getDate() + i); var iso = d.toISOString().slice(0, 10);

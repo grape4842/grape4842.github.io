@@ -307,11 +307,13 @@ function make_qr_matrix(text) {
 	return best;
 }
 
-function draw_qr(canvas, text, center_logo_src) {
+// target_px: 그릴 캔버스 한 변 길이(기본 320). 화면을 꽉 채우는 QR은 크게 그려야 흐려지지 않습니다.
+function draw_qr(canvas, text, target_px) {
 	const modules = make_qr_matrix(text);
 	const size = modules.length;
 	const quiet = 4;
-	const scale = Math.max(4, Math.floor(320 / (size + quiet * 2)));
+	const target = target_px || 320;
+	const scale = Math.max(4, Math.floor(target / (size + quiet * 2)));
 	canvas.width = (size + quiet * 2) * scale;
 	canvas.height = canvas.width;
 	const context = canvas.getContext("2d");
@@ -328,8 +330,8 @@ function draw_qr(canvas, text, center_logo_src) {
 }
 
 // QR 가운데 로고: 원본 앱처럼 가운데에 로고를 얹습니다(흰 바탕 포함).
-function draw_qr_with_logo(canvas, text, logo_src) {
-	draw_qr(canvas, text);
+function draw_qr_with_logo(canvas, text, logo_src, target_px) {
+	draw_qr(canvas, text, target_px);
 	if (!logo_src) return;
 	var img = new Image();
 	img.onload = function () {
@@ -337,7 +339,8 @@ function draw_qr_with_logo(canvas, text, logo_src) {
 		var box = Math.floor(canvas.width * 0.22);
 		var x = Math.floor((canvas.width - box) / 2);
 		ctx.fillStyle = "#FFFFFF";
-		ctx.fillRect(x - 4, x - 4, box + 8, box + 8);
+		var pad = Math.max(4, Math.round(canvas.width / 80));
+		ctx.fillRect(x - pad, x - pad, box + pad * 2, box + pad * 2);
 		ctx.drawImage(img, x, x, box, box);
 	};
 	img.src = logo_src;

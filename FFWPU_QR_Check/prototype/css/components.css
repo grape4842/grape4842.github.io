@@ -1,0 +1,13 @@
+@charset "utf-8";
+/* ==========================================================================
+   컴포넌트 CSS 모음 (화면 조각 하나 = 파일 하나)
+   - 불러오는 순서: … → apple.css → components.css(이 파일). 맨 마지막이라 앞 파일의 일반 규칙보다 나중에 적용됩니다.
+   - 한 컴포넌트의 모양은 그 파일 한 곳에서만 고칩니다. 다른 CSS 파일에 같은 컴포넌트 규칙을 다시 쓰지 마세요.
+   - 새 컴포넌트: css/components/<이름>.css를 만들고 아래에 @import 한 줄을 더합니다.
+   - 색은 var(--apple_…)·var(--theme_…) 토큰만 씁니다(테마 색을 바꾸면 함께 바뀌도록).
+   - 디자인 기준: 메인 색(천심원 퍼플 #B03A9D와 그 파생)을 쓰는 것 외에는 Apple HIG(iOS 26/27)를 따릅니다.
+   ========================================================================== */
+@import url("components/calendar.css");      /* 출석 달력 (calendar.html) */
+@import url("components/stamp_tile.css");    /* 출석 도장 고르기 타일 (calendar.html) */
+@import url("components/flag_icon.css");     /* 언어 고르기의 국기 (settings_language.html) */
+@import url("components/theme_swatch.css");  /* 테마 색 고르기의 색 견본 (settings_theme_color.html) */

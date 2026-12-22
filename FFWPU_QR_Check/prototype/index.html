@@ -2,69 +2,105 @@
 <html lang="ko">
 	<head>
 		<meta charset="utf-8">
-		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<!-- 보안 정책(CSP): eval·인라인 스크립트·외부 스크립트를 막고, 필요한 출처(서버 API, Google 로그인, 글꼴 CDN)만 허용합니다.
+		     출처를 추가하면 모든 화면에서 같이 바꿔야 합니다. -->
+		<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://accounts.google.com/gsi/style; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob: https://grape4842.github.io https://*.googleusercontent.com; connect-src 'self' https://ffwpu-qr-check-api.grape4842.workers.dev wss://ffwpu-qr-check-api.grape4842.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+		<!-- 삼성 인터넷·Chrome 강제 다크: 이 화면은 밝은·어두운 모양을 직접 지원하므로 브라우저가 색을 뒤집지 않게 알립니다. -->
+		<meta name="color-scheme" content="light dark">
+		<!-- iOS: 홈 화면에 추가하면 앱처럼 전체 화면으로 열립니다. -->
+		<meta name="apple-mobile-web-app-capable" content="yes">
+		<meta name="mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-title" content="QR 출석">
+		<meta name="apple-mobile-web-app-status-bar-style" content="default">
+		<meta name="format-detection" content="telephone=no">
+		<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+		<meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)">
 		<title>시작하기 · QR 출석 시제품</title>
-		<meta name="description" content="QR 출석 웹 시제품">
-		<!-- 사이트 공통 파일(저장소 root/ 폴더, 수정 금지): colors.css → font.css → root.css → 이 앱 CSS.
-		     배치 위치 FFWPU_QR_Check/prototype/ 기준 상대 경로입니다. 색은 ../../root/colors.css,
-		     글꼴은 ../../root/font.css, 본문 너비(.content_width)는 ../../root/root.css 에서 정합니다. -->
-		<link rel="stylesheet" href="../../root/colors.css">
+		<meta name="description" content="QR 출석 웹 시제품: 앱을 처음 열었을 때의 화면">
+		<meta property="og:image" content="https://grape4842.github.io/FFWPU_QR_Check/prototype/img/og_church.jpg">
+		<meta property="og:image:width" content="1200">
+		<meta property="og:image:height" content="630">
+		<meta property="og:image:alt" content="하늘부모님성회 세계평화통일가정연합 천원궁 천승대교회. 연두표어: 창조주 하늘부모님을 실체로 모시고 사는 천일국 13년, 전 세계 축복가정들은 참부모님과 하나된 선민으로서 책임을 다하는 천일국의 참자녀가 되자!">
+		<meta name="twitter:card" content="summary_large_image">
+		<link rel="icon" type="image/png" sizes="32x32" href="img/favicon_32.png">
+		<link rel="icon" type="image/png" sizes="192x192" href="img/favicon_192.png">
+		<link rel="apple-touch-icon" href="img/apple_touch_icon.png">
+		<!-- 사이트 공통 파일(저장소 root/ 폴더, 수정 금지): font.css → root.css → 이 앱 CSS(색은 css/apple.css).
+		     배치 위치 FFWPU_QR_Check/prototype/ 기준 상대 경로입니다. -->
 		<link rel="stylesheet" href="../../root/font.css">
 		<link rel="stylesheet" href="../../root/root.css">
 		<link rel="stylesheet" href="css/common.css">
 		<link rel="stylesheet" href="css/pages.css">
-		<link rel="stylesheet" href="css/material.css">
-			<link rel="stylesheet" href="css/controls-one-ui.css">
+		<link rel="stylesheet" href="css/controls-ios.css">
 		<link rel="stylesheet" href="css/apple.css">
+		<link rel="stylesheet" href="css/components.css">
 	</head>
+	<!-- 첫 화면 = 앱을 처음 설치하고 열었을 때의 화면입니다.
+	     실제 앱은 등록을 마친 뒤부터 열자마자 내 출석 QR(visitor.html)이 나옵니다.
+	     시연에서는 이 화면을 항상 보여 주고, 아래 "미리 보기"로 등록된 식구님 화면을 엽니다. -->
 	<body data-current-page="home" data-app="start">
-	<script>
-		// 실제 앱 동작: 본인 QR 데이터가 있으면 바로 내 출석 QR로 갑니다.
-		// 이 선택 화면은 QR 데이터가 없을 때만 나옵니다. 시제품 확인용으로는 ?prototype=1 을 붙입니다.
-		try {
-			if (localStorage.getItem("my_pass_id") && !/[?&]prototype=1/.test(location.search)) location.replace("visitor.html");
-		} catch (error) {}
-	</script>
 	<noscript><p>이 서비스는 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 허용해 주세요.</p></noscript>
-		<!-- 공통 헤더와 메뉴 자리: 실제 마크업은 js/include.js 한 곳에 있습니다. -->
 		<div data-include="header"></div>
-		<main id="main" class="content_width app_main" tabindex="-1">
-			<h1>QR 출석</h1>
-			<p class="lead">처음 시작하실 때, 아래에서 맞는 쪽을 골라 주세요.</p>
-			<p class="cheonryeok_line" data-cheonryeok role="status"></p>
-			<img class="home_hero" src="../../FFWPU/img/cwg_bg1.webp" alt="천원궁 전경" width="1200" height="675">
-			<div class="card_grid">
-				<a class="home_card" href="visitor.html">
-					<span class="home_card_title">이미 QR이 있어요</span>
-					<span>등록하신 식구님은 내 출석 QR과 출석 도장을 확인합니다.</span>
-				</a>
-				<a class="home_card" href="register.html">
-					<span class="home_card_title">처음 등록해요</span>
-					<span>아직 QR이 없으시면 먼저 등록해 주세요. 등록하면 바로 QR을 쓸 수 있습니다.</span>
-				</a>
+		<main id="main" class="content_width app_main welcome_main" tabindex="-1">
+			<div class="welcome_hero">
+				<img class="welcome_icon" src="img/logo_church.png" alt="" width="96" height="96">
+				<h1 class="welcome_title">QR 출석에<br>오신 것을 환영합니다</h1>
+				<p class="welcome_lead">예배당 입구에서 QR 하나만 보여 주시면 출석이 됩니다.</p>
 			</div>
-			<h2>교회장·간사님용</h2>
-			<p class="lead">관리자 웹 화면은 식구님 화면과 나눠서 따로 드립니다. 시제품에서는 아래 링크로 바로 들어가실 수 있습니다.</p>
-			<div class="card_grid">
-				<a class="home_card" href="admin.html">
-					<span class="home_card_title">출석 관리</span>
-					<span>명단, 통계, 승인 절차를 확인합니다. QR 스캔과 현장 도구도 이쪽에 있습니다.</span>
-				</a>
-				<a class="home_card" href="scanner.html">
-					<span class="home_card_title">QR 스캔</span>
-					<span>현장에서 식구님 QR을 스캔합니다.</span>
-				</a>
-				<a class="home_card" href="field.html">
-					<span class="home_card_title">현장 도구</span>
-					<span>장소 QR, 큰 화면 표시 등 현장용 도구입니다.</span>
-				</a>
+
+			<!-- 기능 소개: iOS 앱 첫 실행 화면처럼 아이콘 + 제목 + 한 줄 설명 -->
+			<ul class="welcome_features">
+				<li>
+					<svg class="welcome_feature_icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M3 3h8v8H3zM5 5v4h4V5zM13 3h8v8h-8zM15 5v4h4V5zM3 13h8v8H3zM5 15v4h4v-4zM13 13h3v3h-3zM18 13h3v3h-3zM13 18h3v3h-3zM18 18h3v3h-3z"/></svg>
+					<span class="welcome_feature_text"><strong>열면 바로 QR</strong><span>앱을 열면 내 출석 QR이 바로 나옵니다. 그대로 보여 주시면 됩니다.</span></span>
+				</li>
+				<li>
+					<svg class="welcome_feature_icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M7 2h2v2h6V2h2v2h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2zM5 9v10h14V9zM7 11h3v3H7zM14 11h3v3h-3zM7 15.5h3v2.5H7z"/></svg>
+					<span class="welcome_feature_text"><strong>출석 도장 달력</strong><span>출석한 날에 도장이 찍혀 한눈에 볼 수 있습니다.</span></span>
+				</li>
+				<li>
+					<svg class="welcome_feature_icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 18h2.3l1.2-3.4h5L12.7 18H15L10.3 5H7.7zM7.2 12.6 9 7.4l1.8 5.2zM16 10h5v1.8h-5zM16 13.5h5v1.8h-5zM16 17h5v1.8h-5z"/></svg>
+					<span class="welcome_feature_text"><strong>큰 글씨와 음성 안내</strong><span>글자 크기와 언어를 바꿀 수 있고, 출석하면 이름을 불러 드립니다.</span></span>
+				</li>
+			</ul>
+
+			<div class="welcome_actions">
+				<a class="primary_button welcome_button" href="register.html">처음 등록하기</a>
+				<a class="secondary_button welcome_button" href="find.html">전에 등록했어요 · 내 QR 찾기</a>
+				<a class="welcome_link" href="settings_language.html">Language · 言語 · 语言</a>
 			</div>
+
+			<!-- 시연용: 실제 앱에는 없는 영역입니다. -->
+			<section class="welcome_demo" aria-labelledby="welcome_demo_title">
+				<h2 id="welcome_demo_title">시연 · 미리 보기</h2>
+				<p class="welcome_demo_lead">실제 앱에는 없는 영역입니다. 데모 데이터로 등록된 식구님께 보이는 화면을 미리 볼 수 있습니다.</p>
+				<ul class="settings_list">
+					<li>
+						<a class="settings_item" href="visitor.html">
+							<span class="settings_item_text">
+								<span class="settings_item_name">등록된 식구님 화면 보기</span>
+								<span class="settings_item_value">내 출석 QR</span>
+							</span>
+							<svg class="ios_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
+						</a>
+					</li>
+					<li>
+						<a class="settings_item" href="demo.html">
+							<span class="settings_item_text">
+								<span class="settings_item_name">시연 안내</span>
+								<span class="settings_item_value">스캐너·관리자 화면</span>
+							</span>
+							<svg class="ios_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
+						</a>
+					</li>
+				</ul>
+			</section>
 		</main>
-		<!-- 공통 푸터 자리: 실제 마크업은 js/include.js 한 곳에 있습니다. -->
 		<div data-include="footer"></div>
 		<script src="js/config.js"></script>
+		<script src="js/admin_session.js"></script>
 		<script src="js/include.js"></script>
 		<script src="js/common.js"></script>
-
 	</body>
 </html>

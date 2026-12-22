@@ -2,54 +2,83 @@
 <html lang="ko">
 	<head>
 		<meta charset="utf-8">
+		<!-- 보안 정책(CSP): eval·인라인 스크립트·외부 스크립트를 막고, 필요한 출처(서버 API, Google 로그인, 글꼴 CDN)만 허용합니다.
+		     출처를 추가하면 모든 화면에서 같이 바꿔야 합니다. -->
+		<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://accounts.google.com/gsi/style; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob: https://grape4842.github.io https://*.googleusercontent.com; connect-src 'self' https://ffwpu-qr-check-api.grape4842.workers.dev wss://ffwpu-qr-check-api.grape4842.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<!-- 삼성 인터넷·Chrome 강제 다크: 이 화면은 밝은·어두운 모양을 직접 지원하므로 브라우저가 색을 뒤집지 않게 알립니다. -->
+		<meta name="color-scheme" content="light dark">
+		<!-- iOS: 홈 화면에 추가하면 앱처럼 전체 화면으로 열립니다. -->
+		<meta name="apple-mobile-web-app-capable" content="yes">
+		<meta name="mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-title" content="QR 출석">
+		<meta name="apple-mobile-web-app-status-bar-style" content="default">
+		<meta name="format-detection" content="telephone=no">
+		<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+		<meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)">
 		<title>내 출석 QR · QR 출석 시제품</title>
 		<meta name="description" content="QR 출석 웹 시제품">
-		<!-- 사이트 공통 파일(저장소 root/ 폴더, 수정 금지): colors.css → font.css → root.css → 이 앱 CSS.
-		     배치 위치 FFWPU_QR_Check/prototype/ 기준 상대 경로입니다. 색은 ../../root/colors.css,
+		<meta property="og:image" content="https://grape4842.github.io/FFWPU_QR_Check/prototype/img/og_church.jpg">
+		<meta property="og:image:width" content="1200">
+		<meta property="og:image:height" content="630">
+		<meta property="og:image:alt" content="하늘부모님성회 세계평화통일가정연합 천원궁 천승대교회. 연두표어: 창조주 하늘부모님을 실체로 모시고 사는 천일국 13년, 전 세계 축복가정들은 참부모님과 하나된 선민으로서 책임을 다하는 천일국의 참자녀가 되자!">
+		<meta name="twitter:card" content="summary_large_image">
+		<link rel="icon" type="image/png" sizes="32x32" href="img/favicon_32.png">
+		<link rel="icon" type="image/png" sizes="192x192" href="img/favicon_192.png">
+		<link rel="apple-touch-icon" href="img/apple_touch_icon.png">
+		<!-- 사이트 공통 파일(저장소 root/ 폴더, 수정 금지): font.css → root.css → 이 앱 CSS(색은 css/apple.css).
+		     배치 위치 FFWPU_QR_Check/prototype/ 기준 상대 경로입니다. 색은 css/apple.css,
 		     글꼴은 ../../root/font.css, 본문 너비(.content_width)는 ../../root/root.css 에서 정합니다. -->
-		<link rel="stylesheet" href="../../root/colors.css">
 		<link rel="stylesheet" href="../../root/font.css">
 		<link rel="stylesheet" href="../../root/root.css">
 		<link rel="stylesheet" href="css/common.css">
 		<link rel="stylesheet" href="css/pages.css">
-		<link rel="stylesheet" href="css/material.css">
-			<link rel="stylesheet" href="css/controls-one-ui.css">
+			<link rel="stylesheet" href="css/controls-ios.css">
 		<link rel="stylesheet" href="css/apple.css">
+		<link rel="stylesheet" href="css/components.css">
 	</head>
 	<body data-current-page="visitor" data-app="member">
 	<noscript><p>이 서비스는 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 허용해 주세요.</p></noscript>
 		<!-- 공통 헤더와 메뉴 자리: 실제 마크업은 js/include.js 한 곳에 있습니다. -->
 		<div data-include="header"></div>
 		<main id="main" class="content_width app_main" tabindex="-1">
-			<h1 data-i18n="menu_visitor">내 출석 QR</h1>
-			<p class="lead" data-i18n="visitor_lead">예배당 입구에서 아래 QR을 보여 주세요. QR에는 개인정보가 담기지 않고 출석 확인용 토큰만 들어 있습니다.</p>
+			<h1 class="visually_hidden" data-i18n="menu_visitor">내 출석 QR</h1>
+			<!-- 앱을 열면 바로 보이는 화면: QR 패스가 맨 위에 옵니다.
+			     패스 카드 모양은 css/pages.css 의 .pass_card 에서 바꿉니다. -->
+			<!-- QR은 헤더 바로 아래에서 화면에 꽉 차게 가장 크게 보입니다(data-hero-square, js/common.js fit_hero_square).
+			     스캐너 앱의 카메라 화면(.scan_stage)과 같은 자리·같은 크기입니다. -->
+			<canvas id="pass_qr" width="320" height="320" role="img" aria-label="출석 QR 코드" data-hero-square></canvas>
 			<p class="status_line" role="status" data-status></p>
-			<p class="lead">아직 QR이 없으시면 <a href="register.html">신규 등록</a>을 먼저 해 주세요.</p>
-			<div class="field">
-				<label for="pass_select" data-i18n="visitor_select">데모 패스 선택</label>
-				<select id="pass_select"></select>
+			<div class="pass_card">
+				<p class="pass_name" id="pass_name"></p>
+				<p class="pass_meta" id="pass_meta"></p>
+				<!-- 첫 화면에는 이름과 QR만 크게 보이도록 기관 이름은 QR 아래에 둡니다. -->
+				<p class="pass_org" data-org-name>세계평화통일가정연합 천원궁 천승대교회</p>
 			</div>
-			<!-- 패스 카드 모양은 css/pages.css 의 .pass_card 에서 바꿉니다. -->
-
+			<p class="lead pass_lead" data-i18n="visitor_lead">예배당 입구에서 위 QR을 보여 주세요. QR에는 개인정보가 담기지 않고 출석 확인용 토큰만 들어 있습니다.</p>
 			<p class="cheonryeok_line" data-cheonryeok role="status"></p>
 			<p class="boost_note" id="boost_note" role="status"></p>
-			<div class="pass_card">
-				<!-- 계절 테마 띠: 관리자가 저장한 띠(season_band)를 패스 상단에 표시합니다. -->
-				<div class="season_band" id="season_band" hidden></div>
-				<p class="pass_org" data-org-name>세계평화통일가정연합 천원궁 천승대교회</p>
-				<p class="pass_name" id="pass_name"></p>
-				<canvas id="pass_qr" width="320" height="320" role="img" aria-label="출석 QR 코드"></canvas>
-				<p class="pass_meta" id="pass_meta"></p>
-			</div>
 			<div class="pass_actions">
+				<!-- 장소 QR 출석: 예배 장소에 붙은 QR을 내 휴대폰으로 찍어 출석합니다(place_checkin.html). -->
+				<a class="btn" href="place_checkin.html" data-i18n="place_checkin_open">장소 QR로 출석</a>
 				<a class="btn" href="guide.html" data-i18n="guide_open">이용 안내</a>
 				<button type="button" class="btn" id="welcome_listen" data-i18n="listen_again">환영 인사 다시 듣기</button>
 			</div>
+			<!-- 지문(생체인증)·이름·소속 등 개인정보 설정은 이 화면에 두지 않고 설정 › 내 정보·보안(account.html)에만 둡니다. -->
+			<!-- 시연용: 실제 앱에는 없는 영역입니다. 다른 데모 식구의 패스로 바꿔 봅니다. -->
+			<details class="demo_panel">
+				<summary>시연 · 다른 식구 패스로 보기</summary>
+				<div class="field">
+					<label for="pass_select" data-i18n="visitor_select">데모 패스 선택</label>
+					<select id="pass_select"></select>
+				</div>
+				<p class="lead">처음 오신 분의 화면은 <a href="index.html">첫 실행 화면</a>에서 볼 수 있습니다.</p>
+			</details>
 		</main>
 		<!-- 공통 푸터 자리: 실제 마크업은 js/include.js 한 곳에 있습니다. -->
 		<div data-include="footer"></div>
 		<script src="js/config.js"></script>
+		<script src="js/admin_session.js"></script>
 		<script src="js/include.js"></script>
 		<script src="js/common.js"></script>
 		<script src="js/qr.js"></script>

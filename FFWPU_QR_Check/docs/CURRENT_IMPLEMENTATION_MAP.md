@@ -1,5 +1,7 @@
 # 현재 구현 구조 — 디자인 작업 기준선
 
+> 2026-12-22: 예전 React 시제품(`apps/web-prototype`)과 빌드(`app/`)는 지웠습니다. 지금 화면은 `prototype/`, 서버는 `server/`입니다. 아래 내용 중 예전 앱에 관한 부분은 기록용입니다.
+
 > 기준 브랜치 `docs/one-ui-design-system`. 2026-12-19 코드 조사 및 초기 토큰 브리지 반영 결과. 저장소 파일을 확인했으나 이 환경에서는 npm 빌드·브라우저·보조기기 테스트를 직접 실행하지 못했다. 통과 여부는 별도 검증 전까지 미확인이다.
 
 ## 1. 프로젝트 구성
@@ -104,7 +106,7 @@
 
 ## 8. 레거시 HTML 프로토타입
 
-`FFWPU_QR_Check/prototype/`는 React 앱과 별도인 HTML/JS 프로토타입이다. 해당 `prototype/css/material.css`를 React 앱 스타일로 그대로 복사하지 않는다. 두 구현의 기능 차이와 유지 여부는 별도 판단한다.
+`FFWPU_QR_Check/prototype/`는 React 앱과 별도인 HTML/JS 프로토타입이다. 해당 `prototype/css/apple.css`(iOS 기준)를 React 앱 스타일로 그대로 복사하지 않는다. 두 구현의 기능 차이와 유지 여부는 별도 판단한다.
 
 ## 9. 다음 작업
 

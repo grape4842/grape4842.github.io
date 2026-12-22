@@ -1,0 +1,224 @@
+{
+	"section_order": [
+		"admin_tabs",
+		"roster_section",
+		"register_section",
+		"trash_section",
+		"audit_section",
+		"event_section",
+		"field_section",
+		"branding_section",
+		"print_section",
+		"cancel_section",
+		"stage_section",
+		"absent_section",
+		"pattern_section",
+		"weekly_section",
+		"stats_section",
+		"birthday_section",
+		"import_section",
+		"visit_section",
+		"masking_section",
+		"approval_section",
+		"change_section",
+		"backup_section",
+		"family_section",
+		"consent_section",
+		"device_section",
+		"stamp_section",
+		"icon_flag_section",
+		"server_setup_section",
+		"operation_section"
+	],
+	"pages": [
+		{
+			"file": "admin_absent.html",
+			"screen": "absent_section",
+			"title": "미출석자 목록",
+			"heading": "미출석자 목록",
+			"lead": "최근 예배에 나오지 않은 식구를 기간별로 모아 봅니다. 연락할 분을 고를 때 씁니다."
+		},
+		{
+			"file": "admin_approval.html",
+			"screen": "approval_section",
+			"title": "출석 수정 승인 절차",
+			"heading": "출석 수정 승인 절차",
+			"lead": "지난 출석을 고칠 때 거칠 승인 절차를 정합니다."
+		},
+		{
+			"file": "admin_audit.html",
+			"screen": "audit_section",
+			"title": "감사 로그",
+			"heading": "감사 로그",
+			"lead": "누가 언제 명단을 고치거나 내려받았는지 기록을 봅니다. 개인정보 원문은 남기지 않습니다."
+		},
+		{
+			"file": "admin_backup.html",
+			"screen": "backup_section",
+			"title": "백업·삭제 요청",
+			"heading": "백업·삭제 요청",
+			"lead": "명단과 출석 기록을 백업 파일로 내려받고, 식구가 요청한 정보 삭제를 접수합니다."
+		},
+		{
+			"file": "admin_birthday.html",
+			"screen": "birthday_section",
+			"title": "생일·기념일 알림",
+			"heading": "생일·기념일 알림",
+			"lead": "다가오는 생일과 축복 기념일을 미리 확인합니다."
+		},
+		{
+			"file": "admin_branding.html",
+			"screen": "branding_section",
+			"title": "로고·테마 색",
+			"heading": "로고·테마 색",
+			"lead": "앱에 보이는 교회 로고와 테마 색, 고를 수 있는 테마 색 목록을 관리합니다. 바꾼 모습은 아래 미리보기에서 바로 확인합니다."
+		},
+		{
+			"file": "admin_cancel.html",
+			"screen": "cancel_section",
+			"title": "출석 취소 신청",
+			"heading": "출석 취소 신청",
+			"lead": "식구의 출석 취소를 날짜와 사유를 적어 신청합니다."
+		},
+		{
+			"file": "admin_change.html",
+			"screen": "change_section",
+			"title": "정보 수정 요청",
+			"heading": "정보 수정 요청",
+			"lead": "식구님이 앱에서 직접 고친 내용을 확인하고 승인하거나 거절합니다."
+		},
+		{
+			"file": "admin_consent.html",
+			"screen": "consent_section",
+			"title": "동의 현황",
+			"heading": "동의 현황",
+			"lead": "개인정보·민감정보·보호자 동의를 기록하거나 철회하고, 식구별 동의 현황을 봅니다."
+		},
+		{
+			"file": "admin_device.html",
+			"screen": "device_section",
+			"title": "연결 기기 목록",
+			"heading": "연결 기기 목록",
+			"lead": "식구 패스가 연결된 휴대폰을 보고, 바꾸거나 잃어버린 기기는 연결을 해제합니다."
+		},
+		{
+			"file": "admin_event.html",
+			"screen": "event_section",
+			"title": "행사·장소·반복 일정",
+			"heading": "행사·장소·반복 일정",
+			"lead": "예배·행사와 장소를 만들고 매주 반복 일정을 정합니다. 장소 QR에 넣을 제목과 안내 문구도 여기서 씁니다."
+		},
+		{
+			"file": "admin_family.html",
+			"screen": "family_section",
+			"title": "가족 묶기 관리",
+			"heading": "가족 묶기 관리",
+			"lead": "가족을 하나로 묶어 한 사람의 QR로 함께 출석할 수 있게 합니다."
+		},
+		{
+			"file": "admin_field.html",
+			"screen": "field_section",
+			"title": "등록 항목 빌더",
+			"heading": "등록 항목 빌더",
+			"lead": "식구 등록 양식에 넣을 항목을 추가·삭제하고 필수 여부를 정합니다."
+		},
+		{
+			"file": "admin_icon.html",
+			"screen": "icon_flag_section",
+			"title": "앱 아이콘 모양",
+			"heading": "앱 아이콘 모양",
+			"lead": "앱 아이콘을 둥근 사각형·원형·사각형 가운데에서 고릅니다."
+		},
+		{
+			"file": "admin_import.html",
+			"screen": "import_section",
+			"title": "엑셀 가져오기",
+			"heading": "엑셀 가져오기",
+			"lead": "엑셀에서 CSV로 저장한 명단 파일을 골라 한꺼번에 등록합니다."
+		},
+		{
+			"file": "admin_masking.html",
+			"screen": "masking_section",
+			"title": "개인정보 가리기 옵션",
+			"heading": "개인정보 가리기 옵션",
+			"lead": "명단에서 전화번호를 얼마나 가려 보여 줄지 정합니다."
+		},
+		{
+			"file": "admin_operation.html",
+			"screen": "operation_section",
+			"title": "운영 설정",
+			"heading": "운영 설정",
+			"lead": "중복 출석으로 볼 시간과 휴대폰 한 대에 보관할 패스 수를 정합니다."
+		},
+		{
+			"file": "admin_pattern.html",
+			"screen": "pattern_section",
+			"title": "출석 패턴 감지",
+			"heading": "출석 패턴 감지",
+			"lead": "출석이 줄거나 끊긴 식구를 찾아봅니다."
+		},
+		{
+			"file": "admin_print.html",
+			"screen": "print_section",
+			"title": "인쇄",
+			"heading": "인쇄",
+			"lead": "이름표와 입구에 붙일 장소 QR을 인쇄합니다."
+		},
+		{
+			"file": "admin_register.html",
+			"screen": "register_section",
+			"title": "새로 등록",
+			"heading": "새로 등록",
+			"lead": "새로 오신 분을 명단에 등록하고 출석 QR을 만들어 드립니다."
+		},
+		{
+			"file": "admin_roster.html",
+			"screen": "roster_section",
+			"title": "식구 명단",
+			"heading": "식구 명단",
+			"lead": "등록된 식구를 찾아보고 정보를 고칩니다. 전화번호는 일부만 보여 줍니다."
+		},
+		{
+			"file": "admin_stage.html",
+			"screen": "stage_section",
+			"title": "새 식구 정착 단계",
+			"heading": "새 식구 정착 단계",
+			"lead": "새 식구가 처음 방문부터 정착까지 어느 단계에 있는지 관리합니다."
+		},
+		{
+			"file": "admin_stamp.html",
+			"screen": "stamp_section",
+			"title": "출석 달력 도장",
+			"heading": "출석 달력 도장",
+			"lead": "출석 달력에 찍히는 도장을 행사별로 고릅니다. 줄을 누르면 고칠 수 있습니다."
+		},
+		{
+			"file": "admin_stats.html",
+			"screen": "stats_section",
+			"title": "통계",
+			"heading": "통계",
+			"lead": "기간·행사별 출석 인원과 변화를 봅니다."
+		},
+		{
+			"file": "admin_trash.html",
+			"screen": "trash_section",
+			"title": "휴지통",
+			"heading": "휴지통",
+			"lead": "지운 식구는 30일 동안 여기 있다가 자동으로 완전히 지워집니다. 그 전에는 되살릴 수 있습니다."
+		},
+		{
+			"file": "admin_visit.html",
+			"screen": "visit_section",
+			"title": "심방 연결",
+			"heading": "심방 연결",
+			"lead": "심방이 필요한 식구의 희망 날짜와 메모를 적어 심방을 신청합니다."
+		},
+		{
+			"file": "admin_weekly.html",
+			"screen": "weekly_section",
+			"title": "주간 출석표",
+			"heading": "주간 출석표",
+			"lead": "한 주 동안의 출석을 표로 봅니다."
+		}
+	]
+}

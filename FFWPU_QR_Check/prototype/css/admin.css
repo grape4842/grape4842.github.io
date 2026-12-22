@@ -1,11 +1,11 @@
 /* 관리자 화면 전용 모양: 검색·필터, 목록 카드, 대화상자, 미리보기, 인쇄.
-   색은 root/colors.css 변수와 common.css 토큰을 그대로 씁니다.
+   색은 css/apple.css 토큰과 common.css 토큰을 그대로 씁니다.
    관리자 테마 색은 js/admin.js 가 --admin_accent / --admin_accent_fg 로 넣고,
    대비 7:1 이상으로 보정한 값만 들어옵니다(store.js accessible_theme). */
 :root {
 	--admin_accent: var(--qr_theme_strong);
 	--admin_accent_fg: var(--pure_white);
-	--admin_danger_bg: #7A1F1F;
+	--admin_danger_bg: color-mix(in srgb, var(--theme_tone) 60%, #000000);
 	--admin_danger_fg: #FFFFFF;
 }
 
@@ -310,6 +310,38 @@
 	outline-offset: 2px;
 }
 
+/* 테마 색 목록(관리자 추가·수정·삭제): 줄마다 견본 + 번호·이름 제목 */
+.theme_palette_list {
+	margin-bottom: 1rem;
+}
+.theme_palette_row fieldset {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	min-width: 0;
+}
+.theme_palette_legend {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.75rem;
+	margin-bottom: 0.75rem;
+	font-size: 1.25rem;
+	font-weight: 700;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+.theme_palette_legend .swatch_color {
+	flex: none;
+}
+/* 이름은 한 줄 전체, 색 고르기·색 코드는 넓이가 되면 나란히(좁거나 확대하면 1열) */
+html body .theme_palette_fields {
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+}
+html body .theme_palette_fields .field:first-child {
+	grid-column: 1 / -1;
+}
+
 /* 로고·테마 미리보기 */
 .branding_preview {
 	border: 2px solid var(--placeholder);
@@ -335,13 +367,6 @@
 	object-fit: contain;
 }
 
-.preview_season {
-	padding: 0.25rem 0.75rem;
-	border: 2px solid var(--placeholder);
-	border-radius: var(--qr_chip_radius);
-	background: var(--qr_card_bg);
-	font-size: 1rem;
-}
 
 .preview_actions {
 	display: flex;
@@ -469,6 +494,27 @@
 	height: 12rem;
 }
 
+/* 장소 QR: 맨 위 행사·용도 제목, QR 아래 안내 문구(관리자가 쓴 줄바꿈 유지) */
+.print_place_qr {
+	max-width: 100%;
+}
+.print_title {
+	margin: 0;
+	font-size: 1.75rem;
+	line-height: 1.4;
+	font-weight: 800;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+.print_notice {
+	margin: 0;
+	font-size: 1.125rem;
+	line-height: 1.6;
+	white-space: pre-line;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+
 .print_sticker .print_qr {
 	width: 5rem;
 	height: 5rem;
@@ -531,9 +577,9 @@
 	}
 }
 
-/* One UI 탭: 한 덩어리 구간 선택 막대. 링크·칩과 달리 테두리 없는
+/* iOS 세그먼트 컨트롤: 한 덩어리 구간 선택 막대. 링크·칩과 달리 테두리 없는
    옅은 배경 위에 선택된 탭만 브랜드 컬러 알약으로 표시합니다.
-   터치 영역 최소 48dp, 모바일에서는 두 줄로 나눕니다. */
+   터치 영역 최소 44pt, 모바일에서는 두 줄로 나눕니다. */
 .admin_tabs {
 	display: flex;
 	flex-wrap: wrap;
@@ -566,24 +612,18 @@
 .admin_tabs [aria-selected="true"] { background: var(--qr_theme_strong); color: var(--pure_white); }
 [data-admin-group][hidden] { display: none; }
 
-/* 도장·계절 띠·앱 아이콘·국기 */
+/* 도장·앱 아이콘·국기 */
 .stamp_head { display: flex; align-items: center; gap: 1rem; }
 .stamp_preview { display: inline-flex; flex: none; width: 3.5rem; height: 3.5rem; align-items: center; justify-content: center; }
 .stamp_preview_image { width: 3.5rem; height: 3.5rem; object-fit: contain; border-radius: 50%; }
 .event_stamp_field { margin: 0.5rem 0; }
 .event_stamp_field select { width: 100%; min-height: 2.75rem; }
-.season_band_preview { position: relative; overflow: hidden; min-height: 7rem; border-radius: var(--qr_card_radius); display: flex; align-items: center; padding: 1.25rem; }
-.season_band_art, .season_band_art svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.season_band_image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.season_band_text { position: relative; margin: 0; font-size: 1.5rem; font-weight: 700; overflow-wrap: anywhere; }
 .app_icon_preview { display: inline-flex; width: 4.5rem; height: 4.5rem; align-items: center; justify-content: center; flex: none; background: var(--qr_theme_strong); color: var(--pure_white); border: 2px solid var(--placeholder); font-weight: 900; font-size: 1.5rem; }
 .app_icon_rounded { border-radius: 22%; }
 .app_icon_circle { border-radius: 50%; }
 .app_icon_square { border-radius: 0; }
-.flag_item { display: grid; gap: 0.5rem; }
-.flag_preview { width: 3rem; height: 2.25rem; object-fit: cover; border: 2px solid var(--placeholder); }
 @media (forced-colors: active) {
-	.app_icon_preview, .flag_preview, .season_band_preview { border: 2px solid ButtonText; }
+	.app_icon_preview { border: 2px solid ButtonText; }
 }
 
 /* ===== 2026-12-19 출석 관리 레이아웃 리메이크 =====

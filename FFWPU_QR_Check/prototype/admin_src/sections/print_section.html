@@ -1,0 +1,54 @@
+			<section id="print_section" data-admin-group="design" aria-labelledby="print_title">
+				<h2 id="print_title">인쇄</h2>
+				<p class="admin_hint">이름표의 QR에는 출석 토큰만 들어가고 개인정보는 들어가지 않습니다.</p>
+				<form id="print_form" class="admin_card">
+					<fieldset>
+						<legend>인쇄 종류</legend>
+						<div class="choice_list">
+							<label class="choice_item">
+								<input type="radio" name="print_kind" value="name_tag" checked>
+								<span>이름표 (이름·가정·QR)</span>
+							</label>
+							<label class="choice_item">
+								<input type="radio" name="print_kind" value="place_qr">
+								<span>장소 QR (입구에 붙이기)</span>
+							</label>
+						</div>
+					</fieldset>
+					<div class="filter_grid">
+						<div class="field" id="print_target_field">
+							<label for="print_target">대상</label>
+							<select id="print_target">
+								<option value="filtered">지금 명단에 보이는 전체</option>
+								<option value="single">한 명만</option>
+							</select>
+						</div>
+						<div class="field" id="print_visitor_field">
+							<label for="print_visitor">인쇄할 식구</label>
+							<select id="print_visitor"></select>
+						</div>
+						<div class="field" id="print_place_field" hidden>
+							<label for="print_place">장소</label>
+							<select id="print_place"></select>
+						</div>
+						<div class="field" id="print_event_field" hidden>
+							<label for="print_event">행사 (선택)</label>
+							<select id="print_event">
+								<option value="">행사 표시 없음</option>
+							</select>
+						</div>
+						<div class="field">
+							<label for="print_copies">장수 (한 대상당)</label>
+							<input id="print_copies" type="number" min="1" max="50" step="1" value="1" inputmode="numeric" placeholder="예: 1">
+						</div>
+					</div>
+					<div class="inline_button_row">
+						<button type="submit" class="secondary_button">인쇄 미리보기 만들기</button>
+						<button type="button" class="primary_button" id="print_button">인쇄하기</button>
+					</div>
+				</form>
+				<h3>인쇄 미리보기</h3>
+				<div id="print_area" class="print_area" aria-label="인쇄 미리보기 영역">
+					<p class="admin_hint">아직 만든 미리보기가 없습니다. 종류와 대상을 고른 뒤 「인쇄 미리보기 만들기」를 눌러 주세요.</p>
+				</div>
+			</section>

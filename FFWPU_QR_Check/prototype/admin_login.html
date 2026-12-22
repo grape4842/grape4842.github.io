@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko">
+	<head>
+		<meta charset="utf-8">
+		<!-- 보안 정책(CSP): eval·인라인 스크립트·외부 스크립트를 막고, 필요한 출처(서버 API, Google 로그인, 글꼴 CDN)만 허용합니다.
+		     출처를 추가하면 모든 화면에서 같이 바꿔야 합니다. -->
+		<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://accounts.google.com/gsi/style; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob: https://grape4842.github.io https://*.googleusercontent.com; connect-src 'self' https://ffwpu-qr-check-api.grape4842.workers.dev wss://ffwpu-qr-check-api.grape4842.workers.dev https://accounts.google.com/gsi/ https://challenges.cloudflare.com; frame-src https://accounts.google.com/gsi/ https://challenges.cloudflare.com; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<!-- 삼성 인터넷·Chrome 강제 다크: 이 화면은 밝은·어두운 모양을 직접 지원하므로 브라우저가 색을 뒤집지 않게 알립니다. -->
+		<meta name="color-scheme" content="light dark">
+		<!-- 관리자·현장 화면은 검색엔진에 나오지 않게 합니다. -->
+		<meta name="robots" content="noindex, nofollow">
+		<!-- iOS: 홈 화면에 추가하면 앱처럼 전체 화면으로 열립니다. -->
+		<meta name="apple-mobile-web-app-capable" content="yes">
+		<meta name="mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-title" content="QR 출석">
+		<meta name="apple-mobile-web-app-status-bar-style" content="default">
+		<meta name="format-detection" content="telephone=no">
+		<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+		<meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)">
+		<link rel="icon" type="image/png" sizes="32x32" href="img/favicon_32.png">
+		<link rel="icon" type="image/png" sizes="192x192" href="img/favicon_192.png">
+		<link rel="apple-touch-icon" href="img/apple_touch_icon.png">
+		<title>관리자 로그인 · QR 출석 시제품</title>
+		<meta name="description" content="교회장님·간사님·현장 봉사자가 관리자 화면에 들어갑니다.">
+		<meta property="og:image" content="https://grape4842.github.io/FFWPU_QR_Check/prototype/img/og_church.jpg">
+		<meta property="og:image:width" content="1200">
+		<meta property="og:image:height" content="630">
+		<meta property="og:image:alt" content="하늘부모님성회 세계평화통일가정연합 천원궁 천승대교회. 연두표어: 창조주 하늘부모님을 실체로 모시고 사는 천일국 13년, 전 세계 축복가정들은 참부모님과 하나된 선민으로서 책임을 다하는 천일국의 참자녀가 되자!">
+		<meta name="twitter:card" content="summary_large_image">
+		<link rel="stylesheet" href="../../root/font.css">
+		<link rel="stylesheet" href="../../root/root.css">
+		<link rel="stylesheet" href="css/common.css">
+		<link rel="stylesheet" href="css/pages.css">
+		<link rel="stylesheet" href="css/admin.css">
+			<link rel="stylesheet" href="css/controls-ios.css">
+		<link rel="stylesheet" href="css/apple.css">
+		<link rel="stylesheet" href="css/components.css">
+	</head>
+	<body data-current-page="admin_login" data-app="start">
+	<noscript><p>이 서비스는 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 허용해 주세요.</p></noscript>
+		<div data-include="header"></div>
+		<main id="main" class="content_width app_main" tabindex="-1">
+			<h1>관리자 로그인</h1>
+			<p class="lead">교회장님·간사님·현장 봉사자용 화면입니다. 식구님은 로그인하지 않아도 됩니다.</p>
+			<p class="status_line" role="status" id="login_status" data-status></p>
+
+			<section class="admin_card login_card" aria-labelledby="login_methods_title" id="login_methods">
+				<h2 id="login_methods_title">로그인 방법 고르기</h2>
+				<p class="admin_hint" id="login_loading">로그인 방법을 불러오는 중입니다…</p>
+
+				<div class="login_method" id="login_google" hidden>
+					<h3>Google 계정</h3>
+					<div class="google_button_slot" id="google_button_slot"></div>
+				</div>
+
+				<div class="login_method" id="login_passkey" hidden>
+					<h3>패스키 (Face ID·지문)</h3>
+					<p class="admin_hint">비밀번호 없이 휴대폰 잠금 해제로 들어갑니다. 먼저 「내 로그인 방법」에서 등록해 두어야 합니다.</p>
+					<div class="button_row flat_button_row"><button type="button" class="primary_button" id="passkey_login_button">패스키로 로그인</button></div>
+				</div>
+
+				<form class="login_method" id="login_password" hidden novalidate>
+					<h3>이메일·비밀번호</h3>
+					<div class="field">
+						<label for="login_email">이메일</label>
+						<input type="email" id="login_email" name="email" autocomplete="username" required inputmode="email" spellcheck="false" autocapitalize="off">
+					</div>
+					<div class="field">
+						<label for="login_password_input">비밀번호</label>
+						<input type="password" id="login_password_input" name="password" autocomplete="current-password" required>
+					</div>
+					<div id="login_human_check"></div>
+					<div class="button_row flat_button_row"><button type="submit" class="primary_button">로그인</button></div>
+				</form>
+			</section>
+
+			<details class="admin_card login_invite">
+				<summary>일회용 코드로 처음 들어오기</summary>
+				<p class="admin_hint">새로 등록된 관리자나 인수인계를 받은 분은 교회장님께 받은 일회용 코드로 처음 한 번 들어와, 쓰실 로그인 방법을 등록합니다. 코드는 3일 동안 한 번만 쓸 수 있습니다.</p>
+				<form id="invite_form" novalidate>
+					<div class="field">
+						<label for="invite_email">이메일</label>
+						<input type="email" id="invite_email" autocomplete="username" required inputmode="email" spellcheck="false" autocapitalize="off">
+					</div>
+					<div class="field">
+						<label for="invite_code">일회용 코드 (10자리)</label>
+						<input type="text" id="invite_code" autocomplete="one-time-code" required autocapitalize="characters" spellcheck="false" maxlength="16" aria-describedby="invite_code_hint">
+						<p class="admin_hint" id="invite_code_hint">영문 대문자와 숫자입니다. 띄어쓰기는 넣지 않아도 됩니다.</p>
+					</div>
+					<div id="invite_human_check"></div>
+					<div class="button_row flat_button_row"><button type="submit" class="secondary_button">코드로 들어오기</button></div>
+				</form>
+			</details>
+
+			<section class="admin_card" aria-labelledby="demo_login_title">
+				<h2 id="demo_login_title">시연으로 둘러보기</h2>
+				<p class="admin_hint">로그인 없이 시연 데이터로 관리자 화면을 둘러봅니다. 실제 식구 정보는 보이지 않습니다.</p>
+				<div class="button_row flat_button_row"><button type="button" class="secondary_button" id="demo_login_button">시연으로 둘러보기</button></div>
+			</section>
+
+			<p class="admin_hint login_notice">개인정보 보호를 위해 사용하지 않으면 자동으로 로그아웃합니다. 기본 1시간이고, 계정마다 30분부터 5시간까지 정할 수 있습니다(5분 전에 알려 드리고, 화면 위 「로그인 연장」으로 늘릴 수 있습니다). 로그인은 이 탭에만 남고, 탭이나 브라우저를 닫으면 로그아웃됩니다.</p>
+		</main>
+		<div data-include="footer"></div>
+
+		<script src="js/config.js"></script>
+		<script src="js/admin_session.js"></script>
+		<script src="js/include.js"></script>
+		<script src="js/common.js"></script>
+		<script src="js/human_check.js"></script>
+		<script src="js/admin_login.js"></script>
+	</body>
+</html>

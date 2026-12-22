@@ -2,19 +2,39 @@
 <html lang="ko">
 	<head>
 		<meta charset="utf-8">
+		<!-- 보안 정책(CSP): eval·인라인 스크립트·외부 스크립트를 막고, 필요한 출처(서버 API, Google 로그인, 글꼴 CDN)만 허용합니다.
+		     출처를 추가하면 모든 화면에서 같이 바꿔야 합니다. -->
+		<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://accounts.google.com/gsi/style; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob: https://grape4842.github.io https://*.googleusercontent.com; connect-src 'self' https://ffwpu-qr-check-api.grape4842.workers.dev wss://ffwpu-qr-check-api.grape4842.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<!-- 삼성 인터넷·Chrome 강제 다크: 이 화면은 밝은·어두운 모양을 직접 지원하므로 브라우저가 색을 뒤집지 않게 알립니다. -->
+		<meta name="color-scheme" content="light dark">
+		<!-- iOS: 홈 화면에 추가하면 앱처럼 전체 화면으로 열립니다. -->
+		<meta name="apple-mobile-web-app-capable" content="yes">
+		<meta name="mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-title" content="QR 출석">
+		<meta name="apple-mobile-web-app-status-bar-style" content="default">
+		<meta name="format-detection" content="telephone=no">
+		<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+		<meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)">
 		<title>설정 · QR 출석 시제품</title>
 		<meta name="description" content="QR 출석 웹 시제품">
-		<!-- 사이트 공통 파일(저장소 root/ 폴더, 수정 금지): colors.css → font.css → root.css → 이 앱 CSS.
+		<meta property="og:image" content="https://grape4842.github.io/FFWPU_QR_Check/prototype/img/og_church.jpg">
+		<meta property="og:image:width" content="1200">
+		<meta property="og:image:height" content="630">
+		<meta property="og:image:alt" content="하늘부모님성회 세계평화통일가정연합 천원궁 천승대교회. 연두표어: 창조주 하늘부모님을 실체로 모시고 사는 천일국 13년, 전 세계 축복가정들은 참부모님과 하나된 선민으로서 책임을 다하는 천일국의 참자녀가 되자!">
+		<meta name="twitter:card" content="summary_large_image">
+		<link rel="icon" type="image/png" sizes="32x32" href="img/favicon_32.png">
+		<link rel="icon" type="image/png" sizes="192x192" href="img/favicon_192.png">
+		<link rel="apple-touch-icon" href="img/apple_touch_icon.png">
+		<!-- 사이트 공통 파일(저장소 root/ 폴더, 수정 금지): font.css → root.css → 이 앱 CSS(색은 css/apple.css).
 		     배치 위치 FFWPU_QR_Check/prototype/ 기준 상대 경로입니다. -->
-		<link rel="stylesheet" href="../../root/colors.css">
 		<link rel="stylesheet" href="../../root/font.css">
 		<link rel="stylesheet" href="../../root/root.css">
 		<link rel="stylesheet" href="css/common.css">
 		<link rel="stylesheet" href="css/pages.css">
-		<link rel="stylesheet" href="css/material.css">
-			<link rel="stylesheet" href="css/controls-one-ui.css">
+			<link rel="stylesheet" href="css/controls-ios.css">
 		<link rel="stylesheet" href="css/apple.css">
+		<link rel="stylesheet" href="css/components.css">
 	</head>
 	<body data-current-page="settings">
 	<noscript><p>이 서비스는 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 허용해 주세요.</p></noscript>
@@ -22,68 +42,236 @@
 		<div data-include="header"></div>
 		<main id="main" class="content_width app_main" tabindex="-1">
 			<h1 data-i18n="menu_settings">설정</h1>
-			<p class="lead" data-i18n="settings_lead">바꿀 항목을 눌러 주세요.</p>
-			<!-- 앱 설정 방식: 목록에서 항목을 누르면 항목별 페이지로 이동해 바꿉니다. -->
+			<!-- 앱 설정 방식: iOS 설정 앱처럼 묶음으로 나누고, 항목을 누르면 항목별 페이지로 이동합니다.
+			     앱마다 필요한 묶음만 보입니다(js/include.js 의 data-app-only).
+			     맨 위 계정 카드 → 개인정보 설정 한 화면(식구님 account.html / 관리자 admin_security.html)
+			     식구님: 계정 · 화면 · QR·출석 · 도움말 / 관리자: 계정 · 화면 · 교회 운영 · 도움말 / 스캐너: 화면 · 스캐너 · 도움말 -->
 			<nav aria-label="설정 항목" data-i18n-aria="settings_list_label">
-				<ul class="settings_list">
+				<!-- 계정 카드(iOS 설정 맨 위 Apple 계정 줄과 같은 자리): 개인정보가 담긴 설정은 모두 이 한 화면 안에 있습니다. -->
+				<ul class="settings_list account_entry" data-app-only="member">
+					<li>
+						<a class="settings_item account_item" href="account.html">
+							<span class="account_avatar" aria-hidden="true" data-settings-value="member_initial"></span>
+							<span class="settings_item_text">
+								<span class="settings_item_name account_name" data-settings-value="member_name"></span>
+								<span class="visually_hidden" data-i18n="account_title">내 정보·보안</span>
+								<span class="account_hint" data-i18n="account_open_hint">이름·소속·생체인증·가족·삭제 요청</span>
+							</span>
+							<svg class="ios_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
+						</a>
+					</li>
+				</ul>
+				<ul class="settings_list account_entry" data-app-only="admin">
+					<li>
+						<a class="settings_item account_item" href="admin_security.html">
+							<span class="account_avatar" aria-hidden="true" data-settings-value="admin_initial"></span>
+							<span class="settings_item_text">
+								<span class="settings_item_name account_name" data-settings-value="admin_name"></span>
+								<span class="account_hint">이름·로그인 방법</span>
+							</span>
+							<svg class="ios_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
+						</a>
+					</li>
+				</ul>
+				<h2 class="settings_group_title" id="settings_group_display" data-i18n="settings_group_display">화면</h2>
+				<ul class="settings_list" aria-labelledby="settings_group_display">
 					<li>
 						<a class="settings_item" href="settings_language.html">
-							<span class="settings_item_icon"><svg class="material_symbol" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><circle cx="480" cy="-480" r="330" fill="none" stroke="currentColor" stroke-width="80"/><ellipse cx="480" cy="-480" rx="165" ry="330" fill="none" stroke="currentColor" stroke-width="80"/><path d="M150-480h660" fill="none" stroke="currentColor" stroke-width="80"/></svg></span>
+							<span class="settings_item_icon"><svg class="ios_symbol" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><circle cx="480" cy="-480" r="330" fill="none" stroke="currentColor" stroke-width="80"/><ellipse cx="480" cy="-480" rx="165" ry="330" fill="none" stroke="currentColor" stroke-width="80"/><path d="M150-480h660" fill="none" stroke="currentColor" stroke-width="80"/></svg></span>
 							<span class="settings_item_text">
 								<span class="settings_item_name" data-i18n="settings_language">언어</span>
 								<span class="settings_item_value" data-settings-value="language"></span>
 							</span>
-							<svg class="material_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
+							<svg class="ios_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
 						</a>
 					</li>
 					<li>
 						<a class="settings_item" href="settings_font_size.html">
-							<span class="settings_item_icon"><svg class="material_symbol" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M80-800h460v120H380v500H240v-500H80Z"/><path d="M590-580h310v100H800v300H700v-300H590Z"/></svg></span>
+							<span class="settings_item_icon"><svg class="ios_symbol" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><g transform="translate(-10 10)"><path d="M80-800h460v120H380v500H240v-500H80Z"/><path d="M590-580h310v100H800v300H700v-300H590Z"/></g></svg></span>
 							<span class="settings_item_text">
 								<span class="settings_item_name" data-i18n="settings_font">글자 크기</span>
 								<span class="settings_item_value" data-settings-value="font_size"></span>
 							</span>
-							<svg class="material_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
+							<svg class="ios_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
 						</a>
 					</li>
 					<li>
 						<a class="settings_item" href="settings_font_family.html">
-							<span class="settings_item_icon"><svg class="material_symbol" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M340-160q-25 0-42.5-17.5T280-220V-680H140q-25 0-42.5-17.5T80-740t17.5-42.5T140-800h400q25 0 42.5 17.5T600-740t-17.5 42.5T540-680H400v460q0 25-17.5 42.5T340-160Zm360 0q-25 0-42.5-17.5T640-220V-480h-60q-25 0-42.5-17.5T520-540t17.5-42.5T580-600h240q25 0 42.5 17.5T880-540t-17.5 42.5T820-480H760v260q0 25-17.5 42.5T700-160Z"/></svg></span>
+							<span class="settings_item_icon"><svg class="ios_symbol" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M340-160q-25 0-42.5-17.5T280-220V-680H140q-25 0-42.5-17.5T80-740t17.5-42.5T140-800h400q25 0 42.5 17.5T600-740t-17.5 42.5T540-680H400v460q0 25-17.5 42.5T340-160Zm360 0q-25 0-42.5-17.5T640-220V-480h-60q-25 0-42.5-17.5T520-540t17.5-42.5T580-600h240q25 0 42.5 17.5T880-540t-17.5 42.5T820-480H760v260q0 25-17.5 42.5T700-160Z"/></svg></span>
 							<span class="settings_item_text">
 								<span class="settings_item_name" data-i18n="settings_font_family">글꼴</span>
 								<span class="settings_item_value" data-settings-value="font_family"></span>
 							</span>
-							<svg class="material_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
+							<svg class="ios_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
 						</a>
 					</li>
 					<li>
 						<a class="settings_item" href="settings_theme.html">
-							<span class="settings_item_icon"><svg class="material_symbol" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><circle cx="480" cy="-480" r="330" fill="none" stroke="currentColor" stroke-width="80"/><path d="M480-810a330 330 0 0 1 0 660Z"/></svg></span>
+							<span class="settings_item_icon"><svg class="ios_symbol" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><circle cx="480" cy="-480" r="330" fill="none" stroke="currentColor" stroke-width="80"/><path d="M480-810a330 330 0 0 1 0 660Z"/></svg></span>
 							<span class="settings_item_text">
 								<span class="settings_item_name" data-i18n="settings_mode">화면 모드</span>
 								<span class="settings_item_value" data-settings-value="theme"></span>
 							</span>
-							<svg class="material_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
+							<svg class="ios_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
 						</a>
 					</li>
 					<li>
-						<a class="settings_item" href="settings_access.html">
-							<span class="settings_item_icon"><svg class="material_symbol" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M367-527q-47-47-47-113t47-113q47-47 113-47t113 47q47 47 47 113t-47 113q-47 47-113 47t-113-47ZM160-240v-32q0-34 17.5-62.5T224-378q62-31 126-46.5T480-440q66 0 130 15.5T736-378q29 15 46.5 43.5T800-272v32q0 33-23.5 56.5T720-160H240q-33 0-56.5-23.5T160-240Z"/></svg></span>
+						<a class="settings_item" href="settings_theme_color.html">
+							<span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2-1.5h2a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/></svg></span>
 							<span class="settings_item_text">
-								<span class="settings_item_name" data-i18n="settings_access">편의 설정</span>
+								<span class="settings_item_name" data-i18n="settings_theme_color">테마 색</span>
+								<span class="settings_item_value" data-settings-value="theme_color"></span>
+							</span>
+							<svg class="ios_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
+						</a>
+					</li>
+				</ul>
+				<h2 class="settings_group_title" id="settings_group_admin_church" data-app-only="admin">교회 운영</h2>
+				<ul class="settings_list" aria-labelledby="settings_group_admin_church" data-app-only="admin">
+					<li>
+						<a class="settings_item" href="admin_branding.html">
+							<span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2-1.5h2a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/></svg></span>
+							<span class="settings_item_text">
+								<span class="settings_item_name">로고·테마 색</span>
+							</span>
+							<svg class="ios_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
+						</a>
+					</li>
+					<li>
+						<a class="settings_item" href="admin_operation.html">
+							<span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></span>
+							<span class="settings_item_text">
+								<span class="settings_item_name">운영 설정</span>
+							</span>
+							<svg class="ios_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
+						</a>
+					</li>
+					<li>
+						<a class="settings_item" href="admin_masking.html">
+							<span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg></span>
+							<span class="settings_item_text">
+								<span class="settings_item_name">개인정보 가리기</span>
+							</span>
+							<svg class="ios_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
+						</a>
+					</li>
+					<li>
+						<a class="settings_item" href="admin_accounts.html">
+							<span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.3-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M15.5 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.8.8 3 2.5 3.5 5.2"/></svg></span>
+							<span class="settings_item_text">
+								<span class="settings_item_name">관리자 계정 관리</span>
+							</span>
+							<svg class="ios_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
+						</a>
+					</li>
+					<li>
+						<a class="settings_item" href="admin_audit.html">
+							<span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span>
+							<span class="settings_item_text">
+								<span class="settings_item_name">감사 로그</span>
+							</span>
+							<svg class="ios_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
+						</a>
+					</li>
+				</ul>
+				<h2 class="settings_group_title" id="settings_group_scanner" data-app-only="scanner">스캐너</h2>
+				<ul class="settings_list" aria-labelledby="settings_group_scanner" data-app-only="scanner">
+					<li>
+						<a class="settings_item" href="scanner_auth.html">
+							<span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+							<span class="settings_item_text">
+								<span class="settings_item_name" data-i18n="sc_admin_auth">관리자 인증</span>
+							</span>
+							<svg class="ios_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
+						</a>
+					</li>
+					<li>
+						<a class="settings_item" href="scanner_manual.html">
+							<span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></svg></span>
+							<span class="settings_item_text">
+								<span class="settings_item_name" data-i18n="sc_manual_entry">코드 직접 입력</span>
+							</span>
+							<svg class="ios_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
+						</a>
+					</li>
+					<li>
+						<a class="settings_item" href="scanner_queue.html">
+							<span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h10"/><path d="M18 15v6M15 18h6"/></svg></span>
+							<span class="settings_item_text">
+								<span class="settings_item_name" data-i18n="sc_offline_queue">오프라인 대기열</span>
+							</span>
+							<svg class="ios_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
+						</a>
+					</li>
+				</ul>
+				<h2 class="settings_group_title" id="settings_group_attend" data-i18n="settings_group_attend" data-app-only="member">QR·출석</h2>
+				<ul class="settings_list" aria-labelledby="settings_group_attend" data-app-only="member">
+					<li>
+						<a class="settings_item" href="settings_access.html">
+							<span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M10 7h4v4h-4zM3.5 9v6M20.5 9v6"/></svg></span>
+							<span class="settings_item_text">
+								<span class="settings_item_name" data-i18n="settings_access">QR 보기·진동</span>
 								<span class="settings_item_value" data-settings-value="access"></span>
 							</span>
-							<svg class="material_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
+							<svg class="ios_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
+						</a>
+					</li>
+					<li data-app-only="member">
+						<a class="settings_item" href="place_checkin.html">
+							<span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3"/></svg></span>
+							<span class="settings_item_text">
+								<span class="settings_item_name" data-i18n="place_checkin_open">장소 QR로 출석</span>
+							</span>
+							<svg class="ios_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
+						</a>
+					</li>
+				</ul>
+				<h2 class="settings_group_title" id="settings_group_help" data-i18n="settings_group_help">도움말·개인정보</h2>
+				<ul class="settings_list" aria-labelledby="settings_group_help">
+					<li data-app-only="member">
+						<a class="settings_item" href="guide.html">
+							<span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span>
+							<span class="settings_item_text">
+								<span class="settings_item_name" data-i18n="guide_open">이용 안내</span>
+							</span>
+							<svg class="ios_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
+						</a>
+					</li>
+					<li>
+						<a class="settings_item" href="privacy.html">
+							<span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
+							<span class="settings_item_text">
+								<span class="settings_item_name" data-i18n="settings_privacy">개인정보 처리방침</span>
+							</span>
+							<svg class="ios_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
 						</a>
 					</li>
 				</ul>
 			</nav>
+			<!-- 시연 메뉴: 실제 앱에는 없습니다. 위쪽 "개발용" 띠 대신 여기서 화면을 바꿉니다. -->
+			<section class="welcome_demo" aria-labelledby="demo_menu_title">
+				<h2 id="demo_menu_title">시연 메뉴</h2>
+				<p class="demo_badge" role="status">QR 출석 시제품 · 데모 데이터</p>
+				<ul class="settings_list">
+					<li>
+						<a class="settings_item" href="demo.html">
+							<span class="settings_item_text">
+								<span class="settings_item_name">시연 안내·화면 바꾸기</span>
+							</span>
+							<svg class="ios_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
+						</a>
+					</li>
+				</ul>
+			</section>
 		</main>
 		<!-- 공통 푸터 자리: 실제 마크업은 js/include.js 한 곳에 있습니다. -->
 		<div data-include="footer"></div>
 		<script src="js/config.js"></script>
+		<script src="js/admin_session.js"></script>
 		<script src="js/include.js"></script>
 		<script src="js/common.js"></script>
+		<script src="js/scanner_i18n.js"></script>
+		<script src="js/store.js"></script>
 		<script src="js/settings.js"></script>
 	</body>
 </html>

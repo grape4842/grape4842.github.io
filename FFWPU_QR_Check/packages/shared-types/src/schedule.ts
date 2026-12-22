@@ -1,7 +1,9 @@
 /**
  * 반복 행사 일정과 장소 QR.
- * - 일정: "매주 일요일 11:00~12:30 = 주일예배 / 3층 대성전"
+ * - 일정: "매주 일요일 10:00~11:30 = 대예배 / 3층 대성전"
  * - 출석 인정 시간: 시작 open_before_minutes 전부터 끝난 뒤 close_after_minutes까지
+ * - 끝 시각이 시작보다 이르면 자정을 넘는 일정이다 (예: "월~금 22:00~01:00 = 천심원 특별철야정성").
+ *   새벽 0~1시는 전날 시작한 회차에 속한다.
  * - 장소 QR 값: "place:<token>" 또는 1분마다 바뀌는 "place:<token>:<분 코드>"
  * 시간 계산은 기기의 현지 시각 기준이다.
  */
@@ -73,10 +75,15 @@ export interface schedule_window {
   closes_at: Date;
 }
 
-/** 그날(date의 현지 날짜) 이 일정의 시간 범위 */
+/** 끝 시각이 시작 시각보다 이르면 자정을 넘는 일정 (예: 22:00~01:00) */
+export function schedule_crosses_midnight(schedule: Pick<event_schedule, "start_time" | "end_time">): boolean {
+  return parse_time(schedule.end_time) < parse_time(schedule.start_time);
+}
+
+/** 그날(date의 현지 날짜)에 시작하는 회차의 시간 범위. 자정을 넘는 일정은 끝이 다음 날이다. */
 export function get_schedule_window(schedule: event_schedule, date: Date): schedule_window {
   const start = parse_time(schedule.start_time);
-  const end = Math.max(start, parse_time(schedule.end_time));
+  const end = parse_time(schedule.end_time) + (schedule_crosses_midnight(schedule) ? 24 * 60 : 0);
   const starts_at = at_minutes(date, start);
   const ends_at = at_minutes(date, end);
   return {
@@ -87,10 +94,26 @@ export function get_schedule_window(schedule: event_schedule, date: Date): sched
   };
 }
 
+/**
+ * 지금 출석을 받는 회차가 시작한 날짜(0시). 없으면 null.
+ * 오늘 시작한 회차, 어제 시작해 자정을 넘은 회차, 내일 0시대에 시작하는데 여유 시간이 오늘 밤으로 당겨진 회차를 본다.
+ * 회차 키(build_occurrence_key)는 이 날짜로 만든다.
+ */
+export function find_open_occurrence_date(schedule: event_schedule, now: Date): Date | null {
+  if (!schedule.active) return null;
+  for (const days_ago of [0, 1, -1]) {
+    const day = new Date(now);
+    day.setHours(0, 0, 0, 0);
+    day.setDate(day.getDate() - days_ago);
+    if (!schedule.weekdays.includes(day.getDay())) continue;
+    const window = get_schedule_window(schedule, day);
+    if (now >= window.opens_at && now <= window.closes_at) return day;
+  }
+  return null;
+}
+
 export function is_schedule_open(schedule: event_schedule, now: Date): boolean {
-  if (!schedule.active || !schedule.weekdays.includes(now.getDay())) return false;
-  const window = get_schedule_window(schedule, now);
-  return now >= window.opens_at && now <= window.closes_at;
+  return find_open_occurrence_date(schedule, now) !== null;
 }
 
 /** 지금 출석을 받는 일정 (place_id를 주면 그 장소만), 시작 시각 순 */
@@ -116,7 +139,8 @@ export function build_occurrence_key(schedule_id: uuid, date: Date): string {
 
 export function describe_schedule(schedule: event_schedule): string {
   const days = [...schedule.weekdays].sort().map((d) => WEEKDAY_LABELS[d] ?? "").join("·");
-  return `매주 ${days}요일 ${schedule.start_time}~${schedule.end_time}`;
+  const end = schedule_crosses_midnight(schedule) ? `다음 날 ${schedule.end_time}` : schedule.end_time;
+  return `매주 ${days}요일 ${schedule.start_time}~${end}`;
 }
 
 /* ---------------- 장소 QR ---------------- */

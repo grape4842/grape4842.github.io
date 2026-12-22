@@ -1,0 +1,27 @@
+@charset "utf-8";
+/* ==========================================================================
+   언어 고르기의 국기 컴포넌트
+   마크업(settings_language.html):
+     <label class="settings_option"><span class="settings_option_label"><img class="flag_icon" …><span lang="ko">한국어</span></span><input type="radio"></label>
+   - 흰 바탕을 깔지 않습니다: 국기 그림 자체에 바탕이 있어 따로 칠할 필요가 없고, 다크 모드에서 흰 네모가 튀어 보였습니다.
+     대신 가는 구분선(헤어라인)만 둘러, 흰 부분이 많은 국기(한국·일본)도 라이트 모드 바탕에서 경계가 보이게 합니다.
+   - 국기와 글자 사이: iOS 설정 목록의 아이콘-글자 간격처럼 1rem(16pt).
+     (예전에는 apple.css가 이 줄을 display:block으로 바꿔 간격이 0이 되어 붙어 보였습니다.)
+   ========================================================================== */
+body .settings_option_label:has(> .flag_icon) {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+}
+body .flag_icon {
+	flex: none;
+	width: 2rem;
+	height: 1.5rem;
+	object-fit: cover;
+	border-radius: 0.25rem;
+	background: transparent;
+	box-shadow: 0 0 0 1px var(--apple_separator);  /* 국기 크기를 바꾸지 않는 헤어라인 */
+}
+@media (forced-colors: active) {
+	body .flag_icon { outline: 1px solid CanvasText; }
+}

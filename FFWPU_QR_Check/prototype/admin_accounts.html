@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko">
+	<head>
+		<meta charset="utf-8">
+		<!-- 보안 정책(CSP): eval·인라인 스크립트·외부 스크립트를 막고, 필요한 출처(서버 API, Google 로그인, 글꼴 CDN)만 허용합니다.
+		     출처를 추가하면 모든 화면에서 같이 바꿔야 합니다. -->
+		<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://accounts.google.com/gsi/style; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob: https://grape4842.github.io https://*.googleusercontent.com; connect-src 'self' https://ffwpu-qr-check-api.grape4842.workers.dev wss://ffwpu-qr-check-api.grape4842.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<!-- 삼성 인터넷·Chrome 강제 다크: 이 화면은 밝은·어두운 모양을 직접 지원하므로 브라우저가 색을 뒤집지 않게 알립니다. -->
+		<meta name="color-scheme" content="light dark">
+		<!-- 관리자·현장 화면은 검색엔진에 나오지 않게 합니다. -->
+		<meta name="robots" content="noindex, nofollow">
+		<!-- iOS: 홈 화면에 추가하면 앱처럼 전체 화면으로 열립니다. -->
+		<meta name="apple-mobile-web-app-capable" content="yes">
+		<meta name="mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-title" content="QR 출석">
+		<meta name="apple-mobile-web-app-status-bar-style" content="default">
+		<meta name="format-detection" content="telephone=no">
+		<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+		<meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)">
+		<link rel="icon" type="image/png" sizes="32x32" href="img/favicon_32.png">
+		<link rel="icon" type="image/png" sizes="192x192" href="img/favicon_192.png">
+		<link rel="apple-touch-icon" href="img/apple_touch_icon.png">
+		<title>관리자 계정 · QR 출석 시제품</title>
+		<meta name="description" content="관리자 계정을 추가하고 역할과 로그인 방식을 정합니다.">
+		<meta property="og:image" content="https://grape4842.github.io/FFWPU_QR_Check/prototype/img/og_church.jpg">
+		<meta property="og:image:width" content="1200">
+		<meta property="og:image:height" content="630">
+		<meta property="og:image:alt" content="하늘부모님성회 세계평화통일가정연합 천원궁 천승대교회. 연두표어: 창조주 하늘부모님을 실체로 모시고 사는 천일국 13년, 전 세계 축복가정들은 참부모님과 하나된 선민으로서 책임을 다하는 천일국의 참자녀가 되자!">
+		<meta name="twitter:card" content="summary_large_image">
+		<link rel="stylesheet" href="../../root/font.css">
+		<link rel="stylesheet" href="../../root/root.css">
+		<link rel="stylesheet" href="css/common.css">
+		<link rel="stylesheet" href="css/pages.css">
+		<link rel="stylesheet" href="css/admin.css">
+			<link rel="stylesheet" href="css/controls-ios.css">
+		<link rel="stylesheet" href="css/apple.css">
+		<link rel="stylesheet" href="css/components.css">
+	</head>
+	<body data-current-page="admin" data-app="admin">
+	<noscript><p>이 서비스는 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 허용해 주세요.</p></noscript>
+		<div data-include="header"></div>
+		<main id="main" class="content_width app_main" tabindex="-1">
+			<p class="settings_back_row">
+				<a class="settings_back" href="admin.html"><svg class="ios_symbol" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M590-190 310-480l280-290 75 75-215 215 215 215Z"/></svg><span>출석 관리</span></a>
+			</p>
+			<h1>관리자 계정</h1>
+			<p class="lead">교회장님(소유자)만 볼 수 있습니다. 간사님이 바뀌면 여기서 새 계정을 만들고, 그만두시는 분의 계정은 멈춥니다.</p>
+			<p class="status_line" role="status" id="accounts_status" data-status></p>
+
+			<section class="admin_card" aria-labelledby="methods_title">
+				<h2 id="methods_title">이 교회의 로그인 방식</h2>
+				<form id="methods_form" novalidate>
+					<fieldset>
+						<legend>쓸 방식을 모두 고르세요 (한 가지 이상)</legend>
+						<label class="choice_item"><input type="checkbox" name="login_method" value="password"> <span class="choice_text">이메일·비밀번호 <span class="admin_hint">따로 준비할 것이 없습니다. 비밀번호를 잊으면 로그인 초기화로 다시 정합니다.</span></span></label>
+						<label class="choice_item"><input type="checkbox" name="login_method" value="passkey"> <span class="choice_text">패스키 (Face ID·지문) <span class="admin_hint">가장 안전합니다. 기기마다 한 번 등록합니다.</span></span></label>
+						<label class="choice_item"><input type="checkbox" name="login_method" value="google" id="method_google"> <span class="choice_text">Google 계정 <span class="admin_hint" id="google_method_hint">교회 공용 Google 계정을 쓰면 인수인계 때 계정만 넘기면 됩니다.</span></span></label>
+					</fieldset>
+					<div class="button_row flat_button_row"><button type="submit" class="primary_button">로그인 방식 저장</button></div>
+				</form>
+			</section>
+
+			<section class="admin_card" aria-labelledby="accounts_title">
+				<h2 id="accounts_title">계정 목록</h2>
+				<ul class="admin_list account_list" id="account_list"></ul>
+			</section>
+
+			<section class="admin_card" aria-labelledby="add_account_title">
+				<h2 id="add_account_title">계정 추가</h2>
+				<form id="add_account_form" novalidate>
+					<div class="field">
+						<label for="account_name">이름·직분</label>
+						<input type="text" id="account_name" maxlength="60" autocomplete="off" required placeholder="예: 김간사">
+					</div>
+					<div class="field">
+						<label for="account_email">이메일</label>
+						<input type="email" id="account_email" maxlength="254" autocomplete="off" required inputmode="email" spellcheck="false" autocapitalize="off" aria-describedby="account_email_hint">
+						<p class="admin_hint" id="account_email_hint">Google로 로그인하실 분은 그 Google 계정의 이메일을 적어 주세요.</p>
+					</div>
+					<fieldset>
+						<legend>역할</legend>
+						<label class="choice_item"><input type="radio" name="account_role" value="manager" checked> <span class="choice_text">매니저 (간사님) <span class="admin_hint">명단 보기·수정, 엑셀 받기, 휴지통 복구, QR 재발급</span></span></label>
+						<label class="choice_item"><input type="radio" name="account_role" value="scanner"> <span class="choice_text">스캐너 (현장 봉사자) <span class="admin_hint">QR 스캔과 현장 도구만. 명단은 볼 수 없습니다.</span></span></label>
+						<label class="choice_item"><input type="radio" name="account_role" value="owner"> <span class="choice_text">소유자 (교회장님) <span class="admin_hint">전부, 그리고 계정·로그인 방식 관리</span></span></label>
+					</fieldset>
+					<div class="button_row flat_button_row"><button type="submit" class="primary_button">계정 만들기</button></div>
+				</form>
+			</section>
+
+			<section class="admin_card invite_card" aria-labelledby="invite_title" id="invite_card" hidden tabindex="-1">
+				<h2 id="invite_title">일회용 코드</h2>
+				<p id="invite_for"></p>
+				<p class="invite_code" id="invite_code_text"></p>
+				<p class="admin_hint" id="invite_expires"></p>
+				<div class="button_row flat_button_row"><button type="button" class="secondary_button" id="invite_copy_button">코드 복사</button></div>
+				<p class="admin_hint">이 코드는 다시 볼 수 없습니다. 받는 분께 직접 전해 주세요. 받는 분은 관리자 로그인 화면의 「일회용 코드로 처음 들어오기」에서 이메일과 코드를 넣고, 쓰실 로그인 방법을 등록합니다.</p>
+			</section>
+
+			<details class="admin_card">
+				<summary>인수인계 순서</summary>
+				<ol class="handover_steps">
+					<li>새로 오신 분의 계정을 「계정 추가」로 만들고 일회용 코드를 전해 드립니다.</li>
+					<li>새로 오신 분이 코드로 들어와 비밀번호·패스키·Google 중 하나 이상을 등록합니다.</li>
+					<li>그만두시는 분의 계정은 「멈추기」를 누릅니다. 기록(감사 로그)은 남고 로그인만 막힙니다.</li>
+					<li>교회 공용 Google 계정을 쓰는 교회라면, 계정 비밀번호만 바꿔 넘기면 되고 이 화면에서 할 일은 없습니다.</li>
+					<li>휴대폰을 잃어버렸거나 비밀번호를 잊으셨으면 그 분 계정의 「로그인 초기화」를 누르고 새 코드를 드립니다.</li>
+				</ol>
+			</details>
+
+			<dialog class="admin_dialog" id="account_confirm_dialog" aria-labelledby="account_confirm_title" aria-describedby="account_confirm_text">
+				<h2 id="account_confirm_title">확인</h2>
+				<p id="account_confirm_text"></p>
+				<div class="button_row flat_button_row">
+					<button type="button" class="danger_button" id="account_confirm_ok">계속</button>
+					<button type="button" class="secondary_button" id="account_confirm_cancel">취소</button>
+				</div>
+			</dialog>
+		</main>
+		<div data-include="footer"></div>
+
+		<script src="js/config.js"></script>
+		<script src="js/admin_session.js"></script>
+		<script src="js/include.js"></script>
+		<script src="js/common.js"></script>
+		<script src="js/store.js"></script>
+		<script src="js/admin_accounts.js"></script>
+	</body>
+</html>

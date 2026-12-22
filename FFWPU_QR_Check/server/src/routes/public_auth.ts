@@ -1,4 +1,5 @@
 import {
+  ADMIN_SESSION_MINUTES_DEFAULT,
   authenticate_admin,
   get_primary_org,
   require_org,
@@ -19,7 +20,8 @@ import {
   record_rate_failure,
   sha256_hex,
   timing_safe_equal,
-  verify_password,
+  assert_human,
+  human_check_enabled,
 } from "../security";
 import { ApiError, type Env } from "../types";
 
@@ -71,6 +73,7 @@ export async function handle_public_auth(request: Request, env: Env, path: strin
       throw new ApiError(403, "ALREADY_INITIALIZED", "초기 관리자 설정이 이미 완료되었습니다.");
     }
     const body = await read_json_body(request);
+    await assert_human(request, env, body.turnstile_token, "admin_setup");
     if (env.BOOTSTRAP_SECRET) {
       const provided = request.headers.get("X-Setup-Secret") ?? String(body.setup_secret ?? "");
       if (!timing_safe_equal(provided, env.BOOTSTRAP_SECRET)) {
@@ -93,7 +96,6 @@ export async function handle_public_auth(request: Request, env: Env, path: strin
 
     if (!existing_org) {
       const field_schemas = Array.isArray(body.field_schemas) ? body.field_schemas : [];
-      const seasonal_themes = Array.isArray(body.seasonal_themes) ? body.seasonal_themes : [];
       const stamp_designs = Array.isArray(body.stamp_designs) ? body.stamp_designs : [];
       const welcome_template =
         body.welcome_template && typeof body.welcome_template === "object" ? body.welcome_template : {};
@@ -106,8 +108,8 @@ export async function handle_public_auth(request: Request, env: Env, path: strin
       const accessible_fg_hex = clean_hex(body.accessible_fg_hex, "#ffffff");
 
       await env.DB.prepare(
-        `INSERT INTO organizations (id, name, theme_hex, accessible_bg_hex, accessible_fg_hex, welcome_template_json, field_schemas_json, terminology_json, seasonal_themes_json, stamp_designs_json, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO organizations (id, name, theme_hex, accessible_bg_hex, accessible_fg_hex, welcome_template_json, field_schemas_json, terminology_json, stamp_designs_json, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
         .bind(
           org_id,
@@ -118,7 +120,6 @@ export async function handle_public_auth(request: Request, env: Env, path: strin
           JSON.stringify(welcome_template),
           JSON.stringify(field_schemas),
           JSON.stringify(terminology),
-          JSON.stringify(seasonal_themes),
           JSON.stringify(stamp_designs),
           now,
           now,
@@ -153,57 +154,13 @@ export async function handle_public_auth(request: Request, env: Env, path: strin
       {
         token: session_token,
         expires_at,
-        admin: { id: admin_id, org_id, email, display_name, role: "owner" },
+        admin: { id: admin_id, org_id, email, display_name, role: "owner", session_minutes: ADMIN_SESSION_MINUTES_DEFAULT },
       },
       { status: 201 },
     );
   }
 
-  if (request.method === "POST" && path === "/api/auth/login") {
-    const client_key = await get_client_key(request, env);
-    const body = await read_json_body(request);
-    const email = clean_text(body.email, 254).toLowerCase();
-    const password = typeof body.password === "string" ? body.password : "";
-    const rate_key = `login:${client_key}:${email}`;
-    await assert_rate_limit(env.DB, rate_key, LOGIN_RATE_POLICY);
-
-    const user = await env.DB.prepare(
-      "SELECT id, org_id, email, display_name, role, password_salt, password_hash FROM admin_users WHERE email = ? LIMIT 1",
-    )
-      .bind(email)
-      .first<{
-        id: string;
-        org_id: string;
-        email: string;
-        display_name: string;
-        role: "owner" | "manager" | "scanner";
-        password_salt: string;
-        password_hash: string;
-      }>();
-
-    const valid = user ? await verify_password(password, user.password_salt, user.password_hash) : false;
-    if (!user || !valid) {
-      await record_rate_failure(env.DB, rate_key, LOGIN_RATE_POLICY);
-      throw new ApiError(401, "INVALID_CREDENTIALS", "이메일 또는 비밀번호가 맞지 않습니다.");
-    }
-
-    await clear_rate_limit(env.DB, rate_key);
-    const session_token = random_hex(32);
-    const session_hash = await sha256_hex(session_token);
-    const now = new Date().toISOString();
-    const expires_at = new Date(Date.now() + SESSION_HOURS * 3600_000).toISOString();
-    await env.DB.prepare(
-      "INSERT INTO admin_sessions (token_hash, admin_id, org_id, role, expires_at, created_at, last_seen_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-    )
-      .bind(session_hash, user.id, user.org_id, user.role, expires_at, now, now)
-      .run();
-
-    return Response.json({
-      token: session_token,
-      expires_at,
-      admin: { id: user.id, org_id: user.org_id, email: user.email, display_name: user.display_name, role: user.role },
-    });
-  }
+  // 로그인(/api/auth/login 등)은 routes/admin_auth.ts에서 처리합니다.
 
   if (request.method === "POST" && path === "/api/auth/logout") {
     const token = read_bearer_token(request);
@@ -211,6 +168,19 @@ export async function handle_public_auth(request: Request, env: Env, path: strin
       await env.DB.prepare("DELETE FROM admin_sessions WHERE token_hash = ?").bind(await sha256_hex(token)).run();
     }
     return Response.json({ ok: true });
+  }
+
+  /* 로그인 연장: 인증하면서 마지막 사용 시각이 지금으로 바뀌므로, 계정별 시간만큼 다시 늘어납니다. */
+  if (request.method === "POST" && path === "/api/auth/extend") {
+    const admin = await authenticate_admin(request, env);
+    if (!admin) throw new ApiError(401, "UNAUTHORIZED", "로그인이 필요합니다.");
+    const idle_expires_at = new Date(Date.now() + admin.session_minutes * 60_000).toISOString();
+    return Response.json({ ok: true, session_minutes: admin.session_minutes, idle_expires_at });
+  }
+
+  /* 사람 확인(Turnstile) 공개 키: 서버가 사람 확인을 요구할 때만 값이 있습니다. 화면은 이 값으로 확인 칸을 띄웁니다. */
+  if (request.method === "GET" && path === "/api/auth/human-check") {
+    return Response.json({ site_key: human_check_enabled(env) ? env.TURNSTILE_SITE_KEY : null });
   }
 
   if (request.method === "GET" && path === "/api/auth/me") {
@@ -225,6 +195,7 @@ export async function handle_public_auth(request: Request, env: Env, path: strin
     await assert_rate_limit(env.DB, rate_key, PAIR_RATE_POLICY);
 
     const body = await read_json_body(request);
+    await assert_human(request, env, body.turnstile_token, "scanner_pair");
     const code = clean_text(body.code, 12).toUpperCase();
     if (!code) throw new ApiError(400, "INVALID_CODE", "기기 연결 코드를 입력해 주세요.");
     const code_hash = await sha256_hex(code);
