@@ -290,7 +290,6 @@
 		position: relative;
 		padding: clamp(0.25rem, 0.5rem, 1rem);
 		border: 1px solid var(--gray_line_color);
-		text-align: left;
 	}
 
 	::-webkit-scrollbar {
