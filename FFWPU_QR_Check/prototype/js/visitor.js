@@ -268,11 +268,13 @@
 		var choice = blessing_choice_of(blessing);
 		document.getElementById("profile_blessing_choices").innerHTML = blessing_choices_html("profile_blessing_choice", choice);
 		var birth_year = visitor.birth_date ? Number(String(visitor.birth_date).slice(0, 4)) : null;
-		fill_blessing_name_select(document.getElementById("profile_blessing_name"), blessing, birth_year);
+		fill_blessing_name_select(document.getElementById("profile_blessing_name"), choice === "blessed" ? blessing : "", birth_year);
+		var generation_field = mount_generation_field(document.getElementById("profile_blessing_choices").closest("fieldset"), "profile_generation", blessing);
 		document.getElementById("profile_blessing_name_field").hidden = choice !== "blessed";
 		document.querySelectorAll('input[name="profile_blessing_choice"]').forEach(function (radio) {
 			radio.addEventListener("change", function () {
 				document.getElementById("profile_blessing_name_field").hidden = radio.value !== "blessed";
+				generation_field.hidden = radio.value !== "none";
 			});
 		});
 	}
@@ -286,7 +288,7 @@
 		var checked = document.querySelector('input[name="profile_blessing_choice"]:checked');
 		var choice = checked ? checked.value : "";
 		var blessing = choice === "blessed" ? document.getElementById("profile_blessing_name").value
-			: choice === "none" ? blessing_none
+			: choice === "none" ? unblessed_value(checked_generation("profile_generation"))
 			: choice === "peace" ? blessing_peace
 			: choice === "guest" ? blessing_guest : "";
 		var group = document.getElementById("profile_group").value;

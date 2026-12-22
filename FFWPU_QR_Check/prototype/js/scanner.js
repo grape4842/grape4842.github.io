@@ -1045,7 +1045,7 @@
 		var checked = document.querySelector('input[name="register_blessing_choice"]:checked');
 		if (!checked) return "";
 		if (checked.value === "blessed") return document.getElementById("register_blessing_name").value;
-		if (checked.value === "none") return blessing_none;
+		if (checked.value === "none") return unblessed_value(checked_generation("register_generation"));
 		if (checked.value === "peace") return blessing_peace;
 		if (checked.value === "guest") return blessing_guest;
 		return "";
@@ -1080,12 +1080,14 @@
 		].map(function (option) {
 			return '<label class="choice_item"><input type="radio" name="register_blessing_choice" value="' + option[0] + '"><span>' + escape_html(option[1]) + "</span></label>";
 		}).join("");
+		var generation_field = mount_generation_field(document.getElementById("register_blessing_choices").closest("fieldset"), "register_generation", "");
 		document.getElementById("register_group").addEventListener("change", function (event) {
 			document.getElementById("register_zone_field").hidden = !can_pick_zone(event.target.value);
 		});
 		document.querySelectorAll('input[name="register_blessing_choice"]').forEach(function (radio) {
 			radio.addEventListener("change", function () {
 				document.getElementById("register_blessing_name_field").hidden = radio.value !== "blessed";
+				generation_field.hidden = radio.value !== "none";
 			});
 		});
 		document.getElementById("register_birth").addEventListener("change", fill_register_blessing_names);

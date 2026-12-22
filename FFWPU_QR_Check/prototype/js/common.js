@@ -212,6 +212,10 @@ var i18n = {
 		"zone_label": "구역",
 		"zone_none": "구역 안 고름",
 		"blessing_status": "식구 여부",
+		"generation_label": "세대",
+		"generation_1": "1세",
+		"generation_2": "2세",
+		"generation_3": "3세",
 		"save": "저장",
 		"saved": "저장했습니다.",
 		"profile_request": "수정 요청 보내기",
@@ -442,6 +446,10 @@ var i18n = {
 		"zone_label": "Zone",
 		"zone_none": "No zone",
 		"blessing_status": "Membership / blessing",
+		"generation_label": "Generation",
+		"generation_1": "1st generation",
+		"generation_2": "2nd generation",
+		"generation_3": "3rd generation",
 		"save": "Save",
 		"saved": "Saved.",
 		"profile_request": "Send change request",
@@ -672,6 +680,10 @@ var i18n = {
 		"zone_label": "区域",
 		"zone_none": "区域を選ばない",
 		"blessing_status": "食口かどうか",
+		"generation_label": "世代",
+		"generation_1": "1世",
+		"generation_2": "2世",
+		"generation_3": "3世",
 		"save": "保存",
 		"saved": "保存しました。",
 		"profile_request": "修正を申請",
@@ -902,6 +914,10 @@ var i18n = {
 		"zone_label": "區域",
 		"zone_none": "不選區域",
 		"blessing_status": "成員／祝福狀態",
+		"generation_label": "世代",
+		"generation_1": "1世",
+		"generation_2": "2世",
+		"generation_3": "3世",
 		"save": "儲存",
 		"saved": "已儲存。",
 		"profile_request": "送出修改申請",
@@ -1132,6 +1148,10 @@ var i18n = {
 		"zone_label": "区域",
 		"zone_none": "不选区域",
 		"blessing_status": "成员／祝福状态",
+		"generation_label": "世代",
+		"generation_1": "1世",
+		"generation_2": "2世",
+		"generation_3": "3世",
 		"save": "保存",
 		"saved": "已保存。",
 		"profile_request": "提交修改申请",
@@ -1362,6 +1382,10 @@ var i18n = {
 		"zone_label": "Zone",
 		"zone_none": "Walang zone",
 		"blessing_status": "Membership / blessing",
+		"generation_label": "Henerasyon",
+		"generation_1": "Unang henerasyon",
+		"generation_2": "Ikalawang henerasyon",
+		"generation_3": "Ikatlong henerasyon",
 		"save": "I-save",
 		"saved": "Na-save.",
 		"profile_request": "Ipadala ang hiling na pagbabago",
@@ -2173,10 +2197,63 @@ function blessing_options(birth_year) {
 	});
 }
 
+/* 미축복 하위 선택: 몇 세인지. 저장값은 "미축복 2세"처럼 한국어 그대로이고,
+   세대를 고르지 않았거나 예전에 저장한 값은 "미축복"입니다.
+   세대를 늘리려면 이 목록에 한 줄 더하고 번역 키(generation_N)를 추가합니다. */
+var unblessed_generations = ["1세", "2세", "3세"];
+
+function unblessed_value(generation) {
+	return unblessed_generations.indexOf(generation) === -1 ? blessing_none : blessing_none + " " + generation;
+}
+
+function unblessed_generation_of(value) {
+	var text = String(value || "").trim();
+	return unblessed_generations.filter(function (generation) { return text === unblessed_value(generation); })[0] || "";
+}
+
+/* "미축복"을 골랐을 때만 보이는 세대 선택(fieldset)을 anchor 뒤에 만듭니다. 다시 부르면 새로 만듭니다. */
+function mount_generation_field(anchor, radio_name, value) {
+	var id = radio_name + "_field";
+	var old = document.getElementById(id);
+	if (old) old.remove();
+	var field = document.createElement("fieldset");
+	field.id = id;
+	field.className = anchor.className + " generation_field"; /* 위 "식구 여부"와 같은 모양 */
+	var legend = document.createElement("legend");
+	legend.textContent = t("generation_label");
+	var list = document.createElement("div");
+	list.className = "choice_list";
+	var selected = unblessed_generation_of(value);
+	unblessed_generations.forEach(function (generation, index) {
+		var label = document.createElement("label");
+		label.className = "choice_item";
+		var radio = document.createElement("input");
+		radio.type = "radio";
+		radio.name = radio_name;
+		radio.value = generation;
+		radio.checked = generation === selected;
+		var text = document.createElement("span");
+		text.textContent = t("generation_" + (index + 1));
+		label.appendChild(radio);
+		label.appendChild(text);
+		list.appendChild(label);
+	});
+	field.appendChild(legend);
+	field.appendChild(list);
+	field.hidden = blessing_choice_of(value) !== "none";
+	anchor.insertAdjacentElement("afterend", field);
+	return field;
+}
+
+function checked_generation(radio_name) {
+	var checked = document.querySelector('input[name="' + radio_name + '"]:checked');
+	return checked ? checked.value : "";
+}
+
 function blessing_choice_of(value) {
 	var v = String(value || "").trim();
 	if (!v) return "";
-	if (v === blessing_none) return "none";
+	if (v === blessing_none || unblessed_generation_of(v)) return "none";
 	if (v === blessing_peace) return "peace";
 	if (v === blessing_guest) return "guest";
 	return "blessed";
