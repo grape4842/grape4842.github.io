@@ -1,5 +1,7 @@
 # One UI 디자인 전환 구현 계획 (폐기됨)
 
+> 2026-12-22: 예전 React 시제품(`apps/web-prototype`)과 빌드(`app/`)는 지웠습니다. 지금 화면은 `prototype/`, 서버는 `server/`입니다. 아래 내용 중 예전 앱에 관한 부분은 기록용입니다.
+
 > **폐기 (2026-12-20)**: 시연 웹은 스타일·파일·점검 환경 모두 iOS 기준으로 바뀌었습니다.
 > 현재 기준은 `prototype/DESIGN_SYSTEM.md`와 `docs/decisions_ios_demo.md`입니다. 이 문서는 기록으로만 남깁니다.
 

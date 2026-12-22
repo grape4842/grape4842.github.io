@@ -9,14 +9,14 @@
 그대로 불러옵니다. 불러오는 순서는 `colors.css` → `font.css` → `root.css` →
 이 앱의 `css/common.css`, `css/pages.css` 입니다.
 
-HTML의 경로는 배치 위치 `FFWPU_QR_Check/app/` 기준 상대 경로
+HTML의 경로는 배치 위치 `FFWPU_QR_Check/prototype/` 기준 상대 경로
 (`../../root/colors.css` 등)입니다. 그래서 이 폴더만 따로 복사해 열면 공통
 CSS를 찾지 못해 색과 글꼴과 본문 너비가 깨집니다. 로컬에서 확인할 때는
 저장소 구조 그대로 복사해 여세요. 즉 저장소 루트 아래에 `root/` 폴더와
-`FFWPU_QR_Check/app/` 폴더가 함께 있는 상태에서
-`FFWPU_QR_Check/app/index.html`을 열거나, 저장소 루트에서
+`FFWPU_QR_Check/prototype/` 폴더가 함께 있는 상태에서
+`FFWPU_QR_Check/prototype/index.html`을 열거나, 저장소 루트에서
 `python3 -m http.server 8765` 후
-`http://127.0.0.1:8765/FFWPU_QR_Check/app/`를 여세요.
+`http://127.0.0.1:8765/FFWPU_QR_Check/prototype/`를 여세요.
 
 ## 파일 구성
 

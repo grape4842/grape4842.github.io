@@ -1,5 +1,7 @@
 # Figma 디자인 지시서 — QR 출석 플랫폼
 
+> 2026-12-22: 예전 React 시제품(`apps/web-prototype`)과 빌드(`app/`)는 지웠습니다. 지금 화면은 `prototype/`, 서버는 `server/`입니다. 아래 내용 중 예전 앱에 관한 부분은 기록용입니다.
+
 사용처: 세계평화통일가정연합 천승대교회. 기독교 전용 표현(십자가, 사순절·부활절·성탄절·추수감사절 등)은 쓰지 않는다. 기본 메인 색은 천심원 보라(--csw_purple #B03A9D). 화면의 기본 틀은 사이트 공통 CSS(colors.css → font.css → root.css)를 따른다.
 
 Claude Code에서 이 파일을 읽고 Figma에 화면을 그린다. (Figma MCP + figma-use 스킬 사용)
