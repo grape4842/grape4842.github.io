@@ -200,10 +200,10 @@
 							<label for="register_group" data-i18n="sc_group_label">소속 (구역·부서)</label>
 							<select id="register_group"></select>
 						</div>
-						<div class="field" id="register_zone_field" hidden>
-							<label for="register_zone" data-i18n="sc_zone_optional">구역 (선택)</label>
-							<select id="register_zone"></select>
-						</div>
+						<fieldset class="scanner_blessing" id="register_zone_field" hidden>
+							<legend data-i18n="sc_zone_optional">구역 (선택)</legend>
+							<div class="choice_list" id="register_zone"></div>
+						</fieldset>
 						<fieldset class="scanner_blessing">
 							<legend data-i18n="sc_member_status">식구 여부</legend>
 							<div class="choice_list" id="register_blessing_choices"></div>

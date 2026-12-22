@@ -989,7 +989,7 @@
 			document.getElementById("summary_phone").textContent = mask_phone(document.getElementById("register_phone").value);
 			document.getElementById("summary_group").textContent = format_group_label(
 				document.getElementById("register_group").value,
-				document.getElementById("register_zone").value) || t("sc_not_chosen");
+				checked_radio_value("register_zone_choice")) || t("sc_not_chosen");
 			document.getElementById("summary_blessing").textContent = selected_blessing_value() || t("sc_not_chosen");
 			document.getElementById("summary_event").textContent = selected_event_name();
 		}
@@ -1045,7 +1045,7 @@
 		var checked = document.querySelector('input[name="register_blessing_choice"]:checked');
 		if (!checked) return "";
 		if (checked.value === "blessed") return document.getElementById("register_blessing_name").value;
-		if (checked.value === "none") return unblessed_value(checked_generation("register_generation"));
+		if (checked.value === "none") return unblessed_value(checked_radio_value("register_generation"));
 		if (checked.value === "peace") return blessing_peace;
 		if (checked.value === "guest") return blessing_guest;
 		return "";
@@ -1073,8 +1073,7 @@
 	function init_register_profile_fields() {
 		document.getElementById("register_group").innerHTML = '<option value="">' + escape_html(t("sc_not_chosen")) + '</option>'
 			+ group_options.map(function (option) { return '<option value="' + option + '">' + option + "</option>"; }).join("");
-		document.getElementById("register_zone").innerHTML = '<option value="">' + escape_html(t("sc_zone_not_chosen")) + '</option>'
-			+ adult_zones.map(function (zone) { return '<option value="' + zone + '">' + zone + "</option>"; }).join("");
+		render_zone_choices(document.getElementById("register_zone"), "register_zone_choice", "", t("sc_zone_not_chosen"));
 		document.getElementById("register_blessing_choices").innerHTML = [
 			["blessed", t("sc_blessed")], ["none", t("sc_blessing_none")], ["peace", t("sc_blessing_peace")], ["guest", t("sc_blessing_guest")]
 		].map(function (option) {
@@ -1112,7 +1111,7 @@
 			phone: phone
 		});
 		visitor.f_group = document.getElementById("register_group").value;
-		visitor.f_zone = can_pick_zone(visitor.f_group) ? document.getElementById("register_zone").value : "";
+		visitor.f_zone = can_pick_zone(visitor.f_group) ? checked_radio_value("register_zone_choice") : "";
 		visitor.f_blessing = selected_blessing_value();
 		visitor.profile_data = { f_group: visitor.f_group, f_zone: visitor.f_zone, f_blessing: visitor.f_blessing };
 		save_state();

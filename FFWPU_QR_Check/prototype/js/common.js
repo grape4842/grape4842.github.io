@@ -223,6 +223,7 @@ var i18n = {
 		"profile_request_hint": "바꾼 내용은 관리자가 승인한 뒤에 반영됩니다.",
 		"change_sent": "수정 요청을 보냈습니다. 관리자가 승인하면 반영됩니다.",
 		"change_no_changes": "바뀐 내용이 없습니다.",
+		"change_withdrawn": "지금 정보와 같아 이전 수정 요청을 취소했습니다.",
 		"change_pending": "승인을 기다리는 수정 요청",
 		"change_approved": "최근 수정 요청이 승인되어 반영되었습니다.",
 		"change_rejected": "최근 수정 요청은 반영되지 않았습니다.",
@@ -458,6 +459,7 @@ var i18n = {
 		"profile_request_hint": "Changes take effect after an admin approves them.",
 		"change_sent": "Change request sent. It will apply once an admin approves it.",
 		"change_no_changes": "Nothing has changed.",
+		"change_withdrawn": "This matches your current info, so the earlier request was canceled.",
 		"change_pending": "Change request awaiting approval",
 		"change_approved": "Your last change request was approved and applied.",
 		"change_rejected": "Your last change request was not applied.",
@@ -693,6 +695,7 @@ var i18n = {
 		"profile_request_hint": "変更内容は管理者の承認後に反映されます。",
 		"change_sent": "修正申請を送りました。管理者が承認すると反映されます。",
 		"change_no_changes": "変更された内容がありません。",
+		"change_withdrawn": "現在の情報と同じため、前の修正申請を取り消しました。",
 		"change_pending": "承認待ちの修正申請",
 		"change_approved": "直近の修正申請が承認され、反映されました。",
 		"change_rejected": "直近の修正申請は反映されませんでした。",
@@ -928,6 +931,7 @@ var i18n = {
 		"profile_request_hint": "修改內容需經管理員核准後才會生效。",
 		"change_sent": "已送出修改申請，管理員核准後生效。",
 		"change_no_changes": "沒有變更的內容。",
+		"change_withdrawn": "與目前資料相同，已取消先前的修改申請。",
 		"change_pending": "等待核准的修改申請",
 		"change_approved": "最近的修改申請已核准並生效。",
 		"change_rejected": "最近的修改申請未被採用。",
@@ -1163,6 +1167,7 @@ var i18n = {
 		"profile_request_hint": "修改内容需经管理员批准后才会生效。",
 		"change_sent": "已提交修改申请，管理员批准后生效。",
 		"change_no_changes": "没有变更的内容。",
+		"change_withdrawn": "与当前信息相同，已取消之前的修改申请。",
 		"change_pending": "等待批准的修改申请",
 		"change_approved": "最近的修改申请已批准并生效。",
 		"change_rejected": "最近的修改申请未被采用。",
@@ -1398,6 +1403,7 @@ var i18n = {
 		"profile_request_hint": "Magkakabisa ang mga pagbabago kapag inaprubahan ng admin.",
 		"change_sent": "Naipadala ang hiling. Magkakabisa ito kapag inaprubahan ng admin.",
 		"change_no_changes": "Walang nabago.",
+		"change_withdrawn": "Kapareho ito ng kasalukuyang impormasyon, kaya kinansela ang naunang kahilingan.",
 		"change_pending": "Hiling na naghihintay ng pag-apruba",
 		"change_approved": "Inaprubahan at nailapat na ang huling hiling mo.",
 		"change_rejected": "Hindi nailapat ang huling hiling mo.",
@@ -2217,6 +2223,46 @@ function unblessed_generation_of(value) {
 	return unblessed_generations.filter(function (generation) { return text === unblessed_value(generation); })[0] || "";
 }
 
+/* 라디오 선택지를 list 안에 만듭니다(innerHTML 없이). options: [{ value, label }] */
+function render_radio_choices(list, radio_name, options, selected) {
+	list.textContent = "";
+	options.forEach(function (option) {
+		var label = document.createElement("label");
+		label.className = "choice_item";
+		var radio = document.createElement("input");
+		radio.type = "radio";
+		radio.name = radio_name;
+		radio.value = option.value;
+		radio.checked = option.value === selected;
+		var text = document.createElement("span");
+		text.textContent = option.label;
+		label.appendChild(radio);
+		label.appendChild(text);
+		list.appendChild(label);
+	});
+}
+
+function checked_radio_value(radio_name) {
+	var checked = document.querySelector('input[name="' + radio_name + '"]:checked');
+	return checked ? checked.value : "";
+}
+
+/* 구역은 3개뿐이라 라디오로 고릅니다(HIG: 약 5개까지 라디오). */
+function render_zone_choices(list, radio_name, selected, none_label) {
+	render_radio_choices(list, radio_name, [{ value: "", label: none_label }].concat(adult_zones.map(function (zone) {
+		return { value: zone, label: zone };
+	})), selected || "");
+}
+
+/* 지문: 설정했으면 등록 버튼을, 설정 전이면 해제 버튼을 숨깁니다. */
+function sync_bio_buttons(visitor_id, available) {
+	var register = document.getElementById("bio_register");
+	var unregister = document.getElementById("bio_unregister");
+	var linked = has_biometric_link(visitor_id);
+	if (register) register.hidden = !available || linked;
+	if (unregister) unregister.hidden = !linked;
+}
+
 /* "미축복"을 골랐을 때만 보이는 세대 선택(fieldset)을 anchor 뒤에 만듭니다. 다시 부르면 새로 만듭니다. */
 function mount_generation_field(anchor, radio_name, value) {
 	var id = radio_name + "_field";
@@ -2229,31 +2275,14 @@ function mount_generation_field(anchor, radio_name, value) {
 	legend.textContent = t("generation_label");
 	var list = document.createElement("div");
 	list.className = "choice_list";
-	var selected = unblessed_generation_of(value);
-	unblessed_generations.forEach(function (generation, index) {
-		var label = document.createElement("label");
-		label.className = "choice_item";
-		var radio = document.createElement("input");
-		radio.type = "radio";
-		radio.name = radio_name;
-		radio.value = generation;
-		radio.checked = generation === selected;
-		var text = document.createElement("span");
-		text.textContent = t("generation_" + (index + 1));
-		label.appendChild(radio);
-		label.appendChild(text);
-		list.appendChild(label);
-	});
+	render_radio_choices(list, radio_name, unblessed_generations.map(function (generation, index) {
+		return { value: generation, label: t("generation_" + (index + 1)) };
+	}), unblessed_generation_of(value));
 	field.appendChild(legend);
 	field.appendChild(list);
 	field.hidden = blessing_choice_of(value) !== "none";
 	anchor.insertAdjacentElement("afterend", field);
 	return field;
-}
-
-function checked_generation(radio_name) {
-	var checked = document.querySelector('input[name="' + radio_name + '"]:checked');
-	return checked ? checked.value : "";
 }
 
 function blessing_choice_of(value) {

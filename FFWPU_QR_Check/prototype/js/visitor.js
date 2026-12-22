@@ -228,12 +228,6 @@
 		}).join("");
 	}
 
-	function fill_zone_select(node, value) {
-		node.innerHTML = '<option value="">' + t("zone_none") + "</option>" + adult_zones.map(function (zone) {
-			return '<option value="' + zone + '"' + (zone === value ? " selected" : "") + ">" + zone + "</option>";
-		}).join("");
-	}
-
 	function blessing_choices_html(name, choice) {
 		var options = [
 			["blessed", "축복가정"], ["none", blessing_none], ["peace", blessing_peace], ["guest", blessing_guest]
@@ -263,7 +257,7 @@
 		var name_input = document.getElementById("profile_name");
 		if (name_input && document.activeElement !== name_input) name_input.value = visitor.name || "";
 		fill_group_select(group_node, group);
-		fill_zone_select(document.getElementById("profile_zone"), zone);
+		render_zone_choices(document.getElementById("profile_zone"), "profile_zone_choice", zone, t("zone_none"));
 		document.getElementById("profile_zone_field").hidden = !can_pick_zone(group);
 		var choice = blessing_choice_of(blessing);
 		document.getElementById("profile_blessing_choices").innerHTML = blessing_choices_html("profile_blessing_choice", choice);
@@ -288,14 +282,14 @@
 		var checked = document.querySelector('input[name="profile_blessing_choice"]:checked');
 		var choice = checked ? checked.value : "";
 		var blessing = choice === "blessed" ? document.getElementById("profile_blessing_name").value
-			: choice === "none" ? unblessed_value(checked_generation("profile_generation"))
+			: choice === "none" ? unblessed_value(checked_radio_value("profile_generation"))
 			: choice === "peace" ? blessing_peace
 			: choice === "guest" ? blessing_guest : "";
 		var group = document.getElementById("profile_group").value;
 		var name_node = document.getElementById("profile_name");
 		var result = {
 			f_group: group,
-			f_zone: can_pick_zone(group) ? document.getElementById("profile_zone").value : "",
+			f_zone: can_pick_zone(group) ? checked_radio_value("profile_zone_choice") : "",
 			f_blessing: blessing
 		};
 		/* 이름이 비어 있으면 바꾸지 않습니다(이름은 지울 수 없음). */
@@ -339,7 +333,8 @@
 		var result = request_profile_change(visitor.id, read_profile_form());
 		var status_node = document.getElementById("profile_status");
 		status_node.textContent = result.status === "ok" ? t("change_sent")
-			: result.status === "no_changes" ? t("change_no_changes") : t("find_error_title");
+			: result.status === "no_changes" ? t("change_no_changes")
+			: result.status === "withdrawn" ? t("change_withdrawn") : t("find_error_title");
 		render_change_state(visitor);
 	});
 
@@ -543,6 +538,7 @@
 			/* 내 출석 QR 화면의 등록 권유는 지문을 쓸 수 있고 아직 등록하지 않았을 때만 보입니다. */
 			var offer = document.getElementById("bio_offer");
 			if (offer) offer.hidden = !available || !visitor || has_biometric_link(visitor.id);
+			sync_bio_buttons(visitor ? visitor.id : null, available);
 			if (!available) {
 				status.textContent = t("bio_unsupported");
 			} else if (visitor && has_biometric_link(visitor.id)) {
@@ -573,6 +569,11 @@
 		var visitor = current_visitor();
 		unregister_biometric(visitor ? visitor.id : null);
 		document.getElementById("bio_status").textContent = t("bio_unregistered");
+		is_biometric_available().then(function (available) {
+			sync_bio_buttons(visitor ? visitor.id : null, available);
+			var register = document.getElementById("bio_register");
+			if (register && !register.hidden) register.focus(); /* 누른 버튼이 사라지므로 초점을 옮깁니다. */
+		});
 	});
 
 	on("bio_find","click", function () {
