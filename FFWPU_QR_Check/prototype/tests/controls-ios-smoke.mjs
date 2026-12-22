@@ -88,6 +88,14 @@ function start_demo_session() {
 async function check_device(browser, origin, device_name, failures) {
 	const context = await browser.newContext({ ...devices[device_name] });
 	await context.addInitScript(start_demo_session);
+	/* 운영 API는 허용된 출처(github.io)만 받으므로 로컬·CI에서는 거절됩니다.
+	   네트워크에 기대지 않도록 API는 '서버 점검 중'(503)으로 대신 답해, 화면이 서버 없이도 오류 없이 도는지 봅니다. */
+	await context.route("https://ffwpu-qr-check-api.grape4842.workers.dev/**", (route) => route.fulfill({
+		status: 503,
+		contentType: "application/json",
+		headers: { "access-control-allow-origin": "*" },
+		body: JSON.stringify({ error: { code: "OFFLINE", message: "점검용 응답" } })
+	}));
 	const page = await context.newPage();
 	let current = "";
 	page.on("pageerror", (error) => failures.push(`${device_name} ${current}: 스크립트 오류 ${error.message}`));

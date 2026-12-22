@@ -5,7 +5,7 @@
 
 import type { field_schema, profile_data, terminology } from "./field_schema";
 import type { locale_code, welcome_template } from "./locale";
-import type { seasonal_theme, stamp_design } from "./theme";
+import type { stamp_design, theme_palette_item } from "./theme";
 
 export type uuid = string;
 export type iso_datetime = string;
@@ -25,10 +25,11 @@ export interface organization {
   max_passes_per_device: number;
   /** 같은 사람 재스캔을 '이미 출석'으로 처리하는 시간(분) */
   duplicate_scan_minutes: number;
-  /** 계절·행사 테마 (기간에 맞는 테마가 theme_hex를 대신한다) */
-  seasonal_themes: seasonal_theme[];
+  /** 관리자가 정한 테마 색 목록 (비어 있으면 기본 7가지) */
+  theme_palette: theme_palette_item[];
   /** 출석 달력 도장 (첫 번째가 기본) */
-  stamp_designs: stamp_design[];
+  stamp_designs: stamp_design[];
+
   created_at: iso_datetime;
   updated_at: iso_datetime;
 }

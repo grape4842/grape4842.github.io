@@ -23,12 +23,10 @@ import { build_month_weeks, format_cheonryeok, group_by_local_date, shift_month,
 import { fit_lightness, get_contrast_ratio, get_worst_ratio, pick_text_color } from "../src/contrast";
 import {
   derive_theme_tokens,
-  find_active_theme,
   fit_stamp_color,
   grade_ratio,
   suggest_theme_alternatives,
   get_theme_alternative_candidates,
-  type seasonal_theme,
   pick_stamp,
 } from "../src/theme";
 
@@ -213,28 +211,6 @@ describe("테마 대비", () => {
       expect(get_contrast_ratio(fitted, "#fff")).toBeGreaterThanOrEqual(3);
       expect(get_contrast_ratio(fitted, "#222")).toBeGreaterThanOrEqual(3);
     }
-  });
-});
-
-describe("계절 테마 고르기", () => {
-  const base: seasonal_theme = {
-    id: "d",
-    name: "기본",
-    theme_hex: "#6600aa",
-    illustration_id: null,
-    parts: {},
-    text_plate: false,
-    starts_md: null,
-    ends_md: null,
-    is_default: true,
-  };
-  const christmas: seasonal_theme = { ...base, id: "x", name: "성탄절", starts_md: "12-01", ends_md: "01-06", is_default: false };
-  const christmas_day: seasonal_theme = { ...base, id: "x2", name: "성탄 주간", starts_md: "12-20", ends_md: "12-26", is_default: false };
-
-  it("해를 넘는 기간과 짧은 기간 우선", () => {
-    expect(find_active_theme([base, christmas], new Date(2027, 0, 3))?.id).toBe("x");
-    expect(find_active_theme([base, christmas, christmas_day], new Date(2026, 11, 24))?.id).toBe("x2");
-    expect(find_active_theme([base, christmas], new Date(2026, 6, 1))?.id).toBe("d");
   });
 });
 
