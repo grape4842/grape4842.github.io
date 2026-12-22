@@ -362,11 +362,6 @@ dialog::backdrop {
 	color: var(--apple_label);
 	font-weight: 600;
 }
-.calendar_day_attended {
-	background: var(--apple_tint_bg);
-	color: var(--apple_on_tint);
-	border-radius: 0.5rem;
-}
 .qr_canvas, .camera_video {
 	border-radius: var(--apple_radius_card);
 }
@@ -1402,37 +1397,6 @@ body .settings_list .settings_item_value {
 	line-height: 1.35;
 }
 
-/* 출석 달력: 출석 여부와 상관없이 모든 셀 크기 동일 */
-body .calendar_table {
-	table-layout: fixed;
-	width: 100%;
-}
-body .calendar_table th, body .calendar_table td {
-	width: calc(100% / 7);
-	box-sizing: border-box;
-}
-body .calendar_day {
-	height: 4.75rem;
-	min-height: 4.75rem;
-	max-height: 4.75rem;
-	padding: 0.25rem;
-	vertical-align: top;
-	overflow: hidden;
-}
-html[data-font-large="true"] body .calendar_day {
-	height: 5.5rem;
-	min-height: 5.5rem;
-	max-height: 5.5rem;
-}
-body .calendar_day .stamp_mark,
-body .calendar_day .stamp_mark_logo,
-body .calendar_day .stamp_mark_image {
-	display: block;
-	width: 2rem;
-	height: 2rem;
-	margin: 0.25rem auto 0;
-	object-fit: contain;
-}
 
 /* iOS·iPadOS 27 Figma(Examples) 시각 확인 반영 2026-12-20.
    탭 바: 떠 있는 유리 알약, 선택 항목은 중립 fill 알약 + 브랜드 아이콘·글자.
@@ -1985,21 +1949,6 @@ body[data-current-page="visitor"] .pass_actions {
 	justify-content: center;
 }
 
-/* 달력의 오늘: iOS 캘린더처럼 날짜 숫자를 채운 원으로 표시합니다(흰 글자 8.5:1). */
-body .calendar_today .calendar_date {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	min-width: 2rem;
-	min-height: 2rem;
-	padding: 0 0.25rem;
-	border-radius: 9999px;
-	background: var(--apple_accent_fill);
-	color: #FFFFFF;
-}
-@media (forced-colors: active) {
-	body .calendar_today .calendar_date { border: 2px solid CanvasText; }
-}
 
 /* 비밀번호 보기 버튼(js/common.js enhance_password_inputs): 입력칸 안 오른쪽의 눈 아이콘, 터치 영역 44pt 이상. */
 body .password_reveal {
@@ -2571,27 +2520,6 @@ body .org_name > span {
 	word-break: keep-all;
 }
 
-/* 출석 달력 (7차)
-   - 요일 머리글은 가운데 정렬로 둡니다.
-   - 도장 찍은 날은 배경색을 바꾸지 않습니다. 머리글(보라 바탕)과 헷갈리지 않도록 도장 그림만으로 표시합니다.
-   - 제목은 양력이 먼저, 아래 줄에 그 달의 천력 범위를 작게 보여 줍니다. */
-body .calendar_table th {
-	text-align: center;
-}
-body .calendar_day_attended {
-	background: transparent;
-	color: inherit;
-}
-body .calendar_title {
-	text-align: center;
-}
-body .calendar_title_sub {
-	display: block;
-	font-size: 1rem;
-	font-weight: 400;
-	color: var(--apple_label_secondary);
-}
-
 /* ===== 여백 리듬 (8차) =====
    기준: Apple 8pt 격자 + WCAG 2.2 AAA 1.4.8(행간 1.5 이상, 문단 간격은 행간의 1.5배 이상).
    - 큰 제목(h1) 아래 0.75rem
@@ -2795,148 +2723,6 @@ html body main .status_line[data-status_kind="error"]:not(:empty)::after {
 /* 한 단계 올린 면(#3A3A3C) 위의 표시 */
 :is(.settings_option, .choice_item, .weekday_item, .stamp_chip, .status_chip, .preview_chip) {
 	--apple_mark: var(--apple_mark_raised);
-}
-
-/* ===== 출석 달력: iOS 캘린더 월 보기 모양 (2026-12-21) =====
-   - 요일 머리글: 채움 띠 없이 보조 글자 + 가는 구분선 (위쪽만 둥글리지 않음, 아래 모서리 라운딩 없음)
-   - 칸: 세로선 없이 주(週) 사이 가는 구분선만. 날짜 숫자와 도장은 칸 가운데
-   - 이전·다음 달: 채움 없는 꺾쇠 버튼(터치 44pt), 제목 양옆에 충분한 간격 (PC에서 표와 붙어 보이던 문제)
-   - 표에 테두리를 두지 않아 둥근 카드 모서리에서 테두리가 잘려 보이지 않음 */
-body .calendar_card {
-	padding: 1rem 0.75rem 0.5rem;
-	border: 0;
-	border-radius: var(--apple_radius_card);
-	background: var(--apple_bg_secondary);
-	box-shadow: none;
-}
-body .calendar_head {
-	display: grid;
-	grid-template-columns: 3rem minmax(0, 1fr) 3rem;
-	align-items: center;
-	gap: 0.5rem;
-	margin: 0 0 1rem;
-}
-body .calendar_nav {
-	position: relative;
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	width: 3rem;
-	min-width: 3rem;
-	min-height: 3rem;
-	padding: 0;
-	border: 0;
-	border-radius: 9999px;
-	background: transparent;
-	box-shadow: none;
-	color: var(--apple_accent);
-	font-size: 0;           /* ‹ › 글자 대신 꺾쇠 그림(글자 세로 위치가 어긋나던 문제) */
-	line-height: 0;
-}
-body .calendar_nav::before {
-	content: "";
-	width: 0.75rem;
-	height: 0.75rem;
-	border-left: 3px solid currentColor;
-	border-bottom: 3px solid currentColor;
-	border-radius: 1px;
-	transform: translateX(0.1875rem) rotate(45deg);
-}
-body .calendar_nav#calendar_next::before {
-	transform: translateX(-0.1875rem) rotate(225deg);
-}
-body .calendar_nav:active,
-body .calendar_nav:hover {
-	background: var(--apple_tint_bg);
-}
-body .calendar_title {
-	margin: 0;
-	text-align: center;
-	line-height: 1.375;
-}
-body .calendar_table {
-	width: 100%;
-	table-layout: fixed;
-	border-collapse: separate;
-	border-spacing: 0;
-	border: 0;
-	background: transparent;
-}
-body .calendar_table th,
-body .calendar_table th:first-child,
-body .calendar_table th:last-child {
-	padding: 0.5rem 0;
-	border: 0;
-	border-bottom: 1px solid var(--apple_separator);
-	border-radius: 0;
-	background: transparent;
-	color: var(--apple_label_secondary);
-	font-size: 1rem;
-	font-weight: 600;
-	text-align: center;
-}
-body .calendar_table td {
-	padding: 0.375rem 0 0.25rem;
-	border: 0;
-	border-top: 1px solid var(--apple_separator);
-	border-radius: 0;
-	text-align: center;
-	vertical-align: top;
-}
-body .calendar_table tbody tr:first-child td {
-	border-top: 0;
-}
-body .calendar_day {
-	height: auto;
-	min-height: 4.5rem;
-	max-height: none;
-	overflow: visible;
-}
-html[data-font-large="true"] body .calendar_day {
-	height: auto;
-	min-height: 5.5rem;
-	max-height: none;
-}
-body .calendar_date {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	min-width: 2rem;
-	min-height: 2rem;
-	padding: 0 0.25rem;
-	border-radius: 9999px;
-	font-weight: 400;
-	line-height: 1;
-}
-body .calendar_today .calendar_date {
-	font-weight: 700;
-}
-body .calendar_day .stamp_mark,
-body .calendar_day .stamp_mark_logo,
-body .calendar_day .stamp_mark_image {
-	margin: 0.125rem auto 0;
-}
-body .calendar_badge {
-	top: 0.375rem;
-	right: 50%;
-	margin-right: -2rem;
-}
-@media (min-width: 744px) {
-	body .calendar_card {
-		padding: 1.5rem 1.5rem 1rem;
-	}
-	body .calendar_head {
-		margin-bottom: 1.25rem;
-	}
-	body .calendar_day {
-		min-height: 5.25rem;
-	}
-	body .calendar_day .stamp_mark,
-	body .calendar_day .stamp_mark_logo,
-	body .calendar_day .stamp_mark_image {
-		width: 2.5rem;
-		height: 2.5rem;
-	}
 }
 
 /* ===== 표 머리글 모서리 (2026-12-21) =====
@@ -3577,16 +3363,6 @@ html body .theme_color_card {
 	margin: 0 0 1rem;
 	padding: 0;
 	border: 0;
-}
-html body .theme_color_option {
-	gap: 0.75rem;
-}
-html body .theme_swatch {
-	flex: 0 0 auto;
-	width: 1.75rem;
-	height: 1.75rem;
-	border-radius: 50%;
-	box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2);
 }
 html body .theme_custom_card {
 	padding: 1rem;

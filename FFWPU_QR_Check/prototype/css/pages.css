@@ -179,68 +179,6 @@
 }
 
 /* 출석 달력: 출석한 날에 도장이 찍힌 원본 앱 디자인 */
-.calendar_card {
-	padding: 1.25rem;
-	border-radius: var(--qr_card_radius);
-	background: var(--qr_card_bg);
-	box-shadow: var(--qr_card_shadow);
-}
-.calendar_head {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 1rem;
-}
-.calendar_title {
-	font-size: 1.25rem;
-	font-weight: 700;
-	margin: 0;
-}
-.calendar_nav {
-	min-width: 3rem;
-	min-height: 3rem;
-	font-size: 1.5rem;
-}
-.calendar_table {
-	width: 100%;
-	table-layout: fixed;
-	border-collapse: collapse;
-	text-align: center;
-}
-.calendar_table th {
-	background: var(--qr_theme_tint);
-	color: var(--invert_pure_mono);
-	padding: 0.5rem 0;
-}
-.calendar_day {
-	position: relative;
-	width: calc(100% / 7);
-	height: 4.5rem;
-	max-height: 4.5rem;
-	overflow: hidden;
-	box-sizing: border-box;
-	vertical-align: top;
-	padding: 0.25rem;
-}
-.calendar_date {
-	display: block;
-	font-weight: 700;
-}
-.calendar_day_attended .stamp_mark {
-	width: 2.25rem;
-	height: 2.25rem;
-	color: var(--qr_stamp_color);
-}
-.calendar_badge {
-	position: absolute;
-	top: 0.25rem;
-	right: 0.25rem;
-	min-width: 1.5rem;
-	border-radius: var(--qr_chip_radius);
-	background: var(--qr_theme_strong);
-	color: var(--pure_white);
-	font-weight: 700;
-}
 /* 안쪽 여백이 없으므로 카드 바탕도 없앱니다(글자가 카드 가장자리에 붙어 보이던 문제). 타일만 흰 카드로 보입니다. */
 .stamp_choice {
 	border: 0;
@@ -253,10 +191,6 @@
 .stamp_choice > legend {
 	padding-bottom: 0.5rem;
 	font-weight: 600;
-}
-.stamp_chip .stamp_mark {
-	width: 1.75rem;
-	height: 1.75rem;
 }
 .pass_actions {
 	display: flex;
@@ -355,14 +289,6 @@
 	border-radius: 50%;
 	object-fit: cover;
 }
-.calendar_day_attended .stamp_mark_logo {
-	width: 2.25rem;
-	height: 2.25rem;
-}
-.stamp_chip .stamp_mark_logo {
-	width: 1.75rem;
-	height: 1.75rem;
-}
 
 /* 큰 글자(125% 이상) 1열 재배치: 카드·버튼·선택지를 한 열로 쌓아
    글자가 잘리거나 화면 밖으로 나가지 않게 합니다. */
@@ -383,10 +309,6 @@ html[data-font-large="true"] .choice_list,
 html[data-font-large="true"] .radio_group {
 	flex-direction: column;
 	align-items: stretch;
-}
-html[data-font-large="true"] .calendar_day {
-	height: auto;
-	max-height: none;
 }
 html[data-font-large="true"] .settings_item {
 	flex-wrap: wrap;
@@ -521,20 +443,6 @@ html[data-font-large="true"] .settings_item {
 	justify-content: center;
 }
 
-/* 출석 달력: 날짜 칸 높이를 내용에 맞추고 머리글을 둥글게 */
-.calendar_day {
-	height: auto;
-	min-height: 3.75rem;
-}
-.calendar_table th:first-child {
-	border-top-left-radius: 1rem;
-	border-bottom-left-radius: 1rem;
-}
-.calendar_table th:last-child {
-	border-top-right-radius: 1rem;
-	border-bottom-right-radius: 1rem;
-}
-
 /* 명단 표: 격자선 없는 목록형. 머리글 고정, 이름 열 강조, 행 구분선만. */
 .table_wrap {
 	padding: 0;
@@ -583,12 +491,6 @@ html[data-font-large="true"] .settings_item {
 	}
 }
 
-/* 행사 도장 이미지: 달력 칸 안에서 비율 그대로 보여 줍니다. */
-.calendar_day_attended .stamp_mark_image {
-	width: 2.25rem;
-	height: 2.25rem;
-	object-fit: contain;
-}
 
 /* 패스 온보딩 단계 목록 */
 .onboarding_steps {
@@ -666,21 +568,6 @@ html[data-font-large="true"] .settings_item {
 }
 .pass_name {
 	letter-spacing: -0.025em;
-}
-.calendar_card {
-	border: 1px solid var(--qr_outline_soft, var(--qr_line));
-	border-radius: 1.75rem;
-	background: var(--qr_surface_high, var(--qr_card_bg));
-	box-shadow: var(--qr_card_shadow);
-}
-.calendar_table th {
-	padding-block: 0.75rem;
-}
-.calendar_day {
-	border-radius: 1rem;
-}
-.calendar_day_attended {
-	background: var(--qr_theme_tint);
 }
 dialog {
 	padding: clamp(1.25rem, 4vw, 1.75rem);
@@ -927,74 +814,6 @@ body .demo_tour_item .settings_item_value {
 body .app_main .demo_badge {
 	max-width: 100%;
 	white-space: normal;
-}
-
-/* 출석 도장 고르기: 로고만 타일로 보여 주고, 고른 도장 이름은 아래 한 줄에 보여 줍니다. */
-.stamp_tile_group {
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
-	gap: 0.75rem;
-}
-body .stamp_tile {
-	position: relative;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	min-height: 4.5rem;
-	padding: 0.5rem;
-	border: 2px solid transparent;
-	border-radius: var(--apple_radius_group, 0.75rem);
-	background: var(--apple_bg_secondary);
-	cursor: pointer;
-}
-/* 라디오는 키보드·낭독기용으로 남기고 눈에는 숨깁니다. */
-.stamp_tile input[type="radio"] {
-	position: absolute;
-	inset: 0;
-	width: 100%;
-	height: 100%;
-	margin: 0;
-	opacity: 0;
-	cursor: pointer;
-}
-body .stamp_tile .stamp_mark,
-body .stamp_tile .stamp_mark_logo {
-	width: 3.5rem;
-	height: 3.5rem;
-}
-/* 선택 표시는 메인 컬러 테두리(3:1 이상)와 체크 표시를 함께 씁니다. */
-body .stamp_tile:has(input:checked) {
-	border-color: var(--apple_mark);
-	background: var(--apple_tint_bg);
-}
-body .stamp_tile:has(input:checked)::after {
-	content: "";
-	position: absolute;
-	top: 0.25rem;
-	right: 0.25rem;
-	width: 1.25rem;
-	height: 1.25rem;
-	border-radius: 50%;
-	background: var(--apple_mark) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3 3 7-7' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% no-repeat;
-}
-body .stamp_tile:has(input:focus-visible) {
-	outline: 3px solid var(--apple_mark);
-	outline-offset: 2px;
-}
-.stamp_tile_name {
-	position: absolute;
-	width: 1px;
-	height: 1px;
-	overflow: hidden;
-	clip-path: inset(50%);
-	white-space: nowrap;
-}
-.stamp_choice_current_row {
-	margin: 0.75rem 0 0;
-}
-@media (forced-colors: active) {
-	body .stamp_tile:has(input:checked) { border-color: Highlight; }
-	body .stamp_tile:has(input:checked)::after { background: Highlight; forced-color-adjust: none; }
 }
 
 /* ---------------------------------------------------------------

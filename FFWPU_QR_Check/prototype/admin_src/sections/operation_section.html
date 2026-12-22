@@ -1,0 +1,13 @@
+			<section id="operation_section" data-admin-group="ops" aria-labelledby="operation_title">
+				<h2 id="operation_title">운영 설정</h2>
+				<form id="operation_form" class="admin_card"><fieldset><legend>출석 운영</legend>
+					<div class="filter_grid">
+						<div class="field"><label for="duplicate_scan_minutes">행사를 지정하지 않았을 때 중복 출석으로 볼 시간 (분)</label>
+							<input id="duplicate_scan_minutes" type="number" min="0" max="1440" step="1" inputmode="numeric" placeholder="예: 60"></div>
+						<div class="field"><label for="max_passes_per_device">휴대폰 한 대에 보관할 수 있는 패스 수</label>
+							<input id="max_passes_per_device" type="number" min="1" max="10" step="1" inputmode="numeric" aria-describedby="max_passes_hint" placeholder="예: 2">
+							<p class="admin_hint" id="max_passes_hint">1이면 1인 1기기. 2 이상이면 부부·가족이 휴대폰 하나를 같이 쓸 수 있습니다.</p></div>
+					</div>
+					<div class="inline_button_row"><button type="submit" class="primary_button">운영 설정 저장하기</button></div>
+				</fieldset></form>
+			</section>

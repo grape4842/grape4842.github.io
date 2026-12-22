@@ -48,6 +48,9 @@ jobs:
       - name: Type-check shared types
         run: npm run typecheck
 
+      - name: Admin pages match admin_src (no hand edits)
+        run: npm run check:admin
+
       - name: Server type-check and tests
         working-directory: FFWPU_QR_Check/server
         run: |

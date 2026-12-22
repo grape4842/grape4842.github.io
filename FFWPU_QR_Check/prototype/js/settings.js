@@ -234,9 +234,17 @@
 		var picker = document.getElementById("theme_color_picker");
 		var code_input = document.getElementById("theme_color_code");
 		var theme_status = document.querySelector("[data-status]");
-		var choices = [{ value: "", label: t("theme_color_church"), hex: church_theme_hex() }].concat(
-			theme_palette_list().map(function (item) { return { value: item.hex, label: theme_palette_label(item), hex: item.hex }; }));
-		choices.forEach(function (choice, index) {
+		/* 순서: ① 기본 색(천심원 퍼플 #B03A9D) ② 교회가 바꾼 색(기본과 다를 때만) ③ 관리자 목록의 기관 색
+		 * 값 ""은 "교회 색 따르기", 그 밖에는 이 기기에서 고른 색입니다. 같은 색은 한 번만 보입니다. */
+		var church_hex = church_theme_hex();
+		var church_differs = church_hex !== theme_default_hex;
+		var choices = [{ value: church_differs ? theme_default_hex : "", label: t("theme_name_default"), hex: theme_default_hex }];
+		if (church_differs) choices.push({ value: "", label: t("theme_color_church"), hex: church_hex });
+		theme_palette_list().forEach(function (item) {
+			if (item.hex === theme_default_hex || item.hex === church_hex) return;
+			choices.push({ value: item.hex, label: theme_palette_label(item), hex: item.hex });
+		});
+		choices.forEach(function (choice) {
 			var label = document.createElement("label");
 			label.className = "settings_option theme_color_option";
 			var swatch = document.createElement("span");
@@ -245,7 +253,15 @@
 			swatch.style.background = choice.hex;
 			var text = document.createElement("span");
 			text.className = "settings_option_label";
-			text.textContent = choice.label + (index === 0 ? " (" + choice.hex + ")" : "");
+			/* 이름 한 줄 + 색 코드는 아래 줄 보조 글자(iOS 목록의 부제처럼). 색 코드가 중간에서 끊기지 않습니다. */
+			var name_node = document.createElement("span");
+			name_node.className = "theme_color_name";
+			name_node.textContent = choice.label;
+			var hex_node = document.createElement("span");
+			hex_node.className = "theme_color_hex";
+			hex_node.textContent = choice.hex;
+			text.appendChild(name_node);
+			text.appendChild(hex_node);
 			var radio = document.createElement("input");
 			radio.type = "radio";
 			radio.name = "theme_color";
@@ -257,6 +273,8 @@
 		});
 		function sync_theme_inputs() {
 			var own = user_theme_hex();
+			/* 교회 색과 같은 색을 고른 것은 "교회 색 따르기"와 같게 봅니다(같은 색 라디오가 둘 켜지지 않게). */
+			if (own && own === church_hex) own = "";
 			var matched = false;
 			options_node.querySelectorAll('input[name="theme_color"]').forEach(function (radio) {
 				radio.checked = radio.value === own;
@@ -268,7 +286,7 @@
 			if (document.activeElement !== code_input) code_input.value = shown;
 		}
 		function choose(hex) {
-			save_user_theme_hex(hex);
+			save_user_theme_hex(hex && hex.toUpperCase() === church_hex ? "" : hex);
 			sync_theme_inputs();
 			write_status(theme_status, t("theme_color_saved"));
 		}

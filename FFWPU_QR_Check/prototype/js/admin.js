@@ -1475,7 +1475,10 @@
 	function build_branding_choices() {
 		var swatch_list = document.getElementById("theme_swatch_list");
 		swatch_list.innerHTML = "";
-		theme_palette_list().forEach(function (preset) {
+		/* 맨 앞은 늘 기본 색(천심원 퍼플 #B03A9D), 그 뒤에 테마 색 목록(기관 색). 같은 색은 한 번만 보입니다. */
+		var church_choices = [{ name_key: "theme_name_default", name: "", hex: theme_default_hex }].concat(
+			theme_palette_list().filter(function (item) { return item.hex !== theme_default_hex; }));
+		church_choices.forEach(function (preset) {
 			var name = theme_palette_label(preset);
 			var label = el("label", "swatch_item");
 			var color = el("span", "swatch_color");
@@ -2238,8 +2241,8 @@
 
 	document.getElementById("theme_palette_reset_button").addEventListener("click", function (event) {
 		ask_confirm(
-			"테마 색 목록을 기본 7가지로 되돌릴까요? 추가하거나 고친 색은 목록에서 없어집니다.",
-			"기본 7가지로 되돌리기",
+			"테마 색 목록을 기본 기관 색 목록으로 되돌릴까요? 추가하거나 고친 색은 목록에서 없어집니다.",
+			"기본 기관 색으로 되돌리기",
 			event.currentTarget,
 			function () {
 				palette_draft = palette_copy(default_theme_palette());
@@ -2248,11 +2251,11 @@
 					admin_api("/api/admin/organization", { method: "PATCH", body: { theme_palette: [] } })
 						.catch(function (error) { set_status("테마 색 목록을 서버에 저장하지 못했습니다: " + error.message, "error"); });
 				}
-				log_admin("theme_palette.update", "기본 7가지로 되돌림");
+				log_admin("theme_palette.update", "기본 기관 색으로 되돌림");
 				build_branding_choices();
 				sync_branding_inputs();
 				draw_palette_rows();
-				set_status("테마 색 목록을 기본 7가지로 되돌렸습니다.");
+				set_status("테마 색 목록을 기본 기관 색 목록으로 되돌렸습니다.");
 			});
 	});
 

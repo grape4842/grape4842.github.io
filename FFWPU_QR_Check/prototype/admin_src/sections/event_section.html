@@ -1,0 +1,104 @@
+			<section id="event_section" data-admin-group="event" aria-labelledby="event_title">
+				<h2 id="event_title">행사·장소·반복 일정</h2>
+				<form id="event_form" class="admin_card">
+					<fieldset>
+						<legend id="event_form_legend">행사 추가</legend>
+						<div class="filter_grid">
+							<div class="field">
+								<label for="event_name">행사 이름 (필수)</label>
+								<input id="event_name" name="event_name" required autocomplete="off" placeholder="예: 대예배">
+							</div>
+							<div class="field">
+								<label for="event_date">날짜 (필수)</label>
+								<input id="event_date" name="event_date" type="date" required>
+							</div>
+							<div class="field">
+								<label for="event_time">시작 시각</label>
+								<input id="event_time" name="event_time" type="time">
+							</div>
+							<div class="field">
+								<label for="event_end_time">끝 시각</label>
+								<input id="event_end_time" name="event_end_time" type="time" aria-describedby="event_end_time_hint">
+								<p class="field_hint" id="event_end_time_hint">시작보다 이르면 다음 날로 봅니다. 예: 22:00~01:00 철야정성</p>
+							</div>
+							<div class="field">
+								<label for="event_place">장소</label>
+								<select id="event_place" name="event_place">
+									<option value="">장소 미지정</option>
+								</select>
+							</div>
+							<div class="field">
+								<label for="event_stamp">출석 도장</label>
+								<select id="event_stamp" name="event_stamp">
+									<option value="">정하지 않음 (식구가 고른 도장)</option>
+								</select>
+							</div>
+							<div class="field">
+								<label for="event_repeat">반복</label>
+								<select id="event_repeat" name="event_repeat">
+									<option value="none">반복 없음</option>
+									<option value="daily">매일</option>
+									<option value="weekly">매주</option>
+									<option value="monthly">매월 같은 날</option>
+								</select>
+							</div>
+							<div class="field">
+								<label for="event_repeat_until">반복 종료일</label>
+								<input id="event_repeat_until" name="event_repeat_until" type="date">
+							</div>
+						</div>
+						<fieldset class="weekday_fieldset" id="weekday_fieldset">
+							<legend>반복 요일 (매주 반복일 때)</legend>
+							<div class="weekday_row" id="weekday_row"></div>
+						</fieldset>
+						<div class="inline_button_row">
+							<button type="submit" class="primary_button" id="event_submit_button">행사 추가하기</button>
+							<button type="button" class="secondary_button" id="event_cancel_button" hidden>수정 취소</button>
+						</div>
+					</fieldset>
+				</form>
+				<ul class="admin_list" id="event_list"></ul>
+
+				<h3>장소 관리</h3>
+				<form id="place_form" class="admin_card">
+					<fieldset>
+						<legend id="place_form_legend">장소 추가</legend>
+						<div class="filter_grid">
+							<div class="field">
+								<label for="place_name">장소 이름 (필수)</label>
+								<input id="place_name" name="place_name" required autocomplete="off" placeholder="예: 3층 대성전">
+							</div>
+							<div class="field">
+								<label for="place_address">주소</label>
+								<input id="place_address" name="place_address" autocomplete="off" placeholder="예: 서울특별시 용산구 서빙고로 39">
+							</div>
+							<div class="field">
+								<label for="place_note">메모</label>
+								<input id="place_note" name="place_note" autocomplete="off" placeholder="예: 2층 입구">
+							</div>
+						</div>
+						<div class="field">
+							<label for="place_title">장소 QR 제목 (행사·용도)</label>
+							<input id="place_title" name="place_title" autocomplete="off" maxlength="60" aria-describedby="place_title_hint" placeholder="예: 대예배 출석">
+							<p class="admin_hint" id="place_title_hint">장소 QR 맨 위에 크게 나옵니다. 비우면 장소 이름만 나옵니다.</p>
+						</div>
+						<div class="field">
+							<label for="place_notice">장소 QR 안내 문구</label>
+							<textarea id="place_notice" name="place_notice" rows="3" maxlength="200" aria-describedby="place_notice_hint" placeholder="예: 휴대폰 카메라로 이 QR을 찍으면 출석이 됩니다. 어려우시면 안내 봉사자에게 말씀해 주세요."></textarea>
+							<p class="admin_hint" id="place_notice_hint">QR 아래에 나옵니다. 줄바꿈도 그대로 나옵니다. 200자까지.</p>
+						</div>
+						<div class="field settings_switch_row">
+							<label for="place_any_time">
+								<span>예배 시간 외 출석 허용 (예외)</span>
+								<input type="checkbox" id="place_any_time" name="place_any_time" role="switch" aria-describedby="place_any_time_hint">
+							</label>
+							<p class="admin_hint" id="place_any_time_hint">기본은 꺼짐입니다. 켜면 이 장소 QR은 예배 시간이 아니어도 오늘 가장 가까운 예배로 출석 처리됩니다. 행사 연장 등 예외일 때만 켜고, 끝나면 꺼 주세요. 켜고 끈 기록은 감사 로그에 남습니다.</p>
+						</div>
+						<div class="inline_button_row">
+							<button type="submit" class="primary_button" id="place_submit_button">장소 추가하기</button>
+							<button type="button" class="secondary_button" id="place_cancel_button" hidden>수정 취소</button>
+						</div>
+					</fieldset>
+				</form>
+				<ul class="admin_list" id="place_list"></ul>
+			</section>

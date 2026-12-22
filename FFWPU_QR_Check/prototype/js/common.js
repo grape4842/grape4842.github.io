@@ -163,16 +163,14 @@ var i18n = {
 		"family_open": "가족 동반 출석",
 		"delete_open": "내 정보 삭제 요청",
 		"settings_theme_color": "테마 색",
-		"theme_name_purple": "보라",
-		"theme_name_navy": "남색",
-		"theme_name_teal": "청록",
-		"theme_name_green": "초록",
-		"theme_name_brown": "갈색",
-		"theme_name_plum": "자주",
-		"theme_name_black": "검정",
+		"theme_name_default": "천심원 퍼플(기본)",
+		"theme_name_ffwpugreen": "가정연합 그린",
+		"theme_name_hjblue": "HJ 포인트 블루",
+		"theme_name_sunmoonred": "선문대학교 레드",
+		"theme_name_sunmoongreen": "선문대학교 그린",
 		"theme_color_title": "테마 색",
-		"theme_color_lead": "이 기기에서만 앱의 강조 색을 바꿉니다. 고르지 않으면 교회가 정한 색을 씁니다.",
-		"theme_color_church": "교회 기본 색",
+		"theme_color_lead": "이 기기에서만 앱의 강조 색을 바꿉니다. 처음에는 천심원 퍼플이고, 교회가 다른 색을 정하면 그 색을 씁니다.",
+		"theme_color_church": "교회 지정 색",
 		"theme_color_custom": "직접 고르기",
 		"theme_color_code": "색 코드",
 		"theme_color_saved": "테마 색을 바꿨습니다.",
@@ -395,16 +393,14 @@ var i18n = {
 		"family_open": "Family check-in",
 		"delete_open": "Request deletion",
 		"settings_theme_color": "Theme color",
-		"theme_name_purple": "Purple",
-		"theme_name_navy": "Navy",
-		"theme_name_teal": "Teal",
-		"theme_name_green": "Green",
-		"theme_name_brown": "Brown",
-		"theme_name_plum": "Plum",
-		"theme_name_black": "Black",
+		"theme_name_default": "Cheonshimwon Purple (default)",
+		"theme_name_ffwpugreen": "FFWPU Green",
+		"theme_name_hjblue": "HJ Point Blue",
+		"theme_name_sunmoonred": "Sun Moon University Red",
+		"theme_name_sunmoongreen": "Sun Moon University Green",
 		"theme_color_title": "Theme color",
-		"theme_color_lead": "Changes the accent color on this device only. If you don't pick one, the church color is used.",
-		"theme_color_church": "Church default",
+		"theme_color_lead": "Changes the accent color on this device only. It starts as Cheonshimwon Purple; if the church sets another color, that color is used.",
+		"theme_color_church": "Church color",
 		"theme_color_custom": "Pick a color",
 		"theme_color_code": "Color code",
 		"theme_color_saved": "Theme color changed.",
@@ -627,16 +623,14 @@ var i18n = {
 		"family_open": "家族同伴の出席",
 		"delete_open": "情報の削除依頼",
 		"settings_theme_color": "テーマカラー",
-		"theme_name_purple": "紫",
-		"theme_name_navy": "紺",
-		"theme_name_teal": "青緑",
-		"theme_name_green": "緑",
-		"theme_name_brown": "茶",
-		"theme_name_plum": "赤紫",
-		"theme_name_black": "黒",
+		"theme_name_default": "天心苑パープル（標準）",
+		"theme_name_ffwpugreen": "家庭連合グリーン",
+		"theme_name_hjblue": "HJポイントブルー",
+		"theme_name_sunmoonred": "鮮文大学レッド",
+		"theme_name_sunmoongreen": "鮮文大学グリーン",
 		"theme_color_title": "テーマカラー",
 		"theme_color_lead": "この端末だけでアプリの強調色を変更します。選ばない場合は教会の色を使います。",
-		"theme_color_church": "教会の標準色",
+		"theme_color_church": "教会の指定色",
 		"theme_color_custom": "自分で選ぶ",
 		"theme_color_code": "カラーコード",
 		"theme_color_saved": "テーマカラーを変更しました。",
@@ -859,16 +853,14 @@ var i18n = {
 		"family_open": "家人同行出席",
 		"delete_open": "申請刪除資料",
 		"settings_theme_color": "主題色",
-		"theme_name_purple": "紫",
-		"theme_name_navy": "深藍",
-		"theme_name_teal": "藍綠",
-		"theme_name_green": "綠",
-		"theme_name_brown": "棕",
-		"theme_name_plum": "紫紅",
-		"theme_name_black": "黑",
+		"theme_name_default": "天心苑紫（預設）",
+		"theme_name_ffwpugreen": "家庭聯合綠",
+		"theme_name_hjblue": "HJ 重點藍",
+		"theme_name_sunmoonred": "鮮文大學紅",
+		"theme_name_sunmoongreen": "鮮文大學綠",
 		"theme_color_title": "主題色",
 		"theme_color_lead": "只在這台裝置變更 App 的強調色。未選擇時使用教會的顏色。",
-		"theme_color_church": "教會預設色",
+		"theme_color_church": "教會指定色",
 		"theme_color_custom": "自行選擇",
 		"theme_color_code": "色碼",
 		"theme_color_saved": "已變更主題色。",
@@ -1091,16 +1083,14 @@ var i18n = {
 		"family_open": "家人同行出席",
 		"delete_open": "申请删除信息",
 		"settings_theme_color": "主题色",
-		"theme_name_purple": "紫",
-		"theme_name_navy": "深蓝",
-		"theme_name_teal": "蓝绿",
-		"theme_name_green": "绿",
-		"theme_name_brown": "棕",
-		"theme_name_plum": "紫红",
-		"theme_name_black": "黑",
+		"theme_name_default": "天心苑紫（默认）",
+		"theme_name_ffwpugreen": "家庭联合绿",
+		"theme_name_hjblue": "HJ 重点蓝",
+		"theme_name_sunmoonred": "鲜文大学红",
+		"theme_name_sunmoongreen": "鲜文大学绿",
 		"theme_color_title": "主题色",
 		"theme_color_lead": "只在这台设备更改应用的强调色。未选择时使用教会的颜色。",
-		"theme_color_church": "教会默认色",
+		"theme_color_church": "教会指定色",
 		"theme_color_custom": "自行选择",
 		"theme_color_code": "色码",
 		"theme_color_saved": "已更改主题色。",
@@ -1323,16 +1313,14 @@ var i18n = {
 		"family_open": "Family check-in",
 		"delete_open": "Request deletion",
 		"settings_theme_color": "Theme color",
-		"theme_name_purple": "Purple",
-		"theme_name_navy": "Navy",
-		"theme_name_teal": "Teal",
-		"theme_name_green": "Green",
-		"theme_name_brown": "Brown",
-		"theme_name_plum": "Plum",
-		"theme_name_black": "Black",
+		"theme_name_default": "Cheonshimwon Purple (default)",
+		"theme_name_ffwpugreen": "FFWPU Green",
+		"theme_name_hjblue": "HJ Point Blue",
+		"theme_name_sunmoonred": "Sun Moon University Red",
+		"theme_name_sunmoongreen": "Sun Moon University Green",
 		"theme_color_title": "Theme color",
-		"theme_color_lead": "Changes the accent color on this device only. If you don't pick one, the church color is used.",
-		"theme_color_church": "Church default",
+		"theme_color_lead": "Changes the accent color on this device only. It starts as Cheonshimwon Purple; if the church sets another color, that color is used.",
+		"theme_color_church": "Church color",
 		"theme_color_custom": "Pick a color",
 		"theme_color_code": "Color code",
 		"theme_color_saved": "Theme color changed.",
@@ -2451,15 +2439,16 @@ var theme_default_hex = "#B03A9D";
 var theme_reference_luminance = 0.1466;
 var theme_storage_suffix = "_theme_hex";
 /* 기본 테마 색 7개: 관리자가 테마 색 목록을 정하지 않았을 때 쓰는 처음 목록입니다(theme_palette_list). */
+/* 고를 수 있는 기관 색(가정연합과 유관기관). 단순한 색 이름(보라·남색…)만 있는 색은 두지 않습니다.
+ * 값은 /root/colors.css의 같은 이름 변수와 맞춥니다. 화면에는 대비(3:1·7:1)를 맞춘 색으로 자동 조정해 씁니다. */
 var theme_color_presets = [
-	{ key: "theme_name_purple", hex: "#B03A9D" },
-	{ key: "theme_name_navy", hex: "#1B3A6B" },
-	{ key: "theme_name_teal", hex: "#0B4F6C" },
-	{ key: "theme_name_green", hex: "#14532D" },
-	{ key: "theme_name_brown", hex: "#7A3B00" },
-	{ key: "theme_name_plum", hex: "#7A1F4D" },
-	{ key: "theme_name_black", hex: "#1C1C1E" }
+	{ key: "theme_name_ffwpugreen", hex: "#036457" },    /* --ffwpu_green 가정연합 그린 */
+	{ key: "theme_name_hjblue", hex: "#006CBA" },        /* --hj_point_color HJ 포인트 색 */
+	{ key: "theme_name_sunmoonred", hex: "#D31945" },    /* --sunmoon_red 선문대학교 */
+	{ key: "theme_name_sunmoongreen", hex: "#006A79" }   /* --sunmoon_green 선문대학교 */
 ];
+/* 예전 기본 목록(색 이름뿐인 7색)의 이름 키: 저장된 목록에 남아 있어도 후보에서 뺍니다. */
+var theme_retired_name_keys = ["theme_name_purple", "theme_name_navy", "theme_name_teal", "theme_name_green", "theme_name_brown", "theme_name_plum", "theme_name_black"];
 
 function theme_hex_to_rgb(hex) {
 	var value = parseInt(hex.slice(1), 16);
@@ -2592,7 +2581,7 @@ function save_theme_hex(hex) {
 /* ---------- 테마 색 목록: 관리자가 추가·수정·삭제하고, 식구님 설정 › 테마 색이 고르는 후보 ----------
    항목: { id, name, hex, name_key? } (name_key가 있으면 언어별 이름, 관리자가 이름을 고치면 name만 씀)
    저장 위치: localStorage "<storage_key>_theme_palette". 서버 연결 시 기관 정보(theme_palette)와 맞춥니다.
-   저장값이 없거나 비어 있으면 기본 색 7개(theme_color_presets)를 씁니다. */
+   저장값이 없거나 비어 있으면 기본 기관 색(theme_color_presets)을 씁니다. */
 var theme_palette_suffix = "_theme_palette";
 var theme_palette_max = 12;
 var theme_palette_name_max = 20;
@@ -2612,6 +2601,7 @@ function clean_theme_palette(list) {
 		if (seen[hex]) return;
 		var name = String(item.name || "").trim().slice(0, theme_palette_name_max);
 		var name_key = /^theme_name_[a-z]{1,20}$/.test(item.name_key || "") ? item.name_key : "";
+		if (!name && theme_retired_name_keys.indexOf(name_key) !== -1) return;
 		if (!name && !name_key) return;
 		seen[hex] = true;
 		var id = /^[a-z0-9_-]{1,40}$/.test(item.id || "") ? item.id : "color_" + hex.slice(1).toLowerCase();
@@ -2628,7 +2618,7 @@ function theme_palette_list() {
 	} catch (error) { /* 저장값이 깨져 있으면 기본 목록 */ }
 	return default_theme_palette();
 }
-/* 비운 목록을 저장하면 기본 7개로 돌아갑니다. 저장한(정리된) 목록을 돌려줍니다. */
+/* 비운 목록을 저장하면 기본 기관 색으로 돌아갑니다. 저장한(정리된) 목록을 돌려줍니다. */
 function save_theme_palette(list) {
 	var cleaned = clean_theme_palette(list);
 	try {

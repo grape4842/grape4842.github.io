@@ -167,3 +167,36 @@ Apple 시스템 red·green은 라이트 모드에서 7:1을 넘지 못합니다
 https://developer.apple.com/design/human-interface-guidelines/accessibility ,
 https://developer.apple.com/design/human-interface-guidelines/layout ,
 https://developer.apple.com/documentation/webkit/configuring-your-web-application (Safari 웹 앱 메타 태그)
+
+## 모듈화·컴포넌트 구조 (2026-12-22)
+
+디자인 기준: 메인 색(천심원 퍼플 `#B03A9D`와 그 파생색)을 쓰는 지침 외에는 Apple HIG(iOS 26/27)를 우선합니다.
+
+### HTML: 관리자 화면 조립
+- 관리자 기능 화면 27개(`admin_*.html`)는 **직접 고치지 않습니다.** 원본은 `admin_src/`에 있습니다.
+  - `admin_src/layout.html` 공통 틀(머리말·탭·대화상자·스크립트)
+  - `admin_src/sections/<섹션 id>.html` 기능 섹션 하나씩
+  - `admin_src/pages.json` 섹션 순서와 화면 목록(파일·보여 줄 섹션·제목·설명)
+- 고친 뒤 `FFWPU_QR_Check`에서 `npm run build:admin`. CI는 `npm run check:admin`으로 손으로 고친 흔적을 잡습니다.
+- 예전 복사본끼리 어긋나 있던 내용(감사 로그 무결성 확인, 행사 끝 시각, 정보 수정 요청)을 이번에 하나로 합쳤습니다.
+- 공통 머리말·메뉴·푸터는 이전처럼 `js/include.js` 한 곳에 있습니다.
+
+### CSS: 컴포넌트 파일
+- `css/components.css`가 `css/components/*.css`를 불러옵니다. 모든 화면에서 `apple.css` 다음, 맨 마지막에 불러옵니다.
+- 한 컴포넌트 규칙은 그 파일 한 곳에만 둡니다. 예전처럼 `pages.css`·`apple.css` 여러 곳에 덧쓰지 않습니다.
+
+| 파일 | 컴포넌트 | 핵심 규칙 |
+|---|---|---|
+| `calendar.css` | 출석 달력 | 모든 날짜 칸에 같은 크기의 도장 자리(`.calendar_stamp_slot`)가 있어 도장 유무와 상관없이 칸 크기가 같음. 크기는 `--calendar_stamp_size` 한 곳 |
+| `stamp_tile.css` | 출석 도장 고르기 | 선택하면 바탕은 그대로, 테마 색 테두리 3px + 체크 표시. 선택 안 한 타일도 투명 테두리로 크기 고정 |
+| `flag_icon.css` | 언어 국기 | 바탕색 없음(헤어라인만), 국기-글자 간격 1rem |
+| `theme_swatch.css` | 테마 색 견본 | 이름 한 줄 + 색 코드 보조 줄 |
+
+예) 달력 도장을 조금 키우려면 `css/components/calendar.css`의 `--calendar_stamp_size: 2rem;` 한 줄만 바꿉니다.
+
+### 테마 색 후보
+1. 천심원 퍼플 `#B03A9D` (기본, 늘 맨 앞)
+2. 교회 지정 색 (관리자가 기본과 다른 색을 정했을 때만)
+3. 기관 색: 가정연합 그린 `#036457`, HJ 포인트 블루 `#006CBA`, 선문대학교 레드 `#D31945`, 선문대학교 그린 `#006A79` (`/root/colors.css`의 `--ffwpu_green`, `--hj_point_color`, `--sunmoon_red`, `--sunmoon_green`)
+
+색 이름만 있던 예전 기본 7색(보라·남색·청록·초록·갈색·자주·검정)은 뺐고, 저장된 목록에 남아 있어도 후보에서 거릅니다.

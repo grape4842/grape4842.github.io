@@ -31,6 +31,8 @@ CSS를 찾지 못해 색과 글꼴과 본문 너비가 깨집니다. 로컬에�
 | `../../root/colors.css` `../../root/font.css` `../../root/root.css` | 사이트 공통 파일 (저장소 `root/` 폴더, 이 앱에서 수정하지 않음) |
 | `css/common.css` | 헤더, 메뉴, 버튼, 폼, 푸터 |
 | `css/pages.css` | 화면별 모양 (카드, 패스, 도장, 표) |
+| `css/components.css` + `css/components/*.css` | 컴포넌트 하나 = 파일 하나 (달력·도장 고르기·국기·테마 색 견본). 맨 마지막에 불러옴 |
+| `admin_src/` | 관리자 기능 화면 27개의 원본(공통 틀·섹션·화면 목록). `npm run build:admin`으로 `admin_*.html`을 만듦 |
 | `js/config.js` | 기관 이름, 서버 주소 (한 곳) |
 | `js/include.js` | 공통 영역 한 곳: 건너뛰기 링크, 헤더, 공통 메뉴, 푸터 마크업 |
 | `js/common.js` | 언어·글자 크기·화면 모드 적용, 일본어 문구 |

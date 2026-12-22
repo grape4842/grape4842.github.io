@@ -139,7 +139,9 @@
 			html += "<td class=\"calendar_day" + (count ? " calendar_day_attended" : "") + (is_today ? " calendar_today" : "") + "\""
 				+ (is_today ? " aria-current=\"date\"" : "") + " aria-label=\"" + esc_attr(label) + "\">"
 				+ "<span class=\"calendar_date\">" + date + "</span>"
-				+ (count ? entry.stamp.html + (count > 1 ? "<span class=\"calendar_badge\">" + count + "</span>" : "") : "")
+				/* 도장 자리는 도장이 없어도 같은 크기로 둡니다(모든 날짜 칸 크기 일관, css/components/calendar.css). */
+				+ "<span class=\"calendar_stamp_slot\">" + (count ? entry.stamp.html : "") + "</span>"
+				+ (count > 1 ? "<span class=\"calendar_badge\">" + count + "</span>" : "")
 				+ "</td>";
 			if ((first_day + date) % 7 === 0 && date < last_date) html += "</tr><tr>";
 		}
@@ -163,7 +165,7 @@
 		if (!group) return;
 		group.innerHTML = stamp_logo_catalog.map(function (item) {
 			/* 화면에는 로고만 보이고, 이름은 화면 낭독기용으로 숨깁니다. 고른 도장 이름은 아래 한 줄에 보입니다. */
-			return "<label class=\"stamp_chip stamp_tile\"><input type=\"radio\" name=\"stamp_shape\" value=\"" + item.id + "\""
+			return "<label class=\"stamp_tile\"><input type=\"radio\" name=\"stamp_shape\" value=\"" + item.id + "\""
 				+ (item.id === chosen_stamp ? " checked" : "") + ">" + stamp_img(item.id)
 				+ "<span class=\"stamp_tile_name\">" + esc_attr(stamp_label(item.id)) + "</span></label>";
 		}).join("");

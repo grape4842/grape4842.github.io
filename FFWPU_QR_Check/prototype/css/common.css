@@ -399,7 +399,6 @@ html[data-reduce-motion="true"] * {
 .org_logo { width: 3rem; height: 3rem; object-fit: contain; }
 .home_hero { width: 100%; height: auto; border-radius: var(--qr_card_radius); margin-bottom: 1.5rem; }
 .card_icon { width: 2rem; height: 2rem; display: block; margin-bottom: 0.5rem; }
-.flag_icon { width: 2rem; height: 1.5rem; object-fit: contain; background: #FFFFFF; border: 1px solid var(--gray_line_color); border-radius: 0.25rem; flex: none; }
 /* 앱 설정 방식(iOS 설정 앱): 목록에서 항목을 누르면 항목별 페이지로 이동합니다.
    행 전체가 터치 영역이고, 선택 상태는 색만 바뀌어 배치가 흔들리지 않습니다. */
 .settings_list {

@@ -23,7 +23,7 @@
 	--alpha_gray: light-dark(#fffa, #000a);
 	--gray_line_color: light-dark(rgba(0, 0, 0, 0.3), rgba(255, 255, 255, 0.3));
 	--placeholder: light-dark(#444, #ccc);
-	--warning: light-dark(#b20, #fcb);
+	--warning: light-dark(#910, #fcb); /* 흰 바탕 8.6:1 (예전 #b20은 6.3:1로 AAA 7:1 미달) */
 	--yellow: light-dark(#960, #ffa);
 
 	--focus_ring: light-dark(#60a, #dcf);
@@ -92,7 +92,11 @@
 	--notion_black: #000;           /* [비공식] 흑백 로고 */
 	/* Google: 공식 가이드가 "Google 브랜드 색을 자기 작업에 쓰지 말라"고 해서 넣지 않았습니다.
 	   Instagram·Figma·Daum: 공식 수치가 공개되지 않아 넣지 않았습니다.
-	   가정연합(FFWPU)·천주평화연합(UPF): 공식 CI 색상 자료를 찾지 못했습니다. 기관 CI 파일이 있으면 그 값으로 추가하세요. */
+	   천주평화연합(UPF): 공식 CI 색상 자료를 찾지 못했습니다. 기관 CI 파일이 있으면 그 값으로 추가하세요. */
+
+	/* 가정연합·유관기관 (운영자 지정 값. 브랜드 원래 값이라 3자리로 줄이지 않았습니다) */
+	--ffwpu_green: #036457;         /* 가정연합 그린 · 흰 바탕 7.1:1 */
+	--hj_point_color: #006cba;      /* HJ 포인트 색(HJ_point_color) · 흰 바탕 5.5:1 → 큰 글자·면 색으로 */
 
 	/* 선문대학교 */
 	--sunmoon_red: #d31945;         /* [공식] 선문대학교 UI 전용 색상 */
