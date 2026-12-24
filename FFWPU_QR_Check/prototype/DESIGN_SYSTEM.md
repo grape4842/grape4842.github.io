@@ -10,7 +10,8 @@ One UI와 Material 디자인은 폐기했습니다. Apple HIG와 Liquid Glass �
 - 배경: 그룹형 배경(옅은 회색/검정), 카드·목록은 불투명 표면.
 - 글자: 본문 라벨과 보조 라벨 모두 대비 7:1 이상을 목표로 한 고체 색.
 - 모서리: 카드 1rem, 그룹·컨트롤 0.75rem, 탭 바 알약형.
-- 재질: Liquid Glass 근사는 헤더·하단 탭·버튼 행·관리자 탭에만.
+- 재질: Liquid Glass 근사는 하단 탭·앱 바꾸기·관리자 탭처럼 내비게이션에만.
+  바탕은 `--glass_fill` 하나로 통일하고, 헤더와 버튼 행은 불투명 표면.
   `backdrop-filter` 미지원과 투명도 감소 설정에서는 불투명 배경으로 대체.
 - 타이포그래피: Large Title 2.125rem/700, Title 1.375rem/700, 본문 1rem.
   글꼴 선택 옵션(KoddiUD 온고딕·Pretendard)은 유지.

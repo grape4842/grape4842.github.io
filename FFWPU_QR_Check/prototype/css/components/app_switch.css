@@ -138,7 +138,7 @@
 		width: 2.75rem;
 		height: 2.75rem;
 		padding: 0;
-		background: var(--apple_glass);
+		background: var(--glass_fill);
 		-webkit-backdrop-filter: blur(1.5rem) saturate(1.8);
 		backdrop-filter: blur(1.5rem) saturate(1.8);
 		border: 1px solid var(--apple_glass_border);

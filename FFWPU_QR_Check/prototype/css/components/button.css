@@ -167,8 +167,6 @@ body .button_row.flat_button_row {
 	border-radius: 0;
 	background: transparent;
 	box-shadow: none;
-	-webkit-backdrop-filter: none;
-	backdrop-filter: none;
 }
 
 /* Google 버튼 iframe: 페이지(다크)와 iframe 문서(색 체계 미지정)의 color-scheme 이 다르면
@@ -299,11 +297,6 @@ html[data-font-large="true"] .button_row .secondary_button {
 }
 
 /* ── 출처: 예전 apple.css ── */
-@supports not (backdrop-filter: blur(1px)) {
-	.button_row {
-		background: var(--apple_bg_secondary);
-	}
-}
 /* 버튼: HIG filled / tinted / plain. 주요 버튼만 브랜드 컬러. */
 .primary_button, .row_button_accent {
 	background: var(--apple_accent_fill);
@@ -338,9 +331,8 @@ html[data-font-large="true"] .button_row .secondary_button {
 	font-weight: 600;
 }
 .button_row {
-	background: var(--apple_glass);
-	-webkit-backdrop-filter: blur(1.25rem) saturate(1.8);
-	backdrop-filter: blur(1.25rem) saturate(1.8);
+	/* 떠 있지 않는 줄이라 뒤에 비칠 내용이 없습니다. 유리 대신 불투명 표면을 씁니다. */
+	background: var(--apple_bg_secondary);
 	border: 1px solid var(--apple_glass_border);
 	border-radius: 1.5rem;
 	box-shadow: var(--apple_shadow);
@@ -351,13 +343,6 @@ html[data-font-large="true"] .button_row .secondary_button {
 	}
 	.primary_button:active, .row_button_accent:active {
 		transform: none;
-	}
-}
-@media (prefers-reduced-transparency: reduce) {
-	.button_row {
-		background: var(--apple_bg_secondary);
-		-webkit-backdrop-filter: none;
-		backdrop-filter: none;
 	}
 }
 @media (forced-colors: active) {

@@ -193,7 +193,6 @@ html {
 	--apple_radius_card: 1.625rem;
 	--apple_radius_group: 1.625rem;
 	--apple_radius_control: 0.75rem;
-	--apple_glass: light-dark(rgba(255, 255, 255, 0.72), rgba(30, 30, 30, 0.72));
 	--apple_glass_border: light-dark(rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.18));
 	--apple_shadow: light-dark(0 0.5rem 2rem rgba(0, 0, 0, 0.12), 0 0.5rem 2rem rgba(0, 0, 0, 0.55));
 	--apple_motion: cubic-bezier(0.32, 0.72, 0, 1);
@@ -289,7 +288,6 @@ html {
 	--glass_highlight: light-dark(rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.14));
 	--glass_shade: light-dark(rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.35));
 	--glass_shadow: 0 0.5rem 1.5rem light-dark(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.45)), 0 1px 0.25rem light-dark(rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.3));
-	--glass_blur: blur(1.5rem) saturate(1.8) brightness(light-dark(1.06, 0.92));
 }
 
 /* ── 출처: 예전 components/calendar.css ── */

@@ -131,7 +131,7 @@
 /* ── 출처: 예전 apple.css ── */
 /* Liquid Glass: 내비게이션·컨트롤 계층에만. 콘텐츠 카드는 불투명 표면. */
 .app_header {
-	background: var(--apple_glass);
+	background: var(--glass_fill);
 	-webkit-backdrop-filter: blur(1.25rem) saturate(1.8);
 	backdrop-filter: blur(1.25rem) saturate(1.8);
 	border-bottom: 1px solid var(--apple_separator);
