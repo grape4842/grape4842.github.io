@@ -1,11 +1,11 @@
 # CLAUDE.md — 코드 작성 규칙
 
-설계는 `docs/architecture.md`, DB는 `backend/db/schema.sql`, 공통 로직은 `packages/shared-types`가 기준이다.
+현재 화면은 `prototype/`(빌드 없는 HTML/CSS/JS), 서버는 `server/`(Cloudflare Worker + D1)이다. 설계는 `docs/architecture.md`(예전 React 앱 부분은 기록용), DB는 `backend/db/schema.sql`, 공통 로직은 `packages/shared-types`가 기준이다.
 
 ## 반드시 지킬 것
-- **공통 로직 재사용**: 조사·대비·CSV·로고 처리·항목 정렬은 `@qr-attendance/shared-types`에서 가져온다. 앱 안에서 다시 구현하지 않는다.
+- **공통 로직 재사용**: 조사·대비·CSV·로고 처리·항목 정렬은 `@qr-attendance/shared-types`에서 가져온다. 앱 안에서 다시 구현하지 않는다. 빌드가 없어 가져올 수 없는 `prototype/`만 예외로, 이미 있는 `prototype/js/`의 함수를 쓰고 규칙을 `shared-types`와 같게 유지한다.
 - **명명**: 변수·함수·파일은 snake_case. React 컴포넌트 이름만 PascalCase(프레임워크 요구).
-- **테스트**: `shared-types`에 함수를 추가·변경하면 `tests/`에 케이스를 추가하고 `npm test`, `npm run typecheck` 통과 후 마친다.
+- **테스트**: `shared-types`에 함수를 추가·변경하면 `tests/`에 케이스를 추가하고 `npm test`, `npm run typecheck` 통과 후 마친다. `server/`를 바꾸면 `server/`에서 같은 두 명령을 실행한다.
 - **레퍼런스 HTML(`docs/reference-ui/`)**: 화면 흐름 참고용. 코드를 복사하지 않는다 (문법 오류·XSS·잘못된 대비 계산 포함).
 
 ## 접근성 (WCAG 2.2 AAA 목표, 최소 AA)
