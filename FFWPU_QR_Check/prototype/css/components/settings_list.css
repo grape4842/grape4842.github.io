@@ -39,7 +39,7 @@
 .settings_option {
 	display: flex;
 	align-items: center;
-	gap: 1rem;
+	gap: var(--space_4);
 	font-size: 1.125rem;
 	cursor: pointer;
 }
@@ -48,7 +48,7 @@
 }
 .settings_option_label {
 	align-items: center;
-	gap: 0.75rem;
+	gap: var(--space_3);
 }
 .settings_option_label span {
 	min-width: 0;
@@ -59,7 +59,7 @@
 }
 .settings_switch_row {
 	margin-bottom: 0;
-	padding: 0.25rem 1rem;
+	padding: var(--space_1) var(--space_4);
 }
 .settings_switch_row + .settings_switch_row {
 	border-top: 1px solid var(--gray_line_color);
@@ -77,7 +77,7 @@
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	gap: 0.25rem;
+	gap: var(--space_1);
 	border-radius: 1.25rem;
 	background: var(--qr_page_bg);
 	font-size: 1.5rem;
@@ -109,7 +109,7 @@
 @media (min-width: 840px) {
 	.settings_list {
 		grid-template-columns: repeat(2, 1fr);
-		gap: 1rem;
+		gap: var(--space_4);
 		align-items: start;
 	}
 }
@@ -145,7 +145,7 @@ html[data-font-large="true"] .settings_item {
 .cheonryeok_line:not(:empty) {
 	display: inline-block;
 	margin: 0 0 1rem;
-	padding: 0.375rem 1rem;
+	padding: var(--space_1_5) var(--space_4);
 	border-radius: var(--qr_chip_radius);
 	background: var(--qr_theme_tint);
 	color: var(--qr_theme_on_tint);
@@ -154,7 +154,7 @@ html[data-font-large="true"] .settings_item {
 /* 관리자 로그인·계정 화면 */
 .login_method + .login_method {
 	margin-top: 1.5rem;
-	padding-top: 1.5rem;
+	padding-top: var(--space_6);
 	border-top: 1px solid var(--apple_separator);
 }
 .login_method h3 {
@@ -172,7 +172,7 @@ html[data-font-large="true"] .settings_item {
 .account_summary {
 	display: grid;
 	grid-template-columns: max-content 1fr;
-	gap: 0.25rem 1rem;
+	gap: var(--space_1) var(--space_4);
 	margin: 0;
 }
 .account_summary dt {
@@ -251,8 +251,8 @@ body.big_text_mode .button_row .secondary_button {
 
 .font_size_hint {
 	color: var(--apple_label_secondary);
-	font-size: var(--text_callout);
-	line-height: 1.5;
+	font-size: var(--text_footnote);
+	line-height: var(--line_footnote);
 }
 .settings_card, .font_size_card {
 	background: var(--apple_bg_secondary);
@@ -285,8 +285,8 @@ body .settings_item:last-child {
 /* 단일 선택 목록: iOS Settings식 행 + 오른쪽 체크 표시. 라디오 원은 숨깁니다. */
 body .settings_option {
 	position: relative;
-	min-height: var(--qr_button_height);
-	padding: 0.75rem 3rem 0.75rem 1rem;
+	min-height: var(--ios_row_min);
+	padding: var(--space_3) 3rem var(--space_3) var(--space_4);
 	border-radius: 0;
 	background: transparent;
 	font-weight: 400;
@@ -398,10 +398,10 @@ body .settings_list li {
 body .settings_item {
 	display: flex;
 	align-items: center;
-	gap: 0.75rem;
-	min-height: var(--qr_button_height);
+	gap: var(--space_3);
+	min-height: var(--ios_row_min);
 	margin: 0;
-	padding: 0.5rem 1rem;
+	padding: var(--space_1) var(--space_4);
 	border: 0;
 	border-radius: 0;
 	background: transparent;
@@ -425,7 +425,7 @@ body .settings_item_text {
 	flex: 1;
 	align-items: baseline;
 	justify-content: space-between;
-	gap: 1rem;
+	gap: var(--space_4);
 	min-width: 0;
 }
 body .settings_item_name {
@@ -447,7 +447,7 @@ body .settings_chevron {
 body .settings_card, body .font_size_card {
 	border: 0;
 	border-radius: var(--apple_radius_card);
-	padding: 1rem;
+	padding: var(--space_4);
 	margin: 0 0 1.5rem;
 	box-shadow: none;
 }
@@ -460,7 +460,7 @@ body .settings_card .settings_card {
 }
 body .settings_list .settings_item {
 	min-height: var(--ios_row_min);
-	padding: 0.375rem 1rem;
+	padding: var(--space_1) var(--space_4);
 }
 body .settings_list .settings_item_text {
 	flex-direction: row;
@@ -469,7 +469,7 @@ body .settings_list .settings_item_text {
 body .settings_list .settings_item_name,
 body .settings_list .settings_item_value {
 	display: block;
-	line-height: 1.35;
+	line-height: var(--line_body);
 }
 .settings_item {
 	position: relative;
@@ -494,7 +494,7 @@ body .settings_list .settings_item_value {
 /* 글꼴 미리 보기: 고른 글꼴로 한 줄을 크게 보여 줍니다. */
 .font_preview {
 	margin: 0 0 1.5rem;
-	padding: 1rem;
+	padding: var(--space_4);
 	border-radius: var(--apple_radius_group);
 	background: var(--apple_bg_secondary);
 }
@@ -505,16 +505,17 @@ body .settings_list .settings_item_value {
 .font_preview_text {
 	margin: 0;
 	font-size: 1.5rem;
-	line-height: 1.5;
+	line-height: var(--line_body);
 	word-break: keep-all;
 	overflow-wrap: anywhere;
 }
 .font_group_title {
-	margin: 1.5rem 1rem 0.5rem;
+	margin: 1.5rem 1rem 0.625rem;
 }
 .font_size_note {
 	display: block;
-	font-size: var(--text_callout);
+	font-size: var(--text_footnote);
+	line-height: var(--line_footnote);
 	color: var(--apple_label_secondary, var(--apple_label));
 }
 
@@ -547,22 +548,22 @@ body .settings_option_label {
 body .settings_list_subtitle .settings_item_text {
 	flex-direction: column;
 	align-items: flex-start;
-	gap: 0.125rem;
+	gap: 2px;
 }
 body .settings_list_subtitle .settings_item_value {
-	font-size: var(--text_callout);
+	font-size: var(--text_subhead);
+	line-height: var(--line_subhead);
 	text-align: left;
 	white-space: normal;
 	word-break: keep-all;
 	overflow-wrap: anywhere;
 }
 body .settings_list_subtitle .settings_item {
-	padding-top: 0.75rem;
-	padding-bottom: 0.75rem;
+	min-height: var(--ios_row_tall); /* iOS 27 UI Kit Row(Tall) */
 }
 /* iOS 설정 앱의 묶음 제목(목록 위 작은 회색 글씨) */
 .settings_group_title {
-	margin: 1.5rem 1rem 0.5rem;
+	margin: 1.5rem 1rem 0.625rem;
 }
 /* 목록 안의 버튼 줄(로그아웃): iOS 27 UI Kit Row - Button처럼 강조색 글자, 왼쪽 정렬, 보통 굵기 */
 body .settings_item_button {
@@ -594,13 +595,13 @@ body[data-current-page="visitor"] .cheonryeok_line {
 	margin-inline: auto;
 	text-align: center;
 }
-/* 내 정보 화면의 묶음 제목도 설정 화면과 같은 간격(위 1.5rem · 아래 0.5rem) */
+/* 내 정보 화면의 묶음 제목도 설정 화면과 같은 간격(위 24 · 아래 10, UI Kit Header) */
 body[data-current-page="my"] main > h2.settings_group_title {
-	margin: 1.5rem 1rem 0.5rem;
+	margin: 1.5rem 1rem 0.625rem;
 }
 /* 글자 크기 조절 카드: 목록형 설정 카드(padding 0)와 달리 안에 글·슬라이더가 있으므로 안쪽 여백을 둡니다. */
 html body .settings_card.font_size_card {
-	padding: 1rem;
+	padding: var(--space_4);
 }
 html body .font_size_card > :last-child {
 	margin-bottom: 0;
@@ -633,7 +634,7 @@ html body .settings_group_title, html body .font_group_title {
 	font-weight: 600;
 	color: var(--apple_label);
 	margin-inline: 0;
-	padding-inline: 1rem;
+	padding-inline: var(--space_4);
 }
 html body .font_group_title {
 	font-size: var(--text_body);
@@ -641,12 +642,13 @@ html body .font_group_title {
 	color: var(--apple_label_secondary);
 }
 html body .font_preview_title {
-	font-size: var(--text_callout);
+	font-size: var(--text_footnote);
+	line-height: var(--line_footnote);
 }
 /* 내 정보 화면의 묶음 제목: 화면 전용 h2 규칙(1.25rem) 때문에 설정 화면보다 크고 더 들여써졌던 것을 같게 */
 html body[data-current-page] main > h2.settings_group_title {
 	margin: 1.5rem 0 0.5rem;
-	padding-inline: 1rem;
+	padding-inline: var(--space_4);
 	font-size: var(--text_title3);
 	line-height: 1.25;
 	font-weight: 600;
@@ -661,9 +663,9 @@ html body .account_entry {
 	margin-block-end: 1.5rem;
 }
 html body .account_item {
-	gap: 1rem;
+	gap: var(--space_4);
 	min-height: 4.5rem;
-	padding-block: 0.75rem;
+	padding-block: var(--space_3);
 }
 html body .account_avatar {
 	display: inline-flex;
@@ -691,7 +693,8 @@ html body .account_name {
 }
 html body .account_hint {
 	display: block;
-	font-size: var(--text_callout);
+	font-size: var(--text_footnote);
+	line-height: var(--line_footnote);
 	color: var(--apple_label_secondary);
 	word-break: keep-all;
 	overflow-wrap: anywhere;
@@ -704,14 +707,15 @@ html body .account_section {
 }
 html body .account_card {
 	margin-block-end: 0.75rem;
-	padding: 1rem;
+	padding: var(--space_4);
 	border-radius: var(--apple_radius_card);
 	background: var(--apple_bg_secondary);
 	color: var(--apple_label);
 }
 html body .account_card > p {
 	margin: 0 0 0.75rem;
-	font-size: var(--text_callout);
+	font-size: var(--text_subhead);
+	line-height: var(--line_subhead);
 	word-break: keep-all;
 	overflow-wrap: anywhere;
 }
@@ -726,7 +730,7 @@ html body .account_item .settings_item_text {
 	flex: 1 1 auto;
 	flex-direction: column;
 	align-items: flex-start;
-	gap: 0.25rem;
+	gap: var(--space_1);
 	min-width: 0;
 }
 html body .account_item .account_name {
@@ -746,5 +750,5 @@ html body .account_item .account_name {
 body .settings_option_label:has(> .flag_icon) {
 	display: flex;
 	align-items: center;
-	gap: 1rem;
+	gap: var(--space_4);
 }

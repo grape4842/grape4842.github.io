@@ -11,7 +11,7 @@
 	top: -4rem;
 	background: var(--qr_theme_strong);
 	color: var(--pure_white);
-	padding: 0.75rem 1rem;
+	padding: var(--space_3) var(--space_4);
 	border-radius: var(--qr_chip_radius);
 	z-index: 10;
 }
@@ -27,7 +27,7 @@
 
 .header_inner {
 	flex-wrap: wrap;
-	gap: 0.5rem 1rem;
+	gap: var(--space_2) var(--space_4);
 }
 
 .org_name {
@@ -38,7 +38,7 @@
 	margin: 0 0 0.5rem;
 }
 .settings_back {
-	gap: 0.25rem;
+	gap: var(--space_1);
 	text-decoration: none;
 }
 
@@ -85,14 +85,14 @@ body .header_inner {
 	justify-content: center;
 	align-items: center;
 	min-height: var(--ios_touch_min);
-	padding: 0.25rem 1rem;
+	padding: var(--space_1) var(--space_4);
 }
 body .org_name {
 	display: flex;
 	flex-wrap: nowrap;
 	align-items: center;
 	justify-content: center;
-	gap: 0.5rem;
+	gap: var(--space_2);
 	margin: 0;
 	color: var(--apple_label);
 	font-size: var(--text_body); /* HIG Headline 17pt semibold */
@@ -141,7 +141,7 @@ body .settings_back::before {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		padding-bottom: 0.5rem;
+		padding-bottom: var(--space_2);
 	}
 }
 
@@ -153,11 +153,11 @@ body .settings_back::before {
 body .app_label {
 	display: inline-flex;
 	align-items: center;
-	padding: 0.125rem 0.625rem;
+	padding: 2px var(--space_2_5);
 	border-radius: var(--ios_radius_pill);
 	background: var(--apple_tint_bg);
 	color: var(--apple_on_tint);
-	font-size: var(--text_callout);
+	font-size: var(--text_caption);
 	font-weight: 600;
 	line-height: 1.4;
 	white-space: nowrap;
@@ -168,7 +168,7 @@ body .header_inner:has(> .app_switch) {
 	display: grid;
 	grid-template-columns: minmax(2.75rem, 1fr) minmax(0, auto) minmax(2.75rem, 1fr);
 	align-items: center;
-	column-gap: 0.5rem;
+	column-gap: var(--space_2);
 	padding-inline: 0;
 }
 body .header_inner:has(> .app_switch) > .org_name {

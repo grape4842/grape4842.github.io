@@ -9,8 +9,8 @@
 .stamp_list {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.75rem;
-	padding: 1.25rem;
+	gap: var(--space_3);
+	padding: var(--space_5);
 	margin: 0;
 	list-style: none;
 	border-radius: var(--qr_card_radius);
@@ -46,7 +46,7 @@
 body .admin_list .admin_list_item.account_item,
 body .admin_list .admin_list_item.passkey_item {
 	display: block;
-	padding: 0.75rem 1rem;
+	padding: var(--space_3) var(--space_4);
 }
 
 /* fieldset 카드 안쪽 fieldset은 그림자 없이 이어 붙입니다. */
@@ -63,7 +63,7 @@ body .admin_list .admin_list_item.passkey_item {
 /* 행사·장소·등록 항목 목록 */
 .admin_list {
 	display: grid;
-	gap: 0.75rem;
+	gap: var(--space_3);
 }
 
 .admin_list_title {
@@ -90,7 +90,7 @@ body .admin_list .admin_list_item.passkey_item {
 .swatch_list {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.75rem;
+	gap: var(--space_3);
 	margin-bottom: 1rem;
 }
 
@@ -98,10 +98,10 @@ body .admin_list .admin_list_item.passkey_item {
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	gap: 0.25rem;
+	gap: var(--space_1);
 	min-width: 5rem;
 	min-height: var(--ios_touch_min);
-	padding: 0.5rem;
+	padding: var(--space_2);
 	font-weight: 700;
 	cursor: pointer;
 }
@@ -127,7 +127,7 @@ body .admin_list .admin_list_item.passkey_item {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 0.75rem;
+	gap: var(--space_3);
 	margin-bottom: 0.75rem;
 	font-size: var(--text_title3);
 	font-weight: 700;
@@ -149,7 +149,7 @@ html body .theme_palette_fields .field:first-child {
 .branding_preview {
 	border: 2px solid var(--placeholder);
 	border-radius: var(--qr_card_radius);
-	padding: 1.25rem;
+	padding: var(--space_5);
 	background: var(--qr_page_bg);
 	color: var(--invert_pure_mono);
 }
@@ -157,7 +157,7 @@ html body .theme_palette_fields .field:first-child {
 .preview_org {
 	display: flex;
 	align-items: center;
-	gap: 0.75rem;
+	gap: var(--space_3);
 	margin: 0 0 1rem;
 	font-size: var(--text_title3);
 	font-weight: 700;
@@ -181,7 +181,7 @@ html body .theme_palette_fields .field:first-child {
 	display: inline-flex;
 	align-items: center;
 	min-height: var(--ios_touch_min);
-	padding: 0.5rem 1.25rem;
+	padding: var(--space_2) var(--space_5);
 	border-radius: var(--qr_chip_radius);
 	font-weight: 700;
 }
@@ -214,19 +214,19 @@ html body .theme_palette_fields .field:first-child {
    터치 영역 최소 44pt, 모바일에서는 두 줄로 나눕니다. */
 .admin_tabs {
 	display: flex;
-	gap: 0.25rem;
+	gap: var(--space_1);
 	margin: 0 0 1rem;
 }
 .admin_tabs [role="tab"] {
 	flex: 1 1 auto;
 	min-width: max-content;
 	min-height: 3rem;
-	padding: 0.75rem 1.25rem;
+	padding: var(--space_3) var(--space_5);
 	border: none;
 	border-radius: var(--qr_chip_radius);
 	background: transparent;
-	font-size: var(--text_callout);
-	line-height: 1.5;
+	font-size: var(--text_subhead);
+	line-height: var(--line_subhead);
 	font-weight: 700;
 	white-space: nowrap;
 	cursor: pointer;
@@ -281,7 +281,7 @@ html body .theme_palette_fields .field:first-child {
 /* 목록 항목: 왼쪽 브랜드 막대로 항목 경계를 또렷하게 */
 .admin_list_empty {
 	text-align: center;
-	padding: 2rem 1.25rem;
+	padding: var(--space_8) var(--space_5);
 }
 @media (orientation: landscape) and (max-height: 500px) {
 /* 모바일 가로(높이 낮음): 탭이 화면을 많이 차지하지 않게 */
@@ -290,15 +290,15 @@ html body .theme_palette_fields .field:first-child {
 	}
 	.admin_tabs [role="tab"] {
 		min-height: var(--ios_touch_min);
-		padding-top: 0.5rem;
-		padding-bottom: 0.5rem;
+		padding-top: var(--space_2);
+		padding-bottom: var(--space_2);
 	}
 }
 
 .admin_hint {
 	color: var(--apple_label_secondary);
-	font-size: var(--text_callout);
-	line-height: 1.5;
+	font-size: var(--text_footnote);
+	line-height: var(--line_footnote);
 }
 .admin_card {
 	background: var(--apple_bg_secondary);
@@ -318,7 +318,7 @@ html body .theme_palette_fields .field:first-child {
 	background: var(--apple_fill);
 	-webkit-backdrop-filter: blur(1.25rem) saturate(1.8);
 	backdrop-filter: blur(1.25rem) saturate(1.8);
-	padding: 0.25rem; flex-wrap: wrap;
+	padding: var(--space_1); flex-wrap: wrap;
 }
 .admin_tabs button, .admin_tabs a {
 	color: var(--apple_label);
@@ -398,7 +398,7 @@ body .admin_dialog {
 	overflow: auto;
 	border: 0;
 	border-radius: 1.75rem;
-	padding: 1.5rem;
+	padding: var(--space_6);
 	box-shadow: var(--apple_shadow);
 }
 @media (max-width: 599.98px) {
@@ -407,7 +407,7 @@ body .admin_dialog {
 		max-width: 100vw;
 		margin: auto 0 0;
 		border-radius: 1.75rem 1.75rem 0 0;
-		padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+		padding-bottom: calc(var(--space_6) + env(safe-area-inset-bottom));
 	}
 }
 body .admin_dialog[open] {
@@ -435,10 +435,10 @@ body .admin_list li {
 body .admin_list_item {
 	display: flex;
 	align-items: center;
-	gap: 0.75rem;
-	min-height: var(--qr_button_height);
+	gap: var(--space_3);
+	min-height: var(--ios_row_min);
 	margin: 0;
-	padding: 0.5rem 1rem;
+	padding: var(--space_1) var(--space_4);
 	border: 0;
 	border-radius: 0;
 	background: transparent;
@@ -450,7 +450,7 @@ body .admin_list li:last-child .admin_list_item {
 body .admin_card {
 	border: 0;
 	border-radius: 1rem;
-	padding: 1rem;
+	padding: var(--space_4);
 	margin: 0 0 1.5rem;
 	box-shadow: none;
 }
@@ -463,7 +463,7 @@ body .admin_card .admin_card {
 }
 body .admin_list .admin_list_item {
 	min-height: var(--ios_row_min);
-	padding: 0.375rem 1rem;
+	padding: var(--space_1) var(--space_4);
 }
 .admin_list_item {
 	position: relative;
@@ -490,13 +490,13 @@ body[data-admin-screen] main > section.screen_only > h2:first-child {
 body .admin_list_item:has(.filter_grid),
 body .admin_list_item:has(.field) {
 	display: block;
-	padding-top: 1rem;
-	padding-bottom: 1rem;
+	padding-top: var(--space_4);
+	padding-bottom: var(--space_4);
 }
 body .stamp_head {
 	display: flex;
 	align-items: center;
-	gap: 0.75rem;
+	gap: var(--space_3);
 	margin-bottom: 0.75rem;
 }
 /* 꾸미기 미리보기: 긴 기관 이름이 좁은 화면·큰 글자에서 넘치지 않게 줄을 바꿉니다. */
@@ -526,10 +526,10 @@ body #stamp_list > .stamp_admin_item:last-child::after {
 .stamp_row {
 	display: flex;
 	align-items: center;
-	gap: 0.75rem;
+	gap: var(--space_3);
 	width: 100%;
 	min-height: 4.5rem;
-	padding: 0.5rem 1rem;
+	padding: var(--space_2) var(--space_4);
 	border: 0;
 	background: transparent;
 	color: var(--apple_label);
@@ -584,8 +584,8 @@ html body .admin_list_title {
    좁은 화면에서 버튼 두 개 옆에 끼어 제목이 한 글자씩 세로로 꺾이던 문제를 고칩니다. */
 html body .admin_list_item:has(> .admin_list_title) {
 	flex-wrap: wrap;
-	row-gap: 0.25rem;
-	padding-block: 0.75rem;
+	row-gap: var(--space_1);
+	padding-block: var(--space_3);
 }
 html body .admin_list_item:has(> .admin_list_title) > :is(.admin_list_title, .admin_list_meta, p, div:not(.inline_button_row)) {
 	flex: 1 1 100%;

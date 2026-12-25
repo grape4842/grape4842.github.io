@@ -14,24 +14,49 @@
    HIG Typography(기본 크기 Large)와 iOS 27 UI Kit에서 읽은 값입니다. 부품 파일에는 숫자 대신 이 이름을 씁니다.
    (npm run check:design 이 숫자를 직접 적은 곳을 찾습니다. 표: docs/design-system/DESIGN_TOKENS.md) */
 :root {
-	/* 글자 단계 (HIG 기본 크기). 1rem보다 작은 단계는 최소 글자 크기 규칙 때문에 쓰지 않습니다. */
+	/* 글자 단계 (HIG 기본 크기). 행간은 UI Kit의 pt 값을 비율로 적습니다. */
 	--text_large_title: 2.125rem; /* 34 */
 	--text_title1: 1.75rem;       /* 28 */
 	--text_title2: 1.375rem;      /* 22 */
 	--text_title3: 1.25rem;       /* 20 · 묶음 제목 */
 	--text_body: 1.0625rem;       /* 17 · 본문, 행 제목(Headline은 같은 크기에 굵게) */
-	--text_callout: 1rem;         /* 16 · 이 앱의 최소 글자 */
+	--text_callout: 1rem;         /* 16 */
+	--text_subhead: 0.9375rem;    /* 15 · 행의 설명, 넓은 화면 탭 */
+	--text_footnote: 0.8125rem;   /* 13 · 묶음 아래 설명, 세그먼트, 요일 */
+	--text_caption: 0.75rem;      /* 12 · 툴바 부제목 */
+	--text_tab: 0.625rem;         /* 10 · 탭 바 글자 */
+	--line_body: 1.294;           /* 17/22 */
+	--line_subhead: 1.333;        /* 15/20 */
+	--line_footnote: 1.385;       /* 13/18 */
 	/* 높이 */
 	--ios_touch_min: 2.75rem;     /* 44 · 최소 터치 영역, 툴바 버튼 */
-	--ios_row_min: 3.25rem;       /* 52 · 목록 행 */
+	--ios_row_min: 3.25rem;       /* 52 · 목록 행, 입력 칸 */
+	--ios_row_tall: 4.25rem;      /* 68 · 설명이 있는 목록 행 */
+	--ios_alert_button: 3rem;     /* 48 · 알림창 버튼 */
+	--ios_menu_item: 2.5rem;      /* 40 · 메뉴 항목 */
+	--ios_segment: 2.875rem;      /* 46 · 세그먼트 칸(트랙 전체 50) */
 	/* 모서리 */
 	--ios_radius_pill: 9999px;    /* 캡슐 */
-	--ios_radius_alert: 2.125rem; /* 34 · 알림창 */
-	--button_gap: 0.75rem; /* 나란한 버튼 사이 12px. 버튼에 여백을 주지 말고, 묶는 칸에 gap: var(--button_gap)을 씁니다. */
+	--ios_radius_alert: 2.125rem; /* 34 · 알림창, 메뉴 */
+	--ios_radius_sheet_top: 2.375rem;    /* 38 · 시트 위 */
+	--ios_radius_sheet_bottom: 3.625rem; /* 58 · 시트 아래 */
+	/* 여백 단계: 안쪽 여백(padding)과 칸 사이(gap). 숫자는 4px의 배수이고 _5는 절반입니다(--space_4 = 16px, --space_1_5 = 6px).
+	   6·10·14는 iOS 27 UI Kit이 쓰는 값이라 0.25rem 단위의 예외입니다. */
+	--space_1: 0.25rem; /* 4 */
+	--space_1_5: 0.375rem; /* 6 */
+	--space_2: 0.5rem;  /* 8 */
+	--space_2_5: 0.625rem; /* 10 */
+	--space_3: 0.75rem; /* 12 */
+	--space_3_5: 0.875rem; /* 14 · 알림창 안쪽 */
+	--space_4: 1rem;    /* 16 · 목록 행·입력 칸·카드 좌우(UI Kit Row, Text Field) */
+	--space_5: 1.25rem; /* 20 */
+	--space_6: 1.5rem;  /* 24 · 버튼 좌우 */
+	--space_8: 2rem;    /* 32 */
+	--button_gap: var(--space_3); /* 나란한 버튼 사이 12px(HIG: 테두리 있는 요소 둘레 약 12pt). 알림창 안에서만 8px(UI Kit Alert). 버튼에 여백을 주지 말고, 묶는 칸에 gap: var(--button_gap)을 씁니다. */
 	/* 컬러 기준점은 --csw_purple(#B03A9D) 하나입니다. 다른 색을 기준으로
 	   잡지 않으며, 모든 색은 이 색에서 밝기·투명도만 바꿔 파생합니다. */
 	--qr_font_scale: 1;
-	--qr_button_height: 3.5rem;
+	--qr_button_height: 3.125rem; /* 50 · 큰 버튼(iOS 27 UI Kit) */
 	/* iOS 그룹 목록 층위: 연한 회색 배경 위에 흰 그룹 카드가 놓인 구조.
 	   라이트는 연한 회색, 다크는 검정 배경에 어두운 회색 카드입니다. */
 	--qr_pressed_scale: 0.98;
@@ -94,29 +119,29 @@
 	   밝은 모드는 모든 면에서 브랜드 그대로입니다(흰 5.33:1, #F2F2F7 4.78:1). 카드류 면은 아래 '표면별 표시색' 규칙이 바꿔 줍니다. */
 	--apple_mark_card: light-dark(var(--apple_brand), color-mix(in srgb, var(--theme_tone) 91%, #FFFFFF));
 	--apple_mark_raised: light-dark(var(--apple_brand), color-mix(in srgb, var(--theme_tone) 80%, #FFFFFF));
-	/* 바탕·글자·구분선: Apple 시스템 색 (HIG Color, UIKit 동적 색) 그대로.
-	   보조 글자는 Apple 값이 반투명(60%)이라 7:1에 못 미쳐 불투명 값으로 바꿨습니다. */
-	/* 다크 바탕: 순수 검정은 '빈 공간'에만 씁니다(DESIGN-apple.md). 화면은 iOS 올림(elevated) 단계 회색. */
-	--apple_bg: light-dark(#F2F2F7, #1C1C1E);                 /* systemGroupedBackground (다크: elevated) */
-	--apple_bg_secondary: light-dark(#FFFFFF, #2C2C2E);       /* secondarySystemGroupedBackground (다크: elevated) */
-	--apple_bg_tertiary: light-dark(#F2F2F7, #3A3A3C);        /* tertiarySystemGroupedBackground (다크: elevated) */
+	/* 바탕·글자·구분선: Apple 시스템 색 (HIG Color, UIKit 동적 색) 그대로. 고대비 설정에서는 아래에서 더 진한 값으로 바뀝니다. */
+	--apple_bg: light-dark(#F2F2F7, #000000);                 /* systemGroupedBackground */
+	--apple_bg_secondary: light-dark(#FFFFFF, #1C1C1E);       /* secondarySystemGroupedBackground */
+	--apple_bg_tertiary: light-dark(#F2F2F7, #2C2C2E);        /* tertiarySystemGroupedBackground */
 	--apple_label: light-dark(#000000, #FFFFFF);              /* label */
-	--apple_label_secondary: light-dark(#3C3C43, #D1D1D6);    /* secondaryLabel 불투명화: 9.8:1 / 8.9:1 */
-	--apple_placeholder: light-dark(#48484A, #C7C7CC);        /* 7:1 이상 */
+	--apple_label_secondary: light-dark(rgba(60, 60, 67, 0.6), rgba(235, 235, 245, 0.6)); /* secondaryLabel */
+	--apple_label_tertiary: light-dark(rgba(60, 60, 67, 0.3), rgba(235, 235, 245, 0.3));  /* tertiaryLabel */
+	--apple_placeholder: var(--apple_label_tertiary);        /* UI Kit Text Field Placeholder */
 	--apple_separator: light-dark(rgba(0, 0, 0, 0.12), rgba(255, 255, 255, 0.17));   /* iOS 27 UI Kit Separators/Non-opaque */
 	--apple_separator_opaque: light-dark(#C6C6C8, #38383A);  /* opaqueSeparator */
-	--apple_control_border: light-dark(#767680, #98989D);     /* 입력 테두리: 바탕 대비 3:1 이상 */
+	--apple_control_border: var(--apple_label_tertiary);  /* 꺼진 선택 원의 테두리 */
+	--apple_field_bg: light-dark(rgba(120, 120, 128, 0.16), rgba(118, 118, 128, 0.12)); /* UI Kit Text Field Background */
 	--apple_fill: light-dark(rgba(120, 120, 128, 0.2), rgba(120, 120, 128, 0.36)); /* systemFill */
 	--apple_link: var(--apple_accent);
 	/* 선택된 항목 바탕. 다크 모드는 카드(#2C2C2E) 위에서도 보이도록 밝게(#6E3366, 흰 글자 9.0:1). */
 	/* 오류·성공: 아이콘·표시에만 Apple 색. 문구는 --apple_label.
-	   라이트는 Apple 고대비 값(아이콘 3:1 이상), 다크는 Apple 기본 값. */
-	--apple_red: light-dark(#D70015, #FF453A);
-	--apple_green: light-dark(#248A3D, #30D158);
+	   iOS 27 UI Kit 값. */
+	--apple_red: light-dark(#FF383C, #FF4245);
+	--apple_green: light-dark(#34C759, #30D158);
 	--apple_error: var(--apple_red);
 	--apple_success: var(--apple_green);
-	--apple_error_bg: light-dark(color-mix(in srgb, #D70015 10%, #FFFFFF), color-mix(in srgb, #FF453A 22%, #1C1C1E));
-	--apple_success_bg: light-dark(color-mix(in srgb, #248A3D 10%, #FFFFFF), color-mix(in srgb, #30D158 18%, #1C1C1E));
+	--apple_error_bg: color-mix(in srgb, var(--apple_red) 14%, transparent); /* UI Kit Button(Bordered, Destructive) */
+	--apple_success_bg: light-dark(color-mix(in srgb, #34C759 14%, #FFFFFF), color-mix(in srgb, #30D158 18%, #1C1C1E));
 	/* 카드·그룹 모서리: iOS 26 인셋 그룹 목록(26pt). 입력 칸 12pt는 그 안쪽과 동심. */
 	--apple_radius_card: 1.625rem;
 	--apple_radius_group: 1.625rem;
@@ -155,8 +180,8 @@
 	--qr_theme_on_tint: var(--apple_on_tint);
 	--qr_line: var(--apple_separator);
 	/* 예전 공통 바탕(다크에서 검정·보라 섞인 검정)도 Apple 다크 회색 단계로 맞춥니다. */
-	--qr_page_bg: light-dark(color-mix(in srgb, var(--theme_tone) 4%, #FFFFFF), #1C1C1E);
-	--qr_card_bg: light-dark(#FFFFFF, #2C2C2E);
+	--qr_page_bg: light-dark(color-mix(in srgb, var(--theme_tone) 4%, #FFFFFF), #000000);
+	--qr_card_bg: light-dark(#FFFFFF, #1C1C1E);
 	--qr_surface_low: var(--apple_bg);
 	--qr_surface_high: var(--apple_bg_secondary);
 	--qr_outline: var(--apple_control_border);
@@ -174,7 +199,7 @@
 	--glass_shade: light-dark(rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.35));
 	--glass_shadow: 0 0.5rem 1.5rem light-dark(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.45)), 0 1px 0.25rem light-dark(rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.3));
 	--calendar_stamp_size: 2rem;     /* 도장 지름 (넓은 화면 2.5rem) */
-	--calendar_date_size: 2rem;      /* 날짜 숫자 원 지름 (터치 영역이 아니라 표시용) */
+	--calendar_date_size: 2.375rem;  /* 38 · 날짜 숫자 원 지름(UI Kit Date Picker) */
 }
 
 /* 글자 크기 기준: 100% = 16px 고정. 기기·브라우저 글자 크기 설정에 따라
@@ -209,7 +234,8 @@ html {
 	:root {
 		--apple_separator: var(--apple_separator_opaque);
 		--apple_label_secondary: var(--apple_label);
-		--apple_placeholder: var(--apple_label_secondary);
+		--apple_label_tertiary: light-dark(#48484A, #C7C7CC);
+		--apple_field_bg: var(--apple_fill);
 	}
 }
 

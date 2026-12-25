@@ -28,7 +28,7 @@
 body .session_bar {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.5rem;
+	gap: var(--space_2);
 	margin: 0 0 0.75rem;
 	padding: 0;
 	background: none;
@@ -37,14 +37,14 @@ body .session_bar {
 body .session_badge {
 	display: inline-block;
 	margin: 0;
-	padding: 0.25rem 0.75rem;
+	padding: var(--space_1) var(--space_3);
 	border: 0;
 	border-radius: var(--ios_radius_pill);
 	background: var(--apple_tint_bg);
 	color: var(--apple_on_tint);
-	font-size: var(--text_callout);
+	font-size: var(--text_footnote);
+	line-height: var(--line_footnote);
 	font-weight: 700;
-	line-height: 1.5;
 	white-space: normal;
 	word-break: keep-all;
 	overflow-wrap: anywhere;
@@ -61,28 +61,28 @@ body .session_timer {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 0.5rem 0.75rem;
+	gap: var(--space_2) var(--space_3);
 	margin-inline-start: auto;
 }
 body .session_timer_text {
 	margin: 0;
 	color: var(--apple_label);
-	font-size: var(--text_callout);
-	line-height: 1.5;
+	font-size: var(--text_footnote);
+	line-height: var(--line_footnote);
 	word-break: keep-all;
 	overflow-wrap: anywhere;
 }
 body .session_extend_button {
 	min-height: var(--ios_touch_min);
-	padding: 0.5rem 1rem;
+	padding: var(--space_2) var(--space_4);
 	border: 0;
 	border-radius: var(--ios_radius_pill);
 	background: var(--apple_tint_bg);
 	color: var(--apple_on_tint);
 	font: inherit;
-	font-size: var(--text_callout);
+	font-size: var(--text_subhead);
+	line-height: var(--line_subhead);
 	font-weight: 600;
-	line-height: 1.5;
 	cursor: pointer;
 	word-break: keep-all;
 }
@@ -137,11 +137,11 @@ html body .kakao_button {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	gap: 0.5rem;
+	gap: var(--space_2);
 	width: 100%;
 	max-width: 25rem;
 	min-height: var(--qr_button_height);
-	padding: 0.75rem 1rem;
+	padding: var(--space_3) var(--space_4);
 	border: 0;
 	border-radius: var(--apple_radius_control);
 	background: #fee500;

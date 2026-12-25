@@ -6,7 +6,7 @@
    ========================================================================== */
 
 .app_footer {
-	padding-top: 1.5rem;
+	padding-top: var(--space_6);
 	padding-bottom: 2.5rem;
 	color: var(--apple_label_secondary);
 }
@@ -19,7 +19,7 @@
 .settings_footer {
 	margin: 0.5rem 1rem 1.5rem;
 	color: var(--apple_label_secondary, var(--apple_label));
-	line-height: 1.5;
+	line-height: var(--line_body);
 	word-break: keep-all;
 	overflow-wrap: anywhere;
 }

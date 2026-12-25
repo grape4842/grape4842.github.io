@@ -50,7 +50,7 @@ fieldset {
 	border: none;
 	border-radius: var(--qr_card_radius);
 	margin: 0 0 1rem;
-	padding: 1.25rem;
+	padding: var(--space_5);
 	background: var(--qr_card_bg);
 	box-shadow: var(--qr_card_shadow);
 }
@@ -89,7 +89,7 @@ body {
 }
 @media (min-width: 600px) {
 	body {
-		padding-bottom: 2rem;
+		padding-bottom: var(--space_8);
 		padding-left: 7.5rem;
 	}
 }
@@ -118,7 +118,7 @@ label[for="search_input"] {
 	#register_fields {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-		gap: 0 1.5rem;
+		gap: 0 var(--space_6);
 		align-items: start;
 	}
 }
@@ -126,7 +126,7 @@ label[for="search_input"] {
 body {
 	background: var(--apple_bg);
 	color: var(--apple_label);
-	line-height: 1.5;
+	line-height: var(--line_body);
 	letter-spacing: -0.01em; word-break: keep-all; overflow-wrap: break-word;
 }
 :focus-visible {
@@ -172,15 +172,15 @@ body[data-current-page="my"] main > h2 {
 body[data-current-page="my"] main > ul,
 body[data-current-page="my"] main > ol {
 	margin: 0 0 1rem;
-	padding-left: 1.5rem;
-	line-height: 1.6;
+	padding-left: var(--space_6);
+	line-height: var(--line_body);
 }
 body[data-current-page="my"] main > ul > li,
 body[data-current-page="my"] main > ol > li {
 	margin-bottom: 0.5rem;
 }
 body[data-current-page="my"] main > p {
-	line-height: 1.6;
+	line-height: var(--line_body);
 }
 /* hidden 속성은 언제나 숨깁니다(다른 display 규칙이 이겨서 숨긴 파일 칸이 보이던 문제). */
 [hidden] {
@@ -201,7 +201,7 @@ body[data-current-page="my"] main > p {
 /* 위 탭 바: iPad 세로·가로, 컴퓨터 */
 	body {
 		padding-left: 0;
-		padding-bottom: 2rem;
+		padding-bottom: var(--space_8);
 	}
 }
 @media (orientation: landscape) and (max-height: 599.98px) {
@@ -210,7 +210,7 @@ body[data-current-page="my"] main > p {
 	body main:has(> [data-hero-square]) {
 		display: grid;
 		grid-template-columns: auto minmax(0, 1fr);
-		column-gap: 1.5rem;
+		column-gap: var(--space_6);
 		align-items: start;
 	}
 	body main:has(> [data-hero-square]) > * {
@@ -252,24 +252,27 @@ html body label > span {
 }
 
 html body :is(#confirm_dialog, #account_confirm_dialog, #language_confirm, .idle_dialog) {
-	/* iOS 27 UI Kit Alert: 너비 300pt, 안쪽 약 14pt, 글은 그 안에서 8pt 더 들임 */
+	/* iOS 27 UI Kit Alert: 너비 300pt, 안쪽 14pt, 글은 그 안에서 8pt 더 들임 */
 	width: min(18.75rem, calc(100vw - 2rem));
 	max-width: calc(100vw - 2rem);
 	margin: auto;
-	padding: 1rem;
+	padding: var(--space_3_5);
 	border-radius: var(--ios_radius_alert);
 	text-align: left;
 }
 html body :is(#confirm_dialog, #account_confirm_dialog, #language_confirm, .idle_dialog) h2 {
-	margin: 0.5rem 0;
-	padding: 0 0.5rem;
+	margin: 0.5rem 0 0.625rem;
+	padding: 0 var(--space_2);
 	font-size: var(--text_body);
 	font-weight: 600;
 	color: var(--apple_label);
 }
 html body :is(#confirm_dialog, #account_confirm_dialog, #language_confirm, .idle_dialog) p {
 	margin: 0 0 1.5rem;
-	padding-inline: 0.5rem;
+	padding-inline: var(--space_2);
+}
+html body :is(#confirm_dialog, #account_confirm_dialog, #language_confirm, .idle_dialog)::backdrop {
+	background: rgba(41, 41, 58, 0.23); /* iOS 27 UI Kit Overlay - Alerts */
 }
 /* 알림창에는 시트 손잡이를 그리지 않고, 두 버튼은 같은 너비로 한 줄에 */
 html body :is(#confirm_dialog, #account_confirm_dialog, #language_confirm, .idle_dialog)::before {

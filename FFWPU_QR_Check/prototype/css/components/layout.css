@@ -16,7 +16,7 @@
 }
 @media (spanning: single-fold-vertical) {
 	/* 펼친 폴더블 세로 접힘: 접힘선 양쪽 여백 확보 */
-	.app_main { column-gap: 2rem; }
+	.app_main { column-gap: var(--space_8); }
 }
 
 /* 제목·설명: 가운데 정렬 큰 제목 대신 왼쪽 정렬로 업무 화면처럼 읽히게 합니다. */
@@ -35,10 +35,10 @@
 .app_main {
 	padding-bottom: 3rem;
 	max-width: 52rem;
-	padding-inline: clamp(1rem, 4vw, 1.5rem);
+	padding-inline: clamp(var(--space_4), 4vw, var(--space_6));
 }
 .app_main > .field {
-	padding: 1rem;
+	padding: var(--space_4);
 	border: 1px solid var(--qr_outline_soft);
 	border-radius: 1.5rem;
 	background: var(--qr_surface_high);
@@ -57,7 +57,7 @@
 .app_main .demo_badge {
 	display: inline-block;
 	margin: 0 0 1rem;
-	padding: 0.25rem 0.75rem;
+	padding: var(--space_1) var(--space_3);
 }
 /* 본문 안 상태 칩은 글자가 커지면 줄을 바꿉니다(글자 175%에서 가로 넘침 방지). */
 body .app_main .demo_badge {
@@ -90,13 +90,13 @@ body .app_main .demo_badge {
 }
 .app_main h3 {
 	font-size: var(--text_body);
-	line-height: 1.5;
+	line-height: var(--line_body);
 	font-weight: 600;
 }
 .lead {
 	color: var(--apple_label_secondary);
-	font-size: var(--text_callout);
-	line-height: 1.5;
+	font-size: var(--text_subhead);
+	line-height: var(--line_subhead);
 }
 
 /* 간격·중첩 정리 (2026-12-20): iOS 설정 앱과 HIG Layout·Lists 기준.
@@ -104,7 +104,7 @@ body .app_main .demo_badge {
    카드 안 카드, 과한 제목·탭 높이를 없앱니다. 행 높이 44~56pt, 아이콘
    29pt, 화면 여백 16pt, 그룹 간격 24pt, 구분선은 아이콘 뒤에서 시작. */
 body .app_main {
-	padding-top: 1rem;
+	padding-top: var(--space_4);
 	padding-bottom: calc(6rem + env(safe-area-inset-bottom));
 }
 body .app_main h1 {
@@ -118,9 +118,9 @@ body .app_main > section {
 }
 body .app_main h2 {
 	margin: 1.5rem 0 0.5rem;
-	padding: 0 1rem;
+	padding: 0 var(--space_4);
 	border: 0;
-	font-size: 0.9375rem;
+	font-size: var(--text_subhead);
 	font-weight: 600;
 	color: var(--apple_label_secondary);
 	text-transform: none;
@@ -162,12 +162,12 @@ html body main :is(p, ul, ol):not(.lead, .status_line, .demo_badge, .settings_ba
 }
 /* 구역 제목(h2)·그룹 제목·입력 라벨: 15px로 최소 글자 1rem보다 작던 것을 1rem으로, 들여쓰기 하나로. */
 html body .app_main h2:is(:not([class]), .screen_block) {
-	font-size: var(--text_callout);
+	font-size: var(--text_body);
 	line-height: 1.4;
 	font-weight: 600;
 	color: var(--apple_label_secondary);
 	margin-inline: 0;
-	padding-inline: 1rem;
+	padding-inline: var(--space_4);
 }
 
 /* 카드 밖에 글이 이어지는 구역의 제목: 묶음 제목(작은 회색·들여쓰기) 대신 본문과 같은 줄에 맞춥니다. */

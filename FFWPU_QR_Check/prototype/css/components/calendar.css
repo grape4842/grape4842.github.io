@@ -2,7 +2,7 @@
 
 body .calendar_card {
 	margin: 0 0 1.5rem;
-	padding: 1rem 0.75rem 0.5rem;
+	padding: var(--space_4) var(--space_3) var(--space_2);
 	border: 0;
 	border-radius: var(--apple_radius_card);
 	background: var(--apple_bg_secondary);
@@ -11,7 +11,7 @@ body .calendar_card {
 
 /* 카드 */
 @media (min-width: 744px) {
-	body .calendar_card { padding: 1.5rem 1.5rem 1rem; }
+	body .calendar_card { padding: var(--space_6) var(--space_6) var(--space_4); }
 }
 
 /* 머리: 이전 달 · 제목 · 다음 달 */
@@ -19,7 +19,7 @@ body .calendar_head {
 	display: grid;
 	grid-template-columns: 3rem minmax(0, 1fr) 3rem;
 	align-items: center;
-	gap: 0.5rem;
+	gap: var(--space_2);
 	margin: 0 0 1rem;
 }
 @media (min-width: 744px) {
@@ -30,9 +30,9 @@ body .calendar_nav {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	width: var(--qr_button_height);
-	min-width: var(--qr_button_height);
-	min-height: var(--qr_button_height); /* 핵심 버튼 56px */
+	width: var(--ios_touch_min);
+	min-width: var(--ios_touch_min);
+	min-height: var(--ios_touch_min); /* iOS 27 UI Kit 툴바 버튼 44 */
 	padding: 0;
 	border: 0;
 	border-radius: var(--ios_radius_pill);
@@ -60,20 +60,21 @@ body .calendar_nav:hover {
 }
 body .calendar_title {
 	margin: 0;
-	font-size: var(--text_title3);
-	font-weight: 700;
-	line-height: 1.375;
+	font-size: var(--text_body);
+	font-weight: 600;
+	line-height: var(--line_body);
 	text-align: center;
 }
 /* 양력 제목 아래 그 달의 천력 범위 */
 body .calendar_title_sub {
 	display: block;
-	font-size: var(--text_callout);
+	font-size: var(--text_footnote);
+	line-height: var(--line_footnote);
 	font-weight: 400;
 	color: var(--apple_label_secondary);
 }
 
-/* 표: 세로선 없이 주(週) 사이 가는 구분선만 */
+/* 표: UI Kit Date Picker처럼 선 없음 */
 body .calendar_table {
 	width: 100%;
 	table-layout: fixed;
@@ -89,27 +90,22 @@ body .calendar_table td {
 	box-sizing: border-box;
 }
 body .calendar_table th {
-	padding: 0.5rem 0;
+	padding: var(--space_2) 0;
 	border: 0;
-	border-bottom: 1px solid var(--apple_separator);
 	border-radius: 0;
 	background: transparent;
-	color: var(--apple_label_secondary);
-	font-size: var(--text_callout);
+	color: var(--apple_label_tertiary);
+	font-size: var(--text_footnote);
+	line-height: var(--line_footnote);
 	font-weight: 600;
 	text-align: center;
 }
 body .calendar_table td {
-	padding: 0.375rem 0 0.25rem;
+	padding: var(--space_1_5) 0 var(--space_1);
 	border: 0;
-	border-top: 1px solid var(--apple_separator);
 	border-radius: 0;
 	text-align: center;
 	vertical-align: top;
-}
-/* 첫 주는 선을 투명하게만 해서(지우지 않음) 다른 주와 칸 높이가 1px도 다르지 않게 합니다. */
-body .calendar_table tbody tr:first-child td {
-	border-top-color: transparent;
 }
 
 /* 날짜 칸: 도장 찍은 날도 바탕색은 그대로 두고 도장 그림으로만 표시합니다(머리글·오늘 표시와 헷갈리지 않게). */
@@ -126,8 +122,9 @@ body .calendar_date {
 	justify-content: center;
 	min-width: var(--calendar_date_size);
 	min-height: var(--calendar_date_size);
-	padding: 0 0.25rem;
+	padding: 0 var(--space_1);
 	border-radius: var(--ios_radius_pill);
+	font-size: var(--text_title3);
 	font-weight: 400;
 	line-height: 1;
 }
@@ -135,7 +132,7 @@ body .calendar_date {
 body .calendar_today .calendar_date {
 	background: var(--apple_accent_fill);
 	color: #fff;
-	font-weight: 700;
+	font-weight: 600;
 }
 /* 도장 자리: 모든 날짜에 같은 크기로 있습니다. */
 body .calendar_stamp_slot {
