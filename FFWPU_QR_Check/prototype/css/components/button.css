@@ -47,7 +47,7 @@
 	bottom: 6.5rem;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.75rem;
+	gap: var(--button_gap);
 	margin: 1.5rem 0;
 	padding: 0.75rem;
 	border-radius: 2rem;
@@ -121,7 +121,7 @@
 .btn,
 .primary_button,
 .secondary_button {
-	min-height: 3.5rem;
+	min-height: var(--qr_button_height);
 	border-radius: 100vmax;
 	font-weight: 700;
 }
@@ -154,7 +154,7 @@ html[data-font-large="true"] .button_row .secondary_button {
 	width: 100%;
 }
 .google_button_slot {
-	min-height: 2.75rem;
+	min-height: var(--ios_touch_min);
 }
 
 /* 로그인·계정 화면의 버튼 줄: 떠 있는 바가 아니라 제자리에 둡니다(입력칸을 가리지 않게). */
@@ -182,7 +182,7 @@ body .button_row.flat_button_row {
 .inline_button_row {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.75rem;
+	gap: var(--button_gap);
 	margin-top: 1rem;
 }
 
@@ -216,9 +216,8 @@ body .button_row.flat_button_row {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	min-height: 2.75rem;
+	min-height: var(--ios_touch_min);
 	padding: 0.5rem 1rem;
-	margin: 0.25rem 0.25rem 0.25rem 0;
 	border: 2px solid var(--placeholder);
 	border-radius: var(--qr_chip_radius);
 	background: var(--qr_card_bg);
@@ -366,7 +365,7 @@ body .btn {
 body .primary_button, body .secondary_button, body .danger_button, body .btn {
 	min-height: var(--qr_button_height);
 	border-radius: 0.875rem;
-	font-size: 1.0625rem;
+	font-size: var(--text_body);
 }
 body .primary_button:active, body .secondary_button:active, body .danger_button:active, body .btn:active {
 	opacity: 0.7;
@@ -395,10 +394,10 @@ body .primary_button:active, body .secondary_button:active, body .danger_button:
 
 /* 버튼: iOS 캡슐형. 주요=filled, 보조=tinted, 위험=tinted 위험색 */
 body .primary_button, body .secondary_button, body .danger_button, body .btn, body .row_button, body .row_button_accent, body .row_button_danger {
-	border-radius: 9999px;
+	border-radius: var(--ios_radius_pill);
 	min-height: var(--qr_button_height);
 	padding: 0.75rem 1.5rem;
-	font-size: 1.0625rem;
+	font-size: var(--text_body);
 	font-weight: 600;
 	letter-spacing: -0.01em;
 	transition: opacity 0.2s var(--apple_motion), transform 0.2s var(--apple_motion), background-color 0.2s var(--apple_motion);
@@ -444,11 +443,11 @@ body .password_reveal_button {
 	width: 2.75rem;
 	min-width: 2.75rem;
 	height: 2.75rem;
-	min-height: 2.75rem;
+	min-height: var(--ios_touch_min);
 	padding: 0;
 	margin: 0;
 	border: 0;
-	border-radius: 9999px;
+	border-radius: var(--ios_radius_pill);
 	background: transparent;
 	color: var(--apple_label_secondary);
 	box-shadow: none;
@@ -475,13 +474,13 @@ html body main .password_reveal + .admin_hint {
 html body main .inline_button_row {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.75rem;
+	gap: var(--button_gap);
 }
 /* 확인창(HIG Action sheets): 실행 버튼은 위, 취소는 아래에 한 줄씩 쌓습니다(화면 순서 = 읽는 순서). */
 html body :is(#confirm_dialog, #account_confirm_dialog, #language_confirm, .idle_dialog) :is(.inline_button_row, .button_row) {
 	display: flex;
 	flex-direction: column;
-	gap: 0.75rem;
+	gap: var(--button_gap);
 	margin: 0;
 	padding: 0;
 	border: 0;
@@ -492,14 +491,14 @@ html body :is(#confirm_dialog, #account_confirm_dialog, #language_confirm, .idle
 	flex: 0 0 auto;
 	width: 100%;
 	min-width: 0;
-	min-height: 3.5rem;
+	min-height: var(--qr_button_height);
 	margin: 0;
-	border-radius: 9999px;
+	border-radius: var(--ios_radius_pill);
 }
 html body .empty_action_link {
 	display: inline-flex;
 	align-items: center;
-	min-height: 2.75rem;
+	min-height: var(--ios_touch_min);
 	margin-inline-start: 0.25rem;
 	color: var(--apple_link);
 	font-weight: 600;
@@ -509,4 +508,16 @@ html body .empty_action_link {
 /* 목록 행의 이동 링크(「QR 보기」 등)는 같은 줄 버튼과 똑같이 보입니다. */
 html body a.row_link_button {
 	text-decoration: none;
+}
+
+/* 표 칸 안의 버튼 묶음: 위 여백은 표 칸이 이미 가지고 있습니다. */
+html body main td > .row_actions {
+	flex-wrap: nowrap;
+	margin: 0;
+}
+/* 목록 한 줄의 버튼 묶음: 설명 아래 한 줄 전체, 오른쪽 정렬 */
+html body main .admin_list_item > .row_actions {
+	flex: 1 1 100%;
+	justify-content: flex-end;
+	margin: 0.75rem 0 0;
 }

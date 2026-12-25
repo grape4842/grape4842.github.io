@@ -1,7 +1,7 @@
 @charset "utf-8";
 /* 본문 기본 글자: HIG Body 17pt(1.0625rem). /root/root.css(1rem)는 다른 프로젝트와 함께 쓰므로 이 앱에서만 올립니다. */
 body {
-	font-size: 1.0625rem;
+	font-size: var(--text_body);
 }
 /* ==========================================================================
    기본 바탕 (base)
@@ -71,7 +71,7 @@ fieldset {
 
 legend {
 	font-weight: 700;
-	font-size: 1.25rem;
+	font-size: var(--text_title3);
 	padding: 0;
 	margin-bottom: 0.75rem;
 }
@@ -207,7 +207,7 @@ body #preview_org_name {
 }
 body[data-current-page="my"] main > h2 {
 	margin: 2rem 0 0.75rem;
-	font-size: 1.25rem;
+	font-size: var(--text_title3);
 }
 body[data-current-page="my"] main > ul,
 body[data-current-page="my"] main > ol {
@@ -299,13 +299,13 @@ html body :is(#confirm_dialog, #account_confirm_dialog, #language_confirm, .idle
 	max-width: calc(100vw - 2rem);
 	margin: auto;
 	padding: 1rem;
-	border-radius: 2.125rem;
+	border-radius: var(--ios_radius_alert);
 	text-align: left;
 }
 html body :is(#confirm_dialog, #account_confirm_dialog, #language_confirm, .idle_dialog) h2 {
 	margin: 0.5rem 0;
 	padding: 0 0.5rem;
-	font-size: 1.0625rem;
+	font-size: var(--text_body);
 	font-weight: 600;
 	color: var(--apple_label);
 }
@@ -322,5 +322,5 @@ html body :is(#confirm_dialog, #account_confirm_dialog, #language_confirm, .idle
 /* 문장 속 글자 링크: 누르는 영역 HIG 44pt 이상(위아래로만 늘려 줄 모양은 그대로). */
 :where(main) :is(p, li) > a[href]:not([class]) {
 	align-items: center;
-	min-height: 2.75rem;
+	min-height: var(--ios_touch_min);
 }

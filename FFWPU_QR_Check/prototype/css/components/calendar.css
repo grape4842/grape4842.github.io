@@ -65,7 +65,7 @@ body .calendar_nav {
 	min-height: var(--qr_button_height); /* 핵심 버튼 56px */
 	padding: 0;
 	border: 0;
-	border-radius: 9999px;
+	border-radius: var(--ios_radius_pill);
 	background: transparent;
 	box-shadow: none;
 	color: var(--apple_accent);
@@ -90,7 +90,7 @@ body .calendar_nav:hover {
 }
 body .calendar_title {
 	margin: 0;
-	font-size: 1.25rem;
+	font-size: var(--text_title3);
 	font-weight: 700;
 	line-height: 1.375;
 	text-align: center;
@@ -98,7 +98,7 @@ body .calendar_title {
 /* 양력 제목 아래 그 달의 천력 범위 */
 body .calendar_title_sub {
 	display: block;
-	font-size: 1rem;
+	font-size: var(--text_callout);
 	font-weight: 400;
 	color: var(--apple_label_secondary);
 }
@@ -125,7 +125,7 @@ body .calendar_table th {
 	border-radius: 0;
 	background: transparent;
 	color: var(--apple_label_secondary);
-	font-size: 1rem;
+	font-size: var(--text_callout);
 	font-weight: 600;
 	text-align: center;
 }
@@ -157,7 +157,7 @@ body .calendar_date {
 	min-width: var(--calendar_date_size);
 	min-height: var(--calendar_date_size);
 	padding: 0 0.25rem;
-	border-radius: 9999px;
+	border-radius: var(--ios_radius_pill);
 	font-weight: 400;
 	line-height: 1;
 }

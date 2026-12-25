@@ -22,7 +22,7 @@
 	border-radius: var(--qr_chip_radius);
 	background: var(--qr_theme_tint);
 	color: var(--qr_theme_on_tint);
-	font-size: 1rem;
+	font-size: var(--text_callout);
 	white-space: nowrap;
 }
 
@@ -98,7 +98,7 @@
 .demo_badge, .status_chip_approved {
 	background: var(--apple_tint_bg);
 	color: var(--apple_on_tint);
-	border-radius: 9999px;
+	border-radius: var(--ios_radius_pill);
 	font-weight: 600;
 }
 .draft_badge {
@@ -107,7 +107,7 @@
 	border-radius: 1rem;
 	background: var(--qr_theme_tint);
 	color: var(--qr_theme_on_tint);
-	font-size: 1rem;
+	font-size: var(--text_callout);
 	font-weight: 700;
 	vertical-align: middle;
 }
@@ -192,7 +192,7 @@ html body .status_chip {
 /* 제목 아래 소개 문단: 15쪽은 검정, 40쪽은 보조 회색이던 것을 보조 글자색 하나로(예: 내 정보 찾기 ↔ 내 정보 삭제 요청). */
 html body main h1 + p:not(:empty):not(.status_line):not(.demo_badge):not(.session_badge) {
 	color: var(--apple_label_secondary);
-	font-size: 1rem;
+	font-size: var(--text_callout);
 	font-weight: 400;
 	line-height: 1.6;
 	margin-top: 0;
@@ -214,7 +214,7 @@ html body .change_state[data-change-status="rejected"] {
 html body .change_state .change_state_title {
 	margin: 0 0 0.5rem;
 	padding: 0;
-	font-size: 1.0625rem;
+	font-size: var(--text_body);
 	font-weight: 600;
 	color: var(--apple_label);
 }
@@ -225,7 +225,7 @@ html body .change_state_list {
 }
 html body .change_state_list li {
 	padding-block: 0.25rem;
-	font-size: 1.0625rem;
+	font-size: var(--text_body);
 	word-break: keep-all;
 	overflow-wrap: anywhere;
 }
@@ -236,12 +236,12 @@ html body .change_state_key {
 }
 html body .change_state_meta {
 	margin: 0;
-	font-size: 1rem;
+	font-size: var(--text_callout);
 	color: var(--apple_label_secondary);
 }
 html body .change_state .btn {
 	margin-block-start: 1rem;
-	min-height: 3.5rem;
+	min-height: var(--qr_button_height);
 	background: var(--apple_tint_bg);
 	color: var(--apple_on_tint);
 }
@@ -257,7 +257,7 @@ html body .empty_notice {
 }
 html body .empty_notice p {
 	margin: 0 0 0.5rem;
-	font-size: 1rem;
+	font-size: var(--text_callout);
 	color: var(--apple_label);
 	word-break: keep-all;
 	overflow-wrap: anywhere;

@@ -313,6 +313,11 @@
 		return node;
 	}
 
+	/* 목록 한 줄·표 칸의 버튼 묶음(부품). 버튼은 항상 여기에 넣고, 간격·줄 바꿈은 .row_actions 한 곳에서 정합니다. */
+	function row_actions(parent) {
+		return parent.querySelector(":scope > .row_actions") || parent.appendChild(el("div", "inline_button_row row_actions"));
+	}
+
 	function make_button(label, class_name, aria_label, handler) {
 		var button = el("button", class_name, label);
 		button.type = "button";
@@ -509,18 +514,18 @@
 			row.appendChild(status_cell);
 			row.appendChild(el("td", "", visitor.attendance_count + "회"));
 			var action_cell = el("td");
-			action_cell.appendChild(make_button("수정", "row_button",
+			row_actions(action_cell).appendChild(make_button("수정", "row_button",
 				visitor.name + " 정보 수정", function (event) {
 					open_edit_dialog(visitor.id, event.currentTarget);
 				}));
 			if (visitor.approval_status !== "approved") {
-				action_cell.appendChild(make_button("승인하기", "row_button row_button_accent",
+				row_actions(action_cell).appendChild(make_button("승인하기", "row_button row_button_accent",
 					visitor.name + " 승인하기", function () { set_approval(visitor.id, "approved"); }));
 			} else {
-				action_cell.appendChild(make_button("승인 취소", "row_button",
+				row_actions(action_cell).appendChild(make_button("승인 취소", "row_button",
 					visitor.name + " 승인 대기로 되돌리기", function () { set_approval(visitor.id, "pending"); }));
 			}
-			action_cell.appendChild(make_button("삭제", "row_button row_button_danger",
+			row_actions(action_cell).appendChild(make_button("삭제", "row_button row_button_danger",
 				visitor.name + " 삭제", function (event) {
 					ask_confirm(
 						visitor.name + " 님을 휴지통으로 보낼까요? 휴지통에서 다시 되돌릴 수 있습니다.",
@@ -804,14 +809,14 @@
 			row.appendChild(el("td", "", family_of(visitor) || "미지정"));
 			row.appendChild(el("td", "", format_datetime_ko(visitor.deleted_at)));
 			var action_cell = el("td");
-			action_cell.appendChild(make_button("복구하기", "row_button row_button_accent",
+			row_actions(action_cell).appendChild(make_button("복구하기", "row_button row_button_accent",
 				visitor.name + " 복구하기", function () {
 					restore_visitor(visitor.id);
 					render_all();
 					document.getElementById("result_count").focus();
 					set_status(visitor.name + " 님을 명단으로 되돌렸습니다.");
 				}));
-			action_cell.appendChild(make_button("완전 삭제", "row_button row_button_danger",
+			row_actions(action_cell).appendChild(make_button("완전 삭제", "row_button row_button_danger",
 				visitor.name + " 완전 삭제", function (event) {
 					ask_confirm(
 						visitor.name + " 님을 완전히 삭제할까요? 이 작업은 되돌릴 수 없습니다.",
@@ -1054,8 +1059,8 @@
 			add_stamp_field(item, row, function (stamp_id) {
 				return admin_api("/api/admin/schedules", { method: "POST", body: Object.assign({}, row, { stamp_id: stamp_id || null }) });
 			});
-			item.appendChild(make_button("수정", "row_button", row.name + " " + schedule_text(row) + " 일정 수정", function () { start_edit_schedule(row); }));
-			item.appendChild(make_button("삭제", "row_button row_button_danger", row.name + " " + schedule_text(row) + " 일정 삭제", function (event) {
+			row_actions(item).appendChild(make_button("수정", "row_button", row.name + " " + schedule_text(row) + " 일정 수정", function () { start_edit_schedule(row); }));
+			row_actions(item).appendChild(make_button("삭제", "row_button row_button_danger", row.name + " " + schedule_text(row) + " 일정 삭제", function (event) {
 				ask_confirm("「" + row.name + "」 " + schedule_text(row) + " 일정을 삭제할까요? 지난 출석 기록은 남습니다.", "일정 삭제하기", event.currentTarget, function () {
 					admin_api("/api/admin/schedules/" + encodeURIComponent(row.id), { method: "DELETE" }).then(admin_load_server_data).then(function () {
 						render_events();
@@ -1072,8 +1077,8 @@
 			add_stamp_field(item, row, function (stamp_id) {
 				return admin_api("/api/admin/events/" + encodeURIComponent(row.id) + "/stamp", { method: "PATCH", body: { stamp_id: stamp_id || null } });
 			});
-			item.appendChild(make_button("수정", "row_button", row.name + " 행사 수정", function () { start_edit_server_event(row); }));
-			item.appendChild(make_button("삭제", "row_button row_button_danger", row.name + " 행사 삭제", function (event) {
+			row_actions(item).appendChild(make_button("수정", "row_button", row.name + " 행사 수정", function () { start_edit_server_event(row); }));
+			row_actions(item).appendChild(make_button("삭제", "row_button row_button_danger", row.name + " 행사 삭제", function (event) {
 				ask_confirm("「" + row.name + "」 행사를 삭제할까요? 지난 출석 기록은 남습니다.", "행사 삭제하기", event.currentTarget, function () {
 					admin_api("/api/admin/events/" + encodeURIComponent(row.id), { method: "DELETE" }).then(admin_load_server_data).then(function () {
 						render_events();
@@ -1233,9 +1238,9 @@
 			var picked_stamp = aux.stamps.find(function (item2) { return item2.id === event_item.stamp_id; });
 			if (picked_stamp) stamp_wrap.appendChild(stamp_preview(picked_stamp));
 			item.appendChild(stamp_wrap);
-			item.appendChild(make_button("수정", "row_button",
+			row_actions(item).appendChild(make_button("수정", "row_button",
 				event_item.name + " 행사 수정", function () { start_edit_event(event_item.id); }));
-			item.appendChild(make_button("삭제", "row_button row_button_danger",
+			row_actions(item).appendChild(make_button("삭제", "row_button row_button_danger",
 				event_item.name + " 행사 삭제", function (event) {
 					ask_confirm(
 						"「" + event_item.name + "」 행사를 삭제할까요?",
@@ -1378,13 +1383,13 @@
 			var used = uses.filter(function (event_item) { return event_item.place_id === place.id; }).length;
 			meta_parts.push("행사 " + used + "개에서 사용 중");
 			item.appendChild(el("p", "admin_list_meta", meta_parts.join(" · ")));
-			item.appendChild(make_button("수정", "row_button",
+			row_actions(item).appendChild(make_button("수정", "row_button",
 				place.name + " 장소 수정", function () { start_edit_place(place.id); }));
 			var qr_link = el("a", "row_button row_link_button", "QR 보기");
 			qr_link.href = "field_place.html?place=" + encodeURIComponent(place.id);
 			qr_link.setAttribute("aria-label", place.name + " 고정 장소 QR 보기");
-			item.appendChild(qr_link);
-			item.appendChild(make_button("삭제", "row_button row_button_danger",
+			row_actions(item).appendChild(qr_link);
+			row_actions(item).appendChild(make_button("삭제", "row_button row_button_danger",
 				place.name + " 장소 삭제", function (event) {
 					ask_confirm(
 						"「" + place.name + "」 장소를 삭제할까요? 이 장소를 쓰는 행사는 장소 미지정이 되고, 인쇄한 장소 QR은 쓸 수 없게 됩니다.",
@@ -2645,7 +2650,7 @@
 			row.appendChild(el("td", "", [device.os_version, device.app_version ? "앱 " + device.app_version : ""].filter(Boolean).join(" · ") || "-"));
 			row.appendChild(el("td", "", format_datetime_ko(device.last_seen_at)));
 			var action = el("td");
-			action.appendChild(make_button("연결 해제", "row_button row_button_danger",
+			row_actions(action).appendChild(make_button("연결 해제", "row_button row_button_danger",
 				visitor_name(device.visitor_id) + " 님의 " + (device.device_name || "기기") + " 연결 해제", function (event) {
 					ask_confirm("이 기기 연결을 해제할까요? 그 기기에서는 패스를 쓸 수 없게 됩니다.", "연결 해제하기", event.currentTarget, function () {
 						device.revoked_at = new Date().toISOString();
@@ -2734,7 +2739,7 @@
 				var relation = row_of(member.id).family_relation;
 				var item = el("li", "admin_list_item");
 				item.appendChild(el("p", "admin_list_title", member.name + (relation ? " · " + relation : "") + (member.id === base.id ? " (기준 식구)" : "")));
-				item.appendChild(make_button("묶음에서 빼기", "row_button", member.name + " 님을 가족 묶음에서 빼기", function () {
+				row_actions(item).appendChild(make_button("묶음에서 빼기", "row_button", member.name + " 님을 가족 묶음에서 빼기", function () {
 					save("/api/admin/visitors/" + encodeURIComponent(member.id) + "/family", { method: "DELETE" }, member.name + " 님을 가족 묶음에서 뺐습니다.");
 				}));
 				member_list.appendChild(item);
@@ -2751,7 +2756,7 @@
 		candidates.forEach(function (candidate) {
 			var item = el("li", "admin_list_item");
 			item.appendChild(el("p", "admin_list_title", candidate.name));
-			item.appendChild(make_button("가족으로 묶기", "row_button row_button_accent", candidate.name + " 님을 가족으로 묶기", function () {
+			row_actions(item).appendChild(make_button("가족으로 묶기", "row_button row_button_accent", candidate.name + " 님을 가족으로 묶기", function () {
 				save("/api/admin/visitors/" + encodeURIComponent(base.id) + "/family", { method: "POST", body: { other_id: candidate.id } },
 					candidate.name + " 님을 " + base.name + " 님의 가족으로 묶었습니다.");
 			}));
@@ -2781,7 +2786,7 @@
 				var item = el("li", "admin_list_item");
 				var relation = meta_of(member.id).family_relation;
 				item.appendChild(el("p", "admin_list_title", member.name + (relation ? " · " + relation : "") + (member.id === base.id ? " (기준 식구)" : "")));
-				item.appendChild(make_button("묶음에서 빼기", "row_button", member.name + " 님을 가족 묶음에서 빼기", function () {
+				row_actions(item).appendChild(make_button("묶음에서 빼기", "row_button", member.name + " 님을 가족 묶음에서 빼기", function () {
 					meta_of(member.id).family_name = "";
 					meta_of(member.id).family_relation = "";
 					clear_family_link(member);
@@ -2812,7 +2817,7 @@
 		candidates.forEach(function (candidate) {
 			var item = el("li", "admin_list_item");
 			item.appendChild(el("p", "admin_list_title", candidate.name + (family_of(candidate) ? " · " + family_of(candidate) : "")));
-			item.appendChild(make_button("가족으로 묶기", "row_button row_button_accent", candidate.name + " 님을 가족으로 묶기", function () {
+			row_actions(item).appendChild(make_button("가족으로 묶기", "row_button row_button_accent", candidate.name + " 님을 가족으로 묶기", function () {
 				var name = document.getElementById("family_name_input").value.trim() || family || base.name + " 가정";
 				/* 기준 식구가 다른 가정명이었다면 기존 가족 전체를 새 이름으로 옮깁니다. */
 				if (family && name !== family) {
@@ -3095,10 +3100,10 @@
 					: "입력한 정보와 맞는 분이 명단에 없습니다. 본인에게 이름과 생년월일을 다시 확인해 주세요."));
 			}
 			item.appendChild(el("p", "admin_list_meta", "요청 " + format_datetime_ko(request.created_at)));
-			if (request.match_kind === "one") item.appendChild(make_button("승인", "row_button row_button_accent", request.name + " 휴대폰 연결 승인", function (event) {
+			if (request.match_kind === "one") row_actions(item).appendChild(make_button("승인", "row_button row_button_accent", request.name + " 휴대폰 연결 승인", function (event) {
 				ask_confirm("「" + request.name + "」 님이 맞고, 그분 휴대폰의 확인 번호가 " + request.confirm_code + " 인가요? 승인하면 그 휴대폰에서 QR과 출석 기록을 볼 수 있습니다.", "맞습니다, 승인하기", event.currentTarget, function () { decide_link(request, true); });
 			}));
-			item.appendChild(make_button("거절", "row_button row_button_danger", request.name + " 휴대폰 연결 거절", function () { decide_link(request, false); }));
+			row_actions(item).appendChild(make_button("거절", "row_button row_button_danger", request.name + " 휴대폰 연결 거절", function () { decide_link(request, false); }));
 			list.appendChild(item);
 		});
 	}
@@ -3152,8 +3157,8 @@
 					item.appendChild(el("p", "admin_list_meta", change_field_label(key) + ": " + (request.before[key] || "(비어 있음)") + " → " + (request.changes[key] || "(비움)")));
 				});
 				item.appendChild(el("p", "admin_list_meta", "요청 " + format_datetime_ko(request.created_at)));
-				item.appendChild(make_button("승인", "row_button row_button_accent", request.name + " 정보 수정 승인", function () { decide_change(request, true); }));
-				item.appendChild(make_button("거절", "row_button row_button_danger", request.name + " 정보 수정 거절", function (event) {
+				row_actions(item).appendChild(make_button("승인", "row_button row_button_accent", request.name + " 정보 수정 승인", function () { decide_change(request, true); }));
+				row_actions(item).appendChild(make_button("거절", "row_button row_button_danger", request.name + " 정보 수정 거절", function (event) {
 					ask_confirm("「" + request.name + "」 님의 정보 수정 요청을 거절할까요? 식구님 앱에 거절됐다고 보입니다.", "거절하기", event.currentTarget, function () { decide_change(request, false); });
 				}));
 				list.appendChild(item);

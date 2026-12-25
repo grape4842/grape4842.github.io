@@ -17,7 +17,7 @@ details {
 summary {
 	font-weight: 700;
 	cursor: pointer;
-	min-height: 2.75rem;
+	min-height: var(--ios_touch_min);
 	list-style: none;
 }
 
@@ -79,4 +79,9 @@ html body details > summary:not([style*="display"]) {
 	display: flex;
 	align-items: center;
 	gap: 0.75rem;
+}
+
+/* 사이트 공통 root.css의 회색 바탕이 카드 안에서 다른 색 상자로 튀지 않게(어두운 모드에서 검은 상자로 보임) */
+html body details > summary {
+	background: transparent;
 }

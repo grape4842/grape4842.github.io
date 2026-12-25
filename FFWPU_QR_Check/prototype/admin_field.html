@@ -200,7 +200,7 @@
 					</table>
 				</div>
 				<div class="admin_card audit_verify_card" id="audit_verify_card">
-					<h3>기록 무결성 확인</h3>
+					<h3 aria-level="2">기록 무결성 확인</h3>
 					<p class="admin_hint">기록마다 바로 앞 기록의 해시(지문)를 이어 붙여 둡니다. 누군가 중간 기록을 고치거나 지우면 여기서 드러납니다. 실제 서버에서는 소유자만 확인할 수 있습니다.</p>
 					<div class="button_row flat_button_row"><button type="button" class="secondary_button" id="audit_verify_button">기록 무결성 확인</button></div>
 					<p class="admin_hint" id="audit_verify_result"></p>
@@ -268,7 +268,7 @@
 				</form>
 				<ul class="admin_list" id="event_list"></ul>
 
-				<h3>장소 관리</h3>
+				<h3 aria-level="2">장소 관리</h3>
 				<form id="place_form" class="admin_card">
 					<fieldset>
 						<legend id="place_form_legend">장소 추가</legend>
@@ -494,7 +494,7 @@
 						<button type="button" class="primary_button" id="print_button">인쇄하기</button>
 					</div>
 				</form>
-				<h3>인쇄 미리보기</h3>
+				<h3 aria-level="2">인쇄 미리보기</h3>
 				<div id="print_area" class="print_area" aria-label="인쇄 미리보기 영역">
 					<p class="admin_hint">아직 만든 미리보기가 없습니다. 종류와 대상을 고른 뒤 「인쇄 미리보기 만들기」를 눌러 주세요.</p>
 				</div>
@@ -526,11 +526,11 @@
 			<section class="feature_section" id="change_section" data-admin-group="roster" aria-labelledby="change_section_title">
 				<h2 id="change_section_title">정보 수정·연결 요청</h2>
 				<div id="link_block" hidden>
-					<h3>새 휴대폰 연결 요청</h3>
+					<h3 aria-level="2">새 휴대폰 연결 요청</h3>
 					<p class="admin_hint">본인을 직접 만나거나 전화로 확인한 뒤, 그분 휴대폰에 보이는 확인 번호가 아래 번호와 같을 때만 승인해 주세요. 요청은 하루가 지나면 사라집니다.</p>
 					<p class="result_count" id="link_count" role="status"></p>
 					<ul class="admin_list" id="link_list"></ul>
-					<h3>정보 수정 요청</h3>
+					<h3 aria-level="2">정보 수정 요청</h3>
 				</div>
 				<p class="admin_hint">식구님이 앱에서 고친 소속·구역·축복은 바로 바뀌지 않고 여기서 승인해야 반영됩니다. 승인·거절은 감사 로그에 남고, 식구님 앱에 결과가 보입니다.</p>
 				<p class="result_count" id="change_count" role="status"></p>
@@ -558,9 +558,9 @@
 						<div class="field"><label for="family_search">가족으로 묶을 분 이름 검색</label><input id="family_search" type="search" autocomplete="off" placeholder="예: 김민준"></div>
 					</div>
 					<div class="inline_button_row"><button type="button" class="primary_button" id="family_save_button">가정명·관계 저장하기</button></div>
-					<h3>지금 묶인 가족</h3>
+					<h3 aria-level="2">지금 묶인 가족</h3>
 					<ul class="admin_list" id="family_member_list"></ul>
-					<h3>검색 결과</h3>
+					<h3 aria-level="2">검색 결과</h3>
 					<ul class="admin_list" id="family_candidate_list" aria-label="가족으로 묶을 분 검색 결과"></ul>
 				</div>
 			</section>

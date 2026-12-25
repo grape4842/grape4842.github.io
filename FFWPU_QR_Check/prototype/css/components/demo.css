@@ -14,7 +14,7 @@
 	background: var(--apple_bg_secondary);
 }
 .demo_panel > summary {
-	min-height: 2.75rem;
+	min-height: var(--ios_touch_min);
 	display: flex;
 	align-items: center;
 	font-weight: 600;
@@ -44,7 +44,7 @@
 .demo_tour_actions {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.75rem;
+	gap: var(--button_gap);
 }
 .demo_tour_actions button {
 	flex: 1 1 auto;

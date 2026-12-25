@@ -40,7 +40,7 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: 1rem;
-	min-height: 3.5rem;
+	min-height: var(--qr_button_height);
 	margin-bottom: 0;
 	cursor: pointer;
 }
@@ -159,7 +159,7 @@ input[type="checkbox"]:disabled {
 	border-color: var(--qr_line);
 }
 .field label {
-	font-size: 1rem;
+	font-size: var(--text_callout);
 }
 
 /* ── 출처: 예전 pages.css ── */
@@ -243,7 +243,7 @@ input[type="checkbox"]:disabled {
 	align-items: center;
 	justify-content: flex-start;
 	gap: 0.75rem;
-	min-height: 3.5rem;
+	min-height: var(--qr_button_height);
 	cursor: pointer;
 }
 
@@ -293,7 +293,7 @@ input[type="checkbox"]:disabled {
 /* ── 출처: 예전 apple.css ── */
 .field_hint {
 	color: var(--apple_label_secondary);
-	font-size: 1rem;
+	font-size: var(--text_callout);
 	line-height: 1.5;
 }
 .label_card {
@@ -306,7 +306,7 @@ body .search_input {
 	border-radius: 0.625rem;
 	border: 1px solid transparent;
 	background: var(--apple_fill);
-	font-size: 1rem;
+	font-size: var(--text_callout);
 }
 body .field.scanner_consent input[type="checkbox"] {
 	appearance: none;
@@ -356,7 +356,7 @@ body .field input[type="checkbox"] {
 	min-width: 3.1875rem;
 	margin: 0;
 	border: 0;
-	border-radius: 9999px;
+	border-radius: var(--ios_radius_pill);
 	background: light-dark(#E9E9EA, #39393D); /* iOS 스위치 꺼짐 트랙 */
 	position: relative;
 	cursor: pointer;
@@ -438,10 +438,10 @@ body .search_input {
 	background-repeat: no-repeat;
 	background-position: left 0.875rem center;
 	border: 1px solid transparent;
-	border-radius: 9999px;
-	min-height: 2.75rem;
+	border-radius: var(--ios_radius_pill);
+	min-height: var(--ios_touch_min);
 	padding: 0.625rem 1rem 0.625rem 2.75rem;
-	font-size: 1.0625rem;
+	font-size: var(--text_body);
 	caret-color: var(--apple_accent);
 }
 
@@ -480,9 +480,9 @@ body .file_pick_button {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	min-height: 2.75rem;
+	min-height: var(--ios_touch_min);
 	padding: 0.5rem 1.25rem;
-	border-radius: 9999px;
+	border-radius: var(--ios_radius_pill);
 	background: var(--apple_tint_bg);
 	color: var(--apple_on_tint);
 	font-weight: 600;
@@ -507,7 +507,7 @@ body .file_pick input[type="file"] {
 	top: 0;
 	width: 100%;
 	height: 100%;
-	min-height: 2.75rem;
+	min-height: var(--ios_touch_min);
 	cursor: pointer;
 }
 body .file_pick:focus-within .file_pick_button {
@@ -574,7 +574,7 @@ html body .field input[type="checkbox"]:not(.scanner_consent input)::after {
 	left: 2px;
 	width: 2.375rem;
 	height: 1.5rem;
-	border-radius: 9999px;
+	border-radius: var(--ios_radius_pill);
 }
 html body .field input[type="checkbox"]:not(.scanner_consent input):checked::after,
 html body .field input[type="checkbox"]:not(.scanner_consent input):checked:active::after {
@@ -594,12 +594,12 @@ html body :is(main, dialog) .field :is(input[type="search"], input[type="text"],
 	border-color: var(--apple_control_border);
 	background-color: var(--apple_bg_secondary);
 	font-weight: 500;
-	font-size: 1.0625rem;
+	font-size: var(--text_body);
 }
 html body main #search_input {
-	min-height: 3.5rem;
+	min-height: var(--qr_button_height);
 	padding-left: 1.25rem;
-	border-radius: 9999px;
+	border-radius: var(--ios_radius_pill);
 }
 html body :is(main, dialog) .field :is(input, select, textarea):focus-visible, html body main #search_input:focus-visible {
 	border-color: var(--apple_mark);
@@ -607,4 +607,16 @@ html body :is(main, dialog) .field :is(input, select, textarea):focus-visible, h
 html body .field label,
 html body .field legend {
 	font-size: max(1rem, 1em);
+}
+
+/* 큰 글자·좁은 화면에서 칸의 최소 너비가 화면보다 커지지 않게 */
+.field_builder_row {
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+html body main .filter_grid > .field {
+	min-width: 0;
+}
+/* 스위치가 글자 옆에 다 들어가지 않으면 아래로 내립니다. */
+html body main :is(.field_builder_row, .filter_grid) .field > label:has(> input[type="checkbox"]) {
+	flex-wrap: wrap;
 }

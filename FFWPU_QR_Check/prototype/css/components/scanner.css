@@ -36,7 +36,7 @@
 
 .scanner_card h3 {
 	margin: 0 0 0.75rem;
-	font-size: 1.25rem;
+	font-size: var(--text_title3);
 	line-height: 1.5;
 }
 
@@ -71,7 +71,7 @@
 	background: var(--apple_bg_secondary);
 	color: var(--apple_label);
 	box-shadow: inset 0 0 0 2px var(--result_icon_color);
-	font-size: 1.75rem;
+	font-size: var(--text_title1);
 	line-height: 1.5;
 	font-weight: 700;
 	overflow-wrap: anywhere;
@@ -120,7 +120,7 @@
 .scanner_result_detail {
 	display: block;
 	margin-top: 0.5rem;
-	font-size: 1.125rem;
+	font-size: var(--text_body);
 	font-weight: 400;
 }
 
@@ -158,13 +158,13 @@
 .scanner_wizard_buttons {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.75rem;
+	gap: var(--button_gap);
 	margin-top: 1.5rem;
 }
 
 .scanner_wizard_buttons button {
 	flex: 1 1 8rem;
-	min-height: 3.5rem;
+	min-height: var(--qr_button_height);
 }
 
 .scanner_sound_field {
@@ -320,7 +320,7 @@ body[data-result-flash="error"] { --flash_color: var(--apple_red); }
 		grid-template-columns: 1fr;
 		justify-items: center;
 		row-gap: 0.5rem;
-		font-size: 1.75rem;
+		font-size: var(--text_title1);
 	}
 	.scanner_result::before {
 		grid-row: auto;
@@ -339,7 +339,7 @@ body[data-result-flash="error"] { --flash_color: var(--apple_red); }
 /* ── 출처: 예전 apple.css ── */
 .scanner_note {
 	color: var(--apple_label_secondary);
-	font-size: 1rem;
+	font-size: var(--text_callout);
 	line-height: 1.5;
 }
 .scanner_card {
@@ -409,7 +409,7 @@ body .scan_stage_note {
 	padding: 1.5rem;
 	overflow-y: auto;
 	color: #FFFFFF;
-	font-size: 1.125rem;
+	font-size: var(--text_body);
 	text-align: center;
 	word-break: keep-all;
 	overflow-wrap: anywhere;
