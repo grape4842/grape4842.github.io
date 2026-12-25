@@ -644,7 +644,11 @@
 
 		<dialog id="edit_dialog" class="admin_dialog" aria-labelledby="edit_dialog_title">
 			<form id="edit_form">
-				<h2 id="edit_dialog_title">식구 정보 수정</h2>
+				<div class="sheet_toolbar">
+					<button type="button" class="secondary_button" id="edit_cancel_button">취소</button>
+					<h2 id="edit_dialog_title">식구 정보 수정</h2>
+					<button type="submit" class="primary_button">저장</button>
+				</div>
 				<div id="edit_fields"></div>
 				<div class="field">
 					<label for="edit_status">승인 상태</label>
@@ -654,8 +658,6 @@
 					</select>
 				</div>
 				<div class="inline_button_row">
-					<button type="submit" class="primary_button">수정 저장하기</button>
-					<button type="button" class="secondary_button" id="edit_cancel_button">취소</button>
 					<button type="button" class="secondary_button" id="edit_reissue_button">QR 다시 발급하기</button>
 				</div>
 			</form>
@@ -663,11 +665,11 @@
 
 		<!-- 도장 고치기 시트: 도장 목록의 줄을 누르면 열립니다(js/admin.js open_stamp_editor). -->
 		<dialog id="stamp_dialog" class="admin_dialog" aria-labelledby="stamp_dialog_title">
-			<h2 id="stamp_dialog_title">도장 고치기</h2>
-			<div id="stamp_dialog_body"></div>
-			<div class="inline_button_row">
+			<div class="sheet_toolbar">
+				<h2 id="stamp_dialog_title">도장 고치기</h2>
 				<button type="button" class="secondary_button" id="stamp_dialog_close">완료</button>
 			</div>
+			<div id="stamp_dialog_body"></div>
 		</dialog>
 
 		<dialog id="confirm_dialog" class="admin_dialog" aria-labelledby="confirm_dialog_title" aria-describedby="confirm_message">

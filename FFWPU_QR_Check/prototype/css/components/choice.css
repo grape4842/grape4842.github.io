@@ -468,3 +468,37 @@ html body .choice_item {
 html body form > .choice_item {
 	background: var(--apple_bg_secondary);
 }
+
+/* ===== 스캔 방식 = iOS 세그먼트 컨트롤(HIG Segmented controls) =====
+   fieldset은 카드가 아니라 묶음 역할만 하고, 회색 트랙(.segmented_track) 위의 선택 칸만 밝게 띄웁니다. */
+html body main fieldset.scanner_mode {
+	display: block;
+	margin: 0 0 1rem;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	box-shadow: none;
+}
+html body .segmented_track {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem;
+	padding: 2px; /* iOS 27 UI Kit Segmented Control(Large): 트랙 50pt, 안쪽 2pt, 칸 사이 4pt */
+	border-radius: 2rem;
+	background: var(--apple_fill);
+}
+html body .segmented_track .scanner_mode_option {
+	min-height: 3rem;
+	font-size: 1.0625rem;
+	background: transparent;
+}
+html body .segmented_track .scanner_mode_option:has(input:checked) {
+	background: light-dark(#fff, #555);
+	box-shadow: 0 2px 1.25rem rgba(0, 0, 0, 0.08);
+}
+@media (forced-colors: active) {
+	html body .segmented_track .scanner_mode_option:has(input:checked) {
+		outline: 3px solid Highlight;
+		outline-offset: -3px;
+	}
+}
