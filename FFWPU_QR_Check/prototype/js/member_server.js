@@ -128,7 +128,7 @@ function member_state() {
 /* 문구 6개 언어: 고칠 때는 함께 고칩니다. */
 var member_i18n = {
 	"ko": {
-		"mb_sample_title": "예시 화면입니다", "mb_sample_body": "이 QR로는 출석할 수 없습니다. 처음 오셨으면 등록하고, 전에 등록하셨으면 로그인해 주세요.",
+		"mb_sample_title": "예시 화면입니다", "mb_sample_body": "예시 QR을 찍으면 내 이름이 아니라 「테스터」로 기록됩니다. 처음 오셨으면 등록하고, 전에 등록하셨으면 로그인해 주세요.",
 		"mb_register": "처음 등록하기", "mb_find": "로그인",
 		"mb_demo_title": "시연 중입니다", "mb_demo_body": "예시 정보로 보여 드립니다. 실제 출석은 기록되지 않습니다.", "mb_demo_end": "시연 끝내기",
 		"mb_pending_title": "승인을 기다리고 있습니다", "mb_pending_body": "담당자가 승인하면 이 QR로 출석할 수 있습니다. 입구에서 QR을 보여 주시면 바로 승인받을 수도 있습니다.",
@@ -181,7 +181,7 @@ var member_i18n = {
 		"mb_google_blocked": "Google 버튼을 불러오지 못했습니다. 브라우저의 광고 차단을 끄거나 다른 방법으로 찾아 주세요."
 	},
 	"en": {
-		"mb_sample_title": "This is a sample", "mb_sample_body": "This QR cannot be used to check in. Register if you are new, or log in if you have registered before.",
+		"mb_sample_title": "This is a sample", "mb_sample_body": "Scanning the sample QR records a tester (테스터), not you. Register if you are new, or log in if you have registered before.",
 		"mb_register": "Register", "mb_find": "Log in",
 		"mb_demo_title": "Demo mode", "mb_demo_body": "Showing sample information. Real attendance is not recorded.", "mb_demo_end": "End demo",
 		"mb_pending_title": "Waiting for approval", "mb_pending_body": "You can check in with this QR once a staff member approves it. Staff can also approve it when you show the QR at the entrance.",
@@ -234,7 +234,7 @@ var member_i18n = {
 		"mb_google_blocked": "The Google button could not be loaded. Turn off ad blocking or choose another way."
 	},
 	"ja": {
-		"mb_sample_title": "見本の画面です", "mb_sample_body": "このQRでは出席できません。初めての方は登録し、登録済みの方はログインしてください。",
+		"mb_sample_title": "見本の画面です", "mb_sample_body": "見本のQRを読み取ると、ご本人ではなく「테스터」（テスト用）として記録されます。初めての方は登録し、登録済みの方はログインしてください。",
 		"mb_register": "初めての登録", "mb_find": "ログイン",
 		"mb_demo_title": "デモ中です", "mb_demo_body": "見本の情報を表示しています。実際の出席は記録されません。", "mb_demo_end": "デモを終了",
 		"mb_pending_title": "承認を待っています", "mb_pending_body": "担当者が承認すると、このQRで出席できます。入口でQRを見せて、その場で承認を受けることもできます。",
@@ -287,7 +287,7 @@ var member_i18n = {
 		"mb_google_blocked": "Googleのボタンを読み込めませんでした。広告ブロックを切るか、別の方法で探してください。"
 	},
 	"zh-TW": {
-		"mb_sample_title": "這是範例畫面", "mb_sample_body": "此 QR 無法用於簽到。首次使用請登錄資料，已登錄者請登入。",
+		"mb_sample_title": "這是範例畫面", "mb_sample_body": "掃描範例 QR 會記錄為「테스터」（測試用），而不是您本人。首次使用請登錄資料，已登錄者請登入。",
 		"mb_register": "首次登錄", "mb_find": "登入",
 		"mb_demo_title": "示範中", "mb_demo_body": "目前顯示範例資料，不會記錄實際簽到。", "mb_demo_end": "結束示範",
 		"mb_pending_title": "等待核准中", "mb_pending_body": "負責人核准後，即可用此 QR 簽到。也可以在入口出示 QR，當場核准。",
@@ -340,7 +340,7 @@ var member_i18n = {
 		"mb_google_blocked": "無法載入 Google 按鈕。請關閉廣告封鎖或改用其他方式。"
 	},
 	"zh-CN": {
-		"mb_sample_title": "这是示例画面", "mb_sample_body": "此 QR 无法用于签到。首次使用请登记，已登记者请登录。",
+		"mb_sample_title": "这是示例画面", "mb_sample_body": "扫描示例 QR 会记录为“테스터”（测试用），而不是您本人。首次使用请登记，已登记者请登录。",
 		"mb_register": "首次登记", "mb_find": "登录",
 		"mb_demo_title": "演示中", "mb_demo_body": "当前显示示例信息，不会记录实际签到。", "mb_demo_end": "结束演示",
 		"mb_pending_title": "等待批准中", "mb_pending_body": "负责人批准后，即可用此 QR 签到。也可以在入口出示 QR，当场批准。",
@@ -393,7 +393,7 @@ var member_i18n = {
 		"mb_google_blocked": "无法加载 Google 按钮。请关闭广告拦截或改用其他方式。"
 	},
 	"fil": {
-		"mb_sample_title": "Halimbawa lang ito", "mb_sample_body": "Hindi magagamit ang QR na ito sa attendance. Magrehistro kung bago ka, o mag-login kung nakarehistro ka na.",
+		"mb_sample_title": "Halimbawa lang ito", "mb_sample_body": "Kapag ini-scan ang halimbawang QR, 테스터 (pang-test) ang maitatala, hindi ikaw. Magrehistro kung bago ka, o mag-login kung nakarehistro ka na.",
 		"mb_register": "Magrehistro", "mb_find": "Mag-login",
 		"mb_demo_title": "Naka-demo", "mb_demo_body": "Halimbawang impormasyon ang ipinapakita. Hindi naitatala ang totoong attendance.", "mb_demo_end": "Tapusin ang demo",
 		"mb_pending_title": "Naghihintay ng pag-apruba", "mb_pending_body": "Magagamit mo ang QR na ito kapag naaprubahan ng staff. Maaari ka ring maaprubahan sa pasukan kapag ipinakita mo ang QR.",
