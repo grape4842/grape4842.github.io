@@ -478,7 +478,7 @@ html body main .inline_button_row {
 	gap: 0.75rem;
 }
 /* 확인창(HIG Action sheets): 실행 버튼은 위, 취소는 아래에 한 줄씩 쌓습니다(화면 순서 = 읽는 순서). */
-html body :is(#confirm_dialog, #account_confirm_dialog) :is(.inline_button_row, .button_row) {
+html body :is(#confirm_dialog, #account_confirm_dialog, #language_confirm, .idle_dialog) :is(.inline_button_row, .button_row) {
 	display: flex;
 	flex-direction: column;
 	gap: 0.75rem;
@@ -488,7 +488,8 @@ html body :is(#confirm_dialog, #account_confirm_dialog) :is(.inline_button_row, 
 	background: transparent;
 	box-shadow: none;
 }
-html body :is(#confirm_dialog, #account_confirm_dialog) :is(.inline_button_row, .button_row) > button {
+html body :is(#confirm_dialog, #account_confirm_dialog, #language_confirm, .idle_dialog) :is(.inline_button_row, .button_row) > button {
+	flex: 0 0 auto;
 	width: 100%;
 	min-width: 0;
 	min-height: 3.5rem;

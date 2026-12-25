@@ -284,7 +284,7 @@ html body main h3:has(+ :is(ul, ol, form, div, fieldset)) {
 	to { opacity: 1; transform: translate(-50%, 0); }
 }
 html body main :is(input[type="search"], input[type="text"], input[type="email"], input[type="tel"], input[type="date"], input[type="time"], input[type="password"], input[type="number"]) {
-	font-weight: 400;
+	font-weight: 500;
 }
 html body main label[for="search_input"] {
 	color: inherit;
@@ -293,7 +293,7 @@ html body label > span {
 	font-size: max(1rem, 1em);
 }
 
-html body :is(#confirm_dialog, #account_confirm_dialog) {
+html body :is(#confirm_dialog, #account_confirm_dialog, #language_confirm, .idle_dialog) {
 	/* iOS 27 UI Kit Alert: 너비 300pt, 안쪽 약 14pt, 글은 그 안에서 8pt 더 들임 */
 	width: min(18.75rem, calc(100vw - 2rem));
 	max-width: calc(100vw - 2rem);
@@ -302,19 +302,19 @@ html body :is(#confirm_dialog, #account_confirm_dialog) {
 	border-radius: 2.125rem;
 	text-align: left;
 }
-html body :is(#confirm_dialog, #account_confirm_dialog) h2 {
+html body :is(#confirm_dialog, #account_confirm_dialog, #language_confirm, .idle_dialog) h2 {
 	margin: 0.5rem 0;
 	padding: 0 0.5rem;
 	font-size: 1.0625rem;
 	font-weight: 600;
 	color: var(--apple_label);
 }
-html body :is(#confirm_dialog, #account_confirm_dialog) p {
+html body :is(#confirm_dialog, #account_confirm_dialog, #language_confirm, .idle_dialog) p {
 	margin: 0 0 1.5rem;
 	padding-inline: 0.5rem;
 }
 /* 알림창에는 시트 손잡이를 그리지 않고, 두 버튼은 같은 너비로 한 줄에 */
-html body :is(#confirm_dialog, #account_confirm_dialog)::before {
+html body :is(#confirm_dialog, #account_confirm_dialog, #language_confirm, .idle_dialog)::before {
 	content: none;
 	display: none;
 }

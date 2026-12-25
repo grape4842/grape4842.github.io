@@ -561,7 +561,7 @@ html body main .field select {
    실제 기기와 다르던 점을 맞춥니다.
    1) 스위치: 트랙 64×28(--qr_switch_inline_size·--qr_switch_block_size), 손잡이는 원이 아니라 가로 캡슐(38×24). 누르는 영역은 행 전체(56px 이상).
    2) 뒤로 버튼: 글자 없이 셰브런만 든 44pt 유리 원형 버튼. 이전 화면 이름은 화면 읽기 프로그램용 이름으로 남깁니다.
-   3) 입력 칸·선택 상자·여러 줄 칸: 같은 모서리(12px, 카드 26px 안쪽과 동심), 글자는 보통 굵기.
+   3) 입력 칸·선택 상자·여러 줄 칸: iOS 27 UI Kit Text Field와 같은 모서리 26px, 글자 17px Medium(500).
    4) 세그먼트 컨트롤: 선택 조각도 캡슐. */
 html body .field input[type="checkbox"]:not(.scanner_consent input) {
 	width: 4rem;
@@ -584,16 +584,16 @@ html body .field input[type="checkbox"]:not(.scanner_consent input):active::afte
 	width: 2.375rem;
 }
 
-html body main .field :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="hidden"]):not([type="search"]), select, textarea) {
-	border-radius: 0.75rem;
-	font-weight: 400;
+html body :is(main, dialog) .field :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="hidden"]):not([type="search"]), select, textarea) {
+	border-radius: var(--apple_radius_card);
+	font-weight: 500;
 }
 /* 입력 칸 통일: 검색 칸만 브랜드 테두리·굵은 글자, 선택 상자만 분홍 바탕이던 것을 같은 모양으로(초점일 때만 브랜드 링). */
-html body main .field :is(input[type="search"], input[type="text"], input[type="email"], input[type="tel"], input[type="date"], input[type="time"], input[type="password"], input[type="number"], input:not([type]), select, textarea), html body main #search_input {
+html body :is(main, dialog) .field :is(input[type="search"], input[type="text"], input[type="email"], input[type="tel"], input[type="date"], input[type="time"], input[type="password"], input[type="number"], input:not([type]), select, textarea), html body main #search_input {
 	border-width: 2px;
 	border-color: var(--apple_control_border);
 	background-color: var(--apple_bg_secondary);
-	font-weight: 400;
+	font-weight: 500;
 	font-size: 1.0625rem;
 }
 html body main #search_input {
@@ -601,7 +601,7 @@ html body main #search_input {
 	padding-left: 1.25rem;
 	border-radius: 9999px;
 }
-html body main .field :is(input, select, textarea):focus-visible, html body main #search_input:focus-visible {
+html body :is(main, dialog) .field :is(input, select, textarea):focus-visible, html body main #search_input:focus-visible {
 	border-color: var(--apple_mark);
 }
 html body .field label,
