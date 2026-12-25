@@ -111,9 +111,17 @@ body dialog {
 	box-shadow: var(--apple_shadow);
 }
 body dialog::backdrop {
-	/* iOS 27 UI Kit Overlay: 검정 20%, 흐림 없음. 다크 모드는 바탕이 이미 어두워 더 진하게 */
+	/* iOS 27 UI Kit Overlays/Default: 라이트 검정 20%, 다크 검정 48%, 흐림 없음 */
 	background: rgba(0, 0, 0, 0.2);
-	background: light-dark(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.5));
+	background: light-dark(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.48));
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none; /* root.css의 공통 흐림을 끕니다 */
+}
+@media (min-width: 600px) {
+	/* iOS 27 UI Kit Sheet - iPad: 모서리 32 */
+	html body dialog:not(#confirm_dialog):not(#account_confirm_dialog):not(#language_confirm):not(.idle_dialog) {
+		border-radius: 2rem;
+	}
 }
 @media (max-width: 599.98px) {
 	body dialog {
@@ -134,11 +142,12 @@ body dialog[open] {
 	}
 }
 @media (max-width: 599.98px) {
-	html body dialog:not(#confirm_dialog):not(#account_confirm_dialog) {
+	html body dialog:not(#confirm_dialog):not(#account_confirm_dialog):not(#language_confirm):not(.idle_dialog) {
+		/* iOS 27 UI Kit Sheet: 위 38, 아래 58(화면 모서리와 동심). 0.25rem 간격 규칙에 맞춰 40·56 */
 		width: calc(100vw - 1rem);
 		max-width: calc(100vw - 1rem);
 		margin: auto 0.5rem calc(0.5rem + env(safe-area-inset-bottom));
-		border-radius: 2.125rem;
+		border-radius: 2.5rem 2.5rem 3.5rem 3.5rem;
 		padding-bottom: 1.5rem;
 	}
 }

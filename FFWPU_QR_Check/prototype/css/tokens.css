@@ -173,7 +173,7 @@ html {
 	--apple_label: light-dark(#000000, #FFFFFF);              /* label */
 	--apple_label_secondary: light-dark(#3C3C43, #D1D1D6);    /* secondaryLabel 불투명화: 9.8:1 / 8.9:1 */
 	--apple_placeholder: light-dark(#48484A, #C7C7CC);        /* 7:1 이상 */
-	--apple_separator: light-dark(rgba(60, 60, 67, 0.29), rgba(84, 84, 88, 0.6));   /* separator */
+	--apple_separator: light-dark(rgba(0, 0, 0, 0.12), rgba(255, 255, 255, 0.17));   /* iOS 27 UI Kit Separators/Non-opaque */
 	--apple_separator_opaque: light-dark(#C6C6C8, #38383A);  /* opaqueSeparator */
 	--apple_control_border: light-dark(#767680, #98989D);     /* 입력 테두리: 바탕 대비 3:1 이상 */
 	--apple_fill: light-dark(rgba(120, 120, 128, 0.2), rgba(120, 120, 128, 0.36)); /* systemFill */

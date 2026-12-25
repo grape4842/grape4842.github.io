@@ -718,15 +718,6 @@ html body :is(.stamp_chip, .swatch_item):has(input:checked) :is(span, strong, sm
 html body .admin_list_title {
 	font-weight: 600;
 }
-@media (max-width: 599.98px) {
-	html body .admin_dialog:not(#confirm_dialog):not(#account_confirm_dialog) {
-		width: calc(100vw - 1rem);
-		max-width: calc(100vw - 1rem);
-		margin: auto 0.5rem calc(0.5rem + env(safe-area-inset-bottom));
-		border-radius: 2.125rem;
-		padding-bottom: 1.5rem;
-	}
-}
 /* 목록 행(장소·행사·계정 등): 제목·설명은 한 줄 전체, 버튼은 그 아래 오른쪽 정렬.
    좁은 화면에서 버튼 두 개 옆에 끼어 제목이 한 글자씩 세로로 꺾이던 문제를 고칩니다. */
 html body .admin_list_item:has(> .admin_list_title) {
