@@ -480,6 +480,11 @@ function update_organization(patch) {
 }
 
 // CSV: 수식 주입(=, +, -, @ 시작)을 막고 따옴표를 이스케이프한다. 전화번호는 기본 제외.
+/* 예시 QR로 등록한 「테스터」인지(server/scripts/tester_visitor.sql). 명단에는 보이지만 통계와 CSV에서는 뺍니다. */
+function is_tester(visitor) {
+	return visitor.id === "tester_sample_qr";
+}
+
 function build_csv(rows) {
 	const escape_cell = (value) => {
 		let text = String(value ?? "");
@@ -491,7 +496,7 @@ function build_csv(rows) {
 
 function export_visitors_csv() {
 	const rows = [["이름", "생년월일", "상태", "누적 출석"]];
-	for (const visitor of state.visitors.filter((item) => !item.deleted_at)) {
+	for (const visitor of state.visitors.filter((item) => !item.deleted_at && !is_tester(item))) {
 		rows.push([
 			visitor.name,
 			visitor.birth_date,

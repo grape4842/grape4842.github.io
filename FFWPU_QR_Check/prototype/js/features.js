@@ -19,6 +19,13 @@ if (!feature_data.masking) feature_data.masking = "partial";
 function el(id) { return document.getElementById(id); }
 function esc(text) { return String(text ?? "").replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function visitors() { return get_state().visitors.filter(function (v) { return !v.deleted_at; }); }
+/* 이 기기 시간 기준 날짜(YYYY-MM-DD). toISOString()은 세계 표준시라 한국에서는 오전 9시 전이 전날이 됩니다. */
+function local_date(value) {
+	var d = new Date(value);
+	return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+/* 통계에 세는 식구: 테스터는 뺍니다. */
+function counted_visitors() { return visitors().filter(function (v) { return !is_tester(v); }); }
 function mask_by_level(phone) {
 	if (feature_data.masking === "full") return "전화번호 가림";
 	if (feature_data.masking === "none") return phone || "";
@@ -215,7 +222,7 @@ function init_care() {
 	if (!el("cancel_form")) return;
 	fill_visitor_select("cancel_visitor"); fill_visitor_select("visit_visitor"); fill_visitor_select("delete_visitor");
 	var logs = demo_logs();
-	function last_log(vid) { var l = logs.filter(function (x) { return x.visitor_id === vid; }).sort(function (a, b) { return b.checked_in_at.localeCompare(a.checked_in_at); })[0]; return l ? l.checked_in_at.slice(0, 10) : "기록 없음"; }
+	function last_log(vid) { var l = logs.filter(function (x) { return x.visitor_id === vid; }).sort(function (a, b) { return b.checked_in_at.localeCompare(a.checked_in_at); })[0]; return l ? local_date(l.checked_in_at) : "기록 없음"; }
 	function weeks_absent(vid) { var l = last_log(vid); if (l === "기록 없음") return 99; return Math.floor((Date.now() - new Date(l)) / 604800000); }
 
 	el("cancel_form").addEventListener("submit", function (e) {
@@ -224,7 +231,7 @@ function init_care() {
 		save_features(feature_data); render_approvals(); el("cancel_status").textContent = "취소 신청을 접수했습니다. 승인 절차에서 처리합니다.";
 	});
 	// 11 새 식구 정착 단계
-	el("stage_list").innerHTML = visitors().map(function (v) {
+	el("stage_list").innerHTML = counted_visitors().map(function (v) {
 		var stage = feature_data.stages[v.id] || "첫 방문";
 		var opts = ["첫 만남","첫 방문","양육 과정","수료","정착"].map(function (s) { return '<option' + (s === stage ? " selected" : "") + ">" + s + "</option>"; }).join("");
 		return '<li><label>' + esc(v.name) + ' <select data-stage="' + esc(v.id) + '">' + opts + "</select></label></li>";
@@ -234,32 +241,32 @@ function init_care() {
 		feature_data.stages[id] = e.target.value; save_features(feature_data);
 	});
 	// 13 미출석자, 15 패턴 감지
-	var absent = visitors().map(function (v) { return { v: v, weeks: weeks_absent(v.id), last: last_log(v.id) }; }).filter(function (x) { return x.weeks >= 2; }).sort(function (a, b) { return b.weeks - a.weeks; });
+	var absent = counted_visitors().map(function (v) { return { v: v, weeks: weeks_absent(v.id), last: last_log(v.id) }; }).filter(function (x) { return x.weeks >= 2; }).sort(function (a, b) { return b.weeks - a.weeks; });
 	el("absent_list").innerHTML = absent.length ? absent.map(function (x) { return "<li>" + esc(x.v.name) + " · " + x.weeks + "주째 미출석 · 마지막 " + esc(x.last) + "</li>"; }).join("") : "<li>2주 이상 빠진 분이 없습니다.</li>";
-	el("pattern_list").innerHTML = visitors().filter(function (v) { return v.attendance_count >= 8 && weeks_absent(v.id) >= 1; }).map(function (v) {
+	el("pattern_list").innerHTML = counted_visitors().filter(function (v) { return v.attendance_count >= 8 && weeks_absent(v.id) >= 1; }).map(function (v) {
 		return "<li>" + esc(v.name) + "님은 평소 자주 오셨는데 최근 기록이 없습니다.</li>";
 	}).join("") || "<li>눈에 띄는 변화가 없습니다.</li>";
 	// 16 주간 출석표
 	var days = ["월","화","수","목","금","토","일"];
 	var monday = new Date(); monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
 	el("weekly_table").innerHTML = "<table class=\"visitor_table\"><caption>이번 주 출석표</caption><thead><tr><th scope=\"col\">이름</th>" + days.map(function (d) { return '<th scope="col">' + d + "</th>"; }).join("") + "</tr></thead><tbody>" +
-		visitors().map(function (v) {
+		counted_visitors().map(function (v) {
 			return "<tr><th scope=\"row\">" + esc(v.name) + "</th>" + days.map(function (_, i) {
-				var d = new Date(monday); d.setDate(d.getDate() + i); var iso = d.toISOString().slice(0, 10);
-				var hit = logs.some(function (l) { return l.visitor_id === v.id && l.checked_in_at.slice(0, 10) === iso; });
+				var d = new Date(monday); d.setDate(d.getDate() + i); var iso = local_date(d);
+				var hit = logs.some(function (l) { return l.visitor_id === v.id && local_date(l.checked_in_at) === iso; });
 				return "<td>" + (hit ? "출석" : "·") + "</td>";
 			}).join("") + "</tr>";
 		}).join("") + "</tbody></table>";
 	// 17 통계
 	var ages = { "어린이": 0, "청년": 0, "장년": 0, "어르신": 0 };
-	visitors().forEach(function (v) { var age = new Date().getFullYear() - +v.birth_date.slice(0, 4); ages[age < 14 ? "어린이" : age < 40 ? "청년" : age < 65 ? "장년" : "어르신"]++; });
-	el("stats").innerHTML = [["등록 식구", visitors().length], ["승인 대기", visitors().filter(function (v) { return v.approval_status !== "approved"; }).length], ["누적 출석", visitors().reduce(function (s, v) { return s + v.attendance_count; }, 0)], ["새 식구 단계 진행", Object.keys(feature_data.stages).length]]
+	counted_visitors().forEach(function (v) { if (!v.birth_date) { ages["나이 모름"] = (ages["나이 모름"] || 0) + 1; return; } var age = new Date().getFullYear() - +v.birth_date.slice(0, 4); ages[age < 14 ? "어린이" : age < 40 ? "청년" : age < 65 ? "장년" : "어르신"]++; });
+	el("stats").innerHTML = [["등록 식구", counted_visitors().length], ["승인 대기", counted_visitors().filter(function (v) { return v.approval_status !== "approved"; }).length], ["누적 출석", counted_visitors().reduce(function (s, v) { return s + v.attendance_count; }, 0)], ["새 식구 단계 진행", Object.keys(feature_data.stages).length]]
 		.concat(Object.entries(ages)).map(function (pair) { return '<div class="stat_box"><strong>' + pair[1] + "</strong>" + esc(pair[0]) + "</div>"; }).join("");
 	// 18 생일
-	var soon = visitors().map(function (v) {
-		var b = new Date(v.birth_date); var next = new Date(new Date().getFullYear(), b.getMonth(), b.getDate());
+	var soon = counted_visitors().filter(function (v) { return v.birth_date; }).map(function (v) {
+		var b = new Date(v.birth_date + "T00:00:00"); var next = new Date(new Date().getFullYear(), b.getMonth(), b.getDate());
 		if (next < new Date()) next.setFullYear(next.getFullYear() + 1);
-		return { v: v, days: Math.ceil((next - Date.now()) / 86400000), date: next.toISOString().slice(0, 10) };
+		return { v: v, days: Math.ceil((next - Date.now()) / 86400000), date: local_date(next) };
 	}).filter(function (x) { return x.days <= 30; }).sort(function (a, b) { return a.days - b.days; });
 	el("birthday_list").innerHTML = soon.length ? soon.map(function (x) { return "<li>" + esc(x.v.name) + " · " + esc(x.date) + " (" + x.days + "일 뒤)</li>"; }).join("") : "<li>30일 안에 생일이 없습니다.</li>";
 	// 19 엑셀(CSV) 가져오기
