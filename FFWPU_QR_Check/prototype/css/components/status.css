@@ -126,7 +126,7 @@ html body main .status_line:not(:empty) {
 	margin: 0;
 	padding: 0.75rem 1.25rem;
 	transform: translateX(-50%);
-	border-radius: 1.25rem;
+	border-radius: 1.5rem; /* iOS 27 UI Kit Notification: 24 */
 	background: var(--apple_bg_secondary);
 	color: var(--apple_label);
 	border: 2px solid var(--apple_mark);
@@ -203,7 +203,7 @@ html body main h1 + p:not(:empty):not(.status_line):not(.demo_badge):not(.sessio
 html body .change_state {
 	margin-block-start: 1.5rem;
 	padding: 1rem;
-	border-radius: 1.25rem;
+	border-radius: var(--apple_radius_card);
 	background: var(--apple_bg_secondary);
 	color: var(--apple_label);
 	border-inline-start: 0.25rem solid var(--apple_mark, var(--apple_brand));
@@ -249,12 +249,11 @@ html body .change_state .btn {
 /* ---------- 빈 상태 안내 + 바로 고치러 가기(관리자) ---------- */
 html body .empty_notice {
 	margin-block: 1rem;
-	padding: 1rem;
-	border-radius: 1rem;
-	background: var(--apple_bg_secondary);
+	padding: 1.5rem 1rem;
+	background: transparent; /* iOS 27 UI Kit Empty State: 상자·테두리 없이 가운데 정렬 */
 	color: var(--apple_label);
-	border: 2px dashed var(--apple_control_border);
-	text-align: start;
+	border: 0;
+	text-align: center;
 }
 html body .empty_notice p {
 	margin: 0 0 0.5rem;
