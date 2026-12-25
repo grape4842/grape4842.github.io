@@ -276,3 +276,18 @@ iOS에서 앱 틴트 색이 쓰이는 자리에만 csw_purple을 넓혔습니다
 | 계절 테마 제거·테마 색 목록 관리 | 계절 테마(색 자동 변경·패스 상단 띠·일러스트)를 없앰. admin_season.html은 로고·테마 색 화면으로 이동. 서버는 seasonal_themes를 더 받지도 돌려주지도 않음(예전 값 보존용 열만 남김). 관리자는 로고·테마 색 화면에서 테마 색 목록을 추가·수정·삭제(최대 12개, 이름 20자 필수, #RRGGBB, 같은 색 중복 금지, 삭제는 확인 대화상자). 목록은 서버 theme_palette(0007)·이 기기 `<storage_key>_theme_palette`에 저장되고 감사 로그(테마 색 목록 변경)를 남김. 식구님 설정 › 테마 색은 이 목록에서 고르며, 식구님이 고른 색은 그 기기에만 저장되어 교회 전체 색은 바뀌지 않음. |
 | Brave·삼성 인터넷 최신 지원 | 기준: 삼성 인터넷 30(Chromium 143)·최신 Brave. 화면 코드는 브라우저 이름(UA)으로 분기하지 않고 기능 검사(@supports, 'wakeLock' in navigator 등)만 씁니다. 삼성 인터넷 강제 다크가 색을 뒤집지 않도록 모든 화면에 `<meta name="color-scheme" content="light dark">`. Brave 실드·삼성 광고 차단이 Google 로그인 스크립트를 막으면 버튼 자리에 해제 방법과 다른 로그인 방법 안내(10초 또는 오류 시). 서버 봇 거름망은 두 브라우저 UA를 통과(테스트 포함). Brave는 배터리 API가 없어도 동작하고, 캔버스 읽기 값에 아주 작은 잡음을 넣지만(지문 방지) 로고 줄이기 결과에는 영향이 없습니다. |
 주의: 인쇄한 고정 QR은 사진으로 공유하면 집에서도 찍을 수 있습니다. 시간 창(예배 시간)만으로 막으므로, 부정이 걱정되는 예배는 기존처럼 스캐너 앱으로 받는 것을 권합니다.
+
+## HIG 원문 대조 (2026-12-25)
+
+HIG 는 iPhone 의 탭 바·내비 바·시트 높이, 스위치 크기 같은 치수를 적어 두지 않습니다. 배치·동작 규칙을 기준으로 고쳤습니다.
+[Sheets](https://developer.apple.com/design/human-interface-guidelines/sheets) · [Action sheets](https://developer.apple.com/design/human-interface-guidelines/action-sheets) · [Segmented controls](https://developer.apple.com/design/human-interface-guidelines/segmented-controls)
+
+| 항목 | 결정 |
+|---|---|
+| 편집 시트 | 취소는 위 앞쪽, 저장·완료는 위 뒤쪽 |
+| 손잡이 | 끌어서 크기를 바꾸거나 닫을 수 없으므로 두지 않음 |
+| 확인창 | 실행 위, 취소 아래로 한 줄씩 |
+| 목록 구분선 | 글자 시작점부터 |
+| 스캔 방식 | 세그먼트 컨트롤(트랙 + 선택 칸) |
+
+첨부받은 `DESIGN-apple.md` 는 apple.com 판매 페이지 분석이라 앱 화면 기준으로는 쓰지 않았습니다(Action Blue, 그림자 금지 등).

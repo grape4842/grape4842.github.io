@@ -660,8 +660,14 @@ body .settings_list .settings_item_value {
 	bottom: 0;
 	border-bottom: 1px solid var(--apple_separator);
 }
-.settings_item:last-child::after {
+/* 마지막 줄만 선을 없앱니다. 항목은 li마다 하나씩이라 li 기준으로 찾아야 합니다. */
+.settings_list > li:last-child > .settings_item::after,
+.settings_list > .settings_item:last-child::after {
 	border-bottom: 0;
+}
+/* 들여 그은 선(::after)이 있는 줄에는 li의 전체 폭 테두리를 겹쳐 긋지 않습니다. */
+.settings_list li:has(> .settings_item) + li:has(> .settings_item) {
+	border-top: 0;
 }
 /* 글꼴 미리 보기: 고른 글꼴로 한 줄을 크게 보여 줍니다. */
 .font_preview {
