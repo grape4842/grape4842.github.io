@@ -7,7 +7,7 @@
 		counters.forEach(function (node) { node.textContent = count ? "승인 대기 " + count + "건" : "대기 없음"; });
 	}
 	if (typeof admin_session_is_server === "function" && admin_session_is_server()) {
-		admin_api("/api/admin/change-requests").then(function (data) { show((data.requests || []).length); }, function () { show(0); });
+		admin_api("/api/admin/change-requests").then(function (data) { show((data.requests || []).length + (data.link_requests || []).length); }, function () { show(0); });
 		return;
 	}
 	var state = typeof get_state === "function" ? get_state() : null;

@@ -511,11 +511,8 @@
 	}
 
 	function find_on_server(body, status) {
-		link_on_server("/api/pass/lookup", body, status, function (result) {
-			if (result.locked_seconds) return t("lock_body", { count: 5, seconds: result.locked_seconds });
-			if (result.status === "many") return t("find_many");
-			return t("find_error_title") + " " + t("find_error_body") + " " + t("find_attempts_left", { count: result.attempts_left });
-		});
+		/* 정보가 맞아도 바로 연결하지 않고 담당자에게 확인을 요청합니다(js/member_connect.js). */
+		link_on_server("/api/pass/link-request", body, status, member_link_requested);
 	}
 
 	on("find_form","submit", function (event) {

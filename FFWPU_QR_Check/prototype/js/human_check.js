@@ -15,6 +15,19 @@ var human_check_script_url = "https://challenges.cloudflare.com/turnstile/v0/api
 var human_check_site_key_request = null;
 var human_check_script_request = null;
 
+/* 확인 칸은 식구님 화면에도 나오므로 6개 언어로 둡니다. */
+var human_check_text = {
+	ko: { label: "로봇이 아닙니다", hint: "자동 프로그램을 막기 위한 확인입니다. 대부분 저절로 끝나고, 필요하면 네모 칸을 한 번 눌러 주세요.", wait: "「로봇이 아닙니다」 확인이 끝나면 다시 눌러 주세요.", failed: "로봇 확인 칸을 불러오지 못했습니다. 인터넷 연결을 확인하고 페이지를 새로 고쳐 주세요." },
+	en: { label: "I'm not a robot", hint: "This check keeps out automated programs. It usually finishes by itself. If a box appears, tap it once.", wait: "Please try again once the \"I'm not a robot\" check is finished.", failed: "The robot check could not be loaded. Check your internet connection and refresh the page." },
+	ja: { label: "ロボットではありません", hint: "自動プログラムを防ぐための確認です。ほとんどの場合は自動で終わります。四角い欄が出たら一度押してください。", wait: "「ロボットではありません」の確認が終わってから、もう一度押してください。", failed: "ロボット確認を読み込めませんでした。インターネット接続を確認し、ページを再読み込みしてください。" },
+	"zh-TW": { label: "我不是機器人", hint: "這項確認用來阻擋自動程式。通常會自動完成，若出現方格請點一下。", wait: "請在「我不是機器人」確認完成後再按一次。", failed: "無法載入機器人確認。請檢查網路連線並重新整理頁面。" },
+	"zh-CN": { label: "我不是机器人", hint: "此确认用于阻止自动程序。通常会自动完成，如出现方框请点一下。", wait: "请在“我不是机器人”确认完成后再按一次。", failed: "无法加载机器人确认。请检查网络连接并刷新页面。" },
+	fil: { label: "Hindi ako robot", hint: "Pinipigilan nito ang mga awtomatikong programa. Kadalasan ay kusa itong natatapos. Kung may lumabas na kahon, pindutin ito nang isang beses.", wait: "Pindutin muli kapag tapos na ang \"Hindi ako robot\" na pagsusuri.", failed: "Hindi ma-load ang pagsusuri. Tingnan ang koneksyon sa internet at i-refresh ang page." }
+};
+function human_check_t(key) {
+	return (human_check_text[document.documentElement.lang] || human_check_text.ko)[key];
+}
+
 /* 서버가 사람 확인을 켰으면 공개 키, 아니면 빈 문자열 */
 function human_check_site_key() {
 	if (!human_check_site_key_request) {
@@ -57,12 +70,16 @@ function human_check_mount(container, action) {
 	var label = document.createElement("p");
 	label.className = "human_check_label";
 	label.id = label_id;
-	label.textContent = "사람 확인";
 	var slot = document.createElement("div");
 	slot.className = "human_check_widget";
 	var hint = document.createElement("p");
 	hint.className = "admin_hint human_check_hint";
-	hint.textContent = "자동 프로그램(봇)을 막기 위한 확인입니다. 대부분 저절로 끝나고, 필요하면 칸을 한 번 눌러 주세요.";
+	function draw_text() {
+		label.textContent = human_check_t("label");
+		hint.textContent = human_check_t(state.failed ? "failed" : "hint");
+	}
+	draw_text();
+	new MutationObserver(draw_text).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 	container.setAttribute("role", "group");
 	container.setAttribute("aria-labelledby", label_id);
 	container.appendChild(label);
@@ -79,7 +96,8 @@ function human_check_mount(container, action) {
 				action: action,
 				theme: "auto",
 				size: slot.clientWidth && slot.clientWidth < 300 ? "compact" : "flexible",
-				language: (document.documentElement.lang || "ko").toLowerCase(),
+				/* 필리핀어는 Cloudflare 언어 코드가 달라 브라우저 언어에 맡깁니다. */
+				language: document.documentElement.lang === "fil" ? "auto" : (document.documentElement.lang || "ko").toLowerCase(),
 				"refresh-expired": "auto",
 				callback: function (token) { state.token = token; state.failed = false; },
 				"expired-callback": function () { state.token = ""; },
@@ -88,7 +106,7 @@ function human_check_mount(container, action) {
 		});
 	}).catch(function () {
 		state.failed = true;
-		hint.textContent = "사람 확인 칸을 불러오지 못했습니다. 인터넷 연결을 확인하거나 패스키·Google로 로그인해 주세요.";
+		draw_text();
 	});
 	return human_check_controller(state, container);
 }
@@ -99,9 +117,7 @@ function human_check_controller(state, container) {
 		/* 사람 확인이 켜져 있는데 아직 안 끝났으면 알리고 false */
 		ready_for_submit: function (say) {
 			if (!state.enabled || state.token) return true;
-			say(state.failed
-				? "사람 확인을 불러오지 못했습니다. 페이지를 새로 고치거나 다른 로그인 방법을 써 주세요."
-				: "아래 「사람 확인」이 끝나면 다시 눌러 주세요.", "error");
+			say(human_check_t(state.failed ? "failed" : "wait"), "error");
 			if (container) container.focus();
 			return false;
 		},

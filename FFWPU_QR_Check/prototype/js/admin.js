@@ -41,6 +41,12 @@
 		"attendance.cancel": "출석 취소 승인",
 		"visitor.change_request": "정보 수정 요청 (식구 본인)",
 		"visitor.change_cancel": "정보 수정 요청 취소 (식구 본인)",
+		"pass.link_approve": "새 휴대폰 연결 승인",
+		"pass.link_reject": "새 휴대폰 연결 거절",
+		"pass.link_use": "새 휴대폰 연결 (담당자 확인)",
+		"pass.social_use": "새 휴대폰 연결 (Google·카카오)",
+		"pass.social_link": "Google·카카오 계정 연결 (식구 본인)",
+		"pass.social_unlink": "Google·카카오 계정 끊기 (식구 본인)",
 		"visitor.change_approve": "정보 수정 요청 승인",
 		"visitor.change_reject": "정보 수정 요청 거절",
 		"admin.rename": "관리자 이름 변경",
@@ -3064,9 +3070,41 @@
 	function change_field_label(key) {
 		return { f_name: "이름", f_group: "소속", f_zone: "구역", f_blessing: "축복" }[key] || key;
 	}
+	/* 새 휴대폰 연결 요청: 실제 서버에만 있습니다. */
+	var link_requests = [];
+	function decide_link(request, approve) {
+		admin_api("/api/admin/link-requests/" + encodeURIComponent(request.id) + "/" + (approve ? "approve" : "reject"), { method: "POST", body: {} }).then(function () {
+			set_status("「" + request.name + "」 님의 휴대폰 연결을 " + (approve ? "승인했습니다. 그분 휴대폰에 곧 QR이 나옵니다." : "거절했습니다."));
+			render_change_requests();
+		}, function (error) { set_status(error.message, "error"); render_change_requests(); });
+	}
+	function render_link_requests() {
+		var list = document.getElementById("link_list");
+		if (!list || !admin_session_is_server()) return;
+		document.getElementById("link_block").hidden = false;
+		document.getElementById("link_count").textContent = link_requests.length ? "확인을 기다리는 연결 요청 " + link_requests.length + "건" : "기다리는 연결 요청이 없습니다.";
+		list.innerHTML = "";
+		link_requests.forEach(function (request) {
+			var item = el("li", "admin_list_item");
+			item.appendChild(el("p", "admin_list_title", request.name + " · 확인 번호 " + request.confirm_code));
+			if (request.match_kind === "one") {
+				item.appendChild(el("p", "admin_list_meta", [request.group, request.birth_date ? "생년월일 " + request.birth_date : ""].filter(Boolean).join(" · ") || "소속·생년월일 없음"));
+			} else {
+				item.appendChild(el("p", "admin_list_meta", request.match_kind === "many"
+					? "같은 정보로 등록된 분이 여러 명입니다. 식구 명단에서 그분의 옮기기 코드를 만들어 주세요."
+					: "입력한 정보와 맞는 분이 명단에 없습니다. 본인에게 이름과 생년월일을 다시 확인해 주세요."));
+			}
+			item.appendChild(el("p", "admin_list_meta", "요청 " + format_datetime_ko(request.created_at)));
+			if (request.match_kind === "one") item.appendChild(make_button("승인", "row_button row_button_accent", request.name + " 휴대폰 연결 승인", function (event) {
+				ask_confirm("「" + request.name + "」 님이 맞고, 그분 휴대폰의 확인 번호가 " + request.confirm_code + " 인가요? 승인하면 그 휴대폰에서 QR과 출석 기록을 볼 수 있습니다.", "맞습니다, 승인하기", event.currentTarget, function () { decide_link(request, true); });
+			}));
+			item.appendChild(make_button("거절", "row_button row_button_danger", request.name + " 휴대폰 연결 거절", function () { decide_link(request, false); }));
+			list.appendChild(item);
+		});
+	}
 	function load_change_requests() {
 		if (admin_session_is_server()) {
-			return admin_api("/api/admin/change-requests").then(function (data) { return data.requests || []; });
+			return admin_api("/api/admin/change-requests").then(function (data) { link_requests = data.link_requests || []; return data.requests || []; });
 		}
 		var state = get_state();
 		var list = (state.change_requests || []).filter(function (item) { return item.status === "pending"; }).map(function (item) {
@@ -3101,8 +3139,9 @@
 		var list = document.getElementById("change_list");
 		if (!list && !counters.length) return;
 		load_change_requests().then(function (requests) {
-			counters.forEach(function (node) { node.textContent = requests.length ? "승인 대기 " + requests.length + "건" : "대기 없음"; });
+			counters.forEach(function (node) { var total = requests.length + link_requests.length; node.textContent = total ? "승인 대기 " + total + "건" : "대기 없음"; });
 			if (!list) return;
+			render_link_requests();
 			var count = document.getElementById("change_count");
 			if (count) count.textContent = requests.length ? "승인을 기다리는 요청 " + requests.length + "건" : "기다리는 요청이 없습니다.";
 			list.innerHTML = "";

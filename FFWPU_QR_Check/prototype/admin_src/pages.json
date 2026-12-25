@@ -83,8 +83,8 @@
 		{
 			"file": "admin_change.html",
 			"screen": "change_section",
-			"title": "정보 수정 요청",
-			"heading": "정보 수정 요청",
+			"title": "정보 수정·연결 요청",
+			"heading": "정보 수정·연결 요청",
 			"lead": "식구님이 앱에서 직접 고친 내용을 확인하고 승인하거나 거절합니다."
 		},
 		{

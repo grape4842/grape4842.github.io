@@ -18,6 +18,10 @@ export interface Env {
   RATE_LIMIT_PEPPER?: string;
   /** Google 로그인용 OAuth 클라이언트 ID (공개 값, 비어 있으면 Google 로그인 비활성) */
   GOOGLE_CLIENT_ID?: string;
+  /** 카카오 REST API 키(공개되는 값). 비밀 키와 둘 다 있을 때만 카카오 버튼이 보입니다. */
+  KAKAO_REST_API_KEY?: string;
+  /** 카카오 클라이언트 시크릿 (wrangler secret put KAKAO_CLIENT_SECRET) */
+  KAKAO_CLIENT_SECRET?: string;
   /** 네이티브 앱(iOS·Android) Google 클라이언트 ID, 쉼표로 구분. ID 토큰의 aud로 함께 받습니다. */
   GOOGLE_NATIVE_CLIENT_IDS?: string;
   /** 서버 전체 요청 속도 제한(Cloudflare Rate Limiting 바인딩). 없으면 건너뜁니다. */
@@ -142,6 +146,8 @@ export interface VisitorRow {
   birth_date: string | null;
   family_id: string | null;
   family_relation: string | null;
+  google_sub: string | null;
+  kakao_id: string | null;
   companion_ids_json: string;
   stamp_id: string | null;
   approval_status: "approved" | "pending";

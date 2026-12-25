@@ -269,7 +269,26 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
     )
       .bind(org.id)
       .all<ChangeRequestRow & { current_json: string }>();
+    const links = await env.DB.prepare(
+      `SELECT r.id, r.typed_name, r.confirm_code, r.match_kind, r.created_at, v.birth_date, v.profile_data_json
+       FROM link_requests r LEFT JOIN visitors v ON v.id = r.visitor_id AND v.deleted_at IS NULL
+       WHERE r.org_id = ? AND r.status = 'pending' AND r.expires_at > ? ORDER BY r.created_at ASC LIMIT 100`,
+    )
+      .bind(org.id, new Date().toISOString())
+      .all<{ id: string; typed_name: string; confirm_code: string; match_kind: string; created_at: string; birth_date: string | null; profile_data_json: string | null }>();
     return Response.json({
+      link_requests: links.results.map((row) => {
+        const profile = JSON.parse(row.profile_data_json ?? "{}") as Record<string, string>;
+        return {
+          id: row.id,
+          name: profile.f_name ?? profile.name ?? row.typed_name,
+          group: profile.f_group ?? "",
+          birth_date: row.birth_date,
+          confirm_code: row.confirm_code,
+          match_kind: row.match_kind === "one" && !row.profile_data_json ? "none" : row.match_kind,
+          created_at: row.created_at,
+        };
+      }),
       requests: rows.results.map((row) => {
         const current = JSON.parse(row.current_json) as Record<string, string>;
         const changes = JSON.parse(row.changes_json) as Record<string, string>;
@@ -284,6 +303,25 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
       }),
     });
   }
+  // 새 휴대폰 연결 요청: 담당자가 본인을 확인한 뒤 승인합니다. 연결은 요청한 휴대폰이 결과를 받아 갈 때 이루어집니다.
+  const link_match = /^\/api\/admin\/link-requests\/([a-zA-Z0-9-]+)\/(approve|reject)$/.exec(path);
+  if (request.method === "POST" && link_match) {
+    const admin = await require_admin(request, env, ["owner", "manager"]);
+    const org = await require_org(env.DB);
+    const row = await env.DB.prepare("SELECT id, typed_name, visitor_id FROM link_requests WHERE id = ? AND org_id = ? AND status = 'pending' AND expires_at > ?")
+      .bind(link_match[1]!, org.id, new Date().toISOString())
+      .first<{ id: string; typed_name: string; visitor_id: string | null }>();
+    if (!row) throw new ApiError(404, "REQUEST_NOT_FOUND", "대기 중인 연결 요청이 없습니다. 이미 처리됐거나 하루가 지났습니다.");
+    const approve = link_match[2] === "approve";
+    if (approve && !row.visitor_id) throw new ApiError(400, "NO_MATCH", "맞는 식구를 한 분으로 정할 수 없어 승인할 수 없습니다. 식구 명단에서 옮기기 코드를 만들어 주세요.");
+    const changed = await env.DB.prepare("UPDATE link_requests SET status = ? WHERE id = ? AND status = 'pending'")
+      .bind(approve ? "approved" : "rejected", row.id)
+      .run();
+    if (!changed.meta.changes) throw new ApiError(404, "REQUEST_NOT_FOUND", "이미 처리된 요청입니다.");
+    await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, approve ? "pass.link_approve" : "pass.link_reject", mask_name(row.typed_name), row.visitor_id ?? undefined, "새 휴대폰 연결 요청");
+    return Response.json({ ok: true });
+  }
+
   const change_match = /^\/api\/admin\/change-requests\/([a-zA-Z0-9-]+)\/(approve|reject)$/.exec(path);
   if (request.method === "POST" && change_match) {
     const admin = await require_admin(request, env, ["owner", "manager"]);
