@@ -95,18 +95,9 @@ dialog::backdrop {
 	}
 }
 
-/* 시트: 위 모서리 크게, 손잡이 표시. */
+/* 시트: 위 모서리를 크게. 끌어서 크기를 바꾸거나 닫을 수 없으므로 손잡이는 두지 않습니다(HIG Sheets). */
 body dialog {
 	border-radius: 1.25rem;
-}
-body dialog::before {
-	content: "";
-	display: block;
-	width: 2.25rem;
-	height: 0.3125rem;
-	margin: -0.75rem auto 1rem;
-	border-radius: 9999px;
-	background: var(--apple_separator);
 }
 
 /* 수정창·시트: 모바일은 아래 시트, 넓은 화면은 가운데 시트 */
@@ -120,9 +111,9 @@ body dialog {
 	box-shadow: var(--apple_shadow);
 }
 body dialog::backdrop {
-	background: rgba(0, 0, 0, 0.4); /* iOS 흐림 배경 */
-	-webkit-backdrop-filter: blur(0.25rem);
-	backdrop-filter: blur(0.25rem);
+	/* iOS 27 UI Kit Overlay: 검정 20%, 흐림 없음. 다크 모드는 바탕이 이미 어두워 더 진하게 */
+	background: rgba(0, 0, 0, 0.2);
+	background: light-dark(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.5));
 }
 @media (max-width: 599.98px) {
 	body dialog {
@@ -142,12 +133,6 @@ body dialog[open] {
 		animation: none;
 	}
 }
-@media (prefers-reduced-transparency: reduce) {
-	body dialog::backdrop {
-		-webkit-backdrop-filter: none;
-		backdrop-filter: none;
-	}
-}
 @media (max-width: 599.98px) {
 	html body dialog:not(#confirm_dialog):not(#account_confirm_dialog) {
 		width: calc(100vw - 1rem);
@@ -156,4 +141,25 @@ body dialog[open] {
 		border-radius: 2.125rem;
 		padding-bottom: 1.5rem;
 	}
+}
+
+/* 시트 위 도구 줄(HIG Sheets): 취소는 앞쪽, 저장·완료는 뒤쪽. 글자를 키우면 다음 줄로 내려갑니다. */
+.sheet_toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 0.75rem;
+	margin-bottom: 1rem;
+}
+html body .sheet_toolbar > h2 {
+	flex: 1 1 8rem;
+	margin: 0;
+	font-weight: 600;
+	text-align: center;
+}
+html body .sheet_toolbar > button {
+	flex: 0 0 auto;
+	width: auto;
+	margin: 0;
 }

@@ -260,10 +260,6 @@ html body .theme_palette_fields .field:first-child {
 	padding: 1.5rem;
 }
 
-.admin_dialog::backdrop {
-	background: rgba(0, 0, 0, 0.6);
-}
-
 .admin_dialog h2 {
 	margin-top: 0;
 }

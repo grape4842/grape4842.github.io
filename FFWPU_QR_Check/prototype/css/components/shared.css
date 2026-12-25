@@ -62,3 +62,9 @@ html body :is(.admin_hint, .field_hint) {
 		transform: scale(1.08);
 	}
 }
+
+/* 카드 첫 줄 제목: 카드 안쪽 여백만 씁니다(묶음 제목 여백이 겹쳐 들여 써지던 것 방지). */
+html body main :is(.admin_card, .scanner_card) > h2:first-child {
+	margin-top: 0;
+	padding-inline: 0;
+}
