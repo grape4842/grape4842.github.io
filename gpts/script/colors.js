@@ -4,15 +4,15 @@
 
 	// 보라 계열이 기본, 문자열·숫자만 호박색·청록색(적록·청황 색각에서도 보라와 구분). 굵기·밑줄은 formatter.css에서 더합니다.
 	const groups = [
-		['tag', '태그 · 선택자 · 함수 (굵게)', '#5b0a9c', '#e2c2ff'],
-		['id', 'id (굵게 · 밑줄)', '#8e0e7a', '#ffb3ee'],
-		['class', 'class (점선 밑줄)', '#4a35b8', '#b9b3ff'],
+		['tag', '태그 · 선택자 · 함수', '#5b0a9c', '#e2c2ff'],
+		['id', 'id', '#8e0e7a', '#ffb3ee'],
+		['class', 'class', '#4a35b8', '#b9b3ff'],
 		['attribute', '속성 · 키', '#6b3f8f', '#cfa8e8'],
 		['value', '속성값', '#874300', '#ffc46b'],
-		['keyword', '키워드 · 선언 (굵게)', '#7500b0', '#d59bff'],
+		['keyword', '키워드 · 선언', '#7500b0', '#d59bff'],
 		['string', '문자열', '#874300', '#ffc46b'],
-		['number', '숫자 · 색 코드 (물결 밑줄)', '#00606a', '#6fdbe0'],
-		['comment', '주석 (기울임)', '#5c5c63', '#a9a9af'],
+		['number', '숫자 · 색 코드', '#00606a', '#6fdbe0'],
+		['comment', '주석', '#5c5c63', '#a9a9af'],
 	];
 	const storage_key = 'gpts_syntax_colors_v2';
 	const code_backgrounds = ['#f7f7f8', '#0e0e10']; // formatter.css의 --code_background
@@ -64,5 +64,16 @@
 	}
 	document.getElementById('reset_colors').addEventListener('click', () => { saved = {}; store(); });
 	dark_query.addEventListener('change', apply);
+
+	// 색맹 지원(굵기·밑줄·기울임)은 기본으로 켜 두고, 끈 선택만 기억합니다.
+	const assist = document.getElementById('color_assist');
+	const assist_key = 'gpts_color_assist';
+	const apply_assist = () => document.documentElement.toggleAttribute('data-assist_off', !assist.checked);
+	try { assist.checked = localStorage.getItem(assist_key) !== 'off'; } catch { /* 저장이 막혀 있으면 켠 상태 */ }
+	assist.addEventListener('change', () => {
+		try { localStorage.setItem(assist_key, assist.checked ? 'on' : 'off'); } catch { /* 이번 방문에만 적용 */ }
+		apply_assist();
+	});
+	apply_assist();
 	apply();
 })();

@@ -1,5 +1,5 @@
 @charset "utf-8";
-/* 코드 포맷터: One UI 8.5 형태 (큰 제목 영역 · 둥근 카드 · 떠 있는 유리 알약 버튼 · 하단 조작부) */
+/* 코드 포맷터: One UI 9.5 베타 형태 (큰 제목 영역 · 둥근 카드 · 떠 있는 유리 알약 버튼 · 하단 조작부) */
 :root {
 	/* 강조 보라는 root/colors.css의 사이트 대표 색, 바탕과 편집창은 무채색입니다. */
 	--app_background: light-dark(#f2f2f5, var(--pure_black));
@@ -11,7 +11,7 @@
 	--control_border: light-dark(#74747c, #8a8a92);
 	--accent: light-dark(var(--default_purple), var(--light_purple));
 	--on_accent: light-dark(var(--pure_white), #203);
-	--glass_background: color-mix(in srgb, var(--card_background) 68%, transparent);
+	--glass_background: color-mix(in srgb, var(--card_background) 58%, transparent);
 	--card_radius: 2rem;
 	--spring: cubic-bezier(0.22, 0.25, 0, 1);
 }
@@ -160,7 +160,7 @@ h1, h2, p { margin: 0; }
 .code_highlight code { display: block; font: inherit; }
 /* root.css가 span에 inline-flex를 주므로 글 흐름대로 돌려놓습니다. */
 .code_highlight span,
-.result_view .code_line span { display: inline; position: static; font: inherit; line-height: inherit; vertical-align: baseline; }
+.result_view .code_line span { display: inline; position: static; font-family: inherit; font-size: inherit; font-weight: inherit; line-height: inherit; vertical-align: baseline; }
 .is_highlighted .code_area { color: transparent; }
 .is_highlighted .code_area::selection { background: rgb(150 90 255 / 0.3); color: transparent; }
 
@@ -228,6 +228,9 @@ h1, h2, p { margin: 0; }
 .token_class { text-decoration-style: dotted; text-decoration-thickness: 2px; }
 .token_number { text-decoration-style: wavy; }
 .token_comment { font-style: italic; }
+[data-assist_off] :is(.token_tag, .token_id, .token_keyword) { -webkit-text-stroke: 0; }
+[data-assist_off] :is(.token_id, .token_class, .token_number) { text-decoration-line: none; }
+[data-assist_off] .token_comment { font-style: normal; }
 
 /* 팝업: 휴대폰은 아래에서 올라오는 One UI 시트 */
 .sheet { border: 0; border-radius: var(--card_radius); background: var(--card_background); color: var(--app_text); }
@@ -306,6 +309,21 @@ kbd {
 	backdrop-filter: blur(1.25rem) saturate(1.8);
 }
 .header_actions .button { background: transparent; }
+
+/* One UI 9.5: 떠 있는 버튼 뒤에 옅은 그늘을 깔아 내용과 구분합니다. */
+body::before,
+body::after {
+	content: '';
+	position: fixed;
+	inset-inline: 0;
+	z-index: 5;
+	pointer-events: none;
+}
+body::before { top: 0; height: 4rem; background: linear-gradient(color-mix(in srgb, var(--app_background) 85%, transparent), transparent); }
+body::after { bottom: 0; height: 6rem; background: linear-gradient(transparent, color-mix(in srgb, var(--app_background) 90%, transparent)); }
+@media (prefers-contrast: more), (forced-colors: active), print {
+	body::before, body::after { content: none; }
+}
 
 /* 하단 조작부: 화면 아래에 떠 있고, 문서 끝에서는 제자리에 놓입니다. */
 .action_bar {
