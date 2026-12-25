@@ -244,6 +244,18 @@
 	border: 1px solid var(--gray_line_color);
 	border-radius: 0.75rem;
 }
+/* 이 페이지의 선은 회색 대신 보라색. 공통 root.css의 회색 선 색만 여기서 바꿉니다. */
+:root {
+	--gray_line_color: var(--border_purple);
+}
+/* 지도 대신 안내를 보일 때는 바깥 노란 테두리를 없애 두 겹이 되지 않게 합니다. */
+.root_daum_roughmap:has(.map_fallback) {
+	border: 0;
+}
+/* 참어머님 메시지 접기 상자: 테두리를 summary 배경색과 같은 색으로 통일합니다. */
+details.mother_word {
+	border: 2px solid var(--default_purple);
+}
 /* 새 창으로 열리는 링크: 화면낭독기에 "(새 창)"을 알려 줍니다 (WCAG 3.2.5).
  * 보이는 글자는 없고(content 앞 빈 문자열), 절대 위치라 배치에도 영향이 없습니다. */
 a[target="_blank"]::after {

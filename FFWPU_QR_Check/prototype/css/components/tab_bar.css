@@ -1,0 +1,444 @@
+@charset "utf-8";
+/* ==========================================================================
+   아래 탭 바(공통 메뉴) (tab_bar)
+   대상: .menu_nav .menu_link .tab_icon
+   예전 common·pages·admin·features·scanner·controls-ios·apple.css에 흩어져 있던 이 컴포넌트 규칙을
+   원래 적용 순서 그대로 모았습니다(아래 "출처" 주석). 이 컴포넌트 모양은 이 파일에서만 고칩니다.
+   ========================================================================== */
+/* ── 출처: 예전 common.css ── */
+
+/* iOS 탭 바: 메인 탭 5개를 엄지 영역인 화면 아래에 고정합니다.
+   아이콘과 텍스트를 함께 보여 주고, 현재 탭은 색과 굵기로 구분합니다. */
+.menu_nav {
+	position: fixed;
+	left: 50%;
+	bottom: 0;
+	transform: translateX(-50%);
+	z-index: 20;
+	display: grid;
+	grid-template-columns: repeat(5, 1fr);
+	gap: 0.25rem;
+	padding-top: 0.5rem;
+	padding-bottom: calc(0.5rem + env(safe-area-inset-bottom));
+	background: var(--qr_card_bg);
+	box-shadow: var(--qr_card_shadow);
+	border-radius: 1.5rem 1.5rem 0 0;
+}
+
+.menu_link {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 0.25rem;
+	min-height: 4rem;
+	padding: 0.5rem 0.25rem;
+	border: 2px solid transparent;
+	border-radius: 1rem;
+	background: transparent;
+	color: var(--placeholder);
+	font-size: 0.875rem;
+	line-height: 1.5;
+	font-weight: 700;
+	text-align: center;
+	text-decoration: none;
+	transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.menu_link:active {
+	transform: scale(var(--qr_pressed_scale));
+}
+
+.menu_link[aria-current="page"] {
+	background: var(--qr_theme_tint);
+	color: var(--qr_theme_on_tint);
+}
+@media (forced-colors: active) {
+
+/* 강제 색상 모드: 카드와 선택 상태가 테두리로 구분되게 합니다. */
+	.menu_link {
+		border: 2px solid ButtonText;
+	}
+
+	.menu_link[aria-current="page"] {
+		outline: 3px solid Highlight;
+		outline-offset: -3px;
+	}
+}
+
+/* iOS 탭 바: 화면 아래 엄지 영역에 고정하고 홈 인디케이터(safe area)를 피합니다.
+   근거: HIG Tab bars. 브랜드 컬러 --csw_purple은 변경하지 않습니다. */
+.menu_nav {
+	bottom: calc(0.75rem + env(safe-area-inset-bottom));
+	border-radius: 2rem;
+	padding-left: 0.5rem;
+	padding-right: 0.5rem;
+}
+.menu_link {
+	border-radius: 1.5rem;
+}
+@media (min-width: 600px) {
+
+/* iPhone·iPad 크기 구간 (HIG Layout, size classes):
+   Compact 폭(<600px) iPhone 세로: 하단 탭 바, 한 열.
+   Regular 폭(600~839px) iPad 분할 화면·iPhone 가로: 옆 사이드바, 두 열.
+   넓은 Regular 폭(840px 이상) iPad 전체 화면·Mac: 사이드바, 넓은 배치.
+   근거: developer.apple.com/design/human-interface-guidelines/layout */
+	.menu_nav {
+		left: 1rem;
+		right: auto;
+		top: 50%;
+		bottom: auto;
+		transform: translateY(-50%);
+		grid-template-columns: 1fr;
+		border-radius: 2rem;
+		padding: 0.5rem;
+	}
+}
+@media (min-width: 600px) {
+/* 크기 구간 최종 규칙(가이드 12쪽 반응형, 29~34쪽 하단 바·탭).
+   Compact 600px 미만: 하단 탭 5개, 한 열.
+   Medium 600~839px(폴더블·패드 세로·모바일 가로): 옆 레일.
+   Expanded 840px 이상(패드 가로·노트북·PC): 옆 레일 + 넓은 배치.
+   옆 레일 너비를 고정합니다. 본문 너비(.content_width)를 레일이
+   그대로 받아 화면을 덮던 문제를 여기서 바로잡습니다. */
+	.menu_nav {
+		width: 5.5rem;
+		max-height: calc(100dvh - 2rem);
+		overflow-y: auto;
+	}
+	.menu_link {
+		min-height: 4.5rem;
+		padding: 0.5rem 0.25rem;
+		overflow-wrap: anywhere;
+	}
+}
+@media (orientation: landscape) and (max-height: 500px) {
+	.menu_link {
+		min-height: 3.5rem;
+	}
+}
+@media (max-width: 25rem) {
+	.menu_link { font-size: 0.8125rem; }
+}
+@media (spanning: single-fold-horizontal) {
+	.menu_nav { bottom: 1rem; }
+}
+
+/* 하단 탭: 모바일에서 화면 폭을 다 쓰지 않는 떠 있는 알약 바 */
+.menu_nav {
+	width: min(100%, 36rem);
+}
+@media (min-width: 600px) {
+	.menu_nav {
+		width: 5.5rem;
+	}
+}
+
+@media print {
+	.menu_nav {
+		display: none;
+	}
+}
+.menu_nav {
+	border: 1px solid var(--qr_outline_soft);
+}
+@media (forced-colors: active) {
+	.menu_nav {
+		border: 2px solid ButtonText;
+	}
+}
+
+/* ===== Navigation layout hotfix =====
+   Keep the compact five-item bottom bar on phones and the vertical rail on
+   medium/large screens. These final rules intentionally override earlier
+   generic .content_width and .menu_nav declarations. */
+.menu_nav {
+	box-sizing: border-box;
+	width: min(calc(100% - 1rem), 36rem);
+	max-width: none;
+	grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.menu_link {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+@media (min-width: 600px) {
+	.menu_nav {
+		width: 5.5rem;
+		left: 1rem;
+		right: auto;
+		top: 50%;
+		bottom: auto;
+		transform: translateY(-50%);
+		grid-template-columns: minmax(0, 1fr);
+		border-radius: 2rem;
+		padding: 0.5rem;
+	}
+}
+@media (max-width: 599.98px) {
+	.menu_nav {
+		left: 50%;
+		right: auto;
+		top: auto;
+		bottom: calc(0.75rem + env(safe-area-inset-bottom));
+		transform: translateX(-50%);
+	}
+}
+
+/* ── 출처: 예전 admin.css ── */
+@media print {
+
+	.menu_nav {
+		display: none;
+	}
+}
+
+/* ── 출처: 예전 apple.css ── */
+@supports not (backdrop-filter: blur(1px)) {
+	.menu_nav {
+		background: var(--apple_bg_secondary);
+	}
+}
+.menu_nav {
+	background: var(--glass_fill);
+	-webkit-backdrop-filter: blur(1.5rem) saturate(1.8);
+	backdrop-filter: blur(1.5rem) saturate(1.8);
+	border: 1px solid var(--apple_glass_border);
+	border-radius: 9999px;
+	box-shadow: var(--apple_shadow);
+	margin-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+}
+.menu_link {
+	color: var(--apple_label_secondary);
+	border-radius: 9999px;
+	font-weight: 600;
+	min-height: 3rem;
+	transition: background-color 0.25s var(--apple_motion), color 0.25s var(--apple_motion);
+}
+.menu_link[aria-current="page"] {
+	background: var(--apple_tint_bg);
+	color: var(--apple_on_tint);
+}
+.menu_link .ios_symbol {
+	width: 1.5rem;
+	height: 1.5rem;
+}
+@media (prefers-reduced-motion: reduce) {
+	.menu_link {
+		transition: none;
+	}
+}
+@media (prefers-reduced-transparency: reduce) {
+	.menu_nav {
+		background: var(--apple_bg_secondary);
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+	}
+}
+@media (forced-colors: active) {
+	.menu_nav {
+		border: 1px solid CanvasText;
+	}
+	.menu_link[aria-current="page"] {
+		outline: 2px solid Highlight;
+	}
+}
+/* 2) 탭 라벨이 두 줄로 접혀 선택 알약이 길어졌습니다. 한 줄로 유지합니다. */
+body .menu_link {
+	min-height: 3.5rem;
+	padding: 0.5rem 0.25rem;
+}
+body .menu_link span {
+	white-space: nowrap;
+}
+@media (max-width: 599.98px) {
+/* 정식 하단 탭은 앱마다 3개입니다. 항목 수만큼 칸을 나눕니다. */
+	body .menu_nav {
+		grid-auto-flow: column;
+		grid-auto-columns: minmax(0, 1fr);
+		grid-template-columns: none;
+	}
+}
+body .menu_link[aria-current="page"] {
+	background: var(--apple_tint_bg);
+	color: var(--apple_on_tint);
+}
+
+/* 탭 바: iOS 높이로 축소, 선택 알약은 행 안에 맞춤 */
+body .menu_nav {
+	padding: 0.25rem;
+	margin-bottom: calc(0.5rem + env(safe-area-inset-bottom));
+}
+body .menu_link {
+	min-height: 3rem;
+	padding: 0.25rem 0.5rem;
+	gap: 0.125rem;
+	font-size: 0.75rem;
+}
+body .menu_link .ios_symbol {
+	width: 1.375rem;
+	height: 1.375rem;
+}
+.menu_nav {
+	padding: 0.25rem;
+}
+.menu_link[aria-current="page"] {
+	background: var(--apple_fill);
+	color: var(--apple_accent);
+}
+@media (prefers-color-scheme: dark) {
+	.menu_link[aria-current="page"] {
+		color: var(--apple_accent_light);
+	}
+}
+
+/* ===== 탭 바 배치 (Apple HIG: Tab bars, Layout — 2026-12-20 재점검) =====
+   - iPhone: 세로·가로 모두 화면 아래. 가로(높이가 낮을 때)는 아이콘과 글자를 옆으로 놓아 낮게.
+   - iPad·Mac(넓고 충분히 높은 화면): iPadOS 18처럼 위쪽 가운데 탭 바. 헤더와 함께 위에 붙어 있습니다.
+   - 탭 글자는 프로젝트 최소 글자 크기 1rem 을 지킵니다(CLAUDE.md).
+   앞쪽(common.css)의 '600px 이상 왼쪽 세로 막대' 규칙을 이 블록이 대신합니다. */
+body .menu_link {
+	font-size: 1rem;
+}
+@media not all and (min-width: 744px) and (min-height: 600px) {
+
+/* 아래 탭 바: 넓고 높은 화면이 아닌 모든 경우(휴대폰 세로·가로, 좁은 창) */
+	body .menu_nav {
+		position: fixed;
+		left: 50%;
+		right: auto;
+		top: auto;
+		bottom: calc(0.75rem + env(safe-area-inset-bottom));
+		transform: translateX(-50%);
+		width: min(calc(100% - 1rem), 36rem);
+		margin: 0;
+		grid-auto-flow: column;
+		grid-auto-columns: minmax(0, 1fr);
+		grid-template-columns: none;
+		border-radius: 9999px;
+	}
+}
+@media (orientation: landscape) and (max-height: 599.98px) {
+/* iPhone 가로(높이가 낮음): 아이콘 옆에 글자, 막대 높이를 낮춥니다(HIG: compact height 탭 바). */
+	body .menu_link {
+		flex-direction: row;
+		justify-content: center;
+		gap: 0.375rem;
+		min-height: 2.75rem;
+		padding: 0.125rem 0.75rem;
+	}
+	body .menu_nav {
+		width: min(calc(100% - 2rem - env(safe-area-inset-left) - env(safe-area-inset-right)), 40rem);
+		bottom: calc(0.5rem + env(safe-area-inset-bottom));
+	}
+}
+@media (min-width: 744px) and (min-height: 600px) {
+	body .menu_nav {
+		position: static;
+		transform: none;
+		inset: auto;
+		width: auto;
+		max-width: calc(100% - 2rem);
+		margin: 0.25rem auto 0;
+		display: inline-grid;
+		grid-auto-flow: column;
+		grid-auto-columns: minmax(7.5rem, auto);
+		grid-template-columns: none;
+		border-radius: 9999px;
+		padding: 0.25rem;
+	}
+	body .menu_link {
+		flex-direction: row;
+		justify-content: center;
+		gap: 0.5rem;
+		min-height: 2.75rem;
+		padding: 0.25rem 1.25rem;
+	}
+}
+@media (orientation: landscape) and (max-height: 599.98px) {
+	body .menu_nav {
+		width: min(calc(100% - 8.5rem - env(safe-area-inset-left) - env(safe-area-inset-right)), 40rem);
+	}
+}
+body .menu_nav {
+	border: 1px solid var(--apple_separator);
+}
+
+/* ===== 순정 iOS 선택 표시 맞춤 (2026-12-21) =====
+   1) 탭 바(iOS 26·27 Liquid Glass): 선택 탭은 옅은 회색 캡슐 위에 아이콘과 글자만 강조색으로 물듭니다.
+      아이콘은 브랜드(3:1 이상), 글자는 같은 색조에서 7:1을 맞춘 --apple_accent.
+   2) 배경이 채워지는 선택(도장 칩·색 견본·요일): 채움은 진하게, 글자는 흰색.
+   3) 스위치 행 글자: 다른 본문과 같은 기본 글자색(라이트 검정, 다크 흰색)·보통 굵기. */
+html body .menu_link[aria-current="page"] {
+	background: var(--apple_fill);
+	/* 회색 캡슐 위 글자 7:1: 라이트 64% + 검정, 다크 10% + 흰색
+	   (다크는 유리 뒤로 밝은 카드가 비칠 때 캡슐이 #515152까지 밝아져, 어떤 테마 색이어도 7:1이 되도록 옅게) */
+	color: light-dark(color-mix(in srgb, var(--theme_tone) 64%, #000000), color-mix(in srgb, var(--theme_tone) 10%, #FFFFFF));
+}
+html body .menu_link[aria-current="page"] .tab_icon {
+	color: var(--apple_mark);
+	fill: currentColor;
+}
+html body .menu_link:not([aria-current="page"]) {
+	color: var(--apple_label);
+}
+html body :is(.menu_nav, .settings_back, .app_switch_button, .app_switch_menu, .status_line:not(:empty)) {
+	background-color: var(--glass_fill);
+	border: 1px solid var(--glass_rim);
+	box-shadow: inset 0 1px 0 var(--glass_highlight), inset 0 -1px 0 var(--glass_shade), var(--glass_shadow);
+	-webkit-backdrop-filter: blur(1.5rem) saturate(1.8);
+	backdrop-filter: blur(1.5rem) saturate(1.8);
+}
+/* 선택 탭: 유리 안의 한 겹 더 밝은 유리 캡슐.
+   다크는 0.08: 유리 뒤로 밝은 카드가 비쳐도 캡슐이 #494949 이하라 테마 색이 섞인 글자도 7:1
+   캡슐을 ::before로 분리해, 탭으로 페이지를 옮길 때 글자는 두고 캡슐만 새 탭 자리로 미끄러집니다.
+   페이지 전환은 root.css의 @view-transition이 켭니다(동작 줄이기에서는 꺼짐, 미지원 브라우저는 바로 바뀜). */
+html body .menu_link[aria-current="page"] {
+	position: relative;
+	isolation: isolate;
+	background: transparent;
+	box-shadow: none;
+}
+html body .menu_link[aria-current="page"]::before {
+	content: "";
+	position: absolute;
+	z-index: -1;
+	inset: -2px; /* .menu_link의 투명 테두리 2px까지 채웁니다 */
+	border-radius: inherit;
+	background: light-dark(rgba(120, 120, 128, 0.16), rgba(255, 255, 255, 0.08));
+	box-shadow: inset 0 1px 0 var(--glass_highlight);
+}
+@media (prefers-reduced-motion: no-preference) {
+	html body .menu_link[aria-current="page"]::before {
+		view-transition-name: tab_capsule;
+	}
+	::view-transition-group(tab_capsule) {
+		animation-duration: 0.25s;
+		animation-timing-function: var(--apple_motion);
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	html body .menu_link:active {
+		transform: scale(0.96);
+	}
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+	html body :is(.menu_nav, .settings_back, .app_switch_button, .app_switch_menu, .status_line:not(:empty)) {
+		background-color: light-dark(#FFFFFF, #1C1C1E);
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+		border-color: var(--apple_control_border);
+	}
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+	html body :is(.menu_nav, .settings_back, .app_switch_button, .app_switch_menu, .status_line:not(:empty)) {
+		background-color: light-dark(#FFFFFF, #1C1C1E);
+	}
+}
+@media (forced-colors: active) {
+	html body :is(.menu_nav, .settings_back, .app_switch_button, .app_switch_menu, .status_line:not(:empty)) {
+		box-shadow: none;
+		border: 1px solid CanvasText;
+	}
+}

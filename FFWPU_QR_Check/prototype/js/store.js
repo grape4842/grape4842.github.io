@@ -221,6 +221,14 @@ function latest_change_for(visitor_id) {
 		.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0] || null;
 }
 
+/* 대기 중인 요청을 취소하고 요청 내용(개인정보)은 지웁니다. 취소한 개수를 돌려줍니다. */
+function drop_pending_changes(visitor_id) {
+	const pending = change_requests().filter((item) => item.visitor_id === visitor_id && item.status === "pending");
+	const now = new Date().toISOString();
+	pending.forEach((item) => { item.status = "canceled"; item.decided_at = now; item.changes = {}; });
+	return pending.length;
+}
+
 function request_profile_change(visitor_id, raw_changes) {
 	const visitor = state.visitors.find((item) => item.id === visitor_id && !item.deleted_at);
 	if (!visitor) return { status: "not_found" };
@@ -230,11 +238,16 @@ function request_profile_change(visitor_id, raw_changes) {
 		const value = String(raw_changes[key] || "").trim().slice(0, 120);
 		if (value !== visitor_profile_current(visitor, key)) changes[key] = value;
 	});
-	if (!Object.keys(changes).length) return { status: "no_changes" };
+	/* 마지막 요청만 남깁니다: 앞의 대기 요청은 취소하고 내용을 비웁니다.
+	   지금 정보와 똑같이 되돌려 보냈으면 앞 요청만 취소합니다. */
+	const replaced = drop_pending_changes(visitor_id);
+	if (!Object.keys(changes).length) {
+		if (!replaced) return { status: "no_changes" };
+		add_audit("visitor.change_cancel", mask_name_label(visitor.name), { actor_name: "식구 본인" });
+		save_state();
+		return { status: "withdrawn" };
+	}
 	const now = new Date().toISOString();
-	change_requests().forEach((item) => {
-		if (item.visitor_id === visitor_id && item.status === "pending") { item.status = "canceled"; item.decided_at = now; }
-	});
 	const request = { id: `change_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`, visitor_id, changes, status: "pending", created_at: now };
 	change_requests().push(request);
 	add_audit("visitor.change_request", mask_name_label(visitor.name), { actor_name: "식구 본인", detail: Object.keys(changes).join(", ") });

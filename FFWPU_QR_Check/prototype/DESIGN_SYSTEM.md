@@ -1,7 +1,7 @@
 # 디자인 시스템 (Apple)
 
 One UI와 Material 디자인은 폐기했습니다. Apple HIG와 Liquid Glass 원칙을 웹으로
-재해석한 `css/apple.css`가 단일 기준입니다. Apple 공식 앱이 아닙니다.
+재해석한 앱 CSS(`css/app.css` 입구 → `tokens.css`·`base.css`·`components/`)가 단일 기준입니다. Apple 공식 앱이 아닙니다.
 
 ## 토큰
 
@@ -10,7 +10,8 @@ One UI와 Material 디자인은 폐기했습니다. Apple HIG와 Liquid Glass �
 - 배경: 그룹형 배경(옅은 회색/검정), 카드·목록은 불투명 표면.
 - 글자: 본문 라벨과 보조 라벨 모두 대비 7:1 이상을 목표로 한 고체 색.
 - 모서리: 카드 1rem, 그룹·컨트롤 0.75rem, 탭 바 알약형.
-- 재질: Liquid Glass 근사는 헤더·하단 탭·버튼 행·관리자 탭에만.
+- 재질: Liquid Glass 근사는 하단 탭·앱 바꾸기·관리자 탭처럼 내비게이션에만.
+  바탕은 `--glass_fill` 하나로 통일하고, 헤더와 버튼 행은 불투명 표면.
   `backdrop-filter` 미지원과 투명도 감소 설정에서는 불투명 배경으로 대체.
 - 타이포그래피: Large Title 2.125rem/700, Title 1.375rem/700, 본문 1rem.
   글꼴 선택 옵션(KoddiUD 온고딕·Pretendard)은 유지.
@@ -41,7 +42,7 @@ SF Symbols 앱은 macOS 전용이고 웹 재배포 권한이 명확하지 않아
   겹치던 오류, 탭 라벨 두 줄 접힘, 검색 입력·관리자 탭 알약 반경,
   일반 .btn 규격 누락, 그룹 목록 마지막 구분선 겹침을 수정했습니다.
 - 선택 컨트롤은 Apple 규격(라디오·체크 22px, 스위치 51×31px)으로
-  맞췄습니다. 규격 파일은 css/controls-ios.css입니다.
+  맞췄습니다. 규격 파일은 css/components/form_control.css입니다.
 
 ## 선택 컨트롤 정정 (2026-12-20)
 
@@ -103,7 +104,7 @@ getdesign.md의 Apple DESIGN.md를 참조했습니다. 문서의 Action Blue
 
 결정 기록은 `docs/decisions_ios_demo.md`에 있습니다.
 
-### 색 토큰 (css/apple.css)
+### 색 토큰 (css/tokens.css)
 
 | 토큰 | 라이트 | 다크 | 쓰는 곳 |
 |---|---|---|---|
@@ -182,11 +183,35 @@ https://developer.apple.com/documentation/webkit/configuring-your-web-applicatio
 - 공통 머리말·메뉴·푸터는 이전처럼 `js/include.js` 한 곳에 있습니다.
 
 ### CSS: 컴포넌트 파일
-- `css/components.css`가 `css/components/*.css`를 불러옵니다. 모든 화면에서 `apple.css` 다음, 맨 마지막에 불러옵니다.
-- 한 컴포넌트 규칙은 그 파일 한 곳에만 둡니다. 예전처럼 `pages.css`·`apple.css` 여러 곳에 덧쓰지 않습니다.
+- 모든 화면은 `css/app.css` 하나만 불러옵니다(`/root/colors.css` → `font.css` → `root.css` 다음).
+  `app.css`가 `tokens.css`(공통 값) → `base.css`(클래스 없는 전체 규칙) → `components/*.css`(컴포넌트 하나 = 파일 하나)를 `@import` 합니다.
+- 예전 `common.css`·`pages.css`·`admin.css`·`features.css`·`scanner.css`·`controls-ios.css`·`apple.css`(약 7,300줄)는
+  컴포넌트별로 나눠 지웠습니다. 각 파일 안의 `/* ── 출처: 예전 ○○.css ── */` 주석이 원래 위치입니다.
+- 한 컴포넌트 규칙은 그 파일 한 곳에만 둡니다. 다른 파일에 같은 선택자를 덧쓰지 않습니다.
+- `app.css`의 `@import` 순서가 곧 우선순위입니다. 실제 화면에서 서로 겨루는 규칙을 모두 찾아
+  (예: `.content_width`보다 `.menu_nav`가 뒤) 그 관계를 지키는 순서로 정했습니다. 순서를 바꾸면 화면을 다시 확인하세요.
+- 관리자 화면에만 있던 선택지 모양(`.choice_list` 격자 등)은 `:where(body[data-app="admin"])`로 관리자 화면에만 적용합니다
+  (`:where()`는 명시도 0이라 우선순위가 변하지 않음). 식구님·스캐너 화면 선택지는 예전 모양 그대로입니다.
+- 이번 정리로 같은 컴포넌트가 같은 모양이 된 곳: 장소 QR·서버 설정·장소 체크인·테마 색 화면의 안내 문구 여백,
+  입력 칸 최소 높이(48 → 56px), 서버 설정 버튼 폭, 색 고르기 칸 테두리가 다른 관리자 화면과 같아졌습니다.
 
 | 파일 | 컴포넌트 | 핵심 규칙 |
 |---|---|---|
+| `app_header.css` | 앱 머리말 | 헤더·로고·기관 이름·건너뛰기 링크·뒤로 링크 |
+| `tab_bar.css` | 아래 탭 바 | `.menu_nav`·`.menu_link`. 넓은 화면은 위쪽 바 |
+| `icon.css` | 아이콘 | `.ios_symbol`(채움)·`.ios_line`(선) |
+| `layout.css` | 화면 틀 | `.app_main`·큰 제목·`.visually_hidden` |
+| `button.css` | 버튼 | 기본·보조·위험 버튼, `.button_row`(아래 고정 조작 바) |
+| `form_control.css` | 입력 컨트롤 | input·select·textarea 자체, 라디오·체크·스위치 규격 |
+| `form_field.css` | 입력 칸 묶음 | `.field`·안내 문구·검색 칸·비활성 모양 |
+| `choice.css` | 선택지 | `.choice_list`·`.choice_item`·요일 고르기 |
+| `settings_list.css` | 설정 목록 | iOS 그룹 목록 행·계정·글꼴 |
+| `status.css` | 상태 알림·칩 | 아래 알림(`.status_line`)·상태 칩·빈 목록 |
+| `dialog.css` · `disclosure.css` · `table.css` | 시트·펼침·표 | |
+| `home_card.css` · `pass_card.css` · `visitor.css` | 식구님 앱 | 첫 화면 카드·출석 패스와 QR |
+| `admin.css` · `feature.css` · `scanner.css` · `print.css` | 관리자·기능·스캐너·인쇄 | |
+| `welcome.css` · `demo.css` · `session_bar.css` · `app_switch.css` · `app_footer.css` | 첫 실행·시연·로그인 띠·앱 바꾸기·바닥글 | |
+| `shared.css` | 여러 컴포넌트 공통 | `:is(카드, 목록…)`처럼 여럿을 함께 묶은 규칙만 |
 | `calendar.css` | 출석 달력 | 모든 날짜 칸에 같은 크기의 도장 자리(`.calendar_stamp_slot`)가 있어 도장 유무와 상관없이 칸 크기가 같음. 크기는 `--calendar_stamp_size` 한 곳 |
 | `stamp_tile.css` | 출석 도장 고르기 | 선택하면 바탕은 그대로, 테마 색 테두리 3px + 체크 표시. 선택 안 한 타일도 투명 테두리로 크기 고정 |
 | `flag_icon.css` | 언어 국기 | 바탕색 없음(헤어라인만), 국기-글자 간격 1rem |
@@ -200,3 +225,19 @@ https://developer.apple.com/documentation/webkit/configuring-your-web-applicatio
 3. 기관 색: 가정연합 그린 `#036457`, HJ 포인트 블루 `#006CBA`, 선문대학교 레드 `#D31945`, 선문대학교 그린 `#006A79` (`/root/colors.css`의 `--ffwpu_green`, `--hj_point_color`, `--sunmoon_red`, `--sunmoon_green`)
 
 색 이름만 있던 예전 기본 7색(보라·남색·청록·초록·갈색·자주·검정)은 뺐고, 저장된 목록에 남아 있어도 후보에서 거릅니다.
+
+### Apple HIG 수치 대조 (2026-12-22)
+근거: [Typography](https://developer.apple.com/design/human-interface-guidelines/typography) · [Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility) · [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons) · [Color](https://developer.apple.com/design/human-interface-guidelines/color)
+
+| 항목 | HIG 공식 | 이 앱 |
+|---|---|---|
+| 본문 | Body 17pt | `base.css` body 1.0625rem(17px). `/root/root.css`의 1rem은 다른 프로젝트 공용이라 그대로 |
+| 내비 바 제목 | Headline 17pt semibold | `.org_name` 1.0625rem, 600 |
+| 큰 제목 | Large Title 34pt, bold | 34px, 700 |
+| 누르는 영역 | 44×44pt 이상 | 모든 대상 44pt 이상, 문장 속 링크도 `min-height: 2.75rem` |
+| 핵심 버튼 | 치수 없음(캡슐 권장) | 캡슐, `--qr_button_height` 56px(이 앱 접근성 기준) |
+| 카드·그룹 모서리 | 치수 없음 | `--apple_radius_card`·`--apple_radius_group` 26px 한 곳에서 정의 |
+| 스위치 | 치수 없음 | 64×28(`--qr_switch_inline_size`·`--qr_switch_block_size`), iOS 26 기기 실측 |
+| 배경 | systemGray6 242,242,247 / 28,28,30 | 같음 |
+| 탭 글자·그룹 제목 | iOS 앱 10~13pt | 16px: 이 앱 최소 글자 1rem 규칙이 우선 |
+| 위험 빨강 | systemRed 기본 | 고대비 변형 #D70015: 대비 7:1 우선 |

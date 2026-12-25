@@ -1,0 +1,42 @@
+@charset "utf-8";
+/* ==========================================================================
+   앱 CSS 입구 (모든 화면이 이 파일 하나만 불러옵니다)
+   불러오는 순서: /root/colors.css → font.css → root.css(사이트 공통) → 이 파일
+   - tokens.css: 공통 값(색·모서리·그림자) / base.css: 클래스 없는 전체 규칙 / components/: 컴포넌트 하나 = 파일 하나
+   - 순서가 곧 우선순위입니다. 아래 순서는 예전 파일들에서 규칙이 처음 나온 순서를 따라 화면 모양이 그대로입니다.
+     순서를 바꾸면 같은 우선순위 규칙끼리 결과가 달라질 수 있으니, 바꾼 뒤에는 화면을 다시 확인하세요.
+   - 새 컴포넌트: components/<이름>.css를 만들고 아래 맨 끝에 @import 한 줄을 더합니다.
+   - 디자인 기준: 메인 색(천심원 퍼플 #B03A9D와 그 파생)을 쓰는 지침 외에는 Apple HIG(iOS 26/27)를 따릅니다.
+   ========================================================================== */
+@import url("tokens.css");                        /* 디자인 토큰 */
+@import url("base.css");                          /* 기본 바탕 */
+@import url("components/app_header.css");         /* 앱 머리말 */
+@import url("components/status.css");             /* 상태 문구·칩 */
+@import url("components/app_footer.css");         /* 바닥글 */
+@import url("components/form_field.css");         /* 입력 칸 묶음 */
+@import url("components/icon.css");               /* 아이콘 */
+@import url("components/home_card.css");          /* 첫 화면 카드 */
+@import url("components/form_control.css");       /* 기본 입력 컨트롤 */
+@import url("components/table.css");              /* 표 */
+@import url("components/dialog.css");             /* 대화상자(시트) */
+@import url("components/disclosure.css");         /* 펼침 목록 */
+@import url("components/feature.css");            /* 기능 구역·결과 목록 */
+@import url("components/scanner.css");            /* 스캐너 앱 */
+@import url("components/layout.css");             /* 화면 틀 */
+@import url("components/tab_bar.css");            /* 아래 탭 바(공통 메뉴) */
+@import url("components/button.css");             /* 버튼 */
+@import url("components/settings_list.css");      /* 설정 목록 */
+@import url("components/admin.css");              /* 관리자 화면 */
+@import url("components/pass_card.css");          /* 출석 패스·QR */
+@import url("components/calendar.css");
+@import url("components/stamp_tile.css");
+@import url("components/visitor.css");            /* 식구님 화면 구역 */
+@import url("components/choice.css");             /* 선택지 목록 */
+@import url("components/welcome.css");            /* 첫 실행 화면 */
+@import url("components/demo.css");               /* 시연 안내 */
+@import url("components/session_bar.css");        /* 로그인 세션 띠·사람 확인 */
+@import url("components/print.css");              /* 인쇄·장소 QR 포스터 */
+@import url("components/app_switch.css");         /* 앱 바꾸기 버튼·메뉴 */
+@import url("components/shared.css");             /* 여러 컴포넌트 공통 규칙 */
+@import url("components/theme_swatch.css");
+@import url("components/flag_icon.css");

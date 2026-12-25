@@ -372,13 +372,18 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
       const changes = clean_self_changes(body.profile_data);
       const current = JSON.parse(visitor.profile_data_json) as Record<string, string>;
       const differing = Object.keys(changes).filter((key) => (current[key] ?? "") !== changes[key]);
-      if (!differing.length) throw new ApiError(400, "NO_CHANGES", "바뀐 내용이 없습니다.");
       const now_iso = new Date().toISOString();
-      await env.DB.prepare(
-        "UPDATE visitor_change_requests SET status = 'canceled', decided_at = ? WHERE visitor_id = ? AND status = 'pending'",
+      // 마지막 요청만 남긴다: 앞의 대기 요청은 취소하고 내용을 비운다.
+      const replaced = await env.DB.prepare(
+        "UPDATE visitor_change_requests SET status = 'canceled', changes_json = '{}', decided_at = ? WHERE visitor_id = ? AND status = 'pending'",
       )
         .bind(now_iso, visitor.id)
         .run();
+      if (!differing.length) {
+        if (!replaced.meta.changes) throw new ApiError(400, "NO_CHANGES", "바뀐 내용이 없습니다.");
+        await write_audit(env.DB, org.id, null, "식구 본인", "visitor.change_cancel", label, visitor.id);
+        return Response.json({ request: null });
+      }
       const id = crypto.randomUUID();
       const kept: Record<string, string> = {};
       for (const key of differing) kept[key] = changes[key]!;

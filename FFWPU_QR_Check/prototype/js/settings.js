@@ -46,11 +46,19 @@
 			var member_name = me ? me.name : t("account_title");
 			return key === "member_name" ? member_name : (me ? member_name.slice(0, 1) : "");
 		}
-		if (key === "theme_color") {
-			var own = typeof user_theme_hex === "function" ? user_theme_hex() : "";
-			return own || t("theme_color_church");
-		}
+		if (key === "theme_color") return current_theme_color_name();
 		return "";
+	}
+	/* 설정 목록에 보이는 테마 색 이름: 기본은 천심원 퍼플, 교회가 바꾼 색이면 "교회 지정 색",
+	 * 이 기기에서 고른 색이면 목록 이름(없으면 색 코드). */
+	function current_theme_color_name() {
+		if (typeof user_theme_hex !== "function") return "";
+		var church_hex = church_theme_hex();
+		var shown = user_theme_hex() || church_hex;
+		if (shown === theme_default_hex) return t("theme_name_default");
+		if (shown === church_hex) return t("theme_color_church");
+		var found = theme_palette_list().filter(function (item) { return item.hex === shown; })[0];
+		return found ? theme_palette_label(found) : shown;
 	}
 	document.querySelectorAll("[data-settings-value]").forEach(function (node) {
 		node.textContent = current_value(node.getAttribute("data-settings-value"));

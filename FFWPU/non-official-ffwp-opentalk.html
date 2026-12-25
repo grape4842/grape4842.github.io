@@ -78,7 +78,8 @@
 				</button>
 				<dialog id="bus_time"  closedby="any">
 					<h2 class="popup_header">잠실역 → HJ매그놀리아 국제병원  7001번 버스 시간표</h2>
-					<table class="bus_table popup_content">
+					<div class="popup_content" tabindex="0" role="region" aria-label="버스 시간표 (위아래로 스크롤)">
+					<table class="bus_table">
 						<caption class="a11y_txt">잠실역 5번출구 앞 출발 HJ매그놀리아 국제병원행 7001번 버스 시간표</caption>
 						<thead>
 							<tr>
@@ -91,8 +92,8 @@
 						<tbody>
 							<tr>
 								<th scope="row">1</th>
-								<td>05:30(첫차)</td>
-								<td>06:45(첫차)</td>
+								<td>05:30<br>(첫차)</td>
+								<td>06:45<br>(첫차)</td>
 								<td>07:40</td>
 							</tr>
 							<tr>
@@ -199,12 +200,13 @@
 							</tr>
 							<tr>
 								<th scope="row">19</th>
-								<td>23:50(막차)</td>
-								<td>01:00(막차)</td>
+								<td>23:50<br>(막차)</td>
+								<td>01:00<br>(막차)</td>
 								<td>01:55</td>
 							</tr>
 						</tbody>
 					</table>
+					</div>
 					<form method="dialog" class="popup_close">
 						<button type="submit">
 							<img class="icon_img" src="../icon/Xclose.svg" alt="">

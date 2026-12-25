@@ -28,7 +28,7 @@ function read_text(path) {
 	return readFileSync(path, "utf8");
 }
 
-// 화면에 보일 섹션 하나에만 screen_only 클래스를 붙입니다(js/admin.js·css/apple.css가 나머지를 숨김).
+// 화면에 보일 섹션 하나에만 screen_only 클래스를 붙입니다(js/admin.js·css/components/admin.css가 나머지를 숨김).
 function mark_screen_section(section_html, section_id) {
 	const open_tag_pattern = new RegExp(`<section\\b[^>]*\\bid="${section_id}"[^>]*>`);
 	const open_tag = section_html.match(open_tag_pattern);

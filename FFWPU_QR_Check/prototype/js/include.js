@@ -6,7 +6,7 @@
 // 수정 위치 안내
 // - 메뉴 이름·순서·링크: 아래 header_html 안의 <nav> 부분만 고치면 전 페이지에 반영됩니다.
 // - 메뉴 일본어 문구: js/common.js 의 menu_... 항목을 함께 고치세요.
-// - 헤더·메뉴 모양(색상, 크기): css/apple.css 의 .app_header, .menu_link 에서 바꿉니다.
+// - 헤더·메뉴 모양(색상, 크기): css/components/app_header.css 의 .app_header, tab_bar.css 의 .menu_link 에서 바꿉니다.
 // - 탭 아이콘: 아래 tab_icon_paths 에 모양을 더하고 menu_items 에서 이름으로 씁니다.
 // - 기관 이름: js/config.js 의 organization_name 에서 바꿉니다.
 // - 앱 바꾸기 버튼(오른쪽 아래): 아래 app_list 를 고치세요.

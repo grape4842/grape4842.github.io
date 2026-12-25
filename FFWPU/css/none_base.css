@@ -159,6 +159,13 @@ svg {
 }
 #bus_time {padding:0;}
 #bus_time h2 {font-size:1rem;}
+/* 제목이 오른쪽 위 닫기 버튼과 겹치지 않게 자리를 비웁니다. */
+#bus_time .popup_header {padding-inline-end:4.5rem;}
+#bus_time .popup_content {padding-inline:0.5rem;}
+/* 좁은 화면에서도 네 열이 모두 보이게 칸 여백을 줄이고 긴 이름은 줄을 바꿉니다. */
+#bus_time .bus_table :where(th, td) {padding:0.5rem 0.25rem;}
+#bus_time .bus_table thead th {overflow-wrap:anywhere;}
+#bus_time .bus_table tbody th {white-space:nowrap;}
 #bus_time td:first-child {
 	text-align: right;
 	background: var(--variable_purple);

@@ -1,0 +1,336 @@
+@charset "utf-8";
+/* ==========================================================================
+   출석 패스·QR (pass_card)
+   대상: .pass_card .pass_name .qr_canvas .stamp_mark #pass_qr #onboarding
+   예전 common·pages·admin·features·scanner·controls-ios·apple.css에 흩어져 있던 이 컴포넌트 규칙을
+   원래 적용 순서 그대로 모았습니다(아래 "출처" 주석). 이 컴포넌트 모양은 이 파일에서만 고칩니다.
+   ========================================================================== */
+/* ── 출처: 예전 common.css ── */
+.pass_card {
+	margin-bottom: 1rem;
+}
+
+/* ── 출처: 예전 pages.css ── */
+
+/* 방문자 패스 카드: 지갑 패스처럼 떠 있는 큰 둥근 카드 */
+.pass_card {
+	max-width: 28rem;
+	margin: 1.5rem auto;
+	padding: 2rem 1.5rem;
+	text-align: center;
+	background: var(--qr_theme_tint);
+	color: var(--invert_pure_mono);
+	border-radius: 2rem;
+	box-shadow: var(--qr_card_shadow);
+}
+
+.pass_org {
+	margin: 0;
+	color: var(--placeholder);
+	font-weight: 700;
+}
+
+.pass_name {
+	margin: 0.5rem 0 1.25rem;
+	font-size: 2rem;
+	line-height: 1.5;
+	font-weight: 700;
+	letter-spacing: 0;
+}
+
+#pass_qr {
+	width: min(20rem, 100%);
+	height: auto;
+	background: #FFFFFF;
+	padding: 1rem;
+	border-radius: 1.5rem;
+	box-shadow: var(--qr_card_shadow);
+}
+
+.pass_meta {
+	margin: 1.25rem 0 0;
+	font-size: 1.125rem;
+}
+.pass_actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	margin: 1.5rem 0;
+}
+.claim_code {
+	font-size: 2rem;
+	font-weight: 700;
+	letter-spacing: 0.25rem;
+	text-align: center;
+	overflow-wrap: anywhere;
+}
+.claim_code:empty {
+	display: none;
+}
+
+/* 초기 도장(로고 이미지): 달력과 도장 고르기에서 동그랗게 보여 줍니다. */
+.stamp_mark_logo {
+	border-radius: 50%;
+	object-fit: cover;
+}
+html[data-font-large="true"] .pass_actions {
+	flex-direction: column;
+	align-items: stretch;
+}
+html[data-font-large="true"] .pass_actions .btn {
+	width: 100%;
+}
+
+/* 방문자 패스: 흰 카드에 브랜드 띠, 이름과 QR을 가장 크게 */
+.pass_card {
+	max-width: 30rem;
+	padding: 0 1.5rem 2rem;
+	background: var(--qr_card_bg);
+	border-top: 0.75rem solid var(--csw_purple);
+	overflow: hidden;
+}
+.pass_org {
+	margin-top: 1.5rem;
+	color: var(--qr_theme_on_tint);
+	letter-spacing: 0;
+}
+.pass_name {
+	font-size: 2.25rem;
+}
+#pass_qr {
+	width: min(22rem, 100%);
+	border: 2px solid var(--qr_line);
+	box-shadow: none;
+}
+.pass_meta {
+	color: var(--placeholder);
+	font-weight: 700;
+}
+/* 패스 아래 조작 버튼은 가운데 모아 엄지 영역에 둡니다. */
+.pass_actions {
+	justify-content: center;
+}
+@media (orientation: landscape) and (max-height: 500px) {
+
+/* 모바일 가로: 패스와 QR이 화면 높이에 맞게 */
+	.pass_card {
+		max-width: 36rem;
+	}
+	#pass_qr {
+		width: min(16rem, 100%);
+	}
+}
+
+/* 패스 온보딩 단계 목록 */
+.onboarding_steps {
+	margin: 0.5rem 0 1rem;
+	padding-left: 1.5rem;
+	line-height: 1.7;
+}
+#onboarding {
+	margin: 1.25rem 0;
+	padding: clamp(1rem, 4vw, 1.5rem);
+	border: 1px solid var(--qr_outline_soft, var(--qr_line));
+	border-radius: 1.75rem;
+	background: var(--qr_surface_high, var(--qr_card_bg));
+	box-shadow: var(--qr_card_shadow);
+}
+#onboarding h2 {
+	margin-top: 0;
+	padding-left: 0;
+	border: 0;
+	font-size: 1.375rem;
+}
+#onboarding > p {
+	line-height: 1.65;
+}
+#onboarding input,
+#onboarding select {
+	min-height: 3.5rem;
+	border: 2px solid var(--qr_outline, var(--qr_line));
+	border-radius: 1rem;
+	background: var(--qr_surface_low, var(--qr_page_bg));
+	color: var(--apple_label);
+	font: inherit;
+	padding: 0.75rem 1rem;
+}
+#onboarding {
+	border-color: var(--qr_theme_strong);
+}
+#onboarding .onboarding_steps {
+	padding-left: 1.5rem;
+	line-height: 1.75;
+}
+#onboarding .pass_actions {
+	gap: 0.75rem;
+}
+.pass_card {
+	border: 1px solid var(--qr_outline_soft, var(--qr_line));
+	border-top: 0.5rem solid var(--csw_purple);
+	border-radius: 2rem;
+	background: var(--qr_surface_high, var(--qr_card_bg));
+	box-shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.1);
+}
+.pass_org {
+	color: var(--apple_label_secondary);
+}
+.pass_name {
+	letter-spacing: -0.025em;
+}
+@media (max-width: 37.5rem) {
+	#onboarding {
+		border-radius: 1.5rem;
+		padding: 1rem;
+	}
+	.pass_card {
+		border-radius: 1.5rem;
+	}
+}
+@media (forced-colors: active) {
+	#onboarding,
+	.pass_card {
+		border: 2px solid CanvasText;
+		box-shadow: none;
+	}
+}
+
+/* ===== 내 출석 QR: 앱을 열면 QR이 맨 위 (2026-12-20 2차) ===== */
+.pass_lead {
+	margin-top: 1rem;
+	text-align: center;
+}
+
+/* ── 출처: 예전 features.css ── */
+.qr_canvas { width: min(100%, 20rem); height: auto; background: #FFFFFF; border-radius: 1rem; }
+.qr_canvas_large { width: min(92vw, 42rem); }
+.barcode { display: flex; gap: 2px; justify-content: center; height: 3rem; margin: 0.75rem 0; }
+.barcode span { background: #000000; width: 3px; }
+.barcode span:nth-child(3n) { width: 6px; }
+
+/* 현장 도구 QR: 가운데 크게, 흰 여백으로 스캔이 잘 되게 */
+.qr_canvas {
+	display: block;
+	margin: 1rem auto;
+	padding: 1rem;
+	border: 2px solid var(--qr_line);
+	border-radius: var(--qr_card_radius);
+	box-sizing: border-box;
+}
+@media (orientation: landscape) and (max-height: 500px) {
+	.qr_canvas {
+		width: min(100%, 16rem);
+	}
+	.qr_canvas_large {
+		width: min(92vw, 24rem);
+	}
+}
+
+/* ── 출처: 예전 apple.css ── */
+.pass_card {
+	background: var(--apple_bg_secondary);
+	border: 1px solid var(--apple_separator);
+	border-radius: var(--apple_radius_card);
+	box-shadow: none;
+}
+.qr_canvas {
+	border-radius: var(--apple_radius_card);
+}
+@media (forced-colors: active) {
+	.pass_card {
+		border: 1px solid CanvasText;
+	}
+}
+body .pass_card {
+	border: 0;
+	border-radius: var(--apple_radius_card);
+	padding: 1rem;
+	margin: 0 0 1.5rem;
+	box-shadow: none;
+}
+body .pass_card .pass_card {
+	border: 0;
+	border-radius: 0;
+	padding: 0;
+	margin: 0;
+	background: transparent;
+}
+/* 내 출석 QR 첫 화면: 앱을 열면 이름과 큰 QR만 탭 바 위에 한눈에 보이게 합니다.
+   QR 크기는 화면 높이에서 머리글·이름·탭 바 높이를 뺀 만큼(svh 미지원 브라우저는 vh). */
+body[data-current-page="visitor"] .pass_card {
+	margin-top: 0.75rem;
+	padding-top: 1rem;
+}
+body[data-current-page="visitor"] .pass_name {
+	margin: 0 0 0.75rem;
+}
+body[data-current-page="visitor"] .pass_meta {
+	margin-top: 0.75rem;
+}
+body[data-current-page="visitor"] .pass_org {
+	margin: 0.5rem 0 0;
+	font-weight: 600;
+}
+
+/* 내 출석 QR: 넓은 화면(PC·태블릿 가로)에서도 패스 카드와 안내 글을 가운데에 둡니다. */
+body[data-current-page="visitor"] .pass_card {
+	margin-inline: auto;
+}
+body[data-current-page="visitor"] .pass_lead {
+	max-width: 30rem;
+	margin-inline: auto;
+	text-align: center;
+}
+body[data-current-page="visitor"] .pass_actions {
+	justify-content: center;
+}
+@media (orientation: landscape) and (max-height: 599.98px) {
+	body[data-current-page="visitor"] .pass_card {
+		margin-top: 0.25rem;
+	}
+}
+/* #pass_qr 아이디 규칙(pages.css)보다 앞서도록 아이디까지 함께 씁니다. */
+body #pass_qr[data-hero-square] {
+	box-sizing: border-box;
+	display: block;
+	width: var(--hero_size, min(100%, 20rem));
+	height: var(--hero_size, min(100%, 20rem));
+	max-width: none;
+	max-height: none;
+	margin-inline: auto;
+}
+
+/* 식구님 앱: QR은 본문 맨 위(카메라와 같은 자리), 이름 카드는 그 아래에 둡니다. */
+body[data-current-page="visitor"] #pass_qr {
+	margin-top: 0.5rem;
+	margin-bottom: 1rem;
+	padding: 0; /* 흰 여백은 QR 안의 표준 4칸 여백만 둡니다. */
+	border-radius: 1rem;
+	background: #FFFFFF;
+}
+body[data-current-page="visitor"] .pass_card {
+	margin-top: 0;
+	padding-top: 1rem;
+}
+body[data-current-page="visitor"] .pass_name {
+	margin: 0 0 0.25rem;
+}
+@media (orientation: landscape) and (max-height: 599.98px) {
+
+/* iPhone 가로: 정사각형을 왼쪽에 두고 나머지는 오른쪽·아래로. 높이를 최대한 씁니다. */
+	body[data-current-page="visitor"] #pass_qr {
+		margin-top: 0.25rem;
+	}
+}
+/* 장소 QR 출석: 결과 버튼 아래 */
+html body main .place_result_actions {
+	margin: 0.75rem 0 1rem;
+}
+/* 장소 QR 출석 결과: 칩이 본문 폭을 다 써서 이름이 어색하게 꺾이지 않게 하고, 달력 버튼은 다른 조작 버튼처럼 가운데에 둡니다. */
+html body main .place_result:not(:empty) {
+	display: block;
+	text-align: center;
+}
+html body main .place_result_actions:not([hidden]) {
+	display: flex;
+	justify-content: center;
+}

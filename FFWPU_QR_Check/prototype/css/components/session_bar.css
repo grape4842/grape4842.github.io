@@ -1,0 +1,161 @@
+@charset "utf-8";
+/* ==========================================================================
+   로그인 세션 띠·사람 확인 (session_bar)
+   대상: .session_bar .session_badge .session_timer .human_check
+   예전 common·pages·admin·features·scanner·controls-ios·apple.css에 흩어져 있던 이 컴포넌트 규칙을
+   원래 적용 순서 그대로 모았습니다(아래 "출처" 주석). 이 컴포넌트 모양은 이 파일에서만 고칩니다.
+   ========================================================================== */
+/* ── 출처: 예전 pages.css ── */
+
+/* ---------------------------------------------------------------
+   관리자 로그인 상태 막대 (js/admin_session.js가 넣습니다)
+   --------------------------------------------------------------- */
+.session_bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem 1rem;
+	margin: 0 0 1rem;
+	padding: 0.75rem 1rem;
+	border-radius: var(--apple_radius_group, 0.75rem);
+	background: var(--apple_bg_secondary);
+	color: var(--apple_label);
+}
+.session_bar_text {
+	flex: 1 1 16rem;
+	margin: 0;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+.session_badge {
+	display: inline-block;
+	padding: 0 0.5rem;
+	border-radius: 9999px;
+	border: 2px solid var(--apple_mark);
+	font-weight: 700;
+	white-space: nowrap;
+}
+.session_badge_server {
+	border-color: var(--apple_green);
+}
+.session_bar_actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1rem;
+}
+/* 터치 목표 44px 이상 */
+.session_bar_link {
+	display: inline-flex;
+	align-items: center;
+	min-height: 2.75rem;
+	color: var(--apple_link);
+	font: inherit;
+	font-weight: 600;
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+.session_bar_button {
+	padding: 0;
+	border: 0;
+	background: none;
+	cursor: pointer;
+}
+.session_bar_notice {
+	flex-basis: 100%;
+	margin: 0;
+}
+.session_bar_notice:empty {
+	display: none;
+}
+
+/* ── 출처: 예전 apple.css ── */
+/* 관리자 로그인 배지: 화면 맨 위의 작은 알약 하나만 둡니다(메뉴는 출석 관리 첫 화면의 계정·보안 묶음). */
+body .session_bar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin: 0 0 0.75rem;
+	padding: 0;
+	background: none;
+	border-radius: 0;
+}
+body .session_badge {
+	display: inline-block;
+	margin: 0;
+	padding: 0.25rem 0.75rem;
+	border: 0;
+	border-radius: 9999px;
+	background: var(--apple_tint_bg);
+	color: var(--apple_on_tint);
+	font-size: 1rem;
+	font-weight: 700;
+	line-height: 1.5;
+	white-space: normal;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+body .session_badge_server {
+	background: var(--apple_success_bg);
+	color: light-dark(#1B6A2F, #FFFFFF);
+}
+body .session_bar_notice {
+	flex-basis: 100%;
+}
+/* 자동 로그아웃까지 남은 시간 + 로그인 연장 버튼: 넓으면 배지 오른쪽, 좁으면 다음 줄 */
+body .session_timer {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem 0.75rem;
+	margin-inline-start: auto;
+}
+body .session_timer_text {
+	margin: 0;
+	color: var(--apple_label);
+	font-size: 1rem;
+	line-height: 1.5;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+body .session_extend_button {
+	min-height: 2.75rem;
+	padding: 0.5rem 1rem;
+	border: 0;
+	border-radius: 9999px;
+	background: var(--apple_tint_bg);
+	color: var(--apple_on_tint);
+	font: inherit;
+	font-size: 1rem;
+	font-weight: 600;
+	line-height: 1.5;
+	cursor: pointer;
+	word-break: keep-all;
+}
+@media (hover: hover) {
+	body .session_extend_button:hover {
+		opacity: 0.85;
+	}
+}
+
+/* 사람 확인(Cloudflare Turnstile) 자리: 서버가 켰을 때만 보입니다(js/human_check.js). */
+body .human_check {
+	margin: 1rem 0 0;
+	max-width: 100%;
+}
+body .human_check:focus-visible {
+	outline: 3px solid var(--apple_focus, var(--apple_accent));
+	outline-offset: 0.25rem;
+	border-radius: 0.75rem;
+}
+body .human_check_label {
+	margin: 0 0 0.5rem;
+	font-weight: 600;
+}
+body .human_check_widget {
+	max-width: 100%;
+	min-height: 4.25rem;
+}
+body .human_check_hint {
+	margin: 0.5rem 0 0;
+}

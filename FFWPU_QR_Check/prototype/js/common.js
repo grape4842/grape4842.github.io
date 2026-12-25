@@ -212,12 +212,18 @@ var i18n = {
 		"zone_label": "구역",
 		"zone_none": "구역 안 고름",
 		"blessing_status": "식구 여부",
+		"generation_label": "세대",
+		"generation_1": "1세",
+		"generation_2": "2세",
+		"generation_3": "3세",
+		"generation_4": "4세",
 		"save": "저장",
 		"saved": "저장했습니다.",
 		"profile_request": "수정 요청 보내기",
 		"profile_request_hint": "바꾼 내용은 관리자가 승인한 뒤에 반영됩니다.",
 		"change_sent": "수정 요청을 보냈습니다. 관리자가 승인하면 반영됩니다.",
 		"change_no_changes": "바뀐 내용이 없습니다.",
+		"change_withdrawn": "지금 정보와 같아 이전 수정 요청을 취소했습니다.",
 		"change_pending": "승인을 기다리는 수정 요청",
 		"change_approved": "최근 수정 요청이 승인되어 반영되었습니다.",
 		"change_rejected": "최근 수정 요청은 반영되지 않았습니다.",
@@ -442,12 +448,18 @@ var i18n = {
 		"zone_label": "Zone",
 		"zone_none": "No zone",
 		"blessing_status": "Membership / blessing",
+		"generation_label": "Generation",
+		"generation_1": "1st generation",
+		"generation_2": "2nd generation",
+		"generation_3": "3rd generation",
+		"generation_4": "4th generation",
 		"save": "Save",
 		"saved": "Saved.",
 		"profile_request": "Send change request",
 		"profile_request_hint": "Changes take effect after an admin approves them.",
 		"change_sent": "Change request sent. It will apply once an admin approves it.",
 		"change_no_changes": "Nothing has changed.",
+		"change_withdrawn": "This matches your current info, so the earlier request was canceled.",
 		"change_pending": "Change request awaiting approval",
 		"change_approved": "Your last change request was approved and applied.",
 		"change_rejected": "Your last change request was not applied.",
@@ -672,12 +684,18 @@ var i18n = {
 		"zone_label": "区域",
 		"zone_none": "区域を選ばない",
 		"blessing_status": "食口かどうか",
+		"generation_label": "世代",
+		"generation_1": "1世",
+		"generation_2": "2世",
+		"generation_3": "3世",
+		"generation_4": "4世",
 		"save": "保存",
 		"saved": "保存しました。",
 		"profile_request": "修正を申請",
 		"profile_request_hint": "変更内容は管理者の承認後に反映されます。",
 		"change_sent": "修正申請を送りました。管理者が承認すると反映されます。",
 		"change_no_changes": "変更された内容がありません。",
+		"change_withdrawn": "現在の情報と同じため、前の修正申請を取り消しました。",
 		"change_pending": "承認待ちの修正申請",
 		"change_approved": "直近の修正申請が承認され、反映されました。",
 		"change_rejected": "直近の修正申請は反映されませんでした。",
@@ -902,12 +920,18 @@ var i18n = {
 		"zone_label": "區域",
 		"zone_none": "不選區域",
 		"blessing_status": "成員／祝福狀態",
+		"generation_label": "世代",
+		"generation_1": "1世",
+		"generation_2": "2世",
+		"generation_3": "3世",
+		"generation_4": "4世",
 		"save": "儲存",
 		"saved": "已儲存。",
 		"profile_request": "送出修改申請",
 		"profile_request_hint": "修改內容需經管理員核准後才會生效。",
 		"change_sent": "已送出修改申請，管理員核准後生效。",
 		"change_no_changes": "沒有變更的內容。",
+		"change_withdrawn": "與目前資料相同，已取消先前的修改申請。",
 		"change_pending": "等待核准的修改申請",
 		"change_approved": "最近的修改申請已核准並生效。",
 		"change_rejected": "最近的修改申請未被採用。",
@@ -1132,12 +1156,18 @@ var i18n = {
 		"zone_label": "区域",
 		"zone_none": "不选区域",
 		"blessing_status": "成员／祝福状态",
+		"generation_label": "世代",
+		"generation_1": "1世",
+		"generation_2": "2世",
+		"generation_3": "3世",
+		"generation_4": "4世",
 		"save": "保存",
 		"saved": "已保存。",
 		"profile_request": "提交修改申请",
 		"profile_request_hint": "修改内容需经管理员批准后才会生效。",
 		"change_sent": "已提交修改申请，管理员批准后生效。",
 		"change_no_changes": "没有变更的内容。",
+		"change_withdrawn": "与当前信息相同，已取消之前的修改申请。",
 		"change_pending": "等待批准的修改申请",
 		"change_approved": "最近的修改申请已批准并生效。",
 		"change_rejected": "最近的修改申请未被采用。",
@@ -1362,12 +1392,18 @@ var i18n = {
 		"zone_label": "Zone",
 		"zone_none": "Walang zone",
 		"blessing_status": "Membership / blessing",
+		"generation_label": "Henerasyon",
+		"generation_1": "Unang henerasyon",
+		"generation_2": "Ikalawang henerasyon",
+		"generation_3": "Ikatlong henerasyon",
+		"generation_4": "Ikaapat na henerasyon",
 		"save": "I-save",
 		"saved": "Na-save.",
 		"profile_request": "Ipadala ang hiling na pagbabago",
 		"profile_request_hint": "Magkakabisa ang mga pagbabago kapag inaprubahan ng admin.",
 		"change_sent": "Naipadala ang hiling. Magkakabisa ito kapag inaprubahan ng admin.",
 		"change_no_changes": "Walang nabago.",
+		"change_withdrawn": "Kapareho ito ng kasalukuyang impormasyon, kaya kinansela ang naunang kahilingan.",
 		"change_pending": "Hiling na naghihintay ng pag-apruba",
 		"change_approved": "Inaprubahan at nailapat na ang huling hiling mo.",
 		"change_rejected": "Hindi nailapat ang huling hiling mo.",
@@ -1506,14 +1542,14 @@ function apply_prefs(prefs) {
 	var dark = prefs.theme === "dark" || (prefs.theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
 	document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
 	document.documentElement.setAttribute("data-font-family", prefs.font_family);
-	/* 고른 글꼴을 실제로 적용합니다(css/apple.css가 --app_font_family를 씁니다). */
+	/* 고른 글꼴을 실제로 적용합니다(css/base.css가 --app_font_family를 씁니다). */
 	var font_stack = font_family_stack(font_family_entry(prefs.font_family));
 	if (font_stack) document.documentElement.style.setProperty("--app_font_family", font_stack);
 	else document.documentElement.style.removeProperty("--app_font_family");
 	/* 기준은 100% = 16px 고정입니다. 기기에 맞춤(system)은 이 고정 기준 100%를 뜻합니다. */
 	var percent = prefs.font_scale === "system" ? 100 : normalize_font_percent(prefs.font_scale_manual);
 	document.documentElement.style.setProperty("--qr_font_scale", String(percent / 100));
-	/* 큰 글자(125% 이상)에서는 카드·버튼을 1열로 재배치합니다(css/pages.css 등). */
+	/* 큰 글자(125% 이상)에서는 카드·버튼을 1열로 재배치합니다(css/components/ 각 컴포넌트 파일). */
 	document.documentElement.setAttribute("data-font-large", percent >= 125 ? "true" : "false");
 	var dict = i18n[prefs.language] || i18n.ko;
 	var nodes = document.querySelectorAll("[data-i18n]");
@@ -1577,7 +1613,7 @@ function fill_church_contact() {
 	}
 }
 
-/* 상태 문구 쓰기. kind가 "error"면 직접 닫을 때까지 남습니다(css/apple.css 알림).
+/* 상태 문구 쓰기. kind가 "error"면 직접 닫을 때까지 남습니다(css/components/status.css 알림).
    같은 문구가 또 오면 문구를 비우지 않고 알림을 새로 고치기만 합니다(알림이 늘어나거나 깜박이지 않음).
    같은 문구여도 낭독기에는 다시 알립니다. */
 var status_tokens = typeof WeakMap === "function" ? new WeakMap() : null;
@@ -2173,10 +2209,86 @@ function blessing_options(birth_year) {
 	});
 }
 
+/* 미축복 하위 선택: 몇 세인지. 저장값은 "미축복 2세"처럼 한국어 그대로이고,
+   세대를 고르지 않았거나 예전에 저장한 값은 "미축복"입니다.
+   세대를 늘리려면 이 목록에 한 줄 더하고 번역 키(generation_N)를 추가합니다. */
+var unblessed_generations = ["1세", "2세", "3세", "4세"];
+
+function unblessed_value(generation) {
+	return unblessed_generations.indexOf(generation) === -1 ? blessing_none : blessing_none + " " + generation;
+}
+
+function unblessed_generation_of(value) {
+	var text = String(value || "").trim();
+	return unblessed_generations.filter(function (generation) { return text === unblessed_value(generation); })[0] || "";
+}
+
+/* 라디오 선택지를 list 안에 만듭니다(innerHTML 없이). options: [{ value, label }] */
+function render_radio_choices(list, radio_name, options, selected) {
+	list.textContent = "";
+	options.forEach(function (option) {
+		var label = document.createElement("label");
+		label.className = "choice_item";
+		var radio = document.createElement("input");
+		radio.type = "radio";
+		radio.name = radio_name;
+		radio.value = option.value;
+		radio.checked = option.value === selected;
+		var text = document.createElement("span");
+		text.textContent = option.label;
+		label.appendChild(radio);
+		label.appendChild(text);
+		list.appendChild(label);
+	});
+}
+
+function checked_radio_value(radio_name) {
+	var checked = document.querySelector('input[name="' + radio_name + '"]:checked');
+	return checked ? checked.value : "";
+}
+
+/* 구역은 3개뿐이라 라디오로 고릅니다(HIG: 약 5개까지 라디오). */
+function render_zone_choices(list, radio_name, selected, none_label) {
+	render_radio_choices(list, radio_name, [{ value: "", label: none_label }].concat(adult_zones.map(function (zone) {
+		return { value: zone, label: zone };
+	})), selected || "");
+}
+
+/* 지문: 설정했으면 등록 버튼을, 설정 전이면 해제 버튼을 숨깁니다. */
+function sync_bio_buttons(visitor_id, available) {
+	var register = document.getElementById("bio_register");
+	var unregister = document.getElementById("bio_unregister");
+	var linked = has_biometric_link(visitor_id);
+	if (register) register.hidden = !available || linked;
+	if (unregister) unregister.hidden = !linked;
+}
+
+/* "미축복"을 골랐을 때만 보이는 세대 선택(fieldset)을 anchor 뒤에 만듭니다. 다시 부르면 새로 만듭니다. */
+function mount_generation_field(anchor, radio_name, value) {
+	var id = radio_name + "_field";
+	var old = document.getElementById(id);
+	if (old) old.remove();
+	var field = document.createElement("fieldset");
+	field.id = id;
+	field.className = anchor.className + " generation_field"; /* 위 "식구 여부"와 같은 모양 */
+	var legend = document.createElement("legend");
+	legend.textContent = t("generation_label");
+	var list = document.createElement("div");
+	list.className = "choice_list";
+	render_radio_choices(list, radio_name, unblessed_generations.map(function (generation, index) {
+		return { value: generation, label: t("generation_" + (index + 1)) };
+	}), unblessed_generation_of(value));
+	field.appendChild(legend);
+	field.appendChild(list);
+	field.hidden = blessing_choice_of(value) !== "none";
+	anchor.insertAdjacentElement("afterend", field);
+	return field;
+}
+
 function blessing_choice_of(value) {
 	var v = String(value || "").trim();
 	if (!v) return "";
-	if (v === blessing_none) return "none";
+	if (v === blessing_none || unblessed_generation_of(v)) return "none";
 	if (v === blessing_peace) return "peace";
 	if (v === blessing_guest) return "guest";
 	return "blessed";
@@ -2318,7 +2430,7 @@ apply_prefs(load_prefs());
 // 스캔이 잘 되도록 헤더 바로 아래에서 화면에 꽉 차는 가장 큰 정사각형으로 맞춥니다(애플 여백 기준보다 우선).
 // 크기 = min(담는 칸의 안쪽 너비, 화면 높이에서 위쪽 헤더와 아래 탭 바를 뺀 높이).
 // 두 앱이 같은 계산을 쓰므로 같은 화면에서는 QR과 카메라가 같은 크기가 됩니다.
-// 결과는 --hero_size(px)로 넣고, 모양은 css/apple.css 의 '큰 정사각 영역'에서 바꿉니다.
+// 결과는 --hero_size(px)로 넣고, 모양은 css/components/pass_card.css·scanner.css 의 '큰 정사각 영역'에서 바꿉니다.
 var hero_square_gap = 12;     // 아래 고정 요소와 띄울 간격(px)
 var hero_square_min = 160;    // 아주 낮은 화면에서도 이보다 작게 만들지 않습니다(px, 10rem)
 
@@ -2350,7 +2462,7 @@ function fit_hero_square() {
 	var width = box.clientWidth - parseFloat(box_style.paddingLeft) - parseFloat(box_style.paddingRight);
 	// 문서 맨 위 기준 위치(스크롤과 무관): 처음 화면을 열었을 때 보이는 크기로 계산합니다.
 	var hero_top = hero.getBoundingClientRect().top + window.scrollY;
-	// 넓은 화면은 정사각형 아래에 이름 카드가 함께 보이도록 --hero_reserve 만큼 남깁니다(css/apple.css).
+	// 넓은 화면은 정사각형 아래에 이름 카드가 함께 보이도록 --hero_reserve 만큼 남깁니다(css/tokens.css).
 	var height = hero_bottom_limit() - hero_top - hero_square_gap - hero_reserve_px();
 	var size = Math.min(width, height);
 	document.documentElement.style.setProperty("--hero_size", Math.max(hero_square_min, Math.floor(size)) + "px");
@@ -2641,7 +2753,7 @@ function theme_palette_label(item) {
 })();
 
 /* ---------- 상태 문구 알림: 눌러서(Esc) 닫기 · 일반 문구는 10초 뒤 자동 닫기 ----------
-   .status_line은 화면 아래 알림으로 뜹니다(css/apple.css). 오류(data-status_kind="error")는 직접 닫을 때까지 남습니다.
+   .status_line은 화면 아래 알림으로 뜹니다(css/components/status.css). 오류(data-status_kind="error")는 직접 닫을 때까지 남습니다.
    알림은 한 줄 자리뿐이라 같은 문구가 여러 번 와도 늘어나지 않고, 문구가 바뀌면 그 자리에서 바뀝니다. */
 (function () {
 	var hide_delay_ms = 10000;

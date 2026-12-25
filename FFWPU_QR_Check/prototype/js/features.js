@@ -1,6 +1,7 @@
 // 추가 기능 공용: 서버 초기 설정 전에는 이 기기(localStorage)에만 저장합니다.
 // 실제 개인정보는 입력하지 마세요. 서버 연동 시 이 파일의 저장 부분만 API로 바꿉니다.
 var feature_key = "ffwpu_qr_check_features_v1";
+var masking_saved_key = "ffwpu_masking_saved";
 /* 실제 데이터로 로그인한 관리자 화면에서는 이 탭에만 둡니다(심방 메모 등이 브라우저에 남지 않게). */
 function feature_storage() {
 	return typeof uses_server_data === "function" && uses_server_data() ? sessionStorage : localStorage;
@@ -196,7 +197,7 @@ function init_field() {
 	on("queue_retry","click", render_queue);
 	on("big_text","change", function () {
 		document.body.classList.toggle("big_text_mode", el("big_text").checked);
-		// 큰 글씨에서는 카드·버튼을 1열로 재배치합니다(css/features.css).
+		// 큰 글씨에서는 카드·버튼을 1열로 재배치합니다(css/components/feature.css).
 		document.documentElement.setAttribute("data-font-large", el("big_text").checked ? "true" : "false");
 		if (el("big_text").checked) speak(t("big_text"));
 	});
@@ -291,8 +292,20 @@ function init_care() {
 	// 27 가리기 옵션
 	document.querySelectorAll('input[name="masking"]').forEach(function (radio) {
 		radio.checked = radio.value === feature_data.masking;
-		radio.addEventListener("change", function () { feature_data.masking = radio.value; save_features(feature_data); location.reload(); });
+		radio.addEventListener("change", function () {
+			feature_data.masking = radio.value;
+			save_features(feature_data);
+			try { sessionStorage.setItem(masking_saved_key, "1"); } catch {}
+			location.reload(); /* 다른 목록의 가림 표시까지 새로 그립니다. */
+		});
 	});
+	/* 새로 고친 뒤 화면 아래에 저장됐다고 알립니다(HIG Feedback: 작업을 막지 않는 상태 알림). */
+	try {
+		if (sessionStorage.getItem(masking_saved_key)) {
+			sessionStorage.removeItem(masking_saved_key);
+			set_status(t("settings_saved"));
+		}
+	} catch {}
 	// 30 승인 절차
 	function render_approvals() {
 		el("approval_list").innerHTML = feature_data.cancel_requests.map(function (r, i) {
