@@ -18,11 +18,11 @@ table {
 th {
 	background: var(--qr_theme_tint);
 	color: var(--qr_theme_on_tint);
-	padding: 0.75rem 1rem;
+	padding: var(--space_3) var(--space_4);
 }
 
 td {
-	padding: 0.75rem 1rem;
+	padding: var(--space_3) var(--space_4);
 	border-top: 1px solid var(--gray_line_color);
 }
 @media (forced-colors: active) {
@@ -46,7 +46,7 @@ td {
 .visitor_table th,
 .visitor_table td {
 	vertical-align: middle;
-	padding: 0.875rem 1rem;
+	padding: var(--space_3_5) var(--space_4);
 }
 
 .visitor_table tbody tr:last-child td {
@@ -58,7 +58,8 @@ td {
 .visitor_table thead th {
 	background: var(--qr_theme_tint);
 	color: var(--invert_pure_mono);
-	font-size: var(--text_callout);
+	font-size: var(--text_footnote);
+	line-height: var(--line_footnote);
 	letter-spacing: 0;
 	position: sticky;
 	top: 0;
@@ -86,7 +87,7 @@ td {
 .table_wrap td {
 	border: none;
 	border-top: 1px solid var(--qr_line);
-	padding: 0.875rem 1rem;
+	padding: var(--space_3_5) var(--space_4);
 }
 .table_wrap thead th {
 	position: sticky;
@@ -122,7 +123,7 @@ html body .cell_nowrap {
 	white-space: nowrap;
 }
 html body .table_wrap caption {
-	padding: 0.75rem 1rem 0.5rem;
+	padding: var(--space_3) var(--space_4) var(--space_2);
 	text-align: start;
 	font-weight: 600;
 }

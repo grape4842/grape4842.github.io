@@ -15,8 +15,8 @@
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	gap: 1rem;
-	padding-top: 1.5rem;
+	gap: var(--space_4);
+	padding-top: var(--space_6);
 	text-align: center;
 }
 .welcome_icon {
@@ -28,11 +28,11 @@
 	margin: 0;
 	color: var(--apple_label_secondary);
 	font-size: var(--text_body);
-	line-height: 1.5;
+	line-height: var(--line_body);
 }
 .welcome_features {
 	display: grid;
-	gap: 1.5rem;
+	gap: var(--space_6);
 	margin: 2.5rem 0 0;
 	padding: 0;
 	list-style: none;
@@ -40,7 +40,7 @@
 .welcome_features li {
 	display: grid;
 	grid-template-columns: 2.5rem 1fr;
-	gap: 1rem;
+	gap: var(--space_4);
 	align-items: start;
 }
 .welcome_feature_icon {
@@ -50,9 +50,9 @@
 }
 .welcome_feature_text {
 	display: grid;
-	gap: 0.25rem;
+	gap: var(--space_1);
 	font-size: var(--text_body);
-	line-height: 1.5;
+	line-height: var(--line_body);
 }
 .welcome_feature_text span {
 	color: var(--apple_label_secondary);
@@ -81,12 +81,12 @@ body .welcome_actions a.secondary_button {
 	display: inline-flex;
 	align-items: center;
 	min-height: var(--ios_touch_min);
-	padding: 0 0.75rem;
+	padding: 0 var(--space_3);
 	font-weight: 600;
 }
 .welcome_demo {
 	margin-top: 3rem;
-	padding-top: 1.5rem;
+	padding-top: var(--space_6);
 	border-top: 1px solid var(--apple_separator);
 }
 .welcome_demo_lead {

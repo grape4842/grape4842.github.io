@@ -9,8 +9,9 @@
 - **레퍼런스 HTML(`docs/reference-ui/`)**: 화면 흐름 참고용. 코드를 복사하지 않는다 (문법 오류·XSS·잘못된 대비 계산 포함).
 
 ## 접근성 (WCAG 2.2 AAA 목표, 최소 AA)
-- 본문·버튼 글자 대비 7:1 이상. 테마 색은 `get_accessible_contrast_color()` 결과의 `background_hex`/`foreground_hex`만 사용.
-- 핵심 버튼 최소 높이 56px(3.5rem), 인접 간격 12px(0.75rem).
+- 화면 모양은 애플 원본(iOS 27 UI Kit)이 다른 규칙보다 앞선다(2026-12-26 결정). 글자 크기·보조 글자 60%·입력 칸 테두리 없음도 원본대로 두고, 크게 보기는 글자 크기 설정과 확대로 돕는다. `prefers-contrast: more`에서는 진한 값을 쓴다.
+- 테마 색(`--csw_purple`과 파생 색)은 애플 파랑·초록으로 바꾸지 않는다. 테마 색은 `get_accessible_contrast_color()` 결과의 `background_hex`/`foreground_hex`만 사용.
+- 치수는 애플 원본(iOS 27 UI Kit)을 그대로 따른다: 큰 버튼 50, 입력 칸·목록 행 52, 알림창 버튼 48·간격 8, 메뉴 항목 40, 툴바 버튼 44. 나란한 버튼 간격은 12(HIG). 값은 `css/tokens.css`, 대조표는 `docs/decisions_ios_demo.md`.
 - 모든 입력에 연결된 `<label>`. 선택 버튼 그룹은 `fieldset` + `legend`, 상태는 라디오 또는 `aria-pressed`.
 - 상태 변화(저장·삭제·스캔 완료)는 `role="status"`로 알림. 확인이 필요한 삭제는 대화상자.
 - 언어 변경 시 `<html lang>`도 변경. 이모지 아이콘은 `aria-hidden="true"`.
@@ -20,12 +21,12 @@
 
 ## CSS
 - 글자 크기는 rem/% 기반(브라우저 글자 크기 설정 존중). px 고정 금지.
-- 최소 글자크기는 1rem.
+- 글자 단계는 애플 원본: 본문 17, 행 설명 15, 묶음 설명·세그먼트·요일 13, 툴바 부제목 12, 탭 바 10.
 - 나란한 버튼은 묶는 칸(`.button_row`·`.inline_button_row`·`.pass_actions` 등)의 `gap: var(--button_gap)`으로만 띄운다. 버튼 자체에 margin을 주지 않는다. 값은 `css/tokens.css` 한 곳에서 바꾼다.
-- 글자 단계(`--text_*`)·높이(`--ios_touch_min`·`--ios_row_min`·`--qr_button_height`)·모서리(`--ios_radius_*`·`--apple_radius_*`)는 숫자 대신 이름으로 쓴다. CSS를 바꾸면 `npm run check:design`을 통과시킨다.
+- 글자 단계(`--text_*`)·높이(`--ios_touch_min`·`--ios_row_min`·`--qr_button_height`)·모서리(`--ios_radius_*`·`--apple_radius_*`)·안쪽 여백과 칸 사이(`--space_1`~`--space_8`, 숫자×4px, `--space_1_5`·`_2_5`·`_3_5`는 6·10·14)는 숫자 대신 이름으로 쓴다. CSS를 바꾸면 `npm run check:design`을 통과시킨다.
 - 부품 모양을 바꿀 때는 파일 끝에 덮어쓰는 규칙을 더하지 말고 그 부품의 원래 규칙을 고친다.
 - 관리자 목록·표의 버튼은 `js/admin.js`의 `row_actions(부모)` 묶음에 넣는다.
-- 단위: 0.25rem(4px) 미만은 px, 그 외는 0.25rem 간격의 rem.
+- 단위: 0.25rem(4px) 미만은 px, 그 외는 0.25rem 간격의 rem. 애플 원본 치수(6·10·14·34·38·46·50·58 등)는 예외로 원본 그대로 쓴다.
 - 한·중·일 `word-break: keep-all`, 영문 `overflow-wrap: anywhere`. 고정 `height` 대신 `min-height`.
 
 ## 크로스 브라우징

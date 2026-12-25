@@ -23,23 +23,23 @@
 	font-size: var(--text_title2);
 }
 .visitor_section > p {
-	line-height: 1.65;
+	line-height: var(--line_body);
 }
 .visitor_section .field {
 	margin-block: 1rem;
 }
 .visitor_section .field input,
 .visitor_section .field select {
-	min-height: var(--qr_button_height);
+	min-height: var(--ios_row_min);
 	border: 2px solid var(--qr_outline, var(--qr_line));
 	border-radius: 1rem;
 	background: var(--qr_surface_low, var(--qr_page_bg));
 	color: var(--apple_label);
 	font: inherit;
-	padding: 0.75rem 1rem;
+	padding: var(--space_3) var(--space_4);
 }
 .visitor_section .choice_item {
-	min-height: var(--qr_button_height);
+	min-height: var(--ios_row_min);
 	border-radius: 1rem;
 }
 .visitor_section .choice_item:has(input:checked) {
@@ -72,7 +72,7 @@ body[data-scanner-screen="register"] .screen_block:not(.screen_register) {
 body .visitor_section {
 	border: 0;
 	border-radius: 1rem;
-	padding: 1rem;
+	padding: var(--space_4);
 	margin: 0 0 1.5rem;
 	box-shadow: none;
 }
@@ -89,7 +89,7 @@ body .visitor_section .visitor_section {
 	font-size: var(--text_title3);
 }
 .privacy_note {
-	padding: 1rem;
+	padding: var(--space_4);
 	border-radius: var(--apple_radius_control);
 	background: var(--apple_fill_tertiary, var(--qr_theme_tint));
 }

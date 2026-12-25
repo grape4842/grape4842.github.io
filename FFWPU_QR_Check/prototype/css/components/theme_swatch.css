@@ -7,12 +7,12 @@ html body .theme_color_card {
 	border: 0;
 }
 html body .theme_custom_card {
-	padding: 1rem;
+	padding: var(--space_4);
 }
 html body .theme_custom_card input[type="color"] {
 	width: 100%;
 	min-height: var(--ios_touch_min);
-	padding: 0.25rem;
+	padding: var(--space_1);
 }
 
 /* ==========================================================================
@@ -22,7 +22,7 @@ html body .theme_custom_card input[type="color"] {
    순서: ① 천심원 퍼플(기본) ② 교회가 바꾼 색(있을 때) ③ 관리자 목록의 기관 색
    ========================================================================== */
 html body .theme_color_option {
-	gap: 1rem;    /* 국기 목록과 같은 아이콘-글자 간격 */
+	gap: var(--space_4);    /* 국기 목록과 같은 아이콘-글자 간격 */
 }
 html body .theme_swatch {
 	flex: 0 0 auto;
@@ -38,7 +38,8 @@ html body .theme_color_option .theme_color_name {
 html body .theme_color_option .theme_color_hex {
 	display: block;
 	color: var(--apple_label_secondary);
-	font-size: var(--text_callout);
+	font-size: var(--text_subhead);
+	line-height: var(--line_subhead);
 	font-variant-numeric: tabular-nums;
 	white-space: nowrap;
 	overflow-wrap: normal;

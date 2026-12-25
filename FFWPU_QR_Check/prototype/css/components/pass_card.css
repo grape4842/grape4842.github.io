@@ -18,14 +18,14 @@
 
 .pass_name {
 	margin: 0.5rem 0 1.25rem;
-	line-height: 1.5;
+	line-height: var(--line_body);
 	font-weight: 700;
 }
 
 #pass_qr {
 	height: auto;
 	background: #FFFFFF;
-	padding: 1rem;
+	padding: var(--space_4);
 	border-radius: 1.5rem;
 }
 
@@ -113,7 +113,7 @@ html[data-font-large="true"] .pass_actions .btn {
 .qr_canvas { width: min(100%, 20rem); height: auto; background: #FFFFFF;
 	display: block;
 	margin: 1rem auto;
-	padding: 1rem;
+	padding: var(--space_4);
 	border: 2px solid var(--qr_line);
 	box-sizing: border-box;
 	border-radius: var(--apple_radius_card); }
@@ -135,7 +135,7 @@ html[data-font-large="true"] .pass_actions .btn {
 body .pass_card {
 	border: 0;
 	border-radius: var(--apple_radius_card);
-	padding: 1rem;
+	padding: var(--space_4);
 	margin: 0 0 1.5rem;
 	box-shadow: none;
 }
@@ -189,7 +189,7 @@ body[data-current-page="visitor"] #pass_qr {
 }
 body[data-current-page="visitor"] .pass_card {
 	margin-top: 0;
-	padding-top: 1rem;
+	padding-top: var(--space_4);
 }
 body[data-current-page="visitor"] .pass_name {
 	margin: 0 0 0.25rem;

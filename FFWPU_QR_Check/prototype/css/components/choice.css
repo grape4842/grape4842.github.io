@@ -13,12 +13,12 @@
 .choice_list {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.75rem;
+	gap: var(--space_3);
 }
 .choice_item {
 	display: flex;
 	align-items: center;
-	gap: 0.5rem;
+	gap: var(--space_2);
 	cursor: pointer;
 }
 .choice_item input {
@@ -48,16 +48,16 @@ body .choice_item .choice_text .admin_hint {
 /* 라디오 선택 목록 */
 :where(body[data-app="admin"]) .choice_list {
 	display: grid;
-	gap: 0.5rem;
+	gap: var(--space_2);
 	margin-bottom: 1rem;
 }
 
 :where(body[data-app="admin"]) .choice_item {
 	display: flex;
 	align-items: center;
-	gap: 0.75rem;
-	min-height: var(--qr_button_height);
-	padding: 0.75rem 1rem;
+	gap: var(--space_3);
+	min-height: var(--ios_row_min);
+	padding: var(--space_3) var(--space_4);
 	border: 2px solid var(--placeholder);
 	border-radius: 1.25rem;
 	font-size: 1.125rem;
@@ -85,15 +85,15 @@ body .choice_item .choice_text .admin_hint {
 :where(body[data-app="admin"]) .weekday_row {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.5rem;
+	gap: var(--space_2);
 }
 
 :where(body[data-app="admin"]) .weekday_item {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.5rem;
+	gap: var(--space_2);
 	min-height: var(--ios_touch_min);
-	padding: 0.5rem 0.75rem;
+	padding: var(--space_2) var(--space_3);
 	border: 2px solid var(--placeholder);
 	border-radius: var(--qr_chip_radius);
 	font-weight: 700;
@@ -153,13 +153,13 @@ body .choice_item .choice_text .admin_hint {
 /* 스캔 방식 선택: 행 전체가 터치 영역입니다. */
 .scanner_mode {
 	margin: 0 0 1rem;
-	padding: 0.5rem;
+	padding: var(--space_2);
 	background: var(--qr_page_bg);
 	box-shadow: none;
 }
 
 .scanner_mode_option {
-	gap: 0.75rem;
+	gap: var(--space_3);
 	font-size: 1.125rem;
 }
 
@@ -275,7 +275,7 @@ body .weekday_item:has(input:checked) {
 body .scanner_mode {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.125rem;
+	gap: 2px;
 }
 body .scanner_mode legend {
 	flex: 1 1 100%;
@@ -288,7 +288,7 @@ body .scanner_mode_option {
 	align-items: center;
 	justify-content: center;
 	min-height: var(--ios_touch_min);
-	padding: 0.5rem 0.75rem;
+	padding: var(--space_2) var(--space_3);
 	border: 0;
 	background: var(--apple_fill);
 	color: var(--apple_label);
@@ -351,7 +351,7 @@ html body main .choice_fieldset {
 	padding: 0;
 }
 html body main .choice_fieldset > legend {
-	padding: 0 0 0.5rem;
+	padding: 0 0 var(--space_2);
 	font-weight: 600;
 }
 html body main .choice_fieldset .choice_list {
@@ -390,8 +390,8 @@ html body .scanner_mode_option {
 /* 가족 선택 등 선택 행: 글자 크기·여백을 다른 선택 목록과 같게 */
 html body .choice_item {
 	font-size: var(--text_body);
-	padding: 0.75rem 1rem;
-	min-height: var(--qr_button_height);
+	padding: var(--space_3) var(--space_4);
+	min-height: var(--ios_row_min);
 }
 html body form > .choice_item {
 	background: var(--apple_bg_secondary);
@@ -410,15 +410,17 @@ html body main fieldset.scanner_mode {
 html body .segmented_track {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.25rem;
+	gap: var(--space_1);
 	padding: 2px; /* iOS 27 UI Kit Segmented Control(Large): 트랙 50pt, 안쪽 2pt, 칸 사이 4pt */
 	border-radius: 2rem;
 	background: rgba(118, 118, 128, 0.12); /* fills/tertiary */
 	background: light-dark(rgba(118, 118, 128, 0.12), rgba(118, 118, 128, 0.24));
 }
 html body .segmented_track .scanner_mode_option {
-	min-height: 3rem;
-	font-size: var(--text_body);
+	min-height: var(--ios_segment);
+	padding: 3px var(--space_1_5);
+	font-size: var(--text_footnote);
+	line-height: var(--line_footnote);
 	font-weight: 500;
 	background: transparent;
 }

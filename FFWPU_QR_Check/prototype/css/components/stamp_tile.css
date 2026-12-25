@@ -11,7 +11,7 @@
 	box-shadow: none;
 }
 .stamp_choice > legend {
-	padding-bottom: 0.5rem;
+	padding-bottom: var(--space_2);
 	font-weight: 600;
 }
 
@@ -30,7 +30,7 @@
 .stamp_tile_group {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
-	gap: 0.75rem;
+	gap: var(--space_3);
 }
 body .stamp_tile {
 	position: relative;
@@ -38,7 +38,7 @@ body .stamp_tile {
 	align-items: center;
 	justify-content: center;
 	min-height: 4.5rem;
-	padding: 0.5rem;
+	padding: var(--space_2);
 	border: 3px solid transparent;
 	border-radius: var(--apple_radius_group, 0.75rem);
 	background: var(--apple_bg_secondary);

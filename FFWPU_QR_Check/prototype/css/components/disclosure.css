@@ -9,7 +9,7 @@
 details {
 	background: var(--qr_card_bg);
 	border-radius: 1.25rem;
-	padding: 1rem 1.25rem;
+	padding: var(--space_4) var(--space_5);
 }
 
 summary {
@@ -31,7 +31,7 @@ summary::-webkit-details-marker {
 /* 펼침·진행·표: iOS 행 구분선 방식 */
 body details > summary {
 	min-height: 3rem;
-	padding: 0.75rem 1rem;
+	padding: var(--space_3) var(--space_4);
 	font-weight: 600;
 	cursor: pointer;
 	list-style: none;
@@ -74,7 +74,7 @@ html body details > summary::after {
 html body details > summary:not([style*="display"]) {
 	display: flex;
 	align-items: center;
-	gap: 0.75rem;
+	gap: var(--space_3);
 }
 
 /* 사이트 공통 root.css의 회색 바탕이 카드 안에서 다른 색 상자로 튀지 않게(어두운 모드에서 검은 상자로 보임) */

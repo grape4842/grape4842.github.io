@@ -73,8 +73,7 @@
 
 ### 높이·터치
 
-- `--ui-control-min-height: 3.5rem`을 기본 조작 높이로 사용한다.
-- 핵심 터치 대상은 최소 56px을 유지한다.
+- 높이는 iOS 27 UI Kit 원본을 따른다: 큰 버튼 50, 입력 칸·목록 행 52, 알림창 버튼 48, 툴바 버튼 44, 메뉴 항목 40.
 - 아이콘 단독 버튼에도 접근 가능한 이름과 충분한 터치 영역을 제공한다.
 
 ## 4. 색상 계산·브랜드 보존
@@ -117,11 +116,21 @@
 | `--text_large_title` | 34 | HIG Typography, 화면 큰 제목 |
 | `--text_title1` / `--text_title2` / `--text_title3` | 28 / 22 / 20 | HIG Typography, 제목·묶음 제목 |
 | `--text_body` | 17 | HIG Typography, 본문·행 제목·입력 칸 |
-| `--text_callout` | 16 | HIG Typography, 이 앱의 최소 글자 |
+| `--text_callout` | 16 | HIG Typography |
+| `--text_subhead` · `_footnote` · `_caption` · `_tab` | 15·13·12·10 | UI Kit 행 설명 · 묶음 설명·세그먼트·요일 · 툴바 부제목 · 탭 바 |
+| `--line_body` · `_subhead` · `_footnote` | 17/22 · 15/20 · 13/18 | UI Kit 행간 |
+| `--apple_field_bg` | 회색 16%·12% | UI Kit Text Field Background |
 | `--ios_touch_min` | 44 | 최소 터치 영역, 툴바 버튼 |
 | `--ios_row_min` | 52 | UI Kit Row |
-| `--qr_button_height` | 56 | UI Kit은 50, 접근성 규칙으로 56 |
+| `--qr_button_height` | 50 | UI Kit 큰 버튼 |
+| `--ios_alert_button` | 48 | UI Kit Alert 버튼 |
+| `--ios_menu_item` | 40 | UI Kit Menu 항목 |
+| `--ios_segment` | 46 | UI Kit Segmented Control(전체 50) |
+| `--ios_row_tall` | 68 | UI Kit Row(Tall) |
+| `--ios_radius_sheet_top` · `_bottom` | 38 · 58 | UI Kit Sheet |
+| `--space_1_5` `_2_5` `_3_5` | 6·10·14 | UI Kit이 쓰는 값. 0.25rem 단위의 예외 |
 | `--button_gap` | 12 | 나란한 버튼 사이(접근성 규칙) |
+| `--space_1` `_2` `_3` `_4` `_5` `_6` `_8` | 4·8·12·16·20·24·32 | 안쪽 여백(padding)과 칸 사이(gap). 목록 행·카드 좌우 16은 UI Kit Row, 입력 칸 좌우 16, 버튼 좌우 24. 탭 바를 비켜 가는 화면 아래 여백(72~120)과 입력 칸 아이콘 자리(44)는 그 자리의 값으로 둠 |
 | `--ios_radius_pill` | 캡슐 | 버튼·탭 바 |
 | `--ios_radius_alert` | 34 | UI Kit Alert |
 | `--apple_radius_card` / `--apple_radius_control` | 26 / 12 | 인셋 그룹 / 그 안쪽 칸 |
