@@ -191,8 +191,44 @@
 		if (load_prefs().vibration !== false && navigator.vibrate) navigator.vibrate([60, 40, 60]);
 	}
 
+	/* 실제 출석: 서버가 예배 시간과 중복을 확인합니다. */
+	function check_in_place_on_server(place_id, scanned_text) {
+		if (!member_link()) { show(t("pc_no_pass"), false); announce(status_node.textContent); return; }
+		show(t("mb_sending"), false);
+		var text = String(scanned_text || "").trim();
+		member_api("/api/pass/place-check-in", { method: "POST", body: {
+			scanned_value: /^QRCHECK:PLACE:/i.test(text) ? text : "QRCHECK:PLACE:" + place_id
+		} }).then(function (result) {
+			var place = result.place_name || "";
+			var event_name = result.event_name || "";
+			if (result.status === "ok") {
+				show(t("pc_ok", { name: my_visitor().name, place: place, event: event_name }), true);
+				vibrate_ok();
+				member_refresh().catch(function () {});
+			} else if (result.status === "duplicate") {
+				show(t("pc_duplicate", { event: event_name }), true);
+			} else if (result.status === "pending") {
+				show(t("pc_pending"), false);
+			} else if (result.status === "closed") {
+				var next = result.next_schedule;
+				if (!next) { show(t("pc_none_scheduled", { place: place }), false); }
+				else {
+					var day = new Intl.DateTimeFormat(tts_language[current_language()] || "ko-KR", { weekday: "long" }).format(new Date(2024, 0, 7 + next.weekday));
+					show(t("pc_closed", { place: place }) + " " + t("pc_next", { event: next.name, when: day + " " + next.start_time }), false);
+				}
+			} else {
+				show(t(result.status === "unknown_visitor" ? "pc_no_pass" : "pc_unknown_place"), false);
+			}
+			announce(status_node.textContent);
+		}).catch(function (error) {
+			show(error.message, false);
+			announce(status_node.textContent);
+		});
+	}
+
 	/* 장소 출석 처리. 예배 시간 외 출석은 관리자가 장소에 예외(allow_any_time)를 켰을 때만 인정합니다. */
-	function check_in_place(place_id) {
+	function check_in_place(place_id, scanned_text, is_demo_panel) {
+		if (member_uses_server() && !is_demo_panel) { check_in_place_on_server(place_id, scanned_text); return; }
 		var visitor = my_visitor();
 		if (!visitor) { show(t("pc_no_pass"), false); return; }
 		var schedule = load_schedule();
@@ -235,7 +271,7 @@
 		var place_id = parse_place_text(text);
 		if (!place_id) { show(t("pc_not_place"), false); return; }
 		stop_camera();
-		check_in_place(place_id);
+		check_in_place(place_id, text);
 	}
 
 	/* ---------- 카메라 (jsQR, 스캐너 앱과 같은 인식기) ---------- */
@@ -338,13 +374,13 @@
 		var demo_default = (load_schedule().places || []).find(function (place) { return place.id === "place_2"; });
 		if (demo_default) demo_place.value = demo_default.id;
 		document.getElementById("demo_place_scan").addEventListener("click", function () {
-			check_in_place(demo_place.value);
+			check_in_place(demo_place.value, "", true);
 			status_node.scrollIntoView({ block: "center" });
 		});
 	}
 
 	/* 휴대폰 기본 카메라로 찍어 ?place= 로 열렸으면 바로 처리합니다. */
 	var from_url = new URLSearchParams(location.search).get("place") || "";
-	if (place_id_pattern.test(from_url)) check_in_place(from_url, false);
+	if (place_id_pattern.test(from_url)) check_in_place(from_url);
 	else if (from_url) show(t("pc_not_place"), false);
 })();

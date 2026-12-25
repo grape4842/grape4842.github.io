@@ -40,8 +40,8 @@ function demo_tour_set_step(step) {
 function demo_tour_go(step) {
 	demo_tour_set_step(step);
 	var page = demo_tour_steps[step].page;
-	// 관리자·현장 화면은 로그인이 필요해, 둘러보기 중에는 시연 로그인으로 들어갑니다.
-	if (/^(admin|field)/.test(page) && typeof admin_session_get === "function" && !admin_session_get()) {
+	// 둘러보기는 시연 로그인으로 합니다. 실제 등록·출석이 서버에 남지 않습니다.
+	if (typeof admin_session_get === "function" && !admin_session_get()) {
 		admin_session_start_demo();
 	}
 	location.href = page === "index.html" ? "index.html?home=1" : page;
