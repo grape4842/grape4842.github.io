@@ -1,45 +1,15 @@
 @charset "utf-8";
-/* ── 출처: 예전 common.css ── */
-.calendar_card {
-	margin-bottom: 1rem;
-}
 
-/* ── 출처: 예전 pages.css ── */
-@media (forced-colors: active) {
-	.calendar_card {
-		border: 2px solid CanvasText;
-		box-shadow: none;
-	}
-}
-
-/* ── 출처: 예전 apple.css ── */
-.calendar_card {
-	background: var(--apple_bg_secondary);
-	border: 1px solid var(--apple_separator);
-	border-radius: var(--apple_radius_card);
-	box-shadow: none;
-}
-@media (forced-colors: active) {
-	.calendar_card {
-		border: 1px solid CanvasText;
-	}
-}
 body .calendar_card {
-	border: 0;
-	border-radius: 1rem;
-	padding: 1rem;
 	margin: 0 0 1.5rem;
-	box-shadow: none;
-}
-
-/* 카드 */
-body .calendar_card {
 	padding: 1rem 0.75rem 0.5rem;
 	border: 0;
 	border-radius: var(--apple_radius_card);
 	background: var(--apple_bg_secondary);
 	box-shadow: none;
 }
+
+/* 카드 */
 @media (min-width: 744px) {
 	body .calendar_card { padding: 1.5rem 1.5rem 1rem; }
 }

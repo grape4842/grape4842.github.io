@@ -2,30 +2,18 @@
 /* ==========================================================================
    설정 목록 (settings_list)
    대상: .settings_list .settings_item .settings_option .settings_switch_row .account_ .font_ .login_
-   예전 common·pages·admin·features·scanner·controls-ios·apple.css에 흩어져 있던 이 컴포넌트 규칙을
-   원래 적용 순서 그대로 모았습니다(아래 "출처" 주석). 이 컴포넌트 모양은 이 파일에서만 고칩니다.
+   이 컴포넌트 모양은 이 파일에서만 고칩니다.
    ========================================================================== */
-/* ── 출처: 예전 common.css ── */
+
 /* 앱 설정 방식(iOS 설정 앱): 목록에서 항목을 누르면 항목별 페이지로 이동합니다.
    행 전체가 터치 영역이고, 선택 상태는 색만 바뀌어 배치가 흔들리지 않습니다. */
 .settings_list {
-	list-style: none;
-	margin: 0;
-	padding: 0.5rem;
-	border-radius: var(--qr_card_radius);
-	background: var(--qr_card_bg);
 	box-shadow: var(--qr_card_shadow);
 }
 .settings_list li + li {
 	border-top: 1px solid var(--gray_line_color);
 }
 .settings_item {
-	display: flex;
-	align-items: center;
-	gap: 1rem;
-	min-height: 4.5rem;
-	padding: 0.75rem 1rem;
-	border-radius: 1.25rem;
 	color: var(--invert_pure_mono);
 	text-decoration: none;
 	transition: transform 0.15s ease;
@@ -38,57 +26,27 @@
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	width: 3rem;
-	height: 3rem;
-	border-radius: 50%;
-	background: var(--qr_theme_tint);
-	color: var(--qr_theme_on_tint);
 }
 .settings_item_text {
-	flex: 1 1 auto;
-	min-width: 0;
-	display: flex;
 	flex-direction: column;
-	gap: 0.25rem;
 }
 .settings_item_name {
-	font-size: 1.125rem;
-	font-weight: 700;
 	overflow-wrap: anywhere;
 }
 .settings_item_value {
-	color: var(--placeholder);
 	overflow-wrap: anywhere;
-}
-.settings_chevron {
-	flex: none;
-	color: var(--placeholder);
-}
-.settings_card {
-	border-radius: var(--qr_card_radius);
-	background: var(--qr_card_bg);
-	box-shadow: var(--qr_card_shadow);
-	padding: 0.5rem;
-	margin-bottom: 1rem;
 }
 .settings_option {
 	display: flex;
 	align-items: center;
 	gap: 1rem;
-	min-height: 4rem;
-	padding: 0.75rem 1rem;
-	border-radius: 1.25rem;
 	font-size: 1.125rem;
-	font-weight: 700;
 	cursor: pointer;
 }
 .settings_option + .settings_option {
 	border-top: 1px solid var(--gray_line_color);
 }
 .settings_option_label {
-	flex: 1 1 auto;
-	min-width: 0;
-	display: flex;
 	align-items: center;
 	gap: 0.75rem;
 }
@@ -98,16 +56,6 @@
 }
 .settings_option input[type="radio"] {
 	flex: none;
-	width: 1.5rem;
-	height: 1.5rem;
-	margin: 0;
-}
-.settings_option:has(input:checked) {
-	background: var(--qr_theme_tint);
-}
-.settings_option:has(input:focus-visible) {
-	outline: 3px solid var(--focus_ring);
-	outline-offset: 2px;
 }
 .settings_switch_row {
 	margin-bottom: 0;
@@ -121,21 +69,11 @@
 	overflow-wrap: anywhere;
 }
 /* 글자 크기 조절: 큰 마이너스/플러스 버튼과 가운데 직접 입력 */
-.font_size_card {
-	padding: 1.25rem;
-}
 .font_size_hint {
 	margin: 0 0 1rem;
-	color: var(--placeholder);
-}
-.font_stepper {
-	display: flex;
-	align-items: stretch;
-	gap: 0.75rem;
 }
 .font_percent {
 	flex: 1 1 auto;
-	min-width: 0;
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -159,67 +97,23 @@
 	color: var(--placeholder);
 }
 .font_preview {
-	margin: 1rem 0 0;
-	padding: 1rem;
-	border-radius: 1.25rem;
-	background: var(--qr_page_bg);
 	font-size: 1.125rem;
 	overflow-wrap: anywhere;
 }
 @media (forced-colors: active) {
-	.settings_item,
-	.settings_option {
-		border: 2px solid ButtonText;
-	}
-
 	.settings_option:has(input:checked) {
 		outline: 3px solid Highlight;
 		outline-offset: -3px;
 	}
 }
-.settings_switch_row input[type="checkbox"] {
-	width: 3.5rem;
-	height: 2rem;
-	border-radius: var(--qr_chip_radius);
-}
-
-.settings_switch_row input[type="checkbox"]::after {
-	left: 0.25rem;
-	top: 50%;
-	width: 1.25rem;
-	height: 1.25rem;
-	border: none;
-	border-radius: 50%;
-	background: var(--placeholder);
-	transform: translateY(-50%);
-	transition: left 0.15s ease, background-color 0.15s ease;
-}
-
-.settings_switch_row input[type="checkbox"]:checked {
-	background: var(--qr_theme);
-	border-color: var(--qr_theme);
-}
-
-.settings_switch_row input[type="checkbox"]:checked::after {
-	left: 1.75rem;
-	background: var(--pure_white);
-}
 @media (min-width: 840px) {
 	.settings_list {
-		display: grid;
 		grid-template-columns: repeat(2, 1fr);
 		gap: 1rem;
 		align-items: start;
 	}
 }
 /* 글자로 쓰는 테마 색은 밝기 단계로 대비 4.5:1 이상을 지킵니다. */
-.settings_item_icon {
-	color: var(--qr_theme_on_tint);
-}
-.settings_switch_row input[type="checkbox"]:checked {
-	background: var(--qr_theme);
-	border-color: var(--qr_theme);
-}
 .settings_option_label,
 .font_percent {
 	min-width: 0;
@@ -231,14 +125,8 @@
 }
 /* 목록 제목·보조 텍스트는 왼쪽 정렬(가이드 42쪽 리스트). */
 .settings_item_text {
-	align-items: flex-start;
 	text-align: left;
 }
-.settings_card {
-	margin-bottom: 1rem;
-}
-
-/* ── 출처: 예전 pages.css ── */
 
 /* 천력·밝기 안내 */
 .cheonryeok_line {
@@ -332,12 +220,10 @@ html[data-font-large="true"] .settings_item {
 	overflow-wrap: anywhere;
 }
 
-/* ── 출처: 예전 features.css ── */
 body.big_text_mode { font-size: 125%; }
 body.big_text_mode .primary_button, body.big_text_mode .secondary_button { min-height: 4.5rem; font-size: var(--text_title3); }
 
 /* 큰 글자 1열 재배치: 큰 글씨 모드와 글자 크기 125% 이상 모두 */
-body.big_text_mode .feature_grid,
 body.big_text_mode .stat_grid {
 	grid-template-columns: 1fr;
 }
@@ -350,86 +236,39 @@ body.big_text_mode .button_row .secondary_button {
 	width: 100%;
 }
 
-/* ── 출처: 예전 controls-ios.css ── */
 .settings_switch_row input[type="checkbox"] {
 	inline-size: var(--qr_switch_inline_size);
 	block-size: var(--qr_switch_block_size);
 	min-inline-size: var(--qr_switch_inline_size);
 	min-block-size: var(--qr_switch_block_size);
-	flex: 0 0 var(--qr_switch_inline_size);
 }
 
 /* 터치 대상은 작은 원형/사각형 자체가 아니라 선택 행 전체 */
 .settings_option {
 	min-block-size: 2.75rem;
+	border: 1px solid var(--apple_separator);
 }
 
-/* ── 출처: 예전 apple.css ── */
 .font_size_hint {
 	color: var(--apple_label_secondary);
 	font-size: var(--text_callout);
 	line-height: 1.5;
 }
-.settings_item_icon .ios_symbol {
-	width: 1.5rem;
-	height: 1.5rem;
-}
 .settings_card, .font_size_card {
 	background: var(--apple_bg_secondary);
-	border: 1px solid var(--apple_separator);
-	border-radius: var(--apple_radius_card);
-	box-shadow: none;
 }
 .settings_item_icon {
 	background: var(--apple_mark);
 	color: #FFFFFF;
-	border-radius: 0.625rem;
-}
-.settings_list {
-	background: var(--apple_bg_secondary);
-	border-radius: var(--apple_radius_group);
-}
-.settings_item {
-	border-bottom: 1px solid var(--apple_separator);
-	min-height: var(--qr_button_height);
-}
-.settings_chevron {
-	color: var(--apple_label_secondary);
-}
-.settings_item_value {
-	color: var(--apple_label_secondary);
-}
-.settings_option {
-	background: var(--apple_bg_secondary);
-	border: 1px solid var(--apple_separator);
-	border-radius: var(--apple_radius_group);
 }
 .settings_option:has(input:checked) {
-	background: var(--apple_tint_bg);
 	border-color: var(--apple_mark);
-	color: var(--apple_on_tint);
 }
 /* 토글: iOS 스위치 비례. 켜짐 색은 브랜드 컬러 유지 */
 .settings_switch_row input[type="checkbox"] {
-	width: 3.25rem;
-	height: 2rem;
-	border-radius: var(--ios_radius_pill);
 	background: var(--apple_fill);
-	border: 1px solid var(--apple_separator);
-}
-.settings_switch_row input[type="checkbox"]:checked {
-	background: var(--apple_mark);
-	border-color: var(--apple_mark);
-}
-@media (forced-colors: active) {
-	.settings_card {
-		border: 1px solid CanvasText;
-	}
 }
 /* 5) 그룹 목록 마지막 행 구분선과 둥근 모서리가 겹쳐 곡선이 보였습니다. */
-body .settings_list {
-	overflow: hidden;
-}
 body .settings_item:last-child {
 	border-bottom: 0;
 }
@@ -487,9 +326,6 @@ body .settings_switch_row input[type="checkbox"] {
 	-webkit-appearance: none;
 	order: 2;
 	flex: none;
-	width: 3.1875rem;
-	height: 1.9375rem;
-	min-width: 3.1875rem;
 	margin: 0;
 	border: 0;
 	border-radius: var(--ios_radius_pill);
@@ -504,12 +340,7 @@ body .settings_switch_row label > span {
 body .settings_switch_row input[type="checkbox"]::after {
 	content: "";
 	position: absolute;
-	left: 2px;
-	top: 2px;
-	width: 1.6875rem;
-	height: 1.6875rem;
 	border: 0;
-	border-radius: 50%;
 	background: #FFFFFF;
 	box-shadow: 0 0.1875rem 0.5rem rgba(0, 0, 0, 0.15), 0 0.1875rem 0.0625rem rgba(0, 0, 0, 0.06);
 	transform: none;
@@ -522,7 +353,6 @@ body .settings_switch_row input[type="checkbox"]:checked {
 body .settings_switch_row input[type="checkbox"]:checked::after {
 	left: 2px;
 	background: #FFFFFF;
-	transform: translateX(1.25rem);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -550,12 +380,6 @@ body .settings_option {
 body .settings_option:active, body .settings_item:active {
 	background: var(--apple_fill);
 }
-body .settings_switch_row input[type="checkbox"]:active::after {
-	width: 2rem;
-}
-body .settings_switch_row input[type="checkbox"]:checked:active::after {
-	transform: translateX(0.9375rem);
-}
 
 /* 그룹 목록: 컨테이너 하나, 행은 붙이고 구분선만 */
 body .settings_list {
@@ -579,7 +403,6 @@ body .settings_item {
 	margin: 0;
 	padding: 0.5rem 1rem;
 	border: 0;
-	border-bottom: 1px solid var(--apple_separator);
 	border-radius: 0;
 	background: transparent;
 	box-shadow: none;
@@ -649,7 +472,6 @@ body .settings_list .settings_item_value {
 	line-height: 1.35;
 }
 .settings_item {
-	border-bottom: 0;
 	position: relative;
 }
 .settings_item::after {
@@ -678,7 +500,6 @@ body .settings_list .settings_item_value {
 }
 .font_preview_title {
 	margin: 0 0 0.5rem;
-	font-size: var(--text_callout);
 	color: var(--apple_label_secondary, var(--apple_label));
 }
 .font_preview_text {
@@ -690,9 +511,6 @@ body .settings_list .settings_item_value {
 }
 .font_group_title {
 	margin: 1.5rem 1rem 0.5rem;
-	font-size: var(--text_callout);
-	font-weight: 400;
-	color: var(--apple_label_secondary, var(--apple_label));
 }
 .font_size_note {
 	display: block;
@@ -745,9 +563,6 @@ body .settings_list_subtitle .settings_item {
 /* iOS 설정 앱의 묶음 제목(목록 위 작은 회색 글씨) */
 .settings_group_title {
 	margin: 1.5rem 1rem 0.5rem;
-	font-size: var(--text_callout);
-	font-weight: 400;
-	color: var(--apple_label_secondary, var(--apple_label));
 }
 /* 목록 안의 버튼 줄(로그아웃): iOS 27 UI Kit Row - Button처럼 강조색 글자, 왼쪽 정렬, 보통 굵기 */
 body .settings_item_button {
@@ -919,7 +734,6 @@ html body .account_item .account_name {
 	overflow-wrap: anywhere;
 }
 
-/* ── 출처: 예전 components/flag_icon.css ── */
 /* ==========================================================================
    언어 고르기의 국기 컴포넌트
    마크업(settings_language.html):

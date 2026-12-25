@@ -2,32 +2,28 @@
 /* ==========================================================================
    스캐너 앱 (scanner)
    대상: .scanner_card .scanner_result .scan_stage .camera_video, body[data-result-flash]
-   예전 common·pages·admin·features·scanner·controls-ios·apple.css에 흩어져 있던 이 컴포넌트 규칙을
-   원래 적용 순서 그대로 모았습니다(아래 "출처" 주석). 이 컴포넌트 모양은 이 파일에서만 고칩니다.
+   이 컴포넌트 모양은 이 파일에서만 고칩니다.
    ========================================================================== */
-/* ── 출처: 예전 pages.css ── */
 
 /* 스캐너: 카메라 화면도 둥근 카드 층위로 */
 .camera_video {
 	width: 100%;
 	max-height: 24rem;
 	background: #000000;
-	border-radius: var(--qr_card_radius);
 	box-shadow: var(--qr_card_shadow);
+	/* 카메라 화면: 비율을 고정해 켜고 끌 때 배치가 흔들리지 않게 합니다. */
+	aspect-ratio: 4 / 3;
+	object-fit: cover;
+	max-height: 65dvh;
 }
 
-/* ── 출처: 예전 scanner.css ── *//* 현장 스캐너 전용 모양: 관리자 인증 자리, 기기 행사 고정, 스캔 방식,
+/* 현장 스캐너 전용 모양: 관리자 인증 자리, 기기 행사 고정, 스캔 방식,
    큰 결과 표시, 오프라인 대기열, 처음 온 분 등록 단계.
    색은 css/apple.css 토큰과 대비 7:1 이상인 고정 색만 씁니다.
    터치 영역은 44px(2.75rem) 이상, 주요 버튼은 공통 3.5rem을 따릅니다. */
 
 .scanner_card {
-	margin-bottom: 1rem;
-	padding: 1.25rem;
-	border-radius: var(--qr_card_radius);
-	background: var(--qr_card_bg);
 	color: var(--invert_pure_mono);
-	box-shadow: var(--qr_card_shadow);
 }
 
 .scanner_card h2 {
@@ -41,7 +37,6 @@
 }
 
 .scanner_note {
-	color: var(--placeholder);
 	overflow-wrap: anywhere;
 }
 
@@ -50,8 +45,6 @@
 	border: 2px solid var(--apple_red);
 	border-radius: 1rem;
 	background: var(--apple_error_bg);
-	color: var(--apple_label);
-	font-weight: 700;
 }
 
 /* 큰 결과 표시 (2026-12-20 2차): iOS 알림처럼 흰(다크: 짙은 회색) 카드에 기본 글자색.
@@ -66,12 +59,10 @@
 	column-gap: 1rem;
 	align-items: start;
 	margin: 1rem 0;
-	padding: 1.5rem;
 	border-radius: var(--qr_card_radius);
 	background: var(--apple_bg_secondary);
 	color: var(--apple_label);
 	box-shadow: inset 0 0 0 2px var(--result_icon_color);
-	font-size: var(--text_title1);
 	line-height: 1.5;
 	font-weight: 700;
 	overflow-wrap: anywhere;
@@ -177,7 +168,6 @@
 	}
 }
 @media (forced-colors: active) {
-
 /* 강제 색상 모드: 결과와 선택 상태가 테두리로 구분되게 합니다. */
 	.scanner_result,
 	.scanner_error {
@@ -208,6 +198,7 @@
 	border-radius: var(--qr_chip_radius);
 	background: var(--qr_page_bg);
 	cursor: pointer;
+	min-block-size: 2.75rem;
 }
 .scanner_blessing .choice_item:has(input:checked) {
 	background: var(--qr_theme_tint);
@@ -244,18 +235,7 @@ html[data-font-large="true"] .scanner_summary div {
    현장 순서(행사 확인 → 카메라 켜기 → 결과 확인)에 맞춰 카메라 버튼과
    결과를 가장 크게 둡니다. 기능·옵션값 무변경. */
 
-.scanner_card {
-	padding: 1.5rem;
-}
-
 /* 카메라 켜기는 다른 주요 버튼과 같은 primary_button 모양입니다(색을 따로 두지 않음). */
-
-/* 카메라 화면: 비율을 고정해 켜고 끌 때 배치가 흔들리지 않게 합니다. */
-.camera_video {
-	aspect-ratio: 4 / 3;
-	object-fit: cover;
-	max-height: 65dvh;
-}
 
 /* 결과: 가운데 정렬 큰 글자로 멀리서도 읽히게 */
 .scanner_result {
@@ -264,18 +244,13 @@ html[data-font-large="true"] .scanner_summary div {
 	font-size: 2rem;
 }
 @media (min-width: 600px) {
-
 /* 코드 직접 입력: 입력과 버튼을 한 줄로(좁으면 쌓입니다) */
 	.scanner_card .field:has(> input[type="text"]) {
 		max-width: 36rem;
 	}
 }
 @media (orientation: landscape) and (max-height: 500px) {
-
 /* 모바일 가로: 카메라가 화면 높이를 넘지 않게 */
-	.scanner_card {
-		padding: 1rem 1.25rem;
-	}
 	.camera_video {
 		aspect-ratio: 16 / 9;
 		max-height: 72dvh;
@@ -314,7 +289,6 @@ body[data-result-flash="error"] { --flash_color: var(--apple_red); }
 }
 
 @media (max-width: 479.98px) {
-
 /* 좁은 화면: 아이콘을 글 위로 올려 글이 한 글자씩 꺾이지 않게 합니다. */
 	.scanner_result {
 		grid-template-columns: 1fr;
@@ -331,12 +305,6 @@ body[data-result-flash="error"] { --flash_color: var(--apple_red); }
 	}
 }
 
-/* ── 출처: 예전 controls-ios.css ── */
-.scanner_blessing .choice_item {
-	min-block-size: 2.75rem;
-}
-
-/* ── 출처: 예전 apple.css ── */
 .scanner_note {
 	color: var(--apple_label_secondary);
 	font-size: var(--text_callout);
@@ -344,9 +312,6 @@ body[data-result-flash="error"] { --flash_color: var(--apple_red); }
 }
 .scanner_card {
 	background: var(--apple_bg_secondary);
-	border: 1px solid var(--apple_separator);
-	border-radius: var(--apple_radius_card);
-	box-shadow: none;
 }
 .scanner_error {
 	color: var(--apple_label);
@@ -354,11 +319,6 @@ body[data-result-flash="error"] { --flash_color: var(--apple_red); }
 }
 .camera_video {
 	border-radius: var(--apple_radius_card);
-}
-@media (forced-colors: active) {
-	.scanner_card {
-		border: 1px solid CanvasText;
-	}
 }
 body .scanner_card {
 	border: 0;

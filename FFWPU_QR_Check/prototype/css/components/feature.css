@@ -2,26 +2,9 @@
 /* ==========================================================================
    기능 구역·결과 목록 (feature)
    대상: .feature_section .result_list .result_card .stat_box .related_links
-   예전 common·pages·admin·features·scanner·controls-ios·apple.css에 흩어져 있던 이 컴포넌트 규칙을
-   원래 적용 순서 그대로 모았습니다(아래 "출처" 주석). 이 컴포넌트 모양은 이 파일에서만 고칩니다.
+   이 컴포넌트 모양은 이 파일에서만 고칩니다.
    ========================================================================== */
-/* ── 출처: 예전 common.css ── */
-.result_card {
-	margin-bottom: 1rem;
-}
 
-/* ── 출처: 예전 pages.css ── */
-
-.result_card {
-	margin: 1rem 0;
-	padding: 1.5rem;
-	border-radius: var(--qr_card_radius);
-	background: var(--qr_theme_tint);
-	color: var(--invert_pure_mono);
-	box-shadow: var(--qr_card_shadow);
-	font-size: var(--text_title3);
-	font-weight: 700;
-}
 .boost_note {
 	color: var(--placeholder);
 	overflow-wrap: anywhere;
@@ -45,20 +28,15 @@ body .feature_section .button_row {
 	backdrop-filter: none;
 }
 
-/* ── 출처: 예전 features.css ── *//* 추가 기능 화면: iOS 그룹 카드와 KRDS 터치·대비 기준을 따릅니다. */
-.feature_section { background: var(--qr_card_bg); border-radius: var(--qr_card_radius); box-shadow: var(--qr_card_shadow); padding: 1.5rem; margin-bottom: 1.5rem; }
+/* 추가 기능 화면: iOS 그룹 카드와 KRDS 터치·대비 기준을 따릅니다. */
 .feature_section h2 { margin-top: 0; }
-.feature_grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }
-.feature_note { color: var(--placeholder); }
-.result_list { padding-left: 1.25rem; }
-.result_list li { margin-bottom: 0.75rem; }
-.stat_grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: 1rem; }
-.stat_box { border: 1px solid var(--gray_line_color); border-radius: 1rem; padding: 1rem; }
-.stat_box strong { display: block; font-size: var(--text_title1); }
+.stat_grid { display: grid; gap: 1rem; }
+.stat_box strong { display: block;
+	font-size: 2.25rem;
+	line-height: 1.3; }
 @media print {
-	.feature_section { box-shadow: none; break-inside: avoid; }
+	.feature_section { break-inside: avoid; }
 }
-html[data-font-large="true"] .feature_grid,
 html[data-font-large="true"] .stat_grid {
 	grid-template-columns: 1fr;
 }
@@ -67,40 +45,25 @@ html[data-font-large="true"] .stat_grid {
    통계 숫자는 크게, 목록은 행 카드로, 표는 격자선 없는 목록형으로.
    기능·옵션값 무변경. */
 
-.feature_section {
-	padding: 1.5rem;
-	margin-bottom: 1.25rem;
-}
-
 /* 통계: 숫자 주인공 카드 */
 .stat_grid {
 	grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
 }
 .stat_box {
-	border: none;
-	border-radius: var(--qr_card_radius);
-	background: var(--qr_theme_tint);
 	color: var(--qr_theme_on_tint);
 	padding: 1.25rem;
 	text-align: center;
 }
-.stat_box strong {
-	font-size: 2.25rem;
-	line-height: 1.3;
-}
 
 /* 결과 목록: 점 목록 대신 행 카드로 읽고 누르기 쉽게 */
-.result_list {
-	list-style: none;
-	padding: 0;
-	margin: 0;
-}
 .result_list li {
 	margin-bottom: 0.5rem;
 	padding: 0.875rem 1.25rem;
 	border-radius: 1.25rem;
 	background: var(--qr_page_bg);
 	overflow-wrap: anywhere;
+	min-height: var(--qr_button_height);
+	position: relative;
 }
 .result_list:empty {
 	display: none;
@@ -108,41 +71,17 @@ html[data-font-large="true"] .stat_grid {
 .feature_section .field {
 	max-width: 36rem;
 }
-@media (orientation: landscape) and (max-height: 500px) {
 
-/* 모바일 가로: QR이 화면 높이에 맞게 */
-	.feature_section {
-		padding: 1rem 1.25rem;
-	}
-}
-
-/* ── 출처: 예전 apple.css ── */
 .feature_note {
 	color: var(--apple_label_secondary);
 	font-size: var(--text_callout);
 	line-height: 1.5;
 }
-.result_card, .feature_section, .stat_box {
+.feature_section, .stat_box {
 	background: var(--apple_bg_secondary);
 	border: 1px solid var(--apple_separator);
 	border-radius: var(--apple_radius_card);
 	box-shadow: none;
-}
-.result_list {
-	background: var(--apple_bg_secondary);
-	border-radius: var(--apple_radius_group);
-}
-.result_list li {
-	border-bottom: 1px solid var(--apple_separator);
-	min-height: var(--qr_button_height);
-}
-@media (forced-colors: active) {
-	.result_card, .feature_section {
-		border: 1px solid CanvasText;
-	}
-}
-body .result_list {
-	overflow: hidden;
 }
 body .result_list li:last-child {
 	border-bottom: 0;
@@ -156,7 +95,7 @@ body .result_list {
 	background: var(--apple_bg_secondary);
 	list-style: none;
 }
-body .result_card, body .feature_section {
+body .feature_section {
 	border: 0;
 	border-radius: 1rem;
 	padding: 1rem;
@@ -169,10 +108,6 @@ body .feature_section .feature_section {
 	padding: 0;
 	margin: 0;
 	background: transparent;
-}
-.result_list li {
-	border-bottom: 0;
-	position: relative;
 }
 .result_list li::after {
 	content: "";

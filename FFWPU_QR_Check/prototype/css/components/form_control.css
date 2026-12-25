@@ -2,10 +2,8 @@
 /* ==========================================================================
    기본 입력 컨트롤 (form_control)
    대상: input·select·textarea·button·progress 태그 자체 모양(라디오·체크·슬라이더 포함)
-   예전 common·pages·admin·features·scanner·controls-ios·apple.css에 흩어져 있던 이 컴포넌트 규칙을
-   원래 적용 순서 그대로 모았습니다(아래 "출처" 주석). 이 컴포넌트 모양은 이 파일에서만 고칩니다.
+   이 컴포넌트 모양은 이 파일에서만 고칩니다.
    ========================================================================== */
-/* ── 출처: 예전 common.css ── */
 
 /* ===== iOS 기초: 모든 폼 요소와 화면 요소 =====
    기본 브라우저 모양을 남기지 않습니다. 실제 input/button/select를 그대로
@@ -17,6 +15,9 @@ select,
 textarea {
 	font: inherit;
 	color: inherit;
+	/* 입력 요소가 부모 너비를 넘지 않게 합니다(관리자 화면 모바일 넘침 수정). */
+	max-width: 100%;
+	min-width: 0;
 }
 
 button {
@@ -25,7 +26,6 @@ button {
 	border: 2px solid transparent;
 	border-radius: var(--qr_chip_radius);
 	background: var(--qr_theme_tint);
-	color: var(--qr_theme_on_tint);
 	min-height: var(--qr_button_height);
 	padding: 0.75rem 1.5rem;
 	font-weight: 700;
@@ -41,7 +41,6 @@ button:disabled {
 	background: var(--qr_page_bg);
 	color: var(--placeholder);
 	border-color: var(--gray_line_color);
-	cursor: not-allowed;
 }
 
 input[type="text"],
@@ -66,31 +65,6 @@ textarea {
 	color: var(--invert_pure_mono);
 }
 
-select {
-	padding-right: 3rem;
-	background-image: var(--theme_icon_select, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath fill='%23B03A9D' d='M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z'/%3E%3C/svg%3E"));
-	background-repeat: no-repeat;
-	background-position: right 1rem center;
-	background-size: 1.5rem;
-}
-
-textarea {
-	min-height: 7rem;
-	resize: vertical;
-}
-
-input[type="color"] {
-	appearance: none;
-	-webkit-appearance: none;
-	width: 4rem;
-	height: 3.5rem;
-	padding: 0.25rem;
-	border: 2px solid var(--gray_line_color);
-	border-radius: 1.25rem;
-	background: var(--qr_card_bg);
-	cursor: pointer;
-}
-
 input[type="file"] {
 	width: 100%;
 	min-height: var(--qr_button_height);
@@ -98,59 +72,23 @@ input[type="file"] {
 	border: 2px dashed var(--qr_theme);
 	border-radius: 1.25rem;
 	background: var(--qr_theme_tint);
-	color: var(--qr_theme_on_tint);
 }
 
 input[type="file"]::file-selector-button {
 	appearance: none;
-	border: none;
-	border-radius: var(--qr_chip_radius);
-	background: var(--qr_theme_strong);
-	color: var(--pure_white);
 	min-height: var(--ios_touch_min);
-	padding: 0.5rem 1.25rem;
-	margin-right: 0.75rem;
-	font-weight: 700;
-	cursor: pointer;
 }
 
 input[type="range"] {
-	appearance: none;
-	-webkit-appearance: none;
 	width: 100%;
-	height: 0.5rem;
 	border-radius: var(--qr_chip_radius);
-	background: var(--qr_theme_tint);
 	cursor: pointer;
-}
-
-input[type="range"]::-webkit-slider-thumb {
-	appearance: none;
-	-webkit-appearance: none;
-	width: 1.75rem;
-	height: 1.75rem;
-	border-radius: 50%;
-	border: 3px solid var(--pure_white);
-	background: var(--qr_theme);
-	box-shadow: var(--qr_card_shadow);
-}
-
-input[type="range"]::-moz-range-thumb {
-	width: 1.75rem;
-	height: 1.75rem;
-	border-radius: 50%;
-	border: 3px solid var(--pure_white);
-	background: var(--qr_theme);
-	box-shadow: var(--qr_card_shadow);
 }
 
 /* 라디오: iOS 원형 선택 */
 input[type="radio"] {
 	appearance: none;
 	-webkit-appearance: none;
-	flex: none;
-	width: 1.75rem;
-	height: 1.75rem;
 	margin: 0;
 	border: 2px solid var(--placeholder);
 	border-radius: 50%;
@@ -158,10 +96,6 @@ input[type="radio"] {
 	position: relative;
 	cursor: pointer;
 	vertical-align: middle;
-}
-
-input[type="radio"]:checked {
-	border-color: var(--qr_theme);
 }
 
 input[type="radio"]:checked::after {
@@ -169,7 +103,6 @@ input[type="radio"]:checked::after {
 	position: absolute;
 	inset: 0.25rem;
 	border-radius: 50%;
-	background: var(--qr_theme);
 }
 
 /* 체크박스: 스위치가 아닌 곳은 iOS 둥근 체크 상자.
@@ -177,9 +110,6 @@ input[type="radio"]:checked::after {
 input[type="checkbox"] {
 	appearance: none;
 	-webkit-appearance: none;
-	flex: none;
-	width: 1.75rem;
-	height: 1.75rem;
 	margin: 0;
 	border: 2px solid var(--placeholder);
 	border-radius: 0.5rem;
@@ -187,11 +117,6 @@ input[type="checkbox"] {
 	position: relative;
 	cursor: pointer;
 	vertical-align: middle;
-}
-
-input[type="checkbox"]:checked {
-	background: var(--qr_theme);
-	border-color: var(--qr_theme);
 }
 
 input[type="checkbox"]:checked::after {
@@ -207,32 +132,7 @@ input[type="checkbox"]:checked::after {
 }
 
 /* 진행 막대 */
-progress {
-	appearance: none;
-	-webkit-appearance: none;
-	width: 100%;
-	height: 0.75rem;
-	border: none;
-	border-radius: var(--qr_chip_radius);
-	background: var(--qr_theme_tint);
-	overflow: hidden;
-}
-
-progress::-webkit-progress-bar {
-	background: var(--qr_theme_tint);
-}
-
-progress::-webkit-progress-value {
-	background: var(--qr_theme);
-	border-radius: var(--qr_chip_radius);
-}
-
-progress::-moz-progress-bar {
-	background: var(--qr_theme);
-	border-radius: var(--qr_chip_radius);
-}
 @media (forced-colors: active) {
-
 /* 강제 색상 모드: 커스텀 컨트롤도 구분되게 */
 	button,
 	input,
@@ -246,32 +146,12 @@ progress::-moz-progress-bar {
 		background: Highlight;
 		border-color: Highlight;
 	}
-
-	input[type="checkbox"]:checked {
-		background: Highlight;
-	}
 }
 button {
 	color: var(--qr_theme_on_tint);
 }
-input[type="radio"]:checked,
-input[type="checkbox"]:checked {
-	background: var(--qr_theme);
-	border-color: var(--qr_theme);
-}
 input[type="radio"]:checked {
 	background: var(--qr_card_bg);
-}
-input[type="radio"]:checked::after {
-	background: var(--qr_theme);
-}
-/* 입력 요소가 부모 너비를 넘지 않게 합니다(관리자 화면 모바일 넘침 수정). */
-input,
-select,
-textarea,
-button {
-	max-width: 100%;
-	min-width: 0;
 }
 /* 슬라이더: 누르는 동안 손잡이가 커집니다(가이드 76쪽 Tangible). */
 input[type="range"]:active::-webkit-slider-thumb {
@@ -283,7 +163,6 @@ input[type="range"]:active::-moz-range-thumb {
 	height: 2.25rem;
 }
 /* 슬라이더: 손가락으로 잡기 쉬운 굵기 (HIG Sliders). */
-input[type="range"] { height: 2.75rem; accent-color: var(--qr_theme_base); }
 input[type="date"] { width: 12.5rem; max-width: 100%; }
 input[type="tel"] { width: 14rem; max-width: 100%; }
 input[type="number"] { width: 8rem; max-width: 100%; }
@@ -293,15 +172,9 @@ input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
 	border-color: var(--csw_purple);
-}
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible {
 	outline: 3px solid var(--qr_theme_strong);
 	outline-offset: 3px;
 }
-
-/* ── 출처: 예전 controls-ios.css ── */
 
 /* 모든 일반 선택 컨트롤: 브라우저·페이지별 크기 차이를 제거 */
 input[type="radio"],
@@ -312,6 +185,10 @@ input[type="checkbox"] {
 	min-inline-size: var(--qr_choice_control_size);
 	min-block-size: var(--qr_choice_control_size);
 	flex: 0 0 var(--qr_choice_control_size);
+	/* 선택 컨트롤 */
+	accent-color: var(--apple_mark);
+	width: 1.375rem;
+	height: 1.375rem;
 }
 
 /* 브라우저 기본 외형을 제거한 컨트롤도 키보드 초점을 명확히 표시 */
@@ -328,93 +205,42 @@ input[type="checkbox"]:focus-visible {
 	}
 }
 
-/* ── 출처: 예전 apple.css ── */
 /* 입력: 채워진 둥근 필드, 포커스 시 브랜드 테두리 */
 input[type="text"], input[type="email"], input[type="password"], input[type="tel"], input[type="number"], input[type="date"], input[type="search"], select, textarea {
 	background: var(--apple_fill);
-	border: 1px solid transparent;
-	border-radius: 0.625rem;
-	min-height: 3rem;
-	padding: 0.75rem 1rem;
 	color: var(--apple_label);
-	font-size: var(--text_callout);
-}
-input:focus, select:focus, textarea:focus {
-	border-color: var(--apple_mark);
-	background: var(--apple_bg_secondary);
-	outline: none;
-}
-/* 선택 컨트롤 */
-input[type="checkbox"], input[type="radio"] {
-	accent-color: var(--apple_mark);
-	width: 1.375rem;
-	height: 1.375rem;
 }
 /* 슬라이더: 얇은 트랙, 큰 흰 손잡이 */
 input[type="range"] {
 	accent-color: var(--apple_mark);
 	height: 2.75rem;
 }
-input[type="range"]::-webkit-slider-runnable-track {
-	height: 0.25rem;
-	border-radius: var(--ios_radius_pill);
-	background: var(--apple_fill);
-}
 input[type="range"]::-webkit-slider-thumb {
-	width: 1.75rem;
-	height: 1.75rem;
-	margin-top: -0.75rem;
-	border-radius: var(--ios_radius_pill);
 	background: #FFFFFF;
 	border: 1px solid var(--apple_separator);
 	box-shadow: 0 0.125rem 0.5rem rgba(0, 0, 0, 0.25);
 	-webkit-appearance: none;
 	appearance: none;
 }
-input[type="range"]::-moz-range-track {
-	height: 0.25rem;
-	border-radius: var(--ios_radius_pill);
-	background: var(--apple_fill);
-}
 input[type="range"]::-moz-range-thumb {
-	width: 1.75rem;
-	height: 1.75rem;
-	border-radius: var(--ios_radius_pill);
 	background: #FFFFFF;
 	border: 1px solid var(--apple_separator);
 	box-shadow: 0 0.125rem 0.5rem rgba(0, 0, 0, 0.25);
 }
 /* 3) 검색 입력과 관리자 탭이 이전 디자인 알약 반경을 유지했습니다. */
 body input[type="search"] {
-	border-radius: 0.625rem;
-	border: 1px solid transparent;
 	background: var(--apple_fill);
-	font-size: var(--text_callout);
-}
-body button:disabled {
-	cursor: not-allowed;
 }
 
 /* 입력·검색: 채움 배경, 10px 반경, 본문 17px 기준. */
-body input[type="text"], body input[type="email"], body input[type="password"], body input[type="tel"], body input[type="number"], body input[type="date"], body input[type="search"], body select, body textarea {
-	border-radius: 0.625rem;
-	font-size: var(--text_body);
-}
 body input::placeholder, body textarea::placeholder {
 	color: var(--apple_label_secondary);
 	opacity: 1;
 }
 
 /* 슬라이더 손잡이: 흰 원 + 그림자, 트랙 4px. */
-body input[type="range"]::-webkit-slider-thumb {
-	width: 1.75rem;
-	height: 1.75rem;
-}
-body input[type="range"]::-moz-range-thumb {
-	width: 1.75rem;
-	height: 1.75rem;
-}
 body button:disabled {
+	cursor: not-allowed;
 	opacity: 0.45;
 }
 
@@ -528,9 +354,6 @@ body input[type="range"]::-webkit-slider-runnable-track {
 	border-radius: var(--ios_radius_pill);
 	background: var(--apple_separator);
 }
-body input[type="range"]::-webkit-slider-thumb {
-	margin-top: -0.6875rem;
-}
 body input[type="range"]::-moz-range-track {
 	height: 0.375rem;
 	border-radius: var(--ios_radius_pill);
@@ -571,7 +394,6 @@ body input[type="radio"]:checked::after { background: var(--apple_mark); }
 body input[type="checkbox"]:checked { background: var(--apple_mark); border-color: var(--apple_mark); }
 body input[type="radio"]:not(:checked) { border-color: var(--apple_control_border); }
 @supports (appearance: base-select) {
-
 /* 셀렉트 펼침 목록: iOS 팝업 메뉴(UIMenu)처럼 넉넉한 너비(최소 250pt)·둥근 모서리·왼쪽 체크 표시.
    - iPhone·iPad Safari 는 원래 iOS 기본 메뉴가 뜨므로 그대로 둡니다.
    - Chrome·Edge·Samsung Internet(Chromium 135 이상)은 customizable select(appearance: base-select)로 같은 모양을 만듭니다.
@@ -618,6 +440,9 @@ body input[type="radio"]:not(:checked) { border-color: var(--apple_control_borde
 		white-space: normal;
 		word-break: keep-all;
 		overflow-wrap: anywhere;
+		border: 0;
+		border-radius: 0;
+		margin: 0;
 	}
 	body select option::checkmark {
 		order: -1;
@@ -639,11 +464,6 @@ body input[type="radio"]:not(:checked) { border-color: var(--apple_control_borde
 	}
 	body select option + option {
 		box-shadow: inset 0 1px 0 var(--apple_separator);
-	}
-	body select option {
-		border: 0;
-		border-radius: 0;
-		margin: 0;
 	}
 	body select {
 		display: flex;

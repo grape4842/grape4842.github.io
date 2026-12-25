@@ -2,14 +2,14 @@
 /* 본문 기본 글자: HIG Body 17pt(1.0625rem). /root/root.css(1rem)는 다른 프로젝트와 함께 쓰므로 이 앱에서만 올립니다. */
 body {
 	font-size: var(--text_body);
+	overflow-x: clip;
+	/* 하단 탭 바에 본문이 가려지지 않게 합니다. */
 }
 /* ==========================================================================
    기본 바탕 (base)
    대상: body·초점 표시·움직임 줄이기 등 클래스 없는 전체 규칙
-   예전 common·pages·admin·features·scanner·controls-ios·apple.css에 흩어져 있던 이 컴포넌트 규칙을
-   원래 적용 순서 그대로 모았습니다(아래 "출처" 주석). 이 컴포넌트 모양은 이 파일에서만 고칩니다.
+   이 컴포넌트 모양은 이 파일에서만 고칩니다.
    ========================================================================== */
-/* ── 출처: 예전 common.css ── */
 
 /* 설정 화면의 화면 모드: 기존 light-dark() 색이 이 값을 따릅니다. */
 html[data-theme="light"] {
@@ -18,15 +18,6 @@ html[data-theme="light"] {
 
 html[data-theme="dark"] {
 	color-scheme: dark;
-}
-
-body {
-	background: var(--qr_page_bg);
-	overflow-x: hidden;
-	overflow-x: clip;
-	line-height: 1.5;
-	/* 하단 탭 바에 본문이 가려지지 않게 합니다. */
-	padding-bottom: 6.5rem;
 }
 
 /* 본문 너비는 root/root.css 의 .content_width 영역값을 그대로 따릅니다
@@ -46,11 +37,6 @@ body {
 	clip-path: inset(50%);
 	white-space: nowrap;
 	border: 0;
-}
-
-:focus-visible {
-	outline: 3px solid var(--focus_ring);
-	outline-offset: 2px;
 }
 
 html[data-strong-focus="true"] :focus-visible {
@@ -89,37 +75,17 @@ html[data-reduce-motion="true"] * {
 }
 body {
 	padding-bottom: 7.5rem;
-}
-@media (min-width: 600px) {
-	body {
-		padding-bottom: 2rem;
-		padding-left: 7rem;
-	}
-}
-:focus-visible {
-	outline-color: var(--qr_theme);
+	min-height: 100dvh;
 }
 @keyframes qr_dialog_up {
 	from { transform: translateY(1.5rem); opacity: 0; }
 	to { transform: translateY(0); opacity: 1; }
-}
-@media (min-width: 600px) {
-	body {
-		padding-left: 7.5rem;
-	}
-}
-body {
-	min-height: 100dvh;
 }
 
 @media print {
 	body {
 		padding: 0;
 	}
-}
-body {
-	background: var(--qr_surface_low);
-	color: var(--apple_label);
 }
 @media (min-width: 600px) {
 	body {
@@ -134,12 +100,9 @@ body {
 	}
 }
 
-/* ── 출처: 예전 admin.css ── */
 @media print {
-
 /* 인쇄할 때는 인쇄 미리보기 영역만 종이에 나옵니다. */
 	body {
-		background: #FFFFFF;
 		padding-bottom: 0;
 	}
 
@@ -151,7 +114,6 @@ label[for="search_input"] {
 	color: var(--qr_theme_on_tint);
 }
 @media (min-width: 840px) {
-
 /* 새로 등록 양식: 넓은 화면에서 두 열로 채워 스크롤을 줄입니다. */
 	#register_fields {
 		display: grid;
@@ -161,12 +123,11 @@ label[for="search_input"] {
 	}
 }
 
-/* ── 출처: 예전 apple.css ── */
 body {
 	background: var(--apple_bg);
 	color: var(--apple_label);
 	line-height: 1.5;
-	letter-spacing: -0.01em;
+	letter-spacing: -0.01em; word-break: keep-all; overflow-wrap: break-word;
 }
 :focus-visible {
 	outline: 3px solid var(--apple_mark);
@@ -191,7 +152,6 @@ body a:visited {
 }
 
 /* 레이아웃 점검: 글자가 세로로 쪼개지지 않게 */
-body { word-break: keep-all; overflow-wrap: break-word; }
 h1,h2,h3,p,li,a,label,legend { min-width: 0; }
 
 /* 고른 글꼴 적용 (설정 → 글꼴). 기본(ud)은 언어별 글꼴(root/font.css)을 그대로 둡니다. */
@@ -238,7 +198,6 @@ body[data-current-page="my"] main > p {
 	}
 }
 @media (min-width: 744px) and (min-height: 600px) {
-
 /* 위 탭 바: iPad 세로·가로, 컴퓨터 */
 	body {
 		padding-left: 0;
@@ -246,7 +205,6 @@ body[data-current-page="my"] main > p {
 	}
 }
 @media (orientation: landscape) and (max-height: 599.98px) {
-
 /* iPhone 가로(높이가 낮음): 큰 정사각형(식구님 앱 QR·스캐너 앱 카메라)은 왼쪽, 나머지는 오른쪽 열에 둡니다.
    오른쪽 아래에 앱 바꾸기 버튼이 떠 있으므로 정사각형을 왼쪽에 두어 가리지 않게 합니다. */
 	body main:has(> [data-hero-square]) {

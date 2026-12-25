@@ -15,7 +15,6 @@
 @import url("components/app_footer.css");         /* 바닥글 */
 @import url("components/form_field.css");         /* 입력 칸 묶음 */
 @import url("components/icon.css");               /* 아이콘 */
-@import url("components/home_card.css");          /* 첫 화면 카드 */
 @import url("components/form_control.css");       /* 기본 입력 컨트롤 */
 @import url("components/table.css");              /* 표 */
 @import url("components/dialog.css");             /* 대화상자(시트) */
