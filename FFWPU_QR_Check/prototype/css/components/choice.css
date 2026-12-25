@@ -505,3 +505,8 @@ html body .segmented_track .scanner_mode_option:has(input:checked) {
 		outline-offset: -3px;
 	}
 }
+
+/* 등록 화면의 동의 칸 두 개 사이 간격 */
+#new_visitor_form .choice_item + .choice_item {
+	margin-top: 0.75rem;
+}

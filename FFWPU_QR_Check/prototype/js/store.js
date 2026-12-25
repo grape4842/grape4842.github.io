@@ -135,6 +135,7 @@ function rename_demo_events(saved) {
 
 function load_state() {
 	if (uses_server_data()) return load_server_state();
+	if (typeof uses_member_data === "function" && uses_member_data()) return member_state();
 	try {
 		const raw = localStorage.getItem(app_config.storage_key);
 		if (raw) {
@@ -147,7 +148,13 @@ function load_state() {
 	return seed_state();
 }
 
+/* 서버에서 내 정보를 새로 받은 뒤 상태를 바꿉니다(js/member_server.js). */
+function reload_member_state() {
+	if (uses_member_data()) state = member_state();
+}
+
 function save_state() {
+	if (state.source === "member") return; // 내 실제 정보는 서버가 기준입니다.
 	if (uses_server_data()) {
 		// 실제 데이터는 이 웹 화면에서 바꾸지 않습니다(브라우저에 개인정보를 남기지 않기 위함).
 		if (typeof admin_notice_readonly === "function") admin_notice_readonly();
@@ -315,7 +322,12 @@ async function check_in(token, event_id, checked_in_at) {
 		const body = { qr_token: token };
 		// 시연용 행사(event_1 등)는 서버에 없으므로 보내지 않습니다.
 		const has_server_event = Boolean(event_id) && !/^event_\d+$/.test(event_id);
-		if (has_server_event) body.target = { kind: "event", event_id };
+		// 매주 예배는 "schedule:<일정 id>" 로 옵니다. 서버가 오늘 회차를 만들어 기록합니다.
+		if (has_server_event) {
+			body.target = event_id.indexOf("schedule:") === 0
+				? { kind: "schedule", schedule_id: event_id.slice(9) }
+				: { kind: "event", event_id };
+		}
 		if (checked_in_at) body.checked_in_at = checked_in_at;
 		const outcome = await admin_api("/api/scanner/check-in", { method: "POST", body, allow_401: true });
 		if (outcome.visitor) {
@@ -566,6 +578,7 @@ function cancel_attendance(visitor_id, date) {
 /* 예전 신규 등록(qr_new_visitors에만 쌓이던 값)을 실제 명단으로 옮깁니다.
    이름+전화(또는 생년월일)가 같은 분이 이미 있으면 건너뛰고, 옮긴 뒤에는 지웁니다. */
 (function import_legacy_new_visitors() {
+	if (state.source === "member") return;
 	let list = [];
 	try { list = JSON.parse(localStorage.getItem("qr_new_visitors") || "[]"); } catch { list = []; }
 	if (!Array.isArray(list) || !list.length) return;

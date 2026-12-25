@@ -957,6 +957,14 @@
 		return text;
 	}
 
+	/* 고를 수 있는 장소. 실제 계정이면 서버의 장소만 쓰고, 인쇄용 QR에는 서버가 아는 장소 토큰을 담습니다. */
+	function selectable_places() {
+		if (!admin_session_is_server()) return aux.places;
+		return (server_admin_data().places || []).map(function (place) {
+			return { id: place.id, name: place.name, title: place.qr_title || "", notice: place.qr_notice || "", qr_text: place_checkin_url(place.place_token) };
+		});
+	}
+
 	function refresh_place_selects() {
 		["event_place", "print_place"].forEach(function (select_id) {
 			var select = document.getElementById(select_id);
@@ -967,14 +975,15 @@
 				blank.value = "";
 				select.appendChild(blank);
 			}
-			aux.places.forEach(function (place) {
+			var choices = selectable_places();
+			choices.forEach(function (place) {
 				var option = el("option", "", place.name);
 				option.value = place.id;
 				select.appendChild(option);
 			});
 			select.value = selected;
-			if (select_id === "print_place" && !select.value && aux.places.length) {
-				select.value = aux.places[0].id;
+			if (select_id === "print_place" && !select.value && choices.length) {
+				select.value = choices[0].id;
 			}
 		});
 		var event_select = document.getElementById("print_event");
@@ -991,10 +1000,150 @@
 		event_select.value = selected_event;
 	}
 
+	/* 실제 계정: 예배 일정·행사를 서버에 저장합니다. 스캐너의 행사 목록과 장소 QR 출석이 이 일정을 씁니다. */
+	function server_admin_data() {
+		try { return JSON.parse(sessionStorage.getItem(admin_data_key) || "{}"); } catch (error) { return {}; }
+	}
+
+	function render_server_events(list) {
+		var data = server_admin_data();
+		var schedules = data.schedules || [];
+		var events = (data.events || []).filter(function (item) { return !item.schedule_id; });
+		var places = data.places || [];
+		/* 서버에 아직 없는 기능은 고를 수 없게 합니다. */
+		document.getElementById("event_repeat_until").closest(".field").hidden = true;
+		var monthly = document.querySelector('#event_repeat option[value="monthly"]');
+		if (monthly) monthly.remove();
+		/* 저장된 도장을 고르는 칸. 고르면 바로 서버에 저장합니다. */
+		var add_stamp_field = function (item, row, save) {
+			var wrap = el("div", "field event_stamp_field");
+			var label = el("label", "", row.name + " 출석 도장");
+			label.htmlFor = "event_stamp_" + row.id;
+			var select = el("select");
+			select.id = "event_stamp_" + row.id;
+			fill_stamp_options(select, row.stamp_id || "");
+			select.addEventListener("change", function () {
+				var stamp_id = select.value;
+				save(stamp_id).then(admin_load_server_data).then(function () {
+					render_events();
+					set_status("「" + row.name + "」 도장을 " + stamp_name(stamp_id) + "(으)로 정했습니다.");
+				}).catch(function (error) {
+					select.value = row.stamp_id || "";
+					set_status(error.message, "error");
+				});
+			});
+			wrap.append(label, select);
+			item.appendChild(wrap);
+		};
+		var place_text = function (id) {
+			var place = places.find(function (item) { return item.id === id; });
+			return place ? place.name : "장소 미지정";
+		};
+		if (!schedules.length && !events.length) {
+			list.appendChild(empty_with_links("li", "admin_list_empty", "서버에 등록된 예배·행사가 없습니다.", [{ label: "행사 추가 양식으로", focus_id: "event_name" }]));
+			return;
+		}
+		schedules.forEach(function (row) {
+			var item = el("li", "admin_list_item");
+			item.appendChild(el("p", "admin_list_title", row.name));
+			item.appendChild(el("p", "admin_list_meta", "매주 " + weekday_labels[row.weekday] + "요일 " + row.start_time + "~" + row.end_time + " · " + place_text(row.place_id)));
+			add_stamp_field(item, row, function (stamp_id) {
+				return admin_api("/api/admin/schedules", { method: "POST", body: Object.assign({}, row, { stamp_id: stamp_id || null }) });
+			});
+			item.appendChild(make_button("수정", "row_button", row.name + " " + weekday_labels[row.weekday] + "요일 일정 수정", function () { start_edit_schedule(row); }));
+			item.appendChild(make_button("삭제", "row_button row_button_danger", row.name + " " + weekday_labels[row.weekday] + "요일 일정 삭제", function (event) {
+				ask_confirm("「" + row.name + "」 " + weekday_labels[row.weekday] + "요일 일정을 삭제할까요? 지난 출석 기록은 남습니다.", "일정 삭제하기", event.currentTarget, function () {
+					admin_api("/api/admin/schedules/" + encodeURIComponent(row.id), { method: "DELETE" }).then(admin_load_server_data).then(function () {
+						render_events();
+						set_status("「" + row.name + "」 일정을 삭제했습니다.");
+					}).catch(function (error) { set_status(error.message, "error"); });
+				});
+			}));
+			list.appendChild(item);
+		});
+		events.forEach(function (row) {
+			var item = el("li", "admin_list_item");
+			item.appendChild(el("p", "admin_list_title", row.name));
+			item.appendChild(el("p", "admin_list_meta", format_datetime_ko(row.starts_at) + " · " + place_text(row.place_id) + " · 반복 없음"));
+			add_stamp_field(item, row, function (stamp_id) {
+				return admin_api("/api/admin/events/" + encodeURIComponent(row.id) + "/stamp", { method: "PATCH", body: { stamp_id: stamp_id || null } });
+			});
+			list.appendChild(item);
+		});
+	}
+
+	/* 매주 일정 하나를 양식으로 불러와 고칩니다. 반복 방식은 바꿀 수 없습니다. */
+	var editing_schedule = null;
+	function start_edit_schedule(row) {
+		reset_event_form();
+		editing_schedule = row;
+		var today = new Date();
+		today.setDate(today.getDate() + (row.weekday - today.getDay() + 7) % 7);
+		var two = function (number) { return String(number).padStart(2, "0"); };
+		document.getElementById("event_name").value = row.name;
+		document.getElementById("event_date").value = today.getFullYear() + "-" + two(today.getMonth() + 1) + "-" + two(today.getDate());
+		document.getElementById("event_time").value = row.start_time;
+		document.getElementById("event_end_time").value = row.end_time;
+		document.getElementById("event_place").value = row.place_id || "";
+		document.getElementById("event_repeat").value = "weekly";
+		document.getElementById("event_repeat").disabled = true;
+		fill_stamp_options(document.getElementById("event_stamp"), row.stamp_id || "");
+		document.querySelectorAll("input[name='event_weekday']").forEach(function (checkbox) {
+			checkbox.type = "radio"; // 일정 하나는 요일도 하나입니다.
+			checkbox.checked = Number(checkbox.value) === row.weekday;
+		});
+		document.getElementById("event_form_legend").textContent = "일정 수정";
+		document.getElementById("event_submit_button").textContent = "수정 저장하기";
+		document.getElementById("event_cancel_button").hidden = false;
+		document.getElementById("event_name").focus();
+	}
+
+	function save_server_event(data) {
+		if (!data.time || (data.repeat !== "none" && !data.end_time)) {
+			set_status(data.repeat === "none" ? "시작 시각을 입력해 주세요." : "시작 시각과 끝 시각을 입력해 주세요.", "error");
+			document.getElementById(data.time ? "event_end_time" : "event_time").focus();
+			return;
+		}
+		var button = document.getElementById("event_submit_button");
+		button.disabled = true;
+		var saving;
+		if (editing_schedule) {
+			saving = admin_api("/api/admin/schedules", { method: "POST", body: Object.assign({}, editing_schedule, {
+				name: data.name, weekday: data.weekdays[0], start_time: data.time, end_time: data.end_time, place_id: data.place_id || null, stamp_id: data.stamp_id || null
+			}) });
+		} else if (data.repeat === "none") {
+			var starts_at = new Date(data.date + "T" + data.time + ":00+09:00");
+			var ends_at = data.end_time ? new Date(data.date + "T" + data.end_time + ":00+09:00") : null;
+			if (ends_at && ends_at <= starts_at) ends_at = new Date(ends_at.getTime() + 86400000);
+			saving = admin_api("/api/admin/events", { method: "POST", body: {
+				name: data.name, starts_at: starts_at.toISOString(), ends_at: ends_at ? ends_at.toISOString() : null, place_id: data.place_id || null, stamp_id: data.stamp_id || null
+			} });
+		} else {
+			/* 서버 일정은 요일마다 하나입니다. 매일이면 일곱 개를 만듭니다. */
+			var days = data.repeat === "daily" ? [0, 1, 2, 3, 4, 5, 6] : data.weekdays;
+			saving = days.reduce(function (chain, day) {
+				return chain.then(function () {
+					return admin_api("/api/admin/schedules", { method: "POST", body: {
+						name: data.name, weekday: day, start_time: data.time, end_time: data.end_time, place_id: data.place_id || null, stamp_id: data.stamp_id || null
+					} });
+				});
+			}, Promise.resolve());
+		}
+		var failed = null;
+		saving.catch(function (error) { failed = error; }).then(admin_load_server_data).catch(function (error) { failed = failed || error; }).then(function () {
+			button.disabled = false;
+			render_events(); // 요일 여러 개 가운데 일부만 저장됐어도 실제 서버 내용이 보입니다.
+			if (failed) { set_status(failed.message, "error"); return; }
+			reset_event_form();
+			set_status("「" + data.name + "」을(를) 서버에 저장했습니다. 스캐너에서 고를 수 있습니다.");
+		});
+	}
+
 	function render_events() {
 		refresh_place_selects();
 		var list = document.getElementById("event_list");
 		list.innerHTML = "";
+		if (admin_session_is_server()) { render_server_events(list); return; }
 		if (!aux.events.length) {
 			list.appendChild(empty_with_links("li", "admin_list_empty", "아직 행사가 없습니다.", [{ label: "행사 추가 양식으로", focus_id: "event_name" }]));
 			return;
@@ -1071,6 +1220,9 @@
 
 	function reset_event_form() {
 		editing_event_id = null;
+		editing_schedule = null;
+		document.getElementById("event_repeat").disabled = false;
+		document.querySelectorAll("input[name='event_weekday']").forEach(function (input) { input.type = "checkbox"; });
 		document.getElementById("event_form").reset();
 		document.getElementById("event_form_legend").textContent = "행사 추가";
 		document.getElementById("event_submit_button").textContent = "행사 추가하기";
@@ -1133,6 +1285,7 @@
 			weekdays: repeat === "weekly" ? weekdays : [],
 			stamp_id: document.getElementById("event_stamp").value
 		};
+		if (admin_session_is_server()) { save_server_event(data); return; }
 		if (editing_event_id) {
 			var target = aux.events.find(function (item) { return item.id === editing_event_id; });
 			if (target) {
@@ -1711,7 +1864,7 @@
 		area.innerHTML = "";
 		var made = 0;
 		if (kind === "place_qr") {
-			var place = aux.places.find(function (item) {
+			var place = selectable_places().find(function (item) {
 				return item.id === document.getElementById("print_place").value;
 			});
 			if (!place) {
@@ -1795,8 +1948,12 @@
 	});
 
 	// 9. 도장·계절 띠·아이콘·운영·동의·기기·가족 -------------------------
+	/* 실제 계정은 모든 기기에 있는 기본 로고만 고릅니다(직접 올린 그림은 이 기기에만 있습니다). */
+	function stamp_choices() {
+		return admin_session_is_server() ? stamp_logo_catalog : aux.stamps;
+	}
 	function stamp_name(stamp_id) {
-		var stamp = aux.stamps.find(function (item) { return item.id === stamp_id; });
+		var stamp = stamp_choices().find(function (item) { return item.id === stamp_id; });
 		return stamp ? stamp.name : "정하지 않음 (식구가 고른 도장)";
 	}
 	function fill_stamp_options(select, selected) {
@@ -1805,7 +1962,7 @@
 		var blank = el("option", "", "정하지 않음 (식구가 고른 도장)");
 		blank.value = "";
 		select.appendChild(blank);
-		aux.stamps.forEach(function (stamp) {
+		stamp_choices().forEach(function (stamp) {
 			var option = el("option", "", stamp.name);
 			option.value = stamp.id;
 			select.appendChild(option);

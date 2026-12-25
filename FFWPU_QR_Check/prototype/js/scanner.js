@@ -32,9 +32,71 @@
 
 	/* ---------- 기본 목록과 기기 행사 고정 (12) ---------- */
 
+	/* 서버에 로그인했으면 서버의 예배 일정·행사, 아니면 시연 행사 */
+	var is_server = admin_session_is_server();
+	var event_list = is_server ? [] : state.events;
+	var server_events_key = "ffwpu_qr_check_scanner_server_events_v1";
+
+	/* 서버 응답(/api/public/org)을 고르기 목록으로 바꿉니다. 매주 예배는 "schedule:<id>" 로 구분합니다. */
+	function server_event_list(data) {
+		var kst = new Date(Date.now() + 9 * 3600000);
+		var today_weekday = kst.getUTCDay();
+		var now_minutes = kst.getUTCHours() * 60 + kst.getUTCMinutes();
+		var weekday_format = new Intl.DateTimeFormat(document.documentElement.lang || "ko", { weekday: "long", timeZone: "UTC" });
+		var minutes_of = function (time) { var parts = time.split(":"); return Number(parts[0]) * 60 + Number(parts[1]); };
+		var schedules = (data.schedules || []).map(function (row) {
+			var start = minutes_of(row.start_time);
+			var end = minutes_of(row.end_time);
+			if (end <= start) end += 1440;
+			var is_open = [0, 1].some(function (days_ago) {
+				var at = now_minutes + days_ago * 1440;
+				return (today_weekday - days_ago + 7) % 7 === row.weekday && at >= start - row.grace_before_min && at <= end + row.grace_after_min;
+			});
+			return {
+				id: "schedule:" + row.id, name: row.name, is_open: is_open,
+				date: weekday_format.format(new Date(Date.UTC(2024, 0, 7 + row.weekday))) + " " + row.start_time
+			};
+		});
+		/* 한 번만 있는 행사는 어제부터 앞으로의 것만 보여 줍니다. */
+		var events = (data.events || []).filter(function (row) {
+			return !row.schedule_id && new Date(row.starts_at).getTime() > Date.now() - 86400000;
+		}).map(function (row) {
+			var at = new Date(row.starts_at);
+			return { id: row.id, name: row.name, is_open: false, date: new Intl.DateTimeFormat(document.documentElement.lang || "ko", { month: "long", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "Asia/Seoul" }).format(at) };
+		});
+		return schedules.concat(events);
+	}
+
+	function load_server_events() {
+		return admin_api("/api/public/org").then(function (data) {
+			var kept = { schedules: data.schedules, events: data.events };
+			try { localStorage.setItem(server_events_key, JSON.stringify(kept)); } catch (error) {}
+			return kept;
+		}, function () {
+			/* 인터넷이 없으면 마지막으로 받은 일정을 씁니다. */
+			try { return JSON.parse(localStorage.getItem(server_events_key) || "{}"); } catch (error) { return {}; }
+		}).then(function (data) {
+			var selected = event_select.value;
+			event_list = server_event_list(data);
+			fill_event_options();
+			restore_device_event();
+			if (selected && event_list.some(function (item) { return item.id === selected; })) event_select.value = selected;
+			/* 이 기기에 고정한 행사가 없으면 지금 열린 예배를 골라 둡니다. */
+			var open_event = event_list.find(function (item) { return item.is_open; });
+			if (!event_select.value && open_event) event_select.value = open_event.id;
+			update_event_fixed_note();
+		});
+	}
+
 	function fill_event_options() {
 		event_select.textContent = "";
-		state.events.forEach(function (event) {
+		if (is_server) {
+			var none = document.createElement("option");
+			none.value = "";
+			none.textContent = t(event_list.length ? "sc_event_none" : "sc_event_empty");
+			event_select.appendChild(none);
+		}
+		event_list.forEach(function (event) {
 			var option = document.createElement("option");
 			option.value = event.id;
 			option.textContent = event.name + " (" + event.date + ")";
@@ -57,8 +119,8 @@
 	}
 
 	function selected_event_name() {
-		var event = state.events.find(function (item) { return item.id === event_select.value; });
-		return event ? event.name + " (" + event.date + ")" : event_select.value;
+		var event = event_list.find(function (item) { return item.id === event_select.value; });
+		return event ? event.name + " (" + event.date + ")" : t("sc_event_none");
 	}
 
 	function update_event_fixed_note() {
@@ -83,7 +145,7 @@
 		} catch (error) {
 			saved = null;
 		}
-		if (saved && state.events.some(function (event) { return event.id === saved; })) {
+		if (saved && event_list.some(function (event) { return event.id === saved; })) {
 			event_select.value = saved;
 		}
 		update_event_fixed_note();
@@ -313,6 +375,13 @@
 				actions = [{ label: t("sc_register_as_new"), run: go_to_register }];
 				detail_text = detail_text || t("sc_alert_not_found_body");
 			} else if (kind === "pending") {
+				/* 서버에 등록한 분은 스캔한 자리에서 승인하고 바로 출석 처리할 수 있습니다. */
+				if (outcome.source === "server" && options && options.retry) {
+					actions = [{ label: t("sc_approve_and_check_in"), run: function () {
+						admin_api("/api/scanner/approve", { method: "POST", body: { visitor_id: outcome.visitor.id }, allow_401: true })
+							.then(options.retry, function (error) { handle_check_in_error(error, false, null); });
+					} }];
+				}
 				detail_text = detail_text || t("sc_alert_pending_body");
 			}
 			show_scan_alert(headline, detail_text || "", actions);
@@ -552,7 +621,7 @@
 				if (companions_done.length) {
 					detail = (detail ? detail + " " : "") + t("welcome_companions", { names: companions_done.join(", ") });
 				}
-				show_result(outcome, detail);
+				show_result(outcome, detail, { retry: function () { submit_check_in(token, event_id, place_id); } });
 				/* 환영 음성: 언어별 speechSynthesis (결과 소리 알림이 켜진 경우) */
 				if (sound_toggle.checked && outcome.visitor && (outcome.status === "ok" || outcome.status === "duplicate")) {
 					speak_welcome(outcome.visitor.name, outcome.visitor.attendance_count, outcome.status === "duplicate", companions_done);
@@ -1081,7 +1150,7 @@
 
 	function validate_step(step) {
 		if (step === 1) {
-			if (!document.getElementById("consent_checkbox").checked) {
+			if (!document.getElementById("consent_checkbox").checked || !document.getElementById("consent_sensitive_checkbox").checked) {
 				return t("sc_consent_required");
 			}
 		} else if (step === 2) {
@@ -1159,8 +1228,36 @@
 		fill_register_blessing_names();
 	}
 
+	/* 현장 등록: 서버 명단에 승인된 상태로 넣고 바로 출석 처리합니다. */
+	function register_on_server() {
+		var group = document.getElementById("register_group").value;
+		register_next_button.disabled = true;
+		admin_api("/api/scanner/register", { method: "POST", allow_401: true, body: {
+			profile_data: {
+				f_name: document.getElementById("register_name").value.trim(),
+				f_group: group,
+				f_zone: can_pick_zone(group) ? checked_radio_value("register_zone_choice") : "",
+				f_blessing: selected_blessing_value()
+			},
+			contact_phone: document.getElementById("register_phone").value.trim(),
+			birth_date: document.getElementById("register_birth").value,
+			preferred_locale: document.documentElement.lang || "ko",
+			consents: ["personal_info", "sensitive_info"]
+		} }).then(function (result) {
+			["register_name", "register_birth", "register_phone"].forEach(function (id) { document.getElementById(id).value = ""; });
+			["consent_checkbox", "consent_sensitive_checkbox"].forEach(function (id) { document.getElementById(id).checked = false; });
+			close_register_wizard();
+			return submit_check_in(result.visitor.qr_token, event_select.value, "");
+		}, function (error) {
+			/* 등록이 됐는지 모르는 채로 다시 누르면 두 번 등록될 수 있어, 입력은 남기고 오류를 알립니다. */
+			if (error.status === 401) handle_check_in_error(error, false, null);
+			else show_register_error(error.message);
+		}).then(function () { register_next_button.disabled = false; });
+	}
+
 	function finish_registration() {
 		unlock_audio();
+		if (is_server) { register_on_server(); return; }
 		var phone = document.getElementById("register_phone").value.trim();
 		var digits = phone.replace(/\D/g, "");
 		existing_visitor = state.visitors.find(function (visitor) {
@@ -1232,6 +1329,18 @@
 	fill_visitor_options("");
 	init_register_profile_fields();
 	restore_device_event();
+	if (is_server) {
+		/* 시험 스캔과 장소 QR 방식은 시연용입니다. 실제 장소 QR은 식구님이 자기 휴대폰으로 찍습니다. */
+		document.getElementById("demo_scan_button").hidden = true;
+		demo_select.closest(".field").hidden = true;
+		/* 브라우저가 예전에 고른 장소 QR 방식을 되살려도 식구님 QR 방식으로 둡니다. */
+		var visitor_mode = document.querySelector("input[name=\"scan_mode\"][value=\"visitor\"]");
+		if (visitor_mode) visitor_mode.checked = true;
+		document.querySelectorAll(".scanner_mode").forEach(function (node) { node.hidden = true; });
+		document.querySelector("[data-i18n='sc_place_format_1']").closest("p").hidden = true;
+		document.getElementById("scan_mode_note").hidden = true;
+		load_server_events();
+	}
 	update_admin_auth_status("");
 	update_queue_status();
 	document.getElementById("scan_mode_note").textContent = current_scan_mode() === "place" ? t("sc_mode_note_place") : t("sc_mode_note_visitor");

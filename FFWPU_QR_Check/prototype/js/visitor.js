@@ -53,6 +53,10 @@
 				|| (Array.isArray(aux.events) ? aux.events.find(function (item) { return item.id === log.event_id; }) : null);
 			if (event_item) stamp_id = event_item.stamp_id || "";
 		}
+		if (get_state().source === "member") {
+			var logo = stamp_logo_catalog.find(function (item) { return item.id === stamp_id; });
+			return logo ? { logo_id: logo.id, name: logo.name } : null;
+		}
 		if (!stamp_id || !Array.isArray(aux.stamps)) return null;
 		return aux.stamps.find(function (stamp) { return stamp.id === stamp_id; }) || null;
 	}
@@ -86,6 +90,7 @@
 			/* 같은 날 여러 건이면 행사 도장이 있는 쪽을 보여 줍니다. */
 			if (!dates[key].stamp.name) dates[key].stamp = stamp_html_for_log(log);
 		});
+		if (get_state().source === "member") return dates; // 실제 기록에는 예시 도장을 채우지 않습니다.
 		// 데모 데이터: 실제 로그를 뺀 나머지 누적 횟수만큼 지난 주일(대예배)에 출석한 것으로 보여 줍니다.
 		var remaining = Math.max(0, visitor.attendance_count - real_count);
 		var day = new Date();
@@ -330,6 +335,10 @@
 	on("profile_save","click", function () {
 		var visitor = current_visitor();
 		if (!visitor) return;
+		if (get_state().source === "member") {
+			send_change("POST", { profile_data: read_profile_form() }, "change_sent");
+			return;
+		}
 		var result = request_profile_change(visitor.id, read_profile_form());
 		var status_node = document.getElementById("profile_status");
 		status_node.textContent = result.status === "ok" ? t("change_sent")
@@ -338,9 +347,25 @@
 		render_change_state(visitor);
 	});
 
+	/* 정보 수정 요청을 서버로 보내거나 취소합니다. */
+	function send_change(method, body, done_key) {
+		var status_node = document.getElementById("profile_status");
+		status_node.textContent = t("mb_sending");
+		member_api("/api/pass/me/change-request", { method: method, body: body }).then(function (result) {
+			status_node.textContent = t(method === "POST" && !result.request ? "change_withdrawn" : done_key);
+			return member_refresh().catch(function () {});
+		}).catch(function (error) {
+			status_node.textContent = error.code === "NO_CHANGES" ? t("change_no_changes") : error.message;
+		});
+	}
+
 	on("profile_change_cancel","click", function () {
 		var visitor = current_visitor();
 		if (!visitor) return;
+		if (get_state().source === "member") {
+			send_change("DELETE", undefined, "change_canceled");
+			return;
+		}
 		if (cancel_profile_change(visitor.id)) document.getElementById("profile_status").textContent = t("change_canceled");
 		render_change_state(visitor);
 		var save_button = document.getElementById("profile_save");
@@ -351,6 +376,14 @@
 	function render_family(visitor) {
 		var node = document.getElementById("family_choices");
 		if (!node || !visitor) return;
+		if (get_state().source === "member") {
+			/* 실제 가족 묶기는 담당자가 합니다. 여기서는 연결된 가족을 보여 주기만 합니다. */
+			var names = get_state().family.filter(function (item) { return item.id !== visitor.id; }).map(function (item) { return item.name; });
+			node.textContent = names.length ? names.join(", ") : t("mb_family_none");
+			document.getElementById("family_save").hidden = true;
+			document.getElementById("family_status").textContent = t("mb_family_ask");
+			return;
+		}
 		/* 동반 목록과 관리자 가족 묶기(family_id) 양쪽을 합쳐 체크 상태로 보여 줍니다. */
 		var chosen = Array.isArray(visitor.family_companion_ids) ? visitor.family_companion_ids.slice() : [];
 		if (visitor.family_id) {
@@ -440,10 +473,46 @@
 		location.href = "visitor.html";
 	}
 
+	var human = typeof human_check_mount === "function" && document.getElementById("member_human_check")
+		? human_check_mount(document.getElementById("member_human_check"), document.getElementById("find_form") ? "pass_lookup" : "pass_claim")
+		: null;
+	var is_sending = false;
+
+	/* 찾기·옮기기를 서버로 보내고, 성공하면 이 기기에 연결해 내 QR로 갑니다. on_other는 못 찾은 경우의 안내입니다. */
+	function link_on_server(path, body, status, on_other) {
+		if (is_sending) return;
+		if (human && !human.ready_for_submit(function (text) { status.textContent = text; })) return;
+		is_sending = true;
+		status.textContent = t("mb_sending");
+		body.device = member_device();
+		body.turnstile_token = human ? human.token() : "";
+		member_api(path, { method: "POST", body: body }).then(function (result) {
+			if (result.device_secret) {
+				member_link_start(result);
+				location.href = "visitor.html";
+				return;
+			}
+			status.textContent = on_other(result);
+		}).catch(function (error) {
+			status.textContent = error.message;
+		}).then(function () {
+			is_sending = false;
+			if (human) human.reset();
+		});
+	}
+
+	function find_on_server(body, status) {
+		link_on_server("/api/pass/lookup", body, status, function (result) {
+			if (result.locked_seconds) return t("lock_body", { count: 5, seconds: result.locked_seconds });
+			if (result.status === "many") return t("find_many");
+			return t("find_error_title") + " " + t("find_error_body") + " " + t("find_attempts_left", { count: result.attempts_left });
+		});
+	}
+
 	on("find_form","submit", function (event) {
 		event.preventDefault();
 		var status = document.getElementById("find_status");
-		var guard = load_find_guard();
+		var guard = member_uses_server() ? {} : load_find_guard(); // 서버를 쓸 때는 서버가 시도 횟수를 셉니다.
 		var now = Date.now();
 		if (guard.locked_until && guard.locked_until > now) {
 			status.textContent = t("lock_body", { count: 5, seconds: Math.ceil((guard.locked_until - now) / 1000) });
@@ -456,6 +525,10 @@
 		var birth = document.getElementById("find_birth").value;
 		if (!by_birth && phone_last4.length !== 4) { status.textContent = t("find_phone_invalid"); return; }
 		if (by_birth && !birth) { status.textContent = t("find_birth_invalid"); return; }
+		if (member_uses_server()) {
+			find_on_server({ name: name, method: by_birth ? "birth" : "phone", digits: phone_last4, birth_date: birth }, status);
+			return;
+		}
 		var matched = get_state().visitors.filter(function (v) {
 			if (v.deleted_at || normalize_name(v.name) !== normalize_name(name)) return false;
 			return by_birth ? v.birth_date === birth : String(v.phone || "").replace(/\D/g, "").slice(-4) === phone_last4;
@@ -495,6 +568,7 @@
 	on("claim_issue","click", function () {
 		var visitor = current_visitor();
 		if (!visitor) return;
+		if (member_uses_server()) { document.getElementById("claim_status").textContent = t("mb_claim_ask"); return; }
 		var alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 		var raw = "";
 		var bytes = crypto.getRandomValues(new Uint8Array(8));
@@ -514,6 +588,12 @@
 		event.preventDefault();
 		var status = document.getElementById("claim_status");
 		var input = document.getElementById("claim_input").value.trim().toUpperCase().replace(/\s+/g, "");
+		if (member_uses_server()) {
+			link_on_server("/api/pass/claim", { code: input.replace(/-/g, "") }, status, function (result) {
+				return t(result.status === "used" ? "claim_used" : result.status === "expired" ? "claim_expired" : "claim_unknown");
+			});
+			return;
+		}
 		if (input.length === 8 && input.indexOf("-") === -1) input = input.slice(0, 4) + "-" + input.slice(4);
 		var claims = load_claims();
 		var claim = claims.find(function (item) { return item.code === input; });
@@ -635,6 +715,7 @@
 	/* 신규 방문자 등록: store 명단에 실제로 등록하고, 그 패스를 바로 보여 줍니다. */
 	render_stamp_choice();
 	render();
+	document.addEventListener("member_updated", render);
 
 	var params = new URLSearchParams(location.search);
 	if (params.get("register") === "1") {
