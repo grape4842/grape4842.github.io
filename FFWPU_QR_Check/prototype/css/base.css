@@ -294,22 +294,24 @@ html body label > span {
 }
 
 html body :is(#confirm_dialog, #account_confirm_dialog) {
-	width: min(22.5rem, calc(100vw - 2rem));
+	/* iOS 27 UI Kit Alert: 너비 300pt, 안쪽 약 14pt, 글은 그 안에서 8pt 더 들임 */
+	width: min(18.75rem, calc(100vw - 2rem));
 	max-width: calc(100vw - 2rem);
 	margin: auto;
-	padding: 1.5rem;
+	padding: 1rem;
 	border-radius: 2.125rem;
 	text-align: left;
 }
 html body :is(#confirm_dialog, #account_confirm_dialog) h2 {
-	margin: 0 0 0.5rem;
-	padding: 0;
+	margin: 0.5rem 0;
+	padding: 0 0.5rem;
 	font-size: 1.0625rem;
 	font-weight: 600;
 	color: var(--apple_label);
 }
 html body :is(#confirm_dialog, #account_confirm_dialog) p {
-	margin: 0 0 1.25rem;
+	margin: 0 0 1.5rem;
+	padding-inline: 0.5rem;
 }
 /* 알림창에는 시트 손잡이를 그리지 않고, 두 버튼은 같은 너비로 한 줄에 */
 html body :is(#confirm_dialog, #account_confirm_dialog)::before {

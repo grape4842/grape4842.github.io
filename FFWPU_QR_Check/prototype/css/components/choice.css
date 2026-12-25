@@ -483,15 +483,18 @@ html body .segmented_track {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0.25rem;
-	padding: 0.25rem;
+	padding: 2px; /* iOS 27 UI Kit Segmented Control(Large): 트랙 50pt, 안쪽 2pt, 칸 사이 4pt */
 	border-radius: 2rem;
 	background: var(--apple_fill);
 }
 html body .segmented_track .scanner_mode_option {
+	min-height: 3rem;
+	font-size: 1.0625rem;
 	background: transparent;
 }
 html body .segmented_track .scanner_mode_option:has(input:checked) {
 	background: light-dark(#fff, #555);
+	box-shadow: 0 2px 1.25rem rgba(0, 0, 0, 0.08);
 }
 @media (forced-colors: active) {
 	html body .segmented_track .scanner_mode_option:has(input:checked) {

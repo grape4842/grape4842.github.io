@@ -244,13 +244,17 @@
 		outline: 2px solid Highlight;
 	}
 }
-/* 2) 탭 라벨이 두 줄로 접혀 선택 알약이 길어졌습니다. 한 줄로 유지합니다. */
+/* 2) 탭 글자는 보통 한 줄이고, 글자를 키워 칸이 모자랄 때만 줄을 바꿉니다(옆 칸과 겹치지 않게). */
 body .menu_link {
 	min-height: 3.5rem;
 	padding: 0.5rem 0.25rem;
 }
 body .menu_link span {
-	white-space: nowrap;
+	max-width: 100%;
+	line-height: 1.25;
+	white-space: normal;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
 }
 @media (max-width: 599.98px) {
 /* 정식 하단 탭은 앱마다 3개입니다. 항목 수만큼 칸을 나눕니다. */
@@ -298,8 +302,12 @@ body .menu_link .ios_symbol {
    - iPad·Mac(넓고 충분히 높은 화면): iPadOS 18처럼 위쪽 가운데 탭 바. 헤더와 함께 위에 붙어 있습니다.
    - 탭 글자는 프로젝트 최소 글자 크기 1rem 을 지킵니다(CLAUDE.md).
    앞쪽(common.css)의 '600px 이상 왼쪽 세로 막대' 규칙을 이 블록이 대신합니다. */
+/* 막대 전체 62pt(iOS 27 UI Kit Tab Bar), 항목은 44pt 이상 */
 body .menu_link {
-	font-size: 1rem;
+	padding: 2px 0.25rem;
+	/* 글자 크기 설정을 키워도 탭 글자는 20px까지만(iOS 탭 바처럼). 막대가 화면을 가리지 않게 합니다. */
+	font-size: min(1rem, calc(1.25rem / var(--qr_font_scale)));
+	line-height: 1.25;
 }
 @media not all and (min-width: 744px) and (min-height: 600px) {
 
@@ -311,7 +319,8 @@ body .menu_link {
 		top: auto;
 		bottom: calc(0.75rem + env(safe-area-inset-bottom));
 		transform: translateX(-50%);
-		width: min(calc(100% - 1rem), 36rem);
+		/* iOS 27 UI Kit Tab Bar: 양옆을 약 20pt 띄웁니다. 글자 크기를 키워도 여백은 그대로 둡니다. */
+		width: min(calc(100% - 2.5rem / var(--qr_font_scale)), 36rem);
 		margin: 0;
 		grid-auto-flow: column;
 		grid-auto-columns: minmax(0, 1fr);
@@ -326,7 +335,7 @@ body .menu_link {
 		justify-content: center;
 		gap: 0.375rem;
 		min-height: 2.75rem;
-		padding: 0.125rem 0.75rem;
+		padding: 0.125rem 0.25rem;
 	}
 	body .menu_nav {
 		width: min(calc(100% - 2rem - env(safe-area-inset-left) - env(safe-area-inset-right)), 40rem);
