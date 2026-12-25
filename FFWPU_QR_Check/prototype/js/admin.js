@@ -399,7 +399,7 @@
 		var selected = family_filter.value;
 		var counts = {};
 		get_state().visitors.forEach(function (visitor) {
-			if (visitor.deleted_at) return;
+			if (visitor.deleted_at || is_tester(visitor)) return;
 			var zone = zone_of(visitor) || "__none__";
 			counts[zone] = (counts[zone] || 0) + 1;
 		});
@@ -477,13 +477,14 @@
 		refresh_family_options();
 		var tbody = document.getElementById("visitor_rows");
 		var list = filtered_visitors();
-		var total = get_state().visitors.filter(function (v) { return !v.deleted_at; }).length;
+		var total = get_state().visitors.filter(function (v) { return !v.deleted_at && !is_tester(v); }).length;
+		var counted = list.filter(function (v) { return !is_tester(v); }).length;
 		var page_count = Math.max(1, Math.ceil(list.length / roster_page_size));
 		if (roster_page >= page_count) roster_page = page_count - 1;
 		if (roster_page < 0) roster_page = 0;
 		var page_list = list.slice(roster_page * roster_page_size, (roster_page + 1) * roster_page_size);
 		document.getElementById("result_count").textContent =
-			"전체 " + total + "명 중 " + list.length + "명, " + (roster_page + 1) + "/" + page_count + "쪽을 보여 줍니다.";
+			"전체 " + total + "명 중 " + counted + "명" + (counted < list.length ? "(테스터 별도)" : "") + ", " + (roster_page + 1) + "/" + page_count + "쪽을 보여 줍니다.";
 		var prev_button = document.getElementById("roster_prev");
 		var next_button = document.getElementById("roster_next");
 		if (prev_button) prev_button.disabled = roster_page === 0;
@@ -2595,7 +2596,7 @@
 	function render_consents() {
 		fill_visitor_options(document.getElementById("consent_visitor"), document.getElementById("consent_visitor").value);
 		var consents = consent_source().filter(function (c) { return !c.withdrawn_at; });
-		var visitors = get_state().visitors.filter(function (v) { return !v.deleted_at; });
+		var visitors = get_state().visitors.filter(function (v) { return !v.deleted_at && !is_tester(v); });
 		var missing = visitors.filter(function (visitor) {
 			return !consents.some(function (c) { return c.visitor_id === visitor.id && c.consent_type === "personal_info"; });
 		}).length;
@@ -2878,7 +2879,7 @@
 
 	// CSV와 데모 초기화 --------------------------------------------------------
 	document.getElementById("csv_button").addEventListener("click", function () {
-		var list = filtered_visitors();
+		var list = filtered_visitors().filter(function (v) { return !is_tester(v); });
 		var csv_text;
 		if (typeof build_csv === "function") {
 			var rows = [["이름", "생년월일", "가정", "상태", "누적 출석"]];
