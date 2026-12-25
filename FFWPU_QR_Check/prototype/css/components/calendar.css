@@ -94,11 +94,15 @@ body .calendar_table th {
 	border: 0;
 	border-radius: 0;
 	background: transparent;
-	color: var(--apple_label_tertiary);
+	color: var(--apple_label);
 	font-size: var(--text_footnote);
 	line-height: var(--line_footnote);
 	font-weight: 600;
 	text-align: center;
+}
+/* iOS 27 캘린더 앱 월 보기 실측: 평일 요일은 기본 글자색, 일·토만 보조 글자색 */
+body .calendar_table th:is(:first-child, :last-child) {
+	color: var(--apple_label_secondary);
 }
 body .calendar_table td {
 	padding: var(--space_1_5) 0 var(--space_1);

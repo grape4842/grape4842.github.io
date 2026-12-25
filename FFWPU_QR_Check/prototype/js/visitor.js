@@ -190,7 +190,9 @@
 		var visitor = get_state().visitors.find(function (v) { return v.id === select.value; });
 		if (!visitor) return;
 		if (document.getElementById("pass_name")) document.getElementById("pass_name").textContent = visitor.name;
-		if (document.getElementById("pass_qr")) draw_qr_with_logo(document.getElementById("pass_qr"), visitor.qr_token, stamp_logo_catalog[0].src, 1024);
+		/* 예시 화면의 QR은 언제나 서버에 「테스터」로 등록된 한 개입니다(server/scripts/tester_visitor.sql). */
+		var pass_token = member_uses_server() && !member_link() ? "demo-token-0001" : visitor.qr_token;
+		if (document.getElementById("pass_qr")) draw_qr_with_logo(document.getElementById("pass_qr"), pass_token, stamp_logo_catalog[0].src, 1024);
 		var group_label = format_group_label(visitor_profile_value(visitor, "f_group"), visitor_profile_value(visitor, "f_zone"));
 		var blessing_label = visitor_profile_value(visitor, "f_blessing");
 		if (document.getElementById("pass_meta")) document.getElementById("pass_meta").textContent = t("attendance_count", { count: visitor.attendance_count })
