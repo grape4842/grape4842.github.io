@@ -67,8 +67,8 @@
 공개 키는 `wrangler.jsonc`의 `TURNSTILE_SITE_KEY`, 비밀 키는 `npx wrangler secret put TURNSTILE_SECRET_KEY`로 넣은 뒤 배포합니다.
 끌 때는 `TURNSTILE_SITE_KEY`를 비우고 배포하면 화면과 서버가 함께 꺼집니다.
 
-식구님 카카오 로그인 켜기: 카카오디벨로퍼스에서 앱을 만들고 카카오 로그인을 켠 뒤,
-REST API 키의 리다이렉트 URI에 `https://grape4842.github.io/FFWPU_QR_Check/prototype/find.html`을 등록합니다.
+카카오 로그인(식구님·관리자) 켜기: 카카오디벨로퍼스에서 앱을 만들고 카카오 로그인을 켠 뒤,
+REST API 키의 리다이렉트 URI에 `https://grape4842.github.io/FFWPU_QR_Check/prototype/find.html`(식구님)과 `https://grape4842.github.io/FFWPU_QR_Check/prototype/admin_login.html`(관리자)을 둘 다 등록합니다. 관리자는 다른 방법으로 먼저 로그인해 「내 로그인 방법」에서 연결한 카카오 계정만 쓸 수 있습니다(이메일 자동 연결 없음).
 REST API 키는 `wrangler.jsonc`의 `KAKAO_REST_API_KEY`, 클라이언트 시크릿은 `npx wrangler secret put KAKAO_CLIENT_SECRET`으로 넣고 배포합니다. 둘 다 있어야 버튼이 보입니다.
 
 사람이 직접 해 둘 것(무료): Cloudflare·GitHub·Google 계정에 2단계 인증(가능하면 패스키), 소유자 계정은 패스키·Google 로그인 등록.

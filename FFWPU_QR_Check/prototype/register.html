@@ -39,9 +39,9 @@
 		<div data-include="header"></div>
 		<main id="main" class="content_width app_main" tabindex="-1">
 			<h1>신규 등록</h1>
-			<p class="lead">처음 오신 분은 아래를 입력해 등록해 주세요. 등록하면 내 QR이 바로 나오고, 담당자가 승인하면 출석에 쓸 수 있습니다.</p>
+			<p class="lead" data-register-form>처음 오신 분은 아래를 입력해 등록해 주세요. 등록하면 내 QR이 바로 나오고, 담당자가 승인하면 출석에 쓸 수 있습니다.</p>
 			<p class="status_line" role="status" data-status></p>
-			<section class="visitor_section" id="new_visitor_section" aria-labelledby="new_visitor_heading">
+			<section class="visitor_section" id="new_visitor_section" data-register-form aria-labelledby="new_visitor_heading">
 				<h2 id="new_visitor_heading">신규 방문자 등록</h2>
 				<form id="new_visitor_form">
 					<div class="field"><label for="new_name">이름</label><input type="text" id="new_name" autocomplete="name" required placeholder="예: 김민준"></div>
@@ -55,7 +55,28 @@
 				</form>
 				<p role="status" id="new_visitor_status"></p>
 			</section>
-			<p class="lead">전에 등록하셨으면 <a href="find.html">내 정보 찾기</a>로 가 주세요.</p>
+			<p class="lead" data-register-form>전에 등록하셨으면 <a href="find.html">로그인</a>해 주세요.</p>
+			<!-- 등록을 마친 뒤(?done=1)에만 보입니다(js/member_connect.js). -->
+			<section id="register_done" aria-labelledby="register_done_title" hidden>
+				<h2 id="register_done_title" tabindex="-1" data-i18n="mb_done_title">등록했습니다</h2>
+				<p data-i18n="mb_done_body">내 QR이 만들어졌습니다. 담당자가 승인하면 출석에 쓸 수 있습니다.</p>
+				<div class="pass_actions"><a class="btn" href="visitor.html" data-i18n="mb_done_open">내 QR 보기</a></div>
+				<div class="account_card" id="social_card" hidden>
+					<h3 class="account_card_title" data-i18n="mb_social_title">간편 로그인 연결</h3>
+					<p data-i18n="mb_social_body">미리 연결해 두면 휴대폰을 바꿔도 바로 내 QR을 찾을 수 있습니다. 교회 서버에는 계정 고유번호만 저장하고 이메일은 저장하지 않습니다.</p>
+					<p role="status" id="social_status" tabindex="-1"></p>
+					<div class="social_row" id="google_row">
+						<p><strong data-i18n="mb_google">Google</strong> · <span id="google_state"></span></p>
+						<div id="google_slot"></div>
+						<button type="button" class="btn" id="google_unlink" aria-label="Google 연결 끊기" data-i18n="mb_unlink" data-i18n-aria="mb_unlink_google" hidden>연결 끊기</button>
+					</div>
+					<div class="social_row" id="kakao_row">
+						<p><strong data-i18n="mb_kakao">카카오</strong> · <span id="kakao_state"></span></p>
+						<div id="kakao_slot"><button type="button" class="kakao_button" id="kakao_button"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3C6.48 3 2 6.46 2 10.74c0 2.76 1.87 5.18 4.69 6.55l-.97 3.55c-.09.32.27.57.55.38l4.26-2.81c.48.05.97.08 1.47.08 5.52 0 10-3.47 10-7.75S17.52 3 12 3Z"/></svg><span data-i18n="mb_kakao_login">카카오 로그인</span></button></div>
+						<button type="button" class="btn" id="kakao_unlink" aria-label="카카오 연결 끊기" data-i18n="mb_unlink" data-i18n-aria="mb_unlink_kakao" hidden>연결 끊기</button>
+					</div>
+				</div>
+			</section>
 		</main>
 		<div data-include="footer"></div>
 		<script src="js/config.js"></script>
@@ -66,5 +87,6 @@
 		<script src="js/member_server.js"></script>
 		<script src="js/store.js"></script>
 		<script src="js/register.js"></script>
+		<script src="js/member_connect.js"></script>
 	</body>
 </html>

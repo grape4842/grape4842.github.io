@@ -32,7 +32,7 @@ import {
   assert_human,
 } from "../security";
 import { verify_google_id_token } from "../google";
-import { verify_kakao_code } from "../kakao";
+import { kakao_client_id, verify_kakao_code } from "../kakao";
 import { ApiError, SELF_EDITABLE_PROFILE_KEYS, type ChangeRequestRow, type Env, type PlaceRow, type ScheduleRow, type VisitorRow } from "../types";
 
 /** 보호자 확인(이름·번호 끝 4자리)의 시도 제한 */
@@ -67,7 +67,7 @@ const SOCIAL_LABELS: Record<SocialProvider, string> = { google: "Google", kakao:
 
 function social_client_id(env: Env, provider: SocialProvider): string | null {
   if (provider === "google") return env.GOOGLE_CLIENT_ID || null;
-  return (env.KAKAO_CLIENT_SECRET && env.KAKAO_REST_API_KEY) || null;
+  return kakao_client_id(env);
 }
 
 async function verify_social_id(env: Env, provider: SocialProvider, body: Record<string, unknown>): Promise<string> {

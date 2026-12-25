@@ -4,6 +4,11 @@
 
 import { ApiError, type Env } from "./types";
 
+/** 카카오를 쓸 수 있을 때만 공개 키(REST API 키)를 돌려줍니다. 비밀 값이 없으면 꺼진 것으로 봅니다. */
+export function kakao_client_id(env: Env): string | null {
+  return (env.KAKAO_CLIENT_SECRET && env.KAKAO_REST_API_KEY) || null;
+}
+
 export async function verify_kakao_code(env: Env, code: string, redirect_uri: string): Promise<string> {
   const fail = () => new ApiError(401, "KAKAO_LOGIN_FAILED", "카카오 로그인을 확인하지 못했습니다. 다시 시도해 주세요.");
   if (!code || code.length > 1024 || !redirect_uri) throw fail();

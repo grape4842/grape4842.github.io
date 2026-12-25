@@ -1,8 +1,9 @@
-// 새 휴대폰 연결 테스트: 담당자 확인 요청, Google, 카카오. 실제 SQL을 메모리 SQLite에서 돌립니다.
+// 새 휴대폰 연결 테스트: 담당자 확인 요청, Google, 카카오, 관리자 카카오 로그인. 실제 SQL을 메모리 SQLite에서 돌립니다.
 // 실행: npm test (server 폴더)
 import { DatabaseSync } from "node:sqlite";
 import { readdirSync, readFileSync } from "node:fs";
 import { handle_pass } from "../.test-build/pass.mjs";
+import * as admin_auth from "../.test-build/admin_auth.mjs";
 
 const db = new DatabaseSync(":memory:");
 const folder = new URL("../migrations/", import.meta.url);
@@ -36,11 +37,11 @@ async function google_token(sub, aud = "cid") {
 }
 
 let caller = 0;
-async function call(method, path, body, secret, ip = `10.0.0.${++caller}`) {
+async function call(method, path, body, secret, ip = `10.0.0.${++caller}`, handle = handle_pass) {
   const headers = { "Content-Type": "application/json", "CF-Connecting-IP": ip };
   if (secret) headers.Authorization = `Bearer ${secret}`;
   try {
-    const response = await handle_pass(new Request(`https://api.test${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined }), env, path);
+    const response = await handle(new Request(`https://api.test${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined }), env, path);
     return response ? { http: response.status, ...(await response.json()) } : { http: 404 };
   } catch (error) {
     return { http: error.status ?? 500, error: error.code ?? error.message };
@@ -108,6 +109,33 @@ for (const [provider, proof, other] of [
 let blocked = 0;
 for (let i = 0; i < 12; i++) if ((await call("POST", "/api/pass/google", { credential: "a.b.c" }, undefined, "10.9.9.9")).http === 429) blocked++;
 check("계속 틀리면 잠김", blocked >= 1, blocked);
+// 관리자 카카오 로그인: 연결해 둔 계정만, 켜 둔 교회에서만
+const admin_call = (method, path, body, token) => call(method, path, body, token, undefined, async (...args) => {
+  for (const handle of Object.values(admin_auth).filter((item) => typeof item === "function" && /^handle_/.test(item.name))) {
+    const response = await handle(...args);
+    if (response) return response;
+  }
+  return null;
+});
+for (const [id, email] of [["a1", "one@example.test"], ["a2", "two@example.test"]]) {
+  fill("admin_users", { id, org_id, email, display_name: id, role: "owner", password_salt: "", password_hash: "", google_sub: `admin_${id}`, created_at: time, updated_at: time });
+}
+db.prepare("UPDATE organizations SET login_methods_json = '[\"google\",\"kakao\"]'").run();
+const proof = { code: "ok88", redirect_uri: "https://x.test/admin_login.html" };
+check("관리자: 연결 안 한 카카오 계정은 거절", (await admin_call("POST", "/api/auth/kakao", proof)).error === "KAKAO_NOT_LINKED");
+const token = async (id) => (await admin_call("POST", "/api/auth/google", { credential: await google_token(`admin_${id}`) })).token;
+const [one, two] = [await token("a1"), await token("a2")];
+check("관리자: 로그인 없이 카카오 연결 불가", (await admin_call("POST", "/api/admin/me/kakao", proof)).http === 401);
+check("관리자: 내 카카오 연결", (await admin_call("POST", "/api/admin/me/kakao", proof, one)).ok === true);
+check("관리자: 다른 관리자가 쓰는 계정은 연결 불가", (await admin_call("POST", "/api/admin/me/kakao", proof, two)).http === 409);
+const entered = await admin_call("POST", "/api/auth/kakao", proof);
+check("관리자: 카카오로 로그인", Boolean(entered.token) && entered.admin?.id === "a1", entered);
+check("식구 계정으로는 관리자 로그인 불가", (await admin_call("POST", "/api/auth/kakao", { ...proof, code: "ok77" })).http === 403);
+db.prepare("UPDATE admin_users SET disabled_at = ? WHERE id = 'a1'").run(time);
+check("관리자: 사용 중지된 계정 거절", (await admin_call("POST", "/api/auth/kakao", proof)).http === 403);
+db.prepare("UPDATE admin_users SET disabled_at = NULL WHERE id = 'a1'").run();
+db.prepare("UPDATE organizations SET login_methods_json = '[\"google\"]'").run();
+check("관리자: 교회가 끄면 거절", (await admin_call("POST", "/api/auth/kakao", proof)).error === "LOGIN_METHOD_DISABLED");
 env.KAKAO_CLIENT_SECRET = "";
 check("비밀 값이 없으면 카카오 꺼짐", (await call("GET", "/api/pass/social")).kakao_client_id === null);
 process.exit(fails ? 1 : 0);

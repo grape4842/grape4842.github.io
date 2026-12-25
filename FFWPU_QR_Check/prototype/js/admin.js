@@ -53,7 +53,7 @@
 		"admin.session_minutes": "자동 로그아웃 시간 변경",
 		"admin.create": "관리자 계정 추가", "admin.update": "관리자 역할·상태 변경", "admin.reset_login": "관리자 로그인 초기화",
 		"org.update": "교회 설정 변경", "org.login_methods": "로그인 방식 변경", "org.setup": "서버 초기 설정",
-		"admin.password_set": "비밀번호 설정", "admin.passkey_add": "패스키 등록", "admin.google_link": "Google 연결"
+		"admin.password_set": "비밀번호 설정", "admin.passkey_add": "패스키 등록", "admin.google_link": "Google 연결", "admin.google_unlink": "Google 연결 끊기", "admin.kakao_link": "카카오 연결", "admin.kakao_unlink": "카카오 연결 끊기"
 	};
 	/* 감사 로그 상세에 적힌 항목 키를 사람이 읽는 이름으로 바꿉니다. */
 	var audit_detail_labels = { f_name: "이름", f_group: "소속", f_zone: "구역", f_blessing: "축복" };

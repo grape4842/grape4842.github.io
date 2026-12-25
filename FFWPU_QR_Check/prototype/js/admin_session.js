@@ -265,6 +265,34 @@ function passkey_error_message(error) {
 }
 
 // Google 로그인 스크립트 -----------------------------------------------
+// 카카오 로그인: 카카오 화면에 다녀오는 방식입니다. 식구님 화면과 관리자 화면이 함께 씁니다.
+// 돌아오는 주소(return_page)는 카카오디벨로퍼스의 리다이렉트 URI에 등록해야 합니다: find.html(식구님), admin_login.html(관리자)
+var kakao_trip_key = "ffwpu_qr_check_kakao_trip";
+function kakao_start(client_id, return_page, mode) {
+	var redirect_uri = new URL(return_page, location.href.split(/[?#]/)[0]).href;
+	var state = Array.from(crypto.getRandomValues(new Uint8Array(16)), function (byte) { return byte.toString(16).padStart(2, "0"); }).join("");
+	try {
+		sessionStorage.setItem(kakao_trip_key, JSON.stringify({ state: state, mode: mode, redirect_uri: redirect_uri, from: location.pathname.split("/").pop() + location.search }));
+	} catch (error) { return false; }
+	location.href = "https://kauth.kakao.com/oauth/authorize?" + new URLSearchParams({
+		response_type: "code", client_id: client_id, redirect_uri: redirect_uri, state: state
+	}).toString();
+	return true;
+}
+/* 카카오에서 돌아왔으면 { mode, from, proof }를, 아니면 null을 줍니다. proof가 null이면 취소했거나 내가 시작한 로그인이 아닙니다. */
+function kakao_take_return() {
+	var params = new URLSearchParams(location.search);
+	if (!params.has("state") || !(params.has("code") || params.has("error"))) return null;
+	var trip = null;
+	try {
+		trip = JSON.parse(sessionStorage.getItem(kakao_trip_key) || "null");
+		sessionStorage.removeItem(kakao_trip_key);
+	} catch (error) {}
+	history.replaceState(null, "", location.pathname); /* 한 번 쓰는 코드를 주소에 남기지 않습니다. */
+	if (!trip || trip.state !== params.get("state")) return { mode: "", from: "", proof: null };
+	return { mode: trip.mode, from: trip.from, proof: params.has("code") ? { code: params.get("code"), redirect_uri: trip.redirect_uri } : null };
+}
+
 // Google Identity Services: https://developers.google.com/identity/gsi/web
 /* Brave 실드·삼성 인터넷 광고 차단 같은 차단 기능이 스크립트를 막으면 load가 오지 않습니다.
    그때는 on_fail을 한 번만 불러 안내를 보이게 합니다(오류 이벤트 또는 10초 안에 준비되지 않음). */
