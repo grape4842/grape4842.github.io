@@ -42,7 +42,7 @@
     <h1 id="page_head">코드 포맷터</h1>
     <p class="intro">코드는 브라우저 안에서만 정리되며, 스페이스 들여쓰기는 탭으로 바꿔 정리합니다.</p>
   </header>
-  <main id="main_content" class="app_main" tabindex="-1">
+  <main id="main_content" class="app_main" data-view="source" tabindex="-1">
     <section class="card option_card" aria-labelledby="option_title">
       <h2 id="option_title" class="a11y_txt">정리 설정</h2>
       <div class="select_row">
@@ -55,7 +55,9 @@
           <option value="json">JSON</option>
           <option value="xml">XML</option>
         </select>
+        <button id="option_button" class="button button_small" type="button" aria-expanded="false" aria-controls="option_panel">정리 옵션</button>
       </div>
+      <div id="option_panel" class="option_panel">
       <label class="switch_row" for="keep_inline">
         <span class="switch_text">
           <span id="keep_inline_title" class="switch_title">HTML 인라인 요소 한 줄로 유지</span>
@@ -70,13 +72,21 @@
         </span>
         <input id="collapse_children" class="switch_input" type="checkbox" role="switch" aria-labelledby="collapse_children_title" aria-describedby="collapse_children_description">
       </label>
+      </div>
     </section>
+    <div id="view_tabs" class="view_tabs" role="tablist" aria-label="보기 전환">
+      <button id="tab_source" class="view_tab" type="button" role="tab" aria-selected="true" aria-controls="source_card" data-view="source">원본</button>
+      <button id="tab_result" class="view_tab" type="button" role="tab" aria-selected="false" aria-controls="result_card" data-view="result" tabindex="-1">결과</button>
+      <button id="tab_audit" class="view_tab" type="button" role="tab" aria-selected="false" aria-controls="audit_card" data-view="audit" tabindex="-1">점검<span id="audit_badge" class="audit_badge" hidden></span></button>
+    </div>
     <div class="editor_grid">
-      <section class="card code_card" aria-labelledby="source_title">
+      <section id="source_card" class="card code_card" aria-labelledby="source_title">
         <div class="card_heading">
           <h2 id="source_title"><label for="source_code">원본 코드</label></h2>
           <p id="source_count" class="code_count">0자</p>
           <div class="card_actions">
+            <button id="open_button" class="button button_small" type="button" aria-keyshortcuts="Alt+Shift+O">파일 열기</button>
+            <input id="file_input" type="file" accept=".html,.htm,.css,.js,.mjs,.cjs,.json,.xml,.svg,.txt" aria-label="코드 파일" hidden>
             <button id="paste_button" class="button button_small" type="button">붙여넣기</button>
             <button id="clear_button" class="button button_small button_danger" type="button">초기화</button>
           </div>
@@ -85,9 +95,9 @@
           <pre class="code_highlight" aria-hidden="true"><code></code></pre>
           <textarea id="source_code" class="code_area" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-describedby="source_description" placeholder="예: &lt;main&gt;&lt;h1&gt;제목&lt;/h1&gt;&lt;/main&gt;"></textarea>
         </div>
-        <p id="source_description" class="card_description">Tab은 들여쓰기, Shift+Tab은 내어쓰기입니다. Esc를 누른 뒤 Tab을 누르면 다음 요소로 이동합니다.</p>
+        <p id="source_description" class="card_description">파일을 끌어다 놓아도 열립니다. Tab은 들여쓰기, Shift+Tab은 내어쓰기입니다. Esc를 누른 뒤 Tab을 누르면 다음 요소로 이동합니다.</p>
       </section>
-      <section class="card code_card" aria-labelledby="result_title">
+      <section id="result_card" class="card code_card" aria-labelledby="result_title">
         <div class="card_heading">
           <h2 id="result_title">정렬 결과</h2>
           <p id="result_count" class="code_count">0자</p>
@@ -101,14 +111,18 @@
         <p id="result_description" class="card_description">줄 앞의 화살표로 부모 요소를 접고 펼칩니다. 접어도 복사·저장에는 전체가 담깁니다.</p>
       </section>
     </div>
-    <section id="audit_card" class="card audit_card" aria-labelledby="audit_title" hidden>
-      <h2 id="audit_title">접근성 점검</h2>
+    <section id="audit_card" class="card audit_card" aria-labelledby="audit_title" data-idle>
+      <h2 id="audit_title" tabindex="-1">접근성 · 마크업 점검</h2>
       <p id="audit_summary" class="card_description"></p>
-      <ul id="audit_list" class="audit_list"></ul>
+      <div id="audit_list"></div>
       <p class="card_description">WCAG 2.2 AA 중 마크업만으로 확실한 결함을 찾습니다. 색 대비·초점 순서 등은 따로 확인하세요.</p>
     </section>
     <div class="action_bar">
-      <p id="status_message" class="status_message" role="status"></p>
+      <div class="status_row">
+        <p id="status_message" class="status_message" role="status"></p>
+        <button id="audit_button" class="button button_small" type="button" hidden></button>
+        <button id="undo_button" class="button button_small" type="button" aria-keyshortcuts="Alt+Shift+Z" hidden>되돌리기</button>
+      </div>
       <div class="action_buttons">
         <button id="format_button" class="button button_primary" type="button" aria-keyshortcuts="Control+Enter Meta+Enter">변환하기</button>
         <button id="copy_button" class="button" type="button">결과 복사</button>
@@ -127,12 +141,15 @@
       <h3>사용 방법</h3>
       <ol class="guide_list">
         <li>코드 종류를 고릅니다. ‘자동 감지’는 HTML, CSS, JavaScript, JSON, XML을 내용으로 판단합니다.</li>
-        <li>원본 코드를 입력하고 ‘변환하기’를 누릅니다.</li>
+        <li>원본 코드를 입력하거나 파일을 열고 ‘변환하기’를 누릅니다. 파일은 한 번에 하나씩, 2MB까지 엽니다.</li>
         <li>결과를 복사하거나 파일로 저장합니다. 결과의 부모 요소는 화살표로 접고 펼칩니다.</li>
-        <li>HTML은 ‘접근성 점검’에서 결함과 줄 번호를 확인합니다. 줄 번호를 누르면 원본의 해당 위치로 이동합니다.</li>
+        <li>HTML은 ‘접근성 · 마크업 점검’에서 결함과 원본 줄 번호를 확인합니다. 줄 번호를 누르면 원본의 해당 위치로 이동합니다.</li>
       </ol>
       <h3>알아 두기</h3>
       <ul class="guide_list">
+        <li>되돌리기: 초기화 · 붙여넣기 · 결과를 입력으로 · 파일 열기로 바뀐 원본을 되살립니다. 다시 누르면 되돌리기 전으로 돌아갑니다. 다음 변환을 하면 사라집니다.</li>
+        <li>저장 범위: 코드 종류와 정리 옵션은 이 브라우저에 계속 저장됩니다. 원본 코드는 새로고침해도 남고, 탭을 닫으면 지워집니다.</li>
+        <li>점검: ‘접근성 결함’은 WCAG 2.2 AA 기준이고, ‘마크업 오류 · 주의’는 HTML 문법 기준입니다.</li>
         <li>HTML: 기본은 인라인 요소도 줄을 나눕니다. ‘인라인 요소 한 줄로 유지’를 켜면 문장 속 공백이 그대로 유지됩니다. pre · textarea 안은 바꾸지 않습니다.</li>
         <li>말줄임: svg의 title · desc, video · audio의 track은 남깁니다. map 안의 area는 alt까지 가려지므로 대체 텍스트를 검토할 때는 끄세요.</li>
         <li>긴 줄은 화면에서만 줄바꿈되고, 복사·저장한 코드에는 줄바꿈이 추가되지 않습니다. 탭은 3칸 폭으로 보입니다.</li>
@@ -140,7 +157,7 @@
         <li>JSON: 문법 오류가 있으면 정리하지 않고 알려 드립니다. 숫자 표기는 원문 그대로입니다.</li>
         <li>XML · SVG: 글자만 든 요소는 값이 바뀌지 않게 한 줄로 둡니다.</li>
         <li>JavaScript: 정리 도구(js-beautify)를 cdnjs에서 한 번 내려받으며, 코드는 전송하지 않습니다.</li>
-        <li>색상: 태그, id, class, 속성, 속성값 등의 색을 바꾸고 색맹 지원을 켜거나 끌 수 있습니다. 설정은 이 브라우저에 저장됩니다. 10만 자를 넘으면 색을 입히지 않습니다.</li>
+        <li>색상: 태그, id, class, 속성, 속성값 등의 색을 바꾸고 색맹 지원을 켜거나 끌 수 있습니다. 설정은 이 브라우저에 저장됩니다. 10만 자를 넘으면 색과 원본 줄 번호를 표시하지 않습니다.</li>
       </ul>
       <h3>단축키</h3>
       <p>Mac은 Alt 대신 ⌥ Option 키를 씁니다.</p>
@@ -148,6 +165,8 @@
         <div><dt>변환하기</dt><dd><kbd>Ctrl 또는 ⌘</kbd> + <kbd>Enter</kbd></dd></div>
         <div><dt>결과 복사</dt><dd><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>C</kbd></dd></div>
         <div><dt>파일 저장</dt><dd><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd></dd></div>
+        <div><dt>파일 열기</dt><dd><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>O</kbd></dd></div>
+        <div><dt>원본 되돌리기</dt><dd><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd></dd></div>
         <div><dt>결과를 입력으로</dt><dd><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>U</kbd></dd></div>
         <div><dt>인라인 요소 한 줄 유지 켜기·끄기</dt><dd><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>I</kbd></dd></div>
         <div><dt>하위 태그 말줄임 켜기·끄기</dt><dd><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd></dd></div>

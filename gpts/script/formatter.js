@@ -159,7 +159,7 @@
 			const name = xml ? written : written.toLowerCase();
 			if (tag[1] === '/') {
 				const found = stack.map((node) => node.name).lastIndexOf(name);
-				if (found > 0) { stack[found].close = tag; stack.length = found; } else add({ type: 'comment', text: tag });
+				if (found > 0) { stack[found].close = tag; stack.length = found; } else add({ type: 'comment', text: tag, stray: name, start: index - tag.length });
 				continue;
 			}
 			const rule = !xml && auto_close[name];

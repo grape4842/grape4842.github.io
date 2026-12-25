@@ -69,8 +69,9 @@
 				const control = ranges.has(index)
 					? `<button type="button" class="fold_button" data-line="${index}" aria-expanded="true" aria-label="${index + 1}번째 줄 하위 내용: ${line.trim().slice(0, 40).replace(/[&<>"]/g, (character) => `&#${character.charCodeAt(0)};`)}"></button>`
 					: '<span class="fold_space"></span>';
-				return `<div class="code_row">${control}<span class="code_line">${painted[index]}</span></div>`;
+				return `<div class="code_row" data-line="${index + 1}">${control}<span class="code_line">${painted[index]}</span></div>`;
 			}).join('');
+			container.style.setProperty('--line_digits', Math.max(2, String(lines.length).length));
 			rows = [...container.children];
 			container.scrollTop = 0;
 		};
