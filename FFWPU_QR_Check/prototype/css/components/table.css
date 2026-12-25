@@ -15,10 +15,20 @@ table {
 	overflow: hidden;
 }
 
+/* 머리글: 바탕 없이 13/18 Semibold 보조 글자. 줄 이름(본문 th)은 본문 글자 */
 th {
-	background: var(--qr_theme_tint);
-	color: var(--qr_theme_on_tint);
 	padding: var(--space_3) var(--space_4);
+	color: var(--apple_label_secondary);
+	font-size: var(--text_footnote);
+	line-height: var(--line_footnote);
+	font-weight: 600;
+	text-align: start;
+}
+tbody th {
+	color: var(--apple_label);
+	font-size: var(--text_body);
+	line-height: var(--line_body);
+	font-weight: 400;
 }
 
 td {
@@ -53,13 +63,8 @@ td {
 	border-bottom: none;
 }
 
-/* 헤더 셀: 테마 컬러 --csw_purple(#B03A9D)를 옅게 한 색 배경.
-   글자는 --invert_pure_mono로, 대비는 밝게 16.42:1, 어둡게 18.82:1입니다. */
+/* 머리글 칸: 스크롤해도 위에 붙어 있습니다. */
 .visitor_table thead th {
-	background: var(--qr_theme_tint);
-	color: var(--invert_pure_mono);
-	font-size: var(--text_footnote);
-	line-height: var(--line_footnote);
 	letter-spacing: 0;
 	position: sticky;
 	top: 0;
@@ -72,15 +77,13 @@ td {
 	background: var(--qr_theme_tint);
 }
 .visitor_table tbody td:first-child {
-	font-size: 1.125rem;
-	font-weight: 700;
+	font-weight: 400;
 }
 
 .table_wrap table { width: 100%;
 	min-width: 38rem;
 	border-collapse: separate;
 	border-spacing: 0; }
-.table_wrap th { background: var(--qr_theme_tint); }
 
 /* 표: features.css 옛 격자선을 목록형으로 교체합니다. */
 .table_wrap th,
@@ -93,29 +96,23 @@ td {
 	position: sticky;
 	top: 0;
 	border-top: none;
-	background: var(--qr_theme_tint);
-	color: var(--invert_pure_mono);
 	z-index: 1;
 }
 .table_wrap tbody tr:hover {
 	background: var(--qr_theme_tint);
 }
-.table_wrap tbody td:first-child {
-	font-weight: 700;
-}
 
 /* 표 */
 .table_wrap {
-	border: 1px solid var(--apple_separator);
+	border: 0;
 	background: var(--apple_bg_secondary);
 }
 body .visitor_table th, body .visitor_table td {
 	border: 0;
 	border-bottom: 1px solid var(--apple_separator);
 }
-body .visitor_table th {
-	background: var(--apple_tint_bg);
-	color: var(--apple_on_tint);
+body .table_wrap thead th {
+	background: var(--apple_bg_secondary); /* 고정 머리글 뒤로 내용이 비치지 않게 */
 }
 th,td { min-width: 0; }
 /* 표: 날짜·전화번호는 한 줄로 두고(표는 가로로 밀어 봅니다), 표 제목(caption)은 넓은 표 가운데가 아니라 왼쪽에 둡니다. */

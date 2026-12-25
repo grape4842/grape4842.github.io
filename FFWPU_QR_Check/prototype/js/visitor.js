@@ -261,6 +261,14 @@
 		var blessing = visitor_profile_value(visitor, "f_blessing");
 		var name_input = document.getElementById("profile_name");
 		if (name_input && document.activeElement !== name_input) name_input.value = visitor.name || "";
+		var birth_input = document.getElementById("profile_birth");
+		if (birth_input && document.activeElement !== birth_input) birth_input.value = visitor.birth_date || "";
+		if (birth_input) {
+			var today = new Date();
+			birth_input.max = today.getFullYear() + "-" + String(today.getMonth() + 1).padStart(2, "0") + "-" + String(today.getDate()).padStart(2, "0");
+		}
+		var phone_hint = document.getElementById("profile_phone_hint");
+		if (phone_hint) phone_hint.textContent = visitor.phone ? t("profile_phone_now", { phone: mask_phone(visitor.phone) }) : t("profile_phone_none");
 		fill_group_select(group_node, group);
 		render_zone_choices(document.getElementById("profile_zone"), "profile_zone_choice", zone, t("zone_none"));
 		document.getElementById("profile_zone_field").hidden = !can_pick_zone(group);
@@ -282,7 +290,7 @@
 		document.getElementById("profile_zone_field").hidden = !can_pick_zone(event.target.value);
 	});
 
-	/* 식구님이 고친 소속·구역·축복은 바로 바뀌지 않고, 관리자 승인 후에 반영됩니다. */
+	/* 식구님이 고친 정보는 바로 바뀌지 않고, 관리자 승인 후에 반영됩니다. */
 	function read_profile_form() {
 		var checked = document.querySelector('input[name="profile_blessing_choice"]:checked');
 		var choice = checked ? checked.value : "";
@@ -299,10 +307,15 @@
 		};
 		/* 이름이 비어 있으면 바꾸지 않습니다(이름은 지울 수 없음). */
 		if (name_node && name_node.value.trim()) result.f_name = name_node.value.replace(/\s+/g, " ").trim().slice(0, 40);
+		/* 생년월일·전화번호도 비어 있으면 바꾸지 않습니다. */
+		var birth = document.getElementById("profile_birth").value;
+		var phone = document.getElementById("profile_phone").value.trim();
+		if (birth) result.birth_date = birth;
+		if (phone) result.contact_phone = phone;
 		return result;
 	}
 
-	var change_field_i18n = { f_name: "label_name", f_group: "label_group", f_zone: "zone_label", f_blessing: "label_blessing" };
+	var change_field_i18n = { f_name: "label_name", birth_date: "admin_birth", contact_phone: "admin_phone", f_group: "label_group", f_zone: "zone_label", f_blessing: "label_blessing" };
 
 	function format_request_time(iso) {
 		var date = new Date(iso);
@@ -323,7 +336,7 @@
 		box.setAttribute("data-change-status", request.status);
 		document.getElementById("profile_change_heading").textContent = t(title_key);
 		document.getElementById("profile_change_list").innerHTML = Object.keys(request.changes || {}).map(function (key) {
-			var value = request.changes[key] || "—";
+			var value = (key === "contact_phone" ? mask_phone(request.changes[key]) : request.changes[key]) || "—";
 			return "<li><span class=\"change_state_key\">" + esc_attr(t(change_field_i18n[key] || key)) + "</span> " + esc_attr(value) + "</li>";
 		}).join("");
 		var meta = t("change_requested_at", { time: format_request_time(request.created_at) });
@@ -336,7 +349,8 @@
 		var visitor = current_visitor();
 		if (!visitor) return;
 		if (get_state().source === "member") {
-			send_change("POST", { profile_data: read_profile_form() }, "change_sent");
+			var form = read_profile_form();
+			send_change("POST", { profile_data: form, birth_date: form.birth_date, contact_phone: form.contact_phone }, "change_sent");
 			return;
 		}
 		var result = request_profile_change(visitor.id, read_profile_form());
@@ -344,6 +358,7 @@
 		status_node.textContent = result.status === "ok" ? t("change_sent")
 			: result.status === "no_changes" ? t("change_no_changes")
 			: result.status === "withdrawn" ? t("change_withdrawn") : t("find_error_title");
+		if (result.status === "ok") document.getElementById("profile_phone").value = "";
 		render_change_state(visitor);
 	});
 
@@ -353,6 +368,7 @@
 		status_node.textContent = t("mb_sending");
 		member_api("/api/pass/me/change-request", { method: method, body: body }).then(function (result) {
 			status_node.textContent = t(method === "POST" && !result.request ? "change_withdrawn" : done_key);
+			document.getElementById("profile_phone").value = "";
 			return member_refresh().catch(function () {});
 		}).catch(function (error) {
 			status_node.textContent = error.code === "NO_CHANGES" ? t("change_no_changes") : error.message;

@@ -12,6 +12,12 @@ body {
    ========================================================================== */
 
 /* 설정 화면의 화면 모드: 기존 light-dark() 색이 이 값을 따릅니다. */
+/* 줄 간격: 사이트 공통 root.css가 모든 요소에 1.6을 직접 주어 부모의 애플 줄 간격(17/22)이 전해지지 않던 것을 물려받게 합니다. */
+*,
+*::before,
+*::after {
+	line-height: inherit;
+}
 html[data-theme="light"] {
 	color-scheme: light;
 }
@@ -56,8 +62,9 @@ fieldset {
 }
 
 legend {
-	font-weight: 700;
+	font-weight: 600;
 	font-size: var(--text_title3);
+	line-height: var(--line_title3);
 	padding: 0;
 	margin-bottom: 0.75rem;
 }
@@ -109,9 +116,6 @@ body {
 	#print_section > *:not(#print_area) {
 		display: none;
 	}
-}
-label[for="search_input"] {
-	color: var(--qr_theme_on_tint);
 }
 @media (min-width: 840px) {
 /* 새로 등록 양식: 넓은 화면에서 두 열로 채워 스크롤을 줄입니다. */
@@ -243,9 +247,6 @@ html body main h3:has(+ :is(ul, ol, form, div, fieldset)) {
 }
 html body main :is(input[type="search"], input[type="text"], input[type="email"], input[type="tel"], input[type="date"], input[type="time"], input[type="password"], input[type="number"]) {
 	font-weight: 500;
-}
-html body main label[for="search_input"] {
-	color: inherit;
 }
 html body label > span {
 	font-size: max(1rem, 1em);

@@ -89,6 +89,15 @@ export function serialize_visitor(row: VisitorRow, include_sensitive: boolean) {
   };
 }
 
+/** 수정 요청과 견줄 지금 값: profile_data와 따로 저장된 열을 한데 모읍니다. */
+export function change_request_values(row: Pick<VisitorRow, "profile_data_json" | "birth_date" | "contact_phone">): Record<string, string> {
+  return {
+    ...parse_json<Record<string, string>>(row.profile_data_json, {}),
+    birth_date: row.birth_date ?? "",
+    contact_phone: row.contact_phone ?? "",
+  };
+}
+
 export function visitor_name(row: VisitorRow): string {
   const profile = parse_json<Record<string, string>>(row.profile_data_json, {});
   return profile.f_name?.trim() || "(이름 없음)";

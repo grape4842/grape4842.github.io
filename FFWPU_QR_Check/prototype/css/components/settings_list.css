@@ -40,7 +40,7 @@
 	display: flex;
 	align-items: center;
 	gap: var(--space_4);
-	font-size: 1.125rem;
+	font-size: var(--text_body);
 	cursor: pointer;
 }
 .settings_option + .settings_option {
@@ -97,7 +97,7 @@
 	color: var(--placeholder);
 }
 .font_preview {
-	font-size: 1.125rem;
+	font-size: var(--text_body);
 	overflow-wrap: anywhere;
 }
 @media (forced-colors: active) {
@@ -130,8 +130,9 @@
 
 /* 천력·밝기 안내 */
 .cheonryeok_line {
-	font-weight: 700;
-	color: var(--placeholder);
+	font-size: var(--text_subhead);
+	line-height: var(--line_subhead);
+	color: var(--apple_label_secondary);
 }
 html[data-font-large="true"] .settings_item {
 	flex-wrap: wrap;
@@ -141,14 +142,9 @@ html[data-font-large="true"] .settings_item {
    첫 화면은 QR 제시(내 출석 QR)와 QR 스캔이 주인공이라 크게, 나머지는 작게.
    방문자 패스는 QR이 가장 크게 보이게 합니다. 기능·옵션값 무변경. */
 
-/* 천력 안내: 칩으로 */
+/* 천력 안내 */
 .cheonryeok_line:not(:empty) {
-	display: inline-block;
 	margin: 0 0 1rem;
-	padding: var(--space_1_5) var(--space_4);
-	border-radius: var(--qr_chip_radius);
-	background: var(--qr_theme_tint);
-	color: var(--qr_theme_on_tint);
 }
 
 /* 관리자 로그인·계정 화면 */
@@ -528,13 +524,18 @@ body .settings_card {
 body .settings_card .settings_option,
 body .settings_card .settings_option:has(input:checked) {
 	border: 0;
-	border-bottom: 1px solid var(--apple_separator);
 	border-radius: 0;
 	background: transparent;
 	color: var(--apple_label);
 }
-body .settings_card .settings_option:last-child {
-	border-bottom: 0;
+/* UI Kit Row: 구분선 양쪽 16 들임 */
+body .settings_card .settings_option:not(:last-child)::before {
+	content: "";
+	position: absolute;
+	left: 1rem;
+	right: 1rem;
+	bottom: 0;
+	border-bottom: 1px solid var(--apple_separator);
 }
 /* 글꼴 이름과 크기 안내는 위아래로 쌓아 좁은 화면에서도 이름이 잘게 쪼개지지 않게 합니다. */
 body .settings_option_label {
@@ -638,7 +639,7 @@ html body .settings_group_title, html body .font_group_title {
 }
 html body .font_group_title {
 	font-size: var(--text_body);
-	line-height: 1.3;
+	line-height: var(--line_body);
 	color: var(--apple_label_secondary);
 }
 html body .font_preview_title {

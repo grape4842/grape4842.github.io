@@ -6,7 +6,7 @@
    ========================================================================== */
 
 .boost_note {
-	color: var(--placeholder);
+	color: var(--apple_label_secondary);
 	overflow-wrap: anywhere;
 }
 .handover_steps {
@@ -32,8 +32,8 @@ body .feature_section .button_row {
 .feature_section h2 { margin-top: 0; }
 .stat_grid { display: grid; gap: var(--space_4); }
 .stat_box strong { display: block;
-	font-size: 2.25rem;
-	line-height: 1.3; }
+	font-size: var(--text_large_title);
+	line-height: var(--line_large_title); }
 @media print {
 	.feature_section { break-inside: avoid; }
 }
@@ -57,10 +57,7 @@ html[data-font-large="true"] .stat_grid {
 
 /* 결과 목록: 점 목록 대신 행 카드로 읽고 누르기 쉽게 */
 .result_list li {
-	margin-bottom: 0.5rem;
-	padding: var(--space_3_5) var(--space_5);
-	border-radius: 1.25rem;
-	background: var(--qr_page_bg);
+	padding: var(--space_3_5) var(--space_4);
 	overflow-wrap: anywhere;
 	min-height: var(--ios_row_min);
 	position: relative;
@@ -79,9 +76,13 @@ html[data-font-large="true"] .stat_grid {
 }
 .feature_section, .stat_box {
 	background: var(--apple_bg_secondary);
-	border: 1px solid var(--apple_separator);
+	border: 0;
 	border-radius: var(--apple_radius_card);
 	box-shadow: none;
+}
+/* 카드 안의 숫자 칸은 한 단계 안쪽 바탕으로 구분합니다. */
+.feature_section .stat_box {
+	background: var(--apple_bg_tertiary);
 }
 body .result_list li:last-child {
 	border-bottom: 0;
@@ -90,14 +91,14 @@ body .result_list {
 	margin: 0;
 	padding: 0;
 	border: 0;
-	border-radius: 1rem;
+	border-radius: var(--apple_radius_group);
 	overflow: hidden;
 	background: var(--apple_bg_secondary);
 	list-style: none;
 }
 body .feature_section {
 	border: 0;
-	border-radius: 1rem;
+	border-radius: var(--apple_radius_card);
 	padding: var(--space_4);
 	margin: 0 0 1.5rem;
 	box-shadow: none;
@@ -113,7 +114,7 @@ body .feature_section .feature_section {
 	content: "";
 	position: absolute;
 	left: 1rem;
-	right: 0;
+	right: 1rem;
 	bottom: 0;
 	border-bottom: 1px solid var(--apple_separator);
 }
@@ -122,6 +123,17 @@ body .feature_section .feature_section {
 }
 body .result_list li {
 	border-bottom: 0;
+}
+/* 카드 안 목록은 카드가 이미 16을 들였으므로 한 번 더 들이지 않습니다. */
+body .feature_section .result_list {
+	border-radius: 0;
+}
+body .feature_section .result_list li {
+	padding-inline: 0;
+}
+body .feature_section .result_list li::after {
+	left: 0;
+	right: 0;
 }
 body[data-current-page="visitor"] .boost_note {
 	max-width: 30rem;
@@ -141,14 +153,8 @@ html body .related_links {
 html body .related_links a {
 	display: inline-flex;
 	align-items: center;
-	min-height: var(--ios_touch_min);
-	padding: var(--space_2) var(--space_4);
-	border-radius: var(--ios_radius_pill);
 	background: var(--apple_tint_bg);
 	color: var(--apple_on_tint);
-	font-size: var(--text_subhead);
-	line-height: var(--line_subhead);
-	font-weight: 600;
 	text-decoration: none;
 	word-break: keep-all;
 	overflow-wrap: anywhere;

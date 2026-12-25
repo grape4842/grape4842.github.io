@@ -10,10 +10,6 @@
 	color: var(--invert_pure_mono);
 }
 
-/* 방문자 추가 구역 선택 칩 경계 */
-.visitor_section .choice_item {
-	border: 2px solid var(--qr_line);
-}
 
 /* ===== 방문자 화면 iOS 정리: QR 우선, 설정은 그룹 카드 ===== */
 .visitor_section h2 {
@@ -37,14 +33,6 @@
 	color: var(--apple_label);
 	font: inherit;
 	padding: var(--space_3) var(--space_4);
-}
-.visitor_section .choice_item {
-	min-height: var(--ios_row_min);
-	border-radius: 1rem;
-}
-.visitor_section .choice_item:has(input:checked) {
-	border: 2px solid var(--qr_theme_strong);
-	background: var(--qr_theme_tint);
 }
 .visitor_section .pass_actions {
 	gap: var(--button_gap);
@@ -71,7 +59,7 @@ body[data-scanner-screen="register"] .screen_block:not(.screen_register) {
 }
 body .visitor_section {
 	border: 0;
-	border-radius: 1rem;
+	border-radius: var(--apple_radius_card);
 	padding: var(--space_4);
 	margin: 0 0 1.5rem;
 	box-shadow: none;
@@ -94,6 +82,7 @@ body .visitor_section .visitor_section {
 	background: var(--apple_fill_tertiary, var(--qr_theme_tint));
 }
 /* 혼자 있는 동의 행도 카드 바탕 */
-html body .visitor_section .choice_item {
+html body :is(.visitor_section, .account_card) .choice_item {
+	padding-inline: 0; /* 카드가 이미 16을 들였습니다 */
 	background: var(--apple_bg_secondary);
 }

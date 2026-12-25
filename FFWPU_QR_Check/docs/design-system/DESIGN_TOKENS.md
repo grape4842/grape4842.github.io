@@ -121,6 +121,8 @@
 | `--line_body` · `_subhead` · `_footnote` | 17/22 · 15/20 · 13/18 | UI Kit 행간 |
 | `--apple_field_bg` | 회색 16%·12% | UI Kit Text Field Background |
 | `--ios_touch_min` | 44 | 최소 터치 영역, 툴바 버튼 |
+| `--ios_button_medium` | 34 | 목록 안 작은 버튼 |
+| `--ios_search_field` | 48 | 검색 칸 |
 | `--ios_row_min` | 52 | UI Kit Row |
 | `--qr_button_height` | 50 | UI Kit 큰 버튼 |
 | `--ios_alert_button` | 48 | UI Kit Alert 버튼 |

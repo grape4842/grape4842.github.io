@@ -25,6 +25,8 @@
 	--text_footnote: 0.8125rem;   /* 13 · 묶음 아래 설명, 세그먼트, 요일 */
 	--text_caption: 0.75rem;      /* 12 · 툴바 부제목 */
 	--text_tab: 0.625rem;         /* 10 · 탭 바 글자 */
+	--line_large_title: 1.206;    /* 34/41 */
+	--line_title3: 1.25;          /* 20/25 */
 	--line_body: 1.294;           /* 17/22 */
 	--line_subhead: 1.333;        /* 15/20 */
 	--line_footnote: 1.385;       /* 13/18 */
@@ -32,6 +34,8 @@
 	--ios_touch_min: 2.75rem;     /* 44 · 최소 터치 영역, 툴바 버튼 */
 	--ios_row_min: 3.25rem;       /* 52 · 목록 행, 입력 칸 */
 	--ios_row_tall: 4.25rem;      /* 68 · 설명이 있는 목록 행 */
+	--ios_button_medium: 2.125rem; /* 34 · 목록·표 안의 중간 버튼(누르는 영역은 44) */
+	--ios_search_field: 3rem;     /* 48 · 검색 칸 */
 	--ios_alert_button: 3rem;     /* 48 · 알림창 버튼 */
 	--ios_menu_item: 2.5rem;      /* 40 · 메뉴 항목 */
 	--ios_segment: 2.875rem;      /* 46 · 세그먼트 칸(트랙 전체 50) */
@@ -124,7 +128,7 @@
 	--apple_bg_secondary: light-dark(#FFFFFF, #1C1C1E);       /* secondarySystemGroupedBackground */
 	--apple_bg_tertiary: light-dark(#F2F2F7, #2C2C2E);        /* tertiarySystemGroupedBackground */
 	--apple_label: light-dark(#000000, #FFFFFF);              /* label */
-	--apple_label_secondary: light-dark(rgba(60, 60, 67, 0.6), rgba(235, 235, 245, 0.6)); /* secondaryLabel */
+	--apple_label_secondary: light-dark(rgba(60, 60, 67, 0.6), rgba(235, 235, 245, 0.7)); /* UI Kit Labels/Secondary: 60% / 70% */
 	--apple_label_tertiary: light-dark(rgba(60, 60, 67, 0.3), rgba(235, 235, 245, 0.3));  /* tertiaryLabel */
 	--apple_placeholder: var(--apple_label_tertiary);        /* UI Kit Text Field Placeholder */
 	--apple_separator: light-dark(rgba(0, 0, 0, 0.12), rgba(255, 255, 255, 0.17));   /* iOS 27 UI Kit Separators/Non-opaque */
@@ -132,6 +136,7 @@
 	--apple_control_border: var(--apple_label_tertiary);  /* 꺼진 선택 원의 테두리 */
 	--apple_field_bg: light-dark(rgba(120, 120, 128, 0.16), rgba(118, 118, 128, 0.12)); /* UI Kit Text Field Background */
 	--apple_fill: light-dark(rgba(120, 120, 128, 0.2), rgba(120, 120, 128, 0.36)); /* systemFill */
+	--apple_disabled_bg: light-dark(rgba(120, 120, 128, 0.12), rgba(120, 120, 128, 0.24)); /* 비활성 버튼 바탕. 글자는 --apple_label_tertiary */
 	--apple_link: var(--apple_accent);
 	/* 선택된 항목 바탕. 다크 모드는 카드(#2C2C2E) 위에서도 보이도록 밝게(#6E3366, 흰 글자 9.0:1). */
 	/* 오류·성공: 아이콘·표시에만 Apple 색. 문구는 --apple_label.

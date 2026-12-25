@@ -55,7 +55,10 @@ html body :is(.admin_hint, .field_hint) {
 }
 
 /* 카드 첫 줄 제목: 카드 안쪽 여백만 씁니다(묶음 제목 여백이 겹쳐 들여 써지던 것 방지). */
-html body main :is(.admin_card, .scanner_card) > h2:first-child {
+html body main :is(.admin_card, .scanner_card, .visitor_section, .feature_section) > h2:first-child {
+	font-size: var(--text_title3);
+	line-height: var(--line_title3);
+	color: var(--apple_label);
 	margin-top: 0;
 	padding-inline: 0;
 }

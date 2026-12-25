@@ -3,6 +3,7 @@
 import { DatabaseSync } from "node:sqlite";
 import { readdirSync, readFileSync } from "node:fs";
 import { handle_pass } from "../.test-build/pass.mjs";
+import { handle_admin } from "../.test-build/admin.mjs";
 import * as admin_auth from "../.test-build/admin_auth.mjs";
 
 const db = new DatabaseSync(":memory:");
@@ -131,6 +132,32 @@ check("관리자: 다른 관리자가 쓰는 계정은 연결 불가", (await ad
 const entered = await admin_call("POST", "/api/auth/kakao", proof);
 check("관리자: 카카오로 로그인", Boolean(entered.token) && entered.admin?.id === "a1", entered);
 check("식구 계정으로는 관리자 로그인 불가", (await admin_call("POST", "/api/auth/kakao", { ...proof, code: "ok77" })).http === 403);
+// 정보 수정 요청: 생년월일·전화번호까지 요청하고, 승인하면 바뀌며 바꾸기 전 값이 남습니다.
+const staff = (method, path, body) => call(method, path, body, entered.token, undefined, handle_admin);
+const v1_row = () => db.prepare("SELECT * FROM visitors WHERE id = 'v1'").get();
+db.prepare("UPDATE visitors SET contact_phone = '+821011112222' WHERE id = 'v1'").run();
+const change = (body) => call("POST", "/api/pass/me/change-request", body, mine);
+check("수정 요청: 지금과 같으면 보내지 않음", (await change({ birth_date: "1990-01-01", contact_phone: "010-1111-2222", profile_data: { f_name: "김하나" } })).error === "NO_CHANGES");
+check("수정 요청: 없는 날짜 거절", (await change({ birth_date: "1990-02-31" })).error === "INVALID_BIRTH_DATE");
+check("수정 요청: 앞날 거절", (await change({ birth_date: "2999-01-01" })).error === "INVALID_BIRTH_DATE");
+check("수정 요청: 잘못된 전화번호 거절", (await change({ contact_phone: "12" })).error === "INVALID_PHONE");
+const asked = await change({ birth_date: "1990-03-04", contact_phone: "010-3333-4444", profile_data: { f_name: "김한나", f_group: "청년부", is_admin: "1" } });
+check("수정 요청: 이름·소속·생년월일·전화번호만 받음", String(Object.keys(asked.request.changes).sort()) === "birth_date,contact_phone,f_group,f_name", asked);
+check("수정 요청: 본인 화면에는 전화번호를 가려서 보냄", asked.request.changes.contact_phone === "010-****-4444");
+const mine_now = await call("GET", "/api/pass/me/change-request", undefined, mine);
+check("수정 요청: 지금 값도 가려서 보냄", mine_now.current.birth_date === "1990-01-01" && mine_now.current.contact_phone === "010-****-2222", mine_now);
+check("수정 요청: 승인 전에는 그대로", v1_row().birth_date === "1990-01-01" && v1_row().contact_phone === "+821011112222");
+const waiting = (await staff("GET", "/api/admin/change-requests")).requests[0];
+check("수정 요청: 담당자에게 전·후 값이 보임", waiting.before.birth_date === "1990-01-01" && waiting.changes.birth_date === "1990-03-04" && waiting.before.contact_phone === "+821011112222", waiting);
+check("수정 요청: 승인", (await staff("POST", `/api/admin/change-requests/${waiting.id}/approve`, {})).http === 200);
+check("수정 요청: 승인하면 모두 반영", v1_row().birth_date === "1990-03-04" && v1_row().contact_phone === "+821033334444" && JSON.parse(v1_row().profile_data_json).f_name === "김한나", v1_row());
+const past = (await staff("GET", "/api/admin/change-requests")).history[0];
+check("수정 요청: 바꾸기 전 값이 남음", past.before.f_name === "김하나" && past.before.birth_date === "1990-01-01" && past.before.contact_phone === "+821011112222", past);
+check("수정 요청: 감사 로그에는 원문이 없음", !/1990-|3333|김하나|김한나/.test(JSON.stringify(db.prepare("SELECT * FROM audit_logs WHERE action LIKE 'visitor.change%'").all())));
+await change({ profile_data: { f_group: "" } });
+await staff("POST", `/api/admin/change-requests/${(await staff("GET", "/api/admin/change-requests")).requests[0].id}/approve`, {});
+check("수정 요청: 다른 항목만 바꾸면 생년월일·전화번호는 유지", v1_row().birth_date === "1990-03-04" && v1_row().contact_phone === "+821033334444" && !JSON.parse(v1_row().profile_data_json).f_group);
+
 db.prepare("UPDATE admin_users SET disabled_at = ? WHERE id = 'a1'").run(time);
 check("관리자: 사용 중지된 계정 거절", (await admin_call("POST", "/api/auth/kakao", proof)).http === 403);
 db.prepare("UPDATE admin_users SET disabled_at = NULL WHERE id = 'a1'").run();

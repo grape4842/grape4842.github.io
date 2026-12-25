@@ -1,4 +1,5 @@
 import {
+  change_request_values,
   create_visitor_device_binding,
   ensure_schedule_occurrence,
   is_schedule_open_now,
@@ -25,6 +26,7 @@ import {
   count_rate_request,
   get_client_key,
   mask_name,
+  mask_phone,
   random_hex,
   read_json_body,
   record_rate_failure,
@@ -89,8 +91,17 @@ async function require_own_visitor(request: Request, env: Env) {
 }
 
 /** 요청 본문에서 고칠 수 있는 항목만 골라 정리합니다(허용 목록 밖의 키는 버림). */
-function clean_self_changes(raw: unknown): Record<string, string> {
+function clean_self_changes(body: Record<string, unknown>): Record<string, string> {
   const out: Record<string, string> = {};
+  // 생년월일·전화번호는 본인 확인에 쓰이므로 지울 수 없습니다(빈 값이면 바꾸지 않음).
+  const birth_date = clean_birth_date(body.birth_date);
+  if (birth_date) {
+    if (birth_date > new Date().toISOString().slice(0, 10)) throw new ApiError(400, "INVALID_BIRTH_DATE", "생년월일이 오늘보다 늦습니다.");
+    out.birth_date = birth_date;
+  }
+  const contact_phone = clean_phone(body.contact_phone);
+  if (contact_phone) out.contact_phone = contact_phone;
+  const raw = body.profile_data;
   if (!raw || typeof raw !== "object") return out;
   for (const key of SELF_EDITABLE_PROFILE_KEYS) {
     const value = (raw as Record<string, unknown>)[key];
@@ -108,10 +119,12 @@ function clean_self_changes(raw: unknown): Record<string, string> {
 
 function serialize_change_request(row: ChangeRequestRow | null) {
   if (!row) return null;
+  const changes = JSON.parse(row.changes_json) as Record<string, string>;
+  if (changes.contact_phone) changes.contact_phone = mask_phone(changes.contact_phone);
   return {
     id: row.id,
     status: row.status,
-    changes: JSON.parse(row.changes_json) as Record<string, string>,
+    changes,
     created_at: row.created_at,
     decided_at: row.decided_at,
     reject_reason: row.reject_reason,
@@ -587,14 +600,17 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
       )
         .bind(visitor.id)
         .first<ChangeRequestRow>();
-      return Response.json({ request: serialize_change_request(latest) });
+      return Response.json({
+        request: serialize_change_request(latest),
+        current: { birth_date: visitor.birth_date, contact_phone: mask_phone(visitor.contact_phone) },
+      });
     }
 
     if (request.method === "POST") {
       await count_rate_request(env.DB, `change:${visitor.id}`, CHANGE_REQUEST_RATE_POLICY);
       const body = await read_json_body(request);
-      const changes = clean_self_changes(body.profile_data);
-      const current = JSON.parse(visitor.profile_data_json) as Record<string, string>;
+      const changes = clean_self_changes(body);
+      const current = change_request_values(visitor);
       const differing = Object.keys(changes).filter((key) => (current[key] ?? "") !== changes[key]);
       const now_iso = new Date().toISOString();
       // 마지막 요청만 남긴다: 앞의 대기 요청은 취소하고 내용을 비운다.
@@ -624,7 +640,7 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
     if (request.method === "DELETE") {
       const now_iso = new Date().toISOString();
       const result = await env.DB.prepare(
-        "UPDATE visitor_change_requests SET status = 'canceled', decided_at = ? WHERE visitor_id = ? AND status = 'pending'",
+        "UPDATE visitor_change_requests SET status = 'canceled', changes_json = '{}', decided_at = ? WHERE visitor_id = ? AND status = 'pending'",
       )
         .bind(now_iso, visitor.id)
         .run();
