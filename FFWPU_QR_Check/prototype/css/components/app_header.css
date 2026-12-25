@@ -2,10 +2,8 @@
 /* ==========================================================================
    앱 머리말 (app_header)
    대상: .app_header .header_inner .org_name .org_logo .skip_link .settings_back
-   예전 common·pages·admin·features·scanner·controls-ios·apple.css에 흩어져 있던 이 컴포넌트 규칙을
-   원래 적용 순서 그대로 모았습니다(아래 "출처" 주석). 이 컴포넌트 모양은 이 파일에서만 고칩니다.
+   이 컴포넌트 모양은 이 파일에서만 고칩니다.
    ========================================================================== */
-/* ── 출처: 예전 common.css ── */
 
 .skip_link {
 	position: absolute;
@@ -24,50 +22,24 @@
 
 /* 공통 헤더: iOS 내비게이션 바처럼 배경에 녹아드는 상단 영역. 메뉴는 아래 탭 바입니다. */
 .app_header {
-	background: var(--qr_page_bg);
 	color: var(--invert_pure_mono);
 }
 
 .header_inner {
-	padding-top: 2rem;
-	padding-bottom: 0.75rem;
-	display: flex;
 	flex-wrap: wrap;
 	gap: 0.5rem 1rem;
-	align-items: baseline;
-	justify-content: space-between;
 }
 
 .org_name {
-	margin: 0;
-	font-size: var(--text_title1);
-	font-weight: 700;
 	letter-spacing: 0;
 }
-.org_name { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; min-width: 0; }
-.org_logo { width: 3rem; height: 3rem; object-fit: contain; }
+.org_logo { object-fit: contain; }
 .settings_back_row {
 	margin: 0 0 0.5rem;
 }
 .settings_back {
-	display: inline-flex;
-	align-items: center;
 	gap: 0.25rem;
-	min-height: 3rem;
-	padding: 0.5rem 1rem 0.5rem 0.5rem;
-	border-radius: var(--qr_chip_radius);
-	background: var(--qr_card_bg);
-	color: var(--invert_pure_mono);
-	font-weight: 700;
 	text-decoration: none;
-	box-shadow: var(--qr_card_shadow);
-}
-@media (orientation: landscape) and (max-height: 500px) {
-/* 모바일 가로처럼 높이가 낮은 화면: 제목 여백을 줄여
-   보는 영역이 인터랙션 영역을 밀어내지 않게 합니다. */
-	.header_inner {
-		padding-top: 0.75rem;
-	}
 }
 
 /* ===== 2026-12-19 레이아웃 리메이크 (배치·시각 위계만, 기능·옵션값 무변경) =====
@@ -78,79 +50,15 @@
    목록)은 크고 가깝게 둡니다. 브랜드 컬러 --csw_purple(#B03A9D)은 그대로이며
    흰 글자와 5.33:1, 어두운 단계 글자는 옅은 배경과 5.6:1 이상입니다. */
 
-/* 헤더: 기관명은 한 줄로 작게, 데모 표시는 칩으로. 본문이 빨리 시작됩니다. */
-.header_inner {
-	align-items: center;
-	padding-top: 1.25rem;
-	padding-bottom: 0;
-}
-.org_name {
-	font-size: var(--text_title3);
-	gap: 0.5rem;
-}
-.org_logo {
-	width: 2.5rem;
-	height: 2.5rem;
-}
-@media (orientation: landscape) and (max-height: 500px) {
-
-/* 모바일 가로처럼 높이가 낮은 화면: 헤더·제목을 더 줄여 조작 영역을 확보합니다. */
-	.header_inner {
-		padding-top: 0.5rem;
-	}
-	.org_logo {
-		width: 2rem;
-		height: 2rem;
-	}
-}
-
 @media print {
 	.app_header,
 	.skip_link {
 		display: none;
 	}
 }
-.app_header {
-	background: var(--qr_surface_low);
-}
 
-/* ── 출처: 예전 admin.css ── */
-@media print {
-
-	.app_header,
-	.skip_link {
-		display: none;
-	}
-}
-
-/* ── 출처: 예전 features.css ── */
 @media print {
 	.app_header { display: none !important; }
-}
-
-/* ── 출처: 예전 apple.css ── */
-/* Liquid Glass: 내비게이션·컨트롤 계층에만. 콘텐츠 카드는 불투명 표면. */
-.app_header {
-	background: var(--glass_fill);
-	-webkit-backdrop-filter: blur(1.25rem) saturate(1.8);
-	backdrop-filter: blur(1.25rem) saturate(1.8);
-	border-bottom: 1px solid var(--apple_separator);
-}
-@supports not (backdrop-filter: blur(1px)) {
-	.app_header {
-		background: var(--apple_bg_secondary);
-	}
-}
-.settings_back {
-	color: var(--apple_accent);
-	font-weight: 600;
-}
-@media (prefers-reduced-transparency: reduce) {
-	.app_header {
-		background: var(--apple_bg_secondary);
-		-webkit-backdrop-filter: none;
-		backdrop-filter: none;
-	}
 }
 
 /* QA 수정 (2026-12-20): 실제 구현 페이지 점검 결과 반영.
@@ -159,15 +67,8 @@
       Liquid Glass는 탭 바·버튼 행·관리자 탭에만 유지합니다(HIG Materials:
       글래스는 내비게이션 계층, 콘텐츠와 겹치는 고정 요소의 기준을 깨지 않음). */
 body .app_header {
-	background: var(--apple_bg);
 	-webkit-backdrop-filter: none;
 	backdrop-filter: none;
-}
-
-/* 내비게이션 바 (2026-12-20 2차, HIG Navigation bars): 높이 44pt, 가운데 제목
-   17pt semibold(1.0625rem). 큰 제목(Large Title)은 각 페이지 본문 <h1>이 맡습니다.
-   개발용 바는 없앴고, 역할 바꾸기는 demo.html과 설정 > 시연 메뉴에 있습니다. */
-body .app_header {
 	position: sticky;
 	top: 0;
 	z-index: 20;
@@ -175,6 +76,10 @@ body .app_header {
 	background: var(--apple_bg);
 	border-bottom: 0;
 }
+
+/* 내비게이션 바 (2026-12-20 2차, HIG Navigation bars): 높이 44pt, 가운데 제목
+   17pt semibold(1.0625rem). 큰 제목(Large Title)은 각 페이지 본문 <h1>이 맡습니다.
+   개발용 바는 없앴고, 역할 바꾸기는 demo.html과 설정 > 시연 메뉴에 있습니다. */
 body .header_inner {
 	display: flex;
 	justify-content: center;
@@ -206,19 +111,6 @@ body .header_inner .demo_badge {
 	display: none;
 }
 
-/* 뒤로 가기·탭: iOS 내비게이션 셰브런과 선택 알약 */
-body .settings_back::before {
-	content: "";
-	display: inline-block;
-	width: 0.625rem;
-	height: 0.625rem;
-	margin-right: 0.375rem;
-	border: solid var(--apple_mark);
-	border-width: 0 0 3px 3px;
-	transform: rotate(45deg);
-	vertical-align: 0.0625rem;
-}
-
 /* 좁은 iPhone(320px)·글자 175%: 띄어쓰기 없는 긴 기관 이름이 Safari에서
    줄을 못 바꿔 넘치지 않게, 넘칠 때만 글자 단위로 줄을 바꿉니다. */
 body .org_name,
@@ -231,29 +123,18 @@ body .org_name > span {
 /* iOS 뒤로 가기: 상자 없는 글자 버튼 + 셰브런 하나 (HIG Navigation bars).
    안쪽 SVG 화살표는 ::before 셰브런과 겹치므로 숨깁니다. */
 body .settings_back {
-	min-height: var(--ios_touch_min);
-	padding: 0.5rem 0.5rem 0.5rem 0;
 	border: 0;
-	border-radius: 0;
-	background: transparent;
-	box-shadow: none;
 	font-weight: 400;
-	font-size: var(--text_body);
 }
 body .settings_back > svg {
 	display: none;
 }
 /* iOS 뒤로 단추: 브랜드 색 꺾쇠(‹) + 이전 화면 이름 */
 body .settings_back::before {
+	vertical-align: 0.0625rem;
 	content: "";
 	display: inline-block;
 	flex: none;
-	width: 0.75rem;
-	height: 0.75rem;
-	margin-right: 0.25rem;
-	border-left: 3px solid currentColor;
-	border-bottom: 3px solid currentColor;
-	transform: rotate(45deg);
 }
 @media (min-width: 744px) and (min-height: 600px) {
 	body .app_header {
@@ -262,9 +143,6 @@ body .settings_back::before {
 		align-items: center;
 		padding-bottom: 0.5rem;
 	}
-}
-@media (orientation: landscape) and (max-height: 599.98px) {
-	body .app_header .org_name { min-height: 2.25rem; }
 }
 
 /* ===== 앱 구분 + 앱 바꾸기 버튼 (2026-12-20, 5차: 헤더로 옮김) =====
@@ -297,7 +175,6 @@ body .header_inner:has(> .app_switch) > .org_name {
 	grid-column: 2;
 }
 @media (orientation: landscape) and (max-height: 599.98px) {
-
 /* iPhone 가로(높이가 낮음): 헤더 제목을 숨겨 세로 공간을 QR·카메라에 줍니다.
    앱 바꾸기 버튼은 아래 탭 바 오른쪽 끝으로 옮기고, 탭 바는 그만큼 좁혀 겹치지 않게 합니다. */
 	body .header_inner,
@@ -316,7 +193,6 @@ body .header_inner:has(> .app_switch) > .org_name {
 	}
 }
 @media (max-width: 599.98px) {
-
 /* 좁은 화면 헤더: 제목을 가운데 두려고 비워 둔 왼쪽 칸 때문에 이름이 글자 중간에서 끊기지 않도록
    왼쪽 칸을 없애고 제목은 왼쪽부터, 버튼은 오른쪽 끝에 둡니다. 줄바꿈은 띄어쓰기에서만 합니다. */
 	body .header_inner:has(> .app_switch) {

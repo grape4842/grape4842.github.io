@@ -2,101 +2,33 @@
 /* ==========================================================================
    버튼 (button)
    대상: .primary_button .secondary_button .danger_button .btn .row_button .button_row .inline_button_row .password_reveal
-   예전 common·pages·admin·features·scanner·controls-ios·apple.css에 흩어져 있던 이 컴포넌트 규칙을
-   원래 적용 순서 그대로 모았습니다(아래 "출처" 주석). 이 컴포넌트 모양은 이 파일에서만 고칩니다.
+   이 컴포넌트 모양은 이 파일에서만 고칩니다.
    ========================================================================== */
-/* ── 출처: 예전 common.css ── */
 
 .primary_button,
 .secondary_button {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	min-height: var(--qr_button_height);
-	padding: 0.75rem 1.75rem;
-	font-size: 1.125rem;
-	font-weight: 700;
-	border-radius: var(--qr_chip_radius);
 	cursor: pointer;
-	text-decoration: none;
-	transition: transform 0.15s ease;
-}
-
-.primary_button:active,
-.secondary_button:active {
-	transform: scale(var(--qr_pressed_scale));
-}
-
-.primary_button {
-	background: var(--qr_theme_strong);
-	color: var(--pure_white);
-	border: 2px solid var(--qr_theme_strong);
-	box-shadow: var(--qr_card_shadow);
+	text-decoration: none; min-width: 4rem; width: auto;
 }
 
 .secondary_button {
-	background: var(--qr_card_bg);
-	color: var(--invert_pure_mono);
-	border: 2px solid var(--placeholder);
 	box-shadow: var(--qr_card_shadow);
 }
 
 /* 주요 조작은 아래쪽 엄지 영역에: 스크롤해도 화면 아래에 붙어 있는 알약형 바 */
 .button_row {
-	position: sticky;
 	bottom: 6.5rem;
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--button_gap);
 	margin: 1.5rem 0;
-	padding: 0.75rem;
-	border-radius: 2rem;
-	background: var(--qr_card_bg);
-	box-shadow: var(--qr_card_shadow);
 	z-index: 5;
-}
-
-.button_row .primary_button,
-.button_row .secondary_button {
-	flex: 1 1 10rem;
-}
-.stepper_button {
-	flex: none;
-	width: 4rem;
-	min-height: 4rem;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	border: 2px solid transparent;
-	border-radius: 1.25rem;
-	background: var(--qr_theme_tint);
-	color: var(--qr_theme_on_tint);
-	cursor: pointer;
-	transition: transform 0.15s ease;
-}
-.stepper_button:active:not(:disabled) {
-	transform: scale(var(--qr_pressed_scale));
-}
-.stepper_button:disabled {
-	background: var(--qr_page_bg);
-	color: var(--placeholder);
-	cursor: not-allowed;
-}
-@media (forced-colors: active) {
-	.primary_button,
-	.secondary_button,
-	.stepper_button {
-		border: 2px solid ButtonText;
-	}
+	padding: 0.5rem;
 }
 /* 주요 버튼은 브랜드 컬러 그대로, 흰 글자와 5.33:1입니다. */
-.primary_button {
-	background: var(--qr_theme);
-	border-color: var(--qr_theme);
-}
-.stepper_button {
-	color: var(--qr_theme_on_tint);
-}
 @media (min-width: 600px) {
 	.button_row {
 		bottom: 1rem;
@@ -104,7 +36,6 @@
 }
 /* 버튼 너비: iOS 버튼처럼 좌우 여백 24px·최소 너비를 두고,
    PC에서 불필요하게 길어지지 않게 내용 크기로 둡니다. */
-.primary_button, .secondary_button { padding-left: 1.5rem; padding-right: 1.5rem; min-width: 4rem; width: auto; }
 .button_row .primary_button, .button_row .secondary_button { flex: 0 1 auto; }
 @media (max-width: 37.5rem) {
 	.button_row .primary_button, .button_row .secondary_button { flex: 1 1 10rem; }
@@ -114,45 +45,13 @@
 }
 
 /* 주요 버튼 바: 그림자를 줄이고 버튼이 내용 크기만큼만 차지하게 합니다. */
-.button_row {
-	padding: 0.5rem;
-	border-radius: 1.75rem;
-}
-.btn,
-.primary_button,
-.secondary_button {
-	min-height: var(--qr_button_height);
-	border-radius: 100vmax;
-	font-weight: 700;
-}
-.btn {
-	border: 2px solid var(--qr_outline);
-	background: var(--qr_surface_high);
-	color: var(--apple_label);
-}
 .btn:focus-visible,
 .primary_button:focus-visible,
 .secondary_button:focus-visible {
 	outline: 3px solid var(--qr_theme_strong);
 	outline-offset: 3px;
 }
-@media (forced-colors: active) {
-	.btn,
-	.primary_button,
-	.secondary_button {
-		border: 2px solid ButtonText;
-	}
-}
 
-/* ── 출처: 예전 pages.css ── */
-html[data-font-large="true"] .button_row {
-	flex-direction: column;
-	align-items: stretch;
-}
-html[data-font-large="true"] .button_row .primary_button,
-html[data-font-large="true"] .button_row .secondary_button {
-	width: 100%;
-}
 .google_button_slot {
 	min-height: var(--ios_touch_min);
 }
@@ -177,8 +76,6 @@ body .button_row.flat_button_row {
 	background: transparent;
 }
 
-/* ── 출처: 예전 admin.css ── */
-
 .inline_button_row {
 	display: flex;
 	flex-wrap: wrap;
@@ -186,29 +83,11 @@ body .button_row.flat_button_row {
 	margin-top: 1rem;
 }
 
-.inline_button_row .primary_button,
-.inline_button_row .secondary_button,
-.inline_button_row .danger_button {
-	flex: 1 1 10rem;
-}
-
 .danger_button {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	min-height: var(--qr_button_height);
-	padding: 0.75rem 1.75rem;
-	font-size: 1.125rem;
-	font-weight: 700;
-	border-radius: var(--qr_chip_radius);
-	border: 2px solid var(--admin_danger_bg);
-	background: var(--admin_danger_bg);
-	color: var(--admin_danger_fg);
 	cursor: pointer;
-}
-
-.danger_button:active {
-	transform: scale(var(--qr_pressed_scale));
 }
 
 /* 표 안 작은 조작 버튼도 터치 영역 44px 이상을 지킵니다. */
@@ -216,38 +95,12 @@ body .button_row.flat_button_row {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	min-height: var(--ios_touch_min);
-	padding: 0.5rem 1rem;
-	border: 2px solid var(--placeholder);
-	border-radius: var(--qr_chip_radius);
-	background: var(--qr_card_bg);
-	color: var(--invert_pure_mono);
-	font-weight: 700;
 	cursor: pointer;
 	white-space: nowrap;
 }
 
 .row_button:active {
 	transform: scale(var(--qr_pressed_scale));
-}
-
-.row_button_danger {
-	border-color: var(--admin_danger_bg);
-	background: var(--admin_danger_bg);
-	color: var(--admin_danger_fg);
-}
-
-.row_button_accent {
-	border-color: var(--admin_accent);
-	background: var(--admin_accent);
-	color: var(--admin_accent_fg);
-}
-
-@media (forced-colors: active) {
-	.row_button,
-	.danger_button {
-		border: 2px solid ButtonText;
-	}
 }
 
 /* 관리자 화면 버튼 바: 떠 있는 바가 겹치지 않게 제자리에서 오른쪽 정렬합니다.
@@ -279,13 +132,6 @@ body[data-current-page="admin"] .button_row {
 	}
 }
 
-/* 표 안 조작 버튼과 상태 칩 */
-.row_button {
-	border-color: var(--qr_line);
-	background: var(--qr_page_bg);
-}
-
-/* ── 출처: 예전 features.css ── */
 html[data-font-large="true"] .button_row {
 	flex-direction: column;
 	align-items: stretch;
@@ -295,18 +141,12 @@ html[data-font-large="true"] .button_row .secondary_button {
 	width: 100%;
 }
 
-/* ── 출처: 예전 apple.css ── */
 /* 버튼: HIG filled / tinted / plain. 주요 버튼만 브랜드 컬러. */
 .primary_button, .row_button_accent {
 	background: var(--apple_accent_fill);
 	color: #FFFFFF;
 	border: 0;
-	border-radius: var(--apple_radius_control);
-	min-height: 3rem;
-	padding: 0.75rem 1.5rem;
-	font-weight: 600;
 	box-shadow: none;
-	transition: opacity 0.2s var(--apple_motion), transform 0.2s var(--apple_motion);
 }
 .primary_button:active, .row_button_accent:active {
 	opacity: 0.75;
@@ -316,18 +156,9 @@ html[data-font-large="true"] .button_row .secondary_button {
 	background: var(--apple_tint_bg);
 	color: var(--apple_on_tint);
 	border: 0;
-	border-radius: var(--apple_radius_control);
-	min-height: 3rem;
-	padding: 0.75rem 1.5rem;
-	font-weight: 600;
 }
 .danger_button, .row_button_danger {
-	background: var(--apple_error_bg);
-	color: var(--apple_label);
 	border: 0;
-	border-radius: var(--apple_radius_control);
-	min-height: 3rem;
-	font-weight: 600;
 }
 .button_row {
 	/* 떠 있지 않는 줄이라 뒤에 비칠 내용이 없습니다. 유리 대신 불투명 표면을 씁니다. */
@@ -337,9 +168,6 @@ html[data-font-large="true"] .button_row .secondary_button {
 	box-shadow: var(--apple_shadow);
 }
 @media (prefers-reduced-motion: reduce) {
-	.primary_button, .row_button_accent {
-		transition: none;
-	}
 	.primary_button:active, .row_button_accent:active {
 		transform: none;
 	}
@@ -354,31 +182,16 @@ body .btn {
 	background: var(--apple_tint_bg);
 	color: var(--apple_on_tint);
 	border: 0;
-	border-radius: var(--apple_radius_control);
-	min-height: 3rem;
-	padding: 0.75rem 1.5rem;
-	font-weight: 600;
 }
 
 /* 버튼: 눌림 상태 필수, 주요 버튼은 화면당 1~2개.
    누르는 영역은 HIG 44pt보다 큰 이 앱 기준 56px(--qr_button_height). */
-body .primary_button, body .secondary_button, body .danger_button, body .btn {
-	min-height: var(--qr_button_height);
-	border-radius: 0.875rem;
-	font-size: var(--text_body);
-}
 body .primary_button:active, body .secondary_button:active, body .danger_button:active, body .btn:active {
 	opacity: 0.7;
 	transform: scale(0.98);
 }
 
 @media (prefers-reduced-motion: reduce) {
-	body .primary_button,
-	body .secondary_button,
-	body .danger_button,
-	body .btn {
-		transition: none;
-	}
 	body .primary_button:active, body .secondary_button:active, body .danger_button:active, body .btn:active {
 		transform: none;
 	}

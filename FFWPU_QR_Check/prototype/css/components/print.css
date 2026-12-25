@@ -2,10 +2,8 @@
 /* ==========================================================================
    인쇄·장소 QR 포스터 (print)
    대상: .print_ .place_poster .no_print
-   예전 common·pages·admin·features·scanner·controls-ios·apple.css에 흩어져 있던 이 컴포넌트 규칙을
-   원래 적용 순서 그대로 모았습니다(아래 "출처" 주석). 이 컴포넌트 모양은 이 파일에서만 고칩니다.
+   이 컴포넌트 모양은 이 파일에서만 고칩니다.
    ========================================================================== */
-/* ── 출처: 예전 admin.css ── */
 
 /* 인쇄 미리보기와 인쇄물: 종이에서는 흰 배경에 검은 글자로 고정합니다. */
 .print_area {
@@ -38,17 +36,11 @@
 	justify-content: center;
 }
 
-.print_sticker {
-	width: 10rem;
-	min-height: 10rem;
-	justify-content: center;
-	border-radius: 50%;
-}
-
 .print_place_qr {
 	width: 18rem;
 	min-height: 22rem;
 	justify-content: center;
+	max-width: 100%;
 }
 
 .print_org {
@@ -83,9 +75,6 @@
 }
 
 /* 장소 QR: 맨 위 행사·용도 제목, QR 아래 안내 문구(관리자가 쓴 줄바꿈 유지) */
-.print_place_qr {
-	max-width: 100%;
-}
 .print_title {
 	margin: 0;
 	font-size: var(--text_title1);
@@ -103,18 +92,12 @@
 	overflow-wrap: anywhere;
 }
 
-.print_sticker .print_qr {
-	width: 5rem;
-	height: 5rem;
-}
-
 @media (forced-colors: active) {
 	.print_card {
 		border: 2px solid ButtonText;
 	}
 }
 @media print {
-
 	.print_area {
 		border: none;
 		border-radius: 0;
@@ -135,7 +118,6 @@
 	text-align: center;
 }
 
-/* ── 출처: 예전 features.css ── */
 @media print {
 	.no_print { display: none !important; }
 }
@@ -167,8 +149,6 @@
 @media print {
 	.place_poster { max-width: none; border: 2px solid #000; }
 }
-
-/* ── 출처: 예전 apple.css ── */
 
 /* 장소 QR 포스터: 다크 모드의 제목 색(h2)이 흰 판 위로 오지 않게 검정으로 고정합니다. */
 body .place_poster .place_poster_title,

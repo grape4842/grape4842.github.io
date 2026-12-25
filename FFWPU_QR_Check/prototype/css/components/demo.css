@@ -2,10 +2,9 @@
 /* ==========================================================================
    시연 안내 (demo)
    대상: .demo_panel .demo_tour_
-   예전 common·pages·admin·features·scanner·controls-ios·apple.css에 흩어져 있던 이 컴포넌트 규칙을
-   원래 적용 순서 그대로 모았습니다(아래 "출처" 주석). 이 컴포넌트 모양은 이 파일에서만 고칩니다.
+   이 컴포넌트 모양은 이 파일에서만 고칩니다.
    ========================================================================== */
-/* ── 출처: 예전 pages.css ── */
+
 /* 시연 전용 영역: 실제 앱에는 없습니다. 접힌 상태로 아래에 둡니다. */
 .demo_panel {
 	margin-top: 2rem;
@@ -59,7 +58,6 @@
 	cursor: pointer;
 }
 .demo_tour_item .settings_item_text {
-	display: grid;
 	gap: 0.25rem;
 }
 .demo_notes {
@@ -83,7 +81,6 @@ body .demo_tour_item .settings_item_value {
 	color: var(--apple_label_secondary);
 }
 
-/* ── 출처: 예전 apple.css ── */
 /* 시연 영역 제목: 화살표를 제목 줄 가운데 높이에 맞춥니다(위쪽 여백 0). */
 html body .demo_panel > summary {
 	padding-inline: 0;

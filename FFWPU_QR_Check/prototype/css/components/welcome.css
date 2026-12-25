@@ -2,10 +2,8 @@
 /* ==========================================================================
    첫 실행 화면 (welcome)
    대상: .welcome_
-   예전 common·pages·admin·features·scanner·controls-ios·apple.css에 흩어져 있던 이 컴포넌트 규칙을
-   원래 적용 순서 그대로 모았습니다(아래 "출처" 주석). 이 컴포넌트 모양은 이 파일에서만 고칩니다.
+   이 컴포넌트 모양은 이 파일에서만 고칩니다.
    ========================================================================== */
-/* ── 출처: 예전 pages.css ── */
 
 /* ===== 첫 실행 화면 (index.html, 2026-12-20 2차) =====
    iOS 앱 첫 실행 환영 화면 구성: 앱 아이콘 → 큰 제목 → 기능 3줄 → 아래 버튼.
@@ -107,7 +105,6 @@ body .welcome_actions a.secondary_button {
 	to { opacity: 1; transform: none; }
 }
 
-/* ── 출처: 예전 apple.css ── */
 /* 첫 화면: 시작 버튼과 시연 영역 사이 */
 html body main :is(.welcome_actions, nav) + .welcome_demo {
 	margin-top: 2rem;

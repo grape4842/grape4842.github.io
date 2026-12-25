@@ -2,10 +2,8 @@
 /* ==========================================================================
    아래 탭 바(공통 메뉴) (tab_bar)
    대상: .menu_nav .menu_link .tab_icon
-   예전 common·pages·admin·features·scanner·controls-ios·apple.css에 흩어져 있던 이 컴포넌트 규칙을
-   원래 적용 순서 그대로 모았습니다(아래 "출처" 주석). 이 컴포넌트 모양은 이 파일에서만 고칩니다.
+   이 컴포넌트 모양은 이 파일에서만 고칩니다.
    ========================================================================== */
-/* ── 출처: 예전 common.css ── */
 
 /* iOS 탭 바: 메인 탭 5개를 엄지 영역인 화면 아래에 고정합니다.
    아이콘과 텍스트를 함께 보여 주고, 현재 탭은 색과 굵기로 구분합니다. */
@@ -16,13 +14,12 @@
 	transform: translateX(-50%);
 	z-index: 20;
 	display: grid;
-	grid-template-columns: repeat(5, 1fr);
 	gap: 0.25rem;
-	padding-top: 0.5rem;
-	padding-bottom: calc(0.5rem + env(safe-area-inset-bottom));
-	background: var(--qr_card_bg);
-	box-shadow: var(--qr_card_shadow);
-	border-radius: 1.5rem 1.5rem 0 0;
+	bottom: calc(0.75rem + env(safe-area-inset-bottom));
+	box-sizing: border-box;
+	width: min(calc(100% - 1rem), 36rem);
+	max-width: none;
+	grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 
 .menu_link {
@@ -30,71 +27,28 @@
 	flex-direction: column;
 	align-items: center;
 	justify-content: center;
-	gap: 0.25rem;
-	min-height: 4rem;
-	padding: 0.5rem 0.25rem;
 	border: 2px solid transparent;
-	border-radius: 1rem;
 	background: transparent;
-	color: var(--placeholder);
-	font-size: 0.875rem;
-	line-height: 1.5;
-	font-weight: 700;
 	text-align: center;
 	text-decoration: none;
-	transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease;
 }
 
 .menu_link:active {
 	transform: scale(var(--qr_pressed_scale));
 }
-
-.menu_link[aria-current="page"] {
-	background: var(--qr_theme_tint);
-	color: var(--qr_theme_on_tint);
-}
 @media (forced-colors: active) {
-
 /* 강제 색상 모드: 카드와 선택 상태가 테두리로 구분되게 합니다. */
 	.menu_link {
 		border: 2px solid ButtonText;
 	}
 
 	.menu_link[aria-current="page"] {
-		outline: 3px solid Highlight;
 		outline-offset: -3px;
 	}
 }
 
 /* iOS 탭 바: 화면 아래 엄지 영역에 고정하고 홈 인디케이터(safe area)를 피합니다.
    근거: HIG Tab bars. 브랜드 컬러 --csw_purple은 변경하지 않습니다. */
-.menu_nav {
-	bottom: calc(0.75rem + env(safe-area-inset-bottom));
-	border-radius: 2rem;
-	padding-left: 0.5rem;
-	padding-right: 0.5rem;
-}
-.menu_link {
-	border-radius: 1.5rem;
-}
-@media (min-width: 600px) {
-
-/* iPhone·iPad 크기 구간 (HIG Layout, size classes):
-   Compact 폭(<600px) iPhone 세로: 하단 탭 바, 한 열.
-   Regular 폭(600~839px) iPad 분할 화면·iPhone 가로: 옆 사이드바, 두 열.
-   넓은 Regular 폭(840px 이상) iPad 전체 화면·Mac: 사이드바, 넓은 배치.
-   근거: developer.apple.com/design/human-interface-guidelines/layout */
-	.menu_nav {
-		left: 1rem;
-		right: auto;
-		top: 50%;
-		bottom: auto;
-		transform: translateY(-50%);
-		grid-template-columns: 1fr;
-		border-radius: 2rem;
-		padding: 0.5rem;
-	}
-}
 @media (min-width: 600px) {
 /* 크기 구간 최종 규칙(가이드 12쪽 반응형, 29~34쪽 하단 바·탭).
    Compact 600px 미만: 하단 탭 5개, 한 열.
@@ -103,66 +57,18 @@
    옆 레일 너비를 고정합니다. 본문 너비(.content_width)를 레일이
    그대로 받아 화면을 덮던 문제를 여기서 바로잡습니다. */
 	.menu_nav {
-		width: 5.5rem;
 		max-height: calc(100dvh - 2rem);
 		overflow-y: auto;
 	}
-	.menu_link {
-		min-height: 4.5rem;
-		padding: 0.5rem 0.25rem;
-		overflow-wrap: anywhere;
-	}
-}
-@media (orientation: landscape) and (max-height: 500px) {
-	.menu_link {
-		min-height: var(--qr_button_height);
-	}
-}
-@media (max-width: 25rem) {
-	.menu_link { font-size: 0.8125rem; }
 }
 @media (spanning: single-fold-horizontal) {
 	.menu_nav { bottom: 1rem; }
-}
-
-/* 하단 탭: 모바일에서 화면 폭을 다 쓰지 않는 떠 있는 알약 바 */
-.menu_nav {
-	width: min(100%, 36rem);
-}
-@media (min-width: 600px) {
-	.menu_nav {
-		width: 5.5rem;
-	}
-}
-
-@media print {
-	.menu_nav {
-		display: none;
-	}
-}
-.menu_nav {
-	border: 1px solid var(--qr_outline_soft);
-}
-@media (forced-colors: active) {
-	.menu_nav {
-		border: 2px solid ButtonText;
-	}
 }
 
 /* ===== Navigation layout hotfix =====
    Keep the compact five-item bottom bar on phones and the vertical rail on
    medium/large screens. These final rules intentionally override earlier
    generic .content_width and .menu_nav declarations. */
-.menu_nav {
-	box-sizing: border-box;
-	width: min(calc(100% - 1rem), 36rem);
-	max-width: none;
-	grid-template-columns: repeat(5, minmax(0, 1fr));
-}
-.menu_link {
-	min-width: 0;
-	overflow-wrap: anywhere;
-}
 @media (min-width: 600px) {
 	.menu_nav {
 		width: 5.5rem;
@@ -172,8 +78,6 @@
 		bottom: auto;
 		transform: translateY(-50%);
 		grid-template-columns: minmax(0, 1fr);
-		border-radius: 2rem;
-		padding: 0.5rem;
 	}
 }
 @media (max-width: 599.98px) {
@@ -186,43 +90,26 @@
 	}
 }
 
-/* ── 출처: 예전 admin.css ── */
 @media print {
-
 	.menu_nav {
 		display: none;
 	}
 }
 
-/* ── 출처: 예전 apple.css ── */
-@supports not (backdrop-filter: blur(1px)) {
-	.menu_nav {
-		background: var(--apple_bg_secondary);
-	}
-}
 .menu_nav {
 	background: var(--glass_fill);
 	-webkit-backdrop-filter: blur(1.5rem) saturate(1.8);
 	backdrop-filter: blur(1.5rem) saturate(1.8);
-	border: 1px solid var(--apple_glass_border);
 	border-radius: var(--ios_radius_pill);
 	box-shadow: var(--apple_shadow);
-	margin-bottom: calc(0.75rem + env(safe-area-inset-bottom));
 }
 .menu_link {
+	min-width: 0;
+	overflow-wrap: anywhere;
 	color: var(--apple_label_secondary);
 	border-radius: var(--ios_radius_pill);
 	font-weight: 600;
-	min-height: 3rem;
 	transition: background-color 0.25s var(--apple_motion), color 0.25s var(--apple_motion);
-}
-.menu_link[aria-current="page"] {
-	background: var(--apple_tint_bg);
-	color: var(--apple_on_tint);
-}
-.menu_link .ios_symbol {
-	width: 1.5rem;
-	height: 1.5rem;
 }
 @media (prefers-reduced-motion: reduce) {
 	.menu_link {
@@ -237,18 +124,11 @@
 	}
 }
 @media (forced-colors: active) {
-	.menu_nav {
-		border: 1px solid CanvasText;
-	}
 	.menu_link[aria-current="page"] {
 		outline: 2px solid Highlight;
 	}
 }
 /* 2) 탭 글자는 보통 한 줄이고, 글자를 키워 칸이 모자랄 때만 줄을 바꿉니다(옆 칸과 겹치지 않게). */
-body .menu_link {
-	min-height: var(--qr_button_height);
-	padding: 0.5rem 0.25rem;
-}
 body .menu_link span {
 	max-width: 100%;
 	line-height: 1.25;
@@ -265,7 +145,6 @@ body .menu_link span {
 	}
 }
 body .menu_link[aria-current="page"] {
-	background: var(--apple_tint_bg);
 	color: var(--apple_on_tint);
 }
 
@@ -276,25 +155,15 @@ body .menu_nav {
 }
 body .menu_link {
 	min-height: 3rem;
-	padding: 0.25rem 0.5rem;
 	gap: 0.125rem;
-	font-size: 0.75rem;
+	padding: 2px 0.25rem;
+	/* 글자 크기 설정을 키워도 탭 글자는 20px까지만(iOS 탭 바처럼). 막대가 화면을 가리지 않게 합니다. */
+	font-size: min(1rem, calc(1.25rem / var(--qr_font_scale)));
+	line-height: 1.25;
 }
 body .menu_link .ios_symbol {
 	width: 1.375rem;
 	height: 1.375rem;
-}
-.menu_nav {
-	padding: 0.25rem;
-}
-.menu_link[aria-current="page"] {
-	background: var(--apple_fill);
-	color: var(--apple_accent);
-}
-@media (prefers-color-scheme: dark) {
-	.menu_link[aria-current="page"] {
-		color: var(--apple_accent_light);
-	}
 }
 
 /* ===== 탭 바 배치 (Apple HIG: Tab bars, Layout — 2026-12-20 재점검) =====
@@ -303,14 +172,7 @@ body .menu_link .ios_symbol {
    - 탭 글자는 프로젝트 최소 글자 크기 1rem 을 지킵니다(CLAUDE.md).
    앞쪽(common.css)의 '600px 이상 왼쪽 세로 막대' 규칙을 이 블록이 대신합니다. */
 /* 막대 전체 62pt(iOS 27 UI Kit Tab Bar), 항목은 44pt 이상 */
-body .menu_link {
-	padding: 2px 0.25rem;
-	/* 글자 크기 설정을 키워도 탭 글자는 20px까지만(iOS 탭 바처럼). 막대가 화면을 가리지 않게 합니다. */
-	font-size: min(1rem, calc(1.25rem / var(--qr_font_scale)));
-	line-height: 1.25;
-}
 @media not all and (min-width: 744px) and (min-height: 600px) {
-
 /* 아래 탭 바: 넓고 높은 화면이 아닌 모든 경우(휴대폰 세로·가로, 좁은 창) */
 	body .menu_nav {
 		position: fixed;
@@ -338,7 +200,6 @@ body .menu_link {
 		padding: 0.125rem 0.25rem;
 	}
 	body .menu_nav {
-		width: min(calc(100% - 2rem - env(safe-area-inset-left) - env(safe-area-inset-right)), 40rem);
 		bottom: calc(0.5rem + env(safe-area-inset-bottom));
 	}
 }
@@ -380,7 +241,6 @@ body .menu_nav {
    2) 배경이 채워지는 선택(도장 칩·색 견본·요일): 채움은 진하게, 글자는 흰색.
    3) 스위치 행 글자: 다른 본문과 같은 기본 글자색(라이트 검정, 다크 흰색)·보통 굵기. */
 html body .menu_link[aria-current="page"] {
-	background: var(--apple_fill);
 	/* 회색 캡슐 위 글자 7:1: 라이트 64% + 검정, 다크 10% + 흰색
 	   (다크는 유리 뒤로 밝은 카드가 비칠 때 캡슐이 #515152까지 밝아져, 어떤 테마 색이어도 7:1이 되도록 옅게) */
 	color: light-dark(color-mix(in srgb, var(--theme_tone) 64%, #000000), color-mix(in srgb, var(--theme_tone) 10%, #FFFFFF));

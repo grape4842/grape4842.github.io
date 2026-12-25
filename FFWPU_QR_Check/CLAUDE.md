@@ -23,6 +23,7 @@
 - 최소 글자크기는 1rem.
 - 나란한 버튼은 묶는 칸(`.button_row`·`.inline_button_row`·`.pass_actions` 등)의 `gap: var(--button_gap)`으로만 띄운다. 버튼 자체에 margin을 주지 않는다. 값은 `css/tokens.css` 한 곳에서 바꾼다.
 - 글자 단계(`--text_*`)·높이(`--ios_touch_min`·`--ios_row_min`·`--qr_button_height`)·모서리(`--ios_radius_*`·`--apple_radius_*`)는 숫자 대신 이름으로 쓴다. CSS를 바꾸면 `npm run check:design`을 통과시킨다.
+- 부품 모양을 바꿀 때는 파일 끝에 덮어쓰는 규칙을 더하지 말고 그 부품의 원래 규칙을 고친다.
 - 관리자 목록·표의 버튼은 `js/admin.js`의 `row_actions(부모)` 묶음에 넣는다.
 - 단위: 0.25rem(4px) 미만은 px, 그 외는 0.25rem 간격의 rem.
 - 한·중·일 `word-break: keep-all`, 영문 `overflow-wrap: anywhere`. 고정 `height` 대신 `min-height`.

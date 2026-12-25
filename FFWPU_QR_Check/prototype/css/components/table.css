@@ -2,10 +2,8 @@
 /* ==========================================================================
    표 (table)
    대상: table·th·td, .table_wrap .visitor_table
-   예전 common·pages·admin·features·scanner·controls-ios·apple.css에 흩어져 있던 이 컴포넌트 규칙을
-   원래 적용 순서 그대로 모았습니다(아래 "출처" 주석). 이 컴포넌트 모양은 이 파일에서만 고칩니다.
+   이 컴포넌트 모양은 이 파일에서만 고칩니다.
    ========================================================================== */
-/* ── 출처: 예전 common.css ── */
 
 /* 표 */
 table {
@@ -21,7 +19,6 @@ th {
 	background: var(--qr_theme_tint);
 	color: var(--qr_theme_on_tint);
 	padding: 0.75rem 1rem;
-
 }
 
 td {
@@ -34,27 +31,22 @@ td {
 	}
 }
 
-/* ── 출처: 예전 pages.css ── */
-
 /* 관리자 명단 표: 둥근 카드 안에 행 구분선만 남긴 표 */
 .table_wrap {
-	overflow-x: auto;
-	border-radius: var(--qr_card_radius);
-	background: var(--qr_card_bg);
 	box-shadow: var(--qr_card_shadow);
-	padding: 0.5rem 1rem;
+	padding: 0;
 }
 
 .visitor_table {
 	width: 100%;
 	border-collapse: collapse;
+	min-width: 38rem;
 }
 
 .visitor_table th,
 .visitor_table td {
-	border-bottom: 1px solid var(--gray_line_color);
-	padding: 1rem 0.75rem;
 	vertical-align: middle;
+	padding: 0.875rem 1rem;
 }
 
 .visitor_table tbody tr:last-child td {
@@ -68,37 +60,13 @@ td {
 	color: var(--invert_pure_mono);
 	font-size: var(--text_callout);
 	letter-spacing: 0;
-}
-
-.visitor_table thead th:first-child {
-	border-top-left-radius: 1rem;
-	border-bottom-left-radius: 1rem;
-}
-
-.visitor_table thead th:last-child {
-	border-top-right-radius: 1rem;
-	border-bottom-right-radius: 1rem;
-}
-
-/* 명단 표: 격자선 없는 목록형. 머리글 고정, 이름 열 강조, 행 구분선만. */
-.table_wrap {
-	padding: 0;
-}
-.visitor_table {
-	min-width: 38rem;
-}
-.visitor_table th,
-.visitor_table td {
-	border-bottom: none;
-	border-top: 1px solid var(--qr_line);
-	padding: 0.875rem 1rem;
-}
-.visitor_table thead th {
 	position: sticky;
 	top: 0;
 	border-top: none;
 	z-index: 1;
 }
+
+/* 명단 표: 격자선 없는 목록형. 머리글 고정, 이름 열 강조, 행 구분선만. */
 .visitor_table tbody tr:hover {
 	background: var(--qr_theme_tint);
 }
@@ -107,18 +75,13 @@ td {
 	font-weight: 700;
 }
 
-/* ── 출처: 예전 features.css ── */
-.table_wrap { overflow-x: auto; }
-.table_wrap table { border-collapse: collapse; min-width: 36rem; width: 100%; }
-.table_wrap th, .table_wrap td { border: 1px solid var(--gray_line_color); padding: 0.75rem; }
+.table_wrap table { width: 100%;
+	min-width: 38rem;
+	border-collapse: separate;
+	border-spacing: 0; }
 .table_wrap th { background: var(--qr_theme_tint); }
 
 /* 표: features.css 옛 격자선을 목록형으로 교체합니다. */
-.table_wrap table {
-	min-width: 38rem;
-	border-collapse: separate;
-	border-spacing: 0;
-}
 .table_wrap th,
 .table_wrap td {
 	border: none;
@@ -140,18 +103,9 @@ td {
 	font-weight: 700;
 }
 
-/* ── 출처: 예전 apple.css ── */
 /* 표 */
-.visitor_table th {
-	background: var(--apple_tint_bg);
-	color: var(--apple_on_tint);
-}
-.visitor_table td, .visitor_table th {
-	border-color: var(--apple_separator);
-}
 .table_wrap {
 	border: 1px solid var(--apple_separator);
-	border-radius: var(--apple_radius_group);
 	background: var(--apple_bg_secondary);
 }
 body .visitor_table th, body .visitor_table td {
