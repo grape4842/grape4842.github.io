@@ -71,9 +71,9 @@
 	max-block-size: calc(100svh - 5rem);
 	overflow-y: auto;
 	margin: 0;
-	padding: 0;
+	padding: 0.5rem; /* iOS 27 UI Kit Menu: 모서리 34, 위아래 10, 항목 사이 구분선 없음 */
 	list-style: none;
-	border-radius: 0.875rem;
+	border-radius: 2rem;
 	background: var(--apple_bg_secondary);
 	box-shadow: var(--apple_shadow);
 	text-align: start;
@@ -81,15 +81,13 @@
 .app_switch_menu[hidden] {
 	display: none;
 }
-.app_switch_menu li + li {
-	border-top: 1px solid var(--apple_separator);
-}
 .app_switch_link {
 	display: flex;
 	align-items: center;
 	gap: 0.75rem;
 	min-height: 3.5rem;
-	padding: 0.5rem 1rem;
+	padding: 0.5rem 0.75rem;
+	border-radius: 1.5rem;
 	color: var(--apple_label);
 	font-size: 1rem;
 	font-weight: 400;
@@ -108,8 +106,6 @@
 .app_switch_link[aria-current] {
 	font-weight: 600;
 }
-.app_switch_menu li:first-child .app_switch_link { border-radius: 0.875rem 0.875rem 0 0; }
-.app_switch_menu li:last-child .app_switch_link { border-radius: 0 0 0.875rem 0.875rem; }
 
 @media (forced-colors: active) {
 	.app_switch_button {

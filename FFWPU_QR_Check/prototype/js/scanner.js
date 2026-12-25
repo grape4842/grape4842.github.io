@@ -14,7 +14,6 @@
 	var event_select = document.getElementById("event_select");
 	var demo_select = document.getElementById("demo_select");
 	var result = document.getElementById("scan_result");
-	var result_register_button = document.getElementById("result_register_button");
 	var camera_button = document.getElementById("camera_button");
 	var video = document.getElementById("camera_video");
 	var scan_canvas = document.getElementById("scan_canvas");
@@ -117,17 +116,22 @@
 		var login_link = document.getElementById("admin_login_link");
 		if (message) {
 			status.textContent = message;
-		} else if (app_config.api_base_url) {
-			status.textContent = t("sc_auth_server");
+		} else if (app_config.api_base_url && !admin_session_is_demo()) {
+			status.textContent = t(admin_session_is_server() ? "sc_auth_signed_in" : "sc_alert_login_body");
 		} else {
 			status.textContent = t("sc_auth_demo");
 		}
-		if (app_config.api_base_url) {
-			login_link.href = app_config.api_base_url;
+		if (app_config.api_base_url && !admin_session_is_server()) {
+			login_link.href = login_page_url();
 			login_link.hidden = false;
 		} else {
 			login_link.hidden = true;
 		}
+	}
+
+	/* 로그인한 뒤 지금 화면으로 돌아옵니다. */
+	function login_page_url() {
+		return "admin_login.html?next=" + encodeURIComponent(admin_current_file());
 	}
 
 	/* ---------- 결과 피드백: 큰 표시, 소리, 진동 (13) ---------- */
@@ -237,31 +241,85 @@
 		}, 700);
 	}
 
-	/* 오류 결과 닫기: 카드와 처음 오신 분 등록 버튼, 같은 내용의 알림을 함께 닫습니다. */
-	function close_result() {
-		result.hidden = true;
-		result.textContent = "";
-		result_register_button.hidden = true;
-		var toast = document.querySelector(".status_line[data-status]");
-		if (toast) toast.setAttribute("data-toast_hidden", "");
-	}
-	document.addEventListener("keydown", function (event) {
-		if (event.key === "Escape" && !result.hidden && result.querySelector(".scanner_result_close")) close_result();
+	/* ---------- 기록하지 못한 스캔: 알림창 ----------
+	   HIG Alerts: 바로 알아야 하는 중요한 문제는 알림창으로 알립니다. 출석이 기록되지 않은 경우에만 쓰고,
+	   성공·중복·대기열 저장은 흐름을 끊지 않도록 결과 카드로 보여 줍니다.
+	   모양은 다른 알림창과 같은 .idle_dialog 를 씁니다. 떠 있는 동안에는 다음 QR을 처리하지 않습니다. */
+	var scan_alert = document.createElement("dialog");
+	scan_alert.className = "idle_dialog";
+	scan_alert.id = "scan_alert";
+	scan_alert.setAttribute("role", "alertdialog");
+	scan_alert.setAttribute("aria-labelledby", "scan_alert_title");
+	scan_alert.setAttribute("aria-describedby", "scan_alert_text");
+	document.body.appendChild(scan_alert);
+	scan_alert.addEventListener("close", function () {
+		last_scanned_at = Date.now(); // 닫자마자 같은 QR로 알림창이 다시 뜨지 않게 잠시 쉽니다.
 	});
 
-	function show_result(outcome, detail_text) {
+	/* actions: [{ label, run }] 먼저 권하는 동작부터. 닫기 버튼은 항상 맨 뒤에 붙습니다. */
+	function show_scan_alert(title, message, actions) {
+		if (scan_alert.open) scan_alert.close();
+		scan_alert.textContent = "";
+		var title_node = document.createElement("h2");
+		title_node.id = "scan_alert_title";
+		title_node.textContent = title;
+		var text_node = document.createElement("p");
+		text_node.id = "scan_alert_text";
+		text_node.textContent = message;
+		var row = document.createElement("div");
+		row.className = "button_row";
+		actions.concat({ label: t("sc_result_close") }).forEach(function (action, index) {
+			var button = document.createElement("button");
+			button.type = "button";
+			button.className = index === 0 ? "primary_button" : "secondary_button";
+			button.textContent = action.label;
+			button.addEventListener("click", function () {
+				scan_alert.close();
+				if (action.run) action.run();
+			});
+			row.appendChild(button);
+		});
+		scan_alert.append(title_node, text_node, row);
+		// 앞사람의 「출석이 완료되었습니다」 알림이 뒤에 남아 성공으로 오해하지 않게 숨깁니다.
+		var toast = document.querySelector(".status_line[data-status]");
+		if (toast) toast.setAttribute("data-toast_hidden", "");
+		scan_alert.showModal();
+	}
+
+	/* 처음 오신 분 등록: 이 화면에 등록 양식이 보이지 않으면 등록 화면으로 갑니다. */
+	function go_to_register() {
+		if (document.body.getAttribute("data-scanner-screen") === "register") open_register_wizard();
+		else location.href = "scanner_register.html";
+	}
+
+	/* options.actions: 알림창에 더할 버튼, options.inline: 알림창 대신 카드로(화면을 열 때 저절로 켠 카메라의 실패) */
+	function show_result(outcome, detail_text, options) {
 		var messages = {
 			ok: t("welcome_done"),
 			duplicate: t("welcome_duplicate"),
 			pending: t("sc_result_pending"),
 			not_found: t("find_error_title"),
 			queued: t("sc_result_queued"),
-			server_error: t("sc_result_server_error"),
-			error: t("sc_result_error")
+			error: t("sc_alert_title")
 		};
 		var kind = outcome.status || "error";
 		var name = outcome.visitor ? t("greeting", { name: outcome.visitor.name }) + " " : "";
 		var headline = name + (messages[kind] || kind);
+		var not_recorded = kind === "not_found" || kind === "error" || kind === "pending";
+		if (not_recorded && !(options && options.inline)) {
+			result.hidden = true;
+			var actions = (options && options.actions) || [];
+			if (kind === "not_found") {
+				actions = [{ label: t("sc_register_as_new"), run: go_to_register }];
+				detail_text = detail_text || t("sc_alert_not_found_body");
+			} else if (kind === "pending") {
+				detail_text = detail_text || t("sc_alert_pending_body");
+			}
+			show_scan_alert(headline, detail_text || "", actions);
+			play_result_sound(kind);
+			vibrate_result(kind);
+			return;
+		}
 		result.textContent = "";
 		var headline_node = document.createElement("span");
 		headline_node.textContent = headline;
@@ -272,22 +330,9 @@
 			detail_node.textContent = detail_text;
 			result.appendChild(detail_node);
 		}
-		/* 오류(찾지 못함·오류·서버 오류)는 직접 닫을 때까지 남습니다. 닫기 버튼과 Esc로 닫습니다. */
-		var is_error = kind === "not_found" || kind === "error" || kind === "server_error";
-		if (is_error) {
-			var close_button = document.createElement("button");
-			close_button.type = "button";
-			close_button.className = "secondary_button scanner_result_close";
-			close_button.textContent = t("sc_result_close");
-			close_button.addEventListener("click", close_result);
-			result.appendChild(close_button);
-		}
 		result.dataset.resultKind = kind;
-		result.setAttribute("role", kind === "not_found" || kind === "error" ? "alert" : "status");
 		result.hidden = false;
-		result_register_button.hidden = kind !== "not_found";
-		/* 오류는 결과 카드(role=alert)가 이미 읽어 주고 화면에 남으므로 같은 문구의 알림은 띄우지 않습니다. */
-		if (!is_error) set_status(headline);
+		if (kind !== "error") set_status(headline);
 		play_result_sound(kind);
 		vibrate_result(kind);
 	}
@@ -327,6 +372,7 @@
 			token: token,
 			event_id: event_id,
 			place_id: place_id || "",
+			is_demo: admin_session_is_demo(),
 			queued_at: new Date().toISOString()
 		});
 		save_queue(queue);
@@ -335,7 +381,7 @@
 
 	var is_flushing_queue = false;
 
-	function flush_queue() {
+	function flush_queue(is_manual) {
 		if (is_flushing_queue) {
 			return Promise.resolve();
 		}
@@ -344,8 +390,13 @@
 			set_status(t("sc_still_offline"));
 			return Promise.resolve();
 		}
-		var queue = load_queue();
+		/* 시연 기록과 실제 기록을 섞지 않습니다. 실제 출석은 서버에 로그인한 뒤에만 보냅니다. */
+		var queue = load_queue().filter(function (item) { return Boolean(item.is_demo) === admin_session_is_demo(); });
 		if (queue.length === 0) {
+			update_queue_status();
+			return Promise.resolve();
+		}
+		if (!is_manual && app_config.api_base_url && !admin_session_get()) {
 			update_queue_status();
 			return Promise.resolve();
 		}
@@ -355,7 +406,6 @@
 
 		function process_next(index) {
 			if (index >= queue.length) {
-				save_queue([]);
 				is_flushing_queue = false;
 				if (last_outcome) {
 					show_result(last_outcome, t("sc_queue_done", { count: done_count }));
@@ -363,13 +413,14 @@
 				return Promise.resolve();
 			}
 			var item = queue[index];
-			return check_in(item.token, item.event_id).then(function (outcome) {
+			return check_in(item.token, item.event_id, item.queued_at).then(function (outcome) {
+				// 처리한 건만 지웁니다(그 사이 새로 쌓인 건은 그대로 둡니다).
+				save_queue(load_queue().filter(function (saved) { return saved.id !== item.id; }));
 				done_count += 1;
 				last_outcome = outcome;
 				return process_next(index + 1);
 			}).catch(function (error) {
 				// 실패한 건부터는 남겨 두고 다음 연결 때 다시 시도합니다.
-				save_queue(queue.slice(index));
 				is_flushing_queue = false;
 				handle_check_in_error(error, true);
 				return Promise.resolve();
@@ -385,7 +436,7 @@
 			set_status(t("sc_queue_empty"));
 			return;
 		}
-		flush_queue();
+		flush_queue(true);
 	});
 
 	window.addEventListener("online", function () {
@@ -455,11 +506,22 @@
 		return checked ? checked.value : "visitor";
 	}
 
-	function handle_check_in_error(error, from_queue) {
+	/* retry: 시연으로 바꾼 뒤 같은 QR을 다시 처리하는 함수(대기열 처리에서는 없음) */
+	function handle_check_in_error(error, from_queue, retry) {
 		var message = error && error.message ? error.message : t("sc_unknown_error");
-		if (message.indexOf("401") !== -1 || message.indexOf("403") !== -1) {
-			update_admin_auth_status(t("sc_auth_needed_detail", { message: message }));
-			show_result({ status: "error", visitor: null }, t("sc_auth_needed"));
+		if (error && error.status === 401) {
+			// 만료된 로그인이 남아 있으면 로그인 화면이 곧바로 되돌려 보내므로 지웁니다.
+			admin_session_clear();
+			update_admin_auth_status("");
+			var actions = [{ label: t("sc_alert_login"), run: function () { location.href = login_page_url(); } }];
+			if (retry) {
+				actions.push({ label: t("sc_alert_demo"), run: function () {
+					admin_session_start_demo();
+					update_admin_auth_status("");
+					retry();
+				} });
+			}
+			show_result({ status: "error", visitor: null }, t("sc_alert_login_body"), { actions: actions });
 			return;
 		}
 		show_result({ status: "error", visitor: null }, from_queue ? t("sc_queue_failed", { message: message }) : message);
@@ -479,6 +541,10 @@
 			var detail = place_id ? t("sc_place_recorded", { place: place_id }) : "";
 			if (outcome.status === "duplicate" && outcome.first_checked_in_at) {
 				detail = (detail ? detail + " " : "") + t("sc_first_checkin", { time: new Date(outcome.first_checked_in_at).toLocaleString(document.documentElement.lang || "ko-KR") });
+			}
+			if (outcome.status === "ok" && app_config.api_base_url) {
+				var record_note = outcome.source !== "server" ? t("sc_demo_recorded") : outcome.has_event ? "" : t("sc_no_event_recorded");
+				if (record_note) detail = (detail ? detail + " " : "") + record_note;
 			}
 			/* 가족 동반 출석: 고른 가족(또는 같은 가족의 어린이 부서)을 같은 행사에 함께 처리합니다. */
 			var companions_done = [];
@@ -516,9 +582,8 @@
 			}
 			finish();
 		}).catch(function (error) {
-			var message = error && error.message ? error.message : "";
-			// 서버 주소가 있을 때 네트워크 실패면 큐에 넣고, 인증·서버 오류는 바로 알립니다.
-			if (app_config.api_base_url && message.indexOf("서버 응답 오류") === -1) {
+			// 네트워크 실패면 큐에 넣고, 로그인·서버 오류는 알림창으로 바로 알립니다.
+			if (error && error.code === "NETWORK") {
 				var queued_count = enqueue_check_in(token, event_id, place_id);
 				show_result(
 					{ status: "queued", visitor: find_by_token(token) },
@@ -526,7 +591,7 @@
 				);
 				return;
 			}
-			handle_check_in_error(error, false);
+			handle_check_in_error(error, false, function () { submit_check_in(token, event_id, place_id); });
 		});
 	}
 
@@ -717,7 +782,7 @@
 			return;
 		}
 		detect_frame().then(function (text) {
-			if (text && !is_processing) {
+			if (text && !is_processing && !scan_alert.open) {
 				var now = Date.now();
 				// 같은 QR을 계속 비추면 중복 처리하지 않도록 잠시 쉽니다.
 				if (text !== last_scanned_text || now - last_scanned_at > 4000) {
@@ -780,7 +845,7 @@
 			return;
 		}
 		if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-			show_result({ status: "error", visitor: null }, t("sc_no_inline_camera"));
+			show_result({ status: "error", visitor: null }, t("sc_no_inline_camera"), { inline: Boolean(from_auto) });
 			return;
 		}
 		/* 중요: 인식기(jsQR) 준비를 먼저 기다리면 클릭 직후의 사용자 동작이
@@ -817,7 +882,7 @@
 				: name === "NotFoundError"
 					? t("sc_camera_not_found_detail")
 					: t("sc_camera_fail_detail", { message: error && error.message ? error.message : "" }).trim();
-			show_result({ status: "error", visitor: null }, message);
+			show_result({ status: "error", visitor: null }, message, { inline: Boolean(from_auto) });
 			/* 카메라 자리는 작을 수 있어 짧은 이유만 보여 주고, 자세한 안내는 결과 칸에 둡니다. */
 			if (stage_note) {
 				stage_note.textContent = name === "NotAllowedError" || name === "SecurityError"
@@ -914,6 +979,7 @@
 	function after_scan() {
 		if (!camera_stream) return;
 		if (auto_mode_toggle.checked) {
+			if (scan_alert.open) return; // 기록하지 못한 스캔은 세지 않습니다.
 			auto_scan_count += 1;
 			update_auto_mode_status();
 			set_status(t("auto_ready", { count: auto_scan_count }));
@@ -1128,8 +1194,6 @@
 			close_register_wizard();
 		}
 	});
-
-	result_register_button.addEventListener("click", open_register_wizard);
 
 	register_next_button.addEventListener("click", function () {
 		var error_message = validate_step(current_step);

@@ -306,25 +306,22 @@ function find_by_token(token) {
 	return state.visitors.find((visitor) => visitor.qr_token === clean && !visitor.deleted_at) || null;
 }
 
-// 출석 처리: 서버 주소가 설정돼 있으면 API를 먼저 시도하고, 실패하면 오류를 알린다.
-async function check_in(token, event_id) {
-	if (app_config.api_base_url) {
-		try {
-			const headers = { "Content-Type": "application/json" };
-			// 관리자·스캐너 계정으로 로그인했으면 그 로그인으로 출석을 보냅니다.
-			const session = typeof admin_session_get === "function" ? admin_session_get() : null;
-			if (session && session.mode === "server") headers.Authorization = `Bearer ${session.token}`;
-			const response = await fetch(`${app_config.api_base_url}/api/check-ins`, {
-				method: "POST",
-				headers,
-				credentials: "include",
-				body: JSON.stringify({ qr_token: token, event_id }),
-			});
-			if (response.ok) return response.json();
-			return { status: "server_error", visitor: null, checked_in_at: new Date().toISOString() };
-		} catch {
-			return { status: "server_error", visitor: null, checked_in_at: new Date().toISOString() };
+// 출석 처리: 실제 계정으로 로그인했으면 서버에, 시연 중이면 이 기기에만 기록합니다.
+// 서버 주소가 있는데 로그인하지 않았으면 기록하지 않고 오류를 던집니다(성공으로 오해하지 않도록).
+// 서버 규칙은 server/src/routes/scanner.ts 의 POST /api/scanner/check-in 입니다.
+async function check_in(token, event_id, checked_in_at) {
+	if (app_config.api_base_url && !admin_session_is_demo()) {
+		if (!admin_session_is_server()) throw admin_api_error(401, "LOGIN_REQUIRED", "관리자 로그인이 필요합니다.");
+		const body = { qr_token: token };
+		// 시연용 행사(event_1 등)는 서버에 없으므로 보내지 않습니다.
+		const has_server_event = Boolean(event_id) && !/^event_\d+$/.test(event_id);
+		if (has_server_event) body.target = { kind: "event", event_id };
+		if (checked_in_at) body.checked_in_at = checked_in_at;
+		const outcome = await admin_api("/api/scanner/check-in", { method: "POST", body, allow_401: true });
+		if (outcome.visitor) {
+			outcome.visitor.name = (outcome.visitor.profile_data && outcome.visitor.profile_data.f_name) || "(이름 없음)";
 		}
+		return { ...outcome, source: "server", has_event: has_server_event };
 	}
 	const visitor = find_by_token(token);
 	const now = new Date();

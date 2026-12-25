@@ -18,7 +18,7 @@
 	function next_page(role) {
 		var match = /[?&]next=([A-Za-z0-9_-]+\.html)/.exec(location.search);
 		var next = match ? match[1] : "";
-		if (role === "scanner") return next && next.indexOf("field") === 0 ? next : "field.html";
+		if (role === "scanner") return /^(field|scanner)/.test(next) ? next : "field.html";
 		if (next && next !== "admin_login.html") return next;
 		return "admin.html";
 	}
