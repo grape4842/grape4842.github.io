@@ -477,6 +477,19 @@ export function crosses_midnight(schedule: Pick<ScheduleRow, "start_time" | "end
   return parse_hm(schedule.end_time) < parse_hm(schedule.start_time);
 }
 
+/** 가족이 스캔되면 자동으로 함께 출석 처리하는 어린이 부서 (화면 js/common.js의 child_departments와 같게 유지) */
+const CHILD_DEPARTMENTS = ["효동", "유치부", "유아부", "영아부"];
+
+type RepeatRule = Pick<ScheduleRow, "weekday"> & Partial<Pick<ScheduleRow, "repeat_kind" | "month_day" | "starts_on" | "ends_on">>;
+
+/** 그 날짜(한국 날짜)에 이 일정의 회차가 있는지: 매주 요일 또는 매월 날짜, 그리고 반복 기간 */
+export function schedule_runs_on(schedule: RepeatRule, day: { date_key: string; weekday: number }): boolean {
+  if (schedule.starts_on && day.date_key < schedule.starts_on) return false;
+  if (schedule.ends_on && day.date_key > schedule.ends_on) return false;
+  if (schedule.repeat_kind === "monthly") return Number(day.date_key.slice(8)) === schedule.month_day;
+  return schedule.weekday === day.weekday;
+}
+
 /**
  * 지금(now)이 이 일정의 어느 회차 시간 안에 드는지 알려 줍니다.
  * 0 = 오늘 시작한 회차, 1 = 어제 시작해 자정을 넘은 회차(예: 월 22:00~화 01:00 의 화요일 00:30),
@@ -484,16 +497,16 @@ export function crosses_midnight(schedule: Pick<ScheduleRow, "start_time" | "end
  * before_min/after_min: 시작 전·끝난 뒤 인정 여유(분).
  */
 export function schedule_occurrence_offset(
-  schedule: Pick<ScheduleRow, "weekday" | "start_time" | "end_time">,
+  schedule: RepeatRule & Pick<ScheduleRow, "start_time" | "end_time">,
   now: Date,
   before_min: number,
   after_min: number,
 ): -1 | 0 | 1 | null {
-  const { weekday, minutes } = kst_parts(now);
+  const { minutes } = kst_parts(now);
   const start = parse_hm(schedule.start_time);
   const end = parse_hm(schedule.end_time) + (crosses_midnight(schedule) ? 1440 : 0);
   for (const days_ago of [0, 1, -1] as const) {
-    if (schedule.weekday !== (weekday - days_ago + 7) % 7) continue;
+    if (!schedule_runs_on(schedule, kst_parts(new Date(now.getTime() - days_ago * day_ms)))) continue;
     const at = minutes + days_ago * 1440; // 회차 시작일 0시 기준 분
     if (at >= start - before_min && at <= end + after_min) return days_ago;
   }
@@ -532,24 +545,36 @@ export function is_schedule_open_now(schedule: ScheduleRow, now: Date): boolean 
 export const place_qr_open_before_min = 30;
 
 export function is_schedule_open_for_place_qr(
-  schedule: Pick<ScheduleRow, "weekday" | "start_time" | "end_time">,
+  schedule: RepeatRule & Pick<ScheduleRow, "start_time" | "end_time">,
   now: Date,
 ): boolean {
   return schedule_occurrence_offset(schedule, now, place_qr_open_before_min, 0) !== null;
 }
 
-/** 다음 장소 QR 출석 가능 일정(요일·시작 시각). 안내 문구용이며 없으면 null. */
-export function next_place_qr_schedule(schedules: readonly ScheduleRow[], now: Date): { weekday: number; start_time: string; name: string } | null {
-  const { weekday, minutes } = kst_parts(now);
-  let best: { gap: number; row: ScheduleRow } | null = null;
+/** 예배 시간 외 출석을 허용한 장소에서 쓸, 오늘 회차 가운데 시작 시각이 가장 가까운 일정 */
+export function nearest_schedule_today(schedules: readonly ScheduleRow[], now: Date): ScheduleRow | null {
+  const today = kst_parts(now);
+  const gap = (row: ScheduleRow) => Math.abs(parse_hm(row.start_time) - today.minutes);
+  return schedules.filter((row) => schedule_runs_on(row, today)).sort((a, b) => gap(a) - gap(b))[0] ?? null;
+}
+
+/** 다음 장소 QR 출석 가능 일정(날짜·요일·시작 시각). 안내 문구용이며 1년 안에 없으면 null. */
+export function next_place_qr_schedule(schedules: readonly ScheduleRow[], now: Date): { date: string; weekday: number; start_time: string; name: string } | null {
+  const { minutes } = kst_parts(now);
+  let best: { gap: number; row: ScheduleRow; day: { date_key: string; weekday: number } } | null = null;
   for (const row of schedules) {
     const open_at = parse_hm(row.start_time) - place_qr_open_before_min;
-    let day_gap = (row.weekday - weekday + 7) % 7;
-    if (day_gap === 0 && open_at <= minutes) day_gap = 7;
-    const gap = day_gap * 1440 + open_at - minutes;
-    if (!best || gap < best.gap) best = { gap, row };
+    for (let day_gap = 0; day_gap <= 366; day_gap++) {
+      const gap = day_gap * 1440 + open_at - minutes;
+      if (gap <= 0) continue;
+      if (best && gap >= best.gap) break;
+      const day = kst_parts(new Date(now.getTime() + day_gap * day_ms));
+      if (!schedule_runs_on(row, day)) continue;
+      best = { gap, row, day };
+      break;
+    }
   }
-  return best ? { weekday: best.row.weekday, start_time: best.row.start_time, name: best.row.name } : null;
+  return best ? { date: best.day.date_key, weekday: best.day.weekday, start_time: best.row.start_time, name: best.row.name } : null;
 }
 
 export async function perform_check_in(
@@ -650,7 +675,8 @@ export async function perform_check_in(
 
   // 가족 동반 출석 확인
   let companions: VisitorRow[] = [];
-  if (event_id && visitor_row.family_id && schedule?.companion_group) {
+  const chosen_ids = parse_json<string[]>(visitor_row.companion_ids_json, []);
+  if (event_id && visitor_row.family_id) {
     const family_rows = await env.DB.prepare(
       "SELECT * FROM visitors WHERE org_id = ? AND family_id = ? AND id != ? AND deleted_at IS NULL AND approval_status = 'approved'",
     )
@@ -658,7 +684,12 @@ export async function perform_check_in(
       .all<VisitorRow>();
     for (const member of family_rows.results) {
       const prof = parse_json<Record<string, string>>(member.profile_data_json, {});
-      if (prof.f_group === schedule.companion_group) {
+      // 본인이 고른 가족, 어린이 부서 가족, 일정에 정한 동반 부서만 함께 처리합니다.
+      if (
+        chosen_ids.includes(member.id) ||
+        CHILD_DEPARTMENTS.includes(prof.f_group ?? "") ||
+        (schedule?.companion_group && prof.f_group === schedule.companion_group)
+      ) {
         const already = await env.DB.prepare("SELECT id FROM attendance_logs WHERE visitor_id = ? AND event_id = ? LIMIT 1")
           .bind(member.id, event_id)
           .first<{ id: string }>();

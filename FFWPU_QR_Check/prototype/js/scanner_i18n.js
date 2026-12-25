@@ -4,6 +4,7 @@
 // 축복 이름·구역·부서 같은 고유 이름과 저장되는 값(미축복 등)은 번역하지 않습니다(화면 글자만 번역).
 var scanner_i18n = {
 	"ko": {
+		"sc_monthly_day": "매월 {day}일",
 		"sc_event_none": "행사를 지정하지 않음",
 		"sc_event_empty": "등록된 예배 일정이 없음",
 		"sc_approve_and_check_in": "승인하고 출석하기",
@@ -142,6 +143,7 @@ var scanner_i18n = {
 		"sc_phone_exists": "이미 등록된 전화번호입니다. 아래 버튼으로 기존 정보 출석 처리를 할 수 있습니다."
 	},
 	"en": {
+		"sc_monthly_day": "Monthly on day {day}",
 		"sc_event_none": "No event",
 		"sc_event_empty": "No service schedule yet",
 		"sc_approve_and_check_in": "Approve and check in",
@@ -280,6 +282,7 @@ var scanner_i18n = {
 		"sc_phone_exists": "This phone number is already registered. Use the button below to check in with the existing record."
 	},
 	"ja": {
+		"sc_monthly_day": "毎月{day}日",
 		"sc_event_none": "行事を指定しない",
 		"sc_event_empty": "登録された礼拝予定がありません",
 		"sc_approve_and_check_in": "承認して出席",
@@ -418,6 +421,7 @@ var scanner_i18n = {
 		"sc_phone_exists": "すでに登録済みの電話番号です。下のボタンで既存の情報で出席処理できます。"
 	},
 	"zh-TW": {
+		"sc_monthly_day": "每月 {day} 日",
 		"sc_event_none": "不指定活動",
 		"sc_event_empty": "尚未登錄禮拜行程",
 		"sc_approve_and_check_in": "核准並簽到",
@@ -556,6 +560,7 @@ var scanner_i18n = {
 		"sc_phone_exists": "此電話號碼已登記。可用下方按鈕以既有資料簽到。"
 	},
 	"zh-CN": {
+		"sc_monthly_day": "每月 {day} 日",
 		"sc_event_none": "不指定活动",
 		"sc_event_empty": "尚未登记礼拜日程",
 		"sc_approve_and_check_in": "批准并签到",
@@ -694,6 +699,7 @@ var scanner_i18n = {
 		"sc_phone_exists": "此电话号码已登记。可用下方按钮以已有信息签到。"
 	},
 	"fil": {
+		"sc_monthly_day": "Buwan-buwan, ika-{day}",
 		"sc_event_none": "Walang event",
 		"sc_event_empty": "Wala pang iskedyul ng pagsamba",
 		"sc_approve_and_check_in": "Aprubahan at i-check in",

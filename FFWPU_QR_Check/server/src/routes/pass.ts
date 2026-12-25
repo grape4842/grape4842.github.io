@@ -3,6 +3,7 @@ import {
   ensure_schedule_occurrence,
   is_schedule_open_now,
   is_schedule_open_for_place_qr,
+  nearest_schedule_today,
   next_place_qr_schedule,
   place_qr_open_before_min,
   perform_check_in,
@@ -20,6 +21,7 @@ import {
   clean_text,
   clear_rate_limit,
   create_qr_token,
+  create_short_code,
   count_rate_request,
   get_client_key,
   mask_name,
@@ -40,6 +42,21 @@ const REGISTER_RATE_POLICY = { max_attempts: 30, window_ms: 3_600_000, lock_ms: 
 const MAX_PENDING_REGISTRATIONS = 300;
 /** 본인 정보 수정 요청: 한 시간에 10번까지 */
 const CHANGE_REQUEST_RATE_POLICY = { max_attempts: 10, window_ms: 3_600_000, lock_ms: 1_800_000 };
+
+/** 본인이 만드는 옮기기·가족 코드: 한 시간에 10번까지, 10분 동안 유효 */
+const SELF_CODE_RATE_POLICY = { max_attempts: 10, window_ms: 3_600_000, lock_ms: 1_800_000 };
+const SELF_CODE_TTL_MS = 10 * 60_000;
+
+/** 기기 비밀값으로 확인한 본인의 정보 */
+async function require_own_visitor(request: Request, env: Env) {
+  const ctx = await require_visitor_device(request, env);
+  const org = await require_org(env.DB);
+  const visitor = await env.DB.prepare("SELECT * FROM visitors WHERE id = ? AND org_id = ? AND deleted_at IS NULL")
+    .bind(ctx.visitor_id, org.id)
+    .first<VisitorRow>();
+  if (!visitor) throw new ApiError(404, "VISITOR_NOT_FOUND", "패스를 찾을 수 없습니다.");
+  return { visitor, org };
+}
 
 /** 요청 본문에서 고칠 수 있는 항목만 골라 정리합니다(허용 목록 밖의 키는 버림). */
 function clean_self_changes(raw: unknown): Record<string, string> {
@@ -307,6 +324,7 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
         : Promise.resolve({ results: [] as Array<{ id: string; profile_data_json: string; family_relation: string | null }> }),
     ]);
 
+    const companion_ids = JSON.parse(visitor.companion_ids_json || "[]") as string[];
     return Response.json({
       visitor: serialize_visitor(visitor, false),
       logs: logs.results.map((l: Record<string, unknown>) => ({
@@ -324,8 +342,101 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
         id: f.id,
         name: JSON.parse(f.profile_data_json || "{}").f_name ?? "(이름 없음)",
         family_relation: f.family_relation,
+        is_companion: companion_ids.includes(f.id),
       })),
     });
+  }
+
+  /* 새 휴대폰으로 옮기기 코드: 지금 쓰는 기기에서 본인이 직접 만듭니다(10분, 한 번). */
+  if (request.method === "POST" && path === "/api/pass/me/claim-code") {
+    const { visitor, org } = await require_own_visitor(request, env);
+    await count_rate_request(env.DB, `self_code:${visitor.id}`, SELF_CODE_RATE_POLICY);
+    const code = create_short_code(8);
+    const expires_at = new Date(Date.now() + SELF_CODE_TTL_MS).toISOString();
+    await env.DB.batch([
+      env.DB.prepare("DELETE FROM pass_claims WHERE visitor_id = ? AND used_at IS NULL").bind(visitor.id),
+      env.DB.prepare("INSERT INTO pass_claims (code_hash, org_id, visitor_id, expires_at) VALUES (?, ?, ?, ?)")
+        .bind(await sha256_hex(code), org.id, visitor.id, expires_at),
+    ]);
+    await write_audit(env.DB, org.id, null, "식구 본인", "pass.claim_create", mask_name(visitor_name(visitor)), visitor.id, "새 휴대폰으로 옮기기");
+    return Response.json({ code, expires_at });
+  }
+
+  /* 가족 연결 코드 만들기: 상대가 자기 휴대폰에 입력해야 연결되므로 두 사람이 모두 동의한 것이 됩니다. */
+  if (request.method === "POST" && path === "/api/pass/me/family-code") {
+    const { visitor, org } = await require_own_visitor(request, env);
+    if (visitor.approval_status !== "approved") throw new ApiError(403, "NOT_APPROVED", "등록이 승인된 뒤에 가족을 연결할 수 있습니다.");
+    await count_rate_request(env.DB, `self_code:${visitor.id}`, SELF_CODE_RATE_POLICY);
+    const code = create_short_code(8);
+    const expires_at = new Date(Date.now() + SELF_CODE_TTL_MS).toISOString();
+    await env.DB.batch([
+      env.DB.prepare("DELETE FROM family_codes WHERE visitor_id = ?").bind(visitor.id),
+      env.DB.prepare("INSERT INTO family_codes (code_hash, org_id, visitor_id, expires_at) VALUES (?, ?, ?, ?)")
+        .bind(await sha256_hex(`family:${code}`), org.id, visitor.id, expires_at),
+    ]);
+    return Response.json({ code, expires_at });
+  }
+
+  if (path === "/api/pass/me/family") {
+    const { visitor, org } = await require_own_visitor(request, env);
+    const label = mask_name(visitor_name(visitor));
+
+    if (request.method === "POST") {
+      if (visitor.approval_status !== "approved") throw new ApiError(403, "NOT_APPROVED", "등록이 승인된 뒤에 가족을 연결할 수 있습니다.");
+      // 이미 묶인 가족까지 남의 가족에 딸려 들어가지 않게, 먼저 나온 뒤에만 새로 들어갑니다.
+      if (visitor.family_id) throw new ApiError(409, "ALREADY_IN_FAMILY", "이미 연결된 가족이 있습니다. 상대방이 이 휴대폰의 코드를 입력하거나, 먼저 가족에서 나가 주세요.");
+      const rate_key = `family:${visitor.id}`;
+      await assert_rate_limit(env.DB, rate_key, CLAIM_RATE_POLICY);
+      const code = clean_text((await read_json_body(request)).code, 12).toUpperCase().replace(/[^A-Z0-9]/g, "");
+      const code_hash = await sha256_hex(`family:${code}`);
+      const now_iso = new Date().toISOString();
+      const row = await env.DB.prepare("SELECT visitor_id FROM family_codes WHERE code_hash = ? AND org_id = ? AND used_at IS NULL AND expires_at > ?")
+        .bind(code_hash, org.id, now_iso)
+        .first<{ visitor_id: string }>();
+      const other = row
+        ? await env.DB.prepare("SELECT * FROM visitors WHERE id = ? AND org_id = ? AND deleted_at IS NULL").bind(row.visitor_id, org.id).first<VisitorRow>()
+        : null;
+      if (!other || other.id === visitor.id) {
+        await record_rate_failure(env.DB, rate_key, CLAIM_RATE_POLICY);
+        throw new ApiError(400, "INVALID_FAMILY_CODE", "맞는 가족 코드가 없거나 시간이 지났습니다. 새 코드를 받아 주세요.");
+      }
+      const family_id = other.family_id ?? crypto.randomUUID();
+      await env.DB.batch([
+        env.DB.prepare("UPDATE visitors SET family_id = ?, updated_at = ? WHERE id IN (?, ?)").bind(family_id, now_iso, visitor.id, other.id),
+        env.DB.prepare("UPDATE family_codes SET used_at = ? WHERE code_hash = ?").bind(now_iso, code_hash),
+      ]);
+      await clear_rate_limit(env.DB, rate_key);
+      await write_audit(env.DB, org.id, null, "식구 본인", "family.link", `${mask_name(visitor_name(other))} · ${label}`, visitor.id);
+      return Response.json({ ok: true, name: visitor_name(other) });
+    }
+
+    if (request.method === "PATCH") {
+      const wanted = (await read_json_body(request)).companion_ids;
+      const rows = visitor.family_id
+        ? await env.DB.prepare("SELECT id FROM visitors WHERE org_id = ? AND family_id = ? AND id != ? AND deleted_at IS NULL")
+            .bind(org.id, visitor.family_id, visitor.id)
+            .all<{ id: string }>()
+        : { results: [] };
+      const ids = rows.results.map((item) => item.id).filter((id) => Array.isArray(wanted) && wanted.includes(id));
+      await env.DB.prepare("UPDATE visitors SET companion_ids_json = ?, updated_at = ? WHERE id = ?")
+        .bind(JSON.stringify(ids), new Date().toISOString(), visitor.id)
+        .run();
+      return Response.json({ ok: true, companion_ids: ids });
+    }
+
+    if (request.method === "DELETE") {
+      if (visitor.family_id) {
+        await env.DB.batch([
+          env.DB.prepare("UPDATE visitors SET family_id = NULL, family_relation = NULL, companion_ids_json = '[]' WHERE id = ?").bind(visitor.id),
+          // 한 사람만 남으면 그 묶음도 풉니다.
+          env.DB.prepare(
+            "UPDATE visitors SET family_id = NULL, companion_ids_json = '[]' WHERE org_id = ?1 AND family_id = ?2 AND (SELECT COUNT(*) FROM visitors WHERE org_id = ?1 AND family_id = ?2) = 1",
+          ).bind(org.id, visitor.family_id),
+        ]);
+        await write_audit(env.DB, org.id, null, "식구 본인", "family.unlink", label, visitor.id);
+      }
+      return Response.json({ ok: true });
+    }
   }
 
   if (request.method === "PATCH" && path === "/api/pass/me") {
@@ -531,7 +642,9 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
     const schedules = await env.DB.prepare("SELECT * FROM event_schedules WHERE org_id = ? AND place_id = ? ORDER BY start_time ASC")
       .bind(org.id, place.id)
       .all<ScheduleRow>();
-    const open_schedule = schedules.results.find((s) => is_schedule_open_for_place_qr(s, now));
+    const open_schedule =
+      schedules.results.find((s) => is_schedule_open_for_place_qr(s, now)) ??
+      (place.allow_any_time ? nearest_schedule_today(schedules.results, now) : null);
     if (!open_schedule) {
       // 예배 시간이 아니면 출석을 남기지 않고, 다음 예배(요일·시각)만 알려 줍니다.
       return Response.json({

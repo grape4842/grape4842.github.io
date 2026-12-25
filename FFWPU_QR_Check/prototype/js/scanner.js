@@ -40,21 +40,27 @@
 	/* 서버 응답(/api/public/org)을 고르기 목록으로 바꿉니다. 매주 예배는 "schedule:<id>" 로 구분합니다. */
 	function server_event_list(data) {
 		var kst = new Date(Date.now() + 9 * 3600000);
-		var today_weekday = kst.getUTCDay();
 		var now_minutes = kst.getUTCHours() * 60 + kst.getUTCMinutes();
 		var weekday_format = new Intl.DateTimeFormat(document.documentElement.lang || "ko", { weekday: "long", timeZone: "UTC" });
 		var minutes_of = function (time) { var parts = time.split(":"); return Number(parts[0]) * 60 + Number(parts[1]); };
-		var schedules = (data.schedules || []).map(function (row) {
+		var schedules = (data.schedules || []).filter(function (row) {
+			/* 끝난 반복은 보여 주지 않습니다(자정을 넘는 마지막 회차를 위해 하루 여유). */
+			return !row.ends_on || row.ends_on >= new Date(kst.getTime() - 86400000).toISOString().slice(0, 10);
+		}).map(function (row) {
 			var start = minutes_of(row.start_time);
 			var end = minutes_of(row.end_time);
 			if (end <= start) end += 1440;
 			var is_open = [0, 1].some(function (days_ago) {
 				var at = now_minutes + days_ago * 1440;
-				return (today_weekday - days_ago + 7) % 7 === row.weekday && at >= start - row.grace_before_min && at <= end + row.grace_after_min;
+				var day = new Date(kst.getTime() - days_ago * 86400000);
+				var day_key = day.toISOString().slice(0, 10);
+				if ((row.starts_on && day_key < row.starts_on) || (row.ends_on && day_key > row.ends_on)) return false;
+				var runs = row.repeat_kind === "monthly" ? day.getUTCDate() === row.month_day : day.getUTCDay() === row.weekday;
+				return runs && at >= start - row.grace_before_min && at <= end + row.grace_after_min;
 			});
 			return {
 				id: "schedule:" + row.id, name: row.name, is_open: is_open,
-				date: weekday_format.format(new Date(Date.UTC(2024, 0, 7 + row.weekday))) + " " + row.start_time
+				date: (row.repeat_kind === "monthly" ? t("sc_monthly_day", { day: row.month_day }) : weekday_format.format(new Date(Date.UTC(2024, 0, 7 + row.weekday)))) + " " + row.start_time
 			};
 		});
 		/* 한 번만 있는 행사는 어제부터 앞으로의 것만 보여 줍니다. */
@@ -627,6 +633,12 @@
 					speak_welcome(outcome.visitor.name, outcome.visitor.attendance_count, outcome.status === "duplicate", companions_done);
 				}
 			};
+			if (outcome.source === "server") {
+				/* 실제 출석: 가족 동반은 서버가 한 번에 처리하고 이름을 알려 줍니다. */
+				companions_done = (outcome.companions || []).map(function (item) { return (item.profile_data && item.profile_data.f_name) || ""; }).filter(Boolean);
+				finish();
+				return;
+			}
 			if (outcome.status === "ok" && outcome.visitor) {
 				var local = state.visitors.find(function (v) { return v.id === outcome.visitor.id; }) || outcome.visitor;
 				var companion_ids = Array.isArray(local.family_companion_ids) ? local.family_companion_ids.slice() : [];

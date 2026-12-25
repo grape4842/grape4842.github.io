@@ -213,7 +213,7 @@
 				var next = result.next_schedule;
 				if (!next) { show(t("pc_none_scheduled", { place: place }), false); }
 				else {
-					var day = new Intl.DateTimeFormat(tts_language[current_language()] || "ko-KR", { weekday: "long" }).format(new Date(2024, 0, 7 + next.weekday));
+					var day = new Intl.DateTimeFormat(tts_language[current_language()] || "ko-KR", { month: "long", day: "numeric", weekday: "long", timeZone: "UTC" }).format(new Date(next.date + "T00:00:00Z"));
 					show(t("pc_closed", { place: place }) + " " + t("pc_next", { event: next.name, when: day + " " + next.start_time }), false);
 				}
 			} else {

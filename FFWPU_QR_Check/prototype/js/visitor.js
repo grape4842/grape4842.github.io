@@ -377,11 +377,16 @@
 		var node = document.getElementById("family_choices");
 		if (!node || !visitor) return;
 		if (get_state().source === "member") {
-			/* 실제 가족 묶기는 담당자가 합니다. 여기서는 연결된 가족을 보여 주기만 합니다. */
-			var names = get_state().family.filter(function (item) { return item.id !== visitor.id; }).map(function (item) { return item.name; });
-			node.textContent = names.length ? names.join(", ") : t("mb_family_none");
-			document.getElementById("family_save").hidden = true;
-			document.getElementById("family_status").textContent = t("mb_family_ask");
+			/* 연결된 가족만 보입니다. 전체 명단은 식구님 화면에 내려오지 않습니다. */
+			var family = get_state().family.filter(function (item) { return item.id !== visitor.id; });
+			node.innerHTML = family.length ? family.map(function (item) {
+				return '<label class="choice_item"><input type="checkbox" name="family_companion" value="' + esc_attr(item.id) + '"'
+					+ (item.is_companion ? " checked" : "") + "><span>" + esc_attr(item.name) + "</span></label>";
+			}).join("") : "<p>" + esc_attr(t("mb_family_none")) + "</p>";
+			document.getElementById("family_save").hidden = !family.length;
+			document.getElementById("family_link").hidden = false;
+			document.getElementById("family_join_form").hidden = family.length > 0;
+			document.getElementById("family_leave").hidden = !family.length;
 			return;
 		}
 		/* 동반 목록과 관리자 가족 묶기(family_id) 양쪽을 합쳐 체크 상태로 보여 줍니다. */
@@ -407,6 +412,10 @@
 		if (!visitor) return;
 		var ids = [];
 		document.querySelectorAll('input[name="family_companion"]:checked').forEach(function (node) { ids.push(node.value); });
+		if (get_state().source === "member") {
+			family_request("PATCH", { companion_ids: ids }, function () { return t("family_saved"); });
+			return;
+		}
 		var previous = Array.isArray(visitor.family_companion_ids) ? visitor.family_companion_ids.slice() : [];
 		if (visitor.family_id) {
 			get_state().visitors.forEach(function (v) {
@@ -565,10 +574,55 @@
 		try { localStorage.setItem(claim_key, JSON.stringify(claims)); } catch (error) {}
 	}
 
+	function code_time_text(expires_at) {
+		return new Date(expires_at).toLocaleTimeString(tts_language[current_language()] || "ko-KR", { hour: "2-digit", minute: "2-digit" });
+	}
+
+	/* 가족 연결(실제 정보): 한 사람이 코드를 만들고 상대가 자기 휴대폰에 입력하면 연결됩니다. */
+	function family_request(method, body, done_text) {
+		var status = document.getElementById("family_status");
+		status.textContent = t("mb_sending");
+		member_api("/api/pass/me/family", { method: method, body: body }).then(function (result) {
+			return member_refresh().catch(function () {}).then(function () { status.textContent = done_text(result); });
+		}).catch(function (error) { status.textContent = error.message; });
+	}
+	on("family_code_issue", "click", function () {
+		var status = document.getElementById("family_status");
+		status.textContent = t("mb_sending");
+		member_api("/api/pass/me/family-code", { method: "POST", body: {} }).then(function (result) {
+			document.getElementById("family_code").textContent = result.code.slice(0, 4) + "-" + result.code.slice(4);
+			status.textContent = t("claim_issued", { time: code_time_text(result.expires_at) });
+		}).catch(function (error) { status.textContent = error.message; });
+	});
+	on("family_join_form", "submit", function (event) {
+		event.preventDefault();
+		var input = document.getElementById("family_code_input");
+		if (!input.value.trim()) { input.focus(); return; }
+		family_request("POST", { code: input.value }, function (result) {
+			input.value = "";
+			return t("mb_family_joined", { name: result.name });
+		});
+	});
+	on("family_leave", "click", function () { document.getElementById("family_leave_dialog").showModal(); });
+	on("family_leave_cancel", "click", function () { document.getElementById("family_leave_dialog").close(); });
+	on("family_leave_confirm", "click", function () {
+		document.getElementById("family_leave_dialog").close();
+		family_request("DELETE", undefined, function () { return t("mb_family_left"); });
+	});
+
 	on("claim_issue","click", function () {
 		var visitor = current_visitor();
 		if (!visitor) return;
-		if (member_uses_server()) { document.getElementById("claim_status").textContent = t("mb_claim_ask"); return; }
+		if (member_uses_server()) {
+			var claim_status = document.getElementById("claim_status");
+			if (!member_link()) { claim_status.textContent = t("mb_sample_body"); return; }
+			claim_status.textContent = t("mb_sending");
+			member_api("/api/pass/me/claim-code", { method: "POST", body: {} }).then(function (result) {
+				document.getElementById("claim_code").textContent = result.code.slice(0, 4) + "-" + result.code.slice(4);
+				claim_status.textContent = t("claim_issued", { time: code_time_text(result.expires_at) });
+			}).catch(function (error) { claim_status.textContent = error.message; });
+			return;
+		}
 		var alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 		var raw = "";
 		var bytes = crypto.getRandomValues(new Uint8Array(8));

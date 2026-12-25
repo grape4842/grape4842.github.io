@@ -114,7 +114,11 @@ function init_place_poster() {
 		el("place_poster_name").hidden = !place.title;
 		el("place_poster_notice").textContent = place.notice || place_notice_default;
 		/* 이 장소에 정한 예배와 시간: 식구님이 이 시간에 찍어야 출석으로 인정됩니다. */
-		var place_events = (load_schedule().events || []).filter(function (item) { return item.place_id === place.id && item.time; });
+		var server_schedules = server_mode ? (JSON.parse(sessionStorage.getItem(admin_data_key) || "{}").schedules || []) : null;
+		var place_events = (server_schedules ? server_schedules.map(function (row) {
+			return { name: row.name + (row.repeat_kind === "monthly" ? " · 매월 " + row.month_day + "일" : ""), place_id: row.place_id, time: row.start_time, end_time: row.end_time,
+				repeat: row.repeat_kind === "monthly" ? "monthly" : "weekly", weekdays: [row.weekday] };
+		}) : load_schedule().events || []).filter(function (item) { return item.place_id === place.id && item.time; });
 		el("place_match").textContent = place_events.map(function (item) {
 			var days = item.repeat === "weekly" && item.weekdays && item.weekdays.length
 				? "매주 " + item.weekdays.slice().sort().map(function (day) { return ["일", "월", "화", "수", "목", "금", "토"][day]; }).join("·") + " "

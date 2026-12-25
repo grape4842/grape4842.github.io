@@ -135,8 +135,17 @@ var member_i18n = {
 		"mb_network_error": "서버에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요.", "mb_server_error": "서버가 요청을 처리하지 못했습니다. 잠시 뒤 다시 시도해 주세요.",
 		"mb_storage_error": "이 브라우저에 저장할 수 없어 연결하지 못했습니다. 비공개 창이 아닌 일반 창에서 열어 주세요.",
 		"mb_offline_title": "저장해 둔 정보입니다", "mb_unlinked": "이 기기의 연결이 끝났습니다. 내 정보를 다시 찾아 주세요.",
-		"mb_sending": "보내는 중입니다.", "mb_family_none": "연결된 가족이 없습니다.", "mb_family_ask": "가족 연결은 담당자에게 말씀해 주세요.",
-		"mb_claim_ask": "새 휴대폰에서 「내 정보 찾기」를 쓰거나, 담당자에게 옮기기 코드를 받아 아래에 입력해 주세요."
+		"mb_sending": "보내는 중입니다.", "mb_family_none": "연결된 가족이 없습니다.",
+		"mb_family_link": "가족 연결하기",
+		"mb_family_link_desc": "코드를 만들어 가족에게 알려 주세요. 가족이 자기 휴대폰의 이 화면에 10분 안에 입력하면 연결됩니다. 휴대폰이 없는 가족은 담당자에게 말씀해 주세요.",
+		"mb_family_code_issue": "가족 코드 만들기",
+		"mb_family_code_label": "가족에게 받은 코드",
+		"mb_family_join": "가족으로 연결",
+		"mb_family_leave": "가족에서 나가기",
+		"mb_family_leave_ask": "가족 연결을 끊을까요? 다시 연결하려면 새 코드가 필요합니다.",
+		"mb_family_joined": "{name}님과 가족으로 연결했습니다.",
+		"mb_family_left": "가족 연결을 끊었습니다.",
+		"mb_cancel": "취소"
 	},
 	"en": {
 		"mb_sample_title": "This is a sample", "mb_sample_body": "This QR cannot be used to check in. Register or find your information to get your own QR.",
@@ -146,8 +155,17 @@ var member_i18n = {
 		"mb_network_error": "Could not reach the server. Check your internet connection.", "mb_server_error": "The server could not process the request. Please try again later.",
 		"mb_storage_error": "This browser cannot save your pass. Please open a regular window, not a private one.",
 		"mb_offline_title": "Showing saved information", "mb_unlinked": "This device is no longer linked. Please find your information again.",
-		"mb_sending": "Sending.", "mb_family_none": "No family members are linked.", "mb_family_ask": "Please ask a staff member to link your family.",
-		"mb_claim_ask": "On the new phone, use Find my information, or get a transfer code from a staff member and enter it below."
+		"mb_sending": "Sending.", "mb_family_none": "No family members are linked.",
+		"mb_family_link": "Link family",
+		"mb_family_link_desc": "Create a code and share it with your family member. They have 10 minutes to enter it on this screen on their own phone. For family without a phone, please ask a staff member.",
+		"mb_family_code_issue": "Create a family code",
+		"mb_family_code_label": "Code from your family",
+		"mb_family_join": "Link as family",
+		"mb_family_leave": "Leave family",
+		"mb_family_leave_ask": "Leave this family? You will need a new code to link again.",
+		"mb_family_joined": "You are now linked with {name}.",
+		"mb_family_left": "You have left the family.",
+		"mb_cancel": "Cancel"
 	},
 	"ja": {
 		"mb_sample_title": "見本の画面です", "mb_sample_body": "このQRでは出席できません。登録するか自分の情報を探すと、ご自分のQRが表示されます。",
@@ -157,8 +175,17 @@ var member_i18n = {
 		"mb_network_error": "サーバーに接続できませんでした。インターネット接続を確認してください。", "mb_server_error": "サーバーが処理できませんでした。しばらくしてからもう一度お試しください。",
 		"mb_storage_error": "このブラウザーに保存できません。プライベートではない通常のウィンドウで開いてください。",
 		"mb_offline_title": "保存済みの情報です", "mb_unlinked": "この端末の接続が終了しました。もう一度自分の情報を探してください。",
-		"mb_sending": "送信中です。", "mb_family_none": "つながっている家族はいません。", "mb_family_ask": "家族の登録は担当者にお申し出ください。",
-		"mb_claim_ask": "新しい携帯電話で「自分の情報を探す」を使うか、担当者から移行コードを受け取って下に入力してください。"
+		"mb_sending": "送信中です。", "mb_family_none": "つながっている家族はいません。",
+		"mb_family_link": "家族をつなぐ",
+		"mb_family_link_desc": "コードを作って家族に伝えてください。家族が自分の携帯電話のこの画面で10分以内に入力するとつながります。携帯電話のない家族は担当者にお申し出ください。",
+		"mb_family_code_issue": "家族コードを作る",
+		"mb_family_code_label": "家族から受け取ったコード",
+		"mb_family_join": "家族としてつなぐ",
+		"mb_family_leave": "家族から抜ける",
+		"mb_family_leave_ask": "家族のつながりを解除しますか？もう一度つなぐには新しいコードが必要です。",
+		"mb_family_joined": "{name}さんと家族としてつながりました。",
+		"mb_family_left": "家族のつながりを解除しました。",
+		"mb_cancel": "キャンセル"
 	},
 	"zh-TW": {
 		"mb_sample_title": "這是範例畫面", "mb_sample_body": "此 QR 無法用於簽到。登錄或尋找我的資料後，會顯示您自己的 QR。",
@@ -168,8 +195,17 @@ var member_i18n = {
 		"mb_network_error": "無法連線到伺服器，請確認網路連線。", "mb_server_error": "伺服器無法處理要求，請稍後再試。",
 		"mb_storage_error": "此瀏覽器無法儲存資料。請改用一般視窗，不要使用無痕視窗。",
 		"mb_offline_title": "顯示已儲存的資料", "mb_unlinked": "此裝置的連結已結束，請重新尋找我的資料。",
-		"mb_sending": "傳送中。", "mb_family_none": "沒有已連結的家人。", "mb_family_ask": "如需連結家人，請告訴負責人。",
-		"mb_claim_ask": "請在新手機使用「尋找我的資料」，或向負責人索取轉移代碼後在下方輸入。"
+		"mb_sending": "傳送中。", "mb_family_none": "沒有已連結的家人。",
+		"mb_family_link": "連結家人",
+		"mb_family_link_desc": "建立代碼並告訴家人。家人在自己手機的此畫面於 10 分鐘內輸入即可連結。沒有手機的家人請告訴負責人。",
+		"mb_family_code_issue": "建立家人代碼",
+		"mb_family_code_label": "家人給的代碼",
+		"mb_family_join": "連結為家人",
+		"mb_family_leave": "離開家人群組",
+		"mb_family_leave_ask": "要解除家人連結嗎？再次連結需要新的代碼。",
+		"mb_family_joined": "已與{name}連結為家人。",
+		"mb_family_left": "已解除家人連結。",
+		"mb_cancel": "取消"
 	},
 	"zh-CN": {
 		"mb_sample_title": "这是示例画面", "mb_sample_body": "此 QR 不能用于签到。登记或查找我的信息后，会显示您自己的 QR。",
@@ -179,8 +215,17 @@ var member_i18n = {
 		"mb_network_error": "无法连接服务器，请检查网络连接。", "mb_server_error": "服务器无法处理请求，请稍后再试。",
 		"mb_storage_error": "此浏览器无法保存信息。请改用普通窗口，不要使用无痕窗口。",
 		"mb_offline_title": "显示已保存的信息", "mb_unlinked": "此设备的连接已结束，请重新查找我的信息。",
-		"mb_sending": "正在发送。", "mb_family_none": "没有已连接的家人。", "mb_family_ask": "如需连接家人，请告诉负责人。",
-		"mb_claim_ask": "请在新手机上使用“查找我的信息”，或向负责人索取转移代码后在下方输入。"
+		"mb_sending": "正在发送。", "mb_family_none": "没有已连接的家人。",
+		"mb_family_link": "连接家人",
+		"mb_family_link_desc": "创建代码并告诉家人。家人在自己手机的此画面于 10 分钟内输入即可连接。没有手机的家人请告诉负责人。",
+		"mb_family_code_issue": "创建家人代码",
+		"mb_family_code_label": "家人给的代码",
+		"mb_family_join": "连接为家人",
+		"mb_family_leave": "离开家人群组",
+		"mb_family_leave_ask": "要解除家人连接吗？再次连接需要新的代码。",
+		"mb_family_joined": "已与{name}连接为家人。",
+		"mb_family_left": "已解除家人连接。",
+		"mb_cancel": "取消"
 	},
 	"fil": {
 		"mb_sample_title": "Halimbawa lang ito", "mb_sample_body": "Hindi magagamit ang QR na ito sa check-in. Magrehistro o hanapin ang impormasyon mo para makuha ang sarili mong QR.",
@@ -190,8 +235,17 @@ var member_i18n = {
 		"mb_network_error": "Hindi makakonekta sa server. Suriin ang internet.", "mb_server_error": "Hindi naproseso ng server ang kahilingan. Subukan muli mamaya.",
 		"mb_storage_error": "Hindi makapag-save ang browser na ito. Buksan sa karaniwang window, hindi private.",
 		"mb_offline_title": "Naka-save na impormasyon ito", "mb_unlinked": "Hindi na nakakonekta ang device na ito. Hanapin muli ang impormasyon mo.",
-		"mb_sending": "Ipinapadala.", "mb_family_none": "Walang nakakonektang pamilya.", "mb_family_ask": "Sabihin sa staff para maikonekta ang pamilya mo.",
-		"mb_claim_ask": "Sa bagong telepono, gamitin ang Hanapin ang impormasyon ko, o humingi ng transfer code sa staff at ilagay sa ibaba."
+		"mb_sending": "Ipinapadala.", "mb_family_none": "Walang nakakonektang pamilya.",
+		"mb_family_link": "Ikonekta ang pamilya",
+		"mb_family_link_desc": "Gumawa ng code at ibigay sa kapamilya mo. Ilalagay nila ito sa screen na ito sa sarili nilang telepono sa loob ng 10 minuto. Para sa walang telepono, sabihin sa staff.",
+		"mb_family_code_issue": "Gumawa ng family code",
+		"mb_family_code_label": "Code mula sa kapamilya",
+		"mb_family_join": "Ikonekta bilang pamilya",
+		"mb_family_leave": "Umalis sa pamilya",
+		"mb_family_leave_ask": "Aalis ka ba sa pamilyang ito? Kailangan ng bagong code para kumonekta muli.",
+		"mb_family_joined": "Nakakonekta ka na kay {name}.",
+		"mb_family_left": "Umalis ka na sa pamilya.",
+		"mb_cancel": "Kanselahin"
 	}
 };
 Object.keys(member_i18n).forEach(function (language) {
