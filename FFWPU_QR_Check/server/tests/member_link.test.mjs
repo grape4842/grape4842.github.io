@@ -1,0 +1,113 @@
+// 새 휴대폰 연결 테스트: 담당자 확인 요청, Google, 카카오. 실제 SQL을 메모리 SQLite에서 돌립니다.
+// 실행: npm test (server 폴더)
+import { DatabaseSync } from "node:sqlite";
+import { readdirSync, readFileSync } from "node:fs";
+import { handle_pass } from "../.test-build/pass.mjs";
+
+const db = new DatabaseSync(":memory:");
+const folder = new URL("../migrations/", import.meta.url);
+for (const file of readdirSync(folder).sort()) db.exec(readFileSync(new URL(file, folder), "utf8"));
+const statement = (sql, args = []) => ({
+  bind: (...values) => statement(sql, values),
+  first: async () => db.prepare(sql).get(...args) ?? null,
+  all: async () => ({ results: db.prepare(sql).all(...args) }),
+  run: async () => ({ meta: { changes: Number(db.prepare(sql).run(...args).changes) } }),
+});
+const DB = { prepare: (sql) => statement(sql), batch: async (list) => { for (const item of list) await item.run(); } };
+const env = { DB, GOOGLE_CLIENT_ID: "cid", KAKAO_REST_API_KEY: "kakao_key", KAKAO_CLIENT_SECRET: "test_only", RATE_LIMIT_PEPPER: "test_only", AUDIT_CHAIN_KEY: "test_only" };
+
+// Google 공개키와 카카오 응답을 흉내 냅니다.
+const key_type = { name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" };
+const pair = await crypto.subtle.generateKey(key_type, true, ["sign", "verify"]);
+const jwk = { ...(await crypto.subtle.exportKey("jwk", pair.publicKey)), kid: "k1" };
+globalThis.fetch = async (url, options) => {
+  if (String(url).includes("googleapis")) return Response.json({ keys: [jwk] });
+  if (String(url).includes("oauth/token")) {
+    const code = options.body.get("code");
+    return code.startsWith("ok") ? Response.json({ access_token: code }) : new Response("{}", { status: 400 });
+  }
+  return Response.json({ id: Number(options.headers.Authorization.replace(/\D/g, "")) });
+};
+async function google_token(sub, aud = "cid") {
+  const part = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
+  const now = Math.floor(Date.now() / 1000);
+  const text = `${part({ alg: "RS256", kid: "k1" })}.${part({ iss: "https://accounts.google.com", aud, sub, iat: now, exp: now + 600 })}`;
+  return `${text}.${Buffer.from(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", pair.privateKey, new TextEncoder().encode(text))).toString("base64url")}`;
+}
+
+let caller = 0;
+async function call(method, path, body, secret, ip = `10.0.0.${++caller}`) {
+  const headers = { "Content-Type": "application/json", "CF-Connecting-IP": ip };
+  if (secret) headers.Authorization = `Bearer ${secret}`;
+  try {
+    const response = await handle_pass(new Request(`https://api.test${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined }), env, path);
+    return response ? { http: response.status, ...(await response.json()) } : { http: 404 };
+  } catch (error) {
+    return { http: error.status ?? 500, error: error.code ?? error.message };
+  }
+}
+let fails = 0;
+function check(name, ok, detail = "") {
+  console.log(ok ? "PASS" : "FAIL", name, ok ? "" : JSON.stringify(detail));
+  if (!ok) fails++;
+}
+
+const time = new Date().toISOString();
+const fill = (table, values) => {
+  const given = Object.keys(values);
+  db.prepare(`INSERT INTO ${table} (${given.join(",")}) VALUES (${given.map(() => "?").join(",")})`).run(...Object.values(values));
+};
+if (!db.prepare("SELECT id FROM organizations").get()) {
+  const values = { id: "org" };
+  for (const column of db.prepare("PRAGMA table_info(organizations)").all()) {
+    if (column.notnull && column.dflt_value === null && column.name !== "id") values[column.name] = /INT/.test(column.type) ? 1 : /_at$/.test(column.name) ? time : "시험";
+  }
+  fill("organizations", values);
+}
+const org_id = db.prepare("SELECT id FROM organizations").get().id;
+const add = (id, name, birth_date) => fill("visitors", { id, org_id, qr_token: `qr_${id}`, qr_token_issued_at: time, profile_data_json: JSON.stringify({ f_name: name }), birth_date, approval_status: "approved", created_at: time, updated_at: time });
+add("v1", "김하나", "1990-01-01");
+add("v2", "이두리", "1991-02-02");
+const request_link = (name, birth_date) => call("POST", "/api/pass/link-request", { name, method: "birth", birth_date, device: { device_id: `d_${name}` } });
+const status_of = (item) => call("POST", "/api/pass/link-request/status", { request_secret: item.request_secret });
+
+check("예전 찾기 주소는 없어짐", (await call("POST", "/api/pass/lookup", { name: "김하나", method: "birth", birth_date: "1990-01-01" })).http === 404);
+const found = await request_link("김하나", "1990-01-01");
+const missing = await request_link("없는분", "1990-01-01");
+check("맞는 분이 있든 없든 같은 답", found.http === 201 && String(Object.keys(found)) === String(Object.keys(missing)) && found.status === missing.status, [found, missing]);
+check("정보만 맞아서는 연결되지 않음", !found.device_secret && !found.visitor);
+check("승인 전에는 대기", (await status_of(found)).status === "pending");
+db.prepare("UPDATE link_requests SET status = 'approved' WHERE visitor_id = 'v1'").run();
+const [first, second] = await Promise.all([status_of(found), status_of(found)]);
+const linked = [first, second].filter((item) => item.device_secret);
+check("승인 뒤 동시에 확인해도 한 번만 연결", linked.length === 1, [first, second]);
+check("연결 뒤 다시 쓰면 만료", (await status_of(found)).status === "expired");
+check("틀린 요청 번호는 만료로 답함", (await status_of({ request_secret: "x" })).status === "expired");
+const late = await request_link("이두리", "1991-02-02");
+db.prepare("UPDATE link_requests SET status = 'approved', expires_at = '2020-01-01T00:00:00.000Z' WHERE visitor_id = 'v2'").run();
+check("하루가 지난 요청은 승인돼도 연결 안 됨", (await status_of(late)).status === "expired");
+const mine = linked[0].device_secret;
+
+for (const [provider, proof, other] of [
+  ["google", async () => ({ credential: await google_token("g1") }), async () => ({ credential: await google_token("g1", "other") })],
+  ["kakao", async () => ({ code: "ok77", redirect_uri: "https://x.test/find.html" }), async () => ({ code: "bad", redirect_uri: "https://x.test/find.html" })],
+]) {
+  check(`${provider}: 연결 전에는 찾을 수 없음`, (await call("POST", `/api/pass/${provider}`, await proof())).status === "not_linked");
+  check(`${provider}: 로그인 없이 계정 연결 불가`, (await call("POST", `/api/pass/me/${provider}`, await proof())).http === 401);
+  check(`${provider}: 내 휴대폰에서 계정 연결`, (await call("POST", `/api/pass/me/${provider}`, await proof(), mine)).linked === true);
+  const result = await call("POST", `/api/pass/${provider}`, { ...(await proof()), device: { device_id: `new_${provider}` } });
+  check(`${provider}: 새 휴대폰에서 찾기`, Boolean(result.device_secret) && result.visitor?.id === "v1", result);
+  check(`${provider}: 위조된 로그인 거절`, (await call("POST", `/api/pass/${provider}`, await other())).http === 401);
+  const v2_link = await request_link("이두리", "1991-02-02");
+  db.prepare("UPDATE link_requests SET status = 'approved' WHERE visitor_id = 'v2' AND status = 'pending'").run();
+  const v2 = (await status_of(v2_link)).device_secret;
+  check(`${provider}: 다른 분이 쓰는 계정은 연결 불가`, (await call("POST", `/api/pass/me/${provider}`, await proof(), v2)).http === 409);
+  check(`${provider}: 연결 끊기`, (await call("DELETE", `/api/pass/me/${provider}`, undefined, mine)).linked === false);
+  check(`${provider}: 끊은 뒤에는 찾을 수 없음`, (await call("POST", `/api/pass/${provider}`, await proof())).status === "not_linked");
+}
+let blocked = 0;
+for (let i = 0; i < 12; i++) if ((await call("POST", "/api/pass/google", { credential: "a.b.c" }, undefined, "10.9.9.9")).http === 429) blocked++;
+check("계속 틀리면 잠김", blocked >= 1, blocked);
+env.KAKAO_CLIENT_SECRET = "";
+check("비밀 값이 없으면 카카오 꺼짐", (await call("GET", "/api/pass/social")).kakao_client_id === null);
+process.exit(fails ? 1 : 0);

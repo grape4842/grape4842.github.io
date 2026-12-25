@@ -31,8 +31,11 @@ import {
   sha256_hex,
   assert_human,
 } from "../security";
+import { verify_google_id_token } from "../google";
+import { verify_kakao_code } from "../kakao";
 import { ApiError, SELF_EDITABLE_PROFILE_KEYS, type ChangeRequestRow, type Env, type PlaceRow, type ScheduleRow, type VisitorRow } from "../types";
 
+/** 보호자 확인(이름·번호 끝 4자리)의 시도 제한 */
 const LOOKUP_RATE_POLICY = { max_attempts: 5, window_ms: 300_000, lock_ms: 30_000 };
 const CLAIM_RATE_POLICY = { max_attempts: 10, window_ms: 600_000, lock_ms: 600_000 };
 const PLACE_CODE_WINDOW_MS = 120_000;
@@ -46,6 +49,33 @@ const CHANGE_REQUEST_RATE_POLICY = { max_attempts: 10, window_ms: 3_600_000, loc
 /** 본인이 만드는 옮기기·가족 코드: 한 시간에 10번까지, 10분 동안 유효 */
 const SELF_CODE_RATE_POLICY = { max_attempts: 10, window_ms: 3_600_000, lock_ms: 1_800_000 };
 const SELF_CODE_TTL_MS = 10 * 60_000;
+
+/** 담당자 확인 요청: 하루 동안 유효, 교회 전체 대기 100건까지 */
+const LINK_REQUEST_TTL_MS = 24 * 3_600_000;
+const MAX_PENDING_LINK_REQUESTS = 100;
+
+function clean_device_input(raw: unknown): Record<string, string> {
+  const input = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const keys = ["device_id", "platform", "device_model", "device_name", "os_version", "app_version"];
+  return Object.fromEntries(keys.map((key) => [key, clean_text(input[key], 128)]));
+}
+
+/** 간편 로그인: 회사마다 저장하는 칸만 다르고 규칙은 같습니다. 계정 고유번호만 저장합니다. */
+type SocialProvider = "google" | "kakao";
+const SOCIAL_COLUMNS: Record<SocialProvider, "google_sub" | "kakao_id"> = { google: "google_sub", kakao: "kakao_id" };
+const SOCIAL_LABELS: Record<SocialProvider, string> = { google: "Google", kakao: "카카오" };
+
+function social_client_id(env: Env, provider: SocialProvider): string | null {
+  if (provider === "google") return env.GOOGLE_CLIENT_ID || null;
+  return (env.KAKAO_CLIENT_SECRET && env.KAKAO_REST_API_KEY) || null;
+}
+
+async function verify_social_id(env: Env, provider: SocialProvider, body: Record<string, unknown>): Promise<string> {
+  const client_id = social_client_id(env, provider);
+  if (!client_id) throw new ApiError(404, "SOCIAL_LOGIN_OFF", `${SOCIAL_LABELS[provider]} 로그인을 쓰지 않는 교회입니다.`);
+  if (provider === "google") return (await verify_google_id_token(String(body.credential ?? ""), client_id)).sub;
+  return verify_kakao_code(env, clean_text(body.code, 1024), clean_text(body.redirect_uri, 300));
+}
 
 /** 기기 비밀값으로 확인한 본인의 정보 */
 async function require_own_visitor(request: Request, env: Env) {
@@ -210,51 +240,132 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
     );
   }
 
-  if (request.method === "POST" && path === "/api/pass/lookup") {
+  // 담당자 확인: 이름과 확인 정보로 요청만 남깁니다. 맞는 분이 있는지는 알려 주지 않습니다(명단 캐내기 방지).
+  if (request.method === "POST" && path === "/api/pass/link-request") {
     const org = await require_org(env.DB);
-    const client_key = await get_client_key(request, env);
-    const rate_key = `lookup:${client_key}`;
-    await assert_rate_limit(env.DB, rate_key, LOOKUP_RATE_POLICY);
-
+    await count_rate_request(env.DB, `link_request:${await get_client_key(request, env)}`, REGISTER_RATE_POLICY);
     const body = await read_json_body(request);
     await assert_human(request, env, body.turnstile_token, "pass_lookup");
-    const name = normalize_person_name(clean_text(body.name, 80));
+    const typed_name = clean_text(body.name, 80);
+    const name = normalize_person_name(typed_name);
     const method = body.method === "birth" ? "birth" : "phone";
     const last_four = clean_text(body.digits, 4).replace(/\D/g, "");
     const birth_date = method === "birth" ? clean_birth_date(body.birth_date) : null;
     if (!name || (method === "phone" && last_four.length !== 4) || (method === "birth" && !birth_date)) {
       throw new ApiError(400, "INVALID_LOOKUP_INPUT", "이름과 확인 정보를 정확히 입력해 주세요.");
     }
+    const now = new Date();
+    const pending = await env.DB.prepare("SELECT COUNT(*) AS cnt FROM link_requests WHERE org_id = ? AND status = 'pending' AND expires_at > ?")
+      .bind(org.id, now.toISOString())
+      .first<{ cnt: number }>();
+    if ((pending?.cnt ?? 0) >= MAX_PENDING_LINK_REQUESTS) {
+      throw new ApiError(429, "TOO_MANY_PENDING", "확인을 기다리는 요청이 많아 잠시 받을 수 없습니다. 담당자에게 말씀해 주세요.");
+    }
 
-    const rows = await env.DB.prepare("SELECT * FROM visitors WHERE org_id = ? AND deleted_at IS NULL")
-      .bind(org.id)
-      .all<VisitorRow>();
-
+    const rows = await env.DB.prepare("SELECT * FROM visitors WHERE org_id = ? AND deleted_at IS NULL").bind(org.id).all<VisitorRow>();
     const matches = rows.results.filter((row) => {
       if (normalize_person_name(visitor_name(row)) !== name) return false;
       if (method === "birth") return row.birth_date === birth_date;
       return get_last_four_digits(row.contact_phone) === last_four || get_last_four_digits(row.contact_phone_alt) === last_four;
     });
+    const request_secret = random_hex(32);
+    const confirm_code = String(crypto.getRandomValues(new Uint32Array(1))[0]! % 10_000).padStart(4, "0");
+    const expires_at = new Date(now.getTime() + LINK_REQUEST_TTL_MS).toISOString();
+    await env.DB.prepare(
+      `INSERT INTO link_requests (id, org_id, secret_hash, confirm_code, typed_name, match_kind, visitor_id, device_json, created_at, expires_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+      .bind(
+        crypto.randomUUID(),
+        org.id,
+        await sha256_hex(request_secret),
+        confirm_code,
+        typed_name,
+        matches.length === 1 ? "one" : matches.length ? "many" : "none",
+        matches.length === 1 ? matches[0]!.id : null,
+        JSON.stringify(clean_device_input(body.device)),
+        now.toISOString(),
+        expires_at,
+      )
+      .run();
+    return Response.json({ status: "pending", request_secret, confirm_code, expires_at }, { status: 201 });
+  }
 
-    if (matches.length === 0) {
-      const fail = await record_rate_failure(env.DB, rate_key, LOOKUP_RATE_POLICY);
-      return Response.json({ status: "none", attempts_left: fail.attempts_left, locked_seconds: fail.locked_seconds });
+  // 요청한 휴대폰이 결과를 확인합니다. 승인됐으면 이때 한 번만 연결합니다.
+  if (request.method === "POST" && path === "/api/pass/link-request/status") {
+    const org = await require_org(env.DB);
+    const body = await read_json_body(request);
+    const secret_hash = await sha256_hex(clean_text(body.request_secret, 128));
+    const row = await env.DB.prepare("SELECT id, visitor_id, device_json, status, expires_at FROM link_requests WHERE secret_hash = ? AND org_id = ?")
+      .bind(secret_hash, org.id)
+      .first<{ id: string; visitor_id: string | null; device_json: string; status: string; expires_at: string }>();
+    if (!row || row.status === "used" || new Date(row.expires_at).getTime() <= Date.now()) return Response.json({ status: "expired" });
+    if (row.status !== "approved" || !row.visitor_id) return Response.json({ status: row.status });
+    const visitor = await env.DB.prepare("SELECT * FROM visitors WHERE id = ? AND deleted_at IS NULL").bind(row.visitor_id).first<VisitorRow>();
+    if (!visitor) return Response.json({ status: "expired" });
+    // 동시에 두 번 확인해도 한 번만 연결되게, 먼저 사용 처리한 쪽만 진행합니다.
+    const taken = await env.DB.prepare("UPDATE link_requests SET status = 'used' WHERE id = ? AND status = 'approved'").bind(row.id).run();
+    if (!taken.meta.changes) return Response.json({ status: "expired" });
+    let device_secret: string;
+    try {
+      ({ device_secret } = await create_visitor_device_binding(env.DB, org, visitor.id, JSON.parse(row.device_json)));
+    } catch (error) {
+      await env.DB.prepare("UPDATE link_requests SET status = 'approved' WHERE id = ?").bind(row.id).run();
+      throw error;
     }
-    if (matches.length > 1) {
-      const fail = await record_rate_failure(env.DB, rate_key, LOOKUP_RATE_POLICY);
-      return Response.json({ status: "many", attempts_left: fail.attempts_left, locked_seconds: fail.locked_seconds });
-    }
+    await write_audit(env.DB, org.id, null, "패스 기기", "pass.link_use", mask_name(visitor_name(visitor)), visitor.id, "담당자 확인으로 연결");
+    return Response.json({ status: "found", device_secret, visitor: serialize_visitor(visitor, false) });
+  }
 
-    const match = matches[0]!;
-    await clear_rate_limit(env.DB, rate_key);
-    const device_input = (body.device && typeof body.device === "object" ? body.device : {}) as Record<string, unknown>;
-    const { device_secret } = await create_visitor_device_binding(env.DB, org, match.id, device_input);
+  // 간편 로그인 버튼을 띄울 공개 번호. 설정하지 않은 쪽은 null 입니다.
+  if (request.method === "GET" && path === "/api/pass/social") {
+    return Response.json({ google_client_id: social_client_id(env, "google"), kakao_client_id: social_client_id(env, "kakao") });
+  }
 
-    return Response.json({
-      status: "found",
-      device_secret,
-      visitor: serialize_visitor(match, false),
+  // 간편 로그인으로 찾기: 미리 연결해 둔 계정만 됩니다. 이메일이나 이름이 같다고 이어 주지 않습니다.
+  const social_match = /^\/api\/pass\/(me\/)?(google|kakao)$/.exec(path);
+  if (social_match && !social_match[1] && request.method === "POST") {
+    const provider = social_match[2] as SocialProvider;
+    const org = await require_org(env.DB);
+    const rate_key = `pass_social:${await get_client_key(request, env)}`;
+    await assert_rate_limit(env.DB, rate_key, CLAIM_RATE_POLICY);
+    const body = await read_json_body(request);
+    const social_id = await verify_social_id(env, provider, body).catch(async (error) => {
+      await record_rate_failure(env.DB, rate_key, CLAIM_RATE_POLICY);
+      throw error;
     });
+    const visitor = await env.DB.prepare(`SELECT * FROM visitors WHERE org_id = ? AND ${SOCIAL_COLUMNS[provider]} = ? AND deleted_at IS NULL`)
+      .bind(org.id, social_id)
+      .first<VisitorRow>();
+    if (!visitor) {
+      await record_rate_failure(env.DB, rate_key, CLAIM_RATE_POLICY);
+      return Response.json({ status: "not_linked" });
+    }
+    await clear_rate_limit(env.DB, rate_key);
+    const { device_secret } = await create_visitor_device_binding(env.DB, org, visitor.id, clean_device_input(body.device));
+    await write_audit(env.DB, org.id, null, "패스 기기", "pass.social_use", mask_name(visitor_name(visitor)), visitor.id, `${SOCIAL_LABELS[provider]} 계정으로 연결`);
+    return Response.json({ status: "found", device_secret, visitor: serialize_visitor(visitor, false) });
+  }
+
+  // 이미 연결된 휴대폰에서 내 계정을 이어 두거나 끊습니다.
+  if (social_match?.[1] && (request.method === "POST" || request.method === "DELETE")) {
+    const provider = social_match[2] as SocialProvider;
+    const column = SOCIAL_COLUMNS[provider];
+    const { visitor, org } = await require_own_visitor(request, env);
+    let social_id: string | null = null;
+    if (request.method === "POST") {
+      await count_rate_request(env.DB, `member_social:${visitor.id}`, SELF_CODE_RATE_POLICY);
+      social_id = await verify_social_id(env, provider, await read_json_body(request));
+      const taken = await env.DB.prepare(`SELECT id FROM visitors WHERE org_id = ? AND ${column} = ? AND id <> ?`)
+        .bind(org.id, social_id, visitor.id)
+        .first<{ id: string }>();
+      if (taken) throw new ApiError(409, "SOCIAL_TAKEN", `이 ${SOCIAL_LABELS[provider]} 계정은 다른 분의 패스에 연결되어 있습니다.`);
+    }
+    await env.DB.prepare(`UPDATE visitors SET ${column} = ?, updated_at = ? WHERE id = ?`)
+      .bind(social_id, new Date().toISOString(), visitor.id)
+      .run();
+    await write_audit(env.DB, org.id, null, "식구 본인", social_id ? "pass.social_link" : "pass.social_unlink", mask_name(visitor_name(visitor)), visitor.id, SOCIAL_LABELS[provider]);
+    return Response.json({ linked: Boolean(social_id) });
   }
 
   if (request.method === "POST" && path === "/api/pass/claim") {
@@ -326,6 +437,8 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
 
     const companion_ids = JSON.parse(visitor.companion_ids_json || "[]") as string[];
     return Response.json({
+      google_linked: Boolean(visitor.google_sub),
+      kakao_linked: Boolean(visitor.kakao_id),
       visitor: serialize_visitor(visitor, false),
       logs: logs.results.map((l: Record<string, unknown>) => ({
         id: l.id,

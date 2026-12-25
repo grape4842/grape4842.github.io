@@ -22,7 +22,7 @@
 		<link rel="icon" type="image/png" sizes="32x32" href="img/favicon_32.png">
 		<link rel="icon" type="image/png" sizes="192x192" href="img/favicon_192.png">
 		<link rel="apple-touch-icon" href="img/apple_touch_icon.png">
-		<title>정보 수정 요청 · QR 출석 시제품</title>
+		<title>정보 수정·연결 요청 · QR 출석 시제품</title>
 		<meta name="description" content="QR 출석 웹 시제품">
 		<meta property="og:image" content="https://grape4842.github.io/FFWPU_QR_Check/prototype/img/og_church.jpg">
 		<meta property="og:image:width" content="1200">
@@ -44,7 +44,7 @@
 		<div data-include="header"></div>
 		<main id="main" class="content_width app_main" tabindex="-1">
 			<p><a class="settings_back" href="admin.html">출석 관리</a></p>
-			<h1>정보 수정 요청</h1>
+			<h1>정보 수정·연결 요청</h1>
 			<p class="lead screen_desc">식구님이 앱에서 직접 고친 내용을 확인하고 승인하거나 거절합니다.</p>
 			<p class="status_line" role="status" data-status></p>
 
@@ -524,7 +524,14 @@
 			<section class="feature_section" id="approval_section" data-admin-group="event" aria-labelledby="approval_section_title"><h2 id="approval_section_title">출석 수정 승인 절차</h2><ul class="result_list" id="approval_list"></ul></section>
 
 			<section class="feature_section screen_only" id="change_section" data-admin-group="roster" aria-labelledby="change_section_title">
-				<h2 id="change_section_title">정보 수정 요청</h2>
+				<h2 id="change_section_title">정보 수정·연결 요청</h2>
+				<div id="link_block" hidden>
+					<h3>새 휴대폰 연결 요청</h3>
+					<p class="admin_hint">본인을 직접 만나거나 전화로 확인한 뒤, 그분 휴대폰에 보이는 확인 번호가 아래 번호와 같을 때만 승인해 주세요. 요청은 하루가 지나면 사라집니다.</p>
+					<p class="result_count" id="link_count" role="status"></p>
+					<ul class="admin_list" id="link_list"></ul>
+					<h3>정보 수정 요청</h3>
+				</div>
 				<p class="admin_hint">식구님이 앱에서 고친 소속·구역·축복은 바로 바뀌지 않고 여기서 승인해야 반영됩니다. 승인·거절은 감사 로그에 남고, 식구님 앱에 결과가 보입니다.</p>
 				<p class="result_count" id="change_count" role="status"></p>
 				<ul class="admin_list" id="change_list"></ul>

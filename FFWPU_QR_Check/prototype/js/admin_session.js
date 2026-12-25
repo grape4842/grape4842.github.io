@@ -300,12 +300,12 @@ function load_google_identity(callback, on_fail) {
 }
 
 /* Google 버튼을 못 불러왔을 때 버튼 자리에 남기는 안내 */
-function show_google_blocked_notice(container) {
+function show_google_blocked_notice(container, blocked_text) {
 	container.textContent = "";
 	var note = document.createElement("p");
 	note.className = "admin_hint google_blocked_notice";
 	note.setAttribute("role", "status");
-	note.textContent = "Google 로그인 버튼을 불러오지 못했습니다. Brave는 주소창의 사자 아이콘(Shields)에서, 삼성 인터넷은 메뉴 › 광고 차단에서 이 사이트의 차단을 꺼 주세요. 비밀번호나 패스키로도 로그인할 수 있습니다.";
+	note.textContent = blocked_text || "Google 로그인 버튼을 불러오지 못했습니다. Brave는 주소창의 사자 아이콘(Shields)에서, 삼성 인터넷은 메뉴 › 광고 차단에서 이 사이트의 차단을 꺼 주세요. 비밀번호나 패스키로도 로그인할 수 있습니다.";
 	container.appendChild(note);
 }
 
@@ -328,7 +328,7 @@ function draw_google_button(container) {
 	});
 }
 
-function render_google_button(container, client_id, on_credential) {
+function render_google_button(container, client_id, on_credential, blocked_text) {
 	load_google_identity(function () {
 		window.google.accounts.id.initialize({
 			client_id: client_id,
@@ -346,7 +346,7 @@ function render_google_button(container, client_id, on_credential) {
 			last_key = key;
 			draw_google_button(container);
 		}).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "lang"] });
-	}, function () { show_google_blocked_notice(container); });
+	}, function () { show_google_blocked_notice(container, blocked_text); });
 }
 
 // 페이지별 로그인 규칙 --------------------------------------------------

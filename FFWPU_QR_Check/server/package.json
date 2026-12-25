@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit",
     "db:migrate:local": "wrangler d1 migrations apply ffwpu-qr-check-db --local",
     "db:migrate:remote": "wrangler d1 migrations apply ffwpu-qr-check-db --remote",
-    "test": "esbuild src/google.ts --bundle --format=esm --platform=neutral --outfile=.test-build/google.mjs --log-level=warning && esbuild src/db.ts --bundle --format=esm --platform=neutral --outfile=.test-build/db.mjs --log-level=warning && esbuild src/security.ts --bundle --format=esm --platform=neutral --outfile=.test-build/security.mjs --log-level=warning && node tests/google.test.mjs && node tests/place_window.test.mjs && node tests/schedule_repeat.test.mjs && node tests/bot.test.mjs && node tests/session_minutes.test.mjs && node tests/security_hardening.test.mjs && node tests/theme_palette.test.mjs"
+    "test": "esbuild src/google.ts --bundle --format=esm --platform=neutral --outfile=.test-build/google.mjs --log-level=warning && esbuild src/db.ts --bundle --format=esm --platform=neutral --outfile=.test-build/db.mjs --log-level=warning && esbuild src/security.ts --bundle --format=esm --platform=neutral --outfile=.test-build/security.mjs --log-level=warning && esbuild src/routes/pass.ts --bundle --format=esm --platform=neutral --outfile=.test-build/pass.mjs --log-level=warning && node tests/google.test.mjs && node --no-warnings --experimental-sqlite tests/member_link.test.mjs && node tests/place_window.test.mjs && node tests/schedule_repeat.test.mjs && node tests/bot.test.mjs && node tests/session_minutes.test.mjs && node tests/security_hardening.test.mjs && node tests/theme_palette.test.mjs"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "latest",
