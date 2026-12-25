@@ -1,5 +1,5 @@
 // 새 휴대폰 연결(실제 서버를 쓸 때): Google·카카오로 찾기, 담당자 확인 요청, 내 계정 연결·끊기.
-// find.html(로그인), register.html(등록 완료), account.html(내 정보·보안)에서 씁니다. 옮기기 코드는 claim.html(js/visitor.js)입니다.
+// find.html(로그인), register.html(등록 완료), social.html(간편 로그인 연결), account.html(목록의 간편 로그인 줄)에서 씁니다. 옮기기 코드는 claim.html(js/visitor.js)입니다.
 // 이름·생년월일만으로는 연결되지 않습니다. 서버 규칙은 server/src/routes/pass.ts 입니다.
 // 카카오는 카카오 화면에 다녀오는 방식이라 돌아오는 주소를 find.html 하나로 씁니다(카카오 앱 설정에 등록).
 var link_request_key = "ffwpu_qr_check_link_request_v1";
@@ -9,6 +9,16 @@ var social_message_key = "ffwpu_qr_check_social_message";
 	if (!member_uses_server()) return;
 	var find_form = document.getElementById("find_form");
 	var social_card = document.getElementById("social_card");
+	/* 내 정보·보안 목록: 이 휴대폰에 내 정보가 연결되어 있고 서버가 켰을 때만 「간편 로그인 연결」 줄을 보여 줍니다. */
+	var link_row = document.getElementById("social_link_row");
+	if (link_row && member_link()) {
+		document.addEventListener("DOMContentLoaded", function () {
+			var again = document.getElementById("login_again");
+			again.setAttribute("data-i18n", "mb_login_again");
+			again.textContent = t("mb_login_again");
+			member_api("/api/pass/social").then(function (ids) { link_row.hidden = !ids.google_client_id && !ids.kakao_client_id; }, function () {});
+		});
+	}
 	if (!find_form && !social_card) return;
 	var status = document.getElementById(find_form ? "find_status" : "social_status");
 	var client_ids = null;
@@ -39,7 +49,7 @@ var social_message_key = "ffwpu_qr_check_social_message";
 		/* 계정 연결은 눌렀던 화면(내 정보·보안 또는 등록 완료)으로 돌아가 결과를 알립니다. */
 		var go_back = function (message) {
 			try { sessionStorage.setItem(social_message_key, message); } catch (error) {}
-			location.replace(/^register\.html/.test(trip.from) ? "register.html?done=1" : "account.html#social_card");
+			location.replace(/^register\.html/.test(trip.from) ? "register.html?done=1" : "social.html");
 		};
 		if (!trip.proof) { go_back(t("mb_social_failed")); return; }
 		status.textContent = t("mb_sending");
@@ -136,8 +146,6 @@ var social_message_key = "ffwpu_qr_check_social_message";
 			done.hidden = false;
 			document.getElementById("register_done_title").focus();
 		}
-		var again = document.getElementById("login_again");
-		if (again) { again.setAttribute("data-i18n", "mb_login_again"); again.textContent = t("mb_login_again"); }
 		document.getElementById("kakao_button").addEventListener("click", function () { start_kakao(find_form ? "find" : "link"); });
 		if (find_form) {
 			set_i18n("find_lead", "mb_find_lead");

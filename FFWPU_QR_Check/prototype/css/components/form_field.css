@@ -318,7 +318,7 @@ body .field:last-child {
 body .field label, body .field legend {
 	margin-bottom: 0.375rem;
 	font-weight: 600;
-	color: var(--apple_label_secondary);
+	color: var(--apple_label);
 }
 #stamp_dialog_body .field {
 	margin-top: 1rem;

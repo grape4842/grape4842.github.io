@@ -41,82 +41,40 @@
 		<main id="main" class="content_width app_main" tabindex="-1">
 			<p class="settings_back_row"><a class="settings_back" href="settings.html?app=member" data-i18n="settings_back">설정</a></p>
 			<h1 data-i18n="account_title">내 정보·보안</h1>
-			<p class="lead" data-i18n="account_lead">개인정보가 담긴 설정은 이 화면 한곳에서만 바꿉니다. 이름·생년월일·전화번호·소속·구역·축복은 관리자가 확인한 뒤 반영됩니다.</p>
+			<p class="lead" data-i18n="account_lead">내 정보와 로그인 방법을 이곳에서 관리합니다.</p>
 			<!-- 구성은 대형 계정 화면(Google 계정: 개인 정보 · 보안 · 데이터 및 개인 정보 보호 / Apple 계정: 개인 정보 · 로그인 및 보안 · 기기)을 따릅니다.
-			     개인정보를 다루는 항목(이름·생년월일·전화번호·소속·구역·축복·생체인증·패스 옮기기·가족·삭제 요청)은 이 화면에만 둡니다. -->
+			     개인정보를 다루는 항목(이름·생년월일·전화번호·소속·구역·축복·생체인증·패스 옮기기·가족·삭제 요청)은 이 화면에서 들어가는 하위 화면에만 둡니다.
+			     이 화면은 목록만 두고, 고치는 양식은 한 단계 안쪽(profile·bio·social.html)에 둡니다. -->
 			<section class="account_section" id="personal" aria-labelledby="account_group_personal">
 				<h2 class="settings_group_title" id="account_group_personal" data-i18n="account_group_personal">개인 정보</h2>
-				<div class="account_card">
-					<div class="field">
-						<label for="profile_name" data-i18n="label_name">이름</label>
-						<input id="profile_name" autocomplete="name" maxlength="40">
-					</div>
-					<div class="field">
-						<label for="profile_birth" data-i18n="admin_birth">생년월일</label>
-						<input type="date" id="profile_birth" autocomplete="bday">
-					</div>
-					<div class="field">
-						<label for="profile_phone" data-i18n="admin_phone">전화번호</label>
-						<input type="tel" id="profile_phone" autocomplete="tel" inputmode="tel" maxlength="24" aria-describedby="profile_phone_hint">
-						<p class="field_hint" id="profile_phone_hint"></p>
-					</div>
-					<div class="field">
-						<label for="profile_group" data-i18n="label_group">소속</label>
-						<select id="profile_group"></select>
-					</div>
-					<fieldset class="choice_fieldset" id="profile_zone_field">
-						<legend data-i18n="zone_label">구역</legend>
-						<div class="choice_list" id="profile_zone"></div>
-					</fieldset>
-					<fieldset class="choice_fieldset">
-						<legend data-i18n="blessing_status">식구 여부</legend>
-						<div class="choice_list" id="profile_blessing_choices"></div>
-					</fieldset>
-					<div class="field" id="profile_blessing_name_field" hidden>
-						<label for="profile_blessing_name" data-i18n="label_blessing">축복</label>
-						<select id="profile_blessing_name"></select>
-					</div>
-					<p class="field_hint" id="profile_request_hint" data-i18n="profile_request_hint">바꾼 내용은 관리자가 승인한 뒤에 반영됩니다.</p>
-					<div class="pass_actions">
-						<button type="button" class="btn" id="profile_save" data-i18n="profile_request" aria-describedby="profile_request_hint">수정 요청 보내기</button>
-					</div>
-					<p role="status" id="profile_status"></p>
-					<section class="change_state" id="profile_change_state" aria-labelledby="profile_change_heading" hidden>
-						<h3 id="profile_change_heading" class="change_state_title"></h3>
-						<ul class="change_state_list" id="profile_change_list"></ul>
-						<p class="change_state_meta" id="profile_change_meta"></p>
-						<button type="button" class="btn" id="profile_change_cancel" data-i18n="change_cancel" hidden>요청 취소</button>
-					</section>
-				</div>
+				<ul class="settings_list" aria-labelledby="account_group_personal">
+					<li>
+						<a class="settings_item" href="profile.html">
+							<span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20l1-4L16.5 4.5l3 3L8 19l-4 1ZM14 7l3 3"/></svg></span>
+							<span class="settings_item_text"><span class="settings_item_name" data-i18n="profile_edit_title">내 정보 수정</span></span>
+							<svg class="ios_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
+						</a>
+					</li>
+				</ul>
 			</section>
 			<section class="account_section" id="security" aria-labelledby="account_group_security">
 				<h2 class="settings_group_title" id="account_group_security" data-i18n="account_group_security">로그인·보안</h2>
-				<div class="account_card">
-					<h3 class="account_card_title" data-i18n="bio_title">생체인증</h3>
-					<p data-i18n="bio_setup_hint">휴대폰을 바꾸거나 패스가 사라졌을 때, 이 휴대폰에서는 지문만으로 다시 열 수 있어요. 지문 정보는 휴대폰 밖으로 나가지 않아요.</p>
-					<p role="status" id="bio_status"></p>
-					<div class="pass_actions">
-						<button type="button" class="btn" id="bio_register" data-i18n="bio_setup">다음부터 지문으로 찾기</button>
-						<button type="button" class="btn" id="bio_unregister" data-i18n="bio_unregister">생체인증 해제</button>
-					</div>
-				</div>
-				<!-- 실제 정보로 연결된 휴대폰에서만 보입니다(js/member_connect.js). -->
-				<div class="account_card" id="social_card" hidden>
-					<h3 class="account_card_title" data-i18n="mb_social_title">간편 로그인 연결</h3>
-					<p data-i18n="mb_social_body">미리 연결해 두면 휴대폰을 바꿔도 바로 내 QR을 찾을 수 있습니다. 교회 서버에는 계정 고유번호만 저장하고 이메일은 저장하지 않습니다.</p>
-					<p role="status" id="social_status" tabindex="-1"></p>
-					<div class="social_row" id="google_row">
-						<p><strong data-i18n="mb_google">Google</strong> · <span id="google_state"></span></p>
-						<div class="google_button_slot" id="google_slot"></div>
-						<button type="button" class="btn" id="google_unlink" aria-label="Google 연결 끊기" data-i18n="mb_unlink" data-i18n-aria="mb_unlink_google" hidden>연결 끊기</button>
-					</div>
-					<div class="social_row" id="kakao_row">
-						<p><strong data-i18n="mb_kakao">카카오</strong> · <span id="kakao_state"></span></p>
-						<div id="kakao_slot"><button type="button" class="kakao_button" id="kakao_button"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3C6.48 3 2 6.46 2 10.74c0 2.76 1.87 5.18 4.69 6.55l-.97 3.55c-.09.32.27.57.55.38l4.26-2.81c.48.05.97.08 1.47.08 5.52 0 10-3.47 10-7.75S17.52 3 12 3Z"/></svg><span data-i18n="mb_kakao_login">카카오 로그인</span></button></div>
-						<button type="button" class="btn" id="kakao_unlink" aria-label="카카오 연결 끊기" data-i18n="mb_unlink" data-i18n-aria="mb_unlink_kakao" hidden>연결 끊기</button>
-					</div>
-				</div>
 				<ul class="settings_list" aria-labelledby="account_group_security">
+					<li>
+						<a class="settings_item" href="bio.html">
+							<span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4H5a1 1 0 0 0-1 1v2M17 4h2a1 1 0 0 1 1 1v2M7 20H5a1 1 0 0 1-1-1v-2M17 20h2a1 1 0 0 0 1-1v-2M9 9v1.5M15 9v1.5M12 9v4h-1M9 15.5c1.8 1.3 4.2 1.3 6 0"/></svg></span>
+							<span class="settings_item_text"><span class="settings_item_name" data-i18n="bio_title">생체인증</span></span>
+							<svg class="ios_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
+						</a>
+					</li>
+					<!-- 간편 로그인: 실제 정보로 연결된 휴대폰에서만 보입니다(js/member_connect.js). -->
+					<li id="social_link_row" hidden>
+						<a class="settings_item" href="social.html">
+							<span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span>
+							<span class="settings_item_text"><span class="settings_item_name" data-i18n="mb_social_title">간편 로그인 연결</span></span>
+							<svg class="ios_symbol settings_chevron" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M370-190 650-480 370-770l-75 75 215 215-215 215Z"/></svg>
+						</a>
+					</li>
 					<li>
 						<a class="settings_item" href="claim.html">
 							<span class="settings_item_icon"><svg class="ios_symbol ios_line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8h13M14 5l3 3-3 3M20 16H7M10 13l-3 3 3 3"/></svg></span>
