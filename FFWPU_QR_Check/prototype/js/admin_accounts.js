@@ -9,10 +9,11 @@
 	var accounts = [];
 	var current_admin_id = "";
 	var google_configured = false;
+	var kakao_configured = false;
 	var role_options = [["owner", "소유자 (교회장님)"], ["manager", "매니저 (간사님)"], ["scanner", "스캐너 (현장 봉사자)"]];
-	var method_labels = { password: "비밀번호", passkey: "패스키", google: "Google" };
+	var method_labels = { password: "비밀번호", passkey: "패스키", google: "Google", kakao: "카카오" };
 	var demo_state = {
-		methods: ["password", "passkey", "google"],
+		methods: ["password", "passkey", "google", "kakao"],
 		accounts: [
 			{ id: "demo_owner", email: "pastor@example.org", display_name: "교회장", role: "owner", has_password: true, passkey_count: 1, google_linked: false, disabled: false, session_minutes: 60 },
 			{ id: "demo_manager", email: "office@example.org", display_name: "김간사", role: "manager", has_password: false, passkey_count: 0, google_linked: true, disabled: false, session_minutes: 120 },
@@ -57,6 +58,10 @@
 		document.querySelectorAll('input[name="login_method"]').forEach(function (box) {
 			box.checked = methods.indexOf(box.value) !== -1;
 		});
+		if (!kakao_configured && !is_demo) {
+			/* 고른 상태는 그대로 두어, 카카오 키를 넣으면 바로 켜지게 합니다. */
+			document.getElementById("kakao_method_hint").textContent = "서버에 카카오 키를 넣으면 로그인 화면에 버튼이 나옵니다.";
+		}
 		var google_box = document.getElementById("method_google");
 		if (!google_configured && !is_demo) {
 			google_box.disabled = true;
@@ -92,6 +97,7 @@
 		if (account.has_password) parts.push("비밀번호");
 		if (account.passkey_count) parts.push("패스키 " + account.passkey_count + "개");
 		if (account.google_linked) parts.push("Google");
+		if (account.kakao_linked) parts.push("카카오");
 		return parts.length ? parts.join(" · ") : "아직 로그인 방법 없음 (일회용 코드 대기)";
 	}
 
@@ -206,6 +212,7 @@
 			account.has_password = false;
 			account.passkey_count = 0;
 			account.google_linked = false;
+			account.kakao_linked = false;
 			show_invite(account, { code: "DEMO7K2QXP", expires_at: new Date(Date.now() + 72 * 3600000).toISOString() });
 			render_accounts();
 			return;
@@ -277,6 +284,7 @@
 		}
 		Promise.all([admin_api("/api/admin/login-methods"), admin_api("/api/admin/accounts")]).then(function (results) {
 			google_configured = results[0].google_configured;
+			kakao_configured = results[0].kakao_configured;
 			render_methods(results[0].methods);
 			accounts = results[1].accounts;
 			current_admin_id = results[1].current_admin_id;

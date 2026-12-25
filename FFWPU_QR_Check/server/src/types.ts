@@ -30,7 +30,7 @@ export interface Env {
   WRITE_RATE_LIMITER?: RateLimit;
 }
 
-export type LoginMethod = "password" | "passkey" | "google";
+export type LoginMethod = "password" | "passkey" | "google" | "kakao";
 /** 식구님이 앱에서 스스로 고칠 수 있는 항목(관리자 승인 후 반영). 이름·연락처·생일은 본인 확인이 필요해 제외합니다. */
 export const SELF_EDITABLE_PROFILE_KEYS: ReadonlyArray<string> = ["f_name", "f_group", "f_zone", "f_blessing"];
 
@@ -47,7 +47,7 @@ export interface ChangeRequestRow {
   created_at: string;
 }
 
-export const LOGIN_METHODS: ReadonlyArray<LoginMethod> = ["password", "passkey", "google"];
+export const LOGIN_METHODS: ReadonlyArray<LoginMethod> = ["password", "passkey", "google", "kakao"];
 
 export interface AdminUserRow {
   id: string;
@@ -58,6 +58,7 @@ export interface AdminUserRow {
   password_salt: string;
   password_hash: string;
   google_sub: string | null;
+  kakao_id: string | null;
   disabled_at: string | null;
   must_change_password: number;
   /** 사용하지 않을 때 자동 로그아웃까지 시간(분), 30분 단위 30~300 */

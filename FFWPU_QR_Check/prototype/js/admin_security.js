@@ -1,5 +1,5 @@
 // 내 로그인 방법 (admin_security.html)
-// 비밀번호 설정·변경, 패스키 등록·삭제, Google 연결·해제.
+// 비밀번호 설정·변경, 패스키 등록·삭제, Google·카카오 연결·해제.
 // 시연 모드에서는 서버에 보내지 않고 화면에서만 흉내 냅니다.
 (function () {
 	var session = admin_session_get();
@@ -10,11 +10,13 @@
 	var info = null;
 	var demo_info = {
 		admin: { email: "owner@example.org", display_name: "시연 관리자", role: "owner" },
-		methods: ["password", "passkey", "google"],
+		methods: ["password", "passkey", "google", "kakao"],
 		google_client_id: null,
+		kakao_client_id: null,
 		has_password: true,
 		must_change_password: false,
 		google_linked: false,
+		kakao_linked: false,
 		session_minutes: admin_session_limit_minutes(session),
 		passkeys: []
 	};
@@ -37,7 +39,7 @@
 	}
 
 	function has_any_method() {
-		return info.has_password || info.passkeys.length > 0 || info.google_linked;
+		return info.has_password || info.passkeys.length > 0 || info.google_linked || info.kakao_linked;
 	}
 
 	function render() {
@@ -98,6 +100,17 @@
 				document.getElementById("passkey_label").disabled = true;
 				add_button.textContent = "패스키 미지원 브라우저"; // 버튼 글자가 두 줄로 꺾이지 않게 짧게 씁니다
 			}
+		}
+
+		// 카카오
+		var kakao_on = info.methods.indexOf("kakao") !== -1;
+		document.getElementById("kakao_section").hidden = !kakao_on;
+		if (kakao_on) {
+			document.getElementById("kakao_state").textContent = info.kakao_linked
+				? "카카오 계정이 연결되어 있습니다. 카카오 로그인 버튼으로 들어올 수 있습니다."
+				: "연결하면 이 카카오 계정으로 로그인합니다. 관리자는 식구 명단을 볼 수 있으니 카카오 계정에 2단계 인증을 켜 두세요.";
+			document.getElementById("kakao_link_slot").hidden = info.kakao_linked;
+			document.getElementById("kakao_unlink_row").hidden = !info.kakao_linked;
 		}
 
 		// Google
@@ -248,6 +261,28 @@
 			reload();
 		}, function (error) { set_status(error.message, "error"); });
 	}
+
+	document.getElementById("kakao_link_button").addEventListener("click", function () {
+		if (is_demo) { info.kakao_linked = true; set_status("카카오 계정을 연결했습니다. (시연)"); render(); return; }
+		if (!kakao_start(info.kakao_client_id, "admin_login.html", "admin_link")) set_status("이 브라우저에서는 카카오 로그인을 쓸 수 없습니다.", "error");
+	});
+
+	document.getElementById("kakao_unlink_button").addEventListener("click", function () {
+		if (!window.confirm("카카오 연결을 끊을까요? 그 카카오 계정으로는 로그인할 수 없게 됩니다.")) return;
+		var done = function () {
+			set_status("카카오 연결을 끊었습니다.");
+			if (is_demo) { info.kakao_linked = false; render(); } else reload();
+		};
+		if (is_demo) { done(); return; }
+		admin_api("/api/admin/me/kakao", { method: "DELETE" }).then(done, function (error) { set_status(error.message, "error"); });
+	});
+
+	/* 카카오에 다녀온 결과(js/admin_login.js가 남김) */
+	try {
+		var kakao_result = JSON.parse(sessionStorage.getItem("ffwpu_qr_check_kakao_result") || "null");
+		sessionStorage.removeItem("ffwpu_qr_check_kakao_result");
+		if (kakao_result && !is_demo) set_status(kakao_result.text, kakao_result.kind || undefined);
+	} catch (error) {}
 
 	document.getElementById("google_unlink_button").addEventListener("click", function () {
 		if (!window.confirm("Google 연결을 끊을까요? 그 Google 계정으로는 로그인할 수 없게 됩니다.")) return;

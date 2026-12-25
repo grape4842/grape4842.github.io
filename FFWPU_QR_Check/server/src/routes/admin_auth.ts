@@ -23,6 +23,7 @@ import {
   write_audit,
 } from "../db";
 import { verify_google_id_token } from "../google";
+import { kakao_client_id, verify_kakao_code } from "../kakao";
 import {
   assert_rate_limit,
   count_rate_request,
@@ -75,6 +76,19 @@ export function parse_login_methods(org: OrgRow): LoginMethod[] {
 
 function google_ready(env: Env, methods: LoginMethod[]): boolean {
   return methods.includes("google") && Boolean(env.GOOGLE_CLIENT_ID);
+}
+
+function kakao_ready(env: Env, methods: LoginMethod[]): boolean {
+  return methods.includes("kakao") && Boolean(kakao_client_id(env));
+}
+
+/** 켜져 있고 서버 설정까지 끝난 방식만 화면에 알려 줍니다. */
+function shown_methods(env: Env, methods: LoginMethod[]) {
+  return {
+    methods: methods.filter((m) => (m !== "google" || google_ready(env, methods)) && (m !== "kakao" || kakao_ready(env, methods))),
+    google_client_id: google_ready(env, methods) ? env.GOOGLE_CLIENT_ID : null,
+    kakao_client_id: kakao_ready(env, methods) ? kakao_client_id(env) : null,
+  };
 }
 
 /** 웹 클라이언트 ID와 네이티브 앱 클라이언트 ID 모두 ID 토큰의 받는 쪽(aud)으로 인정합니다. */
@@ -148,6 +162,7 @@ async function usable_methods(db: D1Database, user: AdminUserRow, methods: Login
   if (methods.includes("password") && user.password_hash) out.push("password");
   if (methods.includes("passkey") && (await passkey_count(db, user.id)) > 0) out.push("passkey");
   if (google_ready(env, methods) && user.google_sub) out.push("google");
+  if (kakao_ready(env, methods) && user.kakao_id) out.push("kakao");
   return out;
 }
 
@@ -209,6 +224,7 @@ function serialize_account(row: AdminUserRow & { passkeys: number }) {
     has_password: Boolean(row.password_hash),
     passkey_count: row.passkeys,
     google_linked: Boolean(row.google_sub),
+    kakao_linked: Boolean(row.kakao_id),
     disabled: Boolean(row.disabled_at),
     must_change_password: Boolean(row.must_change_password),
     session_minutes: effective_session_minutes(row.session_minutes),
@@ -233,8 +249,7 @@ export async function handle_login_routes(request: Request, env: Env, path: stri
     const org = await require_org(env.DB);
     const methods = parse_login_methods(org);
     return Response.json({
-      methods: methods.filter((m) => m !== "google" || google_ready(env, methods)),
-      google_client_id: google_ready(env, methods) ? env.GOOGLE_CLIENT_ID : null,
+      ...shown_methods(env, methods),
       google_configured: Boolean(env.GOOGLE_CLIENT_ID),
       idle_minutes: ADMIN_SESSION_MINUTES_DEFAULT,
     });
@@ -327,6 +342,26 @@ export async function handle_login_routes(request: Request, env: Env, path: stri
     return session_response(env.DB, user);
   }
 
+  // 카카오: 본인이 먼저 로그인해 연결해 둔 계정만 들어옵니다. 이메일로 자동 연결하지 않습니다.
+  if (request.method === "POST" && path === "/api/auth/kakao") {
+    const org = await require_org(env.DB);
+    if (!kakao_ready(env, parse_login_methods(org))) assert_method([], "kakao");
+    const rate_key = `kakao:${await get_client_key(request, env)}`;
+    await assert_rate_limit(env.DB, rate_key, AUTH_RATE_POLICY);
+    const body = await read_json_body(request);
+    const kakao_id = await verify_kakao_code(env, clean_text(body.code, 1024), clean_text(body.redirect_uri, 300)).catch(async (err) => {
+      await record_rate_failure(env.DB, rate_key, AUTH_RATE_POLICY);
+      throw err;
+    });
+    const user = await env.DB.prepare("SELECT * FROM admin_users WHERE kakao_id = ? LIMIT 1").bind(kakao_id).first<AdminUserRow>();
+    if (!user || user.disabled_at) {
+      await record_rate_failure(env.DB, rate_key, AUTH_RATE_POLICY);
+      throw new ApiError(403, "KAKAO_NOT_LINKED", "이 카카오 계정은 관리자 계정에 연결되어 있지 않습니다. 다른 방법으로 로그인한 뒤 「내 로그인 방법」에서 연결해 주세요.");
+    }
+    await clear_rate_limit(env.DB, rate_key);
+    return session_response(env.DB, user);
+  }
+
   if (request.method === "POST" && path === "/api/auth/google") {
     const org = await require_org(env.DB);
     const methods = parse_login_methods(org);
@@ -414,11 +449,11 @@ async function handle_me(request: Request, env: Env, path: string): Promise<Resp
       .all<{ id: string; label: string; created_at: string; last_used_at: string | null }>();
     return Response.json({
       admin: { id: user.id, email: user.email, display_name: user.display_name, role: user.role },
-      methods: methods.filter((m) => m !== "google" || google_ready(env, methods)),
-      google_client_id: google_ready(env, methods) ? env.GOOGLE_CLIENT_ID : null,
+      ...shown_methods(env, methods),
       has_password: Boolean(user.password_hash),
       must_change_password: Boolean(user.must_change_password),
       google_linked: Boolean(user.google_sub),
+      kakao_linked: Boolean(user.kakao_id),
       session_minutes: effective_session_minutes(user.session_minutes),
       passkeys: passkeys.results.map((p) => ({ ...p, id_hint: p.id.slice(-6) })),
     });
@@ -541,6 +576,23 @@ async function handle_me(request: Request, env: Env, path: string): Promise<Resp
     return Response.json({ ok: true });
   }
 
+  if (request.method === "POST" && path === "/api/admin/me/kakao") {
+    if (!kakao_ready(env, methods)) assert_method([], "kakao");
+    const body = await read_json_body(request);
+    const kakao_id = await verify_kakao_code(env, clean_text(body.code, 1024), clean_text(body.redirect_uri, 300));
+    const taken = await env.DB.prepare("SELECT id FROM admin_users WHERE kakao_id = ? AND id <> ?").bind(kakao_id, user.id).first<{ id: string }>();
+    if (taken) throw new ApiError(409, "KAKAO_TAKEN", "이 카카오 계정은 다른 관리자 계정에 연결되어 있습니다.");
+    await env.DB.prepare("UPDATE admin_users SET kakao_id = ?, updated_at = ? WHERE id = ?").bind(kakao_id, new Date().toISOString(), user.id).run();
+    await write_audit(env.DB, org.id, user.id, user.display_name, "admin.kakao_link", user.display_name, user.id);
+    return Response.json({ ok: true });
+  }
+
+  if (request.method === "DELETE" && path === "/api/admin/me/kakao") {
+    await env.DB.prepare("UPDATE admin_users SET kakao_id = NULL, updated_at = ? WHERE id = ?").bind(new Date().toISOString(), user.id).run();
+    await write_audit(env.DB, org.id, user.id, user.display_name, "admin.kakao_unlink", user.display_name, user.id);
+    return Response.json({ ok: true });
+  }
+
   if (request.method === "POST" && path === "/api/admin/me/google") {
     if (!google_ready(env, methods)) assert_method([], "google");
     const body = await read_json_body(request);
@@ -573,7 +625,7 @@ async function handle_owner(request: Request, env: Env, path: string): Promise<R
   const methods = parse_login_methods(org);
 
   if (request.method === "GET" && path === "/api/admin/login-methods") {
-    return Response.json({ methods, google_configured: Boolean(env.GOOGLE_CLIENT_ID) });
+    return Response.json({ methods, google_configured: Boolean(env.GOOGLE_CLIENT_ID), kakao_configured: Boolean(kakao_client_id(env)) });
   }
 
   if (request.method === "PATCH" && path === "/api/admin/login-methods") {
@@ -593,7 +645,7 @@ async function handle_owner(request: Request, env: Env, path: string): Promise<R
       .bind(JSON.stringify(wanted), new Date().toISOString(), org.id)
       .run();
     await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, "org.login_methods", org.name, org.id, wanted.join(","));
-    return Response.json({ methods: wanted, google_configured: Boolean(env.GOOGLE_CLIENT_ID) });
+    return Response.json({ methods: wanted, google_configured: Boolean(env.GOOGLE_CLIENT_ID), kakao_configured: Boolean(kakao_client_id(env)) });
   }
 
   if (request.method === "GET" && path === "/api/admin/accounts") {
@@ -670,11 +722,11 @@ async function handle_owner(request: Request, env: Env, path: string): Promise<R
 
   if (request.method === "POST" && match[2] === "reset-login") {
     if (is_self) throw new ApiError(400, "SELF_CHANGE", "내 로그인은 「내 로그인 방법」에서 바꿔 주세요.");
-    // 인수인계·기기 분실: 비밀번호·패스키·Google 연결을 모두 지우고 새 일회용 코드를 줍니다.
+    // 인수인계·기기 분실: 비밀번호·패스키·Google·카카오 연결을 모두 지우고 새 일회용 코드를 줍니다.
     const now = new Date().toISOString();
     await env.DB.batch([
       env.DB.prepare(
-        "UPDATE admin_users SET password_salt = '', password_hash = '', google_sub = NULL, must_change_password = 0, updated_at = ? WHERE id = ?",
+        "UPDATE admin_users SET password_salt = '', password_hash = '', google_sub = NULL, kakao_id = NULL, must_change_password = 0, updated_at = ? WHERE id = ?",
       ).bind(now, target.id),
       env.DB.prepare("DELETE FROM admin_passkeys WHERE admin_id = ?").bind(target.id),
       env.DB.prepare("DELETE FROM admin_sessions WHERE admin_id = ?").bind(target.id),

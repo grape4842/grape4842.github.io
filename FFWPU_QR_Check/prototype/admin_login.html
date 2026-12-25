@@ -38,7 +38,7 @@
 		<div data-include="header"></div>
 		<main id="main" class="content_width app_main" tabindex="-1">
 			<h1>관리자 로그인</h1>
-			<p class="lead">교회장님·간사님·현장 봉사자용 화면입니다. 식구님은 로그인하지 않아도 됩니다.</p>
+			<p class="lead">교회장님·간사님·현장 봉사자용 화면입니다. 식구님은 <a href="find.html">식구님 로그인</a>으로 가 주세요.</p>
 			<p class="status_line" role="status" id="login_status" data-status></p>
 
 			<section class="admin_card login_card" aria-labelledby="login_methods_title" id="login_methods">
@@ -48,6 +48,12 @@
 				<div class="login_method" id="login_google" hidden>
 					<h3>Google 계정</h3>
 					<div class="google_button_slot" id="google_button_slot"></div>
+				</div>
+
+				<div class="login_method" id="login_kakao" hidden>
+					<h3>카카오 계정</h3>
+					<p class="admin_hint">먼저 다른 방법으로 로그인해 「내 로그인 방법」에서 연결해 두어야 합니다.</p>
+					<button type="button" class="kakao_button" id="kakao_login_button"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3C6.48 3 2 6.46 2 10.74c0 2.76 1.87 5.18 4.69 6.55l-.97 3.55c-.09.32.27.57.55.38l4.26-2.81c.48.05.97.08 1.47.08 5.52 0 10-3.47 10-7.75S17.52 3 12 3Z"/></svg><span data-i18n="mb_kakao_login">카카오 로그인</span></button>
 				</div>
 
 				<div class="login_method" id="login_passkey" hidden>

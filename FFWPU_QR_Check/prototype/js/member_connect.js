@@ -1,9 +1,8 @@
 // 새 휴대폰 연결(실제 서버를 쓸 때): Google·카카오로 찾기, 담당자 확인 요청, 내 계정 연결·끊기.
-// find.html(찾기)과 account.html(내 정보·보안)에서 씁니다. 옮기기 코드는 claim.html(js/visitor.js)입니다.
+// find.html(로그인), register.html(등록 완료), account.html(내 정보·보안)에서 씁니다. 옮기기 코드는 claim.html(js/visitor.js)입니다.
 // 이름·생년월일만으로는 연결되지 않습니다. 서버 규칙은 server/src/routes/pass.ts 입니다.
 // 카카오는 카카오 화면에 다녀오는 방식이라 돌아오는 주소를 find.html 하나로 씁니다(카카오 앱 설정에 등록).
 var link_request_key = "ffwpu_qr_check_link_request_v1";
-var kakao_trip_key = "ffwpu_qr_check_kakao_trip";
 var social_message_key = "ffwpu_qr_check_social_message";
 
 (function () {
@@ -26,41 +25,27 @@ var social_message_key = "ffwpu_qr_check_social_message";
 		node.textContent = t(key);
 	}
 
-	/* ---------- 카카오 ---------- */
-	function kakao_redirect_uri() { return new URL("find.html", location.href.split(/[?#]/)[0]).href; }
+	/* ---------- 카카오 (왕복은 js/admin_session.js) ---------- */
 	function start_kakao(mode) {
-		var state = Array.from(crypto.getRandomValues(new Uint8Array(16)), function (byte) { return byte.toString(16).padStart(2, "0"); }).join("");
-		try { sessionStorage.setItem(kakao_trip_key, JSON.stringify({ state: state, mode: mode })); } catch (error) { status.textContent = t("mb_storage_error"); return; }
-		location.href = "https://kauth.kakao.com/oauth/authorize?" + new URLSearchParams({
-			response_type: "code", client_id: client_ids.kakao_client_id, redirect_uri: kakao_redirect_uri(), state: state
-		}).toString();
+		if (!kakao_start(client_ids.kakao_client_id, "find.html", mode)) status.textContent = t("mb_storage_error");
 	}
 	function finish_kakao() {
-		var params = new URLSearchParams(location.search);
-		if (!params.has("state") || !(params.has("code") || params.has("error"))) return;
-		var trip = null;
-		try {
-			trip = JSON.parse(sessionStorage.getItem(kakao_trip_key) || "null");
-			sessionStorage.removeItem(kakao_trip_key);
-		} catch (error) {}
-		history.replaceState(null, "", location.pathname); /* 한 번 쓰는 코드를 주소에 남기지 않습니다. */
-		/* 내가 시작한 로그인이 아니면(state가 다르면) 받지 않습니다. */
-		if (!trip || trip.state !== params.get("state")) { status.textContent = t("mb_social_failed"); return; }
-		var is_link = trip.mode === "link";
-		var back_to_account = function (message) {
-			try { sessionStorage.setItem(social_message_key, message); } catch (error) {}
-			location.replace("account.html#social_card");
-		};
-		if (params.has("error")) {
-			if (is_link) back_to_account(t("mb_social_failed")); else status.textContent = t("mb_social_failed");
+		var trip = kakao_take_return();
+		if (!trip) return;
+		if (trip.mode !== "link") {
+			if (trip.proof) find_with("kakao", trip.proof); else status.textContent = t("mb_social_failed");
 			return;
 		}
-		var proof = { code: params.get("code"), redirect_uri: kakao_redirect_uri() };
-		if (!is_link) { find_with("kakao", proof); return; }
+		/* 계정 연결은 눌렀던 화면(내 정보·보안 또는 등록 완료)으로 돌아가 결과를 알립니다. */
+		var go_back = function (message) {
+			try { sessionStorage.setItem(social_message_key, message); } catch (error) {}
+			location.replace(/^register\.html/.test(trip.from) ? "register.html?done=1" : "account.html#social_card");
+		};
+		if (!trip.proof) { go_back(t("mb_social_failed")); return; }
 		status.textContent = t("mb_sending");
-		member_api("/api/pass/me/kakao", { method: "POST", body: proof }).then(function () {
-			back_to_account(t("mb_social_linked", { name: t("mb_kakao") }));
-		}, function (error) { back_to_account(error.message); });
+		member_api("/api/pass/me/kakao", { method: "POST", body: trip.proof }).then(function () {
+			go_back(t("mb_social_linked", { name: t("mb_kakao") }));
+		}, function (error) { go_back(error.message); });
 	}
 
 	/* ---------- 찾기 ---------- */
@@ -143,6 +128,16 @@ var social_message_key = "ffwpu_qr_check_social_message";
 
 	document.addEventListener("DOMContentLoaded", function () {
 		if (social_card && !member_link()) return;
+		var done = document.getElementById("register_done");
+		if (done) {
+			/* 등록 화면: 방금 등록을 마쳤을 때만(?done=1) 양식 대신 완료 안내를 보여 줍니다. */
+			if (!/[?&]done=1/.test(location.search)) return;
+			document.querySelectorAll("[data-register-form]").forEach(function (node) { node.hidden = true; });
+			done.hidden = false;
+			document.getElementById("register_done_title").focus();
+		}
+		var again = document.getElementById("login_again");
+		if (again) { again.setAttribute("data-i18n", "mb_login_again"); again.textContent = t("mb_login_again"); }
 		document.getElementById("kakao_button").addEventListener("click", function () { start_kakao(find_form ? "find" : "link"); });
 		if (find_form) {
 			set_i18n("find_lead", "mb_find_lead");

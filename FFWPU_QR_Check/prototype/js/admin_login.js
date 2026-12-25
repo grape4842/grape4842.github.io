@@ -1,5 +1,5 @@
 // 관리자 로그인 화면 (admin_login.html)
-// 교회가 켜 둔 로그인 방식만 보여 줍니다: Google / 패스키 / 이메일·비밀번호.
+// 교회가 켜 둔 로그인 방식만 보여 줍니다: Google / 카카오 / 패스키 / 이메일·비밀번호.
 // 서버 쪽 처리: server/src/routes/admin_auth.ts
 (function () {
 	var status_node = document.getElementById("login_status");
@@ -49,11 +49,38 @@
 	var reason = /[?&]reason=([a-z]+)/.exec(location.search);
 	if (reason && reason_messages[reason[1]]) set_status(reason_messages[reason[1]], "error");
 
-	// 이미 로그인한 탭이면 바로 보냅니다.
 	var current = admin_session_get();
+
+	// 카카오에서 돌아온 경우: 로그인하거나, 「내 로그인 방법」에서 시작한 계정 연결을 마칩니다.
+	var kakao_trip = kakao_take_return();
+	if (kakao_trip && kakao_trip.mode === "admin_link" && current && current.mode === "server") {
+		var back_to_security = function (text, kind) {
+			try { sessionStorage.setItem("ffwpu_qr_check_kakao_result", JSON.stringify({ text: text, kind: kind })); } catch (error) {}
+			location.replace(/^admin_security\.html(\?setup=1)?$/.test(kakao_trip.from) ? kakao_trip.from : "admin_security.html");
+		};
+		if (!kakao_trip.proof) { back_to_security("카카오 연결을 마치지 못했습니다. 다시 시도해 주세요.", "error"); return; }
+		set_status("카카오 계정을 연결하는 중입니다…");
+		admin_api("/api/admin/me/kakao", { method: "POST", body: kakao_trip.proof }).then(function () {
+			back_to_security("카카오 계정을 연결했습니다.", "");
+		}, function (error) { back_to_security(error.message, "error"); });
+		return;
+	}
+
+	// 이미 로그인한 탭이면 바로 보냅니다.
 	if (current && current.mode === "server" && !reason) {
 		location.replace(next_page(current.admin.role));
 		return;
+	}
+
+	if (kakao_trip && kakao_trip.mode === "admin_login" && kakao_trip.proof) {
+		set_status("카카오 계정을 확인하는 중입니다…");
+		admin_api("/api/auth/kakao", { method: "POST", body: kakao_trip.proof }).then(function (result) {
+			/* 로그인 전에 가려던 화면(next)을 되살립니다. */
+			history.replaceState(null, "", /^admin_login\.html\?/.test(kakao_trip.from) ? kakao_trip.from : "admin_login.html");
+			after_login(result);
+		}, fail);
+	} else if (kakao_trip) {
+		set_status("카카오 로그인을 마치지 못했습니다. 다시 시도해 주세요.", "error");
 	}
 
 	document.getElementById("demo_login_button").addEventListener("click", function () {
@@ -129,6 +156,12 @@
 				note.textContent = "이 브라우저는 패스키를 지원하지 않습니다. 다른 방법으로 로그인해 주세요.";
 				box.appendChild(note);
 			}
+		}
+		if (methods.indexOf("kakao") !== -1 && data.kakao_client_id) {
+			document.getElementById("login_kakao").hidden = false;
+			document.getElementById("kakao_login_button").addEventListener("click", function () {
+				if (!kakao_start(data.kakao_client_id, "admin_login.html", "admin_login")) set_status("이 브라우저에서는 카카오 로그인을 쓸 수 없습니다. 비공개 창이면 일반 창에서 열어 주세요.", "error");
+			});
 		}
 		if (methods.indexOf("google") !== -1 && data.google_client_id) {
 			document.getElementById("login_google").hidden = false;

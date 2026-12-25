@@ -22,7 +22,7 @@
 	/* 서버에 등록합니다. 등록 직후에는 승인 대기이며, QR은 바로 나옵니다. */
 	function register_on_server(name, birth, phone) {
 		if (is_sending) return;
-		if (!birth && !phone) { say("나중에 내 정보를 찾을 수 있도록 생년월일이나 휴대폰 번호 중 하나는 입력해 주세요."); return; }
+		if (!birth && !phone) { say("나중에 다시 로그인할 수 있도록 생년월일이나 휴대폰 번호 중 하나는 입력해 주세요."); return; }
 		if (birth && age_of(birth) < 14) { say("만 14세 미만은 보호자 동의가 필요합니다. 보호자와 함께 담당자에게 말씀해 주세요."); return; }
 		if (!human.ready_for_submit(say)) return;
 		is_sending = true;
@@ -37,7 +37,7 @@
 			turnstile_token: human.token()
 		} }).then(function (result) {
 			member_link_start(result);
-			location.href = "visitor.html";
+			location.replace("register.html?done=1"); /* 완료 안내와 계정 연결: js/member_connect.js */
 		}).catch(function (error) {
 			is_sending = false;
 			human.reset();
