@@ -51,6 +51,9 @@ jobs:
       - name: Admin pages match admin_src (no hand edits)
         run: npm run check:admin
 
+      - name: Design values use the shared tokens
+        run: npm run check:design
+
       - name: Server type-check and tests
         working-directory: FFWPU_QR_Check/server
         run: |

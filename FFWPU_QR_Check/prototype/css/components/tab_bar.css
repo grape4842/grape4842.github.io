@@ -115,7 +115,7 @@
 }
 @media (orientation: landscape) and (max-height: 500px) {
 	.menu_link {
-		min-height: 3.5rem;
+		min-height: var(--qr_button_height);
 	}
 }
 @media (max-width: 25rem) {
@@ -205,13 +205,13 @@
 	-webkit-backdrop-filter: blur(1.5rem) saturate(1.8);
 	backdrop-filter: blur(1.5rem) saturate(1.8);
 	border: 1px solid var(--apple_glass_border);
-	border-radius: 9999px;
+	border-radius: var(--ios_radius_pill);
 	box-shadow: var(--apple_shadow);
 	margin-bottom: calc(0.75rem + env(safe-area-inset-bottom));
 }
 .menu_link {
 	color: var(--apple_label_secondary);
-	border-radius: 9999px;
+	border-radius: var(--ios_radius_pill);
 	font-weight: 600;
 	min-height: 3rem;
 	transition: background-color 0.25s var(--apple_motion), color 0.25s var(--apple_motion);
@@ -246,7 +246,7 @@
 }
 /* 2) 탭 글자는 보통 한 줄이고, 글자를 키워 칸이 모자랄 때만 줄을 바꿉니다(옆 칸과 겹치지 않게). */
 body .menu_link {
-	min-height: 3.5rem;
+	min-height: var(--qr_button_height);
 	padding: 0.5rem 0.25rem;
 }
 body .menu_link span {
@@ -325,7 +325,7 @@ body .menu_link {
 		grid-auto-flow: column;
 		grid-auto-columns: minmax(0, 1fr);
 		grid-template-columns: none;
-		border-radius: 9999px;
+		border-radius: var(--ios_radius_pill);
 	}
 }
 @media (orientation: landscape) and (max-height: 599.98px) {
@@ -334,7 +334,7 @@ body .menu_link {
 		flex-direction: row;
 		justify-content: center;
 		gap: 0.375rem;
-		min-height: 2.75rem;
+		min-height: var(--ios_touch_min);
 		padding: 0.125rem 0.25rem;
 	}
 	body .menu_nav {
@@ -354,14 +354,14 @@ body .menu_link {
 		grid-auto-flow: column;
 		grid-auto-columns: minmax(7.5rem, auto);
 		grid-template-columns: none;
-		border-radius: 9999px;
+		border-radius: var(--ios_radius_pill);
 		padding: 0.25rem;
 	}
 	body .menu_link {
 		flex-direction: row;
 		justify-content: center;
 		gap: 0.5rem;
-		min-height: 2.75rem;
+		min-height: var(--ios_touch_min);
 		padding: 0.25rem 1.25rem;
 	}
 }

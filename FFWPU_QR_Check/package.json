@@ -10,7 +10,8 @@
     "test": "npm run test --workspace packages/shared-types",
     "typecheck": "npm run typecheck --workspace packages/shared-types",
     "build:admin": "node prototype/tools/build_admin_pages.mjs",
-    "check:admin": "node prototype/tools/build_admin_pages.mjs --check"
+    "check:admin": "node prototype/tools/build_admin_pages.mjs --check",
+    "check:design": "node prototype/tools/check_design_tokens.mjs"
   },
   "engines": {
     "node": ">=22"

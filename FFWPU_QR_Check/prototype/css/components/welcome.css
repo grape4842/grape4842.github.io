@@ -29,7 +29,7 @@
 .welcome_lead {
 	margin: 0;
 	color: var(--apple_label_secondary);
-	font-size: 1.0625rem;
+	font-size: var(--text_body);
 	line-height: 1.5;
 }
 .welcome_features {
@@ -53,7 +53,7 @@
 .welcome_feature_text {
 	display: grid;
 	gap: 0.25rem;
-	font-size: 1.0625rem;
+	font-size: var(--text_body);
 	line-height: 1.5;
 }
 .welcome_feature_text span {
@@ -61,7 +61,7 @@
 }
 .welcome_actions {
 	display: grid;
-	gap: 0.75rem;
+	gap: var(--button_gap);
 	margin-top: 2.5rem;
 }
 .welcome_button {
@@ -82,7 +82,7 @@ body .welcome_actions a.secondary_button {
 	justify-self: center;
 	display: inline-flex;
 	align-items: center;
-	min-height: 2.75rem;
+	min-height: var(--ios_touch_min);
 	padding: 0 0.75rem;
 	font-weight: 600;
 }

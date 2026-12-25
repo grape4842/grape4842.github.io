@@ -45,7 +45,7 @@
 	color: var(--placeholder);
 }
 .admin_card > summary {
-	min-height: 2.75rem;
+	min-height: var(--ios_touch_min);
 	cursor: pointer;
 	font-weight: 600;
 }
@@ -95,7 +95,7 @@ body .admin_list .admin_list_item.passkey_item {
 }
 
 .admin_list_title {
-	font-size: 1.25rem;
+	font-size: var(--text_title3);
 	font-weight: 700;
 	margin: 0 0 0.25rem;
 	overflow-wrap: anywhere;
@@ -130,7 +130,7 @@ body .admin_list .admin_list_item.passkey_item {
 	align-items: center;
 	gap: 0.25rem;
 	min-width: 5rem;
-	min-height: 2.75rem;
+	min-height: var(--ios_touch_min);
 	padding: 0.5rem;
 	border: 2px solid var(--placeholder);
 	border-radius: 1.25rem;
@@ -176,7 +176,7 @@ body .admin_list .admin_list_item.passkey_item {
 	align-items: center;
 	gap: 0.75rem;
 	margin-bottom: 0.75rem;
-	font-size: 1.25rem;
+	font-size: var(--text_title3);
 	font-weight: 700;
 	word-break: keep-all;
 	overflow-wrap: anywhere;
@@ -207,7 +207,7 @@ html body .theme_palette_fields .field:first-child {
 	align-items: center;
 	gap: 0.75rem;
 	margin: 0 0 1rem;
-	font-size: 1.25rem;
+	font-size: var(--text_title3);
 	font-weight: 700;
 }
 
@@ -220,7 +220,7 @@ html body .theme_palette_fields .field:first-child {
 .preview_actions {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.75rem;
+	gap: var(--button_gap);
 	margin: 0;
 }
 
@@ -228,7 +228,7 @@ html body .theme_palette_fields .field:first-child {
 .preview_chip {
 	display: inline-flex;
 	align-items: center;
-	min-height: 2.75rem;
+	min-height: var(--ios_touch_min);
 	padding: 0.5rem 1.25rem;
 	border-radius: var(--qr_chip_radius);
 	font-weight: 700;
@@ -296,7 +296,7 @@ html body .theme_palette_fields .field:first-child {
 	border-radius: var(--qr_chip_radius);
 	background: transparent;
 	color: var(--invert_pure_mono);
-	font-size: 1rem;
+	font-size: var(--text_callout);
 	line-height: 1.5;
 	font-weight: 700;
 	white-space: nowrap;
@@ -315,7 +315,7 @@ html body .theme_palette_fields .field:first-child {
 .stamp_preview { display: inline-flex; flex: none; width: 3.5rem; height: 3.5rem; align-items: center; justify-content: center; }
 .stamp_preview_image { width: 3.5rem; height: 3.5rem; object-fit: contain; border-radius: 50%; }
 .event_stamp_field { margin: 0.5rem 0; }
-.event_stamp_field select { width: 100%; min-height: 2.75rem; }
+.event_stamp_field select { width: 100%; min-height: var(--ios_touch_min); }
 .app_icon_preview { display: inline-flex; width: 4.5rem; height: 4.5rem; align-items: center; justify-content: center; flex: none; background: var(--qr_theme_strong); color: var(--pure_white); border: 2px solid var(--placeholder); font-weight: 900; font-size: 1.5rem; }
 .app_icon_rounded { border-radius: 22%; }
 .app_icon_circle { border-radius: 50%; }
@@ -380,7 +380,7 @@ html body .theme_palette_fields .field:first-child {
 		top: 0.5rem;
 	}
 	.admin_tabs [role="tab"] {
-		min-height: 2.75rem;
+		min-height: var(--ios_touch_min);
 		padding-top: 0.5rem;
 		padding-bottom: 0.5rem;
 	}
@@ -392,7 +392,7 @@ html body .theme_palette_fields .field:first-child {
 /* ── 출처: 예전 apple.css ── */
 .admin_hint {
 	color: var(--apple_label_secondary);
-	font-size: 1rem;
+	font-size: var(--text_callout);
 	line-height: 1.5;
 }
 @supports not (backdrop-filter: blur(1px)) {
@@ -417,7 +417,7 @@ html body .theme_palette_fields .field:first-child {
 }
 .admin_list_item {
 	border-bottom: 1px solid var(--apple_separator);
-	min-height: 3.5rem;
+	min-height: var(--qr_button_height);
 }
 .stamp_chip, .preview_chip {
 	background: var(--apple_bg_secondary);
@@ -429,7 +429,7 @@ html body .theme_palette_fields .field:first-child {
 	background: var(--apple_fill);
 	-webkit-backdrop-filter: blur(1.25rem) saturate(1.8);
 	backdrop-filter: blur(1.25rem) saturate(1.8);
-	border-radius: 0.75rem;
+	border-radius: var(--apple_radius_control);
 	padding: 0.25rem;
 }
 .admin_tabs button, .admin_tabs a {
@@ -504,10 +504,10 @@ body .swatch_item:has(input:checked) .swatch_color {
 
 /* 관리자 탭 세그먼트: 같은 너비, 선택 알약 그림자. */
 body .admin_tabs {
-	border-radius: 0.75rem;
+	border-radius: var(--apple_radius_control);
 }
 body .admin_tabs button, body .admin_tabs a {
-	min-height: 2.75rem;
+	min-height: var(--ios_touch_min);
 	border-radius: 0.625rem;
 }
 body .admin_dialog {
@@ -567,7 +567,7 @@ body .admin_list_item {
 	display: flex;
 	align-items: center;
 	gap: 0.75rem;
-	min-height: 3.5rem;
+	min-height: var(--qr_button_height);
 	margin: 0;
 	padding: 0.5rem 1rem;
 	border: 0;
@@ -594,7 +594,7 @@ body .admin_card .admin_card {
 	background: transparent;
 }
 body .admin_list .admin_list_item {
-	min-height: 3.25rem;
+	min-height: var(--ios_row_min);
 	padding: 0.375rem 1rem;
 }
 .admin_list_item {
@@ -626,10 +626,6 @@ body .admin_list_item:has(.field) {
 	display: block;
 	padding-top: 1rem;
 	padding-bottom: 1rem;
-}
-body .admin_list_item:has(.filter_grid) > .row_button,
-body .admin_list_item:has(.field) > .row_button {
-	margin: 0.75rem 0.75rem 0 0;
 }
 body .stamp_head {
 	display: flex;
@@ -729,12 +725,6 @@ html body .admin_list_item:has(> .admin_list_title) > :is(.admin_list_title, .ad
 	flex: 1 1 100%;
 	min-width: 0;
 	margin: 0;
-}
-html body .admin_list_item:has(> .admin_list_title) > :is(button, a.row_button):first-of-type {
-	margin-left: auto;
-}
-html body .admin_list_item:has(> .admin_list_title) > :is(button, a.row_button) {
-	margin-top: 0.5rem;
 }
 /* 감사 로그 무결성 확인 카드 */
 body .audit_verify_card {

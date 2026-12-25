@@ -31,7 +31,7 @@
 .session_badge {
 	display: inline-block;
 	padding: 0 0.5rem;
-	border-radius: 9999px;
+	border-radius: var(--ios_radius_pill);
 	border: 2px solid var(--apple_mark);
 	font-weight: 700;
 	white-space: nowrap;
@@ -48,7 +48,7 @@
 .session_bar_link {
 	display: inline-flex;
 	align-items: center;
-	min-height: 2.75rem;
+	min-height: var(--ios_touch_min);
 	color: var(--apple_link);
 	font: inherit;
 	font-weight: 600;
@@ -85,10 +85,10 @@ body .session_badge {
 	margin: 0;
 	padding: 0.25rem 0.75rem;
 	border: 0;
-	border-radius: 9999px;
+	border-radius: var(--ios_radius_pill);
 	background: var(--apple_tint_bg);
 	color: var(--apple_on_tint);
-	font-size: 1rem;
+	font-size: var(--text_callout);
 	font-weight: 700;
 	line-height: 1.5;
 	white-space: normal;
@@ -113,20 +113,20 @@ body .session_timer {
 body .session_timer_text {
 	margin: 0;
 	color: var(--apple_label);
-	font-size: 1rem;
+	font-size: var(--text_callout);
 	line-height: 1.5;
 	word-break: keep-all;
 	overflow-wrap: anywhere;
 }
 body .session_extend_button {
-	min-height: 2.75rem;
+	min-height: var(--ios_touch_min);
 	padding: 0.5rem 1rem;
 	border: 0;
-	border-radius: 9999px;
+	border-radius: var(--ios_radius_pill);
 	background: var(--apple_tint_bg);
 	color: var(--apple_on_tint);
 	font: inherit;
-	font-size: 1rem;
+	font-size: var(--text_callout);
 	font-weight: 600;
 	line-height: 1.5;
 	cursor: pointer;
@@ -146,7 +146,7 @@ body .human_check {
 body .human_check:focus-visible {
 	outline: 3px solid var(--apple_focus, var(--apple_accent));
 	outline-offset: 0.25rem;
-	border-radius: 0.75rem;
+	border-radius: var(--apple_radius_control);
 }
 body .human_check_label {
 	margin: 0 0 0.5rem;
@@ -167,12 +167,12 @@ body .connect_way {
 body .connect_way h2 {
 	margin: 0 0 0.5rem;
 	padding: 0;
-	font-size: 1.25rem;
+	font-size: var(--text_title3);
 }
 body .social_buttons {
 	display: grid;
 	justify-items: center;
-	gap: 0.75rem;
+	gap: var(--button_gap);
 	margin-block-start: 1rem;
 }
 body .social_row {
@@ -186,13 +186,13 @@ html body .kakao_button {
 	gap: 0.5rem;
 	width: 100%;
 	max-width: 25rem;
-	min-height: 3.5rem;
+	min-height: var(--qr_button_height);
 	padding: 0.75rem 1rem;
 	border: 0;
-	border-radius: 0.75rem;
+	border-radius: var(--apple_radius_control);
 	background: #fee500;
 	color: rgba(0, 0, 0, 0.85);
-	font-size: 1rem;
+	font-size: var(--text_callout);
 	font-weight: 600;
 	cursor: pointer;
 }

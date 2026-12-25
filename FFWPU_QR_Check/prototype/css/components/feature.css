@@ -19,7 +19,7 @@
 	background: var(--qr_theme_tint);
 	color: var(--invert_pure_mono);
 	box-shadow: var(--qr_card_shadow);
-	font-size: 1.25rem;
+	font-size: var(--text_title3);
 	font-weight: 700;
 }
 .boost_note {
@@ -54,7 +54,7 @@ body .feature_section .button_row {
 .result_list li { margin-bottom: 0.75rem; }
 .stat_grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: 1rem; }
 .stat_box { border: 1px solid var(--gray_line_color); border-radius: 1rem; padding: 1rem; }
-.stat_box strong { display: block; font-size: 1.75rem; }
+.stat_box strong { display: block; font-size: var(--text_title1); }
 @media print {
 	.feature_section { box-shadow: none; break-inside: avoid; }
 }
@@ -119,7 +119,7 @@ html[data-font-large="true"] .stat_grid {
 /* ── 출처: 예전 apple.css ── */
 .feature_note {
 	color: var(--apple_label_secondary);
-	font-size: 1rem;
+	font-size: var(--text_callout);
 	line-height: 1.5;
 }
 .result_card, .feature_section, .stat_box {
@@ -134,7 +134,7 @@ html[data-font-large="true"] .stat_grid {
 }
 .result_list li {
 	border-bottom: 1px solid var(--apple_separator);
-	min-height: 3.5rem;
+	min-height: var(--qr_button_height);
 }
 @media (forced-colors: active) {
 	.result_card, .feature_section {
@@ -206,12 +206,12 @@ html body .related_links {
 html body .related_links a {
 	display: inline-flex;
 	align-items: center;
-	min-height: 2.75rem;
+	min-height: var(--ios_touch_min);
 	padding: 0.5rem 1rem;
-	border-radius: 999px;
+	border-radius: var(--ios_radius_pill);
 	background: var(--apple_tint_bg);
 	color: var(--apple_on_tint);
-	font-size: 1rem;
+	font-size: var(--text_callout);
 	font-weight: 600;
 	text-decoration: none;
 	word-break: keep-all;

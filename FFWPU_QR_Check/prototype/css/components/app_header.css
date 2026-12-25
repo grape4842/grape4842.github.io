@@ -40,7 +40,7 @@
 
 .org_name {
 	margin: 0;
-	font-size: 1.75rem;
+	font-size: var(--text_title1);
 	font-weight: 700;
 	letter-spacing: 0;
 }
@@ -85,7 +85,7 @@
 	padding-bottom: 0;
 }
 .org_name {
-	font-size: 1.25rem;
+	font-size: var(--text_title3);
 	gap: 0.5rem;
 }
 .org_logo {
@@ -179,7 +179,7 @@ body .header_inner {
 	display: flex;
 	justify-content: center;
 	align-items: center;
-	min-height: 2.75rem;
+	min-height: var(--ios_touch_min);
 	padding: 0.25rem 1rem;
 }
 body .org_name {
@@ -190,7 +190,7 @@ body .org_name {
 	gap: 0.5rem;
 	margin: 0;
 	color: var(--apple_label);
-	font-size: 1.0625rem; /* HIG Headline 17pt semibold */
+	font-size: var(--text_body); /* HIG Headline 17pt semibold */
 	font-weight: 600;
 	line-height: 1.3;
 	text-align: center;
@@ -199,7 +199,7 @@ body .org_logo {
 	flex: none;
 	width: 1.75rem;
 	height: 1.75rem;
-	border-radius: 9999px;
+	border-radius: var(--ios_radius_pill);
 	background: none; /* 원형 로고라 배경 없이 그대로 보입니다. */
 }
 body .header_inner .demo_badge {
@@ -231,14 +231,14 @@ body .org_name > span {
 /* iOS 뒤로 가기: 상자 없는 글자 버튼 + 셰브런 하나 (HIG Navigation bars).
    안쪽 SVG 화살표는 ::before 셰브런과 겹치므로 숨깁니다. */
 body .settings_back {
-	min-height: 2.75rem;
+	min-height: var(--ios_touch_min);
 	padding: 0.5rem 0.5rem 0.5rem 0;
 	border: 0;
 	border-radius: 0;
 	background: transparent;
 	box-shadow: none;
 	font-weight: 400;
-	font-size: 1.0625rem;
+	font-size: var(--text_body);
 }
 body .settings_back > svg {
 	display: none;
@@ -276,10 +276,10 @@ body .app_label {
 	display: inline-flex;
 	align-items: center;
 	padding: 0.125rem 0.625rem;
-	border-radius: 9999px;
+	border-radius: var(--ios_radius_pill);
 	background: var(--apple_tint_bg);
 	color: var(--apple_on_tint);
-	font-size: 1rem;
+	font-size: var(--text_callout);
 	font-weight: 600;
 	line-height: 1.4;
 	white-space: nowrap;
@@ -343,7 +343,7 @@ html body .settings_back {
 	width: 2.75rem;
 	min-width: 2.75rem;
 	height: 2.75rem;
-	min-height: 2.75rem;
+	min-height: var(--ios_touch_min);
 	padding: 0;
 	border-radius: 50%;
 	background: var(--apple_fill);

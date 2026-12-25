@@ -91,7 +91,7 @@
 				remove.type = "button";
 				remove.setAttribute("aria-label", (passkey.label || "패스키") + " 삭제");
 				remove.addEventListener("click", function () { remove_passkey(passkey); });
-				item.appendChild(remove);
+				item.appendChild(el("div", "inline_button_row row_actions")).appendChild(remove);
 				list.appendChild(item);
 			});
 			var add_button = document.getElementById("passkey_add_button");

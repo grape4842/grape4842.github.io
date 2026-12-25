@@ -107,3 +107,24 @@
 - body, header, card, button, form control, focus, selected/pressed control에 일부 적용했다.
 - 아직 화면 전반의 One UI 시각 전환이 완료된 것은 아니다. 이후 컴포넌트별로 토큰을 확대 적용한다.
 - 현재 브리지 추가는 기존 값에 대한 alias이므로 의도된 시각 변경은 없다. 실제 빌드와 렌더링 비교가 끝나기 전까지 무회귀를 확정하지 않는다.
+
+## 애플 규격 값 (2026-12-26, 현재 기준)
+
+값은 `prototype/css/tokens.css` 맨 위 한 곳에 있습니다. 부품 CSS에 숫자를 직접 적으면 `npm run check:design`(GitHub 자동 검사 포함)에서 걸립니다.
+
+| 이름 | 값 | 근거와 쓰는 곳 |
+|---|---|---|
+| `--text_large_title` | 34 | HIG Typography, 화면 큰 제목 |
+| `--text_title1` / `--text_title2` / `--text_title3` | 28 / 22 / 20 | HIG Typography, 제목·묶음 제목 |
+| `--text_body` | 17 | HIG Typography, 본문·행 제목·입력 칸 |
+| `--text_callout` | 16 | HIG Typography, 이 앱의 최소 글자 |
+| `--ios_touch_min` | 44 | 최소 터치 영역, 툴바 버튼 |
+| `--ios_row_min` | 52 | UI Kit Row |
+| `--qr_button_height` | 56 | UI Kit은 50, 접근성 규칙으로 56 |
+| `--button_gap` | 12 | 나란한 버튼 사이(접근성 규칙) |
+| `--ios_radius_pill` | 캡슐 | 버튼·탭 바 |
+| `--ios_radius_alert` | 34 | UI Kit Alert |
+| `--apple_radius_card` / `--apple_radius_control` | 26 / 12 | 인셋 그룹 / 그 안쪽 칸 |
+| `--qr_switch_*`, `--qr_choice_control_size` | 64×28, 22 | 스위치, 체크·라디오 |
+
+규격 밖으로 남긴 글자 크기: 멀리서 읽는 패스 이름·통계 숫자·포스터 제목·확인 번호(24~36), 프로필 머리글자(24).

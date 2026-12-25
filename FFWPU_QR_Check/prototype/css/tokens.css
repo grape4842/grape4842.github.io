@@ -11,7 +11,27 @@
    글꼴은 root/font.css, 본문 너비와 기본 모양은 root/root.css 에서 정합니다.
    연한 회색 글자는 대비가 낮아 쓰지 않고 대비 7:1 이상인 값만 씁니다.
    HIG·KRDS 대조: 줄 간격 150% 이상, 터치 영역 44pt 이상, 탭 바 5개 이하, 다크 모드. */
+/* ===== 애플 규격 값 =====
+   HIG Typography(기본 크기 Large)와 iOS 27 UI Kit에서 읽은 값입니다. 부품 파일에는 숫자 대신 이 이름을 씁니다.
+   (npm run check:design 이 숫자를 직접 적은 곳을 찾습니다. 표: docs/design-system/DESIGN_TOKENS.md) */
 :root {
+	/* 글자 단계 (HIG 기본 크기). 1rem보다 작은 단계는 최소 글자 크기 규칙 때문에 쓰지 않습니다. */
+	--text_large_title: 2.125rem; /* 34 */
+	--text_title1: 1.75rem;       /* 28 */
+	--text_title2: 1.375rem;      /* 22 */
+	--text_title3: 1.25rem;       /* 20 · 묶음 제목 */
+	--text_body: 1.0625rem;       /* 17 · 본문, 행 제목(Headline은 같은 크기에 굵게) */
+	--text_callout: 1rem;         /* 16 · 이 앱의 최소 글자 */
+	/* 높이 */
+	--ios_touch_min: 2.75rem;     /* 44 · 최소 터치 영역, 툴바 버튼 */
+	--ios_row_min: 3.25rem;       /* 52 · 목록 행 */
+	/* 모서리 */
+	--ios_radius_pill: 9999px;    /* 캡슐 */
+	--ios_radius_alert: 2.125rem; /* 34 · 알림창 */
+}
+
+:root {
+	--button_gap: 0.75rem; /* 나란한 버튼 사이 12px. 버튼에 여백을 주지 말고, 묶는 칸에 gap: var(--button_gap)을 씁니다. */
 	/* 컬러 기준점은 --csw_purple(#B03A9D) 하나입니다. 다른 색을 기준으로
 	   잡지 않으며, 모든 색은 이 색에서 밝기·투명도만 바꿔 파생합니다. */
 	--csw_purple: #B03A9D;

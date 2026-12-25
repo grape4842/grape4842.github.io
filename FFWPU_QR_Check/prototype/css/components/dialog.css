@@ -34,7 +34,7 @@ dialog {
 }
 @media (min-width: 840px) {
 	dialog {
-		border-radius: 1.625rem;
+		border-radius: var(--apple_radius_card);
 		margin: auto;
 	}
 }

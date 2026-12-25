@@ -48,13 +48,13 @@
 		padding-top: 0.75rem;
 	}
 	.app_main h1 {
-		font-size: 1.75rem;
+		font-size: var(--text_title1);
 	}
 }
 @media (max-width: 25rem) {
 	/* 폴더블 커버 화면처럼 좁은 화면 */
 	.app_main { padding-top: 1.5rem; }
-	.app_main h1 { font-size: 1.75rem; }
+	.app_main h1 { font-size: var(--text_title1); }
 }
 @media (spanning: single-fold-horizontal) {
 	/* Flex mode: 위 콘텐츠, 아래 조작, 접힘선 근처 터치 요소 회피 */
@@ -93,7 +93,7 @@
 	margin: 2.25rem 0 1rem;
 	padding-left: 0;
 	border-left: 0;
-	font-size: 1.375rem;
+	font-size: var(--text_title2);
 	line-height: 1.4;
 }
 .app_main > section {
@@ -108,7 +108,7 @@
 	}
 	.lead {
 		margin-bottom: 0.75rem;
-		font-size: 1rem;
+		font-size: var(--text_callout);
 	}
 	.app_main h2 {
 		margin-top: 1.25rem;
@@ -136,13 +136,13 @@
 /* ── 출처: 예전 pages.css ── */
 .app_main .welcome_title {
 	margin: 0;
-	font-size: 2.125rem;
+	font-size: var(--text_large_title);
 	line-height: 1.25;
 	word-break: keep-all;
 }
 .app_main .welcome_demo h2 {
 	margin: 0 0 0.5rem;
-	font-size: 1.0625rem;
+	font-size: var(--text_body);
 }
 .app_main .demo_badge {
 	display: inline-block;
@@ -171,25 +171,25 @@ body .app_main .demo_badge {
 /* 타이포그래피: HIG Large Title / Title / Headline / Body 계층.
    글꼴 선택 옵션(KoddiUD 온고딕·Pretendard)은 그대로 둡니다. */
 .app_main h1 {
-	font-size: 2.125rem;
+	font-size: var(--text_large_title);
 	line-height: 1.25;
 	font-weight: 700;
 	letter-spacing: -0.02em;
 }
 .app_main h2 {
-	font-size: 1.375rem;
+	font-size: var(--text_title2);
 	line-height: 1.25;
 	font-weight: 700;
 	letter-spacing: -0.01em;
 }
 .app_main h3 {
-	font-size: 1.0625rem;
+	font-size: var(--text_body);
 	line-height: 1.5;
 	font-weight: 600;
 }
 .lead {
 	color: var(--apple_label_secondary);
-	font-size: 1rem;
+	font-size: var(--text_callout);
 	line-height: 1.5;
 }
 
@@ -257,10 +257,31 @@ html body main :is(p, ul, ol):not(.lead, .status_line, .demo_badge, .settings_ba
 }
 /* 구역 제목(h2)·그룹 제목·입력 라벨: 15px로 최소 글자 1rem보다 작던 것을 1rem으로, 들여쓰기 하나로. */
 html body .app_main h2:is(:not([class]), .screen_block) {
-	font-size: 1rem;
+	font-size: var(--text_callout);
 	line-height: 1.4;
 	font-weight: 600;
 	color: var(--apple_label_secondary);
 	margin-inline: 0;
 	padding-inline: 1rem;
+}
+
+/* 카드 밖에 글이 이어지는 구역의 제목: 묶음 제목(작은 회색·들여쓰기) 대신 본문과 같은 줄에 맞춥니다. */
+html body .app_main :is(.connect_way, #family_link, #register_done) > h2,
+html body .app_main.privacy_page h2 {
+	margin: 0 0 0.5rem;
+	padding-inline: 0;
+	font-size: var(--text_title3);
+	color: var(--apple_label);
+}
+/* 긴 교회 이름이 큰 글자·좁은 화면에서 넘치지 않게 */
+html body main :is([data-org-name], .place_poster_org) {
+	overflow-wrap: anywhere;
+}
+/* 등록을 마치면 제목으로 초점을 옮깁니다. 누를 수 있는 곳이 아니므로 테두리는 그리지 않습니다(HIG: 초점 표시는 조작 요소에만). */
+html body main h2[tabindex="-1"]:focus {
+	outline: none;
+	box-shadow: none;
+}
+html body .app_main.privacy_page h2 {
+	margin-top: 1.5rem;
 }

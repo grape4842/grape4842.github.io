@@ -71,7 +71,7 @@ body .choice_item .choice_text .admin_hint {
 	display: flex;
 	align-items: center;
 	gap: 0.75rem;
-	min-height: 3.5rem;
+	min-height: var(--qr_button_height);
 	padding: 0.75rem 1rem;
 	border: 2px solid var(--placeholder);
 	border-radius: 1.25rem;
@@ -111,7 +111,7 @@ body .choice_item .choice_text .admin_hint {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.5rem;
-	min-height: 2.75rem;
+	min-height: var(--ios_touch_min);
 	padding: 0.5rem 0.75rem;
 	border: 2px solid var(--placeholder);
 	border-radius: var(--qr_chip_radius);
@@ -187,7 +187,7 @@ body .choice_item .choice_text .admin_hint {
 	display: flex;
 	align-items: center;
 	gap: 0.75rem;
-	min-height: 3.5rem;
+	min-height: var(--qr_button_height);
 	padding: 0.75rem 1rem;
 	border-radius: 1.25rem;
 	font-size: 1.125rem;
@@ -319,7 +319,7 @@ body .choice_item:has(input:checked) {
 body .weekday_item {
 	position: relative;
 	border: 1px solid var(--apple_separator);
-	border-radius: 9999px;
+	border-radius: var(--ios_radius_pill);
 	background: var(--apple_bg_secondary);
 	color: var(--apple_label);
 	font-weight: 400;
@@ -356,7 +356,7 @@ body .scanner_mode_option {
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	min-height: 2.75rem;
+	min-height: var(--ios_touch_min);
 	padding: 0.5rem 0.75rem;
 	border: 0;
 	border-radius: 0.625rem;
@@ -401,7 +401,7 @@ body .choice_item {
 	border-bottom: 1px solid var(--apple_separator);
 	border-radius: 0;
 	background: var(--apple_bg_secondary);
-	min-height: 3.5rem;
+	min-height: var(--qr_button_height);
 }
 body .choice_item:has(input:checked) {
 	background: var(--apple_bg_secondary);
@@ -457,13 +457,13 @@ html body main fieldset:not(.choice_fieldset):not(.stamp_choice) > legend + * {
 	clear: both;
 }
 html body .scanner_mode_option {
-	border-radius: 9999px;
+	border-radius: var(--ios_radius_pill);
 }
 /* 가족 선택 등 선택 행: 글자 크기·여백을 다른 선택 목록과 같게 */
 html body .choice_item {
-	font-size: 1.0625rem;
+	font-size: var(--text_body);
 	padding: 0.75rem 1rem;
-	min-height: 3.5rem;
+	min-height: var(--qr_button_height);
 }
 html body form > .choice_item {
 	background: var(--apple_bg_secondary);
@@ -490,7 +490,7 @@ html body .segmented_track {
 }
 html body .segmented_track .scanner_mode_option {
 	min-height: 3rem;
-	font-size: 1.0625rem;
+	font-size: var(--text_body);
 	font-weight: 500;
 	background: transparent;
 }
@@ -509,4 +509,18 @@ html body .segmented_track .scanner_mode_option:has(input:checked) {
 /* 등록 화면의 동의 칸 두 개 사이 간격 */
 #new_visitor_form .choice_item + .choice_item {
 	margin-top: 0.75rem;
+}
+
+/* 묶음 이름 없이 쓰는 선택 목록(가족 고르기)도 같은 인셋 그룹 모양 */
+html body main #family_choices {
+	flex-direction: column;
+	flex-wrap: nowrap;
+	gap: 0;
+	overflow: hidden;
+	border-radius: var(--apple_radius_group);
+	background: var(--apple_bg_secondary);
+}
+html body main #family_choices .choice_item {
+	width: 100%;
+	box-sizing: border-box;
 }
