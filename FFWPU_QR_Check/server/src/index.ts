@@ -169,6 +169,7 @@ export default {
       env.DB.prepare("DELETE FROM visitors WHERE deleted_at IS NOT NULL AND deleted_at < ?").bind(purge_cutoff),
       env.DB.prepare("DELETE FROM admin_sessions WHERE expires_at <= ?").bind(now_iso),
       env.DB.prepare("DELETE FROM pass_claims WHERE expires_at <= ? OR used_at IS NOT NULL").bind(now_iso),
+      env.DB.prepare("DELETE FROM family_codes WHERE expires_at <= ? OR used_at IS NOT NULL").bind(now_iso),
       env.DB.prepare("DELETE FROM device_pair_codes WHERE expires_at <= ? OR used_at IS NOT NULL").bind(now_iso),
       env.DB.prepare("DELETE FROM webauthn_challenges WHERE expires_at <= ?").bind(now_iso),
       env.DB.prepare("DELETE FROM admin_invites WHERE expires_at <= ? OR used_at IS NOT NULL").bind(now_iso),

@@ -142,6 +142,7 @@ export interface VisitorRow {
   birth_date: string | null;
   family_id: string | null;
   family_relation: string | null;
+  companion_ids_json: string;
   stamp_id: string | null;
   approval_status: "approved" | "pending";
   approval_reason: "self" | "minor" | null;
@@ -159,6 +160,7 @@ export interface PlaceRow {
   name: string;
   place_token: string;
   rotating_qr: number;
+  allow_any_time: number;
   created_at: string;
   updated_at: string;
 }
@@ -175,6 +177,10 @@ export interface ScheduleRow {
   place_id: string | null;
   stamp_id: string | null;
   companion_group: string | null;
+  repeat_kind: "weekly" | "monthly";
+  month_day: number | null;
+  starts_on: string | null;
+  ends_on: string | null;
   created_at: string;
   updated_at: string;
 }

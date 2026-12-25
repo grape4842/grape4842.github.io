@@ -47,6 +47,34 @@
 					<button type="button" class="btn" id="family_save" data-i18n="family_save">가족 동반 저장</button>
 				</div>
 				<p role="status" id="family_status"></p>
+				<!-- 실제 정보로 볼 때만 보입니다(js/visitor.js render_family). -->
+				<section id="family_link" aria-labelledby="family_link_title" hidden>
+					<h2 id="family_link_title" data-i18n="mb_family_link">가족 연결하기</h2>
+					<p data-i18n="mb_family_link_desc">코드를 만들어 가족에게 알려 주세요. 가족이 자기 휴대폰의 이 화면에 10분 안에 입력하면 연결됩니다. 휴대폰이 없는 가족은 담당자에게 말씀해 주세요.</p>
+					<div class="pass_actions">
+						<button type="button" class="btn" id="family_code_issue" data-i18n="mb_family_code_issue">가족 코드 만들기</button>
+					</div>
+					<p class="claim_code" id="family_code" role="status"></p>
+					<form id="family_join_form">
+						<div class="field">
+							<label for="family_code_input" data-i18n="mb_family_code_label">가족에게 받은 코드</label>
+							<input type="text" id="family_code_input" autocomplete="off" autocapitalize="characters" maxlength="12" placeholder="AB12-CD34">
+						</div>
+						<div class="pass_actions">
+							<button type="submit" class="btn" data-i18n="mb_family_join">가족으로 연결</button>
+						</div>
+					</form>
+					<div class="pass_actions">
+						<button type="button" class="btn" id="family_leave" data-i18n="mb_family_leave">가족에서 나가기</button>
+					</div>
+				</section>
+				<dialog class="idle_dialog" id="family_leave_dialog" aria-labelledby="family_leave_title">
+					<h2 id="family_leave_title" data-i18n="mb_family_leave_ask">가족 연결을 끊을까요? 다시 연결하려면 새 코드가 필요합니다.</h2>
+					<div class="button_row">
+						<button type="button" class="primary_button" id="family_leave_confirm" data-i18n="mb_family_leave">가족에서 나가기</button>
+						<button type="button" class="secondary_button" id="family_leave_cancel" data-i18n="mb_cancel">취소</button>
+					</div>
+				</dialog>
 		</main>
 		<div data-include="footer"></div>
 		<script src="js/config.js"></script>

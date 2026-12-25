@@ -961,7 +961,8 @@
 	function selectable_places() {
 		if (!admin_session_is_server()) return aux.places;
 		return (server_admin_data().places || []).map(function (place) {
-			return { id: place.id, name: place.name, title: place.qr_title || "", notice: place.qr_notice || "", qr_text: place_checkin_url(place.place_token) };
+			return { id: place.id, name: place.name, title: place.qr_title || "", notice: place.qr_notice || "", qr_text: place_checkin_url(place.place_token),
+				address: place.address || "", note: place.note || "", allow_any_time: place.allow_any_time === true };
 		});
 	}
 
@@ -1010,10 +1011,6 @@
 		var schedules = data.schedules || [];
 		var events = (data.events || []).filter(function (item) { return !item.schedule_id; });
 		var places = data.places || [];
-		/* 서버에 아직 없는 기능은 고를 수 없게 합니다. */
-		document.getElementById("event_repeat_until").closest(".field").hidden = true;
-		var monthly = document.querySelector('#event_repeat option[value="monthly"]');
-		if (monthly) monthly.remove();
 		/* 저장된 도장을 고르는 칸. 고르면 바로 서버에 저장합니다. */
 		var add_stamp_field = function (item, row, save) {
 			var wrap = el("div", "field event_stamp_field");
@@ -1046,13 +1043,14 @@
 		schedules.forEach(function (row) {
 			var item = el("li", "admin_list_item");
 			item.appendChild(el("p", "admin_list_title", row.name));
-			item.appendChild(el("p", "admin_list_meta", "매주 " + weekday_labels[row.weekday] + "요일 " + row.start_time + "~" + row.end_time + " · " + place_text(row.place_id)));
+			item.appendChild(el("p", "admin_list_meta", schedule_text(row) + " " + row.start_time + "~" + row.end_time + " · " + place_text(row.place_id)
+				+ (row.starts_on ? " · " + format_date_ko(row.starts_on) + "부터" : "") + (row.ends_on ? " · " + format_date_ko(row.ends_on) + "까지" : "")));
 			add_stamp_field(item, row, function (stamp_id) {
 				return admin_api("/api/admin/schedules", { method: "POST", body: Object.assign({}, row, { stamp_id: stamp_id || null }) });
 			});
-			item.appendChild(make_button("수정", "row_button", row.name + " " + weekday_labels[row.weekday] + "요일 일정 수정", function () { start_edit_schedule(row); }));
-			item.appendChild(make_button("삭제", "row_button row_button_danger", row.name + " " + weekday_labels[row.weekday] + "요일 일정 삭제", function (event) {
-				ask_confirm("「" + row.name + "」 " + weekday_labels[row.weekday] + "요일 일정을 삭제할까요? 지난 출석 기록은 남습니다.", "일정 삭제하기", event.currentTarget, function () {
+			item.appendChild(make_button("수정", "row_button", row.name + " " + schedule_text(row) + " 일정 수정", function () { start_edit_schedule(row); }));
+			item.appendChild(make_button("삭제", "row_button row_button_danger", row.name + " " + schedule_text(row) + " 일정 삭제", function (event) {
+				ask_confirm("「" + row.name + "」 " + schedule_text(row) + " 일정을 삭제할까요? 지난 출석 기록은 남습니다.", "일정 삭제하기", event.currentTarget, function () {
 					admin_api("/api/admin/schedules/" + encodeURIComponent(row.id), { method: "DELETE" }).then(admin_load_server_data).then(function () {
 						render_events();
 						set_status("「" + row.name + "」 일정을 삭제했습니다.");
@@ -1068,29 +1066,70 @@
 			add_stamp_field(item, row, function (stamp_id) {
 				return admin_api("/api/admin/events/" + encodeURIComponent(row.id) + "/stamp", { method: "PATCH", body: { stamp_id: stamp_id || null } });
 			});
+			item.appendChild(make_button("수정", "row_button", row.name + " 행사 수정", function () { start_edit_server_event(row); }));
+			item.appendChild(make_button("삭제", "row_button row_button_danger", row.name + " 행사 삭제", function (event) {
+				ask_confirm("「" + row.name + "」 행사를 삭제할까요? 지난 출석 기록은 남습니다.", "행사 삭제하기", event.currentTarget, function () {
+					admin_api("/api/admin/events/" + encodeURIComponent(row.id), { method: "DELETE" }).then(admin_load_server_data).then(function () {
+						render_events();
+						set_status("「" + row.name + "」 행사를 삭제했습니다.");
+					}).catch(function (error) { set_status(error.message, "error"); });
+				});
+			}));
 			list.appendChild(item);
 		});
 	}
 
-	/* 매주 일정 하나를 양식으로 불러와 고칩니다. 반복 방식은 바꿀 수 없습니다. */
+	function schedule_text(row) {
+		return row.repeat_kind === "monthly" ? "매월 " + row.month_day + "일" : "매주 " + weekday_labels[row.weekday] + "요일";
+	}
+
+	/* 한 번만 있는 행사를 양식으로 불러와 고칩니다(한국 시간). */
+	var editing_server_event = null;
+	function start_edit_server_event(row) {
+		reset_event_form();
+		editing_server_event = row;
+		var kst_text = function (iso) { return new Date(new Date(iso).getTime() + 9 * 3600000).toISOString(); };
+		document.getElementById("event_name").value = row.name;
+		document.getElementById("event_date").value = kst_text(row.starts_at).slice(0, 10);
+		document.getElementById("event_time").value = kst_text(row.starts_at).slice(11, 16);
+		document.getElementById("event_end_time").value = row.ends_at ? kst_text(row.ends_at).slice(11, 16) : "";
+		document.getElementById("event_place").value = row.place_id || "";
+		document.getElementById("event_repeat").value = "none";
+		document.getElementById("event_repeat").disabled = true;
+		fill_stamp_options(document.getElementById("event_stamp"), row.stamp_id || "");
+		document.getElementById("event_form_legend").textContent = "행사 수정";
+		document.getElementById("event_submit_button").textContent = "수정 저장하기";
+		document.getElementById("event_cancel_button").hidden = false;
+		document.getElementById("event_name").focus();
+	}
+
+	/* 반복 일정 하나를 양식으로 불러와 고칩니다. 반복 방식은 바꿀 수 없습니다. */
 	var editing_schedule = null;
+	var editing_schedule_date = "";
 	function start_edit_schedule(row) {
 		reset_event_form();
 		editing_schedule = row;
 		var today = new Date();
-		today.setDate(today.getDate() + (row.weekday - today.getDay() + 7) % 7);
+		if (row.repeat_kind === "monthly") {
+			for (var guard = 0; guard < 62 && today.getDate() !== row.month_day; guard++) today.setDate(today.getDate() + 1);
+		} else {
+			today.setDate(today.getDate() + (row.weekday - today.getDay() + 7) % 7);
+		}
 		var two = function (number) { return String(number).padStart(2, "0"); };
 		document.getElementById("event_name").value = row.name;
-		document.getElementById("event_date").value = today.getFullYear() + "-" + two(today.getMonth() + 1) + "-" + two(today.getDate());
+		/* 시작일을 정하지 않은 일정은 다음 회차 날짜를 보여 주고, 그대로 두면 시작일 없이 저장합니다. */
+		editing_schedule_date = row.starts_on || today.getFullYear() + "-" + two(today.getMonth() + 1) + "-" + two(today.getDate());
+		document.getElementById("event_date").value = editing_schedule_date;
+		document.getElementById("event_repeat_until").value = row.ends_on || "";
 		document.getElementById("event_time").value = row.start_time;
 		document.getElementById("event_end_time").value = row.end_time;
 		document.getElementById("event_place").value = row.place_id || "";
-		document.getElementById("event_repeat").value = "weekly";
+		document.getElementById("event_repeat").value = row.repeat_kind === "monthly" ? "monthly" : "weekly";
 		document.getElementById("event_repeat").disabled = true;
 		fill_stamp_options(document.getElementById("event_stamp"), row.stamp_id || "");
 		document.querySelectorAll("input[name='event_weekday']").forEach(function (checkbox) {
 			checkbox.type = "radio"; // 일정 하나는 요일도 하나입니다.
-			checkbox.checked = Number(checkbox.value) === row.weekday;
+			checkbox.checked = row.repeat_kind !== "monthly" && Number(checkbox.value) === row.weekday;
 		});
 		document.getElementById("event_form_legend").textContent = "일정 수정";
 		document.getElementById("event_submit_button").textContent = "수정 저장하기";
@@ -1107,24 +1146,30 @@
 		var button = document.getElementById("event_submit_button");
 		button.disabled = true;
 		var saving;
+		var day_of_date = new Date(data.date + "T00:00:00Z");
 		if (editing_schedule) {
 			saving = admin_api("/api/admin/schedules", { method: "POST", body: Object.assign({}, editing_schedule, {
-				name: data.name, weekday: data.weekdays[0], start_time: data.time, end_time: data.end_time, place_id: data.place_id || null, stamp_id: data.stamp_id || null
+				name: data.name, weekday: data.repeat === "monthly" ? day_of_date.getUTCDay() : data.weekdays[0], start_time: data.time, end_time: data.end_time, place_id: data.place_id || null, stamp_id: data.stamp_id || null,
+				month_day: data.repeat === "monthly" ? day_of_date.getUTCDate() : null,
+				starts_on: data.date === editing_schedule_date ? editing_schedule.starts_on : data.date, ends_on: data.repeat_until || null
 			}) });
 		} else if (data.repeat === "none") {
 			var starts_at = new Date(data.date + "T" + data.time + ":00+09:00");
 			var ends_at = data.end_time ? new Date(data.date + "T" + data.end_time + ":00+09:00") : null;
 			if (ends_at && ends_at <= starts_at) ends_at = new Date(ends_at.getTime() + 86400000);
-			saving = admin_api("/api/admin/events", { method: "POST", body: {
+			saving = admin_api("/api/admin/events" + (editing_server_event ? "/" + encodeURIComponent(editing_server_event.id) : ""), { method: editing_server_event ? "PATCH" : "POST", body: {
 				name: data.name, starts_at: starts_at.toISOString(), ends_at: ends_at ? ends_at.toISOString() : null, place_id: data.place_id || null, stamp_id: data.stamp_id || null
 			} });
 		} else {
 			/* 서버 일정은 요일마다 하나입니다. 매일이면 일곱 개를 만듭니다. */
-			var days = data.repeat === "daily" ? [0, 1, 2, 3, 4, 5, 6] : data.weekdays;
+			var is_monthly = data.repeat === "monthly";
+			var days = is_monthly ? [day_of_date.getUTCDay()] : data.repeat === "daily" ? [0, 1, 2, 3, 4, 5, 6] : data.weekdays;
 			saving = days.reduce(function (chain, day) {
 				return chain.then(function () {
 					return admin_api("/api/admin/schedules", { method: "POST", body: {
-						name: data.name, weekday: day, start_time: data.time, end_time: data.end_time, place_id: data.place_id || null, stamp_id: data.stamp_id || null
+						name: data.name, weekday: day, start_time: data.time, end_time: data.end_time, place_id: data.place_id || null, stamp_id: data.stamp_id || null,
+						repeat_kind: is_monthly ? "monthly" : "weekly", month_day: is_monthly ? day_of_date.getUTCDate() : null,
+						starts_on: data.date, ends_on: data.repeat_until || null
 					} });
 				});
 			}, Promise.resolve());
@@ -1221,6 +1266,7 @@
 	function reset_event_form() {
 		editing_event_id = null;
 		editing_schedule = null;
+		editing_server_event = null;
 		document.getElementById("event_repeat").disabled = false;
 		document.querySelectorAll("input[name='event_weekday']").forEach(function (input) { input.type = "checkbox"; });
 		document.getElementById("event_form").reset();
@@ -1310,10 +1356,12 @@
 	function render_places() {
 		var list = document.getElementById("place_list");
 		list.innerHTML = "";
-		if (!aux.places.length) {
+		var places = selectable_places();
+		var uses = admin_session_is_server() ? (server_admin_data().schedules || []).concat((server_admin_data().events || []).filter(function (row) { return !row.schedule_id; })) : aux.events;
+		if (!places.length) {
 			list.appendChild(empty_with_links("li", "admin_list_empty", "아직 장소가 없습니다.", [{ label: "장소 추가 양식으로", focus_id: "place_name" }]));
 		}
-		aux.places.forEach(function (place) {
+		places.forEach(function (place) {
 			var item = el("li", "admin_list_item");
 			item.appendChild(el("p", "admin_list_title", place.name));
 			var meta_parts = [];
@@ -1321,7 +1369,7 @@
 			if (place.address) meta_parts.push(place.address);
 			if (place.note) meta_parts.push(place.note);
 			if (place.allow_any_time) meta_parts.push("예외: 예배 시간 외 출석 허용 중");
-			var used = aux.events.filter(function (event_item) { return event_item.place_id === place.id; }).length;
+			var used = uses.filter(function (event_item) { return event_item.place_id === place.id; }).length;
 			meta_parts.push("행사 " + used + "개에서 사용 중");
 			item.appendChild(el("p", "admin_list_meta", meta_parts.join(" · ")));
 			item.appendChild(make_button("수정", "row_button",
@@ -1333,10 +1381,19 @@
 			item.appendChild(make_button("삭제", "row_button row_button_danger",
 				place.name + " 장소 삭제", function (event) {
 					ask_confirm(
-						"「" + place.name + "」 장소를 삭제할까요? 이 장소를 쓰는 행사는 장소 미지정이 됩니다.",
+						"「" + place.name + "」 장소를 삭제할까요? 이 장소를 쓰는 행사는 장소 미지정이 되고, 인쇄한 장소 QR은 쓸 수 없게 됩니다.",
 						"장소 삭제하기",
 						event.currentTarget,
 						function () {
+							if (admin_session_is_server()) {
+								admin_api("/api/admin/places/" + encodeURIComponent(place.id), { method: "DELETE" }).then(admin_load_server_data).then(function () {
+									reset_place_form();
+									render_places();
+									render_events();
+									set_status("「" + place.name + "」 장소를 삭제했습니다.");
+								}).catch(function (error) { set_status(error.message, "error"); });
+								return;
+							}
 							aux.places = aux.places.filter(function (item2) { return item2.id !== place.id; });
 							aux.events.forEach(function (event_item) {
 								if (event_item.place_id === place.id) event_item.place_id = "";
@@ -1362,7 +1419,7 @@
 	}
 
 	function start_edit_place(place_id) {
-		var place = aux.places.find(function (item) { return item.id === place_id; });
+		var place = selectable_places().find(function (item) { return item.id === place_id; });
 		if (!place) return;
 		editing_place_id = place_id;
 		document.getElementById("place_name").value = place.name;
@@ -1392,6 +1449,21 @@
 			notice: document.getElementById("place_notice").value.trim().slice(0, 200),
 			allow_any_time: document.getElementById("place_any_time").checked
 		};
+		if (admin_session_is_server()) {
+			var place_button = document.getElementById("place_submit_button");
+			place_button.disabled = true;
+			var is_edit = Boolean(editing_place_id);
+			admin_api("/api/admin/places", { method: "POST", body: {
+				id: editing_place_id || undefined, name: name, address: data.address, note: data.note,
+				qr_title: data.title, qr_notice: data.notice, allow_any_time: data.allow_any_time
+			} }).then(admin_load_server_data).then(function () {
+				reset_place_form();
+				render_places();
+				render_events();
+				set_status("「" + name + "」 장소를 서버에 " + (is_edit ? "저장" : "추가") + "했습니다.");
+			}).catch(function (error) { set_status(error.message, "error"); }).then(function () { place_button.disabled = false; });
+			return;
+		}
 		if (editing_place_id) {
 			var target = aux.places.find(function (item) { return item.id === editing_place_id; });
 			var was_any_time = !!(target && target.allow_any_time);
@@ -2631,6 +2703,55 @@
 		var id = document.getElementById("family_base_visitor").value;
 		return get_state().visitors.find(function (v) { return v.id === id && !v.deleted_at; }) || null;
 	}
+	/* 실제 계정: 가족 묶음과 관계를 서버에 저장합니다. 가정명은 서버에 없어 쓰지 않습니다. */
+	function render_server_family(base, member_list, candidate_list) {
+		var rows = server_admin_data().visitors || [];
+		var row_of = function (id) { return rows.find(function (row) { return row.id === id; }) || {}; };
+		var family_id = row_of(base.id).family_id;
+		var save = function (path, options, message) {
+			admin_api(path, options).then(admin_load_server_data).then(function () {
+				document.getElementById("family_search").value = "";
+				render_family();
+				set_status(message);
+			}).catch(function (error) { set_status(error.message, "error"); });
+		};
+		document.getElementById("family_name_input").closest(".field").hidden = true;
+		document.getElementById("family_save_button").textContent = "가족 관계 저장하기";
+		document.getElementById("family_relation").value = row_of(base.id).family_relation || "";
+		var people = get_state().visitors.filter(function (v) { return !v.deleted_at; });
+		var is_member = function (v) { return Boolean(family_id) && row_of(v.id).family_id === family_id; };
+		var members = people.filter(is_member);
+		if (members.length < 2) {
+			member_list.appendChild(empty_with_links("li", "admin_list_empty", "아직 가족으로 묶인 분이 없습니다.", [{ label: "아래에서 식구 찾기", focus_id: "family_search" }]));
+		} else {
+			members.forEach(function (member) {
+				var relation = row_of(member.id).family_relation;
+				var item = el("li", "admin_list_item");
+				item.appendChild(el("p", "admin_list_title", member.name + (relation ? " · " + relation : "") + (member.id === base.id ? " (기준 식구)" : "")));
+				item.appendChild(make_button("묶음에서 빼기", "row_button", member.name + " 님을 가족 묶음에서 빼기", function () {
+					save("/api/admin/visitors/" + encodeURIComponent(member.id) + "/family", { method: "DELETE" }, member.name + " 님을 가족 묶음에서 뺐습니다.");
+				}));
+				member_list.appendChild(item);
+			});
+		}
+		var query = document.getElementById("family_search").value.trim().toLowerCase();
+		var candidates = people.filter(function (v) {
+			return v.id !== base.id && !is_member(v) && v.name.toLowerCase().indexOf(query) !== -1;
+		}).sort(function (x, y) { return x.name.localeCompare(y.name, "ko"); });
+		if (!candidates.length) {
+			candidate_list.appendChild(el("li", "admin_list_empty", query ? "검색 결과가 없습니다." : "묶을 수 있는 분이 없습니다."));
+			return;
+		}
+		candidates.forEach(function (candidate) {
+			var item = el("li", "admin_list_item");
+			item.appendChild(el("p", "admin_list_title", candidate.name));
+			item.appendChild(make_button("가족으로 묶기", "row_button row_button_accent", candidate.name + " 님을 가족으로 묶기", function () {
+				save("/api/admin/visitors/" + encodeURIComponent(base.id) + "/family", { method: "POST", body: { other_id: candidate.id } },
+					candidate.name + " 님을 " + base.name + " 님의 가족으로 묶었습니다.");
+			}));
+			candidate_list.appendChild(item);
+		});
+	}
 	function render_family() {
 		var select = document.getElementById("family_base_visitor");
 		fill_visitor_options(select, select.value);
@@ -2639,6 +2760,7 @@
 		var candidate_list = document.getElementById("family_candidate_list");
 		member_list.innerHTML = ""; candidate_list.innerHTML = "";
 		if (!base) return;
+		if (admin_session_is_server()) { render_server_family(base, member_list, candidate_list); return; }
 		var meta = meta_of(base.id);
 		if (document.activeElement !== document.getElementById("family_name_input")) {
 			document.getElementById("family_name_input").value = meta.family_name || "";
@@ -2706,6 +2828,14 @@
 	document.getElementById("family_save_button").addEventListener("click", function () {
 		var base = family_base();
 		if (!base) return;
+		if (admin_session_is_server()) {
+			admin_api("/api/admin/visitors/" + encodeURIComponent(base.id), { method: "PATCH", body: { family_relation: document.getElementById("family_relation").value } })
+				.then(admin_load_server_data).then(function () {
+					render_family();
+					set_status("가족 관계를 저장했습니다.");
+				}).catch(function (error) { set_status(error.message, "error"); });
+			return;
+		}
 		var old_family = family_of(base);
 		var name = document.getElementById("family_name_input").value.trim();
 		if (old_family && name && name !== old_family) {

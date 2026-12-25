@@ -24,6 +24,29 @@ import {
 } from "../security";
 import { ApiError, type ChangeRequestRow, type Env, type VisitorRow } from "../types";
 
+/** 없는 장소로 저장하려 하면 알아볼 수 있는 오류를 냅니다. */
+async function assert_place(db: D1Database, org_id: string, place_id: string | null): Promise<void> {
+  if (!place_id) return;
+  const row = await db.prepare("SELECT id FROM places WHERE id = ? AND org_id = ?").bind(place_id, org_id).first();
+  if (!row) throw new ApiError(400, "PLACE_NOT_FOUND", "장소를 찾을 수 없습니다. 화면을 새로 고친 뒤 다시 골라 주세요.");
+}
+
+function clean_event(body: Record<string, unknown>) {
+  const name = clean_text(body.name, 120);
+  const starts = new Date(clean_text(body.starts_at, 40));
+  const ends = body.ends_at ? new Date(clean_text(body.ends_at, 40)) : null;
+  if (!name || Number.isNaN(starts.getTime()) || (ends && !(ends > starts))) {
+    throw new ApiError(400, "INVALID_EVENT", "행사 이름과 시작·끝 시각을 확인해 주세요.");
+  }
+  return {
+    name,
+    starts_at: starts.toISOString(),
+    ends_at: ends ? ends.toISOString() : null,
+    place_id: body.place_id ? clean_text(body.place_id, 80) : null,
+    stamp_id: body.stamp_id ? clean_text(body.stamp_id, 80) : null,
+  };
+}
+
 export async function handle_admin(request: Request, env: Env, path: string): Promise<Response | null> {
   if (!path.startsWith("/api/admin/")) return null;
 
@@ -85,6 +108,9 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
         rotating_qr: Boolean(p.rotating_qr),
         qr_title: p.qr_title ?? "",
         qr_notice: p.qr_notice ?? "",
+        address: p.address ?? "",
+        note: p.note ?? "",
+        allow_any_time: Boolean(p.allow_any_time),
       })),
       scanner_devices: scanner_devices.results,
     });
@@ -501,18 +527,46 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
     const qr_title = clean_text(body.qr_title, 60);
     const qr_notice = clean_multiline_text(body.qr_notice, 200);
     const now = new Date().toISOString();
-    const existing = await env.DB.prepare("SELECT id FROM places WHERE id = ? AND org_id = ?").bind(id, org.id).first();
+    const existing = await env.DB.prepare("SELECT address, note, allow_any_time, rotating_qr FROM places WHERE id = ? AND org_id = ?")
+      .bind(id, org.id)
+      .first<{ address: string; note: string; allow_any_time: number; rotating_qr: number }>();
+    // 이 항목을 모르는 예전 화면에서 저장해도 값이 지워지지 않게, 보내지 않은 항목은 그대로 둡니다.
+    const address = body.address !== undefined ? clean_text(body.address, 120) : (existing?.address ?? "");
+    const note = body.note !== undefined ? clean_text(body.note, 120) : (existing?.note ?? "");
+    const allow_any_time = body.allow_any_time !== undefined ? (body.allow_any_time ? 1 : 0) : (existing?.allow_any_time ?? 0);
     if (existing) {
-      await env.DB.prepare("UPDATE places SET name = ?, rotating_qr = ?, qr_title = ?, qr_notice = ?, updated_at = ? WHERE id = ?")
-        .bind(name, rotating_qr, qr_title, qr_notice, now, id)
+      await env.DB.prepare(
+        "UPDATE places SET name = ?, rotating_qr = ?, qr_title = ?, qr_notice = ?, address = ?, note = ?, allow_any_time = ?, updated_at = ? WHERE id = ?",
+      )
+        .bind(name, body.rotating_qr !== undefined ? rotating_qr : existing.rotating_qr, qr_title, qr_notice, address, note, allow_any_time, now, id)
         .run();
     } else {
-      await env.DB.prepare("INSERT INTO places (id, org_id, name, place_token, rotating_qr, qr_title, qr_notice, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
-        .bind(id, org.id, name, create_qr_token(), rotating_qr, qr_title, qr_notice, now, now)
+      await env.DB.prepare("INSERT INTO places (id, org_id, name, place_token, rotating_qr, qr_title, qr_notice, address, note, allow_any_time, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+        .bind(id, org.id, name, create_qr_token(), rotating_qr, qr_title, qr_notice, address, note, allow_any_time, now, now)
         .run();
     }
     await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, existing ? "place.update" : "place.create", name, id);
+    if (allow_any_time !== (existing?.allow_any_time ?? 0)) {
+      await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, allow_any_time ? "place.any_time_on" : "place.any_time_off", name, id);
+    }
     return Response.json({ ok: true, id });
+  }
+
+  // 장소 삭제: 이 장소를 쓰던 일정·행사는 장소 미지정이 되고, 인쇄해 둔 장소 QR은 더 이상 통하지 않습니다.
+  const place_del = /^\/api\/admin\/places\/([a-zA-Z0-9_-]+)$/.exec(path);
+  if (request.method === "DELETE" && place_del) {
+    const admin = await require_admin(request, env, ["owner", "manager"]);
+    const org = await require_org(env.DB);
+    const id = place_del[1]!;
+    const row = await env.DB.prepare("SELECT name FROM places WHERE id = ? AND org_id = ?").bind(id, org.id).first<{ name: string }>();
+    if (!row) throw new ApiError(404, "PLACE_NOT_FOUND", "장소를 찾을 수 없습니다.");
+    await env.DB.batch([
+      env.DB.prepare("UPDATE event_schedules SET place_id = NULL WHERE place_id = ?").bind(id),
+      env.DB.prepare("UPDATE attendance_events SET place_id = NULL WHERE place_id = ?").bind(id),
+      env.DB.prepare("DELETE FROM places WHERE id = ?").bind(id),
+    ]);
+    await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, "place.delete", row.name, id);
+    return Response.json({ ok: true });
   }
 
   const place_reissue = /^\/api\/admin\/places\/([a-zA-Z0-9-]+)\/reissue$/.exec(path);
@@ -545,6 +599,17 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
     const place_id = body.place_id ? clean_text(body.place_id, 80) : null;
     const stamp_id = body.stamp_id ? clean_text(body.stamp_id, 80) : null;
     const companion_group = body.companion_group ? clean_text(body.companion_group, 40) : null;
+    const repeat_kind = body.repeat_kind === "monthly" ? "monthly" : "weekly";
+    const month_day = repeat_kind === "monthly" ? Math.floor(Number(body.month_day)) : null;
+    const starts_on = body.starts_on ? clean_text(body.starts_on, 10) : null;
+    const ends_on = body.ends_on ? clean_text(body.ends_on, 10) : null;
+    if (month_day !== null && !(month_day >= 1 && month_day <= 31)) {
+      throw new ApiError(400, "INVALID_SCHEDULE", "매월 반복할 날짜를 확인해 주세요.");
+    }
+    if ([starts_on, ends_on].some((day) => day && !/^\d{4}-\d{2}-\d{2}$/.test(day)) || (starts_on && ends_on && ends_on < starts_on)) {
+      throw new ApiError(400, "INVALID_SCHEDULE", "반복 시작일과 종료일을 확인해 주세요.");
+    }
+    await assert_place(env.DB, org.id, place_id);
     if (!name || !/^\d{2}:\d{2}$/.test(start_time) || !/^\d{2}:\d{2}$/.test(end_time)) {
       throw new ApiError(400, "INVALID_SCHEDULE", "일정 이름과 시간을 확인해 주세요.");
     }
@@ -553,17 +618,17 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
     if (existing) {
       await env.DB.prepare(
         `UPDATE event_schedules
-         SET name = ?, weekday = ?, start_time = ?, end_time = ?, grace_before_min = ?, grace_after_min = ?, place_id = ?, stamp_id = ?, companion_group = ?, updated_at = ?
+         SET name = ?, weekday = ?, start_time = ?, end_time = ?, grace_before_min = ?, grace_after_min = ?, place_id = ?, stamp_id = ?, companion_group = ?, repeat_kind = ?, month_day = ?, starts_on = ?, ends_on = ?, updated_at = ?
          WHERE id = ?`,
       )
-        .bind(name, weekday, start_time, end_time, grace_before_min, grace_after_min, place_id, stamp_id, companion_group, now, id)
+        .bind(name, weekday, start_time, end_time, grace_before_min, grace_after_min, place_id, stamp_id, companion_group, repeat_kind, month_day, starts_on, ends_on, now, id)
         .run();
     } else {
       await env.DB.prepare(
-        `INSERT INTO event_schedules (id, org_id, name, weekday, start_time, end_time, grace_before_min, grace_after_min, place_id, stamp_id, companion_group, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO event_schedules (id, org_id, name, weekday, start_time, end_time, grace_before_min, grace_after_min, place_id, stamp_id, companion_group, repeat_kind, month_day, starts_on, ends_on, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
-        .bind(id, org.id, name, weekday, start_time, end_time, grace_before_min, grace_after_min, place_id, stamp_id, companion_group, now, now)
+        .bind(id, org.id, name, weekday, start_time, end_time, grace_before_min, grace_after_min, place_id, stamp_id, companion_group, repeat_kind, month_day, starts_on, ends_on, now, now)
         .run();
     }
     await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, existing ? "schedule.update" : "schedule.create", name, id);
@@ -585,13 +650,12 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
 
   // 일회성 행사
   if (request.method === "POST" && path === "/api/admin/events") {
-    await require_admin(request, env, ["owner", "manager"]);
+    const admin = await require_admin(request, env, ["owner", "manager"]);
     const org = await require_org(env.DB);
     const body = await read_json_body(request);
     const id = crypto.randomUUID();
-    const name = clean_text(body.name, 120);
-    const starts_at = clean_text(body.starts_at, 40);
-    if (!name || !starts_at) throw new ApiError(400, "INVALID_EVENT", "행사 이름과 시작 시각이 필요합니다.");
+    const { name, starts_at, ends_at, place_id, stamp_id } = clean_event(body);
+    await assert_place(env.DB, org.id, place_id);
     await env.DB.prepare(
       "INSERT INTO attendance_events (id, org_id, name, starts_at, ends_at, place_id, schedule_id, stamp_id) VALUES (?, ?, ?, ?, ?, ?, NULL, ?)",
     )
@@ -600,12 +664,37 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
         org.id,
         name,
         starts_at,
-        body.ends_at ? clean_text(body.ends_at, 40) : null,
-        body.place_id ? clean_text(body.place_id, 80) : null,
-        body.stamp_id ? clean_text(body.stamp_id, 80) : null,
+        ends_at,
+        place_id,
+        stamp_id,
       )
       .run();
+    await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, "event.create", name, id);
     return Response.json({ ok: true, id }, { status: 201 });
+  }
+
+  // 일회성 행사 수정·삭제. 반복 일정이 만든 회차는 일정에서 고칩니다. 지워도 출석 기록(행사 이름 포함)은 남습니다.
+  const event_edit = /^\/api\/admin\/events\/([a-zA-Z0-9_-]+)$/.exec(path);
+  if (event_edit && (request.method === "PATCH" || request.method === "DELETE")) {
+    const admin = await require_admin(request, env, ["owner", "manager"]);
+    const org = await require_org(env.DB);
+    const id = event_edit[1]!;
+    const row = await env.DB.prepare("SELECT name FROM attendance_events WHERE id = ? AND org_id = ? AND schedule_id IS NULL")
+      .bind(id, org.id)
+      .first<{ name: string }>();
+    if (!row) throw new ApiError(404, "EVENT_NOT_FOUND", "행사를 찾을 수 없습니다.");
+    if (request.method === "DELETE") {
+      await env.DB.prepare("DELETE FROM attendance_events WHERE id = ?").bind(id).run();
+      await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, "event.delete", row.name, id);
+      return Response.json({ ok: true });
+    }
+    const { name, starts_at, ends_at, place_id, stamp_id } = clean_event(await read_json_body(request));
+    await assert_place(env.DB, org.id, place_id);
+    await env.DB.prepare("UPDATE attendance_events SET name = ?, starts_at = ?, ends_at = ?, place_id = ?, stamp_id = ? WHERE id = ?")
+      .bind(name, starts_at, ends_at, place_id, stamp_id, id)
+      .run();
+    await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, "event.update", name, id);
+    return Response.json({ ok: true, id });
   }
 
   const event_stamp = /^\/api\/admin\/events\/([a-zA-Z0-9_-]+)\/stamp$/.exec(path);
