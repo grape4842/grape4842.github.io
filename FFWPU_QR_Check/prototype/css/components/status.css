@@ -5,10 +5,6 @@
    이 컴포넌트 모양은 이 파일에서만 고칩니다.
    ========================================================================== */
 
-.status_line {
-	min-height: 1.75rem;
-	font-weight: 700;
-}
 .demo_badge {
 	margin: 0;
 	padding: var(--space_1) var(--space_3);
@@ -32,33 +28,26 @@
 	color: var(--qr_theme_on_tint);
 }
 
+/* 결과 건수: 묶음 아래 설명(UI Kit Footer 13/18) */
 .result_count {
-	font-weight: 700;
 	margin: 0.5rem 0 0;
+	color: var(--apple_label_secondary);
+	font-size: var(--text_footnote);
+	line-height: var(--line_footnote);
 }
 
 .status_chip {
 	display: inline-block;
-	padding: var(--space_1) var(--space_3);
-	font-weight: 700;
+	padding: var(--space_1) var(--space_2_5);
+	border-radius: var(--ios_radius_pill);
+	background: var(--apple_disabled_bg);
+	font-size: var(--text_footnote);
+	line-height: var(--line_footnote);
+	font-weight: 600;
 	white-space: nowrap;
 }
 
-/* 결과 건수: 칩으로 보여 검색 결과가 바로 읽힙니다. */
-.result_count:not(:empty) {
-	display: inline-block;
-	margin-top: 0.75rem;
-	padding: var(--space_1_5) var(--space_4);
-	border-radius: var(--qr_chip_radius);
-	background: var(--qr_theme_tint);
-	color: var(--qr_theme_on_tint);
-}
 
-.status_chip {
-	background: var(--apple_bg_secondary);
-	border: 1px solid var(--apple_separator);
-	border-radius: var(--apple_radius_group);
-}
 /* 상태·배지 */
 .demo_badge, .status_chip_approved {
 	background: var(--apple_tint_bg);
@@ -90,14 +79,16 @@ html body main .status_line:not(:empty) {
 	width: max-content;
 	max-width: min(calc(100% - 2rem), 32rem);
 	margin: 0;
-	padding: var(--space_3) var(--space_5);
+	padding: var(--space_3_5); /* UI Kit Notification: 안쪽 14, 15/20, 테두리 없음 */
 	transform: translateX(-50%);
+	font-size: var(--text_subhead);
+	line-height: var(--line_subhead);
 	border-radius: 1.5rem; /* iOS 27 UI Kit Notification: 24 */
 	background: var(--apple_bg_secondary);
 	color: var(--apple_label);
-	border: 2px solid var(--apple_mark);
+	border: 0;
 	box-shadow: var(--apple_shadow);
-	text-align: center;
+	text-align: start;
 	overflow-wrap: anywhere;
 	word-break: keep-all;
 	cursor: pointer;
@@ -126,21 +117,15 @@ html body main .status_line[data-toast_hidden]:not(:focus) {
 		display: none;
 	}
 }
-/* 오류 문구: 직접 닫을 때까지 남습니다. 빨간 테두리 + 닫기 표시(✕)로 색만으로 알리지 않습니다. */
+/* 오류 문구: 직접 닫을 때까지 남습니다. 옅은 빨강 바탕 + 닫기 표시(✕)로 색만으로 알리지 않습니다. */
 html body main .status_line[data-status_kind="error"]:not(:empty) {
-	background: var(--apple_error_bg);
-	color: var(--apple_label);
-	border-color: var(--apple_error);
+	background: linear-gradient(var(--apple_error_bg), var(--apple_error_bg)) var(--apple_bg_secondary); /* 옅은 빨강 밑에 불투명 바탕을 깔아 뒤 내용이 비치지 않게 */
 }
 html body main .status_line[data-status_kind="error"]:not(:empty)::after {
 	content: " ✕" / "";
 	margin-inline-start: 0.5rem;
 	font-weight: 700;
 	color: var(--apple_error);
-}
-/* 둥근 바탕의 테두리가 바탕과 구분되지 않던 곳: 구분선 색을 한 단계 진하게 */
-body .status_chip_approved {
-	border: 1px solid var(--apple_mark);
 }
 
 /* 글자가 든 작은 상태 칩: 밝힌 브랜드 위 흰 글자는 3.75:1이라 채움은 짙게 두고 테두리를 브랜드로 */
@@ -168,10 +153,6 @@ html body .change_state {
 	border-radius: var(--apple_radius_card);
 	background: var(--apple_bg_secondary);
 	color: var(--apple_label);
-	border-inline-start: 0.25rem solid var(--apple_mark, var(--apple_brand));
-}
-html body .change_state[data-change-status="rejected"] {
-	border-inline-start-color: var(--apple_label_secondary);
 }
 html body .change_state .change_state_title {
 	margin: 0 0 0.5rem;

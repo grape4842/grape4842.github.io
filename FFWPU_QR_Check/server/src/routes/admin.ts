@@ -1,4 +1,5 @@
 import {
+  change_request_values,
   require_admin,
   require_org,
   serialize_org,
@@ -262,13 +263,22 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
     await require_admin(request, env, ["owner", "manager"]);
     const org = await require_org(env.DB);
     const rows = await env.DB.prepare(
-      `SELECT r.*, v.profile_data_json AS current_json
+      `SELECT r.*, v.profile_data_json, v.birth_date, v.contact_phone
        FROM visitor_change_requests r JOIN visitors v ON v.id = r.visitor_id
        WHERE r.org_id = ? AND r.status = 'pending' AND v.deleted_at IS NULL
        ORDER BY r.created_at ASC LIMIT 200`,
     )
       .bind(org.id)
-      .all<ChangeRequestRow & { current_json: string }>();
+      .all<ChangeRequestRow & Pick<VisitorRow, "profile_data_json" | "birth_date" | "contact_phone">>();
+    // 처리한 요청: 바꾸기 전 값을 다시 볼 수 있게 최근 50건
+    const decided = await env.DB.prepare(
+      `SELECT r.*, v.profile_data_json
+       FROM visitor_change_requests r JOIN visitors v ON v.id = r.visitor_id
+       WHERE r.org_id = ? AND r.status IN ('approved', 'rejected') AND v.deleted_at IS NULL
+       ORDER BY r.decided_at DESC LIMIT 50`,
+    )
+      .bind(org.id)
+      .all<ChangeRequestRow & { profile_data_json: string }>();
     const links = await env.DB.prepare(
       `SELECT r.id, r.typed_name, r.confirm_code, r.match_kind, r.created_at, v.birth_date, v.profile_data_json
        FROM link_requests r LEFT JOIN visitors v ON v.id = r.visitor_id AND v.deleted_at IS NULL
@@ -290,7 +300,7 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
         };
       }),
       requests: rows.results.map((row) => {
-        const current = JSON.parse(row.current_json) as Record<string, string>;
+        const current = change_request_values(row);
         const changes = JSON.parse(row.changes_json) as Record<string, string>;
         return {
           id: row.id,
@@ -301,6 +311,15 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
           created_at: row.created_at,
         };
       }),
+      history: decided.results.map((row) => ({
+        id: row.id,
+        name: (JSON.parse(row.profile_data_json) as Record<string, string>).f_name ?? "",
+        changes: JSON.parse(row.changes_json) as Record<string, string>,
+        before: row.before_json ? (JSON.parse(row.before_json) as Record<string, string>) : null,
+        status: row.status,
+        decided_by_name: row.decided_by_name,
+        decided_at: row.decided_at,
+      })),
     });
   }
   // 새 휴대폰 연결 요청: 담당자가 본인을 확인한 뒤 승인합니다. 연결은 요청한 휴대폰이 결과를 받아 갈 때 이루어집니다.
@@ -338,19 +357,22 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
     const changes = JSON.parse(row.changes_json) as Record<string, string>;
     const label = mask_name(visitor_name(visitor));
     if (change_match[2] === "approve") {
+      const current = change_request_values(visitor);
+      const before = Object.fromEntries(Object.keys(changes).map((key) => [key, current[key] ?? ""]));
+      const { birth_date, contact_phone, ...profile_changes } = changes;
       const profile = JSON.parse(visitor.profile_data_json) as Record<string, string>;
-      for (const [key, value] of Object.entries(changes)) {
+      for (const [key, value] of Object.entries(profile_changes)) {
         if (value) profile[key] = value;
         else delete profile[key];
       }
-      await env.DB.prepare("UPDATE visitors SET profile_data_json = ?, updated_at = ? WHERE id = ?")
-        .bind(JSON.stringify(profile), now, visitor.id)
-        .run();
-      await env.DB.prepare(
-        "UPDATE visitor_change_requests SET status = 'approved', decided_by = ?, decided_by_name = ?, decided_at = ? WHERE id = ? AND status = 'pending'",
-      )
-        .bind(admin.admin_id, admin.display_name, now, row.id)
-        .run();
+      // 정보 변경과 '바꾸기 전 값' 기록은 함께 저장되거나 함께 취소됩니다.
+      await env.DB.batch([
+        env.DB.prepare("UPDATE visitors SET profile_data_json = ?, birth_date = ?, contact_phone = ?, updated_at = ? WHERE id = ?")
+          .bind(JSON.stringify(profile), birth_date ?? visitor.birth_date, contact_phone ?? visitor.contact_phone, now, visitor.id),
+        env.DB.prepare(
+          "UPDATE visitor_change_requests SET status = 'approved', before_json = ?, decided_by = ?, decided_by_name = ?, decided_at = ? WHERE id = ? AND status = 'pending'",
+        ).bind(JSON.stringify(before), admin.admin_id, admin.display_name, now, row.id),
+      ]);
       await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, "visitor.change_approve", label, visitor.id, Object.keys(changes).join(", "));
     } else {
       const body = await read_json_body(request);

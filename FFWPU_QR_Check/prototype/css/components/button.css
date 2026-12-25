@@ -25,8 +25,6 @@
 	flex-wrap: wrap;
 	gap: var(--button_gap);
 	margin: 1.5rem 0;
-	z-index: 5;
-	padding: var(--space_2);
 }
 /* 주요 버튼은 브랜드 컬러 그대로, 흰 글자와 5.33:1입니다. */
 @media (min-width: 600px) {
@@ -120,7 +118,7 @@ body[data-current-page="admin"] .button_row {
 .inline_button_row .secondary_button,
 .inline_button_row .danger_button {
 	flex: 0 1 auto;
-	min-width: 10rem;
+	min-width: min(100%, 10rem);
 }
 @media (max-width: 37.5rem) {
 	body[data-current-page="admin"] .button_row .primary_button,
@@ -160,21 +158,9 @@ html[data-font-large="true"] .button_row .secondary_button {
 .danger_button, .row_button_danger {
 	border: 0;
 }
-.button_row {
-	/* 떠 있지 않는 줄이라 뒤에 비칠 내용이 없습니다. 유리 대신 불투명 표면을 씁니다. */
-	background: var(--apple_bg_secondary);
-	border: 1px solid var(--apple_glass_border);
-	border-radius: 1.5rem;
-	box-shadow: var(--apple_shadow);
-}
 @media (prefers-reduced-motion: reduce) {
 	.primary_button:active, .row_button_accent:active {
 		transform: none;
-	}
-}
-@media (forced-colors: active) {
-	.button_row {
-		border: 1px solid CanvasText;
 	}
 }
 /* 4) 일반 .btn이 Apple 버튼 규격 밖에 있어 회색 테두리로 남았습니다. */
@@ -206,7 +192,7 @@ body .primary_button:active, body .secondary_button:active, body .danger_button:
    모든 색은 기준점 --csw_purple(#B03A9D)에서 밝기·투명도만 바꿉니다. */
 
 /* 버튼: iOS 캡슐형. 주요=filled, 보조=tinted, 위험=tinted 위험색 */
-body .primary_button, body .secondary_button, body .danger_button, body .btn, body .row_button, body .row_button_accent, body .row_button_danger {
+body .primary_button, body .secondary_button, body .danger_button, body .btn {
 	border-radius: var(--ios_radius_pill);
 	min-height: var(--qr_button_height);
 	padding: var(--space_3_5) var(--space_5); /* iOS 27 UI Kit Button(Large): 50, 안쪽 14·20, 17/22 Regular */
@@ -215,6 +201,22 @@ body .primary_button, body .secondary_button, body .danger_button, body .btn, bo
 	line-height: var(--line_body);
 	letter-spacing: -0.01em;
 	transition: opacity 0.2s var(--apple_motion), transform 0.2s var(--apple_motion), background-color 0.2s var(--apple_motion);
+}
+/* 목록·표 안의 버튼(UI Kit Button Medium): 34, 15/20 Regular. 보이는 크기는 34, 누르는 영역은 ::before로 44까지 넓힙니다. */
+body :is(.row_button, .related_links a, .session_extend_button) {
+	position: relative;
+	min-height: var(--ios_button_medium);
+	padding: var(--space_1_5) var(--space_3_5);
+	border-radius: var(--ios_radius_pill);
+	font-size: var(--text_subhead);
+	font-weight: 400;
+	line-height: var(--line_subhead);
+	transition: opacity 0.2s var(--apple_motion), transform 0.2s var(--apple_motion), background-color 0.2s var(--apple_motion);
+}
+body :is(.row_button, .related_links a, .session_extend_button)::before {
+	content: "";
+	position: absolute;
+	inset: -5px 0;
 }
 /* 위험 버튼(UI Kit Bordered, Destructive): 빨강 14% 바탕에 빨강 글자 */
 body .danger_button, body .row_button_danger {

@@ -73,16 +73,10 @@ body .session_timer_text {
 	overflow-wrap: anywhere;
 }
 body .session_extend_button {
-	min-height: var(--ios_touch_min);
-	padding: var(--space_2) var(--space_4);
 	border: 0;
-	border-radius: var(--ios_radius_pill);
 	background: var(--apple_tint_bg);
 	color: var(--apple_on_tint);
-	font: inherit;
-	font-size: var(--text_subhead);
-	line-height: var(--line_subhead);
-	font-weight: 600;
+	font-family: inherit;
 	cursor: pointer;
 	word-break: keep-all;
 }
@@ -128,6 +122,11 @@ body .social_buttons {
 	justify-items: center;
 	gap: var(--button_gap);
 	margin-block-start: 1rem;
+}
+/* 버튼을 그리기 전에 너비가 정해져 있어야 Google 버튼 오른쪽이 잘리지 않습니다. */
+body .social_buttons .google_button_slot {
+	width: 100%;
+	max-width: 25rem;
 }
 body .social_row {
 	margin-block-start: 1rem;

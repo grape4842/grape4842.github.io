@@ -7,8 +7,9 @@
 
 /* 펼침 */
 details {
+	border: 0;
 	background: var(--qr_card_bg);
-	border-radius: 1.25rem;
+	border-radius: var(--apple_radius_card);
 	padding: var(--space_4) var(--space_5);
 }
 
@@ -30,7 +31,7 @@ summary::-webkit-details-marker {
 
 /* 펼침·진행·표: iOS 행 구분선 방식 */
 body details > summary {
-	min-height: 3rem;
+	min-height: var(--ios_row_min);
 	padding: var(--space_3) var(--space_4);
 	font-weight: 600;
 	cursor: pointer;

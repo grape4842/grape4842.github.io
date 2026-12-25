@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 const css_dir = join(dirname(fileURLToPath(import.meta.url)), "..", "css");
 const tokens = {
 	"font-size": { "2.125rem": "--text_large_title", "1.75rem": "--text_title1", "1.375rem": "--text_title2", "1.25rem": "--text_title3", "1.0625rem": "--text_body", "1rem": "--text_callout", "0.9375rem": "--text_subhead", "0.8125rem": "--text_footnote", "0.75rem": "--text_caption", "0.625rem": "--text_tab" },
-	"min-height": { "2.75rem": "--ios_touch_min", "3.25rem": "--ios_row_min", "3.125rem": "--qr_button_height", "2.5rem": "--ios_menu_item", "2.875rem": "--ios_segment" },
+	"min-height": { "2.125rem": "--ios_button_medium", "2.75rem": "--ios_touch_min", "3.25rem": "--ios_row_min", "3.125rem": "--qr_button_height", "2.5rem": "--ios_menu_item", "2.875rem": "--ios_segment" },
 	"border-radius": { "9999px": "--ios_radius_pill", "2.125rem": "--ios_radius_alert", "1.625rem": "--apple_radius_card", "0.75rem": "--apple_radius_control" }
 };
 const spaces = { "0.375rem": "--space_1_5", "0.625rem": "--space_2_5", "0.875rem": "--space_3_5", "0.25rem": "--space_1", "0.5rem": "--space_2", "0.75rem": "--space_3", "1rem": "--space_4", "1.25rem": "--space_5", "1.5rem": "--space_6", "2rem": "--space_8" };

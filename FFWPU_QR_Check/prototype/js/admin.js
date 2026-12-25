@@ -56,7 +56,7 @@
 		"admin.password_set": "비밀번호 설정", "admin.passkey_add": "패스키 등록", "admin.google_link": "Google 연결", "admin.google_unlink": "Google 연결 끊기", "admin.kakao_link": "카카오 연결", "admin.kakao_unlink": "카카오 연결 끊기"
 	};
 	/* 감사 로그 상세에 적힌 항목 키를 사람이 읽는 이름으로 바꿉니다. */
-	var audit_detail_labels = { f_name: "이름", f_group: "소속", f_zone: "구역", f_blessing: "축복" };
+	var audit_detail_labels = { f_name: "이름", birth_date: "생년월일", contact_phone: "전화번호", f_group: "소속", f_zone: "구역", f_blessing: "축복" };
 	function audit_detail_text(detail) {
 		return String(detail || "").split(", ").map(function (part) { return audit_detail_labels[part] || part; }).join(", ");
 	}
@@ -764,7 +764,10 @@
 	// 공통 확인 대화상자 ------------------------------------------------------
 	var confirm_dialog = document.getElementById("confirm_dialog");
 
-	function ask_confirm(message, yes_label, opener, callback) {
+	/* is_safe: 승인처럼 지우거나 끊는 일이 아니면 true. 빨간 버튼은 되돌리기 어려운 일에만 씁니다. */
+	function ask_confirm(message, yes_label, opener, callback, is_safe) {
+		document.getElementById("confirm_yes_button").classList.toggle("danger_button", !is_safe);
+		document.getElementById("confirm_yes_button").classList.toggle("primary_button", Boolean(is_safe));
 		document.getElementById("confirm_message").textContent = message;
 		document.getElementById("confirm_yes_button").textContent = yes_label;
 		confirm_callback = callback;
@@ -3073,7 +3076,35 @@
 	// 식구님 본인 정보 수정 요청 (admin_change.html) -------------------------------
 	// 시연: store.js 상태에서 처리 / 실제 서버: /api/admin/change-requests 로 처리. 승인해야 실제 정보에 반영됩니다.
 	function change_field_label(key) {
-		return { f_name: "이름", f_group: "소속", f_zone: "구역", f_blessing: "축복" }[key] || key;
+		return audit_detail_labels[key] || key;
+	}
+	/* 바뀐 항목 한 줄: "생년월일: 이전 → 이후". 서버의 +82 번호는 010 모양으로 보입니다. */
+	function change_line(key, before, after) {
+		var show = function (value) { return key === "contact_phone" ? String(value || "").replace(/^\+82(\d{2})(\d{3,4})(\d{4})$/, "0$1-$2-$3") : value; };
+		var line = el("p", "admin_list_meta", change_field_label(key) + ": ");
+		/* 날짜·전화번호는 가운데에서 줄이 바뀌지 않게 묶습니다. */
+		var value_class = key === "birth_date" || key === "contact_phone" ? "cell_nowrap" : "";
+		if (before) {
+			line.appendChild(el("span", value_class, show(before[key]) || "(비어 있음)"));
+			line.appendChild(document.createTextNode(" → "));
+		}
+		line.appendChild(el("span", value_class, show(after[key]) || "(비움)"));
+		return line;
+	}
+	/* 처리한 요청: 바꾸기 전 값을 다시 확인할 때 씁니다. */
+	var change_history = [];
+	function render_change_history() {
+		var list = document.getElementById("change_history");
+		if (!list) return;
+		document.getElementById("change_history_block").hidden = !change_history.length;
+		list.innerHTML = "";
+		change_history.forEach(function (request) {
+			var item = el("li", "admin_list_item");
+			item.appendChild(el("p", "admin_list_title", request.name + " · " + (request.status === "approved" ? "승인" : "거절")));
+			Object.keys(request.changes).forEach(function (key) { item.appendChild(change_line(key, request.before, request.changes)); });
+			item.appendChild(el("p", "admin_list_meta", [request.decided_by_name, format_datetime_ko(request.decided_at)].filter(Boolean).join(" · ")));
+			list.appendChild(item);
+		});
 	}
 	/* 새 휴대폰 연결 요청: 실제 서버에만 있습니다. */
 	var link_requests = [];
@@ -3101,7 +3132,7 @@
 			}
 			item.appendChild(el("p", "admin_list_meta", "요청 " + format_datetime_ko(request.created_at)));
 			if (request.match_kind === "one") row_actions(item).appendChild(make_button("승인", "row_button row_button_accent", request.name + " 휴대폰 연결 승인", function (event) {
-				ask_confirm("「" + request.name + "」 님이 맞고, 그분 휴대폰의 확인 번호가 " + request.confirm_code + " 인가요? 승인하면 그 휴대폰에서 QR과 출석 기록을 볼 수 있습니다.", "맞습니다, 승인하기", event.currentTarget, function () { decide_link(request, true); });
+				ask_confirm("「" + request.name + "」 님이 맞고, 그분 휴대폰의 확인 번호가 " + request.confirm_code + " 인가요? 승인하면 그 휴대폰에서 QR과 출석 기록을 볼 수 있습니다.", "맞습니다, 승인하기", event.currentTarget, function () { decide_link(request, true); }, true);
 			}));
 			row_actions(item).appendChild(make_button("거절", "row_button row_button_danger", request.name + " 휴대폰 연결 거절", function () { decide_link(request, false); }));
 			list.appendChild(item);
@@ -3109,7 +3140,7 @@
 	}
 	function load_change_requests() {
 		if (admin_session_is_server()) {
-			return admin_api("/api/admin/change-requests").then(function (data) { link_requests = data.link_requests || []; return data.requests || []; });
+			return admin_api("/api/admin/change-requests").then(function (data) { link_requests = data.link_requests || []; change_history = data.history || []; return data.requests || []; });
 		}
 		var state = get_state();
 		var list = (state.change_requests || []).filter(function (item) { return item.status === "pending"; }).map(function (item) {
@@ -3117,10 +3148,14 @@
 			if (!visitor) return null;
 			var before = {};
 			Object.keys(item.changes).forEach(function (key) {
-				before[key] = String(visitor[key] !== undefined ? visitor[key] : (visitor.profile_data || {})[key] || "");
+				before[key] = visitor_profile_current(visitor, key);
 			});
 			return { id: item.id, visitor_id: item.visitor_id, name: visitor.name, changes: item.changes, before: before, created_at: item.created_at };
 		}).filter(Boolean);
+		change_history = (state.change_requests || []).filter(function (item) { return item.status === "approved" || item.status === "rejected"; }).map(function (item) {
+			var visitor = state.visitors.find(function (v) { return v.id === item.visitor_id && !v.deleted_at; });
+			return visitor ? Object.assign({ name: visitor.name }, item) : null;
+		}).filter(Boolean).reverse().slice(0, 50);
 		return Promise.resolve(list);
 	}
 	function decide_change(request, approve) {
@@ -3147,6 +3182,7 @@
 			counters.forEach(function (node) { var total = requests.length + link_requests.length; node.textContent = total ? "승인 대기 " + total + "건" : "대기 없음"; });
 			if (!list) return;
 			render_link_requests();
+			render_change_history();
 			var count = document.getElementById("change_count");
 			if (count) count.textContent = requests.length ? "승인을 기다리는 요청 " + requests.length + "건" : "기다리는 요청이 없습니다.";
 			list.innerHTML = "";
@@ -3154,10 +3190,14 @@
 				var item = el("li", "admin_list_item");
 				item.appendChild(el("p", "admin_list_title", request.name));
 				Object.keys(request.changes).forEach(function (key) {
-					item.appendChild(el("p", "admin_list_meta", change_field_label(key) + ": " + (request.before[key] || "(비어 있음)") + " → " + (request.changes[key] || "(비움)")));
+					item.appendChild(change_line(key, request.before, request.changes));
 				});
 				item.appendChild(el("p", "admin_list_meta", "요청 " + format_datetime_ko(request.created_at)));
-				row_actions(item).appendChild(make_button("승인", "row_button row_button_accent", request.name + " 정보 수정 승인", function () { decide_change(request, true); }));
+				row_actions(item).appendChild(make_button("승인", "row_button row_button_accent", request.name + " 정보 수정 승인", function (event) {
+					/* 생년월일·전화번호는 새 휴대폰을 연결할 때 본인 확인에 쓰이므로 한 번 더 묻습니다. */
+					if (request.changes.birth_date === undefined && request.changes.contact_phone === undefined) { decide_change(request, true); return; }
+					ask_confirm("생년월일·전화번호는 새 휴대폰을 연결할 때 본인 확인에 쓰입니다. 「" + request.name + "」 님 본인이 요청한 것이 맞나요?", "맞습니다, 승인하기", event.currentTarget, function () { decide_change(request, true); }, true);
+				}));
 				row_actions(item).appendChild(make_button("거절", "row_button row_button_danger", request.name + " 정보 수정 거절", function (event) {
 					ask_confirm("「" + request.name + "」 님의 정보 수정 요청을 거절할까요? 식구님 앱에 거절됐다고 보입니다.", "거절하기", event.currentTarget, function () { decide_change(request, false); });
 				}));

@@ -31,14 +31,18 @@ export interface Env {
 }
 
 export type LoginMethod = "password" | "passkey" | "google" | "kakao";
-/** 식구님이 앱에서 스스로 고칠 수 있는 항목(관리자 승인 후 반영). 이름·연락처·생일은 본인 확인이 필요해 제외합니다. */
+/** 식구님이 앱에서 수정을 요청할 수 있는 항목. 담당자가 본인을 확인하고 승인해야 반영됩니다. */
 export const SELF_EDITABLE_PROFILE_KEYS: ReadonlyArray<string> = ["f_name", "f_group", "f_zone", "f_blessing"];
+/** 위와 같지만 profile_data가 아니라 visitors 표의 열에 저장되는 항목 */
+export const SELF_EDITABLE_COLUMNS = ["birth_date", "contact_phone"] as const;
 
 export interface ChangeRequestRow {
   id: string;
   org_id: string;
   visitor_id: string;
   changes_json: string;
+  /** 승인할 때 남긴, 바꾸기 전 값 */
+  before_json: string | null;
   status: "pending" | "approved" | "rejected" | "canceled";
   decided_by: string | null;
   decided_by_name: string | null;

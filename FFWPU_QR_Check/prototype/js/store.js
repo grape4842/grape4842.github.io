@@ -204,9 +204,9 @@ function add_audit(action, target_label, options) {
 }
 
 /* ---------- 식구님 본인 정보 수정 요청 (관리자 승인 후 반영) ----------
-   고칠 수 있는 항목은 서버와 같은 허용 목록(소속·구역·축복)만 받습니다.
+   고칠 수 있는 항목은 서버와 같은 허용 목록(이름·생년월일·전화번호·소속·구역·축복)만 받습니다.
    한 식구에 대기 중 요청은 하나: 새로 보내면 앞의 대기 요청은 취소됩니다. */
-const self_editable_profile_keys = ["f_name", "f_group", "f_zone", "f_blessing"];
+const self_editable_profile_keys = ["f_name", "f_group", "f_zone", "f_blessing", "birth_date", "contact_phone"];
 
 function change_requests() {
 	if (!Array.isArray(state.change_requests)) state.change_requests = [];
@@ -216,6 +216,7 @@ function change_requests() {
 function visitor_profile_current(visitor, key) {
 	const data = visitor.profile_data || {};
 	if (key === "f_name") return String(visitor.name || data.f_name || "");
+	if (key === "contact_phone") return String(visitor.phone || "");
 	return String(visitor[key] !== undefined ? visitor[key] : data[key] || "");
 }
 
@@ -243,7 +244,9 @@ function request_profile_change(visitor_id, raw_changes) {
 	self_editable_profile_keys.forEach((key) => {
 		if (raw_changes[key] === undefined) return;
 		const value = String(raw_changes[key] || "").trim().slice(0, 120);
-		if (value !== visitor_profile_current(visitor, key)) changes[key] = value;
+		const current = visitor_profile_current(visitor, key);
+		if (key === "contact_phone" && value.replace(/\D/g, "") === current.replace(/\D/g, "")) return;
+		if (value !== current) changes[key] = value;
 	});
 	/* 마지막 요청만 남깁니다: 앞의 대기 요청은 취소하고 내용을 비웁니다.
 	   지금 정보와 똑같이 되돌려 보냈으면 앞 요청만 취소합니다. */
@@ -284,7 +287,11 @@ function decide_change_request(request_id, approve, reason) {
 	request.decided_at = now;
 	if (approve) {
 		visitor.profile_data = visitor.profile_data || {};
+		request.before = {};
 		Object.keys(request.changes).forEach((key) => {
+			request.before[key] = visitor_profile_current(visitor, key);
+			if (key === "birth_date") { visitor.birth_date = request.changes[key]; return; }
+			if (key === "contact_phone") { visitor.phone = request.changes[key]; return; }
 			if (key === "f_name") visitor.name = request.changes[key];
 			else visitor[key] = request.changes[key];
 			visitor.profile_data[key] = request.changes[key];

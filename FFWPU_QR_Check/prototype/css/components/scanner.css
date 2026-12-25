@@ -43,7 +43,7 @@
 .scanner_error {
 	padding: var(--space_4);
 	border: 2px solid var(--apple_red);
-	border-radius: 1rem;
+	border-radius: var(--apple_radius_card);
 	background: var(--apple_error_bg);
 }
 
@@ -322,7 +322,7 @@ body[data-result-flash="error"] { --flash_color: var(--apple_red); }
 }
 body .scanner_card {
 	border: 0;
-	border-radius: 1rem;
+	border-radius: var(--apple_radius_card);
 	padding: var(--space_4);
 	margin: 0 0 1.5rem;
 	box-shadow: none;

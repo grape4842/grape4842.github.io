@@ -164,6 +164,14 @@ export function clean_phone(value: unknown): string | null {
   return normalized;
 }
 
+/** 본인 화면용 가림 처리: 010-****-5678 (shared-types mask_phone_display와 같은 규칙) */
+export function mask_phone(e164: string | null | undefined): string {
+  if (!e164) return "";
+  const korean_mobile = /^\+82(1\d)(\d{3,4})(\d{4})$/.exec(e164);
+  if (korean_mobile) return `0${korean_mobile[1]}-${"*".repeat(korean_mobile[2]!.length)}-${korean_mobile[3]}`;
+  return e164.length > 4 ? `${"*".repeat(e164.length - 4)}${e164.slice(-4)}` : e164;
+}
+
 export function clean_birth_date(value: unknown): string | null {
   const raw = clean_text(value, 16);
   if (!raw) return null;

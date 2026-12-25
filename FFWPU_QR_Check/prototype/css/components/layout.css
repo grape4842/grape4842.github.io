@@ -39,15 +39,14 @@
 }
 .app_main > .field {
 	padding: var(--space_4);
-	border: 1px solid var(--qr_outline_soft);
-	border-radius: 1.5rem;
+	border-radius: var(--apple_radius_card);
 	background: var(--qr_surface_high);
 }
 
 .app_main .welcome_title {
 	margin: 0;
 	font-size: var(--text_large_title);
-	line-height: 1.25;
+	line-height: var(--line_large_title);
 	word-break: keep-all;
 }
 .app_main .welcome_demo h2 {
@@ -80,7 +79,7 @@ body .app_main .demo_badge {
 .app_main h1 {
 	overflow-wrap: anywhere;
 	font-size: var(--text_large_title);
-	line-height: 1.25;
+	line-height: var(--line_large_title);
 	font-weight: 700;
 	letter-spacing: -0.02em;
 }
@@ -163,7 +162,7 @@ html body main :is(p, ul, ol):not(.lead, .status_line, .demo_badge, .settings_ba
 /* 구역 제목(h2)·그룹 제목·입력 라벨: 15px로 최소 글자 1rem보다 작던 것을 1rem으로, 들여쓰기 하나로. */
 html body .app_main h2:is(:not([class]), .screen_block) {
 	font-size: var(--text_body);
-	line-height: 1.4;
+	line-height: var(--line_body);
 	font-weight: 600;
 	color: var(--apple_label_secondary);
 	margin-inline: 0;
@@ -176,6 +175,7 @@ html body .app_main.privacy_page h2 {
 	margin: 0 0 0.5rem;
 	padding-inline: 0;
 	font-size: var(--text_title3);
+	line-height: var(--line_title3);
 	color: var(--apple_label);
 }
 /* 긴 교회 이름이 큰 글자·좁은 화면에서 넘치지 않게 */

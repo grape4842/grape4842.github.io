@@ -41,15 +41,24 @@
 		<main id="main" class="content_width app_main" tabindex="-1">
 			<p class="settings_back_row"><a class="settings_back" href="settings.html?app=member" data-i18n="settings_back">설정</a></p>
 			<h1 data-i18n="account_title">내 정보·보안</h1>
-			<p class="lead" data-i18n="account_lead">개인정보가 담긴 설정은 이 화면 한곳에서만 바꿉니다. 이름·소속·구역·축복은 관리자가 확인한 뒤 반영됩니다.</p>
+			<p class="lead" data-i18n="account_lead">개인정보가 담긴 설정은 이 화면 한곳에서만 바꿉니다. 이름·생년월일·전화번호·소속·구역·축복은 관리자가 확인한 뒤 반영됩니다.</p>
 			<!-- 구성은 대형 계정 화면(Google 계정: 개인 정보 · 보안 · 데이터 및 개인 정보 보호 / Apple 계정: 개인 정보 · 로그인 및 보안 · 기기)을 따릅니다.
-			     개인정보를 다루는 항목(이름·소속·구역·축복·생체인증·패스 옮기기·가족·삭제 요청)은 이 화면에만 둡니다. -->
+			     개인정보를 다루는 항목(이름·생년월일·전화번호·소속·구역·축복·생체인증·패스 옮기기·가족·삭제 요청)은 이 화면에만 둡니다. -->
 			<section class="account_section" id="personal" aria-labelledby="account_group_personal">
 				<h2 class="settings_group_title" id="account_group_personal" data-i18n="account_group_personal">개인 정보</h2>
 				<div class="account_card">
 					<div class="field">
 						<label for="profile_name" data-i18n="label_name">이름</label>
 						<input id="profile_name" autocomplete="name" maxlength="40">
+					</div>
+					<div class="field">
+						<label for="profile_birth" data-i18n="admin_birth">생년월일</label>
+						<input type="date" id="profile_birth" autocomplete="bday">
+					</div>
+					<div class="field">
+						<label for="profile_phone" data-i18n="admin_phone">전화번호</label>
+						<input type="tel" id="profile_phone" autocomplete="tel" inputmode="tel" maxlength="24" aria-describedby="profile_phone_hint">
+						<p class="field_hint" id="profile_phone_hint"></p>
 					</div>
 					<div class="field">
 						<label for="profile_group" data-i18n="label_group">소속</label>
@@ -98,7 +107,7 @@
 					<p role="status" id="social_status" tabindex="-1"></p>
 					<div class="social_row" id="google_row">
 						<p><strong data-i18n="mb_google">Google</strong> · <span id="google_state"></span></p>
-						<div id="google_slot"></div>
+						<div class="google_button_slot" id="google_slot"></div>
 						<button type="button" class="btn" id="google_unlink" aria-label="Google 연결 끊기" data-i18n="mb_unlink" data-i18n-aria="mb_unlink_google" hidden>연결 끊기</button>
 					</div>
 					<div class="social_row" id="kakao_row">

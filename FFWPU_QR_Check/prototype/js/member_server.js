@@ -90,7 +90,7 @@ function member_refresh() {
 	]).then(function (results) {
 		var link = member_link();
 		if (!link) return;
-		link.data = { visitor: results[0].visitor, logs: results[0].logs || [], family: results[0].family || [], request: results[1].request || null };
+		link.data = { visitor: results[0].visitor, logs: results[0].logs || [], family: results[0].family || [], request: results[1].request || null, current: results[1].current || null };
 		member_link_save(link);
 		if (typeof reload_member_state === "function") reload_member_state();
 		document.dispatchEvent(new CustomEvent("member_updated"));
@@ -109,8 +109,8 @@ function member_state() {
 		visitors: [{
 			id: visitor.id,
 			name: profile.f_name || "",
-			birth_date: "",
-			phone: "",
+			birth_date: data.current && data.current.birth_date || "",
+			phone: data.current && data.current.contact_phone || "", /* 서버가 가려서 준 번호(010-****-5678) */
 			approval_status: visitor.approval_status,
 			qr_token: visitor.qr_token,
 			attendance_count: visitor.attendance_count || 0,

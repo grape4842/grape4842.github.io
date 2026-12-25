@@ -67,13 +67,16 @@ body .admin_list .admin_list_item.passkey_item {
 }
 
 .admin_list_title {
-	font-size: var(--text_title3);
+	font-size: var(--text_body);
+	line-height: var(--line_body);
 	margin: 0 0 0.25rem;
 	overflow-wrap: anywhere;
 }
 
 .admin_list_meta {
-	color: var(--placeholder);
+	color: var(--apple_label_secondary);
+	font-size: var(--text_subhead);
+	line-height: var(--line_subhead);
 	margin: 0 0 0.5rem;
 	overflow-wrap: anywhere;
 }
@@ -81,9 +84,7 @@ body .admin_list .admin_list_item.passkey_item {
 .admin_list_empty {
 	border-radius: var(--qr_card_radius);
 	background: var(--qr_card_bg);
-	box-shadow: var(--qr_card_shadow);
-	color: var(--placeholder);
-	font-weight: 700;
+	color: var(--apple_label_secondary);
 }
 
 /* 테마 색 견본 */
@@ -230,7 +231,7 @@ html body .theme_palette_fields .field:first-child {
 	font-weight: 700;
 	white-space: nowrap;
 	cursor: pointer;
-	color: var(--placeholder);
+	color: var(--apple_label);
 }
 @media (min-width: 43.75rem) {
 	.admin_tabs [role="tab"] {
@@ -243,7 +244,7 @@ html body .theme_palette_fields .field:first-child {
 .stamp_preview { display: inline-flex; flex: none; width: 3.5rem; height: 3.5rem; align-items: center; justify-content: center; }
 .stamp_preview_image { width: 3.5rem; height: 3.5rem; object-fit: contain; border-radius: 50%; }
 .event_stamp_field { margin: 0.5rem 0; }
-.event_stamp_field select { width: 100%; min-height: var(--ios_touch_min); }
+.event_stamp_field select { width: 100%; }
 .app_icon_preview { display: inline-flex; width: 4.5rem; height: 4.5rem; align-items: center; justify-content: center; flex: none; border: 2px solid var(--placeholder); font-weight: 900; font-size: 1.5rem; }
 .app_icon_rounded { border-radius: 22%; }
 .app_icon_square { border-radius: 0; }
@@ -270,13 +271,6 @@ html body .theme_palette_fields .field:first-child {
 	margin-top: 1.75rem;
 }
 
-/* 카드 안 입력 칸은 카드와 구분되는 배경으로 */
-.admin_card .field input,
-.admin_card .field select,
-.admin_card .field textarea {
-	background: var(--qr_page_bg);
-	border-color: var(--qr_line);
-}
 
 /* 목록 항목: 왼쪽 브랜드 막대로 항목 경계를 또렷하게 */
 .admin_list_empty {
@@ -423,7 +417,7 @@ body .admin_list {
 	margin: 0;
 	padding: 0;
 	border: 0;
-	border-radius: 1rem;
+	border-radius: var(--apple_radius_group);
 	overflow: hidden;
 	background: var(--apple_bg_secondary);
 	list-style: none;
@@ -449,7 +443,7 @@ body .admin_list li:last-child .admin_list_item {
 }
 body .admin_card {
 	border: 0;
-	border-radius: 1rem;
+	border-radius: var(--apple_radius_card);
 	padding: var(--space_4);
 	margin: 0 0 1.5rem;
 	box-shadow: none;
@@ -472,7 +466,7 @@ body .admin_list .admin_list_item {
 	content: "";
 	position: absolute;
 	left: 1rem;
-	right: 0;
+	right: 1rem;
 	bottom: 0;
 	border-bottom: 1px solid var(--apple_separator);
 }
@@ -480,6 +474,17 @@ body .admin_list .admin_list_item {
 	border-bottom: 0;
 }
 
+/* 카드 안 목록은 카드가 이미 16을 들였으므로 한 번 더 들이지 않습니다. */
+body .admin_card .admin_list {
+	border-radius: 0;
+}
+body .admin_card .admin_list .admin_list_item {
+	padding-inline: 0;
+}
+body .admin_card .admin_list_item::after {
+	left: 0;
+	right: 0;
+}
 /* 기능별 화면: 큰 제목(h1)과 같은 섹션 제목(h2)이 한 번 더 나오지 않게 숨깁니다.
    aria-labelledby는 숨긴 제목도 읽으므로 섹션 이름은 그대로 전달됩니다. */
 body[data-admin-screen] main > section.screen_only > h2:first-child {
@@ -516,7 +521,7 @@ body #stamp_list > .stamp_admin_item::after {
 	content: "";
 	position: absolute;
 	left: 5.25rem;
-	right: 0;
+	right: 1rem;
 	bottom: 0;
 	border-bottom: 1px solid var(--apple_separator);
 }
