@@ -15,14 +15,17 @@
 // 주의: data-i18n, data-page, data-org-name 속성은 지우지 마세요.
 //       data-page 는 현재 페이지 표시(aria-current)에 쓰입니다.
 
-// 화면 모양 고르기: 견본을 확인하는 동안에는 주소에 ?design=one_ui 를 붙인 창에서만 One UI로 보입니다(?design=apple 이면 되돌림).
+// 화면 모양 고르기: 안드로이드로 접속하면 One UI(css/components/one_ui.css), 그 밖에는 애플 모양입니다.
+// 확인용으로 주소에 ?design=one_ui 또는 ?design=apple 을 붙이면 그 창에서만 바꿔 볼 수 있습니다.
+// 갤럭시 탭은 "데스크톱 사이트"로 접속해 주소표에 Android가 빠지므로, 터치되는 리눅스(X11)도 안드로이드로 봅니다.
 (function apply_design() {
+	var is_android = /Android/i.test(navigator.userAgent) || (/X11; Linux/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 	var design = new URLSearchParams(window.location.search).get("design");
 	try {
 		if (design) sessionStorage.setItem("ffwpu_design_preview", design);
 		design = sessionStorage.getItem("ffwpu_design_preview");
 	} catch (error) { /* 저장을 막은 브라우저는 이 화면에서만 적용합니다 */ }
-	if (design === "one_ui") document.documentElement.setAttribute("data-design", "one_ui");
+	if (design ? design === "one_ui" : is_android) document.documentElement.setAttribute("data-design", "one_ui");
 })();
 
 // 틀(iframe) 막기 ------------------------------------------------------------
