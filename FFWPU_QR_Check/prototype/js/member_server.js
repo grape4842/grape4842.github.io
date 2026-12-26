@@ -143,6 +143,10 @@ var member_i18n = {
 	"ko": {
 		"mb_sample_title": "예시 화면입니다", "mb_sample_body": "예시 QR을 찍으면 내 이름이 아니라 「테스터」로 기록됩니다. 처음 오셨으면 등록하고, 전에 등록하셨으면 로그인해 주세요.",
 		"mb_register": "처음 등록하기", "mb_find": "로그인",
+		"mb_admin_open": "내 패스 열기",
+		"mb_admin_body": "관리자 계정은 식구로도 등록되어 있습니다. 「내 패스 열기」를 누르면 이 기기에서 내 QR을 씁니다. 여럿이 쓰는 기기에서는 누르지 마세요.",
+		"mb_admin_same_name": "이름이 같은 식구가 이미 있어 자동으로 연결하지 않았습니다. 본인이라면 「로그인」으로 패스를 열어 주세요. 관리자 계정에 자동으로 연결됩니다.",
+		"mb_admin_deleted": "관리자 계정에 연결된 식구 정보가 삭제되어 있습니다. 휴지통에서 복구해 주세요.",
 		"mb_demo_title": "시연 중입니다", "mb_demo_body": "예시 정보로 보여 드립니다. 실제 출석은 기록되지 않습니다.", "mb_demo_end": "시연 끝내기",
 		"mb_pending_title": "승인을 기다리고 있습니다", "mb_pending_body": "담당자가 승인하면 이 QR로 출석할 수 있습니다. 입구에서 QR을 보여 주시면 바로 승인받을 수도 있습니다.",
 		"mb_network_error": "서버에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요.", "mb_server_error": "서버가 요청을 처리하지 못했습니다. 잠시 뒤 다시 시도해 주세요.",
@@ -196,6 +200,10 @@ var member_i18n = {
 	"en": {
 		"mb_sample_title": "This is a sample", "mb_sample_body": "Scanning the sample QR records a tester (테스터), not you. Register if you are new, or log in if you have registered before.",
 		"mb_register": "Register", "mb_find": "Log in",
+		"mb_admin_open": "Open my pass",
+		"mb_admin_body": "Your admin account is also registered as a member. Tap \"Open my pass\" to use your QR on this device. Do not do this on a shared device.",
+		"mb_admin_same_name": "A member with the same name already exists, so nothing was linked automatically. If that is you, open your pass with \"Log in\" and it will be linked to your admin account.",
+		"mb_admin_deleted": "The member record linked to your admin account has been deleted. Please restore it from the trash.",
 		"mb_demo_title": "Demo mode", "mb_demo_body": "Showing sample information. Real attendance is not recorded.", "mb_demo_end": "End demo",
 		"mb_pending_title": "Waiting for approval", "mb_pending_body": "You can check in with this QR once a staff member approves it. Staff can also approve it when you show the QR at the entrance.",
 		"mb_network_error": "Could not reach the server. Check your internet connection.", "mb_server_error": "The server could not process the request. Please try again later.",
@@ -249,6 +257,10 @@ var member_i18n = {
 	"ja": {
 		"mb_sample_title": "見本の画面です", "mb_sample_body": "見本のQRを読み取ると、ご本人ではなく「테스터」（テスト用）として記録されます。初めての方は登録し、登録済みの方はログインしてください。",
 		"mb_register": "初めての登録", "mb_find": "ログイン",
+		"mb_admin_open": "自分のパスを開く",
+		"mb_admin_body": "管理者アカウントは食口としても登録されています。「自分のパスを開く」を押すと、この端末で自分のQRを使えます。共用の端末では押さないでください。",
+		"mb_admin_same_name": "同じ名前の食口がすでにいるため、自動では連携しませんでした。ご本人の場合は「ログイン」でパスを開いてください。管理者アカウントに自動で連携されます。",
+		"mb_admin_deleted": "管理者アカウントに連携された食口情報が削除されています。ゴミ箱から復元してください。",
 		"mb_demo_title": "デモ中です", "mb_demo_body": "見本の情報を表示しています。実際の出席は記録されません。", "mb_demo_end": "デモを終了",
 		"mb_pending_title": "承認を待っています", "mb_pending_body": "担当者が承認すると、このQRで出席できます。入口でQRを見せて、その場で承認を受けることもできます。",
 		"mb_network_error": "サーバーに接続できませんでした。インターネット接続を確認してください。", "mb_server_error": "サーバーが処理できませんでした。しばらくしてからもう一度お試しください。",
@@ -302,6 +314,10 @@ var member_i18n = {
 	"zh-TW": {
 		"mb_sample_title": "這是範例畫面", "mb_sample_body": "掃描範例 QR 會記錄為「테스터」（測試用），而不是您本人。首次使用請登錄資料，已登錄者請登入。",
 		"mb_register": "首次登錄", "mb_find": "登入",
+		"mb_admin_open": "開啟我的通行證",
+		"mb_admin_body": "管理員帳號也已登錄為食口。按「開啟我的通行證」即可在此裝置使用您的 QR。請勿在共用裝置上操作。",
+		"mb_admin_same_name": "已有同名的食口，因此未自動連結。如果是您本人，請用「登入」開啟通行證，之後會自動連結到管理員帳號。",
+		"mb_admin_deleted": "與管理員帳號連結的食口資料已被刪除，請從垃圾桶復原。",
 		"mb_demo_title": "示範中", "mb_demo_body": "目前顯示範例資料，不會記錄實際簽到。", "mb_demo_end": "結束示範",
 		"mb_pending_title": "等待核准中", "mb_pending_body": "負責人核准後，即可用此 QR 簽到。也可以在入口出示 QR，當場核准。",
 		"mb_network_error": "無法連線到伺服器，請確認網路連線。", "mb_server_error": "伺服器無法處理要求，請稍後再試。",
@@ -355,6 +371,10 @@ var member_i18n = {
 	"zh-CN": {
 		"mb_sample_title": "这是示例画面", "mb_sample_body": "扫描示例 QR 会记录为“테스터”（测试用），而不是您本人。首次使用请登记，已登记者请登录。",
 		"mb_register": "首次登记", "mb_find": "登录",
+		"mb_admin_open": "打开我的通行证",
+		"mb_admin_body": "管理员账号也已登记为食口。点按“打开我的通行证”即可在此设备上使用您的 QR。请勿在共用设备上操作。",
+		"mb_admin_same_name": "已有同名的食口，因此未自动关联。如果是您本人，请用“登录”打开通行证，之后会自动关联到管理员账号。",
+		"mb_admin_deleted": "与管理员账号关联的食口信息已被删除，请从回收站恢复。",
 		"mb_demo_title": "演示中", "mb_demo_body": "当前显示示例信息，不会记录实际签到。", "mb_demo_end": "结束演示",
 		"mb_pending_title": "等待批准中", "mb_pending_body": "负责人批准后，即可用此 QR 签到。也可以在入口出示 QR，当场批准。",
 		"mb_network_error": "无法连接服务器，请检查网络连接。", "mb_server_error": "服务器无法处理请求，请稍后再试。",
@@ -408,6 +428,10 @@ var member_i18n = {
 	"fil": {
 		"mb_sample_title": "Halimbawa lang ito", "mb_sample_body": "Kapag ini-scan ang halimbawang QR, 테스터 (pang-test) ang maitatala, hindi ikaw. Magrehistro kung bago ka, o mag-login kung nakarehistro ka na.",
 		"mb_register": "Magrehistro", "mb_find": "Mag-login",
+		"mb_admin_open": "Buksan ang pass ko",
+		"mb_admin_body": "Nakarehistro rin bilang miyembro ang admin account mo. Pindutin ang \"Buksan ang pass ko\" para gamitin ang QR mo sa device na ito. Huwag itong gawin sa device na ginagamit ng marami.",
+		"mb_admin_same_name": "May miyembrong kapareho ng pangalan mo kaya hindi ito awtomatikong ikinonekta. Kung ikaw iyon, buksan ang pass gamit ang \"Mag-login\" at kusa itong ikokonekta sa admin account mo.",
+		"mb_admin_deleted": "Nabura ang impormasyon ng miyembro na nakakonekta sa admin account mo. Ibalik ito mula sa basurahan.",
 		"mb_demo_title": "Naka-demo", "mb_demo_body": "Halimbawang impormasyon ang ipinapakita. Hindi naitatala ang totoong attendance.", "mb_demo_end": "Tapusin ang demo",
 		"mb_pending_title": "Naghihintay ng pag-apruba", "mb_pending_body": "Magagamit mo ang QR na ito kapag naaprubahan ng staff. Maaari ka ring maaprubahan sa pasukan kapag ipinakita mo ang QR.",
 		"mb_network_error": "Hindi makakonekta sa server. Suriin ang internet.", "mb_server_error": "Hindi naproseso ng server ang kahilingan. Subukan muli mamaya.",
@@ -489,6 +513,17 @@ function render_member_notice(problem) {
 	var actions = document.createElement("div");
 	actions.className = "pass_actions";
 	if (kind === "sample") {
+		/* 관리자로 로그인한 탭: 관리자는 식구로도 등록되어 있어 바로 내 패스를 열 수 있습니다. */
+		if (admin_session_is_server()) {
+			body.textContent = t("mb_admin_body");
+			var open_button = document.createElement("button");
+			open_button.type = "button";
+			open_button.className = "btn";
+			open_button.textContent = t("mb_admin_open");
+			open_button.addEventListener("click", function () { open_admin_pass(open_button, body); });
+			actions.appendChild(open_button);
+			body.setAttribute("role", "status");
+		}
 		[["register.html", "mb_register"], ["find.html", "mb_find"]].forEach(function (item) {
 			var node = document.createElement("a");
 			node.className = "btn";
@@ -514,6 +549,35 @@ function render_member_notice(problem) {
 	if (demo_panel) demo_panel.hidden = Boolean(link) && kind !== "demo";
 }
 
+function open_admin_pass(button, message_node) {
+	button.disabled = true;
+	message_node.textContent = t("mb_sending");
+	admin_api("/api/admin/me/pass", { method: "POST", body: { device: member_device() } }).then(function (result) {
+		if (result.status === "found") {
+			member_link_start(result);
+			location.reload();
+			return;
+		}
+		button.disabled = false;
+		message_node.textContent = t(result.status === "same_name" ? "mb_admin_same_name" : "mb_admin_deleted");
+	}).catch(function (error) {
+		button.disabled = false;
+		message_node.textContent = error.message;
+	});
+}
+
+/* 관리자로 로그인한 탭에 내 패스가 이미 있으면 관리자 계정에 잇습니다. 본인 것인지는 서버가 확인합니다. 탭마다 한 번만 합니다. */
+function link_admin_to_pass() {
+	var done_key = "ffwpu_admin_pass_checked";
+	var link = member_link();
+	if (!link || !admin_session_is_server()) return;
+	try {
+		if (sessionStorage.getItem(done_key) === link.data.visitor.id) return;
+		sessionStorage.setItem(done_key, link.data.visitor.id);
+	} catch (error) { return; }
+	admin_api("/api/admin/me/pass", { method: "POST", body: { pass_secret: link.device_secret }, allow_401: true }).catch(function () {});
+}
+
 /* 화면을 열 때와 다시 볼 때 서버에서 새로 받습니다(방금 찍힌 출석이 달력에 보이도록). */
 (function start_member_sync() {
 	var last_sync = 0;
@@ -521,7 +585,7 @@ function render_member_notice(problem) {
 	function sync() {
 		if (!uses_member_data() || Date.now() - last_sync < (quick_left > 0 ? 4000 : 15000)) return;
 		last_sync = Date.now();
-		member_refresh().then(function () { render_member_notice(""); }, function (error) {
+		member_refresh().then(function () { render_member_notice(""); link_admin_to_pass(); }, function (error) {
 			if (error.status === 401 || error.status === 404) {
 				/* 연결 해제·삭제된 패스: 못 쓰는 QR을 계속 보여 주지 않습니다. */
 				member_link_clear();
