@@ -39,24 +39,24 @@
 	<noscript><p>이 서비스는 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 허용해 주세요.</p></noscript>
 		<div data-include="header"></div>
 		<main id="main" class="content_width app_main" tabindex="-1">
-			<h1>신규 등록</h1>
-			<p class="lead" data-register-form>처음 오신 분은 아래를 입력해 등록해 주세요. 등록하면 내 QR이 바로 나오고, 담당자가 승인하면 출석에 쓸 수 있습니다.</p>
+			<h1 data-i18n="rg_title">신규 등록</h1>
+			<p class="lead" data-register-form data-i18n="rg_lead">처음 오신 분은 아래를 입력해 등록해 주세요. 등록하면 내 QR이 바로 나오고, 담당자가 승인하면 출석에 쓸 수 있습니다.</p>
 			<p class="status_line" role="status" data-status></p>
 			<section class="visitor_section" id="new_visitor_section" data-register-form aria-labelledby="new_visitor_heading">
-				<h2 id="new_visitor_heading">신규 방문자 등록</h2>
+				<h2 id="new_visitor_heading" data-i18n="rg_heading">신규 방문자 등록</h2>
 				<form id="new_visitor_form">
-					<div class="field"><label for="new_name">이름</label><input type="text" id="new_name" autocomplete="name" required placeholder="예: 김민준"></div>
-					<div class="field"><label for="new_birth">생년월일</label><input type="date" id="new_birth" autocomplete="bday"></div>
-					<div class="field"><label for="new_phone">휴대폰 번호</label><input type="tel" id="new_phone" autocomplete="tel" inputmode="tel" placeholder="예: 010-1234-5678"></div>
-					<p class="field_hint" id="new_consent_info">이름·생년월일·휴대폰 번호를 본인 확인과 출석 확인에 씁니다. 출석 기록은 종교 활동을 알 수 있는 민감정보라 따로 동의를 받습니다. 삭제를 요청하시면 휴지통으로 옮기고 30일 뒤 완전히 지웁니다. 동의하지 않을 수 있지만, 그러면 QR 출석을 쓸 수 없습니다. <a href="privacy.html">개인정보 처리방침</a></p>
-					<label class="choice_item"><input type="checkbox" id="new_consent" required aria-describedby="new_consent_info"><span>개인정보 수집·이용에 동의합니다. (필수)</span></label>
-					<label class="choice_item"><input type="checkbox" id="new_consent_sensitive" required aria-describedby="new_consent_info"><span>민감정보(종교 활동) 수집·이용에 동의합니다. (필수)</span></label>
+					<div class="field"><label for="new_name" data-i18n="find_name">이름</label><input type="text" id="new_name" autocomplete="name" required placeholder="예: 김민준" data-i18n-placeholder="rg_name_ph"></div>
+					<div class="field"><label for="new_birth" data-i18n="find_birth_legend">생년월일</label><input type="date" id="new_birth" autocomplete="bday"></div>
+					<div class="field"><label for="new_phone" data-i18n="rg_phone">휴대폰 번호</label><input type="tel" id="new_phone" autocomplete="tel" inputmode="tel" placeholder="예: 010-1234-5678" data-i18n-placeholder="rg_phone_ph"></div>
+					<p class="field_hint" id="new_consent_info"><span data-i18n="rg_consent_info">이름·생년월일·휴대폰 번호를 본인 확인과 출석 확인에 씁니다. 출석 기록은 종교 활동을 알 수 있는 민감정보라 따로 동의를 받습니다. 삭제를 요청하시면 휴지통으로 옮기고 30일 뒤 완전히 지웁니다. 동의하지 않을 수 있지만, 그러면 QR 출석을 쓸 수 없습니다.</span> <a href="privacy.html" data-i18n="settings_privacy">개인정보 처리방침</a></p>
+					<label class="choice_item"><input type="checkbox" id="new_consent" required aria-describedby="new_consent_info"><span data-i18n="rg_consent">개인정보 수집·이용에 동의합니다. (필수)</span></label>
+					<label class="choice_item"><input type="checkbox" id="new_consent_sensitive" required aria-describedby="new_consent_info"><span data-i18n="rg_consent_sensitive">민감정보(종교 활동) 수집·이용에 동의합니다. (필수)</span></label>
 					<div id="member_human_check"></div>
-					<div class="pass_actions"><button type="submit" class="primary_button">등록하고 QR 받기</button></div>
+					<div class="pass_actions"><button type="submit" class="primary_button" data-i18n="rg_submit">등록하고 QR 받기</button></div>
 				</form>
 				<p role="status" id="new_visitor_status"></p>
 			</section>
-			<p class="lead" data-register-form>전에 등록하셨으면 <a href="find.html">로그인</a>해 주세요.</p>
+			<p class="lead" data-register-form><span data-i18n="rg_have">전에 등록하셨나요?</span> <a href="find.html" data-i18n="am_login">로그인</a></p>
 			<!-- 등록을 마친 뒤(?done=1)에만 보입니다(js/member_connect.js). -->
 			<section id="register_done" aria-labelledby="register_done_title" hidden>
 				<h2 id="register_done_title" tabindex="-1" data-i18n="mb_done_title">등록했습니다</h2>

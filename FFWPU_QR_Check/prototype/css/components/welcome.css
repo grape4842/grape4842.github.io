@@ -48,6 +48,11 @@ html body .welcome_intro .welcome_title {
 	text-align: center;
 	text-decoration: none;
 }
+/* 이용 방법 보기: 등록·로그인 위 한 줄 전체 */
+.welcome_guide_button {
+	grid-column: 1 / -1;
+	gap: var(--space_2);
+}
 body .welcome_actions a.primary_button {
 	color: var(--apple_on_accent);
 }

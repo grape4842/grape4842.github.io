@@ -16,7 +16,7 @@
 		<meta name="format-detection" content="telephone=no">
 		<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
 		<meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)">
-		<title>이용 안내 · QR 출석 시제품</title>
+		<title>이용 방법 · QR 출석</title>
 		<meta name="description" content="QR 출석 웹 시제품">
 		<meta property="og:image" content="https://grape4842.github.io/FFWPU_QR_Check/prototype/img/og_church.jpg">
 		<meta property="og:image:width" content="1200">
@@ -40,21 +40,27 @@
 		<!-- 공통 헤더와 메뉴 자리: 실제 마크업은 js/include.js 한 곳에 있습니다. -->
 		<div data-include="header"></div>
 		<main id="main" class="content_width app_main" tabindex="-1">
-			<p class="settings_back_row"><a class="settings_back" href="settings.html?app=member" data-i18n="settings_back">설정</a></p>
-				<h1 data-i18n="guide_title">이 앱은 무엇인가요?</h1>
-				<p data-i18n="guide_body_1">줄을 서거나 서명하지 않고, QR 코드만 보여 주면 출석이 끝나는 앱입니다.</p>
-				<p data-i18n="guide_body_2">스캔이 되면 이 화면이 바뀌고 환영 인사가 소리로 나옵니다.</p>
-				<p data-i18n="guide_body_3">정보를 고칠 내용이 있으면 담당자에게 말씀해 주세요.</p>
-				<p data-i18n="guide_body_4">글자가 작으면 상세 메뉴에서 글자 크기를 키울 수 있습니다.</p>
+			<p class="settings_back_row"><a class="settings_back" id="guide_back" href="index.html">처음 화면</a></p>
+			<!-- 글과 사진은 js/guide.js 가 넣습니다. 모양은 css/components/guide.css -->
+			<h1 id="guide_title">QR 출석 이용 방법</h1>
+			<p class="lead" id="guide_lead"></p>
+			<ol class="guide_steps" id="guide_steps"></ol>
+			<section class="guide_faq_section" aria-labelledby="guide_faq_title">
+				<h2 class="guide_step_title" id="guide_faq_title">자주 묻는 질문</h2>
+				<dl class="guide_faq" id="guide_faq"></dl>
+			</section>
+			<div class="welcome_actions" id="guide_actions" hidden>
+				<a class="primary_button welcome_button" href="register.html" data-i18n="am_register">처음 등록하기</a>
+				<a class="secondary_button welcome_button" href="find.html" data-i18n="am_login">로그인</a>
+			</div>
 		</main>
 		<div data-include="footer"></div>
 		<script src="js/config.js"></script>
 		<script src="js/admin_session.js"></script>
 		<script src="js/include.js"></script>
 		<script src="js/common.js"></script>
-		<script src="js/qr.js"></script>
 		<script src="js/member_server.js"></script>
-		<script src="js/store.js"></script>
-		<script src="js/visitor.js"></script>
+		<script src="js/home_app.js"></script>
+		<script src="js/guide.js"></script>
 	</body>
 </html>
