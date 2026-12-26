@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ko">
+	<head>
+		<meta charset="utf-8">
+		<!-- 보안 정책(CSP): eval·인라인 스크립트·외부 스크립트를 막고, 필요한 출처(서버 API, Google 로그인, 글꼴 CDN)만 허용합니다.
+		     출처를 추가하면 모든 화면에서 같이 바꿔야 합니다. -->
+		<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://accounts.google.com/gsi/style; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob: https://grape4842.github.io https://*.googleusercontent.com; connect-src 'self' https://ffwpu-qr-check-api.grape4842.workers.dev wss://ffwpu-qr-check-api.grape4842.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<!-- 삼성 인터넷·Chrome 강제 다크: 이 화면은 밝은·어두운 모양을 직접 지원하므로 브라우저가 색을 뒤집지 않게 알립니다. -->
+		<meta name="color-scheme" content="light dark">
+		<!-- iOS: 홈 화면에 추가하면 앱처럼 전체 화면으로 열립니다. -->
+		<meta name="apple-mobile-web-app-capable" content="yes">
+		<meta name="mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-title" content="QR 출석">
+		<meta name="apple-mobile-web-app-status-bar-style" content="default">
+		<meta name="format-detection" content="telephone=no">
+		<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+		<meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)">
+		<title>홈 화면에 추가 · QR 출석 시제품</title>
+		<meta name="description" content="QR 출석 웹 시제품">
+		<meta property="og:image" content="https://grape4842.github.io/FFWPU_QR_Check/prototype/img/og_church.jpg">
+		<meta property="og:image:width" content="1200">
+		<meta property="og:image:height" content="630">
+		<meta property="og:image:alt" content="하늘부모님성회 세계평화통일가정연합 천원궁 천승대교회. 연두표어: 창조주 하늘부모님을 실체로 모시고 사는 천일국 13년, 전 세계 축복가정들은 참부모님과 하나된 선민으로서 책임을 다하는 천일국의 참자녀가 되자!">
+		<meta name="twitter:card" content="summary_large_image">
+		<link rel="icon" type="image/png" sizes="32x32" href="img/favicon_32.png">
+		<link rel="icon" type="image/png" sizes="192x192" href="img/favicon_192.png">
+		<link rel="apple-touch-icon" href="img/apple_touch_icon.png">
+		<link rel="manifest" href="app.webmanifest">
+		<!-- 사이트 공통 파일(저장소 root/ 폴더, 수정 금지): font.css → root.css → 이 앱 CSS(css/app.css).
+		     배치 위치 FFWPU_QR_Check/prototype/ 기준 상대 경로입니다. 색 토큰은 css/tokens.css,
+		     글꼴은 ../../root/font.css, 본문 너비(.content_width)는 ../../root/root.css 에서 정합니다. -->
+		<link rel="stylesheet" href="../../root/font.css">
+		<link rel="stylesheet" href="../../root/root.css">
+		<!-- 앱 CSS 입구 하나: 실제 규칙은 css/tokens.css·base.css·components/ 에 컴포넌트별로 있습니다. -->
+		<link rel="stylesheet" href="css/app.css">
+	</head>
+	<body data-current-page="settings" data-app="member">
+	<noscript><p>이 서비스는 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 허용해 주세요.</p></noscript>
+		<!-- 공통 헤더와 메뉴 자리: 실제 마크업은 js/include.js 한 곳에 있습니다. -->
+		<div data-include="header"></div>
+		<main id="main" class="content_width app_main" tabindex="-1">
+			<p class="settings_back_row"><a class="settings_back" href="settings.html?app=member" data-i18n="settings_back">설정</a></p>
+			<h1 data-i18n="hs_title">홈 화면에 추가</h1>
+			<p data-i18n="hs_lead">홈 화면에 추가하면 앱처럼 한 번에 열리고, 인터넷이 없어도 내 QR이 나옵니다. 스토어에서 설치하지 않아도 됩니다.</p>
+			<p class="status_line" role="status" data-status></p>
+			<div class="settings_card home_screen_card">
+				<p id="home_screen_status" role="status" data-i18n="hs_preparing">인터넷 없이도 열리도록 준비하고 있습니다.</p>
+				<p id="home_screen_done" hidden data-i18n="hs_done">홈 화면 앱으로 열려 있습니다. 더 하실 일이 없습니다.</p>
+			</div>
+			<!-- 쓰는 기기의 방법이 먼저 오도록 js/home_app.js가 순서를 바꿉니다. -->
+			<div id="home_screen_steps">
+				<section id="home_screen_iphone" aria-labelledby="home_screen_iphone_title">
+					<h2 class="settings_group_title" id="home_screen_iphone_title" data-i18n="hs_iphone">iPhone·iPad</h2>
+					<div class="settings_card home_screen_card">
+						<ol>
+							<li data-i18n="hs_iphone_1">Safari로 이 화면을 엽니다. 카카오톡 안에서 열었다면 먼저 Safari로 여세요.</li>
+							<li><span data-i18n="hs_iphone_2">공유 버튼(네모에서 위로 나가는 화살표)을 누릅니다. 보이지 않으면 ··· 버튼을 먼저 누르세요.</span> <svg class="ios_symbol home_screen_icon" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M247 -61Q202 -61 172 -92Q141 -122 141 -167V-525Q141 -569 172 -600Q202 -631 247 -631H347V-525H247Q247 -525 247 -525Q247 -525 247 -525V-167Q247 -167 247 -167Q247 -167 247 -167H713Q713 -167 713 -167Q713 -167 713 -167V-525Q713 -525 713 -525Q713 -525 713 -525H613V-631H713Q758 -631 788 -600Q819 -569 819 -525V-167Q819 -122 788 -92Q758 -61 713 -61ZM427 -300V-740L363 -676L289 -751L480 -943L671 -751L597 -676L533 -740V-300Z"/></svg></li>
+							<li><span data-i18n="hs_iphone_3">「홈 화면에 추가」를 누르고 「추가」를 누릅니다. 「웹 앱으로 열기」가 보이면 켜 두세요.</span> <svg class="ios_symbol home_screen_icon" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M432 -275H528V-432H685V-528H528V-685H432V-528H275V-432H432ZM207 -101Q162 -101 132 -132Q101 -162 101 -207V-753Q101 -798 132 -828Q162 -859 207 -859H753Q798 -859 828 -828Q859 -798 859 -753V-207Q859 -162 828 -132Q798 -101 753 -101ZM207 -207H753Q753 -207 753 -207Q753 -207 753 -207V-753Q753 -753 753 -753Q753 -753 753 -753H207Q207 -753 207 -753Q207 -753 207 -753V-207Q207 -207 207 -207Q207 -207 207 -207ZM207 -753Q207 -753 207 -753Q207 -753 207 -753V-207Q207 -207 207 -207Q207 -207 207 -207Q207 -207 207 -207Q207 -207 207 -207V-753Q207 -753 207 -753Q207 -753 207 -753Z"/></svg></li>
+							<li data-i18n="hs_iphone_4">홈 화면의 새 아이콘으로 열어 한 번 더 로그인합니다. iPhone은 Safari와 홈 화면 앱의 저장 정보가 따로입니다.</li>
+						</ol>
+						<p class="field_hint" data-i18n="hs_iphone_note">미리 「간편 로그인 연결」을 해 두거나 「패스 옮기기」에서 코드를 만들어 두면 4번을 바로 할 수 있습니다.</p>
+					</div>
+				</section>
+				<section id="home_screen_android" aria-labelledby="home_screen_android_title">
+					<h2 class="settings_group_title" id="home_screen_android_title" data-i18n="hs_android">Android</h2>
+					<div class="settings_card home_screen_card">
+						<ol>
+							<li data-i18n="hs_android_1">Chrome이나 삼성 인터넷으로 이 화면을 엽니다.</li>
+							<li data-i18n="hs_android_2">브라우저 메뉴에서 「홈 화면에 추가」 또는 「앱 설치」를 누릅니다.</li>
+							<li data-i18n="hs_android_3">홈 화면의 새 아이콘으로 엽니다.</li>
+						</ol>
+						<button type="button" class="primary_button" id="home_screen_install" hidden data-i18n="hs_install">지금 추가하기</button>
+					</div>
+				</section>
+			</div>
+		</main>
+		<div data-include="footer"></div>
+		<script src="js/config.js"></script>
+		<script src="js/admin_session.js"></script>
+		<script src="js/include.js"></script>
+		<script src="js/common.js"></script>
+		<script src="js/member_server.js"></script>
+		<script src="js/store.js"></script>
+		<script src="js/home_app.js"></script>
+	</body>
+</html>

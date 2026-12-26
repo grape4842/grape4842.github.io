@@ -605,6 +605,33 @@ html body .settings_card.font_size_card {
 html body .font_size_card > :last-child {
 	margin-bottom: 0;
 }
+/* 홈 화면에 추가 안내(home_screen.html): 글이 든 카드라 안쪽 여백을 둡니다. */
+html body .settings_card.home_screen_card {
+	padding: var(--space_4);
+}
+html body .home_screen_card > :first-child {
+	margin-block-start: 0;
+}
+html body .home_screen_card > :last-child {
+	margin-block-end: 0;
+}
+html body .home_screen_card ol {
+	list-style: decimal;
+	display: grid;
+	gap: var(--space_3);
+	margin-block: 0 1rem;
+	padding-inline-start: var(--space_6);
+}
+html body .home_screen_card li {
+	list-style: inherit;
+}
+html body .home_screen_card li > span {
+	display: inline;
+}
+.home_screen_icon {
+	vertical-align: middle;
+	color: var(--apple_accent);
+}
 html body .settings_switch_row input[type="checkbox"] {
 	width: 4rem;
 	min-width: 4rem;
