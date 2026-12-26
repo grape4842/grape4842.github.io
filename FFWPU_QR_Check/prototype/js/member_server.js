@@ -471,7 +471,7 @@ function render_member_notice(problem) {
 	title.textContent = t("mb_" + kind + "_title");
 	var body = document.createElement("p");
 	body.className = "change_state_meta";
-	body.textContent = kind === "offline" ? problem : t("mb_" + kind + "_body");
+	body.textContent = kind === "offline" ? problem + " " + t("mb_offline_ok") : t("mb_" + kind + "_body");
 	box.append(title, body);
 	var actions = document.createElement("div");
 	actions.className = "pass_actions";
