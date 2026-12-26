@@ -15,7 +15,7 @@ var guide_text = {
 			["출석 완료 확인하기", "휴대폰에 환영 인사와 함께 「{done}」가 나옵니다. 이 문구가 보이면 출석이 된 것입니다.", "문구가 안 나오면 스캐너에 한 번 더 비춰 주세요."],
 			["출석 달력 보기", "「{calendar}」을 누르시면 출석하신 날에 도장이 찍혀 있습니다. 언제 오셨는지 편하게 확인해 보세요.", "오신 날에 도장이 없으면 담당자에게 말씀해 주세요."],
 			["홈 화면에 추가하기", "「{settings}」의 「{home}」에 있는 순서대로 해 두시면 앱처럼 한 번에 열립니다. 미리 준비해 두시면 인터넷이 없어도 내 QR이 나옵니다.", "아이폰은 홈 화면에 생긴 아이콘으로 여신 뒤 한 번 더 로그인해 주세요."],
-			["휴대폰을 바꾸셨을 때", "새 휴대폰에서 「{login}」을 눌러 주세요. 미리 연결해 둔 카카오나 Google 계정, 옮기기 코드, 담당자 확인 중 하나로 내 QR을 다시 여실 수 있습니다.", "어느 방법도 어려우시면 담당자에게 말씀해 주세요."],
+			["휴대폰을 바꾸셨을 때", "새 휴대폰에서 「{login}」을 눌러 주세요. 미리 연결해 둔 카카오나 Google 계정, 또는 옮기기 코드로 내 QR을 다시 여실 수 있습니다.", "둘 다 없으시면 「{find_account}」에서 담당자에게 확인을 요청해 주세요."],
 			["글자가 작을 때", "「{settings}」의 「{font}」에서 글자를 키우실 수 있습니다. 보시기 편한 크기로 맞춰 보세요.", "「{system}」을 끄시면 크기를 직접 고르실 수 있습니다."]
 		],
 		faq: [
@@ -36,7 +36,7 @@ var guide_text = {
 			["Check that it worked", "A welcome message and “{done}” appear on your phone. When you see it, your attendance is recorded.", "If it does not appear, hold your QR up to the scanner once more."],
 			["See your attendance calendar", "Tap “{calendar}” to see a stamp on each day you attended.", "If a day you came has no stamp, please tell a staff member."],
 			["Add to your home screen", "Follow the steps in “{settings}” > “{home}” and it opens in one tap, like an app. Once it is ready, your QR appears even without internet.", "On iPhone, open it from the new home screen icon and log in once more."],
-			["When you change phones", "Tap “{login}” on your new phone. You can open your QR again with a Kakao or Google account you linked earlier, a transfer code, or a staff check.", "If none of these work for you, please ask a staff member."],
+			["When you change phones", "Tap “{login}” on your new phone. You can open your QR again with a Kakao or Google account you linked earlier, or a transfer code.", "If you have neither, use “{find_account}” to ask staff to confirm it is you."],
 			["When the text is small", "You can make the text bigger in “{settings}” > “{font}”. Choose a size that is comfortable to read.", "Turn off “{system}” to choose the size yourself."]
 		],
 		faq: [
@@ -57,7 +57,7 @@ var guide_text = {
 			["出席完了を確かめる", "携帯電話に歓迎のあいさつと「{done}」が表示されます。これが出たら出席は完了です。", "表示されないときは、もう一度スキャナーにかざしてください。"],
 			["出席の記録を見る", "「{calendar}」を押すと、出席した日にスタンプが押されています。", "来た日にスタンプがないときは、担当者にお知らせください。"],
 			["ホーム画面に追加する", "「{settings}」の「{home}」にある手順で進めると、アプリのように一度で開きます。準備しておけば、インターネットがなくても自分のQRが表示されます。", "iPhoneでは、ホーム画面のアイコンから開いて、もう一度ログインしてください。"],
-			["携帯電話を替えたとき", "新しい携帯電話で「{login}」を押してください。連携しておいたカカオやGoogleのアカウント、引き継ぎコード、担当者の確認のどれかで、自分のQRをもう一度開けます。", "どの方法も難しいときは、担当者にお声がけください。"],
+			["携帯電話を替えたとき", "新しい携帯電話で「{login}」を押してください。連携しておいたカカオやGoogleのアカウント、または引き継ぎコードで、自分のQRをもう一度開けます。", "どちらもないときは、「{find_account}」から担当者に確認を依頼してください。"],
 			["文字が小さいとき", "「{settings}」の「{font}」で文字を大きくできます。見やすい大きさに合わせてください。", "「{system}」をオフにすると、大きさを自分で選べます。"]
 		],
 		faq: [
@@ -78,7 +78,7 @@ var guide_text = {
 			["確認簽到完成", "手機會顯示歡迎詞與「{done}」。看到這句話就表示已完成簽到。", "若沒有出現，請再對準掃描器一次。"],
 			["查看出席月曆", "點「{calendar}」，可看到出席當天的印章。", "若來的那天沒有印章，請告知工作人員。"],
 			["加入主畫面", "依照「{settings}」中「{home}」的步驟設定後，就能像 App 一樣一按即開。事先準備好，沒有網路也能顯示您的 QR 碼。", "iPhone 請從主畫面的新圖示開啟，再登入一次。"],
-			["更換手機時", "請在新手機點「{login}」。使用事先連結的 Kakao 或 Google 帳號、轉移代碼，或由工作人員確認，即可再次開啟您的 QR 碼。", "若都不方便，請告知工作人員。"],
+			["更換手機時", "請在新手機點「{login}」。使用事先連結的 Kakao 或 Google 帳號，或轉移代碼，即可再次開啟您的 QR 碼。", "若兩者都沒有，請從「{find_account}」請工作人員確認。"],
 			["文字太小時", "可在「{settings}」的「{font}」放大文字，調整到看得舒服的大小。", "關閉「{system}」後，可自行選擇大小。"]
 		],
 		faq: [
@@ -99,7 +99,7 @@ var guide_text = {
 			["确认签到完成", "手机会显示欢迎词和“{done}”。看到这句话就表示已完成签到。", "如果没有出现，请再对准扫描器一次。"],
 			["查看出席日历", "点“{calendar}”，可看到出席当天的印章。", "如果来的那天没有印章，请告知工作人员。"],
 			["添加到主屏幕", "按照“{settings}”中“{home}”的步骤设置后，就能像应用一样一点即开。事先准备好，没有网络也能显示您的二维码。", "iPhone 请从主屏幕的新图标打开，再登录一次。"],
-			["更换手机时", "请在新手机点“{login}”。使用事先关联的 Kakao 或 Google 账号、转移代码，或由工作人员确认，即可再次打开您的二维码。", "如果都不方便，请告知工作人员。"],
+			["更换手机时", "请在新手机点“{login}”。使用事先关联的 Kakao 或 Google 账号，或转移代码，即可再次打开您的二维码。", "如果两者都没有，请从“{find_account}”请工作人员确认。"],
 			["文字太小时", "可在“{settings}”的“{font}”放大文字，调整到看着舒服的大小。", "关闭“{system}”后，可自行选择大小。"]
 		],
 		faq: [
@@ -120,7 +120,7 @@ var guide_text = {
 			["Tiyaking naka-check in ka", "Lalabas sa cellphone ang pagbati at “{done}”. Kapag nakita mo ito, naitala na ang attendance mo.", "Kung hindi lumabas, itapat muli ang QR sa scanner."],
 			["Tingnan ang kalendaryo", "Pindutin ang “{calendar}” para makita ang tatak sa bawat araw na dumalo ka.", "Kung walang tatak ang araw na pumunta ka, sabihin sa staff."],
 			["Idagdag sa home screen", "Sundin ang mga hakbang sa “{settings}” > “{home}” para mabuksan ito sa isang pindot na parang app. Kapag naihanda na, lalabas ang QR mo kahit walang internet.", "Sa iPhone, buksan ito mula sa bagong icon sa home screen at mag-login ulit."],
-			["Kapag nagpalit ng cellphone", "Pindutin ang “{login}” sa bagong cellphone. Mabubuksan mo ulit ang QR gamit ang Kakao o Google account na ikinonekta mo noon, transfer code, o pagkumpirma ng staff.", "Kung mahirap ang mga ito, magtanong sa staff."],
+			["Kapag nagpalit ng cellphone", "Pindutin ang “{login}” sa bagong cellphone. Mabubuksan mo ulit ang QR gamit ang Kakao o Google account na ikinonekta mo noon, o transfer code.", "Kung wala ang mga ito, gamitin ang “{find_account}” para magpakumpirma sa staff."],
 			["Kapag maliit ang letra", "Mapapalaki mo ang letra sa “{settings}” > “{font}”. Piliin ang laking komportable basahin.", "I-off ang “{system}” para ikaw ang pumili ng laki."]
 		],
 		faq: [
@@ -148,7 +148,7 @@ var guide_text = {
 		var names = {
 			register: t("am_register"), submit: text.submit, login: t("am_login"),
 			done: t("welcome_done").replace(/[.。]$/, ""), calendar: t("visitor_stamps"),
-			settings: t("menu_settings"), home: t("hs_title"), font: t("settings_font"), system: t("settings_font_system")
+			settings: t("menu_settings"), home: t("hs_title"), font: t("settings_font"), system: t("settings_font_system"), find_account: t("mb_find_account")
 		};
 		function fill(value) {
 			return value.replace(/\{(\w+)\}/g, function (match, name) { return names[name] || match; });
