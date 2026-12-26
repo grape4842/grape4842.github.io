@@ -398,6 +398,7 @@ body input[type="radio"]:not(:checked) { border-color: var(--apple_control_borde
 	/* 위아래 셰브런은 base-select 의 아이콘 자리(::picker-icon)에 그립니다. 다른 화면의 background 덮어쓰기와 겹치지 않습니다. */
 	body select {
 		background-image: none;
+		white-space: normal; /* 긴 선택지는 화살표를 밀어내지 않고 줄을 바꿉니다 */
 	}
 	body select::picker-icon {
 		content: "";

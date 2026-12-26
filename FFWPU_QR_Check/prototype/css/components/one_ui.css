@@ -8,6 +8,8 @@
    - 큰 제목 34sp·높이 105, 목록 글자 17sp, 묶음 제목 13sp, 모서리 26, 버튼 모서리 18·글자 15sp
    - 확인 창은 화면 아래에서, 탭은 글자만(공식 지침)
    - 최신 모양: 떠 있는 알약 아래 메뉴·둥근 뒤로 버튼(8.5), 더 작은 알약(9.0), 밝은 테두리와 옅은 그림자(9.5, 정식 발표 전 유출 화면)
+   - 라디오·체크박스·슬라이더·입력 칸 높이: 삼성 인터넷 팀의 OneUI-Web(MIT, github.com/SamsungInternet/OneUI-Web, 2024-04) 값.
+     그 파일의 아래 메뉴·확인 창·버튼은 위의 최신 값보다 옛것이라 쓰지 않습니다.
    색(테마·바탕·글자·구분선)·글꼴·대비 높이기는 모두 이 프로젝트 값을 그대로 씁니다. 모양·배치·움직임만 One UI입니다.
    ========================================================================== */
 html[data-design="one_ui"] {
@@ -173,6 +175,68 @@ html[data-design="one_ui"] body dialog:is(#confirm_dialog, #account_confirm_dial
 }
 html[data-design="one_ui"] body dialog:is(#confirm_dialog, #account_confirm_dialog, #language_confirm, .idle_dialog) :is(.inline_button_row, .button_row) > :is(.primary_button, .secondary_button) {
 	color: var(--apple_accent);
+}
+
+/* 라디오: 고리 22 안에 점 12 */
+html[data-design="one_ui"] body input[type="radio"]:checked {
+	background: var(--apple_bg_secondary);
+	border-color: var(--apple_mark);
+}
+html[data-design="one_ui"] body input[type="radio"]:checked::after {
+	inset: 0;
+	width: 0.75rem;
+	height: 0.75rem;
+	margin: auto;
+	border: 0;
+	border-radius: 50%;
+	background: var(--apple_mark);
+	transform: none;
+}
+/* 체크박스: 모서리 5의 네모. 동그란 라디오(하나만)와 모양으로 구분됩니다. */
+html[data-design="one_ui"] body :is(.choice_item, .scanner_consent) input[type="checkbox"] {
+	border-radius: 5px;
+}
+
+/* 슬라이더: 손잡이 17, 강조색 */
+html[data-design="one_ui"] body input[type="range"]::-webkit-slider-thumb {
+	width: 1.0625rem;
+	height: 1.0625rem;
+	margin-top: -0.40625rem;
+	border-radius: 50%;
+	background: var(--apple_mark);
+	box-shadow: none;
+}
+html[data-design="one_ui"] body input[type="range"]::-moz-range-thumb {
+	width: 1.0625rem;
+	height: 1.0625rem;
+	border-radius: 50%;
+	background: var(--apple_mark);
+	box-shadow: none;
+}
+
+/* 잡고 있는 동안: 크기를 키우고 둘레에 옅은 원 */
+html[data-design="one_ui"] body input[type="range"]:enabled:active::-webkit-slider-thumb {
+	background: var(--apple_mark);
+	border-color: transparent;
+	box-shadow: 0 0 0 6px var(--apple_tint_bg);
+	transform: scale(1.3);
+}
+html[data-design="one_ui"] body input[type="range"]:enabled:active::-moz-range-thumb {
+	background: var(--apple_mark);
+	border-color: transparent;
+	box-shadow: 0 0 0 6px var(--apple_tint_bg);
+	transform: scale(1.3);
+}
+
+/* 입력 칸: 높이 48, 좌우 24 */
+html[data-design="one_ui"] body :is(main, dialog) .field > :is(select, input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="search"])) {
+	min-height: 3rem;
+	padding-inline-start: var(--space_6);
+}
+@media (forced-colors: active) {
+	html[data-design="one_ui"] body input[type="radio"]:checked::after {
+		background: Highlight;
+	}
 }
 
 /* 달력 */
