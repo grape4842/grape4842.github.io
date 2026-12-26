@@ -26,7 +26,7 @@ globalThis.fetch = async (url, options) => {
   if (String(url).includes("googleapis")) return Response.json({ keys: [jwk] });
   if (String(url).includes("oauth/token")) {
     const code = options.body.get("code");
-    return code.startsWith("ok") ? Response.json({ access_token: code }) : new Response("{}", { status: 400 });
+    return code.startsWith("ok") ? Response.json({ access_token: code }) : Response.json({ error_description: `not found for code=${code}`, error_code: code === "odd" ? "<b>" : "KOE010" }, { status: 401 });
   }
   return Response.json({ id: Number(options.headers.Authorization.replace(/\D/g, "")) });
 };
@@ -45,7 +45,7 @@ async function call(method, path, body, secret, ip = `10.0.0.${++caller}`, handl
     const response = await handle(new Request(`https://api.test${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined }), env, path);
     return response ? { http: response.status, ...(await response.json()) } : { http: 404 };
   } catch (error) {
-    return { http: error.status ?? 500, error: error.code ?? error.message };
+    return { http: error.status ?? 500, error: error.code ?? error.message, message: error.message };
   }
 }
 let fails = 0;
@@ -123,6 +123,10 @@ for (const [id, email] of [["a1", "one@example.test"], ["a2", "two@example.test"
 }
 db.prepare("UPDATE organizations SET login_methods_json = '[\"google\",\"kakao\"]'").run();
 const proof = { code: "ok88", redirect_uri: "https://x.test/admin_login.html" };
+for (const [code, shown] of [["bad", true], ["odd", false]]) {
+  const refused = await admin_call("POST", "/api/auth/kakao", { ...proof, code });
+  check(`카카오 거절 이유는 정해진 코드만 표시(${code})`, refused.error === "KAKAO_LOGIN_FAILED" && refused.message.includes("(KOE010)") === shown && !/<b>|not found/.test(refused.message));
+}
 check("관리자: 연결 안 한 카카오 계정은 거절", (await admin_call("POST", "/api/auth/kakao", proof)).error === "KAKAO_NOT_LINKED");
 const token = async (id) => (await admin_call("POST", "/api/auth/google", { credential: await google_token(`admin_${id}`) })).token;
 const [one, two] = [await token("a1"), await token("a2")];

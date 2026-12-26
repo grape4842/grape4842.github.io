@@ -9,8 +9,16 @@ export function kakao_client_id(env: Env): string | null {
   return (env.KAKAO_CLIENT_SECRET && env.KAKAO_REST_API_KEY) || null;
 }
 
+/** 카카오가 거절한 이유 코드(KOE010 = 클라이언트 시크릿이 다름 등)만 꺼냅니다. 설명 문장에는 인가 코드가 섞일 수 있어 쓰지 않습니다. */
+async function kakao_error_code(response: Response): Promise<string> {
+  const body = (await response.json().catch(() => null)) as { error_code?: unknown } | null;
+  const code = String(body?.error_code ?? "");
+  return /^KOE\d{3}$/.test(code) ? code : "";
+}
+
 export async function verify_kakao_code(env: Env, code: string, redirect_uri: string): Promise<string> {
-  const fail = () => new ApiError(401, "KAKAO_LOGIN_FAILED", "카카오 로그인을 확인하지 못했습니다. 다시 시도해 주세요.");
+  const fail = (reason = "") =>
+    new ApiError(401, "KAKAO_LOGIN_FAILED", `카카오 로그인을 확인하지 못했습니다. 다시 시도해 주세요.${reason ? ` (${reason})` : ""}`);
   if (!code || code.length > 1024 || !redirect_uri) throw fail();
   let token_response: Response;
   let info_response: Response;
@@ -27,7 +35,7 @@ export async function verify_kakao_code(env: Env, code: string, redirect_uri: st
       }),
       signal: AbortSignal.timeout(8000),
     });
-    if (!token_response.ok) throw fail();
+    if (!token_response.ok) throw fail(await kakao_error_code(token_response));
     const token = (await token_response.json()) as { access_token?: string };
     if (!token.access_token) throw fail();
     info_response = await fetch("https://kapi.kakao.com/v1/user/access_token_info", {
