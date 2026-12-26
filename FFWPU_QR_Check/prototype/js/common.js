@@ -2568,7 +2568,7 @@ function fit_hero_square() {
 var theme_default_hex = "#B03A9D";
 var theme_reference_luminance = 0.1466;
 var theme_storage_suffix = "_theme_hex";
-/* 기본 테마 색 7개: 관리자가 테마 색 목록을 정하지 않았을 때 쓰는 처음 목록입니다(theme_palette_list). */
+/* 기본 기관 색: 관리자도 고치거나 지울 수 없습니다. 바꾸려면 이 목록을 고칩니다. */
 /* 고를 수 있는 기관 색(가정연합과 유관기관). 단순한 색 이름(보라·남색…)만 있는 색은 두지 않습니다.
  * 값은 /root/colors.css의 같은 이름 변수와 맞춥니다. 화면에는 대비(3:1·7:1)를 맞춘 색으로 자동 조정해 씁니다. */
 var theme_color_presets = [
@@ -2577,8 +2577,6 @@ var theme_color_presets = [
 	{ key: "theme_name_sunmoonred", hex: "#D31945" },    /* --sunmoon_red 선문대학교 */
 	{ key: "theme_name_sunmoongreen", hex: "#006A79" }   /* --sunmoon_green 선문대학교 */
 ];
-/* 예전 기본 목록(색 이름뿐인 7색)의 이름 키: 저장된 목록에 남아 있어도 후보에서 뺍니다. */
-var theme_retired_name_keys = ["theme_name_purple", "theme_name_navy", "theme_name_teal", "theme_name_green", "theme_name_brown", "theme_name_plum", "theme_name_black"];
 
 function theme_hex_to_rgb(hex) {
 	var value = parseInt(hex.slice(1), 16);
@@ -2708,19 +2706,25 @@ function save_theme_hex(hex) {
 	apply_theme_color(saved_theme_hex());
 	return value;
 }
-/* ---------- 테마 색 목록: 관리자가 추가·수정·삭제하고, 식구님 설정 › 테마 색이 고르는 후보 ----------
-   항목: { id, name, hex, name_key? } (name_key가 있으면 언어별 이름, 관리자가 이름을 고치면 name만 씀)
-   저장 위치: localStorage "<storage_key>_theme_palette". 서버 연결 시 기관 정보(theme_palette)와 맞춥니다.
-   저장값이 없거나 비어 있으면 기본 기관 색(theme_color_presets)을 씁니다. */
+/* ---------- 테마 색 목록: 기본 색(고정) + 관리자가 추가한 색 ----------
+   기본 색(천심원 퍼플과 theme_color_presets)은 늘 이 파일의 값을 쓰므로 관리자 화면·저장값·서버로 바꿀 수 없습니다.
+   저장하는 것은 관리자가 추가한 색 { id, name, hex } 뿐입니다.
+   저장 위치: localStorage "<storage_key>_theme_palette". 서버 연결 시 기관 정보(theme_palette)와 맞춥니다. */
 var theme_palette_suffix = "_theme_palette";
-var theme_palette_max = 12;
+var theme_palette_max = 12; /* 관리자가 추가하는 색의 수(기본 색은 세지 않음) */
 var theme_palette_name_max = 20;
 function default_theme_palette() {
 	return theme_color_presets.map(function (preset) {
 		return { id: preset.key.replace("theme_name_", ""), name: "", name_key: preset.key, hex: preset.hex };
 	});
 }
-/* 깨졌거나 규칙(최대 12개·#RRGGBB·같은 색 중복 금지·이름 필수)에 맞지 않는 항목은 버립니다. */
+/* 천심원 퍼플이나 기본 기관 색과 같은 색인지 */
+function is_fixed_theme_hex(hex) {
+	var value = String(hex).toUpperCase();
+	return value === theme_default_hex || theme_color_presets.some(function (preset) { return preset.hex.toUpperCase() === value; });
+}
+/* 관리자가 추가한 색만 남깁니다. 깨졌거나 규칙(최대 12개·#RRGGBB·같은 색 중복 금지·이름 필수)에 맞지 않는 항목과,
+   예전 방식으로 함께 저장된 기본 색(이름 없이 name_key만 있거나 색이 같은 항목)은 버립니다. */
 function clean_theme_palette(list) {
 	if (!Array.isArray(list)) return [];
 	var seen = {};
@@ -2728,34 +2732,32 @@ function clean_theme_palette(list) {
 	list.forEach(function (item) {
 		if (!item || result.length >= theme_palette_max || !theme_valid_hex(item.hex)) return;
 		var hex = String(item.hex).toUpperCase();
-		if (seen[hex]) return;
 		var name = String(item.name || "").trim().slice(0, theme_palette_name_max);
-		var name_key = /^theme_name_[a-z]{1,20}$/.test(item.name_key || "") ? item.name_key : "";
-		if (!name && theme_retired_name_keys.indexOf(name_key) !== -1) return;
-		if (!name && !name_key) return;
+		if (seen[hex] || !name || is_fixed_theme_hex(hex)) return;
 		seen[hex] = true;
 		var id = /^[a-z0-9_-]{1,40}$/.test(item.id || "") ? item.id : "color_" + hex.slice(1).toLowerCase();
-		var cleaned = { id: id, name: name, hex: hex };
-		if (name_key) cleaned.name_key = name_key;
-		result.push(cleaned);
+		result.push({ id: id, name: name, hex: hex });
 	});
 	return result;
 }
-function theme_palette_list() {
+/* 관리자가 추가한 색 */
+function custom_theme_palette() {
 	try {
-		var saved = clean_theme_palette(JSON.parse(localStorage.getItem(app_config.storage_key + theme_palette_suffix) || "null"));
-		if (saved.length) return saved;
-	} catch (error) { /* 저장값이 깨져 있으면 기본 목록 */ }
-	return default_theme_palette();
+		return clean_theme_palette(JSON.parse(localStorage.getItem(app_config.storage_key + theme_palette_suffix) || "null"));
+	} catch (error) { return []; }
 }
-/* 비운 목록을 저장하면 기본 기관 색으로 돌아갑니다. 저장한(정리된) 목록을 돌려줍니다. */
+/* 고를 수 있는 색 전체: 기본 기관 색 + 추가한 색 */
+function theme_palette_list() {
+	return default_theme_palette().concat(custom_theme_palette());
+}
+/* 추가한 색을 저장하고, 저장한(정리된) 목록을 돌려줍니다. */
 function save_theme_palette(list) {
 	var cleaned = clean_theme_palette(list);
 	try {
 		if (cleaned.length) localStorage.setItem(app_config.storage_key + theme_palette_suffix, JSON.stringify(cleaned));
 		else localStorage.removeItem(app_config.storage_key + theme_palette_suffix);
 	} catch (error) {}
-	return cleaned.length ? cleaned : default_theme_palette();
+	return cleaned;
 }
 /* 화면에 보일 색 이름: 관리자가 정한 이름 → 언어별 기본 이름 */
 function theme_palette_label(item) {

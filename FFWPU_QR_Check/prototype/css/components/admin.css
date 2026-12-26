@@ -135,8 +135,28 @@ body .admin_list .admin_list_item.passkey_item {
 	word-break: keep-all;
 	overflow-wrap: anywhere;
 }
-.theme_palette_legend .swatch_color {
+.theme_palette_legend .swatch_color,
+.theme_fixed_row .swatch_color {
 	flex: none;
+}
+/* 기본 색(고정): 견본 옆에 이름, 그 아래 색 코드 */
+html body .theme_fixed_row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space_3);
+	padding-block: var(--space_2);
+}
+.theme_fixed_text {
+	display: grid;
+	flex: 1 1 8rem; /* 확대해서 좁아지면 견본 아래로 내려갑니다 */
+	min-width: 0;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+.theme_fixed_hex {
+	color: var(--apple_label_secondary);
+	font-size: var(--text_subhead);
 }
 /* 이름은 한 줄 전체, 색 고르기·색 코드는 넓이가 되면 나란히(좁거나 확대하면 1열) */
 html body .theme_palette_fields {
