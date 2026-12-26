@@ -109,7 +109,7 @@ var i18n = {
 		"am_cancel": "취소",
 		"app_member": "식구님 앱",
 		"app_scanner": "스캐너 앱",
-		"app_admin": "관리자 웹",
+		"app_admin": "관리자 웹", "app_demo": "시연 안내",
 		"app_label_member": "식구님",
 		"app_label_scanner": "스캐너",
 		"app_label_admin": "관리자",
@@ -397,7 +397,7 @@ var i18n = {
 		"am_cancel": "Cancel",
 		"app_member": "Member app",
 		"app_scanner": "Scanner app",
-		"app_admin": "Admin web",
+		"app_admin": "Admin web", "app_demo": "Demo guide",
 		"app_label_member": "Member",
 		"app_label_scanner": "Scanner",
 		"app_label_admin": "Admin",
@@ -685,7 +685,7 @@ var i18n = {
 		"am_cancel": "キャンセル",
 		"app_member": "会員アプリ",
 		"app_scanner": "スキャナーアプリ",
-		"app_admin": "管理者ウェブ",
+		"app_admin": "管理者ウェブ", "app_demo": "デモ案内",
 		"app_label_member": "会員",
 		"app_label_scanner": "スキャナー",
 		"app_label_admin": "管理者",
@@ -973,7 +973,7 @@ var i18n = {
 		"am_cancel": "取消",
 		"app_member": "會員應用程式",
 		"app_scanner": "掃描應用程式",
-		"app_admin": "管理者網頁",
+		"app_admin": "管理者網頁", "app_demo": "示範說明",
 		"app_label_member": "會員",
 		"app_label_scanner": "掃描",
 		"app_label_admin": "管理者",
@@ -1261,7 +1261,7 @@ var i18n = {
 		"am_cancel": "取消",
 		"app_member": "会员应用",
 		"app_scanner": "扫描应用",
-		"app_admin": "管理员网页",
+		"app_admin": "管理员网页", "app_demo": "演示说明",
 		"app_label_member": "会员",
 		"app_label_scanner": "扫描",
 		"app_label_admin": "管理员",
@@ -1549,7 +1549,7 @@ var i18n = {
 		"am_cancel": "Kanselahin",
 		"app_member": "App ng miyembro",
 		"app_scanner": "Scanner app",
-		"app_admin": "Admin web",
+		"app_admin": "Admin web", "app_demo": "Gabay sa demo",
 		"app_label_member": "Miyembro",
 		"app_label_scanner": "Scanner",
 		"app_label_admin": "Admin",
@@ -2834,11 +2834,7 @@ function fit_hero_square() {
 	if (/[?&]home=1\b/.test(location.search)) return;
 	// 실제 앱처럼, 이 기기에서 등록(또는 내 QR 찾기)을 마친 경우에만 바로 QR로 갑니다.
 	// 처음 연 사람에게는 첫 실행 화면(등록·찾기)이 보입니다.
-	try {
-		if (!localStorage.getItem("my_pass_id")) return;
-	} catch (error) {
-		return;
-	}
+	if (!has_member_login()) return;
 	try {
 		if (sessionStorage.getItem("ffwpu_auto_open_done")) return;
 		sessionStorage.setItem("ffwpu_auto_open_done", "1");

@@ -49,10 +49,6 @@
 	line-height: var(--line_large_title);
 	word-break: keep-all;
 }
-.app_main .welcome_demo h2 {
-	margin: 0 0 0.5rem;
-	font-size: var(--text_body);
-}
 .app_main .demo_badge {
 	display: inline-block;
 	margin: 0 0 1rem;

@@ -603,6 +603,30 @@ function admin_notice_readonly() {
 	}, 50);
 }
 
+// 식구님 첫 화면 ---------------------------------------------------------
+/* 이 기기에 로그인한 식구님이 있는지(js/member_server.js 의 member_link 와 같은 기준) */
+function has_member_login() {
+	try {
+		var link = JSON.parse(localStorage.getItem("ffwpu_qr_check_member_v1") || "null");
+		return Boolean(link && link.device_secret && link.data && link.data.visitor);
+	} catch (error) {
+		return false;
+	}
+}
+
+/* 식구님도 관리자도 시연도 로그인하지 않았으면 내 QR·달력 대신 서비스 소개(index.html)를 보입니다.
+   로그아웃한 뒤 뒤로 가기로 돌아온 화면도 다시 확인합니다. */
+(function member_gate() {
+	if (!/^(visitor|calendar)\.html$/.test(admin_current_file()) || !app_config.api_base_url) return;
+	function check() {
+		if (has_member_login() || admin_session_get() || /[?&]register=1\b/.test(location.search)) return;
+		document.documentElement.style.visibility = "hidden";
+		location.replace("index.html");
+	}
+	check();
+	window.addEventListener("pageshow", function (event) { if (event.persisted) check(); });
+})();
+
 // 페이지 들어올 때 검사 ---------------------------------------------------
 (function admin_gate() {
 	var rule = admin_page_rule() || scanner_page_rule();

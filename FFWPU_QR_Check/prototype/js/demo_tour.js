@@ -124,6 +124,10 @@ function demo_tour_current_page() {
 		item.appendChild(button);
 		list.appendChild(item);
 	});
+	/* 예시 식구님 화면은 시연 로그인으로 엽니다. 로그인한 사람이 없으면 소개 화면이 나오기 때문입니다. */
+	document.querySelectorAll("[data-demo-login]").forEach(function (link) {
+		link.addEventListener("click", function () { if (!admin_session_get()) admin_session_start_demo(); });
+	});
 	var start = document.getElementById("demo_tour_start");
 	if (start) start.addEventListener("click", function () { demo_tour_go(0); });
 })();
