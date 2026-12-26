@@ -1,0 +1,183 @@
+@charset "utf-8";
+/* ==========================================================================
+   One UI 모양 (one_ui) — 견본
+   대상: html[data-design="one_ui"] 일 때만. 다른 부품 파일의 애플 모양 위에 덧입힙니다.
+   켜는 곳: js/include.js apply_design (지금은 주소에 ?design=one_ui 를 붙였을 때만)
+   지침: 사용자가 준 samsung-one-ui.md(원칙·여백 24·대비·움직임). 글자 크기는 그보다 최신인 부품 원본 값을 씁니다.
+   치수 근거: Samsung One UI 부품 원본 값(sesl_*)과 developer.samsung.com/one-ui.
+   - 큰 제목 34sp·높이 105, 목록 글자 17sp, 묶음 제목 13sp, 모서리 26, 버튼 모서리 18·글자 15sp
+   - 아래 메뉴 글자만 높이 56(공식 지침: 탭은 글자만), 확인 창은 화면 아래에서
+   테마 색·글꼴·대비 높이기는 이 프로젝트 값을 그대로 씁니다.
+   ========================================================================== */
+html[data-design="one_ui"] {
+	--apple_bg: light-dark(#F6F6F8, #010101);
+	--apple_bg_secondary: light-dark(#FCFCFC, #171717);
+	--apple_label: light-dark(#010101, #FAFAFA);
+	--apple_separator: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.15));
+	--apple_field_bg: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.1));
+	--apple_track_off: light-dark(#999999, #666660);
+	--apple_label_secondary: light-dark(#636368, #B7B7BB); /* 작은 글자 4.5:1 이상 */
+	--apple_motion: cubic-bezier(0.22, 0.25, 0, 1); /* One UI 기본 곡선. 0.1~0.5초 안에서 씁니다 */
+	--glass_spring: var(--apple_motion);
+	--one_ui_nav_height: 3.5rem; /* 56 */
+	--one_ui_button_radius: 1.125rem; /* 18 */
+	--one_ui_switch_width: 2.6875rem; /* 43 */
+	--one_ui_switch_height: 1.5rem;
+}
+/* 대비 높이기를 켜면 색은 tokens.css의 7:1 값을 씁니다. */
+html[data-design="one_ui"][data-contrast="more"] {
+	--apple_label_secondary: var(--apple_label);
+	--apple_separator: light-dark(#76767A, #8E8E93);
+	--apple_field_bg: var(--apple_bg_secondary);
+	--apple_track_off: var(--apple_bg_secondary);
+}
+
+/* 좌우 여백 24. 내 QR은 잘 찍히도록 크게 두려고 뺍니다. */
+html[data-design="one_ui"] body:not([data-current-page="visitor"]) main.app_main {
+	padding-inline: var(--space_6);
+}
+
+/* 큰 제목: 위쪽은 보는 자리라 가운데에 넉넉히 둡니다. */
+html[data-design="one_ui"] body main > h1:not(.visually_hidden) {
+	display: grid;
+	place-content: center;
+	min-height: 6.5625rem; /* 105 */
+	margin-block: 0;
+	font-size: var(--text_large_title);
+	font-weight: 400;
+	text-align: center;
+}
+
+/* 묶음 목록 */
+html[data-design="one_ui"] body .settings_group_title {
+	font-size: var(--text_footnote);
+	font-weight: 600;
+	color: var(--apple_label_secondary);
+}
+html[data-design="one_ui"] body .settings_item_name {
+	font-size: var(--text_body);
+}
+html[data-design="one_ui"] body .settings_item > svg:last-child {
+	display: none; /* One UI 목록에는 오른쪽 화살표가 없습니다. */
+}
+html[data-design="one_ui"] body .settings_item_icon {
+	border-radius: var(--ios_radius_pill);
+}
+html[data-design="one_ui"] body .settings_item_text {
+	flex-direction: column;
+	align-items: flex-start;
+}
+html[data-design="one_ui"] body .settings_item_value {
+	margin: 0;
+	font-size: var(--text_footnote);
+	color: var(--apple_accent);
+	text-align: left;
+}
+
+/* 버튼: 알약 대신 모서리 18, 그림자와 유리 없음 */
+html[data-design="one_ui"] body :is(.primary_button, .secondary_button, .danger_button) {
+	border-radius: var(--one_ui_button_radius);
+	font-size: var(--text_subhead);
+	font-weight: 600;
+}
+html[data-design="one_ui"] body :is(.settings_back, .app_switch_button, .account_button) {
+	background-color: transparent;
+	border-color: transparent;
+	box-shadow: none;
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+}
+
+/* 아래 메뉴: 화면 폭을 채우고 글자만 */
+@media not all and (min-width: 744px) and (min-height: 600px) {
+	html[data-design="one_ui"] body .menu_nav {
+		left: 0;
+		right: 0;
+		bottom: 0;
+		transform: none;
+		width: 100%;
+		max-width: none;
+		padding: 0 var(--space_3) env(safe-area-inset-bottom);
+		grid-auto-columns: minmax(0, 1fr);
+		border: 0;
+		border-radius: 0;
+		box-shadow: none;
+		background-color: var(--apple_bg);
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+	}
+	html[data-design="one_ui"] body .menu_link {
+		min-height: var(--one_ui_nav_height);
+		font-size: var(--text_callout);
+		font-weight: 400;
+	}
+	html[data-design="one_ui"] body .menu_link .ios_symbol {
+		display: none;
+	}
+}
+html[data-design="one_ui"] body .menu_link[aria-current="page"] {
+	font-weight: 700;
+	color: var(--apple_label);
+}
+html[data-design="one_ui"] body .menu_link[aria-current="page"]::before {
+	display: none;
+}
+html[data-design="one_ui"] body .menu_link[aria-current="page"] > span {
+	border-bottom: 2px solid currentColor;
+}
+
+/* 스위치: 폭 43, 손잡이는 가는 테두리 */
+html[data-design="one_ui"] body :is(.settings_switch_row, .field) input[type="checkbox"]:not(.scanner_consent input) {
+	--qr_switch_inline_size: var(--one_ui_switch_width);
+	--qr_switch_block_size: var(--one_ui_switch_height);
+	--switch_grow: 1;
+	inline-size: var(--one_ui_switch_width);
+	block-size: var(--one_ui_switch_height);
+	min-inline-size: var(--one_ui_switch_width);
+	min-block-size: var(--one_ui_switch_height);
+}
+html[data-design="one_ui"] body :is(.settings_switch_row, .field) input[type="checkbox"]:not(.scanner_consent input):checked {
+	--switch_x: 1.1875rem;
+}
+html[data-design="one_ui"] body :is(.settings_switch_row, .field) input[type="checkbox"]:not(.scanner_consent input)::after {
+	width: 1.25rem;
+	height: 1.25rem;
+	background-color: var(--apple_knob);
+	box-shadow: none;
+}
+
+html[data-design="one_ui"] body dialog {
+	box-shadow: none; /* 배경을 어둡게 할 때는 그림자를 함께 쓰지 않습니다. */
+}
+/* 확인 창·시트: 아래에서 10 띄우고 모서리 26, 버튼은 바탕 없이 나란히 */
+@media (max-width: 599.98px) {
+	html[data-design="one_ui"] body dialog:is(dialog, #confirm_dialog, #account_confirm_dialog, #language_confirm, .idle_dialog) {
+		width: calc(100% - 1.25rem);
+		max-width: calc(100% - 1.25rem);
+		margin: auto 0.625rem calc(0.625rem + env(safe-area-inset-bottom));
+		border-radius: var(--apple_radius_card);
+	}
+}
+
+html[data-design="one_ui"] body dialog:is(#confirm_dialog, #account_confirm_dialog, #language_confirm, .idle_dialog) :is(.inline_button_row, .button_row) {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); /* 글자가 커서 모자라면 위아래로 */
+	gap: var(--space_2);
+}
+html[data-design="one_ui"] body dialog:is(#confirm_dialog, #account_confirm_dialog, #language_confirm, .idle_dialog) :is(.inline_button_row, .button_row) > button {
+	width: 100%;
+	background: transparent;
+	font-size: var(--text_body);
+}
+html[data-design="one_ui"] body dialog:is(#confirm_dialog, #account_confirm_dialog, #language_confirm, .idle_dialog) :is(.inline_button_row, .button_row) > :is(.primary_button, .secondary_button) {
+	color: var(--apple_accent);
+}
+
+/* 달력 */
+html[data-design="one_ui"] body .calendar_title {
+	font-weight: 700;
+	text-align: center;
+}
+html[data-design="one_ui"] body .calendar_date {
+	border-radius: var(--space_3);
+}
