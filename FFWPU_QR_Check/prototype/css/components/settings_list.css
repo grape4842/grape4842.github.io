@@ -339,8 +339,6 @@ body .settings_switch_row input[type="checkbox"]::after {
 	border: 0;
 	background: #FFFFFF;
 	box-shadow: 0 0.1875rem 0.5rem rgba(0, 0, 0, 0.15), 0 0.1875rem 0.0625rem rgba(0, 0, 0, 0.06);
-	transform: none;
-	transition: transform 0.25s var(--apple_motion);
 }
 body .settings_switch_row input[type="checkbox"]:checked {
 	background: var(--apple_mark);
@@ -619,13 +617,6 @@ html body .settings_switch_row input[type="checkbox"]::after {
 	width: 2.375rem;
 	height: 1.5rem;
 	border-radius: var(--ios_radius_pill);
-}
-html body .settings_switch_row input[type="checkbox"]:checked::after,
-html body .settings_switch_row input[type="checkbox"]:checked:active::after {
-	transform: translateX(1.375rem);
-}
-html body .settings_switch_row input[type="checkbox"]:active::after {
-	width: 2.375rem;
 }
 /* iOS 27 UI Kit Header: 묶음 제목은 Prominent(20/25 Semibold, 기본 글자색),
    그 아래 작은 묶음은 Nested(17/22 Semibold, 보조 글자색) */

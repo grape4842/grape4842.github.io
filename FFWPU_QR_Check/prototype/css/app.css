@@ -39,3 +39,4 @@
 @import url("components/shared.css");             /* 여러 컴포넌트 공통 규칙 */
 @import url("components/theme_swatch.css");
 @import url("components/flag_icon.css");
+@import url("components/glass_control.css");      /* 유리 스위치·슬라이더 움직임 */

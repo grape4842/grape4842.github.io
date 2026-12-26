@@ -2800,3 +2800,68 @@ function theme_palette_label(item) {
 	if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
 	else start();
 })();
+
+/* ---------- 유리 스위치: 바뀔 때 잠깐 유리로 변하고, 손잡이를 끌어서도 켜고 끕니다 ----------
+   모양과 움직임은 css/components/glass_control.css. 값 변경은 input.click()으로 해서 원래 change 처리가 그대로 실행됩니다.
+   화면을 처음 열 때(저장된 값을 넣을 때)는 change가 없으므로 움직이지 않습니다. */
+(function () {
+	var switch_selector = '.settings_switch_row input[type="checkbox"], .field input[type="checkbox"]';
+	var glass_hold_ms = 320;
+	var drag_start_px = 5;
+	var drag = null;
+	var blocked_input = null;
+
+	function is_switch(node) {
+		return Boolean(node && node.matches && node.matches(switch_selector) && !node.closest(".scanner_consent"));
+	}
+	document.addEventListener("change", function (event) {
+		var input = event.target;
+		if (!is_switch(input)) return;
+		input.classList.add("switch_glass");
+		window.setTimeout(function () { input.classList.remove("switch_glass"); }, glass_hold_ms);
+	}, true);
+
+	document.addEventListener("pointerdown", function (event) {
+		var input = event.target;
+		if (!is_switch(input) || input.disabled || event.button !== 0 || !event.isPrimary) return;
+		var rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+		drag = { input: input, id: event.pointerId, start_x: event.clientX, travel: 1.375 * rem, moved: false, on: input.checked };
+	});
+	document.addEventListener("pointermove", function (event) {
+		if (!drag || event.pointerId !== drag.id) return;
+		var distance = event.clientX - drag.start_x;
+		if (!drag.moved) {
+			if (Math.abs(distance) < drag_start_px) return;
+			drag.moved = true;
+			drag.input.classList.add("switch_drag");
+			try { drag.input.setPointerCapture(event.pointerId); } catch (error) { /* 이미 손을 뗀 경우 */ }
+		}
+		var place = Math.max(0, Math.min(drag.travel, (drag.input.checked ? drag.travel : 0) + distance));
+		drag.on = place > drag.travel / 2;
+		drag.input.style.setProperty("--switch_x", place + "px");
+		drag.input.toggleAttribute("data-drag_on", drag.on);
+	});
+	function finish_drag(event) {
+		if (!drag || event.pointerId !== drag.id) return;
+		var done = drag;
+		drag = null;
+		if (!done.moved) return;
+		done.input.classList.remove("switch_drag");
+		done.input.removeAttribute("data-drag_on");
+		done.input.style.removeProperty("--switch_x");
+		if (event.type === "pointercancel") return;
+		if (done.on !== done.input.checked) done.input.click();
+		/* 손을 뗄 때 브라우저가 보내는 click이 값을 한 번 더 뒤집지 않게 막습니다. */
+		blocked_input = done.input;
+		window.setTimeout(function () { blocked_input = null; }, 60);
+	}
+	document.addEventListener("pointerup", finish_drag);
+	document.addEventListener("pointercancel", finish_drag);
+	document.addEventListener("click", function (event) {
+		if (!blocked_input) return;
+		var label = event.target.closest ? event.target.closest("label") : null;
+		if (event.target !== blocked_input && !(label && label.control === blocked_input)) return;
+		event.preventDefault();
+		event.stopPropagation();
+	}, true);
+})();

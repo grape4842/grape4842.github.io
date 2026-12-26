@@ -154,6 +154,7 @@
 	--apple_glass_border: light-dark(rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.18));
 	--apple_shadow: light-dark(0 0.5rem 2rem rgba(0, 0, 0, 0.12), 0 0.5rem 2rem rgba(0, 0, 0, 0.55));
 	--apple_motion: cubic-bezier(0.32, 0.72, 0, 1);
+	--glass_spring: cubic-bezier(0.3, 1.3, 0.5, 1); /* 유리 손잡이가 살짝 지나쳤다 돌아오는 움직임. linear()를 쓰는 브라우저는 glass_control.css에서 더 정확한 스프링으로 바꿉니다 */
 	--qr_card_radius: var(--apple_radius_card);
 	--qr_card_shadow: none;
 	--qr_chip_radius: 9999px;
@@ -199,6 +200,8 @@
 	--apple_tint_bg: light-dark(color-mix(in srgb, var(--theme_tone) 12%, #FFFFFF), color-mix(in srgb, var(--theme_tone) 32%, transparent));
 	--apple_on_tint: light-dark(var(--theme_fill), color-mix(in srgb, var(--theme_tone) 25%, #FFFFFF));
 	--glass_fill: light-dark(rgba(255, 255, 255, 0.88), rgba(30, 30, 32, 0.88));
+	--glass_knob_fill: light-dark(rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.16));
+	--glass_knob_edge: inset 0 0 0 1px rgba(255, 255, 255, 0.55), inset 0 2px 3px rgba(255, 255, 255, 0.85), inset 0 -2px 3px rgba(255, 255, 255, 0.4), inset 0 0 0.5rem light-dark(rgba(0, 0, 0, 0.12), rgba(255, 255, 255, 0.12)), 0 2px 0.5rem rgba(0, 0, 0, 0.22), 0 0 1px rgba(0, 0, 0, 0.35);
 	--glass_rim: light-dark(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.16));
 	--glass_highlight: light-dark(rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.14));
 	--glass_shade: light-dark(rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.35));
