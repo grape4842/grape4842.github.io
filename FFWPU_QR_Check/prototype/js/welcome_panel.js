@@ -20,7 +20,8 @@ var welcome_panel_icons = {
 };
 
 /* 휴대폰 시트와 스캐너 큰 화면이 함께 쓰는 안쪽: 색종이, 체크, 이름, 안내 줄 */
-function fill_welcome_panel(panel, title_tag, name, count, duplicate, note) {
+/* person: 프로필 그림이나 색을 고른 분이면 그 그림을 크게, 체크 표시를 오른쪽 아래에 작게 보여 줍니다. */
+function fill_welcome_panel(panel, title_tag, name, count, duplicate, note, person) {
 	if (!duplicate) {
 		var confetti = document.createElement("div");
 		confetti.className = "welcome_confetti";
@@ -37,6 +38,10 @@ function fill_welcome_panel(panel, title_tag, name, count, duplicate, note) {
 	icon.className = "welcome_check" + (duplicate ? " welcome_check_info" : "");
 	icon.setAttribute("aria-hidden", "true");
 	icon.innerHTML = '<svg class="ios_symbol" viewBox="0 0 56 56" focusable="false"><path fill-rule="evenodd" d="' + welcome_panel_icons[duplicate ? "duplicate" : "ok"] + '"/></svg>';
+	if (person && (person.icon || person.color)) {
+		icon.classList.add("welcome_person");
+		icon.insertBefore(make_avatar(person), icon.firstChild);
+	}
 	var title = document.createElement(title_tag);
 	title.className = "welcome_panel_title";
 	title.textContent = t("wp_welcome", { name: name });
@@ -66,20 +71,20 @@ function hide_scan_welcome() {
 	var panel = document.getElementById("scan_welcome");
 	if (panel) panel.remove();
 }
-function show_scan_welcome(name, count, duplicate, note) {
+function show_scan_welcome(name, count, duplicate, note, person) {
 	hide_scan_welcome();
 	var panel = document.createElement("div");
 	panel.id = "scan_welcome";
 	panel.className = "scan_welcome";
 	panel.setAttribute("aria-hidden", "true");
-	fill_welcome_panel(panel, "p", name, count, duplicate, note);
+	fill_welcome_panel(panel, "p", name, count, duplicate, note, person);
 	panel.addEventListener("click", hide_scan_welcome);
 	document.addEventListener("keydown", hide_scan_welcome);
 	document.body.appendChild(panel);
 	scan_welcome_timer = window.setTimeout(hide_scan_welcome, 4000);
 }
 
-function show_welcome_panel(name, count) {
+function show_welcome_panel(name, count, person) {
 	var old = document.getElementById("welcome_panel");
 	if (old) old.remove();
 	var dialog = document.createElement("dialog");
@@ -87,7 +92,7 @@ function show_welcome_panel(name, count) {
 	dialog.className = "welcome_panel";
 	dialog.setAttribute("aria-labelledby", "welcome_panel_title");
 	dialog.setAttribute("aria-describedby", "welcome_panel_text");
-	var parts = fill_welcome_panel(dialog, "h2", name, count, false, "");
+	var parts = fill_welcome_panel(dialog, "h2", name, count, false, "", person);
 	parts.title.id = "welcome_panel_title";
 	parts.title.tabIndex = -1;
 	parts.title.autofocus = true;
@@ -117,7 +122,7 @@ function show_welcome_panel(name, count) {
 }
 
 document.addEventListener("member_checked_in", function (event) {
-	show_welcome_panel(event.detail.name, event.detail.count);
+	show_welcome_panel(event.detail.name, event.detail.count, event.detail.person);
 });
 /* 시연 칸의 「환영 화면 미리 보기」 */
 (function () {
@@ -126,6 +131,6 @@ document.addEventListener("member_checked_in", function (event) {
 	button.addEventListener("click", function () {
 		var select = document.getElementById("pass_select");
 		var visitor = get_state().visitors.find(function (item) { return item.id === select.value; });
-		if (visitor) show_welcome_panel(visitor.name, visitor.attendance_count);
+		if (visitor) show_welcome_panel(visitor.name, visitor.attendance_count, avatar_person(visitor));
 	});
 })();

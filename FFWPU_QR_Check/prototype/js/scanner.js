@@ -610,7 +610,7 @@
 		var is_same_person = last_welcome.id === outcome.visitor.id && Date.now() - last_welcome.at < 60000;
 		last_welcome = { id: outcome.visitor.id, at: Date.now() };
 		if (outcome.status === "duplicate" && is_same_person) return;
-		show_scan_welcome(outcome.visitor.name, outcome.visitor.attendance_count, outcome.status === "duplicate", detail);
+		show_scan_welcome(outcome.visitor.name, outcome.visitor.attendance_count, outcome.status === "duplicate", detail, avatar_person(outcome.visitor, outcome.avatar_images));
 	}
 
 	function submit_check_in(token, event_id, place_id) {

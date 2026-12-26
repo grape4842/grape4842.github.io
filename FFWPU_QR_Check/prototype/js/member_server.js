@@ -56,6 +56,7 @@ function member_api(path, options) {
 	}).then(function (response) {
 		return response.json().catch(function () { return {}; }).then(function (data) {
 			if (response.ok) return data;
+			if (data.error === "REAUTH_REQUIRED") return reauth_run("member").then(function () { return member_api(path, options); });
 			throw admin_api_error(response.status, data.error || "HTTP_" + response.status, data.message || t("mb_server_error"));
 		});
 	}, function () {
@@ -100,12 +101,13 @@ function member_refresh() {
 		var link = member_link();
 		if (!link) return;
 		var fresh_log = new_check_in(link.data, results[0].logs || []);
-		link.data = { visitor: results[0].visitor, logs: results[0].logs || [], family: results[0].family || [], request: results[1].request || null, current: results[1].current || null };
+		link.data = { visitor: results[0].visitor, logs: results[0].logs || [], family: results[0].family || [], request: results[1].request || null, current: results[1].current || null, avatar_images: results[0].avatar_images || {} };
 		member_link_save(link);
 		if (typeof reload_member_state === "function") reload_member_state();
 		document.dispatchEvent(new CustomEvent("member_updated"));
 		if (fresh_log) document.dispatchEvent(new CustomEvent("member_checked_in", { detail: {
-			name: (results[0].visitor.profile_data || {}).f_name || "", count: results[0].visitor.attendance_count || 0
+			name: (results[0].visitor.profile_data || {}).f_name || "", count: results[0].visitor.attendance_count || 0,
+			person: avatar_person(results[0].visitor, results[0].avatar_images)
 		} }));
 	});
 }
@@ -127,12 +129,16 @@ function member_state() {
 			approval_status: visitor.approval_status,
 			qr_token: visitor.qr_token,
 			attendance_count: visitor.attendance_count || 0,
+			avatar_icon: visitor.avatar_icon || "",
+			avatar_color: visitor.avatar_color || "",
+			avatar_image: (data.avatar_images || {})[visitor.avatar_icon] || "",
 			deleted_at: null,
 			profile_data: profile
 		}],
 		events: [],
 		logs: data.logs || [],
 		family: data.family || [],
+		avatar_images: data.avatar_images || {},
 		change_requests: data.request ? [Object.assign({ visitor_id: visitor.id }, data.request)] : [],
 		audit_logs: []
 	};

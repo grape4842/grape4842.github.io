@@ -80,6 +80,8 @@ export function serialize_visitor(row: VisitorRow, include_sensitive: boolean) {
     family_id: row.family_id,
     family_relation: row.family_relation,
     stamp_id: row.stamp_id,
+    avatar_icon: row.avatar_icon,
+    avatar_color: row.avatar_color,
     created_at: row.created_at,
     updated_at: row.updated_at,
     deleted_at: row.deleted_at,
@@ -500,7 +502,7 @@ export async function create_visitor_device_binding(
     await db
       .prepare(
         `UPDATE visitor_devices
-         SET device_token_hash = ?, platform = ?, device_model = ?, device_name = ?, os_version = ?, app_version = ?, last_seen_at = ?
+         SET device_token_hash = ?, platform = ?, device_model = ?, device_name = ?, os_version = ?, app_version = ?, last_seen_at = ?, verified_at = ?
          WHERE id = ?`,
       )
       .bind(
@@ -510,6 +512,7 @@ export async function create_visitor_device_binding(
         clean_text(device_input.device_name, 80) || null,
         clean_text(device_input.os_version, 40) || null,
         clean_text(device_input.app_version, 20) || null,
+        now,
         now,
         existing.id,
       )

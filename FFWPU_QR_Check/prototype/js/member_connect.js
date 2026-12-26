@@ -43,6 +43,7 @@ var social_message_key = "ffwpu_qr_check_social_message";
 	function finish_kakao() {
 		var trip = kakao_take_return();
 		if (!trip) return;
+		if (trip.mode === "reauth") { status.textContent = t("mb_sending"); reauth_finish_kakao("member", trip); return; }
 		if (trip.mode !== "link") {
 			if (trip.proof) find_with("kakao", trip.proof); else status.textContent = t("mb_social_failed");
 			return;

@@ -23,6 +23,7 @@ import {
   assert_human,
   human_check_enabled,
 } from "../security";
+import { admin_avatar, basic_icon_statements } from "../profile_icons";
 import { ApiError, type Env } from "../types";
 
 const LOGIN_RATE_POLICY = { max_attempts: 10, window_ms: 600_000, lock_ms: 600_000 };
@@ -125,6 +126,7 @@ export async function handle_public_auth(request: Request, env: Env, path: strin
           now,
         )
         .run();
+      await env.DB.batch(basic_icon_statements(env.DB, org_id, now));
 
       // 기본 장소 하나 자동 생성 (이미 없으면)
       await env.DB.prepare(
@@ -186,7 +188,7 @@ export async function handle_public_auth(request: Request, env: Env, path: strin
   if (request.method === "GET" && path === "/api/auth/me") {
     const admin = await authenticate_admin(request, env);
     if (!admin) throw new ApiError(401, "UNAUTHORIZED", "로그인이 필요합니다.");
-    return Response.json({ admin });
+    return Response.json({ admin, avatar: await admin_avatar(env.DB, admin.admin_id, admin.org_id) });
   }
 
   if (request.method === "POST" && path === "/api/scanner/pair") {

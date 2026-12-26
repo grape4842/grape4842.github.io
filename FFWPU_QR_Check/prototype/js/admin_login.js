@@ -66,6 +66,13 @@
 		return;
 	}
 
+	// 중요한 작업 앞의 본인 확인을 카카오로 마치고 돌아온 경우
+	if (kakao_trip && kakao_trip.mode === "admin_reauth" && current && current.mode === "server") {
+		set_status("카카오 계정을 확인하는 중입니다…");
+		reauth_finish_kakao("admin", kakao_trip);
+		return;
+	}
+
 	// 이미 로그인한 탭이면 바로 보냅니다.
 	if (current && current.mode === "server" && !reason) {
 		location.replace(next_page(current.admin.role));

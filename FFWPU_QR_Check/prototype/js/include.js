@@ -174,12 +174,12 @@ function account_info(app_role) {
 	var session = admin_session_get();
 	if (session && session.mode === "demo") return { kind: "demo", name: t("am_demo"), hint: t("am_demo_hint") };
 	if (app_role !== "member") {
-		return session ? { kind: "admin", name: session.admin.display_name || "", hint: admin_role_label(session.admin.role) } : { kind: "none", name: t("am_none"), hint: "" };
+		return session ? { kind: "admin", name: session.admin.display_name || "", hint: admin_role_label(session.admin.role), avatar: Object.assign({}, session.avatar, { name: session.admin.display_name || "" }) } : { kind: "none", name: t("am_none"), hint: "" };
 	}
 	var link = null;
 	try { link = JSON.parse(localStorage.getItem("ffwpu_qr_check_member_v1") || "null"); } catch (error) {}
 	var visitor = link && link.device_secret && link.data && link.data.visitor;
-	return visitor ? { kind: "member", name: (visitor.profile_data || {}).f_name || "", hint: t("am_member_hint") } : { kind: "none", name: t("am_none"), hint: t("am_none_hint") };
+	return visitor ? { kind: "member", name: (visitor.profile_data || {}).f_name || "", hint: t("am_member_hint"), avatar: avatar_person(visitor, link.data.avatar_images) } : { kind: "none", name: t("am_none"), hint: t("am_none_hint") };
 }
 
 function bind_account_menu(root, app_role) {
@@ -190,7 +190,7 @@ function bind_account_menu(root, app_role) {
 		node.setAttribute("aria-hidden", "true");
 		if (info.name && (info.kind === "member" || info.kind === "admin")) {
 			node.className = "account_button_avatar";
-			node.textContent = Array.from(info.name)[0];
+			fill_avatar(node, info.avatar);
 		} else {
 			node.className = "account_button_empty";
 			node.innerHTML = symbol_svg("app_switch_icon", account_icon_paths.person);
@@ -261,8 +261,24 @@ function bind_account_menu(root, app_role) {
 	bind_app_switch(root);
 	document.addEventListener("DOMContentLoaded", render_button);
 	document.addEventListener("member_updated", render_button);
+	document.addEventListener("admin_avatar_updated", render_button);
+	document.addEventListener("DOMContentLoaded", refresh_admin_avatar);
 	/* 언어를 바꾸면 버튼 이름도 바꿉니다. */
 	new MutationObserver(render_button).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+}
+
+/* 관리자 계정 버튼의 그림은 식구님 앱에서 고른 것을 씁니다. 5분에 한 번만 서버에 묻습니다. */
+function refresh_admin_avatar() {
+	var session = admin_session_get();
+	if (!session || session.mode !== "server" || Date.now() - (session.avatar_at || 0) < 300000) return;
+	admin_api("/api/auth/me", { allow_401: true }).then(function (result) {
+		var now = admin_session_get();
+		if (!now || now.token !== session.token) return;
+		now.avatar = result.avatar || null;
+		now.avatar_at = Date.now();
+		admin_session_save(now);
+		document.dispatchEvent(new CustomEvent("admin_avatar_updated"));
+	}).catch(function () {});
 }
 
 /* 식구님 로그아웃: 이 기기에서 내 QR이 사라지므로 한 번 확인합니다. */

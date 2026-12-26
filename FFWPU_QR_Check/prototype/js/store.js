@@ -88,6 +88,9 @@ function state_from_server(data) {
 			profile_data: visitor.profile_data || {},
 			family_id: visitor.family_id || "",
 			care_stage: visitor.care_stage || "",
+			avatar_icon: visitor.avatar_icon || "",
+			avatar_color: visitor.avatar_color || "",
+			avatar_image: (data.avatar_images || {})[visitor.avatar_icon] || "",
 			deletion_requested_at: visitor.deletion_requested_at || null,
 		})),
 		events: (data.events || []).map((event) => ({

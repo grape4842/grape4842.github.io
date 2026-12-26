@@ -27,6 +27,12 @@ export function create_short_code(length: number): string {
   return Array.from(bytes, (b) => CLAIM_ALPHABET[b % CLAIM_ALPHABET.length] ?? "A").join("");
 }
 
+/** 중요한 동작은 본인임을 확인한 지 5분 안에만 됩니다. 화면은 REAUTH_REQUIRED 를 받으면 확인 창을 띄웁니다(js/reauth.js). */
+export const REAUTH_WINDOW_MS = 5 * 60_000;
+export function is_recently_verified(verified_at: string): boolean {
+  return Date.now() - Date.parse(verified_at) < REAUTH_WINDOW_MS;
+}
+
 export async function sha256_hex(text: string): Promise<string> {
   const data = new TextEncoder().encode(text);
   return to_hex(await crypto.subtle.digest("SHA-256", data));

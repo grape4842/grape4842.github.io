@@ -43,7 +43,22 @@
 		<main id="main" class="content_width app_main" tabindex="-1">
 			<p class="settings_back_row"><a class="settings_back" href="account.html" data-i18n="account_title">내 정보·보안</a></p>
 			<h1>내 정보 삭제 요청</h1>
-			<p>이 앱의 출석 정보는 교회가 관리합니다. 내 정보와 출석 기록을 지우고 싶으시면 아래 연락처로 교회에 요청해 주세요.</p>
+			<p>이 앱의 출석 정보는 교회가 관리합니다. 로그인한 휴대폰에서는 여기서 바로 요청하고, 그 밖에는 아래 연락처로 교회에 요청해 주세요.</p>
+			<div class="account_card" id="deletion_card" hidden>
+				<p role="status" id="deletion_status" tabindex="-1"></p>
+				<div class="pass_actions">
+					<button type="button" class="danger_button" id="deletion_send" hidden>내 정보 삭제 요청하기</button>
+					<button type="button" class="btn" id="deletion_cancel" hidden>삭제 요청 거두기</button>
+				</div>
+			</div>
+			<dialog class="admin_dialog" id="confirm_dialog" role="alertdialog" aria-labelledby="deletion_confirm_title" aria-describedby="deletion_confirm_text">
+				<h2 id="deletion_confirm_title">삭제를 요청할까요?</h2>
+				<p id="deletion_confirm_text">담당자가 확인하면 내 정보와 출석 기록이 휴지통으로 옮겨지고 30일 뒤 완전히 지워집니다. 처리되기 전에는 이 화면에서 요청을 거둘 수 있습니다.</p>
+				<div class="inline_button_row">
+					<button type="button" class="danger_button" id="deletion_yes">삭제 요청하기</button>
+					<button type="button" class="secondary_button" id="deletion_no" autofocus>그만두기</button>
+				</div>
+			</dialog>
 			<div class="settings_list settings_list_subtitle">
 				<p class="settings_item"><span class="settings_item_text"><span>문의처</span><span class="settings_item_value" data-church-contact="name">교회 사무실</span></span></p>
 				<p class="settings_item" data-church-contact-row hidden><span class="settings_item_text"><span>전화</span><span class="settings_item_value" data-church-contact="phone"></span></span></p>
@@ -51,21 +66,24 @@
 			</div>
 			<h2>요청하시면 이렇게 처리됩니다</h2>
 			<ol class="plain_steps">
-				<li>담당자가 본인이 맞는지 이름과 휴대폰 번호로 확인합니다.</li>
+				<li>앱에서 요청하면 로그인한 계정이나 등록한 정보로, 연락처로 요청하면 이름과 휴대폰 번호로 본인인지 확인합니다.</li>
 				<li>내 정보와 출석 기록을 바로 휴지통으로 옮겨 앱과 명단에서 보이지 않게 합니다.</li>
 				<li>휴지통에 옮긴 정보는 30일 뒤 자동으로 완전히 지워집니다. 그 전에 다시 원하시면 되살릴 수 있습니다.</li>
 			</ol>
-			<p>이 휴대폰에 저장된 패스만 지우려면 앱을 삭제하면 됩니다. 교회에 남은 출석 기록은 지워지지 않습니다.</p>
+			<p>이 휴대폰에 저장된 패스만 지우려면 오른쪽 위 내 계정에서 로그아웃하면 됩니다. 교회에 남은 출석 기록은 지워지지 않습니다.</p>
 			<p><a href="privacy.html">개인정보 처리방침 보기</a></p>
 		</main>
 		<div data-include="footer"></div>
 		<script src="js/config.js"></script>
 		<script src="js/admin_session.js"></script>
+		<script src="js/profile_icon.js"></script>
+		<script src="js/reauth.js"></script>
 		<script src="js/include.js"></script>
 		<script src="js/common.js"></script>
 		<script src="js/qr.js"></script>
 		<script src="js/member_server.js"></script>
 		<script src="js/store.js"></script>
 		<script src="js/visitor.js"></script>
+		<script src="js/deletion.js"></script>
 	</body>
 </html>

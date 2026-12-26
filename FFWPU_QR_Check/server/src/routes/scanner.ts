@@ -15,6 +15,7 @@ import {
   mask_name,
   read_json_body,
 } from "../security";
+import { avatar_images } from "../profile_icons";
 import { ApiError, type Env, type VisitorRow } from "../types";
 
 export async function handle_scanner(request: Request, env: Env, path: string): Promise<Response | null> {
@@ -57,7 +58,7 @@ export async function handle_scanner(request: Request, env: Env, path: string): 
       actor_id,
       checked_in_at: typeof body.checked_in_at === "string" ? body.checked_in_at : undefined,
     });
-    return Response.json(result);
+    return Response.json({ ...result, avatar_images: await avatar_images(env.DB, org.id, [result.visitor?.avatar_icon]) });
   }
 
   if (request.method === "POST" && path === "/api/scanner/register") {

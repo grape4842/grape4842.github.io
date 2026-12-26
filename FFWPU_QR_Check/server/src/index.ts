@@ -38,7 +38,7 @@ function apply_security_headers(response: Response, origin: string | null, allow
   headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()");
   if (origin && allowed) {
     headers.set("Access-Control-Allow-Origin", origin);
-    headers.set("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS");
+    headers.set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
     headers.set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Setup-Secret");
     headers.set("Access-Control-Max-Age", "86400");
     headers.set("Vary", "Origin");
