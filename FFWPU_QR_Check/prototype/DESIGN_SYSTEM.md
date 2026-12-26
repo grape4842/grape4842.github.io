@@ -199,7 +199,7 @@ https://developer.apple.com/documentation/webkit/configuring-your-web-applicatio
 |---|---|---|
 | `app_header.css` | 앱 머리말 | 헤더·로고·기관 이름·건너뛰기 링크·뒤로 링크 |
 | `tab_bar.css` | 아래 탭 바 | `.menu_nav`·`.menu_link`. 넓은 화면은 위쪽 바 |
-| `icon.css` | 아이콘 | `.ios_symbol`(채움)·`.ios_line`(선) |
+| `icon.css` | 아이콘 | `.ios_symbol`(Framework7 Icons, MIT. 56 격자) |
 | `layout.css` | 화면 틀 | `.app_main`·큰 제목·`.visually_hidden` |
 | `button.css` | 버튼 | 기본·보조·위험 버튼, `.button_row`(아래 고정 조작 바) |
 | `form_control.css` | 입력 컨트롤 | input·select·textarea 자체, 라디오·체크·스위치 규격 |

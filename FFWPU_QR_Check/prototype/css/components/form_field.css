@@ -291,7 +291,7 @@ body .search_input {
 	appearance: none;
 	-webkit-appearance: none;
 	background-color: var(--apple_fill);
-	background-image: var(--theme_icon_search, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5' fill='none' stroke='%23B03A9D' stroke-width='2.4'/%3E%3Cpath d='M15.5 15.5L21 21' stroke='%23B03A9D' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E"));
+	background-image: var(--theme_icon_search, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 56 56'%3E%3Cpath fill='%23B03A9D' fill-rule='evenodd' d='M23.96 41.77C27.85 41.77 31.48 40.5 34.43 38.39L45.54 49.5C46.06 50.02 46.74 50.28 47.44 50.28C48.96 50.28 50.07 49.11 50.07 47.61C50.07 46.9 49.83 46.25 49.32 45.73L38.28 34.67C40.6 31.62 41.98 27.85 41.98 23.75C41.98 13.83 33.87 5.72 23.96 5.72C14.02 5.72 5.93 13.83 5.93 23.75C5.93 33.66 14.02 41.77 23.96 41.77ZM23.96 37.88C16.2 37.88 9.82 31.48 9.82 23.75C9.82 16.01 16.2 9.61 23.96 9.61C31.69 9.61 38.09 16.01 38.09 23.75C38.09 31.48 31.69 37.88 23.96 37.88Z'/%3E%3C/svg%3E"));
 	background-repeat: no-repeat;
 	background-position: left 0.6875rem center; /* UI Kit Search 48: 왼쪽 11, 오른쪽 10 */
 	border: 1px solid transparent;
