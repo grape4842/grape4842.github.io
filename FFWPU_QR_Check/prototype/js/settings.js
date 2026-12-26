@@ -66,6 +66,14 @@
 			node.textContent = current_value(node.getAttribute("data-settings-value"));
 		});
 	}
+	/* 설정 맨 위: 로그인한 식구님(또는 시연)은 계정 카드, 아니면 로그인·처음 등록하기.
+	   예시 식구의 이름이 내 이름처럼 보이지 않게 합니다. */
+	(function show_member_login() {
+		var state = !app_config.api_base_url || admin_session_is_demo() || has_member_login() ? "in" : "out";
+		document.querySelectorAll("[data-member-login]").forEach(function (node) {
+			node.hidden = node.getAttribute("data-member-login") !== state;
+		});
+	})();
 	render_current_values();
 	/* 다른 기기나 관리자가 고친 내 이름이 서버에서 오면 계정 카드도 바로 바꿉니다. */
 	document.addEventListener("member_updated", render_current_values);
