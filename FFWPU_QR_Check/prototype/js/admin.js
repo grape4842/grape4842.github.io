@@ -2299,19 +2299,16 @@
 		});
 	});
 
-	// 테마 색 목록 (추가·수정·삭제) ------------------------------------------
+	// 추가한 테마 색 (추가·수정·삭제) ------------------------------------------
 	/* 저장하면 위 ‘테마 색’ 견본과 식구님 설정 › 화면 › 테마 색이 같은 목록을 씁니다.
-	   규칙(최대 12개·이름 필수 20자·#RRGGBB·같은 색 중복 금지)은 서버 clean_theme_palette와 같습니다.
+	   기본 색(천심원 퍼플·기관 색)은 보여 주기만 하고 고치거나 지울 수 없습니다(js/common.js theme_color_presets).
+	   추가한 색의 규칙(최대 12개·이름 필수 20자·#RRGGBB·같은 색 중복 금지)은 서버 clean_theme_palette와 같습니다.
 	   이름·색 수정은 ‘변경 내용 저장하기’로, 추가·삭제는 누르는 즉시 목록 전체를 저장합니다. */
 	var palette_draft = [];
 	var palette_hex_pattern = /^#[0-9A-Fa-f]{6}$/;
 
 	function palette_copy(list) {
-		return list.map(function (item) {
-			var copy = { id: item.id, name: item.name, hex: item.hex.toUpperCase() };
-			if (item.name_key) copy.name_key = item.name_key;
-			return copy;
-		});
+		return list.map(function (item) { return { id: item.id, name: item.name, hex: item.hex.toUpperCase() }; });
 	}
 
 	function palette_new_id(hex) {
@@ -2327,19 +2324,21 @@
 
 	/* 문제가 있으면 { text, focus_id }를, 없으면 null을 돌려줍니다. */
 	function palette_problem(list) {
-		if (!list.length) return { text: "테마 색이 하나 이상 있어야 합니다.", focus_id: "palette_new_name" };
-		if (list.length > theme_palette_max) return { text: "테마 색은 " + theme_palette_max + "개까지 둘 수 있습니다.", focus_id: "" };
+		if (list.length > theme_palette_max) return { text: "추가한 색은 " + theme_palette_max + "개까지 둘 수 있습니다.", focus_id: "" };
 		var seen = {};
 		for (var index = 0; index < list.length; index += 1) {
 			var item = list[index];
 			var number = index + 1;
-			if (!String(item.name || "").trim() && !item.name_key) {
+			if (!String(item.name || "").trim()) {
 				return { text: number + "번 색의 이름을 입력해 주세요.", focus_id: "palette_name_" + item.id };
 			}
 			if (!palette_hex_pattern.test(item.hex)) {
 				return { text: number + "번 색의 색 코드를 #B03A9D처럼 # 뒤에 여섯 자리로 입력해 주세요.", focus_id: "palette_hex_" + item.id };
 			}
 			var hex = item.hex.toUpperCase();
+			if (is_fixed_theme_hex(hex)) {
+				return { text: number + "번 색(" + hex + ")은 기본 색에 이미 있습니다. 다른 색으로 바꿔 주세요.", focus_id: "palette_hex_" + item.id };
+			}
 			if (seen[hex]) {
 				return { text: seen[hex] + "번 색과 " + number + "번 색이 같은 색(" + hex + ")입니다. 한 가지만 남겨 주세요.", focus_id: "palette_hex_" + item.id };
 			}
@@ -2358,9 +2357,29 @@
 		return field;
 	}
 
+	/* 기본 색: 입력 칸 없이 견본·이름·색 코드만 보여 줍니다. */
+	function draw_fixed_palette() {
+		var list_node = document.getElementById("theme_fixed_list");
+		list_node.textContent = "";
+		[{ name_key: "theme_name_default", hex: theme_default_hex }].concat(default_theme_palette()).forEach(function (item) {
+			var row = el("li", "admin_list_item theme_fixed_row");
+			var swatch = el("span", "swatch_color");
+			swatch.setAttribute("aria-hidden", "true");
+			swatch.style.background = item.hex;
+			row.appendChild(swatch);
+			var text = el("span", "theme_fixed_text");
+			text.appendChild(el("span", "", theme_palette_label(item)));
+			text.appendChild(el("span", "theme_fixed_hex", item.hex));
+			row.appendChild(text);
+			list_node.appendChild(row);
+		});
+	}
+
 	function draw_palette_rows(focus_id) {
 		var list_node = document.getElementById("theme_palette_list");
 		list_node.innerHTML = "";
+		document.getElementById("theme_palette_empty").hidden = palette_draft.length > 0;
+		document.getElementById("theme_palette_actions").hidden = !palette_draft.length;
 		palette_draft.forEach(function (item, index) {
 			var row = el("li", "admin_list_item theme_palette_row");
 			var fieldset = el("fieldset");
@@ -2393,13 +2412,7 @@
 
 			name_input.addEventListener("input", function () {
 				var value = name_input.value;
-				/* 기본 색의 언어별 이름을 그대로 두면 다른 언어 화면에서도 그 언어 이름으로 보입니다. */
-				if (item.name_key && value.trim() === t(item.name_key)) {
-					item.name = "";
-				} else {
-					item.name = value;
-					delete item.name_key;
-				}
+				item.name = value;
 				legend_text.textContent = (index + 1) + "번 색 · " + (value.trim() || "이름 없음");
 			});
 			function set_row_hex(hex) {
@@ -2424,10 +2437,6 @@
 			delete_button.type = "button";
 			delete_button.setAttribute("aria-label", "「" + theme_palette_label(item) + "」 색 삭제하기");
 			delete_button.addEventListener("click", function () {
-				if (palette_draft.length <= 1) {
-					set_status("마지막 남은 색은 지울 수 없습니다. 다른 색을 먼저 추가해 주세요.", "error");
-					return;
-				}
 				var label = theme_palette_label(item);
 				ask_confirm(
 					"「" + label + "」(" + item.hex + ") 색을 목록에서 지울까요? 이미 이 색을 고른 기기는 그 색을 계속 씁니다.",
@@ -2474,32 +2483,24 @@
 	}
 
 	function render_theme_palette_editor() {
-		palette_draft = palette_copy(theme_palette_list());
+		palette_draft = palette_copy(custom_theme_palette());
+		draw_fixed_palette();
 		draw_palette_rows();
 	}
 
 	document.getElementById("theme_palette_form").addEventListener("submit", function (event) {
 		event.preventDefault();
-		commit_palette("테마 색 목록을 저장했습니다.", "수정 · 색 " + palette_draft.length + "개");
+		commit_palette("추가한 테마 색을 저장했습니다.", "수정 · 색 " + palette_draft.length + "개");
 	});
 
 	document.getElementById("theme_palette_reset_button").addEventListener("click", function (event) {
 		ask_confirm(
-			"테마 색 목록을 기본 기관 색 목록으로 되돌릴까요? 추가하거나 고친 색은 목록에서 없어집니다.",
-			"기본 기관 색으로 되돌리기",
+			"추가한 테마 색 " + palette_draft.length + "개를 모두 지울까요? 기본 색은 그대로 남습니다. 이미 고른 기기는 그 색을 계속 씁니다.",
+			"모두 지우기",
 			event.currentTarget,
 			function () {
-				palette_draft = palette_copy(default_theme_palette());
-				save_theme_palette([]);
-				if (admin_session_is_server()) {
-					admin_api("/api/admin/organization", { method: "PATCH", body: { theme_palette: [] } })
-						.catch(function (error) { set_status("테마 색 목록을 서버에 저장하지 못했습니다: " + error.message, "error"); });
-				}
-				log_admin("theme_palette.update", "기본 기관 색으로 되돌림");
-				build_branding_choices();
-				sync_branding_inputs();
-				draw_palette_rows();
-				set_status("테마 색 목록을 기본 기관 색 목록으로 되돌렸습니다.");
+				palette_draft = [];
+				commit_palette("추가한 테마 색을 모두 지웠습니다.", "추가한 색 모두 삭제", "palette_new_name");
 			});
 	});
 
@@ -2529,7 +2530,12 @@
 			return;
 		}
 		if (palette_draft.length >= theme_palette_max) {
-			set_status("테마 색은 " + theme_palette_max + "개까지 둘 수 있습니다. 쓰지 않는 색을 먼저 지워 주세요.", "error");
+			set_status("추가한 색은 " + theme_palette_max + "개까지 둘 수 있습니다. 쓰지 않는 색을 먼저 지워 주세요.", "error");
+			return;
+		}
+		if (is_fixed_theme_hex(hex)) {
+			set_status("기본 색에 이미 있는 색(" + hex + ")입니다. 다른 색을 골라 주세요.", "error");
+			palette_new_hex.focus();
 			return;
 		}
 		var same = palette_draft.filter(function (item) { return item.hex.toUpperCase() === hex; })[0];

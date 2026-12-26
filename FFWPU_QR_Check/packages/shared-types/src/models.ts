@@ -25,7 +25,7 @@ export interface organization {
   max_passes_per_device: number;
   /** 같은 사람 재스캔을 '이미 출석'으로 처리하는 시간(분) */
   duplicate_scan_minutes: number;
-  /** 관리자가 정한 테마 색 목록 (비어 있으면 기본 7가지) */
+  /** 관리자가 추가한 테마 색 (기본 기관 색은 고정이라 넣지 않음, 없으면 빈 목록) */
   theme_palette: theme_palette_item[];
   /** 출석 달력 도장 (첫 번째가 기본) */
   stamp_designs: stamp_design[];

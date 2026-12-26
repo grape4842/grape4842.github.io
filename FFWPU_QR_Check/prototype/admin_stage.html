@@ -413,12 +413,18 @@
 				</form>
 				<form id="theme_palette_form" class="admin_card" novalidate>
 					<fieldset>
-						<legend>테마 색 목록</legend>
-						<p class="admin_hint">위 ‘테마 색’과 식구님 설정 › 화면 › 테마 색에서 고를 수 있는 색입니다. 최대 12개까지 두고, 같은 색은 한 번만 넣을 수 있습니다. 이름이나 색을 고친 뒤 ‘변경 내용 저장하기’를 누르세요.</p>
+						<legend>기본 색</legend>
+						<p class="admin_hint">미리 정해 둔 색이라 고치거나 지울 수 없습니다. 위 ‘테마 색’과 식구님 설정 › 화면 › 테마 색에서 언제나 고를 수 있습니다.</p>
+						<ul class="admin_list theme_palette_list" id="theme_fixed_list"></ul>
+					</fieldset>
+					<fieldset>
+						<legend>추가한 색</legend>
+						<p class="admin_hint">기본 색에 더해 고를 수 있는 색입니다. 최대 12개까지 두고, 같은 색은 한 번만 넣을 수 있습니다. 이름이나 색을 고친 뒤 ‘변경 내용 저장하기’를 누르세요.</p>
+						<p id="theme_palette_empty">아직 추가한 색이 없습니다. 아래 ‘테마 색 추가’에서 넣어 주세요.</p>
 						<ol class="admin_list theme_palette_list" id="theme_palette_list"></ol>
-						<div class="inline_button_row">
+						<div class="inline_button_row" id="theme_palette_actions">
 							<button type="submit" class="primary_button">변경 내용 저장하기</button>
-							<button type="button" class="secondary_button" id="theme_palette_reset_button">기본 기관 색으로 되돌리기</button>
+							<button type="button" class="secondary_button" id="theme_palette_reset_button">추가한 색 모두 지우기</button>
 						</div>
 					</fieldset>
 				</form>

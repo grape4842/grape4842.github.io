@@ -96,7 +96,7 @@ export function get_theme_alternative_candidates(source_hex: string, dominant_he
 
 /* ---------------- 테마 색 목록 ---------------- */
 
-/** 관리자가 추가·수정·삭제하는 테마 색 (서버 theme_palette, 최대 12개). name_key가 있으면 언어별 기본 이름 */
+/** 관리자가 추가한 테마 색 (서버 theme_palette, 최대 12개). 기본 기관 색은 고정이며 여기에 넣지 않음. name_key는 예전 저장값에만 있음 */
 export interface theme_palette_item {
   id: string;
   name: string;
