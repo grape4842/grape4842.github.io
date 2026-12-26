@@ -23,6 +23,7 @@ import {
   read_json_body,
   sha256_hex,
 } from "../security";
+import { handle_backup } from "./backup";
 import { handle_care, load_care_records } from "./care";
 import { ApiError, type ChangeRequestRow, type Env, type VisitorRow } from "../types";
 
@@ -795,5 +796,5 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
     return Response.json({ ok: true });
   }
 
-  return handle_care(request, env, path);
+  return (await handle_backup(request, env, path)) ?? handle_care(request, env, path);
 }

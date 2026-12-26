@@ -31,7 +31,7 @@
 		"admin_audit.html": "기록 이력 누가 바꿨는지 작업 내역 로그",
 		"admin_import.html": "CSV 업로드 불러오기 명단 올리기",
 		"admin_masking.html": "전화번호 숨기기 이름 가리기 보안",
-		"admin_backup.html": "내보내기 다운로드 저장 탈퇴 삭제 복원",
+		"admin_backup.html": "내보내기 다운로드 저장 탈퇴 삭제 복원 암호화 비밀번호",
 		"admin_operation.html": "설정 옵션 스캔 시간",
 		"server_setup.html": "처음 설정 연결 주소",
 		"field_place.html": "벽 부착 셀프 출석 장소",
