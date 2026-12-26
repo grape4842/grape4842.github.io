@@ -9,7 +9,12 @@ const folder = new URL("../migrations/", import.meta.url);
 for (const file of readdirSync(folder).sort()) db.exec(readFileSync(new URL(file, folder), "utf8"));
 const statement = (sql, args = []) => ({
   run_now: () => db.prepare(sql).run(...args),
-  bind: (...values) => statement(sql, values),
+  // Node 22의 node:sqlite는 번호 자리(?1)를 채우지 못합니다. D1처럼 번호에 맞는 값으로 풀어 줍니다.
+  bind: (...values) => {
+    if (!/\?\d/.test(sql)) return statement(sql, values);
+    const ordered = [];
+    return statement(sql.replace(/\?(\d+)/g, (_, number) => { ordered.push(values[number - 1]); return "?"; }), ordered);
+  },
   first: async () => db.prepare(sql).get(...args) ?? null,
   all: async () => ({ results: db.prepare(sql).all(...args) }),
   run: async () => ({ meta: { changes: Number(db.prepare(sql).run(...args).changes) } }),
