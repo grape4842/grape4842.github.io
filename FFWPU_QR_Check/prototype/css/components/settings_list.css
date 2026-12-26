@@ -431,8 +431,7 @@ body .settings_item_name {
 body .settings_item_value {
 	font-size: var(--text_body);
 	color: var(--apple_label_secondary);
-	text-align: right;
-	white-space: nowrap;
+	text-align: start;
 }
 body .settings_chevron {
 	width: 0.875rem;
@@ -462,7 +461,8 @@ body .settings_list .settings_item {
 	padding: var(--space_1) var(--space_4);
 }
 body .settings_list .settings_item_text {
-	flex-direction: row;
+	flex-flow: row wrap; /* 이름과 값이 한 줄에 안 들어가면 값을 아랫줄로 */
+	row-gap: 0;
 	align-items: center;
 }
 body .settings_list .settings_item_name,
@@ -710,6 +710,22 @@ html body .account_avatar:empty::before {
 	height: 1.5rem;
 	border-radius: 50%;
 	background: currentColor;
+}
+/* 글자를 크게 키워 목록 폭이 글자 12개쯤으로 줄면, 한 글자씩 끊기지 않게 장식인 아이콘을 뺍니다.
+   rem 기준이라 글자가 보통 크기인 작은 휴대폰(320px)에서는 그대로 보입니다. */
+.settings_list {
+	container: settings_list / inline-size;
+}
+@container settings_list (max-width: 12rem) {
+	html body .settings_item .settings_item_icon,
+	html body .account_item .account_avatar {
+		display: none;
+	}
+}
+html body .account_avatar .ios_symbol {
+	width: 1.75rem;
+	height: 1.75rem;
+	fill: currentColor;
 }
 html body .account_name {
 	font-size: var(--text_title3);

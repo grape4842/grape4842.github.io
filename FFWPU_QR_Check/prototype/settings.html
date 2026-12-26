@@ -46,13 +46,33 @@
 			<nav aria-label="설정 항목" data-i18n-aria="settings_list_label">
 				<!-- 계정 카드(iOS 설정 맨 위 Apple 계정 줄과 같은 자리): 개인정보가 담긴 설정은 모두 이 한 화면 안에 있습니다. -->
 				<ul class="settings_list account_entry" data-app-only="member">
-					<li>
+					<li data-member-login="in">
 						<a class="settings_item account_item" href="account.html">
 							<span class="account_avatar" aria-hidden="true" data-settings-value="member_initial"></span>
 							<span class="settings_item_text">
 								<span class="settings_item_name account_name" data-settings-value="member_name"></span>
 								<span class="visually_hidden" data-i18n="account_title">내 정보·보안</span>
 								<span class="account_hint" data-i18n="account_open_hint">이름·소속·생체인증·가족·삭제 요청</span>
+							</span>
+							<svg class="ios_symbol settings_chevron" viewBox="0 0 56 56" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M18.7 48.37C19.28 48.37 19.8 48.13 20.22 47.73L38.78 29.57C39.23 29.12 39.46 28.59 39.46 28C39.46 27.39 39.23 26.83 38.78 26.43L20.22 8.29C19.82 7.87 19.28 7.63 18.7 7.63C17.48 7.63 16.54 8.57 16.54 9.79C16.54 10.35 16.8 10.91 17.17 11.31L34.21 28L17.17 44.69C16.8 45.09 16.54 45.62 16.54 46.21C16.54 47.43 17.48 48.37 18.7 48.37Z"/></svg>
+						</a>
+					</li>
+					<!-- 로그인하지 않은 기기: 계정 카드 대신 로그인·처음 등록하기(js/settings.js show_member_login) -->
+					<li data-member-login="out" hidden>
+						<a class="settings_item account_item" href="find.html">
+							<span class="account_avatar" aria-hidden="true"><svg class="ios_symbol" viewBox="0 0 56 56" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M28.01 27.37C33.05 27.37 37.39 22.87 37.39 17.01C37.39 11.22 33.03 6.93 28.01 6.93C23 6.93 18.64 11.31 18.64 17.05C18.64 22.87 23 27.37 28.01 27.37ZM13.29 49.07H42.73C46.41 49.07 47.72 48.02 47.72 45.95C47.72 39.91 40.15 31.56 28.01 31.56C15.85 31.56 8.28 39.91 8.28 45.95C8.28 48.02 9.59 49.07 13.29 49.07Z"/></svg></span>
+							<span class="settings_item_text">
+								<span class="settings_item_name account_name" data-i18n="am_login">로그인</span>
+								<span class="account_hint" data-i18n="am_none_hint">로그인하면 이 기기에서 내 QR을 쓸 수 있습니다.</span>
+							</span>
+							<svg class="ios_symbol settings_chevron" viewBox="0 0 56 56" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M18.7 48.37C19.28 48.37 19.8 48.13 20.22 47.73L38.78 29.57C39.23 29.12 39.46 28.59 39.46 28C39.46 27.39 39.23 26.83 38.78 26.43L20.22 8.29C19.82 7.87 19.28 7.63 18.7 7.63C17.48 7.63 16.54 8.57 16.54 9.79C16.54 10.35 16.8 10.91 17.17 11.31L34.21 28L17.17 44.69C16.8 45.09 16.54 45.62 16.54 46.21C16.54 47.43 17.48 48.37 18.7 48.37Z"/></svg>
+						</a>
+					</li>
+					<li data-member-login="out" hidden>
+						<a class="settings_item" href="register.html">
+							<span class="settings_item_icon"><svg class="ios_symbol" viewBox="0 0 56 56" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M34.07 23.15C39.11 23.15 43.45 18.65 43.45 12.79C43.45 7 39.09 2.71 34.07 2.71C29.08 2.71 24.7 7.09 24.72 12.84C24.72 18.65 29.05 23.15 34.07 23.15ZM34.07 27.34C30.06 27.34 26.57 28.28 23.73 29.73C27.11 32.5 29.27 36.7 29.27 41.38C29.27 42.55 29.12 43.75 28.84 44.85H48.79C52.47 44.85 53.78 43.8 53.78 41.73C53.78 35.69 46.21 27.34 34.07 27.34ZM14.12 53.29C20.59 53.29 26.03 47.88 26.03 41.38C26.03 34.84 20.66 29.48 14.12 29.48C7.61 29.48 2.22 34.84 2.22 41.38C2.22 47.92 7.61 53.29 14.12 53.29ZM14.15 49.12C13.33 49.12 12.6 48.55 12.6 47.66V42.81H8.12C7.33 42.81 6.67 42.16 6.67 41.38C6.67 40.59 7.33 39.93 8.12 39.93H12.6V35.08C12.6 34.19 13.33 33.65 14.15 33.65C14.95 33.65 15.67 34.19 15.67 35.08V39.93H20.15C20.95 39.93 21.58 40.59 21.58 41.38C21.58 42.16 20.95 42.81 20.15 42.81H15.67V47.66C15.67 48.55 14.95 49.12 14.15 49.12Z"/></svg></span>
+							<span class="settings_item_text">
+								<span class="settings_item_name" data-i18n="am_register">처음 등록하기</span>
 							</span>
 							<svg class="ios_symbol settings_chevron" viewBox="0 0 56 56" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M18.7 48.37C19.28 48.37 19.8 48.13 20.22 47.73L38.78 29.57C39.23 29.12 39.46 28.59 39.46 28C39.46 27.39 39.23 26.83 38.78 26.43L20.22 8.29C19.82 7.87 19.28 7.63 18.7 7.63C17.48 7.63 16.54 8.57 16.54 9.79C16.54 10.35 16.8 10.91 17.17 11.31L34.21 28L17.17 44.69C16.8 45.09 16.54 45.62 16.54 46.21C16.54 47.43 17.48 48.37 18.7 48.37Z"/></svg>
 						</a>
