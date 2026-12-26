@@ -184,6 +184,12 @@ button.app_switch_link {
 	word-break: keep-all;
 	overflow-wrap: anywhere;
 }
+/* 시연 안내: 앱 세 개와 다른 묶음 */
+.app_switch_demo {
+	margin-top: var(--space_1_5);
+	padding-top: var(--space_1_5);
+	border-top: 1px solid var(--apple_separator);
+}
 .app_switch_link > span {
 	flex: 1 1 auto;
 	min-width: 0;

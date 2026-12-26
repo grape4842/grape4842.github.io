@@ -36,7 +36,8 @@
 	</head>
 	<!-- 첫 화면 = 처음 방문한 분께 보이는 서비스 소개입니다(문구: js/common.js 의 intro_...).
 	     실제 앱은 등록을 마친 뒤부터 열자마자 내 출석 QR(visitor.html)이 나옵니다.
-	     시연에서는 이 화면을 항상 보여 주고, 아래 "미리 보기"로 등록된 식구님 화면을 엽니다. -->
+	     내 QR·달력을 로그인 없이 열어도 이 화면으로 옵니다(js/admin_session.js member_gate).
+	     시연 안내(demo.html)는 오른쪽 위 앱 바꾸기 메뉴에 있습니다. -->
 	<body data-current-page="home" data-app="start">
 	<noscript><p>이 서비스는 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 허용해 주세요.</p></noscript>
 		<div data-include="header"></div>
@@ -138,32 +139,6 @@
 					<a class="primary_button welcome_button" href="register.html" data-i18n="intro_register">처음 등록하기</a>
 					<a class="secondary_button welcome_button" href="find.html" data-i18n="intro_login">로그인</a>
 				</div>
-			</section>
-
-			<!-- 시연용: 실제 앱에는 없는 영역입니다. -->
-			<section class="welcome_demo" aria-labelledby="welcome_demo_title">
-				<h2 id="welcome_demo_title">시연 · 미리 보기</h2>
-				<p class="welcome_demo_lead">실제 앱에는 없는 영역입니다. 데모 데이터로 등록된 식구님께 보이는 화면을 미리 볼 수 있습니다.</p>
-				<ul class="settings_list">
-					<li>
-						<a class="settings_item" href="visitor.html">
-							<span class="settings_item_text">
-								<span class="settings_item_name">등록된 식구님 화면 보기</span>
-								<span class="settings_item_value">내 출석 QR</span>
-							</span>
-							<svg class="ios_symbol settings_chevron" viewBox="0 0 56 56" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M18.7 48.37C19.28 48.37 19.8 48.13 20.22 47.73L38.78 29.57C39.23 29.12 39.46 28.59 39.46 28C39.46 27.39 39.23 26.83 38.78 26.43L20.22 8.29C19.82 7.87 19.28 7.63 18.7 7.63C17.48 7.63 16.54 8.57 16.54 9.79C16.54 10.35 16.8 10.91 17.17 11.31L34.21 28L17.17 44.69C16.8 45.09 16.54 45.62 16.54 46.21C16.54 47.43 17.48 48.37 18.7 48.37Z"/></svg>
-						</a>
-					</li>
-					<li>
-						<a class="settings_item" href="demo.html">
-							<span class="settings_item_text">
-								<span class="settings_item_name">시연 안내</span>
-								<span class="settings_item_value">스캐너·관리자 화면</span>
-							</span>
-							<svg class="ios_symbol settings_chevron" viewBox="0 0 56 56" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M18.7 48.37C19.28 48.37 19.8 48.13 20.22 47.73L38.78 29.57C39.23 29.12 39.46 28.59 39.46 28C39.46 27.39 39.23 26.83 38.78 26.43L20.22 8.29C19.82 7.87 19.28 7.63 18.7 7.63C17.48 7.63 16.54 8.57 16.54 9.79C16.54 10.35 16.8 10.91 17.17 11.31L34.21 28L17.17 44.69C16.8 45.09 16.54 45.62 16.54 46.21C16.54 47.43 17.48 48.37 18.7 48.37Z"/></svg>
-						</a>
-					</li>
-				</ul>
 			</section>
 		</main>
 		<div data-include="footer"></div>

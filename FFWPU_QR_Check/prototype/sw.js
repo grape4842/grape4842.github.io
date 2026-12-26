@@ -9,7 +9,7 @@ const slow_network_ms = 2500;
 const scope_url = new URL("./", self.location.href);
 const site_url = new URL("../../", scope_url);
 const home_page = new URL("visitor.html", scope_url).href;
-const first_pages = ["visitor.html", "calendar.html", "settings.html", "home_screen.html"];
+const first_pages = ["index.html", "visitor.html", "calendar.html", "settings.html", "home_screen.html"];
 /* 한 번 느리면 30초 동안은 기다리지 않고 저장된 파일을 바로 씁니다(파일마다 2.5초씩 쌓이지 않게). */
 let slow_until = 0;
 const online_only_page = /\/(admin|field|scanner|server_setup|demo)[^/]*$/;

@@ -30,8 +30,7 @@
 
 // 공통 헤더와 메뉴 ------------------------------------------------------------
 // iOS 내비게이션 바처럼 얇은 막대에 기관 이름만 둡니다. 큰 제목은 각 페이지 <h1>입니다.
-// 서버 연결 상태(.demo_badge)는 화면이 아니라 설정 > 시연 메뉴(settings.html)와
-// 시연 시작 페이지(demo.html)에서 보여 줍니다.
+// 서버 연결 상태(.demo_badge)는 시연 안내(demo.html)에서 보여 줍니다.
 var header_html = `
 		<a class="skip_link" href="#main" data-i18n="skip">본문으로 건너뛰기</a>
 		<header class="app_header">
@@ -75,6 +74,7 @@ var app_list = [
 ];
 
 var app_switch_icon = "M34.43 26.07H45.1C48.1 26.07 49.57 24.57 49.57 21.47V11C49.57 7.9 48.1 6.43 45.1 6.43H34.43C31.46 6.43 29.96 7.9 29.96 11V21.47C29.96 24.57 31.46 26.07 34.43 26.07ZM10.9 26.07H21.59C24.57 26.07 26.07 24.57 26.07 21.47V11C26.07 7.9 24.57 6.43 21.59 6.43H10.9C7.93 6.43 6.43 7.9 6.43 11V21.47C6.43 24.57 7.93 26.07 10.9 26.07ZM10.9 49.57H21.59C24.57 49.57 26.07 48.1 26.07 45V34.5C26.07 31.43 24.57 29.93 21.59 29.93H10.9C7.93 29.93 6.43 31.43 6.43 34.5V45C6.43 48.1 7.93 49.57 10.9 49.57ZM34.43 49.57H45.1C48.1 49.57 49.57 48.1 49.57 45V34.5C49.57 31.43 48.1 29.93 45.1 29.93H34.43C31.46 29.93 29.96 31.43 29.96 34.5V45C29.96 48.1 31.46 49.57 34.43 49.57Z";
+var app_demo_icon = "M7.71 49.57H48.29C53.18 49.57 55.64 47.14 55.64 42.31V13.69C55.64 8.86 53.18 6.43 48.29 6.43H7.71C2.84 6.43 0.36 8.84 0.36 13.69V42.31C0.36 47.16 2.84 49.57 7.71 49.57ZM7.79 45.8C5.44 45.8 4.13 44.56 4.13 42.12V13.88C4.13 11.44 5.44 10.2 7.79 10.2H48.21C50.53 10.2 51.87 11.44 51.87 13.88V42.12C51.87 44.56 50.53 45.8 48.21 45.8H7.79ZM20.98 35.65C20.98 36.73 22.18 37.2 23.21 36.59L35.75 29.18C36.66 28.62 36.64 27.33 35.75 26.82L23.21 19.36C22.25 18.8 20.98 19.25 20.98 20.3V35.65Z";
 var app_check_icon = "M45.65 14.65 46.35 15.35C47.13 16.13 47.13 17.4 46.35 18.18L23.41 41.12C22.63 41.9 21.37 41.9 20.59 41.12L10.65 31.18C9.87 30.4 9.87 29.13 10.65 28.35L11.35 27.65C12.13 26.87 13.4 26.87 14.18 27.65L20.59 34.05C21.37 34.83 22.63 34.83 23.41 34.05L42.82 14.65C43.6 13.87 44.87 13.87 45.65 14.65Z";
 
 function symbol_svg(class_name, path) {
@@ -93,6 +93,13 @@ function app_switch_html(current_role) {
 			+ (is_current ? symbol_svg("app_switch_check", app_check_icon) : "")
 			+ '</a></li>';
 	}
+	// 시연 안내도 개발·시연용이라 이 메뉴에만 둡니다.
+	var is_demo_page = document.body.getAttribute("data-current-page") === "demo";
+	items += '<li class="app_switch_demo"><a class="app_switch_link" href="demo.html"' + (is_demo_page ? ' aria-current="page"' : "") + '>'
+		+ symbol_svg("app_switch_link_icon", app_demo_icon)
+		+ '<span data-i18n="app_demo">시연 안내</span>'
+		+ (is_demo_page ? symbol_svg("app_switch_check", app_check_icon) : "")
+		+ '</a></li>';
 	// 좁은 화면에서는 글자를 가리고 아이콘만 보입니다(.app_switch_text). 이름은 화면 낭독기에 그대로 읽힙니다.
 	return '<nav class="app_switch" aria-label="앱 바꾸기" data-i18n-aria="app_switch" data-app-switch>'
 		+ '<button type="button" class="app_switch_button" aria-expanded="false" aria-controls="app_switch_menu">'
@@ -289,7 +296,7 @@ function member_logout() {
 		localStorage.removeItem("ffwpu_qr_check_member_v1");
 		localStorage.removeItem("my_pass_id");
 	} catch (error) {}
-	location.replace("find.html");
+	location.replace("index.html");
 }
 
 function is_app_role(role) {

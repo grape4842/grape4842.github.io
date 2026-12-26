@@ -220,22 +220,3 @@ html body main .welcome_end {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
 }
-.welcome_demo {
-	margin-top: 3rem;
-	padding-top: var(--space_6);
-	border-top: 1px solid var(--apple_separator);
-}
-.welcome_demo .settings_item {
-	flex-wrap: wrap;
-}
-.welcome_demo .settings_item_value {
-	white-space: normal;
-}
-.welcome_demo_lead {
-	margin: 0 0 1rem;
-	color: var(--apple_label_secondary);
-}
-/* 소개 글과 시연 영역 사이 */
-html body main .welcome_section + .welcome_demo {
-	margin-top: 4rem;
-}
