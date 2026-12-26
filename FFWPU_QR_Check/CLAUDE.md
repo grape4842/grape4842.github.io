@@ -9,7 +9,7 @@
 - **레퍼런스 HTML(`docs/reference-ui/`)**: 화면 흐름 참고용. 코드를 복사하지 않는다 (문법 오류·XSS·잘못된 대비 계산 포함).
 
 ## 접근성 (WCAG 2.2 AAA 목표, 최소 AA)
-- 화면 모양은 애플 원본(iOS 27 UI Kit)이 다른 규칙보다 앞선다(2026-12-26 결정). 글자 크기·보조 글자 60%(다크 70%)·입력 칸 테두리 없음도 원본대로 두고, 크게 보기는 글자 크기 설정과 확대로 돕는다. `prefers-contrast: more`에서는 진한 값을 쓴다.
+- 화면 모양은 애플 원본(iOS 27 UI Kit)이 다른 규칙보다 앞선다(2026-12-26 결정). 글자 크기·보조 글자 60%(다크 70%)·입력 칸 테두리 없음도 원본대로 두고, 크게 보기는 글자 크기 설정과 확대로 돕는다. 설정의 「대비 높이기」나 기기의 대비 증가(`prefers-contrast: more`)를 켜면 `html[data-contrast="more"]`가 붙고 글자·아이콘 대비는 7:1 이상이어야 한다. 색은 `css/tokens.css`의 그 묶음에서만 바꾼다.
 - 테마 색(`--csw_purple`과 파생 색)은 애플 파랑·초록으로 바꾸지 않는다. 테마 색은 `get_accessible_contrast_color()` 결과의 `background_hex`/`foreground_hex`만 사용.
 - 치수는 애플 원본(iOS 27 UI Kit)을 그대로 따른다: 큰 버튼 50, 입력 칸·목록 행 52, 알림창 버튼 48·간격 8, 메뉴 항목 40, 툴바 버튼 44. 나란한 버튼 간격은 12(HIG). 값은 `css/tokens.css`, 대조표는 `docs/decisions_ios_demo.md`.
 - 모든 입력에 연결된 `<label>`. 선택 버튼 그룹은 `fieldset` + `legend`, 상태는 라디오 또는 `aria-pressed`.

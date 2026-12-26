@@ -34,12 +34,6 @@ html body :is(.settings_switch_row, .field) > label:has(input[type="checkbox"]:n
 html body :is(.settings_switch_row, .field) > label:has(input[type="checkbox"]) > span {
 	color: var(--apple_label);
 }
-:is(.admin_card, .admin_dialog, .admin_list, .admin_tabs, .app_header, .button_row, .calendar_card, .choice_list, .choice_fieldset, .demo_panel, .feature_section, .font_size_card, .home_card, .label_card, .menu_nav, .pass_card, .result_card, .result_list, .scanner_card, .scanner_result, .settings_card, .settings_list, .stat_box, .table_wrap, .visitor_section, .app_switch_menu, .stamp_list, dialog, details),
-:is(.settings_option, .choice_item, .weekday_item, .stamp_chip, .status_chip, .preview_chip) {
-	--apple_accent_fill: light-dark(var(--theme_fill), color-mix(in srgb, var(--theme_tone) 80%, #000000));
-	--apple_tint_bg: light-dark(color-mix(in srgb, var(--theme_tone) 12%, #FFFFFF), color-mix(in srgb, var(--theme_tone) 32%, transparent));
-	--apple_on_tint: light-dark(var(--theme_fill), color-mix(in srgb, var(--theme_tone) 25%, #FFFFFF));
-}
 /* 도움말은 보통 굵기 하나로(계정 화면 일부만 굵었음) */
 html body :is(.admin_hint, .field_hint) {
 	font-weight: 400;

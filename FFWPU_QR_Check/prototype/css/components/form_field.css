@@ -192,7 +192,7 @@ body .field.scanner_consent input[type="checkbox"]:checked::after {
 	top: 2px;
 	width: 0.375rem;
 	height: 0.6875rem;
-	border: solid #FFFFFF;
+	border: solid var(--apple_on_accent);
 	border-width: 0 3px 3px 0;
 }
 /* 동의 행은 스위치가 아니라 원형 체크 + 글자입니다. */
@@ -214,7 +214,7 @@ body .field input[type="checkbox"] {
 	margin: 0;
 	border: 0;
 	border-radius: var(--ios_radius_pill);
-	background: light-dark(#E9E9EA, #39393D); /* iOS 스위치 꺼짐 트랙 */
+	background: var(--apple_track_off); /* iOS 스위치 꺼짐 트랙 */
 	position: relative;
 	cursor: pointer;
 	transition: background-color 0.25s var(--apple_motion);
@@ -231,7 +231,7 @@ body .field input[type="checkbox"]::after {
 	height: 1.6875rem;
 	border: 0;
 	border-radius: 50%;
-	background: #FFFFFF;
+	background: var(--apple_knob);
 	box-shadow: 0 0.1875rem 0.5rem rgba(0, 0, 0, 0.15), 0 0.1875rem 0.0625rem rgba(0, 0, 0, 0.06);
 	transform: none;
 	transition: transform 0.25s var(--apple_motion);
@@ -242,7 +242,7 @@ body .field input[type="checkbox"]:checked {
 }
 body .field input[type="checkbox"]:checked::after {
 	left: 2px;
-	background: #FFFFFF;
+	background: var(--apple_knob_on);
 	transform: translateX(1.25rem);
 }
 /* 동의 체크박스는 스위치 규칙에서 제외합니다. */

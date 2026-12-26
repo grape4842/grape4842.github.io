@@ -135,7 +135,7 @@ body .calendar_date {
 /* 오늘: 날짜 숫자를 테마 색으로 채운 원(흰 글자 7:1 이상), 화면 낭독기에는 aria-current="date" */
 body .calendar_today .calendar_date {
 	background: var(--apple_accent_fill);
-	color: #fff;
+	color: var(--apple_on_accent);
 	font-weight: 600;
 }
 /* 도장 자리: 모든 날짜에 같은 크기로 있습니다. */
@@ -162,7 +162,7 @@ body .calendar_badge {
 	min-width: 1.5rem;
 	border-radius: var(--qr_chip_radius);
 	background: var(--qr_theme_strong);
-	color: #fff;
+	color: var(--apple_on_accent);
 	font-weight: 700;
 }
 @media (forced-colors: active) {

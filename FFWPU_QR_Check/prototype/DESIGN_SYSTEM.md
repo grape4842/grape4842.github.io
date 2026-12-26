@@ -79,7 +79,7 @@ Apple HIG Color의 의미 기반 동적 색상 구조를 그대로 따릅니다.
 - 오류·성공만 의미 전달을 위해 Apple 시스템 red·green 계열 고대비 값을 씁니다.
 - 기존 CSS와 root.css가 참조하던 색 변수(--placeholder, --focus_ring,
   --default_purple 등)는 전부 위 의미 토큰으로 연결했습니다.
-- 고대비 설정(prefers-contrast: more)에서는 구분선과 보조 글자를 진하게 합니다.
+- 「대비 높이기」(설정 또는 기기의 prefers-contrast: more)에서는 `html[data-contrast="more"]`로 글자·아이콘을 7:1 이상으로 올립니다.
 
 참고: https://developer.apple.com/design/human-interface-guidelines/color
 
@@ -199,6 +199,8 @@ https://developer.apple.com/documentation/webkit/configuring-your-web-applicatio
 |---|---|---|
 | `app_header.css` | 앱 머리말 | 헤더·로고·기관 이름·건너뛰기 링크·뒤로 링크 |
 | `tab_bar.css` | 아래 탭 바 | `.menu_nav`·`.menu_link`. 넓은 화면은 위쪽 바 |
+| `contrast.css` | 대비 높이기 | `html[data-contrast="more"]` (색은 tokens.css) |
+| `welcome_panel.css` | 출석 완료 환영 화면 | `.welcome_panel` |
 | `icon.css` | 아이콘 | `.ios_symbol`(Framework7 Icons, MIT. 56 격자) |
 | `layout.css` | 화면 틀 | `.app_main`·큰 제목·`.visually_hidden` |
 | `button.css` | 버튼 | 기본·보조·위험 버튼, `.button_row`(아래 고정 조작 바) |

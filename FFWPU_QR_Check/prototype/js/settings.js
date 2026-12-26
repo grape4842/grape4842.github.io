@@ -31,6 +31,7 @@
 			return font_entry ? font_family_label(font_entry) : t("settings_font_ud");
 		}
 		if (key === "theme") return t("settings_mode_" + prefs.theme);
+		if (key === "contrast") return t(prefs.contrast || device_wants_contrast() ? "settings_on" : "settings_off");
 		if (key === "bio") return typeof has_biometric_link === "function" && has_biometric_link() ? t("settings_on") : t("settings_off");
 		if (key === "access") {
 			var on = [prefs.auto_open_pass, prefs.boost_brightness, prefs.vibration].filter(Boolean).length;
@@ -176,7 +177,7 @@
 	if (vibration_hint && !navigator.vibrate) vibration_hint.hidden = false;
 
 	/* 편의 스위치 */
-	["auto_open_pass", "boost_brightness", "vibration"].forEach(function (name) {
+	["contrast", "auto_open_pass", "boost_brightness", "vibration"].forEach(function (name) {
 		var node = document.getElementById(name);
 		if (!node) return;
 		node.checked = Boolean(prefs[name]);
@@ -185,6 +186,14 @@
 			save_and_apply();
 		});
 	});
+
+	/* 기기에서 대비를 높여 두었으면 여기서 끌 수 없으므로 켜진 채로 두고 이유를 알립니다. */
+	var contrast_node = document.getElementById("contrast");
+	if (contrast_node && device_wants_contrast()) {
+		contrast_node.checked = true;
+		contrast_node.disabled = true;
+		document.getElementById("contrast_device").hidden = false;
+	}
 
 	/* 생체인증 자리: 상태 표시와 해제. 등록은 내 출석 QR 화면에서 합니다. */
 	var bio_status = document.getElementById("bio_status");

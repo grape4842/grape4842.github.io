@@ -23,7 +23,7 @@ html body :is(.settings_switch_row, .field) input[type="checkbox"]:not(.scanner_
 	--switch_x: 1.375rem;
 }
 html body :is(.settings_switch_row, .field) input[type="checkbox"]:not(.scanner_consent input).switch_drag {
-	background: light-dark(#E9E9EA, #39393D);
+	background: var(--apple_track_off);
 }
 html body :is(.settings_switch_row, .field) input[type="checkbox"]:not(.scanner_consent input).switch_drag[data-drag_on] {
 	background: var(--apple_mark);
@@ -54,16 +54,16 @@ html body :is(.settings_switch_row, .field) input[type="checkbox"]:not(.scanner_
 		transform: scale(1.42);
 	}
 }
-@media (prefers-reduced-motion: no-preference) and (not (prefers-reduced-transparency: reduce)) and (not (prefers-contrast: more)) and (not (forced-colors: active)) {
-	html body :is(.settings_switch_row, .field) input[type="checkbox"]:not(.scanner_consent input):is(.switch_glass, .switch_drag, :enabled:active, label:active > :enabled)::after {
+@media (prefers-reduced-motion: no-preference) and (not (prefers-reduced-transparency: reduce)) and (not (forced-colors: active)) {
+	html:not([data-contrast="more"]) body :is(.settings_switch_row, .field) input[type="checkbox"]:not(.scanner_consent input):is(.switch_glass, .switch_drag, :enabled:active, label:active > :enabled)::after {
 		background-color: var(--glass_knob_fill);
 		box-shadow: var(--glass_knob_edge);
 	}
-	html body input[type="range"]:enabled:active::-webkit-slider-thumb {
+	html:not([data-contrast="more"]) body input[type="range"]:enabled:active::-webkit-slider-thumb {
 		background-color: var(--glass_knob_fill);
 		box-shadow: var(--glass_knob_edge);
 	}
-	html body input[type="range"]:enabled:active::-moz-range-thumb {
+	html:not([data-contrast="more"]) body input[type="range"]:enabled:active::-moz-range-thumb {
 		background-color: var(--glass_knob_fill);
 		box-shadow: var(--glass_knob_edge);
 	}

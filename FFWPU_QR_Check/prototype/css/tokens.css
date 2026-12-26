@@ -123,7 +123,7 @@
 	   밝은 모드는 모든 면에서 브랜드 그대로입니다(흰 5.33:1, #F2F2F7 4.78:1). 카드류 면은 아래 '표면별 표시색' 규칙이 바꿔 줍니다. */
 	--apple_mark_card: light-dark(var(--apple_brand), color-mix(in srgb, var(--theme_tone) 91%, #FFFFFF));
 	--apple_mark_raised: light-dark(var(--apple_brand), color-mix(in srgb, var(--theme_tone) 80%, #FFFFFF));
-	/* 바탕·글자·구분선: Apple 시스템 색 (HIG Color, UIKit 동적 색) 그대로. 고대비 설정에서는 아래에서 더 진한 값으로 바뀝니다. */
+	/* 바탕·글자·구분선: Apple 시스템 색 (HIG Color, UIKit 동적 색) 그대로. 대비 높이기(아래 data-contrast)에서는 더 진한 값으로 바뀝니다. */
 	--apple_bg: light-dark(#F2F2F7, #000000);                 /* systemGroupedBackground */
 	--apple_bg_secondary: light-dark(#FFFFFF, #1C1C1E);       /* secondarySystemGroupedBackground */
 	--apple_bg_tertiary: light-dark(#F2F2F7, #2C2C2E);        /* tertiarySystemGroupedBackground */
@@ -138,6 +138,11 @@
 	--apple_fill: light-dark(rgba(120, 120, 128, 0.2), rgba(120, 120, 128, 0.36)); /* systemFill */
 	--apple_disabled_bg: light-dark(rgba(120, 120, 128, 0.12), rgba(120, 120, 128, 0.24)); /* 비활성 버튼 바탕. 글자는 --apple_label_tertiary */
 	--apple_link: var(--apple_accent);
+	--apple_on_accent: #FFFFFF;      /* 테마 색 채움(버튼·아이콘 칸·체크) 위의 글자·표시 */
+	--apple_track_off: light-dark(#E9E9EA, #39393D); /* iOS 스위치 꺼짐 트랙 */
+	--apple_track: rgba(120, 120, 120, 0.2); /* iOS 27 UI Kit Slider 트랙 */
+	--apple_knob: #FFFFFF;           /* 스위치·슬라이더 손잡이 */
+	--apple_knob_on: #FFFFFF;        /* 켜진 스위치 손잡이 */
 	/* 선택된 항목 바탕. 다크 모드는 카드(#2C2C2E) 위에서도 보이도록 밝게(#6E3366, 흰 글자 9.0:1). */
 	/* 오류·성공: 아이콘·표시에만 Apple 색. 문구는 --apple_label.
 	   iOS 27 UI Kit 값. */
@@ -238,13 +243,37 @@ html {
 /* 색 체계 연결 (2026-12-20): colors.css를 불러오지 않으므로, 기존 CSS와
    root.css가 참조하던 색 변수를 전부 위 Apple 의미 토큰으로 연결합니다.
    purple 시리즈 값은 어디에도 남지 않습니다. */
-@media (prefers-contrast: more) {
-	:root {
-		--apple_separator: var(--apple_separator_opaque);
-		--apple_label_secondary: var(--apple_label);
-		--apple_label_tertiary: light-dark(#48484A, #C7C7CC);
-		--apple_field_bg: var(--apple_fill);
-	}
+/* ===== 대비 높이기 (설정 › 화면 › 대비 높이기, 또는 기기의 고대비 설정) =====
+   js/common.js apply_contrast()가 html에 data-contrast="more"를 붙입니다. 글자는 모두 7:1 이상입니다.
+   어두운 모드의 채움은 밝은 테마 색 + 검은 글자로 뒤집어, 바탕과도 글자와도 7:1을 지킵니다.
+   색으로 안 되는 모양(테두리·불투명 바탕)은 components/contrast.css에 있습니다. */
+html[data-contrast="more"] {
+	--apple_label_secondary: var(--apple_label);
+	--apple_label_tertiary: light-dark(#3A3A3C, #D8D8DC);
+	--apple_separator: light-dark(#76767A, #8E8E93);
+	--apple_separator_opaque: light-dark(#76767A, #8E8E93);
+	--apple_field_bg: var(--apple_bg_secondary);
+	--apple_fill: light-dark(#E5E5EA, #2C2C2E);
+	--apple_disabled_bg: light-dark(#E5E5EA, #2C2C2E);
+	--apple_accent_fill: var(--apple_accent);
+	--apple_on_accent: light-dark(#FFFFFF, #000000);
+	--csw_purple: var(--apple_accent) !important; /* 테마 색을 바꾸면 js가 html에 직접 적으므로 !important */
+	--apple_brand: var(--apple_accent) !important;
+	--qr_theme_base: var(--apple_accent) !important;
+	--apple_mark_card: var(--apple_accent);
+	--apple_mark_raised: var(--apple_accent);
+	--apple_tint_bg: light-dark(color-mix(in srgb, var(--theme_tone) 5%, #FFFFFF), color-mix(in srgb, var(--theme_tone) 18%, #000000));
+	--qr_theme_tint_strong: var(--apple_tint_bg);
+	--apple_red: light-dark(#8E0C12, #FFB0AB);
+	--apple_green: light-dark(#00501A, #6FE388);
+	--apple_error_bg: light-dark(#FFF1F1, #2A0E0E);
+	--apple_success_bg: light-dark(#EFFAF1, #0B2411);
+	--apple_track_off: var(--apple_bg_secondary);
+	--apple_track: light-dark(#6E6E73, #98989D);
+	--apple_knob: light-dark(#3A3A3C, #D8D8DC);
+	--apple_knob_on: var(--apple_on_accent);
+	--glass_fill: var(--apple_bg_secondary);
+	--glass_rim: var(--apple_control_border);
 }
 
 /* iOS·iPadOS 27 Figma(Examples) 시각 확인 반영 2026-12-20.

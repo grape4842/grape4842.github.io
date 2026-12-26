@@ -1,0 +1,33 @@
+@charset "utf-8";
+/* ==========================================================================
+   대비 높이기 (contrast)
+   대상: html[data-contrast="more"] (js/common.js apply_contrast)
+   색은 css/tokens.css의 같은 이름 묶음에서 바꿉니다. 여기에는 색만으로 안 되는 모양만 둡니다:
+   불투명한 바탕, 버튼·스위치 테두리, 흐려지지 않는 버튼.
+   ========================================================================== */
+html[data-contrast="more"] body :is(.menu_nav, .settings_back, .app_switch_button, .app_switch_menu, .status_line:not(:empty)) {
+	background-color: var(--apple_bg_secondary);
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+	border-color: var(--apple_control_border);
+}
+html[data-contrast="more"] body :is(.btn, .primary_button, .secondary_button, .danger_button, .row_button) {
+	outline-offset: 3px;
+	box-shadow: inset 0 0 0 1px currentColor;
+}
+html[data-contrast="more"] body :is(.btn, .primary_button, .secondary_button, .danger_button):is(:hover, :active) {
+	opacity: 1;
+	box-shadow: inset 0 0 0 2px currentColor;
+}
+/* 입력 칸: 바탕색만으로는 칸이 어디인지 흐릿하므로 테두리를 넣습니다. 초점·오류 테두리는 그대로 보입니다. */
+html[data-contrast="more"] body :is(select, textarea, input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"])):not(:focus-visible, [aria-invalid="true"]) {
+	box-shadow: inset 0 0 0 1px var(--apple_control_border);
+}
+/* 관리자 화면의 「서버」 배지 */
+html[data-contrast="more"] body .session_badge_server {
+	color: var(--apple_green);
+}
+/* 꺼진 스위치: 테두리 + 짙은 손잡이. 켜지면 테마 색으로 가득 차 모양으로도 구분됩니다. */
+html[data-contrast="more"] body :is(.settings_switch_row, .field) input[type="checkbox"]:not(:checked) {
+	box-shadow: inset 0 0 0 2px var(--apple_control_border);
+}
