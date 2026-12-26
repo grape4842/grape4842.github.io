@@ -127,3 +127,23 @@ self.addEventListener("fetch", (event) => {
 	if (request.mode === "navigate" && online_only_page.test(url.pathname)) return;
 	event.respondWith(answer(event, url));
 });
+
+/* 승인 알림: 서버(server/src/notices.ts)가 보낸 문구를 그대로 띄웁니다. 누르면 해당 화면을 엽니다. */
+self.addEventListener("push", (event) => {
+	let notice = {};
+	try { notice = event.data.json(); } catch (error) { /* 내용을 못 읽어도 알림은 띄워야 합니다(브라우저 규칙) */ }
+	event.waitUntil(self.registration.showNotification(notice.title || "QR 출석", {
+		body: notice.body || "",
+		tag: notice.tag || "notice",
+		icon: new URL("img/favicon_192.png", scope_url).href,
+		data: { page: notice.page === "admin_approval.html" ? notice.page : "visitor.html" }
+	}));
+});
+self.addEventListener("notificationclick", (event) => {
+	event.notification.close();
+	const page = new URL(event.notification.data.page, scope_url).href;
+	event.waitUntil(self.clients.matchAll({ type: "window" }).then((windows) => {
+		const opened = windows.find((item) => file_key(item.url) === page);
+		return opened ? opened.focus() : self.clients.openWindow(page);
+	}));
+});

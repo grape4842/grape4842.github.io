@@ -6,6 +6,7 @@ import { handle_public_auth } from "./routes/public_auth";
 import { handle_scanner } from "./routes/scanner";
 import { set_audit_chain_key } from "./db";
 import { get_client_key, is_bot_user_agent } from "./security";
+import { remember_context } from "./notices";
 import { ApiError, type Env } from "./types";
 
 export { AttendanceHub };
@@ -71,7 +72,8 @@ async function block_automated_request(request: Request, env: Env, path: string)
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    remember_context(request, ctx);
     set_audit_chain_key(env.AUDIT_CHAIN_KEY);
     const origin = request.headers.get("Origin");
     const allowed = is_origin_allowed(origin, env);
@@ -172,6 +174,7 @@ export default {
       env.DB.prepare("DELETE FROM family_codes WHERE expires_at <= ? OR used_at IS NOT NULL").bind(now_iso),
       env.DB.prepare("DELETE FROM link_requests WHERE expires_at <= ? OR status = 'used'").bind(now_iso),
       env.DB.prepare("DELETE FROM device_pair_codes WHERE expires_at <= ? OR used_at IS NOT NULL").bind(now_iso),
+      env.DB.prepare("DELETE FROM push_subscriptions WHERE device_row_id IN (SELECT id FROM visitor_devices WHERE revoked_at IS NOT NULL)"),
       env.DB.prepare("DELETE FROM webauthn_challenges WHERE expires_at <= ?").bind(now_iso),
       env.DB.prepare("DELETE FROM admin_invites WHERE expires_at <= ? OR used_at IS NOT NULL").bind(now_iso),
       env.DB.prepare("DELETE FROM rate_limits WHERE window_started_at < ? AND locked_until < ?").bind(rate_cutoff, Date.now()),

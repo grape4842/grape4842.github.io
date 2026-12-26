@@ -13,6 +13,7 @@ export const BACKUP_TABLES = [
 /** 잠깐 쓰고 버리는 로그인·연결 코드라 백업하지 않는 표. 새 표를 만들면 두 목록 중 하나에 꼭 넣습니다(tests/backup.test.mjs 가 확인). */
 export const BACKUP_SKIPPED_TABLES = [
   "admin_sessions", "admin_invites", "device_pair_codes", "pass_claims", "family_codes", "link_requests", "webauthn_challenges", "rate_limits",
+  "push_keys", "push_subscriptions", // 알림은 새 서버에서 다시 켭니다. 서버의 개인 키를 백업 파일에 넣지 않습니다.
 ];
 const PAGE_ROWS = 1000;
 const BACKUP_DAYS = 30;
