@@ -101,7 +101,7 @@ function human_check_mount(container, action) {
 				"refresh-expired": "auto",
 				callback: function (token) { state.token = token; state.failed = false; },
 				"expired-callback": function () { state.token = ""; },
-				"error-callback": function () { state.token = ""; state.failed = true; }
+				"error-callback": function () { state.token = ""; state.failed = true; draw_text(); }
 			});
 		});
 	}).catch(function () {
