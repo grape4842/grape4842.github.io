@@ -5,62 +5,40 @@
    이 컴포넌트 모양은 이 파일에서만 고칩니다.
    ========================================================================== */
 
-/* ===== 첫 실행 화면 (index.html, 2026-12-20 2차) =====
-   iOS 앱 첫 실행 환영 화면 구성: 앱 아이콘 → 큰 제목 → 기능 3줄 → 아래 버튼.
-   기능 아이콘만 강조색, 글자는 기본·보조 글자색(7:1 이상). */
+/* ===== 서비스 소개 (index.html) =====
+   소개 글 + 등록·로그인 → 쓰는 순서 3단계 → 편한 점 → 등록·로그인.
+   넓은 화면은 왼쪽 글·오른쪽 QR 카드, 좁은 화면은 위아래로 놓습니다. */
 .welcome_main {
-	max-width: 40rem;
+	max-width: 64rem;
 }
 .welcome_hero {
-	display: flex;
-	flex-direction: column;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--space_8);
 	align-items: center;
-	gap: var(--space_4);
 	padding-top: var(--space_6);
-	text-align: center;
 }
-.welcome_icon {
-	width: 6rem;
-	height: 6rem;
-	border-radius: 50%; /* 원형 로고: 바탕·그림자 없이 그대로 */
-}
-.welcome_lead {
+.welcome_lead,
+.welcome_note {
 	margin: 0;
 	color: var(--apple_label_secondary);
+}
+html body .welcome_intro .welcome_title {
+	margin-bottom: var(--space_3);
+}
+.welcome_lead {
 	font-size: var(--text_body);
 	line-height: var(--line_body);
 }
-.welcome_features {
-	display: grid;
-	gap: var(--space_6);
-	margin: 2.5rem 0 0;
-	padding: 0;
-	list-style: none;
-}
-.welcome_features li {
-	display: grid;
-	grid-template-columns: 2.5rem 1fr;
-	gap: var(--space_4);
-	align-items: start;
-}
-.welcome_feature_icon {
-	width: 2.5rem;
-	height: 2.5rem;
-	fill: var(--apple_mark);
-}
-.welcome_feature_text {
-	display: grid;
-	gap: var(--space_1);
-	font-size: var(--text_body);
-	line-height: var(--line_body);
-}
-.welcome_feature_text span {
-	color: var(--apple_label_secondary);
+.welcome_note {
+	margin-top: var(--space_3);
+	font-size: var(--text_footnote);
+	line-height: var(--line_footnote);
 }
 .welcome_actions {
 	display: grid;
 	gap: var(--button_gap);
-	margin-top: 2.5rem;
+	margin-top: var(--space_6);
 }
 .welcome_button {
 	display: flex;
@@ -77,35 +55,187 @@ body .welcome_actions a.secondary_button {
 	color: var(--apple_on_tint);
 }
 .welcome_link {
-	justify-self: center;
 	display: inline-flex;
 	align-items: center;
+	gap: var(--space_2);
 	min-height: var(--ios_touch_min);
-	padding: 0 var(--space_3);
 	font-weight: 600;
+}
+.welcome_link_icon {
+	flex: none;
+	width: 1.25rem;
+	height: 1.25rem;
+	fill: currentColor;
+}
+/* QR 카드 그림 */
+.welcome_card {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	justify-items: center;
+	gap: var(--space_3);
+	box-sizing: border-box;
+	width: min(100%, 20rem);
+	margin-inline: auto;
+	padding: var(--space_6);
+	border-radius: var(--ios_radius_alert);
+	background: var(--apple_bg_secondary);
+	box-shadow: var(--apple_shadow);
+	text-align: center;
+}
+.welcome_icon {
+	width: 3.5rem;
+	height: 3.5rem;
+	border-radius: 50%; /* 원형 로고: 바탕·그림자 없이 그대로 */
+}
+.welcome_card_title {
+	font-size: var(--text_title3);
+	line-height: var(--line_title3);
+	font-weight: 600;
+}
+.welcome_card_qr {
+	display: grid;
+	place-items: center;
+	padding: var(--space_4);
+	border-radius: var(--apple_radius_card);
+	background: #ffffff; /* QR 바탕은 어두운 모드에서도 흰색 */
+}
+.welcome_card_symbol {
+	width: min(9rem, 40vw);
+	height: min(9rem, 40vw);
+	fill: #000000;
+}
+.welcome_card_ok {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space_2);
+	padding: var(--space_2) var(--space_4);
+	border-radius: var(--ios_radius_pill);
+	background: var(--apple_tint_bg);
+	color: var(--apple_on_tint);
+	font-size: var(--text_subhead);
+	line-height: var(--line_subhead);
+	font-weight: 600;
+}
+.welcome_card_check {
+	flex: none;
+	width: 1.25rem;
+	height: 1.25rem;
+	fill: currentColor;
+}
+/* 쓰는 순서·편한 점 */
+html body main .welcome_section {
+	margin-top: 4rem;
+}
+html body main .welcome_heading {
+	margin: 0;
+	padding: 0;
+	color: var(--apple_label);
+	font-size: var(--text_title2);
+	line-height: 1.3;
+	font-weight: 700;
+	word-break: keep-all;
+}
+.welcome_intro,
+.welcome_steps li,
+.welcome_features li > div {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.welcome_steps,
+.welcome_features {
+	display: grid;
+	gap: var(--space_4);
+	margin: var(--space_4) 0 0;
+	padding: 0;
+	list-style: none;
+}
+.welcome_steps {
+	counter-reset: welcome_step;
+}
+.welcome_steps li {
+	padding: var(--space_5);
+	border-radius: var(--apple_radius_card);
+	background: var(--apple_bg_secondary);
+	counter-increment: welcome_step;
+}
+.welcome_step_icon {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+.welcome_step_icon::after {
+	content: counter(welcome_step);
+	color: var(--apple_label_secondary);
+	font-size: var(--text_title3);
+	font-weight: 600;
+}
+.welcome_features {
+	gap: var(--space_6) var(--space_8);
+}
+.welcome_features li {
+	display: grid;
+	grid-template-columns: 2.5rem minmax(0, 1fr);
+	gap: var(--space_4);
+}
+.welcome_feature_icon {
+	width: 2.5rem;
+	height: 2.5rem;
+	fill: var(--apple_mark);
+}
+html body :is(.welcome_steps, .welcome_features) h3 {
+	margin: 0;
+	font-size: var(--text_body);
+	line-height: var(--line_body);
+	font-weight: 600;
+}
+html body .welcome_steps h3 {
+	margin-top: var(--space_3);
+}
+html body :is(.welcome_steps, .welcome_features) p {
+	margin: var(--space_1) 0 0;
+	color: var(--apple_label_secondary);
+	font-size: var(--text_subhead);
+	line-height: var(--line_subhead);
+}
+html body main .welcome_end {
+	max-width: 28rem;
+	margin-inline: auto;
+	text-align: center;
+}
+.welcome_end .welcome_lead {
+	margin-top: var(--space_2);
+}
+@media (min-width: 744px) {
+	.welcome_hero {
+		grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+		padding-top: 3rem;
+	}
+	.welcome_actions {
+		grid-template-columns: 1fr 1fr;
+	}
+	.welcome_steps {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+	.welcome_features {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
 }
 .welcome_demo {
 	margin-top: 3rem;
 	padding-top: var(--space_6);
 	border-top: 1px solid var(--apple_separator);
 }
+.welcome_demo .settings_item {
+	flex-wrap: wrap;
+}
+.welcome_demo .settings_item_value {
+	white-space: normal;
+}
 .welcome_demo_lead {
 	margin: 0 0 1rem;
 	color: var(--apple_label_secondary);
 }
-@media (prefers-reduced-motion: no-preference) {
-	.welcome_hero, .welcome_features li {
-		animation: welcome_fade 0.4s var(--apple_motion, ease) both;
-	}
-	.welcome_features li:nth-child(2) { animation-delay: 0.05s; }
-	.welcome_features li:nth-child(3) { animation-delay: 0.1s; }
-}
-@keyframes welcome_fade {
-	from { opacity: 0; transform: translateY(0.5rem); }
-	to { opacity: 1; transform: none; }
-}
-
-/* 첫 화면: 시작 버튼과 시연 영역 사이 */
-html body main :is(.welcome_actions, nav) + .welcome_demo {
-	margin-top: 2rem;
+/* 소개 글과 시연 영역 사이 */
+html body main .welcome_section + .welcome_demo {
+	margin-top: 4rem;
 }

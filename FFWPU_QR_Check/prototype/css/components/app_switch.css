@@ -5,10 +5,98 @@
    이 컴포넌트 모양은 이 파일에서만 고칩니다.
    ========================================================================== */
 
-.app_switch {
-	position: relative;
+/* 헤더 오른쪽 버튼 묶음: 앱 바꾸기, 맨 끝에 내 계정 */
+.header_actions {
+	display: flex;
+	align-items: center;
+	gap: var(--space_2);
 	grid-column: 3;
 	justify-self: end;
+}
+.app_switch {
+	position: relative;
+}
+/* 크게 확대한 좁은 화면: 메뉴를 버튼이 아니라 화면 너비에 맞춥니다. */
+@media (max-width: 359.98px) {
+	/* 기관 이름이 한 글자씩 끊기지 않게 버튼은 56px까지만 커지고 앱 이름 표시는 숨깁니다. */
+	.header_actions {
+		gap: var(--space_1);
+	}
+	.header_actions .app_switch_button {
+		width: min(2.75rem, 56px);
+		min-width: 0;
+		min-height: min(var(--ios_touch_min), 56px);
+		padding: 0;
+	}
+	body .org_name .app_label {
+		display: none;
+	}
+	.app_switch {
+		position: static;
+	}
+	.app_header .app_switch_menu {
+		right: var(--space_4);
+		min-inline-size: min(14.875rem, calc(100vw - 2rem));
+	}
+}
+/* 내 계정 버튼: 로그인하면 이름 첫 글자, 아니면 사람 아이콘 */
+.account_button {
+	width: 2.75rem;
+	padding: 0;
+}
+.account_button_avatar,
+.account_button_empty {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+}
+.account_button_avatar {
+	width: 2rem;
+	height: 2rem;
+	border-radius: 50%;
+	background: var(--apple_accent_fill);
+	color: var(--apple_on_accent);
+	font-size: var(--text_callout);
+	line-height: 1;
+	font-weight: 600;
+}
+.account_menu_head {
+	display: flex;
+	align-items: center;
+	gap: var(--space_2_5);
+	padding: var(--space_1_5) var(--space_1_5) var(--space_2_5);
+	border-bottom: 1px solid var(--apple_separator);
+	color: var(--apple_accent);
+}
+html body .account_menu_head p {
+	margin: 0;
+	color: var(--apple_label);
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+html body .account_menu_head .account_menu_name {
+	font-size: var(--text_body);
+	line-height: 1.3;
+	font-weight: 600;
+}
+html body .account_menu_head .account_menu_hint {
+	font-size: var(--text_footnote);
+	line-height: var(--line_footnote);
+	color: var(--apple_label_secondary);
+}
+.account_menu_items {
+	margin: 0;
+	padding: var(--space_1_5) 0 0;
+	list-style: none;
+}
+button.app_switch_link {
+	width: 100%;
+	border: 0;
+	background: transparent;
+	font-family: inherit;
+	text-align: start;
+	cursor: pointer;
 }
 .app_switch_button {
 	display: inline-flex;
@@ -120,12 +208,12 @@
 	}
 }
 @media print {
-	.app_switch {
+	.header_actions {
 		display: none;
 	}
 }
 @media (orientation: landscape) and (max-height: 599.98px) {
-	.app_switch {
+	.header_actions {
 		position: fixed;
 		right: calc(1rem + env(safe-area-inset-right));
 		bottom: calc(0.5rem + env(safe-area-inset-bottom));

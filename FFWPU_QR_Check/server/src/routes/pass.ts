@@ -87,7 +87,7 @@ async function require_own_visitor(request: Request, env: Env) {
     .bind(ctx.visitor_id, org.id)
     .first<VisitorRow>();
   if (!visitor) throw new ApiError(404, "VISITOR_NOT_FOUND", "패스를 찾을 수 없습니다.");
-  return { visitor, org };
+  return { visitor, org, ctx };
 }
 
 /** 요청 본문에서 고칠 수 있는 항목만 골라 정리합니다(허용 목록 밖의 키는 버림). */
@@ -474,6 +474,14 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
   }
 
   /* 새 휴대폰으로 옮기기 코드: 지금 쓰는 기기에서 본인이 직접 만듭니다(10분, 한 번). */
+  // 로그아웃: 이 기기의 연결만 끊습니다. 다른 기기와 출석 기록은 그대로입니다.
+  if (request.method === "POST" && path === "/api/pass/me/logout") {
+    const { visitor, org, ctx } = await require_own_visitor(request, env);
+    await env.DB.prepare("UPDATE visitor_devices SET revoked_at = ? WHERE id = ?").bind(new Date().toISOString(), ctx.device_row_id).run();
+    await write_audit(env.DB, org.id, null, "식구 본인", "pass.logout", mask_name(visitor_name(visitor)), visitor.id, "이 기기에서 로그아웃");
+    return Response.json({ ok: true });
+  }
+
   if (request.method === "POST" && path === "/api/pass/me/claim-code") {
     const { visitor, org } = await require_own_visitor(request, env);
     await count_rate_request(env.DB, `self_code:${visitor.id}`, SELF_CODE_RATE_POLICY);

@@ -44,7 +44,7 @@
 		"pass.link_approve": "새 휴대폰 연결 승인",
 		"pass.link_reject": "새 휴대폰 연결 거절",
 		"pass.link_use": "새 휴대폰 연결 (담당자 확인)",
-		"pass.social_use": "새 휴대폰 연결 (Google·카카오)", "pass.admin_use": "내 패스 열기 (관리자)", "admin.member_link": "관리자·식구 정보 연결",
+		"pass.social_use": "새 휴대폰 연결 (Google·카카오)", "pass.admin_use": "내 패스 열기 (관리자)", "pass.logout": "식구님 로그아웃", "admin.member_link": "관리자·식구 정보 연결",
 		"pass.social_link": "Google·카카오 계정 연결 (식구 본인)",
 		"pass.social_unlink": "Google·카카오 계정 끊기 (식구 본인)",
 		"visitor.change_approve": "정보 수정 요청 승인",
