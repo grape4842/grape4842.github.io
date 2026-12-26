@@ -413,6 +413,8 @@ body .settings_item_icon {
 body .settings_item_icon .ios_symbol {
 	width: 1.125rem;
 	height: 1.125rem;
+	stroke: currentColor;
+	stroke-width: 1.5; /* 작은 칸에서 선이 가늘어 보이지 않게(56 격자 기준) */
 }
 body .settings_item_text {
 	display: flex;
@@ -435,6 +437,9 @@ body .settings_item_value {
 body .settings_chevron {
 	width: 0.875rem;
 	height: 0.875rem;
+	stroke: currentColor;
+	stroke-width: 3; /* 애플 원본의 굵은 화살표 */
+	stroke-linejoin: round;
 	flex: none;
 	color: var(--apple_separator_opaque);
 }

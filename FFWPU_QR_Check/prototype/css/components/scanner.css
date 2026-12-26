@@ -53,7 +53,7 @@
    아이콘 모양(체크·느낌표·시계)과 문구가 상태마다 다릅니다. */
 .scanner_result {
 	--result_icon_color: var(--apple_mark);
-	--result_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 5v6h-2V7h2Zm0 8v2h-2v-2h2Z'/%3E%3C/svg%3E");
+	--result_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56'%3E%3Cpath fill-rule='evenodd' d='M28 51.91C41.05 51.91 51.91 41.08 51.91 28C51.91 14.95 41.03 4.09 27.98 4.09C14.9 4.09 4.09 14.95 4.09 28C4.09 41.08 14.92 51.91 28 51.91ZM27.98 31.52C26.73 31.52 26.05 30.79 26.01 29.55L25.68 17.97C25.63 16.68 26.62 15.77 27.95 15.77C29.27 15.77 30.27 16.7 30.23 17.99L29.9 29.55C29.85 30.81 29.15 31.52 27.98 31.52ZM27.98 40.14C26.62 40.14 25.35 39.06 25.35 37.61C25.35 36.16 26.59 35.08 27.98 35.08C29.34 35.08 30.6 36.13 30.6 37.61C30.6 39.09 29.31 40.14 27.98 40.14Z'/%3E%3C/svg%3E");
 	display: grid;
 	grid-template-columns: auto 1fr;
 	column-gap: var(--space_4);
@@ -84,7 +84,7 @@
 /* 출석 인정: 초록 체크 */
 .scanner_result[data-result-kind="ok"] {
 	--result_icon_color: var(--apple_green);
-	--result_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.2 14.2-4.3-4.3 1.4-1.4 2.9 2.9 5.9-5.9 1.4 1.4-7.3 7.3Z'/%3E%3C/svg%3E");
+	--result_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56'%3E%3Cpath fill-rule='evenodd' d='M28 51.91C41.05 51.91 51.91 41.08 51.91 28C51.91 14.95 41.03 4.09 27.98 4.09C14.9 4.09 4.09 14.95 4.09 28C4.09 41.08 14.92 51.91 28 51.91ZM24.77 40.02C23.97 40.02 23.36 39.67 22.68 38.88L15.93 30.53C15.58 30.09 15.37 29.52 15.37 29.01C15.37 27.91 16.23 27.06 17.27 27.06C17.95 27.06 18.51 27.32 19.07 28.05L24.67 35.29L35.57 17.83C36.02 17.1 36.62 16.75 37.23 16.75C38.27 16.75 39.27 17.43 39.27 18.55C39.27 19.07 38.97 19.63 38.66 20.1L26.76 38.88C26.24 39.65 25.59 40.02 24.77 40.02Z'/%3E%3C/svg%3E");
 }
 
 /* 이미 출석·승인 대기·오프라인 대기: 강조색 시계 */
@@ -92,7 +92,7 @@
 .scanner_result[data-result-kind="pending"],
 .scanner_result[data-result-kind="queued"] {
 	--result_icon_color: var(--apple_mark);
-	--result_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 5v4.6l3.7 2.2-1 1.7L11 12.7V7h2Z'/%3E%3C/svg%3E");
+	--result_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56'%3E%3Cpath fill-rule='evenodd' d='M28 51.91C41.05 51.91 51.91 41.08 51.91 28C51.91 14.95 41.03 4.09 27.98 4.09C14.9 4.09 4.09 14.95 4.09 28C4.09 41.08 14.92 51.91 28 51.91ZM15.72 30.53C14.8 30.53 14.1 29.83 14.1 28.89C14.1 27.98 14.8 27.27 15.72 27.27H26.36V13.09C26.36 12.18 27.06 11.48 27.98 11.48C28.89 11.48 29.62 12.18 29.62 13.09V28.89C29.62 29.83 28.89 30.53 27.98 30.53H15.72Z'/%3E%3C/svg%3E");
 }
 
 /* 찾지 못함·오류: 빨간 느낌표 */

@@ -365,3 +365,8 @@ HIG 는 iPhone 의 탭 바·내비 바·시트 높이, 스위치 크기 같은 �
 - `sw.js`는 서버 응답·개인정보를 저장하지 않는다. QR 정보는 `member_server.js`가 전부터 저장하던 것을 쓴다. 관리자·스캐너 화면은 인터넷이 필요하다.
 - iPhone은 Safari와 홈 화면 앱의 저장 정보가 따로라 홈 화면 앱에서 한 번 더 로그인해야 한다. Safari에서만 쓰면 7일 동안 쓰지 않을 때 저장 정보가 지워질 수 있다.
 - 저장 방식을 바꾸면 `sw.js`의 `cache_name` 끝 번호를 올린다.
+
+## 아이콘: Framework7 Icons (2026-12-26)
+- SF Symbols는 웹에 올릴 수 없어, 모양이 가장 비슷한 Framework7 Icons 5.0.5(MIT)를 쓴다. 사용 조건 문구는 `prototype/licenses/framework7_icons.txt`에 함께 둔다.
+- 필요한 모양만 인라인 SVG(`viewBox="0 0 56 56"`)로 넣고 색은 글자색을 따른다. 색 칸 안과 탭 바는 채운 모양(`_fill`)을 먼저 쓴다.
+- 카카오·Google 표시는 브랜드 로고라 바꾸지 않는다.
