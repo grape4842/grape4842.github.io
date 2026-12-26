@@ -362,6 +362,7 @@
 
 	/* options.actions: 알림창에 더할 버튼, options.inline: 알림창 대신 카드로(화면을 열 때 저절로 켠 카메라의 실패) */
 	function show_result(outcome, detail_text, options) {
+		hide_scan_welcome(); // 앞사람의 환영 화면이 다음 결과를 가리지 않게
 		var messages = {
 			ok: t("welcome_done"),
 			duplicate: t("welcome_duplicate"),
@@ -602,6 +603,16 @@
 		show_result({ status: "error", visitor: null }, from_queue ? t("sc_queue_failed", { message: message }) : message);
 	}
 
+	/* 화면 전체 환영. QR을 계속 들고 있던 분이 곧바로 「이미 출석」으로 바뀌면 헷갈리므로 1분 안의 같은 분은 결과 카드로만 알립니다. */
+	var last_welcome = { id: "", at: 0 };
+	function show_big_welcome(outcome, detail) {
+		if (!outcome.visitor || (outcome.status !== "ok" && outcome.status !== "duplicate")) return;
+		var is_same_person = last_welcome.id === outcome.visitor.id && Date.now() - last_welcome.at < 60000;
+		last_welcome = { id: outcome.visitor.id, at: Date.now() };
+		if (outcome.status === "duplicate" && is_same_person) return;
+		show_scan_welcome(outcome.visitor.name, outcome.visitor.attendance_count, outcome.status === "duplicate", detail);
+	}
+
 	function submit_check_in(token, event_id, place_id) {
 		if (!navigator.onLine) {
 			var count = enqueue_check_in(token, event_id, place_id);
@@ -628,6 +639,7 @@
 					detail = (detail ? detail + " " : "") + t("welcome_companions", { names: companions_done.join(", ") });
 				}
 				show_result(outcome, detail, { retry: function () { submit_check_in(token, event_id, place_id); } });
+				show_big_welcome(outcome, detail);
 				/* 환영 음성: 언어별 speechSynthesis (결과 소리 알림이 켜진 경우) */
 				if (sound_toggle.checked && outcome.visitor && (outcome.status === "ok" || outcome.status === "duplicate")) {
 					speak_welcome(outcome.visitor.name, outcome.visitor.attendance_count, outcome.status === "duplicate", companions_done);
