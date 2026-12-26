@@ -117,18 +117,19 @@ body .connect_way h2 {
 	padding: 0;
 	font-size: var(--text_title3);
 }
-body .social_buttons {
+/* 이름에 social 을 쓰지 않습니다. 광고·소셜 차단 목록(예: .social_row)이 로그인 버튼까지 숨깁니다. */
+body .login_choices {
 	display: grid;
 	justify-items: center;
 	gap: var(--button_gap);
 	margin-block-start: 1rem;
 }
 /* 버튼을 그리기 전에 너비가 정해져 있어야 Google 버튼 오른쪽이 잘리지 않습니다. */
-body .social_buttons .google_button_slot {
+body .login_choices .google_button_slot {
 	width: 100%;
 	max-width: 25rem;
 }
-body .social_row {
+body .login_choice_row {
 	margin-block-start: 1rem;
 }
 /* 카카오 디자인 가이드: 노란 바탕 #FEE500, 말풍선 #000000, 글자 #000000 85%, 모서리 12px. 어두운 모드에서도 바꾸지 않습니다. */
