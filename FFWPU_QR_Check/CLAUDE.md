@@ -2,6 +2,8 @@
 
 현재 화면은 `prototype/`(빌드 없는 HTML/CSS/JS), 서버는 `server/`(Cloudflare Worker + D1)이다. 설계는 `docs/architecture.md`(예전 React 앱 부분은 기록용), DB는 `backend/db/schema.sql`, 공통 로직은 `packages/shared-types`가 기준이다.
 
+**화면 작업(HTML·CSS·화면 JS·문구·아이콘)을 시작할 때마다 `.claude/skills/qr-check-apple-design/SKILL.md`를 먼저 읽고 따른다.** 애플 원본 기준과 사용자가 정한 예외가 있다. 같은 대화에서 이미 읽었으면 다시 읽지 않아도 되지만, 대화가 요약된 뒤에는 다시 읽는다.
+
 ## 반드시 지킬 것
 - **공통 로직 재사용**: 조사·대비·CSV·로고 처리·항목 정렬은 `@qr-attendance/shared-types`에서 가져온다. 앱 안에서 다시 구현하지 않는다. 빌드가 없어 가져올 수 없는 `prototype/`만 예외로, 이미 있는 `prototype/js/`의 함수를 쓰고 규칙을 `shared-types`와 같게 유지한다.
 - **명명**: 변수·함수·파일은 snake_case. React 컴포넌트 이름만 PascalCase(프레임워크 요구).
