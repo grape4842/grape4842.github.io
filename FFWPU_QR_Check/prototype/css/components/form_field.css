@@ -66,9 +66,15 @@ input[type="checkbox"]:disabled {
 	min-width: 0;
 }
 
-/* 고정 자리수 입력: 내용 크기에 맞춤 (생년월일·날짜·전화) */
-.field input[type="date"] { width: 12.5rem; max-width: 100%; }
-.field input[type="tel"] { width: 14rem; max-width: 100%; }
+/* 넓은 화면: 칸 길이를 적을 내용에 맞춥니다. 검색 칸·여러 줄 칸·여러 칸이 나란한 묶음(.filter_grid)은 그대로 채웁니다. */
+@media (min-width: 768px) {
+	html body :is(main, dialog) .field:not(.filter_grid > *) > :is(select, input:not([type="search"], [type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"])) {
+		max-width: var(--field_width);
+	}
+	html body :is(main, dialog) .field:not(.filter_grid > *) > input:is([type="date"], [type="time"], [type="tel"], [type="number"]) {
+		max-width: var(--field_width_short);
+	}
+}
 
 /* 입력 칸: 카드 위에서도 경계가 보이게 페이지 배경색 + 옅은 테두리,
    포커스 때만 브랜드 컬러로 또렷해집니다. */

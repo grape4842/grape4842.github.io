@@ -23,6 +23,7 @@ import {
   read_json_body,
   sha256_hex,
 } from "../security";
+import { handle_care, load_care_records } from "./care";
 import { ApiError, type ChangeRequestRow, type Env, type VisitorRow } from "../types";
 
 /** 없는 장소로 저장하려 하면 알아볼 수 있는 오류를 냅니다. */
@@ -54,7 +55,7 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
   if (request.method === "GET" && path === "/api/admin/bootstrap") {
     const admin = await require_admin(request, env, ["owner", "manager"]);
     const org = await require_org(env.DB);
-    const [visitors, devices, events, logs, consents, audit_logs, schedules, places, scanner_devices] = await Promise.all([
+    const [visitors, devices, events, logs, consents, audit_logs, schedules, places, scanner_devices, care] = await Promise.all([
       env.DB.prepare("SELECT * FROM visitors WHERE org_id = ? ORDER BY created_at DESC").bind(org.id).all<VisitorRow>(),
       env.DB.prepare("SELECT id, visitor_id, device_id, platform, device_model, device_name, os_version, app_version, last_seen_at, push_token, bound_at, revoked_at FROM visitor_devices WHERE org_id = ? ORDER BY bound_at DESC")
         .bind(org.id)
@@ -72,6 +73,7 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
       env.DB.prepare("SELECT id, org_id, name, paired_by, paired_at, last_seen_at, revoked_at FROM scanner_devices WHERE org_id = ? ORDER BY paired_at DESC")
         .bind(org.id)
         .all(),
+      load_care_records(env.DB, org.id),
     ]);
 
     return Response.json({
@@ -114,6 +116,7 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
         allow_any_time: Boolean(p.allow_any_time),
       })),
       scanner_devices: scanner_devices.results,
+      ...care,
     });
   }
 
@@ -152,12 +155,13 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
       body.duplicate_scan_minutes !== undefined
         ? Math.max(0, Math.min(1440, Math.floor(Number(body.duplicate_scan_minutes) || 30)))
         : org.duplicate_scan_minutes;
+    const phone_masking = ["full", "partial", "none"].includes(String(body.phone_masking)) ? String(body.phone_masking) : org.phone_masking;
 
     await env.DB.prepare(
       `UPDATE organizations
        SET name = ?, logo_url = ?, theme_hex = ?, accessible_bg_hex = ?, accessible_fg_hex = ?, app_icon_preset = ?,
            welcome_template_json = ?, field_schemas_json = ?, terminology_json = ?, theme_palette_json = ?, stamp_designs_json = ?,
-           max_passes_per_device = ?, duplicate_scan_minutes = ?, updated_at = ?
+           max_passes_per_device = ?, duplicate_scan_minutes = ?, phone_masking = ?, updated_at = ?
        WHERE id = ?`,
     )
       .bind(
@@ -174,6 +178,7 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
         stamp_designs_json,
         max_passes_per_device,
         duplicate_scan_minutes,
+        phone_masking,
         now,
         org.id,
       )
@@ -194,6 +199,7 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
       ["도장 디자인", org.stamp_designs_json, stamp_designs_json],
       ["기기당 패스 수", org.max_passes_per_device, max_passes_per_device],
       ["중복 스캔 간격", org.duplicate_scan_minutes, duplicate_scan_minutes],
+      ["전화번호 표시", org.phone_masking, phone_masking],
     ];
     const changed = before_after.filter(([, before, after]) => String(before ?? "") !== String(after ?? "")).map(([label]) => label);
     if (changed.length) {
@@ -388,7 +394,7 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
   }
 
   // 방문자 정보 수정
-  const visitor_match = /^\/api\/admin\/visitors\/([a-zA-Z0-9-]+)(?:\/([a-z-]+))?$/.exec(path);
+  const visitor_match = /^\/api\/admin\/visitors\/([a-zA-Z0-9_-]+)(?:\/([a-z-]+))?$/.exec(path);
   if (visitor_match) {
     const admin = await require_admin(request, env, ["owner", "manager"]);
     const org = await require_org(env.DB);
@@ -789,5 +795,5 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
     return Response.json({ ok: true });
   }
 
-  return null;
+  return handle_care(request, env, path);
 }

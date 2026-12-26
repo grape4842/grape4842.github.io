@@ -2247,6 +2247,8 @@ function place_checkin_url(place_id) {
 /* 개인정보 가리기 수준(features.js의 masking 옵션과 같은 저장값):
    full=전부 가림, partial=일부만, none=그대로. 기본은 partial입니다. */
 function load_masking_level() {
+	/* 실제 계정: 교회 전체가 같은 설정을 쓰도록 서버 값을 따릅니다. */
+	if (typeof uses_server_data === "function" && uses_server_data()) return get_state().organization.phone_masking || "partial";
 	try {
 		var parsed = JSON.parse(localStorage.getItem("ffwpu_qr_check_features_v1") || "null");
 		if (parsed && ["full", "partial", "none"].indexOf(parsed.masking) !== -1) return parsed.masking;

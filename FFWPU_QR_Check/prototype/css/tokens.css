@@ -35,6 +35,8 @@
 	--ios_row_min: 3.25rem;       /* 52 · 목록 행, 입력 칸 */
 	--ios_row_tall: 4.25rem;      /* 68 · 설명이 있는 목록 행 */
 	--ios_button_medium: 2.125rem; /* 34 · 목록·표 안의 중간 버튼(누르는 영역은 44) */
+	--field_width: 28rem;         /* 넓은 화면에서 입력 칸 최대 길이 */
+	--field_width_short: 14rem;   /* 날짜·시각·전화번호·숫자 */
 	--ios_search_field: 3rem;     /* 48 · 검색 칸 */
 	--ios_alert_button: 3rem;     /* 48 · 알림창 버튼 */
 	--ios_menu_item: 2.5rem;      /* 40 · 메뉴 항목 */

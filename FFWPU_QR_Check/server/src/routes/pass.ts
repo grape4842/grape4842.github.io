@@ -167,7 +167,7 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
     }
     // 승인 대기 명단이 비정상적으로 많으면 새 본인 등록을 잠시 멈춥니다(관리자가 정리 후 다시 열림).
     const pending_row = await env.DB.prepare(
-      "SELECT COUNT(*) AS cnt FROM visitors WHERE org_id = ? AND approval_status = 'pending' AND deleted_at IS NULL",
+      "SELECT COUNT(*) AS cnt FROM visitors WHERE org_id = ? AND approval_status = 'pending' AND approval_reason IS NOT NULL AND deleted_at IS NULL", // 엑셀로 넣은 분은 세지 않습니다
     )
       .bind(org.id)
       .first<{ cnt: number }>();
