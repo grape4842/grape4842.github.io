@@ -340,10 +340,11 @@ function show_google_blocked_notice(container, blocked_text) {
 	container.appendChild(note);
 }
 
-/* 앱 테마(html data-theme)에 맞는 Google 버튼 색. 다크 모드에서는 검은 버튼을 씁니다.
-   Google 버튼 가이드가 허용하는 테마: outline(밝은 배경) · filled_black(어두운 배경). */
+/* 앱 테마(html data-theme)에 맞는 Google 버튼 색. 어두운 화면에서는 outline_dark를 씁니다.
+   Google 브랜드 지침의 Dark(바탕 #131314, 테두리 #8E918F)와 같은 버튼입니다. filled_black은 로고 뒤에 흰 상자가 생겨 쓰지 않습니다.
+   https://developers.google.com/identity/branding-guidelines */
 function google_button_theme() {
-	return document.documentElement.getAttribute("data-theme") === "dark" ? "filled_black" : "outline";
+	return document.documentElement.getAttribute("data-theme") === "dark" ? "outline_dark" : "outline";
 }
 
 function draw_google_button(container) {

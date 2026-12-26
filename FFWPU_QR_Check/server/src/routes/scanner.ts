@@ -15,6 +15,7 @@ import {
   mask_name,
   read_json_body,
 } from "../security";
+import { notify_member } from "../notices";
 import { avatar_images } from "../profile_icons";
 import { ApiError, type Env, type VisitorRow } from "../types";
 
@@ -149,6 +150,7 @@ export async function handle_scanner(request: Request, env: Env, path: string): 
       .bind(approved_by, now, now, visitor_id)
       .run();
     await write_audit(env.DB, org.id, actor_id, actor_name, "visitor.approve", mask_name(visitor_name(target)), visitor_id, "현장 승인");
+    await notify_member(request, env, org.id, visitor_id, "approved");
     return Response.json({ ok: true });
   }
 

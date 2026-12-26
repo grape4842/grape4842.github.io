@@ -193,6 +193,7 @@ var i18n = {
 		"settings_mode_system": "기기 설정 따르기",
 		"settings_mode_light": "밝게",
 		"settings_mode_dark": "어둡게",
+		"settings_notice": "알림",
 		"settings_access": "QR 보기·진동",
 		"settings_group_display": "화면",
 		"account_title": "내 정보·보안",
@@ -477,6 +478,7 @@ var i18n = {
 		"settings_mode_system": "Match device",
 		"settings_mode_light": "Light",
 		"settings_mode_dark": "Dark",
+		"settings_notice": "Notifications",
 		"settings_access": "QR display & vibration",
 		"settings_group_display": "Display",
 		"account_title": "Personal info & security",
@@ -761,6 +763,7 @@ var i18n = {
 		"settings_mode_system": "端末の設定に従う",
 		"settings_mode_light": "明るく",
 		"settings_mode_dark": "暗く",
+		"settings_notice": "通知",
 		"settings_access": "QR表示・振動",
 		"settings_group_display": "表示",
 		"account_title": "個人情報・セキュリティ",
@@ -1045,6 +1048,7 @@ var i18n = {
 		"settings_mode_system": "配合裝置設定",
 		"settings_mode_light": "淺色",
 		"settings_mode_dark": "深色",
+		"settings_notice": "通知",
 		"settings_access": "QR 顯示・震動",
 		"settings_group_display": "顯示",
 		"account_title": "個人資料與安全",
@@ -1329,6 +1333,7 @@ var i18n = {
 		"settings_mode_system": "配合设备设置",
 		"settings_mode_light": "浅色",
 		"settings_mode_dark": "深色",
+		"settings_notice": "通知",
 		"settings_access": "QR 显示・振动",
 		"settings_group_display": "显示",
 		"account_title": "个人信息与安全",
@@ -1613,6 +1618,7 @@ var i18n = {
 		"settings_mode_system": "Ayon sa device",
 		"settings_mode_light": "Maliwanag",
 		"settings_mode_dark": "Madilim",
+		"settings_notice": "Mga abiso",
 		"settings_access": "QR display at vibration",
 		"settings_group_display": "Display",
 		"account_title": "Personal info & security",
@@ -1836,9 +1842,20 @@ function apply_contrast(prefs) {
 	if (theme_default_hex) apply_theme_color(saved_theme_hex());
 }
 
+/* 기기가 어두운 모드이거나, 브라우저 야간 모드(Brave·Chrome·삼성 인터넷)가 밝은 색을 뒤집고 있으면 우리 어두운 화면을 씁니다.
+   뒤집힌 색에 맡기면 카카오 버튼이 갈색이 되는 등 색이 틀어집니다. 야간 모드에서는 밝은 바탕(Canvas)이 흰색이 아닙니다. */
+function system_is_dark() {
+	if (window.matchMedia("(prefers-color-scheme: dark)").matches) return true;
+	var probe = document.createElement("div");
+	probe.style.cssText = "display: none; background-color: canvas; color-scheme: light";
+	document.documentElement.appendChild(probe);
+	var is_dark = getComputedStyle(probe).backgroundColor !== "rgb(255, 255, 255)";
+	probe.remove();
+	return is_dark;
+}
 function apply_prefs(prefs) {
 	document.documentElement.lang = prefs.language;
-	var dark = prefs.theme === "dark" || (prefs.theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+	var dark = prefs.theme === "dark" || (prefs.theme === "system" && system_is_dark());
 	document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
 	apply_contrast(prefs);
 	document.documentElement.setAttribute("data-font-family", prefs.font_family);
@@ -2796,7 +2813,7 @@ function fit_hero_square() {
 	var media = window.matchMedia("(prefers-color-scheme: dark)");
 	var on_change = function () {
 		if (load_prefs().theme !== "system") return;
-		document.documentElement.setAttribute("data-theme", media.matches ? "dark" : "light");
+		document.documentElement.setAttribute("data-theme", system_is_dark() ? "dark" : "light");
 		apply_contrast(load_prefs());
 	};
 	if (media.addEventListener) media.addEventListener("change", on_change);

@@ -132,7 +132,8 @@ body .login_choices .google_button_slot {
 body .login_choice_row {
 	margin-block-start: 1rem;
 }
-/* 카카오 디자인 가이드: 노란 바탕 #FEE500, 말풍선 #000000, 글자 #000000 85%, 모서리 12px. 어두운 모드에서도 바꾸지 않습니다. */
+/* 카카오 디자인 가이드(developers.kakao.com/docs/ko/kakaologin/design-guide): 노란 바탕 #FEE500, 말풍선 #000000, 글자 #000000 85%,
+   모서리 12px, 글꼴은 기기 기본 서체, 문구는 「카카오 로그인」. 어두운 모드용 색은 따로 없어 그대로 둡니다. */
 html body .kakao_button {
 	display: inline-flex;
 	align-items: center;
@@ -145,6 +146,8 @@ html body .kakao_button {
 	border: 0;
 	border-radius: var(--apple_radius_control);
 	background: #fee500;
+	font-family: system-ui, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+	color-scheme: only light; /* 야간 모드에서도 노란색 그대로 */
 	color: rgba(0, 0, 0, 0.85);
 	font-size: var(--text_callout);
 	font-weight: 600;
@@ -152,6 +155,9 @@ html body .kakao_button {
 }
 html body .kakao_button[hidden] {
 	display: none;
+}
+html body .kakao_button span {
+	font-family: inherit;
 }
 html body .kakao_button svg {
 	flex: none;

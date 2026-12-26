@@ -1,3 +1,4 @@
+import { handle_notice_setting, notify_admins, notify_member } from "../notices";
 import { avatar_images, choosable_icons, save_avatar } from "../profile_icons";
 import {
   change_request_values,
@@ -263,6 +264,7 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
       visitor_id,
       "본인 등록 (승인 대기)",
     );
+    await notify_admins(request, env, org.id);
 
     return Response.json(
       {
@@ -321,6 +323,7 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
         expires_at,
       )
       .run();
+    await notify_admins(request, env, org.id);
     return Response.json({ status: "pending", request_secret, confirm_code, expires_at }, { status: 201 });
   }
 
@@ -658,6 +661,12 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
     return Response.json({ icons: await choosable_icons(env.DB, org.id, visitor.avatar_icon), icon: visitor.avatar_icon, color: visitor.avatar_color });
   }
 
+  /* 승인 알림을 이 기기에서 받을지 */
+  if (path === "/api/pass/me/notice") {
+    const { org, ctx } = await require_own_visitor(request, env);
+    return handle_notice_setting(request, env, org.id, "member", ctx.device_row_id);
+  }
+
   /* 본인 정보 수정 요청: 바로 바꾸지 않고 관리자 승인 대기로 둡니다. */
   if (path === "/api/pass/me/change-request") {
     const ctx = await require_visitor_device(request, env);
@@ -707,6 +716,7 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
         .bind(id, org.id, visitor.id, JSON.stringify(kept), now_iso)
         .run();
       await write_audit(env.DB, org.id, null, "식구 본인", "visitor.change_request", label, visitor.id, differing.join(", "));
+      await notify_admins(request, env, org.id);
       const created = await env.DB.prepare("SELECT * FROM visitor_change_requests WHERE id = ?").bind(id).first<ChangeRequestRow>();
       return Response.json({ request: serialize_change_request(created) }, { status: 201 });
     }
@@ -788,6 +798,7 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
       child.id,
       `보호자 승인 (${mask_name(visitor_name(guardian))})`,
     );
+    await notify_member(request, env, org.id, child.id, "approved");
 
     const updated = await env.DB.prepare("SELECT * FROM visitors WHERE id = ?").bind(child.id).first<VisitorRow>();
     return Response.json({ ok: true, visitor: updated ? serialize_visitor(updated, false) : null });

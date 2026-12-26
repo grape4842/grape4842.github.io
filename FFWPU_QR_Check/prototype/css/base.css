@@ -18,8 +18,9 @@ body {
 *::after {
 	line-height: inherit;
 }
+/* only: 브라우저 야간 모드가 색을 뒤집지 못하게 합니다. 야간 모드는 js/common.js system_is_dark가 알아보고 어두운 화면을 씁니다. */
 html[data-theme="light"] {
-	color-scheme: light;
+	color-scheme: only light;
 }
 
 html[data-theme="dark"] {

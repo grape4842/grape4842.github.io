@@ -25,6 +25,7 @@ import {
   sha256_hex,
 } from "../security";
 import { handle_backup } from "./backup";
+import { handle_notice_setting, notify_member } from "../notices";
 import { avatar_images, handle_profile_icons } from "../profile_icons";
 import { handle_care, load_care_records } from "./care";
 import { ApiError, type ChangeRequestRow, type Env, type VisitorRow } from "../types";
@@ -351,6 +352,13 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
     return Response.json({ ok: true });
   }
 
+  // 승인 대기 알림을 이 기기에서 받을지
+  if (path === "/api/admin/notice") {
+    const admin = await require_admin(request, env, ["owner", "manager"]);
+    const org = await require_org(env.DB);
+    return handle_notice_setting(request, env, org.id, "admin", admin.admin_id);
+  }
+
   const change_match = /^\/api\/admin\/change-requests\/([a-zA-Z0-9-]+)\/(approve|reject)$/.exec(path);
   if (request.method === "POST" && change_match) {
     const admin = await require_admin(request, env, ["owner", "manager"]);
@@ -384,6 +392,7 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
         ).bind(JSON.stringify(before), admin.admin_id, admin.display_name, now, row.id),
       ]);
       await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, "visitor.change_approve", label, visitor.id, Object.keys(changes).join(", "));
+      await notify_member(request, env, org.id, visitor.id, "changed");
     } else {
       const body = await read_json_body(request);
       const reason = clean_text(body.reason, 120) || null;
@@ -482,6 +491,7 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
         .bind(`admin:${admin.admin_id}`, now, now, visitor_id)
         .run();
       await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, "visitor.approve", mask_name(visitor_name(target)), visitor_id, "담당자 승인");
+      if (target.approval_status !== "approved") await notify_member(request, env, org.id, visitor_id, "approved");
       return Response.json({ ok: true });
     }
 
