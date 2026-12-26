@@ -11,6 +11,10 @@
 	} catch (error) { /* 저장을 막은 브라우저는 이 화면에서만 적용합니다 */ }
 	if (design ? design !== "one_ui" : !is_android) return;
 	document.documentElement.setAttribute("data-design", "one_ui");
+	/* 화면을 내리면 뒤로·계정 단추를 알약에 담습니다(One UI 8.5부터의 모양). */
+	function mark_scroll() { document.documentElement.toggleAttribute("data-scrolled", window.scrollY > 8); }
+	window.addEventListener("scroll", mark_scroll, { passive: true });
+	mark_scroll();
 	/* 아이콘 그림은 안드로이드에서만 받습니다. blocking: 다 받은 뒤 그려서 그림이 바뀌는 것이 보이지 않게 합니다. */
 	var icon_css = document.createElement("link");
 	icon_css.rel = "stylesheet";

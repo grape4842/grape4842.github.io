@@ -6,7 +6,9 @@
    지침: 사용자가 준 samsung-one-ui.md(원칙·여백 24·대비·움직임). 글자 크기는 그보다 최신인 부품 원본 값을 씁니다.
    치수 근거: Samsung One UI 부품 원본 값(sesl_*)과 developer.samsung.com/one-ui.
    - 큰 제목 34sp·높이 105, 목록 글자 17sp, 묶음 제목 13sp, 모서리 26, 버튼 모서리 18·글자 15sp
-   - 확인 창은 화면 아래에서, 탭은 글자만(공식 지침)
+   - 확인 창은 화면 아래에서(공식 지침)
+   - One UI 8.5·9 부품: One UI Design Kit 4.0(Figma 커뮤니티, 삼성 공식이 아닌 팬 제작). 아래 메뉴(그림+글자, 칸 76×46)·알약 버튼·
+     확인 창(모서리 28, 단추 사이 줄)·스위치 40×22·슬라이더 18/24·검색 칸 58·카드 28·맨 위에서는 단추에 바탕 없음
    - 최신 모양: 떠 있는 알약 아래 메뉴·둥근 뒤로 버튼(8.5), 더 작은 알약(9.0), 밝은 테두리와 옅은 그림자(9.5, 정식 발표 전 유출 화면)
    - 라디오·체크박스·슬라이더·입력 칸 높이: 삼성 인터넷 팀의 OneUI-Web(MIT, github.com/SamsungInternet/OneUI-Web, 2024-04) 값.
      그 파일의 아래 메뉴·확인 창·버튼은 위의 최신 값보다 옛것이라 쓰지 않습니다.
@@ -17,9 +19,10 @@ html[data-design="one_ui"] {
 	--apple_motion: cubic-bezier(0.22, 0.25, 0, 1); /* One UI 기본 곡선. 0.1~0.5초 안에서 씁니다 */
 	--glass_spring: var(--apple_motion);
 	--one_ui_float_shadow: 0 2px var(--space_2) light-dark(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.5)); /* 원본 elevation_md: 옅게 한 겹 */
-	--one_ui_button_radius: 1.125rem; /* 18 */
-	--one_ui_switch_width: 2.6875rem; /* 43 */
-	--one_ui_switch_height: 1.5rem;
+	--one_ui_button_radius: var(--ios_radius_pill); /* 원본 28: 높이 60의 알약 */
+	--one_ui_switch_width: 2.5rem; /* 40 */
+	--one_ui_switch_height: 1.375rem; /* 22 */
+	--apple_radius_card: 1.75rem; /* 28 */
 }
 
 /* 좌우 여백 24. 내 QR은 잘 찍히도록 크게 두려고 뺍니다. */
@@ -67,11 +70,11 @@ html[data-design="one_ui"] body .settings_item_value {
 	text-align: left;
 }
 
-/* 버튼: 알약 대신 모서리 18, 그림자와 유리 없음 */
+/* 버튼: 알약, 그림자와 유리 없음 */
 html[data-design="one_ui"] body :is(.primary_button, .secondary_button, .danger_button) {
 	border-radius: var(--one_ui_button_radius);
 	font-size: var(--text_subhead);
-	font-weight: 600;
+	font-weight: 700;
 }
 /* 떠 있는 부품: 뒤로 버튼, 머리말 버튼, 아래 메뉴 */
 html[data-design="one_ui"] body :is(.menu_nav, .settings_back, .app_switch_button) {
@@ -100,22 +103,34 @@ html[data-design="one_ui"][data-contrast="more"] body :is(.menu_nav, .settings_b
 	}
 }
 
-/* 아래 메뉴: 떠 있는 알약, 글자만. 고른 탭은 알약 바탕과 굵은 글자로 알립니다. */
+/* 맨 위에 있을 때는 단추에 바탕이 없고, 내리면 알약에 담깁니다(js/design.js가 data-scrolled를 붙입니다). */
+html[data-design="one_ui"]:not([data-scrolled], [data-contrast="more"]) body :is(.settings_back, .app_switch_button) {
+	background-color: transparent;
+	border-color: transparent;
+	box-shadow: none;
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+}
+
+/* 아래 메뉴: 떠 있는 알약. 칸 76×46, 그림 22 아래 글자 10. 고른 탭은 알약 바탕과 굵은 글자로 알립니다. */
 @media not all and (min-width: 744px) and (min-height: 600px) {
 	html[data-design="one_ui"] body .menu_nav {
 		bottom: calc(var(--space_4) + env(safe-area-inset-bottom));
 		grid-auto-columns: auto;
-		padding: 3px;
+		padding: var(--space_1);
 	}
 	html[data-design="one_ui"] body .menu_link {
-		min-height: var(--ios_touch_min);
-		/* 좁은 화면에서 글자를 크게 키워도 한 글자씩 쪼개지지 않게 화면 너비로 위를 막습니다. */
-		padding: var(--space_1) min(var(--space_4), 4vw);
-		font-size: min(var(--text_subhead), 5vw);
-		font-weight: 500;
+		/* 좁은 화면에서 글자를 크게 키워도 세 칸이 다 보이게 화면 너비로 위를 막습니다. */
+		min-width: min(4.75rem, 28vw); /* 76 */
+		max-width: 28vw;
+		min-height: var(--ios_segment); /* 46 */
+		padding: 0 min(var(--space_2), 2vw);
+		font-size: min(var(--text_tab), 4.5vw);
 	}
 	html[data-design="one_ui"] body .menu_link .ios_symbol {
-		display: none;
+		width: min(1.375rem, 10vw);
+		height: min(1.375rem, 10vw);
+		margin-block: 0;
 	}
 }
 html[data-design="one_ui"] body .menu_link[aria-current="page"] {
@@ -127,7 +142,7 @@ html[data-design="one_ui"] body .menu_link[aria-current="page"]::before {
 	box-shadow: none;
 }
 
-/* 스위치: 폭 43, 손잡이는 가는 테두리 */
+/* 스위치: 40×22, 손잡이 17 */
 html[data-design="one_ui"] body :is(.settings_switch_row, .field) input[type="checkbox"]:not(.scanner_consent input) {
 	--qr_switch_inline_size: var(--one_ui_switch_width);
 	--qr_switch_block_size: var(--one_ui_switch_height);
@@ -138,11 +153,13 @@ html[data-design="one_ui"] body :is(.settings_switch_row, .field) input[type="ch
 	min-block-size: var(--one_ui_switch_height);
 }
 html[data-design="one_ui"] body :is(.settings_switch_row, .field) input[type="checkbox"]:not(.scanner_consent input):checked {
-	--switch_x: 1.1875rem;
+	--switch_x: 1.125rem;
 }
 html[data-design="one_ui"] body :is(.settings_switch_row, .field) input[type="checkbox"]:not(.scanner_consent input)::after {
-	width: 1.25rem;
-	height: 1.25rem;
+	top: 2.5px;
+	left: 2.5px;
+	width: 1.0625rem;
+	height: 1.0625rem;
 	background-color: var(--apple_knob);
 	box-shadow: none;
 }
@@ -153,7 +170,7 @@ html[data-design="one_ui"] body :is(.settings_switch_row, .field) input[type="ch
 html[data-design="one_ui"] body dialog {
 	box-shadow: none; /* 배경을 어둡게 할 때는 그림자를 함께 쓰지 않습니다. */
 }
-/* 확인 창·시트: 아래에서 10 띄우고 모서리 26, 버튼은 바탕 없이 나란히 */
+/* 확인 창·시트: 아래에서 10 띄우고 모서리 28, 버튼은 바탕 없이 나란히, 사이에 짧은 줄 */
 @media (max-width: 599.98px) {
 	html[data-design="one_ui"] body dialog:is(dialog, #confirm_dialog, #account_confirm_dialog, #language_confirm, .idle_dialog) {
 		width: calc(100% - 1.25rem);
@@ -172,6 +189,25 @@ html[data-design="one_ui"] body dialog:is(#confirm_dialog, #account_confirm_dial
 	width: 100%;
 	background: transparent;
 	font-size: var(--text_body);
+	font-weight: 700;
+}
+html[data-design="one_ui"] body dialog:is(#confirm_dialog, #account_confirm_dialog, #language_confirm, .idle_dialog) :is(.inline_button_row, .button_row) {
+	position: relative;
+	inset: auto; /* 다른 화면의 떠 있는 버튼 바 위치(bottom)를 물려받지 않게 */
+	overflow: hidden; /* 위아래로 쌓이면 줄을 가립니다 */
+}
+html[data-design="one_ui"] body dialog:is(#confirm_dialog, #account_confirm_dialog, #language_confirm, .idle_dialog) :is(.inline_button_row, .button_row) > button + button::before {
+	content: "";
+	position: absolute;
+	inset-block: calc(50% - 0.5rem);
+	inset-inline-start: calc(var(--space_2) / -2); /* 단추 사이 가운데. 위아래로 쌓이면 묶는 칸 밖이라 잘립니다 */
+	width: 1px;
+	height: 1rem;
+	background: var(--apple_control_border);
+}
+html[data-design="one_ui"] body dialog:is(#confirm_dialog, #account_confirm_dialog, #language_confirm, .idle_dialog) :is(.inline_button_row, .button_row) > button {
+	position: relative;
+	overflow: visible;
 }
 html[data-design="one_ui"] body dialog:is(#confirm_dialog, #account_confirm_dialog, #language_confirm, .idle_dialog) :is(.inline_button_row, .button_row) > :is(.primary_button, .secondary_button) {
 	color: var(--apple_accent);
@@ -197,20 +233,33 @@ html[data-design="one_ui"] body :is(.choice_item, .scanner_consent) input[type="
 	border-radius: 5px;
 }
 
-/* 슬라이더: 손잡이 17, 강조색 */
+/* 슬라이더: 막대 18, 손잡이 24. 손잡이는 바탕색에 강조색 테두리 */
+html[data-design="one_ui"] body input[type="range"]::-webkit-slider-runnable-track {
+	height: 1.125rem;
+	border-radius: var(--ios_radius_pill);
+}
+html[data-design="one_ui"] body input[type="range"]::-moz-range-track,
+html[data-design="one_ui"] body input[type="range"]::-moz-range-progress {
+	height: 1.125rem;
+	border-radius: var(--ios_radius_pill);
+}
 html[data-design="one_ui"] body input[type="range"]::-webkit-slider-thumb {
-	width: 1.0625rem;
-	height: 1.0625rem;
-	margin-top: -0.40625rem;
+	box-sizing: border-box;
+	width: 1.5rem;
+	height: 1.5rem;
+	margin-top: -3px;
+	border: 3px solid var(--apple_mark);
 	border-radius: 50%;
-	background: var(--apple_mark);
+	background: var(--apple_bg_secondary);
 	box-shadow: none;
 }
 html[data-design="one_ui"] body input[type="range"]::-moz-range-thumb {
-	width: 1.0625rem;
-	height: 1.0625rem;
+	box-sizing: border-box;
+	width: 1.5rem;
+	height: 1.5rem;
+	border: 3px solid var(--apple_mark);
 	border-radius: 50%;
-	background: var(--apple_mark);
+	background: var(--apple_bg_secondary);
 	box-shadow: none;
 }
 
@@ -219,13 +268,24 @@ html[data-design="one_ui"] body input[type="range"]:enabled:active::-webkit-slid
 	background: var(--apple_mark);
 	border-color: transparent;
 	box-shadow: 0 0 0 6px var(--apple_tint_bg);
-	transform: scale(1.3);
+	transform: scale(1.15);
 }
 html[data-design="one_ui"] body input[type="range"]:enabled:active::-moz-range-thumb {
 	background: var(--apple_mark);
 	border-color: transparent;
 	box-shadow: 0 0 0 6px var(--apple_tint_bg);
-	transform: scale(1.3);
+	transform: scale(1.15);
+}
+
+/* 검색 칸: 높이 58의 알약 */
+html[data-design="one_ui"] body :is(main, dialog) input[type="search"] {
+	min-height: 3.625rem;
+	border-radius: var(--ios_radius_pill);
+}
+
+/* 결과 알림(토스트): 알약 */
+html[data-design="one_ui"] body main .status_line:not(:empty) {
+	border-radius: var(--apple_radius_card);
 }
 
 /* 입력 칸: 높이 48, 좌우 24 */
