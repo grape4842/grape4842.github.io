@@ -2,7 +2,7 @@
 /* ==========================================================================
    One UI 모양 (one_ui)
    대상: html[data-design="one_ui"] 일 때만. 다른 부품 파일의 애플 모양 위에 덧입힙니다.
-   켜는 곳: js/include.js apply_design (안드로이드로 접속했을 때. 확인용 주소 ?design=one_ui)
+   켜는 곳: js/design.js (안드로이드로 접속했을 때. 확인용 주소 ?design=one_ui)
    지침: 사용자가 준 samsung-one-ui.md(원칙·여백 24·대비·움직임). 글자 크기는 그보다 최신인 부품 원본 값을 씁니다.
    치수 근거: Samsung One UI 부품 원본 값(sesl_*)과 developer.samsung.com/one-ui.
    - 큰 제목 34sp·높이 105, 목록 글자 17sp, 묶음 제목 13sp, 모서리 26, 버튼 모서리 18·글자 15sp
