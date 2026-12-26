@@ -35,7 +35,7 @@ var header_html = `
 		<a class="skip_link" href="#main" data-i18n="skip">본문으로 건너뛰기</a>
 		<header class="app_header">
 			<div class="content_width header_inner">
-				<p class="org_name"><img class="org_logo" src="img/logo_church.png" alt="" width="48" height="48"><span data-org-name="short">천원궁 천승대교회</span><span class="app_label" data-app-label hidden></span></p>
+				<a class="org_name" href="index.html" data-home-link><img class="org_logo" src="img/logo_church.png" alt="" width="48" height="48"><span data-org-name="short">천원궁 천승대교회</span><span class="app_label" data-app-label hidden></span><span class="visually_hidden" data-i18n="home_link">홈으로</span></a>
 			</div>
 			<nav class="content_width menu_nav" data-nav-slot aria-label="주 메뉴" data-i18n-aria="menu_label"></nav>
 		</header>
@@ -133,6 +133,20 @@ function bind_app_switch(root) {
 	document.addEventListener("click", function (event) {
 		if (!menu.hidden && !root.contains(event.target)) set_open(false, false);
 	});
+}
+
+// 헤더 제목을 누르면 홈으로 갑니다 ----------------------------------------------
+// 로그인하지 않았으면 소개 화면, 로그인했으면 내 QR. 관리자·스캐너 앱에서는 그 앱의 첫 화면입니다.
+function home_page(app_role) {
+	var session = admin_session_get();
+	if (app_role === "admin" || app_role === "scanner") return session ? app_role + ".html" : "index.html";
+	return session || has_member_login() ? "visitor.html" : "index.html";
+}
+function bind_home_link(link, app_role) {
+	function update() { link.href = home_page(app_role); }
+	update();
+	/* 화면을 연 채로 로그인 상태가 바뀔 수 있어 누르기 직전에도 다시 정합니다. */
+	["pointerdown", "focus", "click"].forEach(function (name) { link.addEventListener(name, update); });
 }
 
 // 내 계정 메뉴 ----------------------------------------------------------------
@@ -409,6 +423,8 @@ function load_demo_tour() {
 		header_inner.insertAdjacentHTML("beforeend", '<div class="header_actions">' + app_switch_html(app_role)
 			+ (is_app_role(app_role) ? account_menu_html() : "") + "</div>");
 	}
+	var home_link = document.querySelector("[data-home-link]");
+	if (home_link) bind_home_link(home_link, app_role);
 	var app_switch = document.querySelector("[data-app-switch]");
 	if (app_switch) bind_app_switch(app_switch);
 	var account_menu = document.querySelector("[data-account-menu]");
