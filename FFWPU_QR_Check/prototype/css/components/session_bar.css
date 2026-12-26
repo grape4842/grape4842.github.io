@@ -127,7 +127,7 @@ body .login_choices {
 /* 버튼을 그리기 전에 너비가 정해져 있어야 Google 버튼 오른쪽이 잘리지 않습니다. */
 body .login_choices .google_button_slot {
 	width: 100%;
-	max-width: 25rem;
+	max-width: 400px;
 }
 body .login_choice_row {
 	margin-block-start: 1rem;
@@ -139,9 +139,9 @@ html body .kakao_button {
 	justify-content: center;
 	gap: var(--space_2);
 	width: 100%;
-	max-width: 25rem;
-	min-height: var(--qr_button_height);
-	padding: var(--space_3) var(--space_4);
+	max-width: 400px; /* Google 버튼 최대 너비(px 고정)와 같게 */
+	min-height: var(--ios_touch_min);
+	padding: var(--space_2) var(--space_4);
 	border: 0;
 	border-radius: var(--apple_radius_control);
 	background: #fee500;

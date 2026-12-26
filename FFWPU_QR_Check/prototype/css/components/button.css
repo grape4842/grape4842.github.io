@@ -51,6 +51,8 @@
 }
 
 .google_button_slot {
+	display: grid;
+	align-items: center;
 	min-height: var(--ios_touch_min);
 }
 
@@ -70,6 +72,7 @@ body .button_row.flat_button_row {
    브라우저가 iframe 뒤를 불투명한 흰색으로 칠합니다. iframe 쪽 색 체계를 밝게 고정하면 뒤가 투명해집니다.
    (CSS Color Adjustment: 'color-scheme' 과 iframe 배경) */
 .google_button_slot iframe {
+	max-width: none; /* 공통 CSS의 100% 제한에 걸리면 버튼 오른쪽 끝이 20px 잘립니다. */
 	color-scheme: light;
 	background: transparent;
 }

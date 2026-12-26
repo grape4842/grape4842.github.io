@@ -320,7 +320,8 @@ function load_google_identity(callback, on_fail) {
 	}
 	var script = document.createElement("script");
 	script.id = "google_identity_script";
-	script.src = "https://accounts.google.com/gsi/client";
+	/* hl: 버튼 글자 언어. 없으면 영어 화면에서도 접속한 나라의 언어로 나옵니다. */
+	script.src = "https://accounts.google.com/gsi/client?hl=" + encodeURIComponent(document.documentElement.lang || "ko");
 	script.async = true;
 	script.addEventListener("load", succeed);
 	script.addEventListener("error", fail);
@@ -348,11 +349,13 @@ function draw_google_button(container) {
 	window.google.accounts.id.renderButton(container, {
 		theme: google_button_theme(),
 		size: "large",
-		shape: "pill",
+		/* 카카오 버튼과 나란히 놓이므로 모서리·글자 자리·너비를 맞춥니다. */
+		shape: "rectangular",
+		logo_alignment: "center",
 		text: "signin_with",
 		locale: document.documentElement.lang || "ko",
-		// Google 버튼 iframe은 안쪽 여백 10px씩을 더 그리므로 그만큼 빼야 오른쪽이 잘리지 않습니다.
-		width: Math.min(400, Math.max(200, (container.clientWidth || 320) - 20))
+		// iframe은 양옆으로 10px씩 더 크지만 바깥 여백 -10px로 상쇄되어, 보이는 버튼은 이 너비와 같습니다. 400은 Google이 정한 최대값입니다.
+		width: Math.min(400, Math.max(200, container.clientWidth || 320))
 	});
 }
 
@@ -624,6 +627,8 @@ function has_member_login() {
 		location.replace("index.html");
 	}
 	check();
+	/* 관리자로 로그인했지만 이 기기에 내 패스가 없는 탭: 예시 QR·달력 대신 안내 카드만 보입니다(css/components/pass_card.css). */
+	if (!has_member_login() && admin_session_is_server()) document.documentElement.setAttribute("data-no-pass", "");
 	window.addEventListener("pageshow", function (event) { if (event.persisted) check(); });
 })();
 

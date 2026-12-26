@@ -143,7 +143,7 @@ var member_i18n = {
 	"ko": {
 		"mb_sample_title": "예시 화면입니다", "mb_sample_body": "예시 QR을 찍으면 내 이름이 아니라 「테스터」로 기록됩니다. 처음 오셨으면 등록하고, 전에 등록하셨으면 로그인해 주세요.",
 		"mb_register": "처음 등록하기", "mb_find": "로그인",
-		"mb_admin_open": "내 패스 열기",
+		"rg_name_ph": "예: 김민준", "mb_digits_ph": "예: 5678", "mb_admin_title": "아직 내 패스를 열지 않았습니다", "mb_admin_open": "내 패스 열기",
 		"mb_admin_body": "관리자 계정은 식구로도 등록되어 있습니다. 「내 패스 열기」를 누르면 이 기기에서 내 QR을 씁니다. 여럿이 쓰는 기기에서는 누르지 마세요.",
 		"mb_admin_same_name": "이름이 같은 식구가 이미 있어 자동으로 연결하지 않았습니다. 본인이라면 「로그인」으로 패스를 열어 주세요. 관리자 계정에 자동으로 연결됩니다.",
 		"mb_admin_deleted": "관리자 계정에 연결된 식구 정보가 삭제되어 있습니다. 휴지통에서 복구해 주세요.",
@@ -200,7 +200,7 @@ var member_i18n = {
 	"en": {
 		"mb_sample_title": "This is a sample", "mb_sample_body": "Scanning the sample QR records a tester (테스터), not you. Register if you are new, or log in if you have registered before.",
 		"mb_register": "Register", "mb_find": "Log in",
-		"mb_admin_open": "Open my pass",
+		"rg_name_ph": "e.g. Maria Santos", "mb_digits_ph": "e.g. 5678", "mb_admin_title": "Your pass is not open yet", "mb_admin_open": "Open my pass",
 		"mb_admin_body": "Your admin account is also registered as a member. Tap \"Open my pass\" to use your QR on this device. Do not do this on a shared device.",
 		"mb_admin_same_name": "A member with the same name already exists, so nothing was linked automatically. If that is you, open your pass with \"Log in\" and it will be linked to your admin account.",
 		"mb_admin_deleted": "The member record linked to your admin account has been deleted. Please restore it from the trash.",
@@ -257,7 +257,7 @@ var member_i18n = {
 	"ja": {
 		"mb_sample_title": "見本の画面です", "mb_sample_body": "見本のQRを読み取ると、ご本人ではなく「테스터」（テスト用）として記録されます。初めての方は登録し、登録済みの方はログインしてください。",
 		"mb_register": "初めての登録", "mb_find": "ログイン",
-		"mb_admin_open": "自分のパスを開く",
+		"rg_name_ph": "例：山田 花子", "mb_digits_ph": "例：5678", "mb_admin_title": "まだ自分のパスを開いていません", "mb_admin_open": "自分のパスを開く",
 		"mb_admin_body": "管理者アカウントは食口としても登録されています。「自分のパスを開く」を押すと、この端末で自分のQRを使えます。共用の端末では押さないでください。",
 		"mb_admin_same_name": "同じ名前の食口がすでにいるため、自動では連携しませんでした。ご本人の場合は「ログイン」でパスを開いてください。管理者アカウントに自動で連携されます。",
 		"mb_admin_deleted": "管理者アカウントに連携された食口情報が削除されています。ゴミ箱から復元してください。",
@@ -314,7 +314,7 @@ var member_i18n = {
 	"zh-TW": {
 		"mb_sample_title": "這是範例畫面", "mb_sample_body": "掃描範例 QR 會記錄為「테스터」（測試用），而不是您本人。首次使用請登錄資料，已登錄者請登入。",
 		"mb_register": "首次登錄", "mb_find": "登入",
-		"mb_admin_open": "開啟我的通行證",
+		"rg_name_ph": "例：王小明", "mb_digits_ph": "例：5678", "mb_admin_title": "尚未開啟我的通行證", "mb_admin_open": "開啟我的通行證",
 		"mb_admin_body": "管理員帳號也已登錄為食口。按「開啟我的通行證」即可在此裝置使用您的 QR。請勿在共用裝置上操作。",
 		"mb_admin_same_name": "已有同名的食口，因此未自動連結。如果是您本人，請用「登入」開啟通行證，之後會自動連結到管理員帳號。",
 		"mb_admin_deleted": "與管理員帳號連結的食口資料已被刪除，請從垃圾桶復原。",
@@ -371,7 +371,7 @@ var member_i18n = {
 	"zh-CN": {
 		"mb_sample_title": "这是示例画面", "mb_sample_body": "扫描示例 QR 会记录为“테스터”（测试用），而不是您本人。首次使用请登记，已登记者请登录。",
 		"mb_register": "首次登记", "mb_find": "登录",
-		"mb_admin_open": "打开我的通行证",
+		"rg_name_ph": "例：王小明", "mb_digits_ph": "例：5678", "mb_admin_title": "尚未打开我的通行证", "mb_admin_open": "打开我的通行证",
 		"mb_admin_body": "管理员账号也已登记为食口。点按“打开我的通行证”即可在此设备上使用您的 QR。请勿在共用设备上操作。",
 		"mb_admin_same_name": "已有同名的食口，因此未自动关联。如果是您本人，请用“登录”打开通行证，之后会自动关联到管理员账号。",
 		"mb_admin_deleted": "与管理员账号关联的食口信息已被删除，请从回收站恢复。",
@@ -428,7 +428,7 @@ var member_i18n = {
 	"fil": {
 		"mb_sample_title": "Halimbawa lang ito", "mb_sample_body": "Kapag ini-scan ang halimbawang QR, 테스터 (pang-test) ang maitatala, hindi ikaw. Magrehistro kung bago ka, o mag-login kung nakarehistro ka na.",
 		"mb_register": "Magrehistro", "mb_find": "Mag-login",
-		"mb_admin_open": "Buksan ang pass ko",
+		"rg_name_ph": "hal. Maria Santos", "mb_digits_ph": "hal. 5678", "mb_admin_title": "Hindi pa bukas ang pass mo", "mb_admin_open": "Buksan ang pass ko",
 		"mb_admin_body": "Nakarehistro rin bilang miyembro ang admin account mo. Pindutin ang \"Buksan ang pass ko\" para gamitin ang QR mo sa device na ito. Huwag itong gawin sa device na ginagamit ng marami.",
 		"mb_admin_same_name": "May miyembrong kapareho ng pangalan mo kaya hindi ito awtomatikong ikinonekta. Kung ikaw iyon, buksan ang pass gamit ang \"Mag-login\" at kusa itong ikokonekta sa admin account mo.",
 		"mb_admin_deleted": "Nabura ang impormasyon ng miyembro na nakakonekta sa admin account mo. Ibalik ito mula sa basurahan.",
@@ -515,6 +515,7 @@ function render_member_notice(problem) {
 	if (kind === "sample") {
 		/* 관리자로 로그인한 탭: 관리자는 식구로도 등록되어 있어 바로 내 패스를 열 수 있습니다. */
 		if (admin_session_is_server()) {
+			title.textContent = t("mb_admin_title");
 			body.textContent = t("mb_admin_body");
 			var open_button = document.createElement("button");
 			open_button.type = "button";
@@ -544,7 +545,9 @@ function render_member_notice(problem) {
 		actions.appendChild(button);
 		box.appendChild(actions);
 	}
-	anchor.parentNode.insertBefore(box, anchor);
+	/* 패스가 없는 관리자 탭은 예시를 모두 숨기므로 제목 바로 아래에 둡니다. */
+	if (document.documentElement.hasAttribute("data-no-pass")) document.querySelector("main h1").after(box);
+	else anchor.parentNode.insertBefore(box, anchor);
 	var demo_panel = document.querySelector(".demo_panel");
 	if (demo_panel) demo_panel.hidden = Boolean(link) && kind !== "demo";
 }

@@ -4,6 +4,10 @@
    대상: .pass_card .pass_name .qr_canvas .stamp_mark #pass_qr #onboarding
    이 컴포넌트 모양은 이 파일에서만 고칩니다.
    ========================================================================== */
+/* 내 패스가 없는 관리자 탭: 예시 데이터를 숨기고 제목과 안내 카드만 남깁니다. */
+html[data-no-pass] body main > :not(h1, #member_notice, .status_line) {
+	display: none;
+}
 
 /* 방문자 패스 카드: 지갑 패스처럼 떠 있는 큰 둥근 카드 */
 .pass_card {
