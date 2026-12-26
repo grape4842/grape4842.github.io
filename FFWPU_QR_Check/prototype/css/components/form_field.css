@@ -302,13 +302,6 @@ body .search_input {
 	caret-color: var(--apple_accent);
 }
 
-/* 스위치 눌림: 손잡이가 살짝 넓어지는 iOS 동작 */
-body .field input[type="checkbox"]:active::after {
-	width: 2rem;
-}
-body .field input[type="checkbox"]:checked:active::after {
-	transform: translateX(0.9375rem);
-}
 body .field {
 	margin: 0 0 1rem;
 }
@@ -410,7 +403,7 @@ html body main .field select {
 
 /* ===== iOS 26·27 컨트롤 모양 (2026-12-21) =====
    실제 기기와 다르던 점을 맞춥니다.
-   1) 스위치: 트랙 64×28(--qr_switch_inline_size·--qr_switch_block_size), 손잡이는 원이 아니라 가로 캡슐(38×24). 누르는 영역은 행 전체(56px 이상).
+   1) 스위치: 트랙 64×28(--qr_switch_inline_size·--qr_switch_block_size), 손잡이는 원이 아니라 가로 캡슐(38×24). 움직임은 glass_control.css. 누르는 영역은 행 전체(56px 이상).
    2) 뒤로 버튼: 글자 없이 셰브런만 든 44pt 유리 원형 버튼. 이전 화면 이름은 화면 읽기 프로그램용 이름으로 남깁니다.
    3) 입력 칸·선택 상자·여러 줄 칸: iOS 27 UI Kit Text Field와 같은 모서리 26px, 글자 17px Medium(500).
    4) 세그먼트 컨트롤: 선택 조각도 캡슐. */
@@ -426,13 +419,6 @@ html body .field input[type="checkbox"]:not(.scanner_consent input)::after {
 	width: 2.375rem;
 	height: 1.5rem;
 	border-radius: var(--ios_radius_pill);
-}
-html body .field input[type="checkbox"]:not(.scanner_consent input):checked::after,
-html body .field input[type="checkbox"]:not(.scanner_consent input):checked:active::after {
-	transform: translateX(1.375rem);
-}
-html body .field input[type="checkbox"]:not(.scanner_consent input):active::after {
-	width: 2.375rem;
 }
 
 html body :is(main, dialog) .field :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="hidden"]):not([type="search"]), select, textarea) {

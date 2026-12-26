@@ -1,0 +1,70 @@
+/* ==========================================================================
+   유리 손잡이 — 만지는 동안만 리퀴드 글래스로 변하는 스위치·슬라이더
+   대상: .settings_switch_row / .field 안의 스위치(동의 체크박스 제외), input[type="range"]
+   근거: WWDC25 「Build a SwiftUI app with the new design」 — 토글·세그먼트·슬라이더는 만지는 동안 유리로 바뀝니다.
+   방법: 평소에는 흰 캡슐(원본 38×24). 누르거나 끄는 동안 커지면서 투명해지고, 스프링으로 미끄러진 뒤 흰 캡슐로 돌아옵니다.
+   - 손잡이 뒤에는 트랙 색 하나뿐이라 SVG 굴절(backdrop-filter: url())을 쓰지 않습니다(Safari 정식 지원 미확인).
+     가장자리 반사광·안쪽 그늘로 휘어 보이게 해서 모든 브라우저가 같은 모습입니다.
+   - .switch_glass(바뀐 직후 잠깐)·.switch_drag(끄는 중)·--switch_x(끄는 위치)는 js/common.js가 붙입니다.
+   - 동작 줄이기: 움직임 없이 바로 바뀝니다. 투명도 줄이기·고대비: 투명해지지 않고 커지기만 합니다.
+   ========================================================================== */
+@supports (transition-timing-function: linear(0, 1)) {
+	:root {
+		--glass_spring: linear(0, 0.117, 0.356, 0.602, 0.802, 0.937, 1.015, 1.048, 1.054, 1.046, 1.032, 1.019, 1.009, 1.002, 0.999, 0.997, 0.997, 0.998, 0.998, 0.999, 1);
+	}
+}
+html body :is(.settings_switch_row, .field) input[type="checkbox"]:not(.scanner_consent input) {
+	touch-action: pan-y; /* 가로로 끄는 것은 스위치가, 세로 스크롤은 화면이 받습니다 */
+}
+html body :is(.settings_switch_row, .field) input[type="checkbox"]:not(.scanner_consent input)::after {
+	transform: translateX(var(--switch_x, 0px)) scale(var(--switch_grow, 1));
+}
+html body :is(.settings_switch_row, .field) input[type="checkbox"]:not(.scanner_consent input):checked {
+	--switch_x: 1.375rem;
+}
+html body :is(.settings_switch_row, .field) input[type="checkbox"]:not(.scanner_consent input).switch_drag {
+	background: light-dark(#E9E9EA, #39393D);
+}
+html body :is(.settings_switch_row, .field) input[type="checkbox"]:not(.scanner_consent input).switch_drag[data-drag_on] {
+	background: var(--apple_mark);
+}
+@media (prefers-reduced-motion: no-preference) {
+	html body :is(.settings_switch_row, .field) input[type="checkbox"]:not(.scanner_consent input)::after {
+		transition: transform 0.55s var(--glass_spring), background-color 0.3s ease 0.1s, box-shadow 0.3s ease 0.1s;
+	}
+	html body :is(.settings_switch_row, .field) input[type="checkbox"]:not(.scanner_consent input):is(.switch_glass, .switch_drag, :enabled:active, label:active > :enabled) {
+		--switch_grow: 1.42;
+	}
+	html body :is(.settings_switch_row, .field) input[type="checkbox"]:not(.scanner_consent input):is(.switch_glass, .switch_drag, :enabled:active, label:active > :enabled)::after {
+		transition: transform 0.45s var(--glass_spring), background-color 0.12s ease, box-shadow 0.12s ease;
+	}
+	html body :is(.settings_switch_row, .field) input[type="checkbox"]:not(.scanner_consent input).switch_drag::after {
+		transition: transform 0.08s linear, background-color 0.12s ease, box-shadow 0.12s ease;
+	}
+	html body input[type="range"]::-webkit-slider-thumb {
+		transition: transform 0.45s var(--glass_spring), background-color 0.2s ease, box-shadow 0.2s ease;
+	}
+	html body input[type="range"]::-moz-range-thumb {
+		transition: transform 0.45s var(--glass_spring), background-color 0.2s ease, box-shadow 0.2s ease;
+	}
+	html body input[type="range"]:enabled:active::-webkit-slider-thumb {
+		transform: scale(1.42);
+	}
+	html body input[type="range"]:enabled:active::-moz-range-thumb {
+		transform: scale(1.42);
+	}
+}
+@media (prefers-reduced-motion: no-preference) and (not (prefers-reduced-transparency: reduce)) and (not (prefers-contrast: more)) and (not (forced-colors: active)) {
+	html body :is(.settings_switch_row, .field) input[type="checkbox"]:not(.scanner_consent input):is(.switch_glass, .switch_drag, :enabled:active, label:active > :enabled)::after {
+		background-color: var(--glass_knob_fill);
+		box-shadow: var(--glass_knob_edge);
+	}
+	html body input[type="range"]:enabled:active::-webkit-slider-thumb {
+		background-color: var(--glass_knob_fill);
+		box-shadow: var(--glass_knob_edge);
+	}
+	html body input[type="range"]:enabled:active::-moz-range-thumb {
+		background-color: var(--glass_knob_fill);
+		box-shadow: var(--glass_knob_edge);
+	}
+}
