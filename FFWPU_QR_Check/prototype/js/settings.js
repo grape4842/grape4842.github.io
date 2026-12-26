@@ -61,9 +61,14 @@
 		var found = theme_palette_list().filter(function (item) { return item.hex === shown; })[0];
 		return found ? theme_palette_label(found) : shown;
 	}
-	document.querySelectorAll("[data-settings-value]").forEach(function (node) {
-		node.textContent = current_value(node.getAttribute("data-settings-value"));
-	});
+	function render_current_values() {
+		document.querySelectorAll("[data-settings-value]").forEach(function (node) {
+			node.textContent = current_value(node.getAttribute("data-settings-value"));
+		});
+	}
+	render_current_values();
+	/* 다른 기기나 관리자가 고친 내 이름이 서버에서 오면 계정 카드도 바로 바꿉니다. */
+	document.addEventListener("member_updated", render_current_values);
 
 	/* 글꼴 화면: 목록을 font_family_catalog에서 묶음별로 만듭니다(설정 항목은 iOS 그룹 목록 모양). */
 	function render_font_family_options() {
