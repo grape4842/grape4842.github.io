@@ -15,6 +15,16 @@
 // 주의: data-i18n, data-page, data-org-name 속성은 지우지 마세요.
 //       data-page 는 현재 페이지 표시(aria-current)에 쓰입니다.
 
+// 화면 모양 고르기: 견본을 확인하는 동안에는 주소에 ?design=one_ui 를 붙인 창에서만 One UI로 보입니다(?design=apple 이면 되돌림).
+(function apply_design() {
+	var design = new URLSearchParams(window.location.search).get("design");
+	try {
+		if (design) sessionStorage.setItem("ffwpu_design_preview", design);
+		design = sessionStorage.getItem("ffwpu_design_preview");
+	} catch (error) { /* 저장을 막은 브라우저는 이 화면에서만 적용합니다 */ }
+	if (design === "one_ui") document.documentElement.setAttribute("data-design", "one_ui");
+})();
+
 // 틀(iframe) 막기 ------------------------------------------------------------
 // 다른 사이트가 이 화면을 투명한 틀 안에 겹쳐 놓고 누르게 하는 속임수(클릭재킹)를 막습니다.
 // GitHub Pages는 X-Frame-Options·frame-ancestors 같은 응답 헤더를 바꿀 수 없어 스크립트로 막습니다.
