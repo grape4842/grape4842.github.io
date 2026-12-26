@@ -401,6 +401,9 @@
 				return '<label class="choice_item"><input type="checkbox" name="family_companion" value="' + esc_attr(item.id) + '"'
 					+ (item.is_companion ? " checked" : "") + "><span>" + esc_attr(item.name) + "</span></label>";
 			}).join("") : "<p>" + esc_attr(t("mb_family_none")) + "</p>";
+			node.querySelectorAll(".choice_item").forEach(function (row, index) {
+				row.insertBefore(make_avatar(avatar_person(family[index], get_state().avatar_images)), row.lastChild);
+			});
 			document.getElementById("family_save").hidden = !family.length;
 			document.getElementById("family_link").hidden = false;
 			document.getElementById("family_join_form").hidden = family.length > 0;

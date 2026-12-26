@@ -167,6 +167,8 @@ export interface VisitorRow {
   approved_at: string | null;
   deletion_requested_at: string | null;
   care_stage: string | null;
+  avatar_icon: string | null;
+  avatar_color: string | null;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;

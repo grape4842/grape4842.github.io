@@ -1,3 +1,4 @@
+import { avatar_images, choosable_icons, save_avatar } from "../profile_icons";
 import {
   change_request_values,
   create_visitor_device_binding,
@@ -28,6 +29,7 @@ import {
   mask_name,
   mask_phone,
   random_hex,
+  is_recently_verified,
   read_json_body,
   record_rate_failure,
   sha256_hex,
@@ -37,6 +39,7 @@ import { verify_google_id_token } from "../google";
 import { kakao_client_id, verify_kakao_code } from "../kakao";
 import { ApiError, SELF_EDITABLE_PROFILE_KEYS, type ChangeRequestRow, type Env, type PlaceRow, type ScheduleRow, type VisitorRow } from "../types";
 
+type FamilyRow = Pick<VisitorRow, "id" | "profile_data_json" | "family_relation" | "avatar_icon" | "avatar_color">;
 /** 보호자 확인(이름·번호 끝 4자리)의 시도 제한 */
 const LOOKUP_RATE_POLICY = { max_attempts: 5, window_ms: 300_000, lock_ms: 30_000 };
 const CLAIM_RATE_POLICY = { max_attempts: 10, window_ms: 600_000, lock_ms: 600_000 };
@@ -77,6 +80,23 @@ async function verify_social_id(env: Env, provider: SocialProvider, body: Record
   if (!client_id) throw new ApiError(404, "SOCIAL_LOGIN_OFF", `${SOCIAL_LABELS[provider]} 로그인을 쓰지 않는 교회입니다.`);
   if (provider === "google") return (await verify_google_id_token(String(body.credential ?? ""), client_id)).sub;
   return verify_kakao_code(env, clean_text(body.code, 1024), clean_text(body.redirect_uri, 300));
+}
+
+/** 식구님은 비밀번호가 없습니다. 연결한 Google·카카오가 있으면 그것으로만, 없으면 등록된 생년월일·전화번호로 확인합니다. */
+type ReauthWay = SocialProvider | "birth" | "phone";
+function reauth_ways(env: Env, visitor: VisitorRow): ReauthWay[] {
+  const social = (["google", "kakao"] as const).filter((provider) => visitor[SOCIAL_COLUMNS[provider]] && social_client_id(env, provider));
+  if (social.length) return social;
+  return [...(visitor.birth_date ? ["birth" as const] : []), ...(get_last_four_digits(visitor.contact_phone).length === 4 ? ["phone" as const] : [])];
+}
+
+/** 중요한 동작 앞의 본인 재확인. 확인할 정보가 하나도 없는 분은 지나갑니다(담당자가 등록만 해 둔 경우). */
+async function assert_recent_member(env: Env, device_row_id: string, visitor: VisitorRow): Promise<void> {
+  const device = await env.DB.prepare("SELECT COALESCE(verified_at, bound_at) AS verified_at FROM visitor_devices WHERE id = ?")
+    .bind(device_row_id)
+    .first<{ verified_at: string }>();
+  if (device && is_recently_verified(device.verified_at)) return;
+  if (reauth_ways(env, visitor).length) throw new ApiError(403, "REAUTH_REQUIRED", "중요한 작업이라 본인 확인이 한 번 더 필요합니다.");
 }
 
 /** 기기 비밀값으로 확인한 본인의 정보 */
@@ -364,7 +384,8 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
   if (social_match?.[1] && (request.method === "POST" || request.method === "DELETE")) {
     const provider = social_match[2] as SocialProvider;
     const column = SOCIAL_COLUMNS[provider];
-    const { visitor, org } = await require_own_visitor(request, env);
+    const { visitor, org, ctx } = await require_own_visitor(request, env);
+    await assert_recent_member(env, ctx.device_row_id, visitor);
     let social_id: string | null = null;
     if (request.method === "POST") {
       await count_rate_request(env.DB, `member_social:${visitor.id}`, SELF_CODE_RATE_POLICY);
@@ -442,10 +463,10 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
         .bind(ctx.visitor_id)
         .all(),
       visitor.family_id
-        ? env.DB.prepare("SELECT id, profile_data_json, family_relation FROM visitors WHERE org_id = ? AND family_id = ? AND deleted_at IS NULL")
+        ? env.DB.prepare("SELECT id, profile_data_json, family_relation, avatar_icon, avatar_color FROM visitors WHERE org_id = ? AND family_id = ? AND deleted_at IS NULL")
             .bind(ctx.org_id, visitor.family_id)
-            .all<{ id: string; profile_data_json: string; family_relation: string | null }>()
-        : Promise.resolve({ results: [] as Array<{ id: string; profile_data_json: string; family_relation: string | null }> }),
+            .all<FamilyRow>()
+        : Promise.resolve({ results: [] as Array<FamilyRow> }),
     ]);
 
     const companion_ids = JSON.parse(visitor.companion_ids_json || "[]") as string[];
@@ -468,8 +489,11 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
         id: f.id,
         name: JSON.parse(f.profile_data_json || "{}").f_name ?? "(이름 없음)",
         family_relation: f.family_relation,
+        avatar_icon: f.avatar_icon,
+        avatar_color: f.avatar_color,
         is_companion: companion_ids.includes(f.id),
       })),
+      avatar_images: await avatar_images(env.DB, ctx.org_id, [visitor.avatar_icon, ...family_rows.results.map((f) => f.avatar_icon)]),
     });
   }
 
@@ -482,8 +506,39 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
     return Response.json({ ok: true });
   }
 
+  if (path === "/api/pass/me/reauth" && (request.method === "GET" || request.method === "POST")) {
+    const { visitor, ctx } = await require_own_visitor(request, env);
+    const ways = reauth_ways(env, visitor);
+    if (request.method === "GET") {
+      return Response.json({ ways, google_client_id: social_client_id(env, "google"), kakao_client_id: social_client_id(env, "kakao") });
+    }
+    const rate_key = `member_reauth:${visitor.id}`;
+    await assert_rate_limit(env.DB, rate_key, CLAIM_RATE_POLICY);
+    const body = await read_json_body(request);
+    const way = ways.find((item) => item === body.way);
+    if (!way) throw new ApiError(400, "INVALID_WAY", "이 계정에 등록된 확인 방법이 아닙니다.");
+    let is_me = false;
+    if (way === "birth") is_me = clean_birth_date(body.birth_date) === visitor.birth_date;
+    else if (way === "phone") is_me = clean_text(body.digits, 4) === get_last_four_digits(visitor.contact_phone);
+    else {
+      const social_id = await verify_social_id(env, way, body).catch(async (error) => {
+        await record_rate_failure(env.DB, rate_key, CLAIM_RATE_POLICY);
+        throw error;
+      });
+      is_me = social_id === visitor[SOCIAL_COLUMNS[way]];
+    }
+    if (!is_me) {
+      await record_rate_failure(env.DB, rate_key, CLAIM_RATE_POLICY);
+      throw new ApiError(403, "REAUTH_FAILED", "등록된 정보와 맞지 않습니다.");
+    }
+    await clear_rate_limit(env.DB, rate_key);
+    await env.DB.prepare("UPDATE visitor_devices SET verified_at = ? WHERE id = ?").bind(new Date().toISOString(), ctx.device_row_id).run();
+    return Response.json({ ok: true });
+  }
+
   if (request.method === "POST" && path === "/api/pass/me/claim-code") {
-    const { visitor, org } = await require_own_visitor(request, env);
+    const { visitor, org, ctx } = await require_own_visitor(request, env);
+    await assert_recent_member(env, ctx.device_row_id, visitor);
     await count_rate_request(env.DB, `self_code:${visitor.id}`, SELF_CODE_RATE_POLICY);
     const code = create_short_code(8);
     const expires_at = new Date(Date.now() + SELF_CODE_TTL_MS).toISOString();
@@ -590,6 +645,17 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
     }
     const updated = await env.DB.prepare("SELECT * FROM visitors WHERE id = ?").bind(ctx.visitor_id).first<VisitorRow>();
     return Response.json({ visitor: updated ? serialize_visitor(updated, false) : null });
+  }
+
+  /* 프로필 아이콘: 관리자 승인 없이 바로 바뀝니다. */
+  if (path === "/api/pass/me/avatar" && (request.method === "GET" || request.method === "PUT")) {
+    const { visitor, org } = await require_own_visitor(request, env);
+    if (request.method === "PUT") {
+      const body = await read_json_body(request);
+      await save_avatar(env.DB, org.id, visitor.id, body.icon, body.color);
+      return Response.json({ ok: true });
+    }
+    return Response.json({ icons: await choosable_icons(env.DB, org.id, visitor.avatar_icon), icon: visitor.avatar_icon, color: visitor.avatar_color });
   }
 
   /* 본인 정보 수정 요청: 바로 바꾸지 않고 관리자 승인 대기로 둡니다. */
@@ -733,6 +799,7 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
       .bind(ctx.visitor_id)
       .first<VisitorRow>();
     if (!visitor) throw new ApiError(404, "VISITOR_NOT_FOUND", "패스를 찾을 수 없습니다.");
+    await assert_recent_member(env, ctx.device_row_id, visitor);
     if (!visitor.deletion_requested_at) {
       const now = new Date().toISOString();
       await env.DB.prepare("UPDATE visitors SET deletion_requested_at = ?, updated_at = ? WHERE id = ?")
@@ -751,6 +818,16 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
     }
     const updated = await env.DB.prepare("SELECT * FROM visitors WHERE id = ?").bind(visitor.id).first<VisitorRow>();
     return Response.json({ ok: true, visitor: updated ? serialize_visitor(updated, false) : null });
+  }
+
+  // 요청 거두기는 정보를 지키는 쪽이라 다시 확인하지 않습니다.
+  if (request.method === "DELETE" && path === "/api/pass/deletion-request") {
+    const { visitor, org } = await require_own_visitor(request, env);
+    if (visitor.deletion_requested_at) {
+      await env.DB.prepare("UPDATE visitors SET deletion_requested_at = NULL, updated_at = ? WHERE id = ?").bind(new Date().toISOString(), visitor.id).run();
+      await write_audit(env.DB, org.id, null, "식구 본인", "visitor.deletion_cancel", mask_name(visitor_name(visitor)), visitor.id, "본인이 거둠");
+    }
+    return Response.json({ ok: true });
   }
 
   if (request.method === "POST" && path === "/api/pass/place-check-in") {

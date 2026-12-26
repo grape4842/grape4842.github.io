@@ -34,9 +34,30 @@ body .welcome_panel {
 	color: var(--apple_green);
 	animation: welcome_check_pop 0.6s var(--glass_spring) both;
 }
-.welcome_check .ios_symbol {
-	width: 6rem;
-	height: 6rem;
+.welcome_check {
+	--welcome_size: 6rem;
+}
+.welcome_check > .ios_symbol {
+	width: var(--welcome_size);
+	height: var(--welcome_size);
+}
+/* 프로필 그림을 고른 분: 그림을 크게, 체크 표시는 오른쪽 아래에 */
+.welcome_person {
+	position: relative;
+	width: var(--welcome_size);
+	margin-inline: auto;
+}
+.welcome_person > .avatar {
+	--avatar_size: var(--welcome_size);
+}
+.welcome_person > .ios_symbol {
+	position: absolute;
+	right: -0.25rem;
+	bottom: -0.25rem;
+	width: calc(var(--welcome_size) * 0.4);
+	height: calc(var(--welcome_size) * 0.4);
+	border-radius: 50%;
+	background: var(--apple_bg_secondary);
 }
 @keyframes welcome_check_pop {
 	from { transform: scale(0.4); opacity: 0; }
@@ -75,9 +96,8 @@ html body .welcome_panel_line {
 .scan_welcome > .welcome_panel_text {
 	margin-block-end: auto;
 }
-.scan_welcome .welcome_check .ios_symbol {
-	width: min(40vw, 32vh, 16rem);
-	height: min(40vw, 32vh, 16rem);
+.scan_welcome .welcome_check {
+	--welcome_size: min(40vw, 32vh, 16rem);
 }
 html body .scan_welcome .welcome_panel_title {
 	font-size: clamp(var(--text_large_title), 8vmin, 5rem);

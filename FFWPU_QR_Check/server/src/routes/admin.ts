@@ -1,3 +1,4 @@
+import { assert_recent_admin } from "./admin_auth";
 import {
   change_request_values,
   require_admin,
@@ -24,6 +25,7 @@ import {
   sha256_hex,
 } from "../security";
 import { handle_backup } from "./backup";
+import { avatar_images, handle_profile_icons } from "../profile_icons";
 import { handle_care, load_care_records } from "./care";
 import { ApiError, type ChangeRequestRow, type Env, type VisitorRow } from "../types";
 
@@ -117,6 +119,7 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
         allow_any_time: Boolean(p.allow_any_time),
       })),
       scanner_devices: scanner_devices.results,
+      avatar_images: await avatar_images(env.DB, org.id, visitors.results.map((v) => v.avatar_icon)),
       ...care,
     });
   }
@@ -465,6 +468,7 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
     }
 
     if (request.method === "DELETE" && !sub) {
+      await assert_recent_admin(request, env);
       await env.DB.prepare("DELETE FROM visitors WHERE id = ?").bind(visitor_id).run();
       await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, "visitor.purge", mask_name(visitor_name(target)), visitor_id, "즉시 영구 삭제");
       return Response.json({ ok: true });
@@ -796,5 +800,5 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
     return Response.json({ ok: true });
   }
 
-  return (await handle_backup(request, env, path)) ?? handle_care(request, env, path);
+  return (await handle_backup(request, env, path)) ?? (await handle_profile_icons(request, env, path)) ?? handle_care(request, env, path);
 }

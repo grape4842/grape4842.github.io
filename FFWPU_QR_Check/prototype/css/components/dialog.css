@@ -16,6 +16,37 @@ dialog {
 		margin: auto;
 	}
 }
+/* 본인 확인 창 (js/reauth.js): 방법마다 한 줄씩, 가득 찬 너비로 */
+html body .reauth_dialog h2 {
+	margin: 0 0 var(--space_2);
+	font-size: var(--text_title3);
+	font-weight: 600;
+}
+html body .reauth_dialog > p:not(.reauth_or) {
+	margin-block-end: var(--space_4);
+}
+html body .reauth_dialog input {
+	max-width: none;
+}
+.reauth_dialog .google_button_slot {
+	display: flex;
+	justify-content: center;
+}
+.reauth_dialog form {
+	display: grid;
+	gap: var(--space_3);
+}
+html body .reauth_dialog :is(form > button, .reauth_wide, .kakao_button) {
+	width: 100%;
+	max-width: none;
+}
+.reauth_or {
+	margin-block: var(--space_3);
+	text-align: center;
+}
+html body .reauth_cancel {
+	margin-block-start: var(--space_6);
+}
 /* 다이얼로그: 폰에서는 아래에서 올라오는 시트(가이드 37·40쪽),
    큰 화면에서는 가운데 팝업입니다. */
 dialog {

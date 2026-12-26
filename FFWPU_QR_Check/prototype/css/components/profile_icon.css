@@ -1,0 +1,124 @@
+@charset "utf-8";
+/* ==========================================================================
+   프로필 그림 (profile_icon)
+   대상: .avatar .avatar_image .avatar_choice, 계정 카드·계정 버튼의 배경색 (js/profile_icon.js)
+   배경색 8개는 흰 그림과의 대비가 모두 7:1 이상입니다. 이름은 server/src/profile_icons.ts 와 같습니다.
+   ========================================================================== */
+html body .avatar {
+	--avatar_size: 2.25rem;
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	overflow: hidden;
+	width: var(--avatar_size);
+	height: var(--avatar_size);
+	border-radius: 50%;
+	background: var(--apple_accent_fill);
+	color: var(--apple_on_accent);
+	font-size: calc(var(--avatar_size) * 0.45);
+	line-height: 1;
+	font-weight: 600;
+}
+html body .avatar .ios_symbol {
+	width: 55%;
+	height: 55%;
+	fill: currentColor;
+}
+html body .avatar_large {
+	--avatar_size: 6rem;
+}
+html body .account_button_avatar .ios_symbol {
+	width: 1.125rem;
+	height: 1.125rem;
+	fill: currentColor;
+}
+.account_avatar,
+.account_button_avatar {
+	overflow: hidden;
+}
+.avatar_image {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+html body [data-avatar_color] { color: #FFFFFF; }
+html body [data-avatar_color="red"] { background: #9E1B1B; }
+html body [data-avatar_color="brown"] { background: #6B4423; }
+html body [data-avatar_color="green"] { background: #1E5E35; }
+html body [data-avatar_color="teal"] { background: #0B5A66; }
+html body [data-avatar_color="blue"] { background: #1B4F9C; }
+html body [data-avatar_color="indigo"] { background: #43379E; }
+html body [data-avatar_color="plum"] { background: #7A2466; }
+html body [data-avatar_color="gray"] { background: #4A4A52; }
+
+/* 고르는 화면: 동그라미 자체가 선택 단추이고, 고른 것은 둘레 고리로 알립니다. */
+.avatar_preview {
+	display: flex;
+	justify-content: center;
+	margin-block-end: 1.5rem;
+}
+.avatar_choices {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(4rem, 1fr));
+	gap: var(--space_2);
+	justify-items: center;
+}
+.avatar_choice {
+	position: relative;
+	display: inline-flex;
+	padding: var(--space_1);
+	border: 3px solid transparent;
+	border-radius: 50%;
+	cursor: pointer;
+}
+.avatar_choice > .avatar {
+	--avatar_size: 3rem;
+}
+html body .avatar_choice input[type="radio"] {
+	position: absolute;
+	z-index: 1;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+.avatar_choice:has(input:checked) {
+	border-color: var(--apple_mark);
+}
+.avatar_choice:has(input:focus-visible) {
+	outline: 3px solid var(--apple_label);
+	outline-offset: 2px;
+}
+#avatar_form fieldset {
+	margin: 0 0 1.5rem;
+	padding: 0;
+	border: 0;
+}
+#avatar_form legend {
+	margin-block-end: 0.75rem;
+	padding: 0;
+	font-size: var(--text_body);
+	font-weight: 600;
+}
+@media (forced-colors: active) {
+	html body .avatar { border: 1px solid ButtonText; }
+	.avatar_choice:has(input:checked) { border-color: Highlight; }
+}
+
+/* 관리자: 명단 이름 앞과 그림 관리 목록 */
+.name_with_avatar {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space_2);
+}
+body .admin_list .profile_icon_row {
+	flex-wrap: wrap;
+	padding-block: var(--space_3);
+}
+.profile_icon_text {
+	flex: 1 1 10rem;
+	min-width: 0;
+}

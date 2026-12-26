@@ -37,15 +37,14 @@
 			var on = [prefs.auto_open_pass, prefs.boost_brightness, prefs.vibration].filter(Boolean).length;
 			return on + " / 3";
 		}
-		if (key === "admin_name" || key === "admin_initial") {
+		if (key === "admin_name") {
 			var session = typeof admin_session_get === "function" ? admin_session_get() : null;
 			var admin_name = session && session.admin ? session.admin.display_name || "" : "";
-			return key === "admin_name" ? admin_name : admin_name.slice(0, 1);
+			return admin_name;
 		}
-		if (key === "member_name" || key === "member_initial") {
+		if (key === "member_name") {
 			var me = my_visitor();
-			var member_name = me ? me.name : t("account_title");
-			return key === "member_name" ? member_name : (me ? member_name.slice(0, 1) : "");
+			return me ? me.name : t("account_title");
 		}
 		if (key === "theme_color") return current_theme_color_name();
 		return "";
@@ -64,6 +63,12 @@
 	function render_current_values() {
 		document.querySelectorAll("[data-settings-value]").forEach(function (node) {
 			node.textContent = current_value(node.getAttribute("data-settings-value"));
+		});
+		document.querySelectorAll("[data-avatar_of]").forEach(function (node) {
+			var me = node.getAttribute("data-avatar_of") === "member" ? my_visitor() : null;
+			var session = me ? null : admin_session_get();
+			if (me) fill_avatar(node, avatar_person(me));
+			else if (session && node.getAttribute("data-avatar_of") === "admin") fill_avatar(node, Object.assign({}, session.avatar, { name: session.admin.display_name || "" }));
 		});
 	}
 	/* 설정 맨 위: 로그인한 식구님(또는 시연)은 계정 카드, 아니면 로그인·처음 등록하기.

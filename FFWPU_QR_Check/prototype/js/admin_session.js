@@ -135,6 +135,7 @@ function admin_api(path, options) {
 			if (response.status === 401 && session && session.mode === "server" && !opts.allow_401) {
 				admin_logout("expired");
 			}
+			if (data.error === "REAUTH_REQUIRED") return reauth_run("admin").then(function () { return admin_api(path, options); });
 			throw admin_api_error(response.status, data.error || "HTTP_" + response.status,
 				data.message || "서버가 요청을 처리하지 못했습니다. (" + response.status + ")");
 		});
@@ -297,6 +298,7 @@ function kakao_take_return() {
 /* Brave 실드·삼성 인터넷 광고 차단 같은 차단 기능이 스크립트를 막으면 load가 오지 않습니다.
    그때는 on_fail을 한 번만 불러 안내를 보이게 합니다(오류 이벤트 또는 10초 안에 준비되지 않음). */
 var google_identity_timeout_ms = 10000;
+var google_login_config = null; /* 마지막으로 그린 Google 버튼 설정. 본인 확인 창(js/reauth.js)이 잠깐 바꿨다가 되돌립니다. */
 function load_google_identity(callback, on_fail) {
 	if (window.google && window.google.accounts && window.google.accounts.id) { callback(); return; }
 	var settled = false;
@@ -361,11 +363,12 @@ function draw_google_button(container) {
 
 function render_google_button(container, client_id, on_credential, blocked_text) {
 	load_google_identity(function () {
-		window.google.accounts.id.initialize({
+		google_login_config = {
 			client_id: client_id,
 			callback: function (result) { on_credential(result.credential); },
 			ux_mode: "popup"
-		});
+		};
+		window.google.accounts.id.initialize(google_login_config);
 		draw_google_button(container);
 		/* 테마(밝게·어둡게)나 언어가 바뀌면 버튼을 다시 그립니다. */
 		if (container.getAttribute("data-google-watch") === "true" || !window.MutationObserver) return;

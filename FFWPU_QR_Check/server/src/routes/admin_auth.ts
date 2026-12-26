@@ -35,6 +35,8 @@ import {
   clear_rate_limit,
   create_short_code,
   get_client_key,
+  is_recently_verified,
+  read_bearer_token,
   hash_password,
   read_json_body,
   record_rate_failure,
@@ -171,6 +173,99 @@ async function usable_methods(db: D1Database, user: AdminUserRow, methods: Login
   return out;
 }
 
+/**
+ * 되돌릴 수 없거나 권한을 바꾸는 일 앞에서 부릅니다. 로그인하거나 다시 확인한 지 5분이 지났으면 REAUTH_REQUIRED 를 냅니다.
+ * 확인할 방법이 하나도 없는 계정(일회용 코드로 막 들어온 경우)은 스스로 잠기지 않게 지나갑니다.
+ */
+export async function assert_recent_admin(request: Request, env: Env): Promise<void> {
+  const session = await env.DB.prepare("SELECT admin_id, COALESCE(verified_at, created_at) AS verified_at FROM admin_sessions WHERE token_hash = ?")
+    .bind(await sha256_hex(read_bearer_token(request) ?? ""))
+    .first<{ admin_id: string; verified_at: string }>();
+  if (!session) throw new ApiError(401, "UNAUTHORIZED", "관리자 로그인이 필요합니다.");
+  if (is_recently_verified(session.verified_at)) return;
+  const user = await find_user(env.DB, session.admin_id);
+  const ways = await usable_methods(env.DB, user, parse_login_methods(await require_org(env.DB)), env);
+  if (ways.length) throw new ApiError(403, "REAUTH_REQUIRED", "중요한 작업이라 본인 확인이 한 번 더 필요합니다.");
+}
+
+/** 본인 재확인: 이 계정에 등록된 방법으로만 확인하고, 새로 로그인시키지 않고 지금 로그인에 확인한 때를 적습니다. */
+async function handle_reauth(request: Request, env: Env, path: string): Promise<Response | null> {
+  if (path !== "/api/auth/reauth" && path !== "/api/auth/reauth/passkey") return null;
+  const admin = await require_admin(request, env, ["owner", "manager", "scanner"]);
+  const user = await find_user(env.DB, admin.admin_id);
+  const ways = await usable_methods(env.DB, user, parse_login_methods(await require_org(env.DB)), env);
+
+  if (request.method === "GET" && path === "/api/auth/reauth") {
+    return Response.json({ ways, google_client_id: env.GOOGLE_CLIENT_ID ?? null, kakao_client_id: kakao_client_id(env) });
+  }
+  if (request.method !== "POST") return null;
+
+  if (path === "/api/auth/reauth/passkey") {
+    if (!ways.includes("passkey")) assert_method([], "passkey");
+    await count_rate_request(env.DB, `passkey_options:${user.id}`, PASSKEY_OPTIONS_RATE_POLICY);
+    const own = await env.DB.prepare("SELECT id FROM admin_passkeys WHERE admin_id = ?").bind(user.id).all<{ id: string }>();
+    const options = await generateAuthenticationOptions({
+      rpID: webauthn_origin(request).rp_id,
+      userVerification: "required",
+      allowCredentials: own.results.map((p) => ({ id: p.id })),
+    });
+    await save_challenge(env.DB, options.challenge, "login", user.id);
+    return Response.json({ options });
+  }
+
+  const rate_key = `reauth:${user.id}`;
+  await assert_rate_limit(env.DB, rate_key, AUTH_RATE_POLICY);
+  const body = await read_json_body(request);
+  const way = ways.find((item) => item === body.way);
+  if (!way) throw new ApiError(400, "INVALID_WAY", "이 계정에 등록된 확인 방법이 아닙니다.");
+  let is_me = false;
+  try {
+    if (way === "password") is_me = await verify_password(String(body.password ?? ""), user.password_salt, user.password_hash);
+    if (way === "google") is_me = (await verify_google_id_token(String(body.credential ?? ""), google_audiences(env))).sub === user.google_sub;
+    if (way === "kakao") is_me = (await verify_kakao_code(env, clean_text(body.code, 1024), clean_text(body.redirect_uri, 300))) === user.kakao_id;
+    if (way === "passkey") is_me = await verify_own_passkey(request, env, user.id, body.response as AuthenticationResponseJSON | undefined);
+  } catch (error) {
+    await record_rate_failure(env.DB, rate_key, AUTH_RATE_POLICY);
+    throw error;
+  }
+  if (!is_me) {
+    await record_rate_failure(env.DB, rate_key, AUTH_RATE_POLICY);
+    throw new ApiError(403, "REAUTH_FAILED", way === "password" ? "비밀번호가 맞지 않습니다." : "지금 로그인한 계정과 다른 계정입니다.");
+  }
+  await clear_rate_limit(env.DB, rate_key);
+  await env.DB.prepare("UPDATE admin_sessions SET verified_at = ? WHERE token_hash = ?")
+    .bind(new Date().toISOString(), await sha256_hex(read_bearer_token(request) ?? ""))
+    .run();
+  return Response.json({ ok: true });
+}
+
+async function verify_own_passkey(request: Request, env: Env, admin_id: string, response: AuthenticationResponseJSON | undefined): Promise<boolean> {
+  if (!response || typeof response.id !== "string") return false;
+  const passkey = await env.DB.prepare("SELECT * FROM admin_passkeys WHERE id = ? AND admin_id = ?")
+    .bind(clean_text(response.id, 512), admin_id)
+    .first<{ id: string; public_key: string; counter: number; transports_json: string }>();
+  if (!passkey) return false;
+  const { origin, rp_id } = webauthn_origin(request);
+  const result = await verifyAuthenticationResponse({
+    response,
+    expectedChallenge: (challenge) => take_challenge(env.DB, challenge, "login", admin_id),
+    expectedOrigin: origin,
+    expectedRPID: rp_id,
+    requireUserVerification: true,
+    credential: {
+      id: passkey.id,
+      publicKey: base64url_to_bytes(passkey.public_key),
+      counter: passkey.counter,
+      transports: JSON.parse(passkey.transports_json || "[]") as string[],
+    },
+  }).catch(() => null);
+  if (!result?.verified) return false;
+  await env.DB.prepare("UPDATE admin_passkeys SET counter = ?, last_used_at = ? WHERE id = ?")
+    .bind(result.authenticationInfo.newCounter, new Date().toISOString(), passkey.id)
+    .run();
+  return true;
+}
+
 async function session_response(db: D1Database, user: AdminUserRow, extra: Record<string, unknown> = {}): Promise<Response> {
   const { token, expires_at } = await create_admin_session(db, user);
   // 관리자는 식구로도 등록합니다. 여기서 문제가 생겨도 로그인은 막지 않습니다(다음 로그인 때 다시 합니다).
@@ -252,6 +347,9 @@ async function active_owner_count(db: D1Database, org_id: string): Promise<numbe
 // ---------------------------------------------------------------------
 
 export async function handle_login_routes(request: Request, env: Env, path: string): Promise<Response | null> {
+  const reauth = await handle_reauth(request, env, path);
+  if (reauth) return reauth;
+
   if (request.method === "GET" && path === "/api/auth/methods") {
     const org = await require_org(env.DB);
     const methods = parse_login_methods(org);
@@ -448,6 +546,10 @@ async function handle_me(request: Request, env: Env, path: string): Promise<Resp
   const methods = parse_login_methods(org);
   const user = await find_user(env.DB, admin.admin_id);
 
+  // 로그인 방법을 더하거나 지우는 일은 본인 재확인 뒤에만. 비밀번호 바꾸기는 지금 비밀번호를 따로 묻습니다.
+  const changes_login = /^\/api\/admin\/me\/(passkeys\/.+|google|kakao)$/.test(path) || (path === "/api/admin/me/password" && !user.password_hash);
+  if (request.method !== "GET" && changes_login) await assert_recent_admin(request, env);
+
   if (request.method === "GET" && path === "/api/admin/me/security") {
     const passkeys = await env.DB.prepare(
       "SELECT id, label, created_at, last_used_at FROM admin_passkeys WHERE admin_id = ? ORDER BY created_at ASC",
@@ -643,6 +745,7 @@ async function handle_me(request: Request, env: Env, path: string): Promise<Resp
 
 async function handle_owner(request: Request, env: Env, path: string): Promise<Response | null> {
   const admin = await require_admin(request, env, ["owner"]);
+  if (request.method !== "GET") await assert_recent_admin(request, env);
   const org = await require_org(env.DB);
   const methods = parse_login_methods(org);
 

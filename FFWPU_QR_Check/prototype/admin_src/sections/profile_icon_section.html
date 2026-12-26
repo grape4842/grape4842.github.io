@@ -1,0 +1,12 @@
+			<section id="profile_icon_section" data-admin-group="design" aria-labelledby="profile_icon_list_title">
+				<h2 id="profile_icon_list_title" tabindex="-1">고를 수 있는 그림</h2>
+				<p class="admin_hint">위에 있는 그림부터 식구님 화면에 나옵니다. 끄면 새로 고를 수 없고 이미 쓰는 분은 그대로 보입니다. 지우면 쓰던 분 모두 이름 첫 글자로 바뀝니다.</p>
+				<ul class="admin_list" id="profile_icon_list"></ul>
+				<form id="profile_icon_form" class="admin_card" novalidate><fieldset><legend>그림 추가</legend>
+					<div class="filter_grid">
+						<div class="field"><label for="profile_icon_name">그림 이름 (필수, 20자 이하)</label><input id="profile_icon_name" required maxlength="20" autocomplete="off" placeholder="예: 꽃"></div>
+						<div class="field"><label for="profile_icon_file">그림 파일 (필수)</label><input id="profile_icon_file" type="file" required accept="image/png,image/jpeg,image/webp" aria-describedby="profile_icon_file_hint"><p class="field_hint" id="profile_icon_file_hint">PNG, JPG, WebP. 가운데를 정사각형으로 잘라 동그랗게 보여 줍니다. 식구님 얼굴 사진은 올리지 마세요.</p></div>
+					</div>
+					<div class="inline_button_row"><button type="submit" class="primary_button">그림 추가하기</button></div>
+				</fieldset></form>
+			</section>

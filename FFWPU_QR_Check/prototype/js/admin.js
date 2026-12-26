@@ -39,7 +39,7 @@
 		"icon.update": "앱 아이콘 모양 변경",
 		"flag.update": "국기 관리 변경", "operation.update": "운영 설정 저장",
 		"attendance.cancel": "출석 취소 승인", "attendance.cancel_request": "출석 취소 신청", "attendance.cancel_reject": "출석 취소 반려",
-		"visitor.import": "엑셀 가져오기", "backup.read": "전체 백업 자료 읽기", "backup.done": "전체 백업 파일 저장", "visitor.stage": "정착 단계 변경", "visitor.deletion_request": "삭제 요청 접수", "visitor.deletion_cancel": "삭제 요청 취소",
+		"visitor.import": "엑셀 가져오기", "profile_icon.create": "프로필 그림 추가", "profile_icon.update": "프로필 그림 켜고 끄기", "profile_icon.order": "프로필 그림 순서 변경", "profile_icon.delete": "프로필 그림 삭제", "backup.read": "전체 백업 자료 읽기", "backup.done": "전체 백업 파일 저장", "visitor.stage": "정착 단계 변경", "visitor.deletion_request": "삭제 요청 접수", "visitor.deletion_cancel": "삭제 요청 취소",
 		"visit.create": "심방 신청", "visit.done": "심방 완료", "guardian.check": "어린이 보호자 확인",
 		"visitor.change_request": "정보 수정 요청 (식구 본인)",
 		"visitor.change_cancel": "정보 수정 요청 취소 (식구 본인)",
@@ -552,7 +552,9 @@
 		}
 		page_list.forEach(function (visitor) {
 			var row = el("tr");
-			var name_cell = el("th", "", visitor.name);
+			var name_cell = el("th");
+			var name_line = name_cell.appendChild(el("span", "name_with_avatar"));
+			name_line.append(make_avatar(avatar_person(visitor)), el("span", "", visitor.name));
 			name_cell.scope = "row";
 			row.appendChild(name_cell);
 			row.appendChild(el("td", "cell_nowrap", visitor.birth_date ? format_date_ko(visitor.birth_date) : "미입력"));
@@ -2418,6 +2420,97 @@
 		});
 	});
 
+	// 프로필 그림 관리 (admin_profile_icon.html) -------------------------------
+	/* 실제 계정은 서버에 저장합니다. 시연 중에는 이 화면에서만 바뀝니다. */
+	var profile_icons = [];
+	function render_profile_icons(focus_key) {
+		var list = document.getElementById("profile_icon_list");
+		list.textContent = "";
+		profile_icons.forEach(function (icon, index) {
+			var item = el("li", "admin_list_item profile_icon_row");
+			item.appendChild(make_avatar({ name: icon.name, icon: icon.id, image: icon.image, color: "" }));
+			var text = el("div", "profile_icon_text");
+			text.appendChild(el("p", "admin_list_title", icon.name));
+			text.appendChild(el("p", "admin_list_meta", (icon.is_active ? "켜짐" : "꺼짐") + " · " + icon.used + "명이 씁니다"));
+			item.appendChild(text);
+			function add(key, label, class_name, handler, disabled) {
+				var button = make_button(label, class_name, "「" + icon.name + "」 " + label, handler);
+				button.disabled = Boolean(disabled);
+				button.setAttribute("data-focus_key", key + "_" + icon.id);
+				row_actions(item).appendChild(button);
+			}
+			add("up", "위로", "row_button", function () { move_profile_icon(index, -1); }, index === 0);
+			add("down", "아래로", "row_button", function () { move_profile_icon(index, 1); }, index === profile_icons.length - 1);
+			add("toggle", icon.is_active ? "끄기" : "켜기", "row_button", function () {
+				var next = !icon.is_active;
+				change_profile_icons("/" + icon.id, "PATCH", { is_active: next }, function () { icon.is_active = next; },
+					next ? "「" + icon.name + "」 그림을 켰습니다." : "「" + icon.name + "」 그림을 껐습니다. 이미 쓰는 분은 그대로 보입니다.", "toggle_" + icon.id);
+			});
+			add("delete", "삭제", "row_button row_button_danger", function (event) {
+				ask_confirm("「" + icon.name + "」 그림을 지울까요? " + (icon.used ? "지금 " + icon.used + "명이 쓰고 있고, 지우면 이름 첫 글자로 바뀝니다. " : "") + "되돌릴 수 없습니다.", "삭제하기", event.currentTarget, function () {
+					change_profile_icons("/" + icon.id, "DELETE", undefined, function () { profile_icons.splice(index, 1); }, "「" + icon.name + "」 그림을 지웠습니다.", "");
+				});
+			});
+			list.appendChild(item);
+		});
+		if (focus_key === undefined) return;
+		var target = focus_key && list.querySelector('[data-focus_key="' + focus_key + '"]:not(:disabled)');
+		(target || document.getElementById("profile_icon_list_title")).focus();
+	}
+	function move_profile_icon(index, step) {
+		var next = profile_icons.slice();
+		var icon = next.splice(index, 1)[0];
+		next.splice(index + step, 0, icon);
+		change_profile_icons("/order", "PUT", { ids: next.map(function (item) { return item.id; }) }, function () { profile_icons = next; },
+			"「" + icon.name + "」 그림을 " + (index + step + 1) + "번째로 옮겼습니다.", (step < 0 ? "up_" : "down_") + icon.id);
+	}
+	function change_profile_icons(path, method, body, demo_change, message, focus_key) {
+		var saving = is_server ? admin_api("/api/admin/profile-icons" + path, { method: method, body: body }).then(function (result) {
+			profile_icons = result.icons;
+			admin_load_server_data().catch(function () {}); /* 명단에 보이는 그림도 새로 받아 둡니다. */
+		}) : Promise.resolve().then(demo_change);
+		return saving.then(function () { render_profile_icons(focus_key); set_status(message); return true; }, function (error) { set_status(error.message, "error"); return false; });
+	}
+	/* 가운데 정사각형으로 잘라 160px로 줄입니다. 서버는 40,000자까지 받습니다. */
+	function shrink_profile_image(file) {
+		return createImageBitmap(file).then(function (bitmap) {
+			var side = Math.min(bitmap.width, bitmap.height);
+			var canvas = el("canvas");
+			canvas.width = canvas.height = 160;
+			var context = canvas.getContext("2d");
+			var draw = function () { context.drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, 160, 160); };
+			draw();
+			var url = canvas.toDataURL("image/png");
+			if (url.length <= 40000) return url;
+			url = canvas.toDataURL("image/webp", 0.85);
+			if (url.indexOf("data:image/webp") === 0 && url.length <= 40000) return url;
+			context.fillStyle = "#FFFFFF";
+			context.fillRect(0, 0, 160, 160);
+			draw();
+			return canvas.toDataURL("image/jpeg", 0.8);
+		}, function () { throw new Error("그림을 열지 못했습니다. PNG, JPG, WebP 파일을 골라 주세요."); });
+	}
+	(function () {
+		var form = document.getElementById("profile_icon_form");
+		if (!form || document.body.getAttribute("data-admin-screen") !== "profile_icon_section") return;
+		if (is_server) admin_api("/api/admin/profile-icons").then(function (result) { profile_icons = result.icons; render_profile_icons(); }, function (error) { set_status(error.message, "error"); });
+		else {
+			profile_icons = Object.keys(profile_icon_paths).map(function (id) { return { id: id, name: profile_icon_names[id], image: null, is_active: true, used: get_state().visitors.filter(function (v) { return !v.deleted_at && v.avatar_icon === id; }).length }; });
+			render_profile_icons();
+		}
+		form.addEventListener("submit", function (event) {
+			event.preventDefault();
+			var name = document.getElementById("profile_icon_name").value.trim();
+			var file = document.getElementById("profile_icon_file").files[0];
+			var button = form.querySelector("button[type=submit]");
+			if (!name || !file) { set_status(name ? "그림 파일을 골라 주세요." : "그림 이름을 입력해 주세요.", "error"); document.getElementById(name ? "profile_icon_file" : "profile_icon_name").focus(); return; }
+			button.disabled = true;
+			shrink_profile_image(file).then(function (image) {
+				return change_profile_icons("", "POST", { name: name, image: image }, function () { profile_icons.push({ id: "demo_" + Date.now(), name: name, image: image, is_active: true, used: 0 }); }, "「" + name + "」 그림을 추가했습니다.");
+			}).then(function (saved) { if (saved) form.reset(); }, function (error) { set_status(error.message, "error"); }).then(function () { button.disabled = false; });
+		});
+	})();
+
 	// 추가한 테마 색 (추가·수정·삭제) ------------------------------------------
 	/* 저장하면 위 ‘테마 색’ 견본과 식구님 설정 › 화면 › 테마 색이 같은 목록을 씁니다.
 	   기본 색(천심원 퍼플·기관 색)은 보여 주기만 하고 고치거나 지울 수 없습니다(js/common.js theme_color_presets).
@@ -3333,7 +3426,9 @@
 			list.innerHTML = "";
 			requests.forEach(function (request) {
 				var item = el("li", "admin_list_item");
-				item.appendChild(el("p", "admin_list_title", request.name));
+				var title = el("p", "admin_list_title name_with_avatar");
+				title.append(make_avatar(avatar_person(get_state().visitors.find(function (v) { return v.id === request.visitor_id; }) || request)), el("span", "", request.name));
+				item.appendChild(title);
 				Object.keys(request.changes).forEach(function (key) {
 					item.appendChild(change_line(key, request.before, request.changes));
 				});

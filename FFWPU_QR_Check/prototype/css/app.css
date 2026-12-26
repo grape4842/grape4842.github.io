@@ -41,6 +41,7 @@
 @import url("components/flag_icon.css");
 @import url("components/glass_control.css");      /* 유리 스위치·슬라이더 움직임 */
 @import url("components/welcome_panel.css");      /* 출석 완료 환영 화면 */
+@import url("components/profile_icon.css");       /* 프로필 그림 */
 @import url("components/guide.css");              /* 이용 방법 설명서 */
 @import url("components/one_ui.css");              /* 안드로이드용 One UI 모양 */
 @import url("components/contrast.css");           /* 대비 높이기 모드의 테두리·불투명 바탕 */
