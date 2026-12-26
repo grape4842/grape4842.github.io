@@ -447,6 +447,10 @@ html body main #family_choices {
 	border-radius: var(--apple_radius_group);
 	background: var(--apple_bg_secondary);
 }
+html body main #family_choices > p {
+	margin: 0;
+	padding: var(--space_3) var(--space_4);
+}
 html body main #family_choices .choice_item {
 	width: 100%;
 	box-sizing: border-box;
