@@ -63,6 +63,8 @@ export interface AdminUserRow {
   password_hash: string;
   google_sub: string | null;
   kakao_id: string | null;
+  /** 이 관리자의 식구 정보(visitors.id) */
+  visitor_id: string | null;
   disabled_at: string | null;
   must_change_password: number;
   /** 사용하지 않을 때 자동 로그아웃까지 시간(분), 30분 단위 30~300 */

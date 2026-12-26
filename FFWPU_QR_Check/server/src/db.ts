@@ -1,5 +1,6 @@
 import {
   clean_text,
+  create_qr_token,
   mask_name,
   random_hex,
   read_bearer_token,
@@ -151,6 +152,87 @@ export async function create_admin_session(
     .bind(token_hash, user.id, user.org_id, user.role, expires_at, now, now)
     .run();
   return { token, expires_at };
+}
+
+type LinkedAdmin = { id: string; org_id: string; display_name: string; google_sub: string | null; kakao_id: string | null; visitor_id: string | null };
+
+/**
+ * 관리자를 식구로도 등록합니다. 순서: 이미 연결된 식구 → 같은 Google·카카오 계정의 식구 → 관리자 이름으로 새 식구(승인됨).
+ * - 이름이 같은 식구가 이미 있으면 같은 분인지 알 수 없어 만들지도 잇지도 않습니다(link_admin_pass로 잇습니다).
+ * - 관리자가 지운 식구 정보는 다시 만들지 않습니다.
+ * 식구 패스에도 같은 Google·카카오로 로그인할 수 있게, 비어 있는 간편 로그인 칸을 관리자 계정 값으로 채웁니다.
+ */
+export async function ensure_admin_visitor(db: D1Database, admin_id: string): Promise<{ status: "ok"; visitor_id: string } | { status: "same_name" | "deleted" }> {
+  const read_admin = () => db.prepare("SELECT id, org_id, display_name, google_sub, kakao_id, visitor_id FROM admin_users WHERE id = ?").bind(admin_id).first<LinkedAdmin>();
+  const admin = await read_admin();
+  if (!admin) return { status: "deleted" };
+  let visitor_id = admin.visitor_id;
+  const now = new Date().toISOString();
+
+  if (!visitor_id) {
+    const same_account = await db
+      .prepare(
+        `SELECT id FROM visitors WHERE org_id = ? AND deleted_at IS NULL AND (google_sub = ? OR kakao_id = ?)
+         AND id NOT IN (SELECT visitor_id FROM admin_users WHERE visitor_id IS NOT NULL) LIMIT 1`,
+      )
+      .bind(admin.org_id, admin.google_sub, admin.kakao_id)
+      .first<{ id: string }>();
+    if (same_account) {
+      visitor_id = same_account.id;
+      await db.prepare("UPDATE admin_users SET visitor_id = ?, updated_at = ? WHERE id = ? AND visitor_id IS NULL").bind(visitor_id, now, admin.id).run();
+      await write_audit(db, admin.org_id, admin.id, admin.display_name, "admin.member_link", mask_name(admin.display_name), visitor_id, "같은 간편 로그인 계정");
+    } else {
+      const same_name = await db
+        .prepare("SELECT id FROM visitors WHERE org_id = ? AND deleted_at IS NULL AND trim(json_extract(profile_data_json, '$.f_name')) = ? LIMIT 1")
+        .bind(admin.org_id, admin.display_name)
+        .first<{ id: string }>();
+      if (same_name) return { status: "same_name" };
+      const new_id = crypto.randomUUID();
+      // 두 기기에서 동시에 로그인해도 한 명만 생기게, 아직 연결이 없을 때만 넣고 잇습니다.
+      await db.batch([
+        db
+          .prepare(
+            `INSERT INTO visitors (id, org_id, qr_token, qr_token_issued_at, profile_data_json, approval_status, approved_by, approved_at, created_at, updated_at)
+             SELECT ?, org_id, ?, ?, ?, 'approved', ?, ?, ?, ? FROM admin_users WHERE id = ? AND visitor_id IS NULL`,
+          )
+          .bind(new_id, create_qr_token(), now, JSON.stringify({ f_name: admin.display_name }), `admin:${admin.id}`, now, now, now, admin.id),
+        db.prepare("UPDATE admin_users SET visitor_id = ?, updated_at = ? WHERE id = ? AND visitor_id IS NULL").bind(new_id, now, admin.id),
+      ]);
+      visitor_id = (await read_admin())?.visitor_id ?? null;
+      if (visitor_id === new_id) {
+        await write_audit(db, admin.org_id, admin.id, admin.display_name, "visitor.create", mask_name(admin.display_name), new_id, "관리자 계정 자동 등록");
+      }
+    }
+  }
+  if (!visitor_id) return { status: "deleted" };
+  const alive = await db.prepare("SELECT id FROM visitors WHERE id = ? AND deleted_at IS NULL").bind(visitor_id).first<{ id: string }>();
+  if (!alive) return { status: "deleted" };
+  for (const column of ["google_sub", "kakao_id"] as const) {
+    if (!admin[column]) continue;
+    await db
+      .prepare(`UPDATE visitors SET ${column} = ? WHERE id = ? AND ${column} IS NULL AND NOT EXISTS (SELECT 1 FROM visitors WHERE org_id = ? AND ${column} = ?)`)
+      .bind(admin[column], visitor_id, admin.org_id, admin[column])
+      .run();
+  }
+  return { status: "ok", visitor_id };
+}
+
+/** 관리자가 같은 화면에서 쓰고 있는 식구 패스를 자기 계정에 잇습니다. 이름이 같고 양쪽 모두 아직 연결이 없을 때만 합니다. */
+export async function link_admin_pass(db: D1Database, admin_id: string, pass_secret: string): Promise<boolean> {
+  const row = await db
+    .prepare(
+      `SELECT v.id, a.org_id, a.display_name FROM visitor_devices d JOIN visitors v ON v.id = d.visitor_id JOIN admin_users a ON a.id = ? AND a.org_id = v.org_id
+       WHERE d.device_token_hash = ? AND d.revoked_at IS NULL AND v.deleted_at IS NULL AND a.visitor_id IS NULL
+         AND trim(json_extract(v.profile_data_json, '$.f_name')) = a.display_name
+         AND v.id NOT IN (SELECT visitor_id FROM admin_users WHERE visitor_id IS NOT NULL)`,
+    )
+    .bind(admin_id, await sha256_hex(pass_secret))
+    .first<{ id: string; org_id: string; display_name: string }>();
+  if (!row) return false;
+  await db.prepare("UPDATE admin_users SET visitor_id = ?, updated_at = ? WHERE id = ? AND visitor_id IS NULL").bind(row.id, new Date().toISOString(), admin_id).run();
+  await write_audit(db, row.org_id, admin_id, row.display_name, "admin.member_link", mask_name(row.display_name), row.id, "본인이 쓰던 패스");
+  await ensure_admin_visitor(db, admin_id);
+  return true;
 }
 
 export async function authenticate_admin(request: Request, env: Env): Promise<AdminContext | null> {

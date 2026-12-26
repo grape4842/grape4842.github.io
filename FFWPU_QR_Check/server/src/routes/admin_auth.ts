@@ -15,6 +15,10 @@ import {
 import {
   ADMIN_SESSION_MINUTES_DEFAULT,
   create_admin_session,
+  create_visitor_device_binding,
+  ensure_admin_visitor,
+  link_admin_pass,
+  serialize_visitor,
   effective_session_minutes,
   format_session_minutes,
   is_valid_session_minutes,
@@ -46,6 +50,7 @@ import {
   type Env,
   type LoginMethod,
   type OrgRow,
+  type VisitorRow,
 } from "../types";
 
 const AUTH_RATE_POLICY = { max_attempts: 10, window_ms: 600_000, lock_ms: 600_000 };
@@ -168,6 +173,8 @@ async function usable_methods(db: D1Database, user: AdminUserRow, methods: Login
 
 async function session_response(db: D1Database, user: AdminUserRow, extra: Record<string, unknown> = {}): Promise<Response> {
   const { token, expires_at } = await create_admin_session(db, user);
+  // 관리자는 식구로도 등록합니다. 여기서 문제가 생겨도 로그인은 막지 않습니다(다음 로그인 때 다시 합니다).
+  await ensure_admin_visitor(db, user.id).catch((error) => console.error("ensure_admin_visitor", error));
   return Response.json({
     token,
     expires_at,
@@ -457,6 +464,21 @@ async function handle_me(request: Request, env: Env, path: string): Promise<Resp
       session_minutes: effective_session_minutes(user.session_minutes),
       passkeys: passkeys.results.map((p) => ({ ...p, id_hint: p.id.slice(-6) })),
     });
+  }
+
+  /* 내 식구 패스: 관리자로 로그인한 화면에서 식구님 앱을 열면 이 기기에 내 패스를 연결합니다.
+     pass_secret이 있으면(이미 패스가 있는 기기) 그 패스가 내 것일 때 계정에 잇기만 합니다. */
+  if (request.method === "POST" && path === "/api/admin/me/pass") {
+    const body = await read_json_body(request);
+    const pass_secret = clean_text(body.pass_secret, 128);
+    if (pass_secret) return Response.json({ status: (await link_admin_pass(env.DB, user.id, pass_secret)) ? "linked" : "none" });
+    const result = await ensure_admin_visitor(env.DB, user.id);
+    if (result.status !== "ok") return Response.json({ status: result.status });
+    const device = (body.device && typeof body.device === "object" ? body.device : {}) as Record<string, unknown>;
+    const { device_secret } = await create_visitor_device_binding(env.DB, org, result.visitor_id, device);
+    const visitor = await env.DB.prepare("SELECT * FROM visitors WHERE id = ?").bind(result.visitor_id).first<VisitorRow>();
+    await write_audit(env.DB, org.id, user.id, user.display_name, "pass.admin_use", user.display_name, result.visitor_id, "관리자 로그인으로 패스 연결");
+    return Response.json({ status: "found", device_secret, visitor: visitor ? serialize_visitor(visitor, false) : null });
   }
 
   /* 내 이름 바꾸기: 감사 로그에 바꾸기 전·후 이름을 남깁니다. */
