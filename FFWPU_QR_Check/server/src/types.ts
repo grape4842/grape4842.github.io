@@ -132,6 +132,8 @@ export interface OrgRow {
   stamp_designs_json: string;
   max_passes_per_device: number;
   duplicate_scan_minutes: number;
+  /** 관리자 화면의 전화번호 표시 수준(0013): full, partial, none */
+  phone_masking: string;
   privacy_policy_version: string;
   login_methods_json?: string;
   created_at: string;
@@ -162,6 +164,7 @@ export interface VisitorRow {
   approved_by: string | null;
   approved_at: string | null;
   deletion_requested_at: string | null;
+  care_stage: string | null;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;

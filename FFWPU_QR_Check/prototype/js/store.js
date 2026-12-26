@@ -73,6 +73,7 @@ function state_from_server(data) {
 		organization: {
 			name: organization.name || app_config.organization_name,
 			duplicate_scan_minutes: organization.duplicate_scan_minutes ?? app_config.duplicate_scan_minutes,
+			phone_masking: organization.phone_masking || "partial",
 		},
 		visitors: (data.visitors || []).map((visitor) => ({
 			id: visitor.id,
@@ -82,8 +83,12 @@ function state_from_server(data) {
 			approval_status: visitor.approval_status,
 			qr_token: visitor.qr_token,
 			attendance_count: visitor.attendance_count || 0,
+			last_checked_in_at: visitor.last_checked_in_at || "",
 			deleted_at: visitor.deleted_at,
 			profile_data: visitor.profile_data || {},
+			family_id: visitor.family_id || "",
+			care_stage: visitor.care_stage || "",
+			deletion_requested_at: visitor.deletion_requested_at || null,
 		})),
 		events: (data.events || []).map((event) => ({
 			id: event.id,
@@ -102,6 +107,8 @@ function state_from_server(data) {
 		audit_logs: data.audit_logs || [],
 		consents: data.consents || [],
 		devices: data.devices || [],
+		visit_requests: data.visit_requests || [],
+		cancel_requests: data.cancel_requests || [],
 	};
 }
 
@@ -146,6 +153,16 @@ function load_state() {
 		// 저장값이 깨졌으면 데모 데이터로 시작한다.
 	}
 	return seed_state();
+}
+
+/* 관리자 화면에서 서버에 저장하고 새 자료를 받아 옵니다. 저장에 실패하면 화면의 자료는 그대로입니다. */
+function save_on_server(path, method, body) {
+	return admin_api(path, { method: method, body: body || {} }).then(function (result) {
+		return admin_load_server_data().then(function () {
+			state = load_server_state();
+			return result;
+		});
+	});
 }
 
 /* 서버에서 내 정보를 새로 받은 뒤 상태를 바꿉니다(js/member_server.js). */

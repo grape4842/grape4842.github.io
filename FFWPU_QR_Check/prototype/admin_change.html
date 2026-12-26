@@ -509,7 +509,7 @@
 			<!-- 돌봄·통계: 확인·관리 성격이라 관리자 화면에 둡니다. -->
 			<section class="feature_section" id="cancel_section" data-admin-group="event" aria-labelledby="cancel_section_title"><h2 id="cancel_section_title">출석 취소 신청</h2><form id="cancel_form"><div class="field"><label for="cancel_visitor">식구</label><select id="cancel_visitor"></select></div><div class="field"><label for="cancel_date">취소할 날짜</label><input type="date" id="cancel_date" required></div><div class="field"><label for="cancel_reason">사유</label><input type="text" id="cancel_reason" required placeholder="예: 개인 사정으로 참석하지 못했습니다"></div><div class="button_row"><button type="submit" class="primary_button">취소 신청</button></div></form><p id="cancel_status" role="status"></p></section>
 
-			<section class="feature_section" id="stage_section" data-admin-group="care" aria-labelledby="stage_section_title"><h2 id="stage_section_title">새 식구 정착 단계</h2><ul class="result_list" id="stage_list"></ul></section>
+			<section class="feature_section" id="stage_section" data-admin-group="care" aria-labelledby="stage_section_title"><h2 id="stage_section_title">새 식구 정착 단계</h2><p id="stage_status" role="status"></p><ul class="result_list" id="stage_list"></ul></section>
 
 			<section class="feature_section" id="absent_section" data-admin-group="care" aria-labelledby="absent_section_title"><h2 id="absent_section_title">미출석자 목록</h2><ul class="result_list" id="absent_list"></ul></section>
 
@@ -521,13 +521,13 @@
 
 			<section class="feature_section" id="birthday_section" data-admin-group="care" aria-labelledby="birthday_section_title"><h2 id="birthday_section_title">생일·기념일 알림</h2><ul class="result_list" id="birthday_list"></ul></section>
 
-			<section class="feature_section" id="import_section" data-admin-group="ops" aria-labelledby="import_section_title"><h2 id="import_section_title">엑셀 가져오기</h2><p class="feature_note">엑셀에서 CSV로 저장한 파일을 올려 주세요. 이름·생년월일·전화 칸을 자동으로 찾습니다.</p><div class="field"><label for="import_file">CSV 파일</label><input type="file" id="import_file" accept=".csv,text/csv"></div><p id="import_status" role="status"></p></section>
+			<section class="feature_section" id="import_section" data-admin-group="ops" aria-labelledby="import_section_title"><h2 id="import_section_title">엑셀 가져오기</h2><p class="feature_note">엑셀에서 CSV로 저장한 파일을 올려 주세요. 이름·생년월일·전화 칸을 자동으로 찾습니다.</p><div class="field"><label for="import_file">CSV 파일</label><input type="file" id="import_file" accept=".csv,text/csv"></div><p id="import_status" role="status"></p><div id="import_preview" hidden><h3 id="import_held_title">넣지 않을 분</h3><ul class="result_list" id="import_list"></ul><div class="button_row"><button type="button" class="primary_button" id="import_confirm">가져오기</button></div></div></section>
 
-			<section class="feature_section" id="visit_section" data-admin-group="care" aria-labelledby="visit_section_title"><h2 id="visit_section_title">심방 연결</h2><form id="visit_form"><div class="field"><label for="visit_visitor">식구</label><select id="visit_visitor"></select></div><div class="field"><label for="visit_date">희망 날짜</label><input type="date" id="visit_date" required></div><div class="field"><label for="visit_memo">메모</label><input type="text" id="visit_memo" placeholder="예: 저녁 시간에 연락 부탁드립니다"></div><div class="button_row"><button type="submit" class="primary_button">심방 신청</button></div></form><ul class="result_list" id="visit_list"></ul></section>
+			<section class="feature_section" id="visit_section" data-admin-group="care" aria-labelledby="visit_section_title"><h2 id="visit_section_title">심방 연결</h2><form id="visit_form"><div class="field"><label for="visit_visitor">식구</label><select id="visit_visitor"></select></div><div class="field"><label for="visit_date">희망 날짜</label><input type="date" id="visit_date" required></div><div class="field"><label for="visit_memo">메모</label><input type="text" id="visit_memo" placeholder="예: 저녁 시간에 연락 부탁드립니다"></div><div class="button_row"><button type="submit" class="primary_button">심방 신청</button></div></form><p id="visit_status" role="status"></p><ul class="result_list" id="visit_list"></ul></section>
 
 			<section class="feature_section" id="masking_section" data-admin-group="ops" aria-labelledby="masking_section_title"><h2 id="masking_section_title">개인정보 가리기 옵션</h2><fieldset><legend>전화번호 표시 수준</legend><div class="field"><label><input type="radio" name="masking" value="full"> 전부 가리기</label></div><div class="field"><label><input type="radio" name="masking" value="partial"> 일부만 보이기</label></div><div class="field"><label><input type="radio" name="masking" value="none"> 그대로 보이기</label></div></fieldset></section>
 
-			<section class="feature_section" id="approval_section" data-admin-group="event" aria-labelledby="approval_section_title"><h2 id="approval_section_title">출석 수정 승인 절차</h2><ul class="result_list" id="approval_list"></ul></section>
+			<section class="feature_section" id="approval_section" data-admin-group="event" aria-labelledby="approval_section_title"><h2 id="approval_section_title">출석 수정 승인 절차</h2><p id="approval_status" role="status"></p><ul class="result_list" id="approval_list"></ul></section>
 
 			<section class="feature_section screen_only" id="change_section" data-admin-group="roster" aria-labelledby="change_section_title">
 				<h2 id="change_section_title">정보 수정·연결 요청</h2>
@@ -549,7 +549,7 @@
 				<nav aria-label="관련 화면"><ul class="related_links"><li><a href="admin_roster.html">식구 명단에서 직접 고치기</a></li><li><a href="admin_approval.html">출석 수정 승인</a></li><li><a href="admin_audit.html">감사 로그 보기</a></li></ul></nav>
 			</section>
 
-			<section class="feature_section" id="backup_section" data-admin-group="ops" aria-labelledby="backup_section_title"><h2 id="backup_section_title">백업·삭제 요청</h2><div class="button_row"><button type="button" class="secondary_button" id="backup_download">백업 내려받기</button></div><form id="delete_form"><div class="field"><label for="delete_visitor">삭제 요청 식구</label><select id="delete_visitor"></select></div><div class="button_row"><button type="submit" class="primary_button">삭제 요청 접수</button></div></form><p id="delete_status" role="status"></p></section>
+			<section class="feature_section" id="backup_section" data-admin-group="ops" aria-labelledby="backup_section_title"><h2 id="backup_section_title">백업·삭제 요청</h2><div class="button_row"><button type="button" class="secondary_button" id="backup_download">백업 내려받기</button></div><form id="delete_form"><div class="field"><label for="delete_visitor">삭제 요청 식구</label><select id="delete_visitor"></select></div><div class="button_row"><button type="submit" class="primary_button">삭제 요청 접수</button></div></form><p id="delete_status" role="status"></p><ul class="result_list" id="delete_list" hidden></ul></section>
 
 			<section id="family_section" data-admin-group="roster" aria-labelledby="family_title">
 				<h2 id="family_title">가족 묶기 관리</h2>

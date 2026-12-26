@@ -38,7 +38,9 @@
 		"season_band.update": "계절 테마 띠 저장(없어진 기능)", "theme_palette.update": "테마 색 목록 변경",
 		"icon.update": "앱 아이콘 모양 변경",
 		"flag.update": "국기 관리 변경", "operation.update": "운영 설정 저장",
-		"attendance.cancel": "출석 취소 승인",
+		"attendance.cancel": "출석 취소 승인", "attendance.cancel_request": "출석 취소 신청", "attendance.cancel_reject": "출석 취소 반려",
+		"visitor.import": "엑셀 가져오기", "visitor.stage": "정착 단계 변경", "visitor.deletion_request": "삭제 요청 접수", "visitor.deletion_cancel": "삭제 요청 취소",
+		"visit.create": "심방 신청", "visit.done": "심방 완료", "guardian.check": "어린이 보호자 확인",
 		"visitor.change_request": "정보 수정 요청 (식구 본인)",
 		"visitor.change_cancel": "정보 수정 요청 취소 (식구 본인)",
 		"pass.link_approve": "새 휴대폰 연결 승인",
@@ -56,7 +58,7 @@
 		"admin.password_set": "비밀번호 설정", "admin.passkey_add": "패스키 등록", "admin.google_link": "Google 연결", "admin.google_unlink": "Google 연결 끊기", "admin.kakao_link": "카카오 연결", "admin.kakao_unlink": "카카오 연결 끊기"
 	};
 	/* 감사 로그 상세에 적힌 항목 키를 사람이 읽는 이름으로 바꿉니다. */
-	var audit_detail_labels = { f_name: "이름", birth_date: "생년월일", contact_phone: "전화번호", f_group: "소속", f_zone: "구역", f_blessing: "축복" };
+	var audit_detail_labels = { f_name: "이름", birth_date: "생년월일", contact_phone: "전화번호", f_group: "소속", f_zone: "구역", f_blessing: "축복", f_family_name: "가정명", personal_info: "개인정보", sensitive_info: "민감정보", guardian: "보호자" };
 	function audit_detail_text(detail) {
 		return String(detail || "").split(", ").map(function (part) { return audit_detail_labels[part] || part; }).join(", ");
 	}
@@ -145,6 +147,7 @@
 	var editing_place_id = null;
 	var confirm_callback = null;
 	var last_opener = null;
+	var is_server = uses_server_data();
 	var print_ready = false;
 
 	/* 실제 데이터로 로그인했으면 보조 설정도 이 탭에만 둡니다(시연 데이터와 섞지 않음). */
@@ -204,8 +207,51 @@
 		}
 	}
 
+	/* 실제 계정: 등록 항목·운영 설정·아이콘·로고는 교회 공용이라 서버 값을 씁니다. */
+	function aux_from_server() {
+		var org = server_admin_data().organization;
+		if (!is_server || !org) return;
+		var fields = (org.field_schemas || []).map(function (item) {
+			return { id: item.key === "f_name" ? "name" : item.key, label: item.label, type: item.type, required: Boolean(item.required), options: item.options || "", builtin: Boolean(item.builtin), locked: Boolean(item.locked) };
+		});
+		aux.fields = fields.some(function (field) { return field.id === "name"; }) ? fields : default_fields();
+		aux.operation = { duplicate_scan_minutes: org.duplicate_scan_minutes, max_passes_per_device: org.max_passes_per_device };
+		aux.app_icon_preset = org.app_icon_preset || "rounded";
+		aux.branding.logo_type = org.logo_url ? "custom" : "default";
+		aux.branding.logo_data_url = org.logo_url || "";
+	}
+	/* 서버에 저장한 뒤에만 「했습니다」라고 알립니다. 실패하면 이유를 알리고 화면은 서버 값으로 둡니다. */
+	function server_change(path, method, body, message, after) {
+		return save_on_server(path, method, body).then(function () {
+			aux_from_server();
+			render_all();
+			if (after) after();
+			set_status(message);
+		}).catch(function (error) {
+			aux_from_server();
+			render_all();
+			set_status("저장하지 못했습니다. " + error.message, "error");
+		});
+	}
+	function visitor_path(visitor_id, action) {
+		return "/api/admin/visitors/" + encodeURIComponent(visitor_id) + (action ? "/" + action : "");
+	}
+	/* 양식 값을 서버 모양으로: 이름·가정명·추가 항목은 profile_data, 생년월일·전화번호는 따로 보냅니다. */
+	function visitor_body(values) {
+		var body = { profile_data: { f_name: values.name } };
+		aux.fields.forEach(function (field) {
+			var value = values[field.id];
+			if (value === undefined || field.id === "name") return;
+			if (field.id === "birth_date") body.birth_date = value;
+			else if (field.id === "phone") body.contact_phone = value;
+			else body.profile_data[field.id === "family_name" ? "f_family_name" : field.id] = value === true ? "예" : (value || "");
+		});
+		return body;
+	}
+
 	// 데모 명단에 가정명을 한 번만 채워 가정 필터를 바로 시험할 수 있게 합니다.
 	function seed_family_meta() {
+		if (is_server) return;
 		var seed = {
 			visitor_1: "김민준 가정",
 			visitor_4: "김민준 가정",
@@ -251,11 +297,11 @@
 	}
 	function consent_source() {
 		var state = get_state();
-		return Array.isArray(state.consents) && state.consents.length ? state.consents : aux.consents;
+		return is_server || (Array.isArray(state.consents) && state.consents.length) ? state.consents : aux.consents;
 	}
 	function device_source() {
 		var state = get_state();
-		return Array.isArray(state.devices) && state.devices.length ? state.devices : aux.devices;
+		return is_server || (Array.isArray(state.devices) && state.devices.length) ? state.devices : aux.devices;
 	}
 	function visitor_name(visitor_id) {
 		var visitor = get_state().visitors.find(function (item) { return item.id === visitor_id; });
@@ -271,11 +317,17 @@
 	}
 
 	function family_of(visitor) {
+		if (is_server) return (visitor.profile_data || {}).f_family_name || "";
 		var meta = aux.visitor_meta[visitor.id];
 		return meta && meta.family_name ? meta.family_name : "";
 	}
 
 	function log_admin(action, target_label) {
+		if (is_server) {
+			/* 저장하는 일은 서버가 스스로 기록합니다. 이 화면에서만 끝나는 내려받기·인쇄만 따로 알립니다. */
+			if (action === "csv.export" || action === "print.create") admin_api("/api/admin/audit", { method: "POST", body: { action: action, target_label: target_label } }).catch(function () {});
+			return;
+		}
 		if (typeof add_audit === "function") {
 			add_audit(action, target_label);
 			if (typeof save_state === "function") save_state();
@@ -533,6 +585,7 @@
 						"휴지통으로 보내기",
 						event.currentTarget,
 						function () {
+							if (is_server) { server_change(visitor_path(visitor.id, "delete"), "POST", {}, visitor.name + " 님을 휴지통으로 보냈습니다. 30일 뒤 완전히 지워집니다.", focus_result); return; }
 							delete_visitor(visitor.id);
 							render_all();
 							document.getElementById("result_count").focus();
@@ -545,9 +598,27 @@
 	}
 
 	// 2. 승인 처리 -----------------------------------------------------------
+	function focus_result() { document.getElementById("result_count").focus(); }
+	function has_consent(visitor_id) {
+		return consent_source().some(function (c) { return c.visitor_id === visitor_id && c.consent_type === "personal_info" && !c.withdrawn_at; });
+	}
 	function set_approval(visitor_id, approval_status) {
 		var visitor = get_state().visitors.find(function (item) { return item.id === visitor_id; });
 		if (!visitor) return;
+		if (is_server) {
+			var approve = approval_status === "approved";
+			var send = function () {
+				server_change(visitor_path(visitor_id, approve ? "approve" : "unapprove"), "POST", {},
+					visitor.name + (approve ? " 님을 승인했습니다." : " 님을 승인 대기로 되돌렸습니다."), focus_result);
+			};
+			/* 엑셀로 넣은 분처럼 동의 기록이 없으면 한 번 더 확인합니다. */
+			if (approve && !has_consent(visitor_id)) {
+				ask_confirm(visitor.name + " 님은 개인정보 동의 기록이 없습니다. 동의를 받으셨으면 「동의 현황」에 먼저 기록해 주세요. 그래도 승인할까요?", "승인하기", document.activeElement, send, true);
+				return;
+			}
+			send();
+			return;
+		}
 		visitor.approval_status = approval_status;
 		if (typeof save_state === "function") save_state();
 		log_admin(approval_status === "approved" ? "visitor.approve" : "visitor.unapprove", visitor.name);
@@ -642,6 +713,11 @@
 			if (name_input) name_input.focus();
 			return;
 		}
+		if (is_server) {
+			var register_form = event.target;
+			server_change("/api/admin/visitors", "POST", visitor_body(values), values.name + " 님을 등록했습니다.", function () { register_form.reset(); render_register_fields(); });
+			return;
+		}
 		var visitor = register_visitor({
 			name: values.name,
 			birth_date: values.birth_date || "",
@@ -697,7 +773,8 @@
 			if (field.id === "name") value = visitor.name;
 			else if (field.id === "birth_date") value = visitor.birth_date;
 			else if (field.id === "phone") value = visitor.phone;
-			else if (field.id === "family_name") value = meta.family_name;
+			else if (field.id === "family_name") value = family_of(visitor);
+			else if (is_server) value = (visitor.profile_data || {})[field.id];
 			else value = meta.custom[field.id];
 			container.appendChild(build_field_control("edit", field, value));
 		});
@@ -716,6 +793,19 @@
 		}
 		var new_status = document.getElementById("edit_status").value;
 		var status_changed = new_status !== visitor.approval_status;
+		if (is_server) {
+			var is_approve = new_status === "approved";
+			var body = visitor_body(values);
+			var finish = function () {
+				close_dialog(edit_dialog);
+				server_change(visitor_path(visitor.id), "PATCH", body, visitor.name + " 님 정보를 저장했습니다.", function () {
+					focus_result();
+					if (status_changed) set_approval(visitor.id, is_approve ? "approved" : "pending");
+				});
+			};
+			finish();
+			return;
+		}
 		update_visitor(visitor.id, {
 			name: values.name,
 			birth_date: values.birth_date !== undefined ? values.birth_date : visitor.birth_date,
@@ -815,6 +905,7 @@
 			var action_cell = el("td");
 			row_actions(action_cell).appendChild(make_button("복구하기", "row_button row_button_accent",
 				visitor.name + " 복구하기", function () {
+					if (is_server) { server_change(visitor_path(visitor.id, "restore"), "POST", {}, visitor.name + " 님을 명단으로 되돌렸습니다."); return; }
 					restore_visitor(visitor.id);
 					render_all();
 					document.getElementById("result_count").focus();
@@ -827,6 +918,7 @@
 						"완전히 삭제하기",
 						event.currentTarget,
 						function () {
+							if (is_server) { server_change(visitor_path(visitor.id), "DELETE", {}, visitor.name + " 님을 완전히 삭제했습니다."); return; }
 							var visitors = get_state().visitors;
 							var index = visitors.findIndex(function (item) { return item.id === visitor.id; });
 							if (index !== -1) visitors.splice(index, 1);
@@ -1514,6 +1606,16 @@
 
 	function fields_changed(message) {
 		var active_id = document.activeElement && document.activeElement.id;
+		if (is_server) {
+			server_change("/api/admin/organization", "PATCH", { field_schemas: aux.fields.map(function (field) {
+				return { key: field.id === "name" ? "f_name" : field.id, label: field.label, type: field.type, required: field.required, options: field.options || "", builtin: Boolean(field.builtin), locked: Boolean(field.locked), active: true };
+			}) }, message + " 「새로 등록」 양식에 반영했습니다.", function () {
+				render_register_fields();
+				var same = document.getElementById(active_id);
+				if (same) same.focus();
+			});
+			return;
+		}
 		save_aux();
 		render_register_fields();
 		render_fields();
@@ -1851,18 +1953,22 @@
 			document.getElementById("logo_file").focus();
 			return;
 		}
+		if (is_server) {
+			if (branding_draft.logo_type === "none") { set_status("실제 계정에서는 로고를 없앨 수 없습니다. 기본 로고나 올린 로고를 골라 주세요.", "error"); return; }
+			server_change("/api/admin/organization", "PATCH", {
+				theme_hex: branding_draft.theme_hex,
+				logo_url: branding_draft.logo_type === "custom" ? branding_draft.logo_data_url : null
+			}, "로고와 테마를 저장했습니다.", apply_branding);
+			return;
+		}
 		aux.branding = {
 			logo_type: branding_draft.logo_type,
 			logo_data_url: branding_draft.logo_data_url,
 			theme_hex: branding_draft.theme_hex.toUpperCase()
 		};
 		save_aux();
-		/* 모든 화면·앱이 같이 읽는 공용 저장값에 테마 색을 남기고, 실제 데이터면 서버 기관 정보에도 저장합니다. */
+		/* 모든 화면·앱이 같이 읽는 공용 저장값에 테마 색을 남깁니다. */
 		if (typeof save_theme_hex === "function") save_theme_hex(aux.branding.theme_hex);
-		if (admin_session_is_server()) {
-			admin_api("/api/admin/organization", { method: "PATCH", body: { theme_hex: aux.branding.theme_hex } })
-				.catch(function (error) { set_status("테마 색을 서버에 저장하지 못했습니다: " + error.message, "error"); });
-		}
 		apply_branding();
 		// 다른 화면 통합을 위해 기관 정보에도 테마 값을 남깁니다(로고 이미지 본문 제외).
 		if (typeof update_organization === "function") {
@@ -1881,10 +1987,14 @@
 			"기본값으로 되돌리기",
 			event.currentTarget,
 			function () {
-				if (typeof save_theme_hex === "function") save_theme_hex("#B03A9D");
-				if (admin_session_is_server()) {
-					admin_api("/api/admin/organization", { method: "PATCH", body: { theme_hex: "#B03A9D" } }).catch(function () {});
+				if (is_server) {
+					server_change("/api/admin/organization", "PATCH", { theme_hex: "#B03A9D", logo_url: null }, "로고와 테마를 기본값으로 되돌렸습니다.", function () {
+						branding_draft = Object.assign({}, aux.branding, { theme_hex: "#B03A9D" });
+						apply_branding(); sync_branding_inputs(); render_branding_preview();
+					});
+					return;
 				}
+				if (typeof save_theme_hex === "function") save_theme_hex("#B03A9D");
 				branding_draft = default_branding();
 				aux.branding = default_branding();
 				save_aux();
@@ -2184,7 +2294,14 @@
 		if (stamp_dialog && stamp_dialog.open && editing_stamp_id) fill_stamp_editor(editing_stamp_id);
 	}
 
+	/* 실제 계정의 도장은 모든 기기에 있는 기본 로고만 씁니다(행사 화면에서 고릅니다). 저장되지 않는 것을 저장했다고 알리지 않습니다. */
+	function stamp_blocked() {
+		if (is_server) { aux.stamps = default_stamps(); render_stamps(); }
+		if (is_server) set_status("실제 계정에서는 기본 도장만 씁니다. 행사마다 쓸 도장은 「행사·장소·반복 일정」에서 골라 주세요.", "error");
+		return is_server;
+	}
 	function stamp_changed(stamp, message) {
+		if (stamp_blocked()) return;
 		save_aux(); log_admin("stamp.update", stamp.name);
 		render_stamps(); render_events();
 		if (message) set_status(message);
@@ -2245,6 +2362,7 @@
 			actions.appendChild(make_button("도장 삭제", "danger_button", stamp.name + " 도장 삭제", function () {
 				var row = document.getElementById("stamp_row_" + stamp.id);
 				close_dialog(stamp_dialog);
+				if (stamp_blocked()) return;
 				ask_confirm("「" + stamp.name + "」 도장을 삭제할까요? 이 도장을 정한 행사는 도장 미지정이 됩니다.", "도장 삭제하기", row, function () {
 					aux.stamps = aux.stamps.filter(function (item2) { return item2.id !== stamp.id; });
 					aux.events.forEach(function (event_item) { if (event_item.stamp_id === stamp.id) event_item.stamp_id = ""; });
@@ -2281,6 +2399,7 @@
 	fill_logo_options(document.getElementById("stamp_logo"), "logo");
 	document.getElementById("stamp_form").addEventListener("submit", function (event) {
 		event.preventDefault();
+		if (stamp_blocked()) return;
 		var name = document.getElementById("stamp_name").value.trim();
 		if (!name) { set_status("도장 이름을 입력해 주세요.", "error"); return; }
 		var file_input = document.getElementById("stamp_file");
@@ -2561,6 +2680,10 @@
 	document.getElementById("icon_flag_form").addEventListener("submit", function (event) {
 		event.preventDefault();
 		var checked = document.querySelector("input[name='app_icon_preset']:checked");
+		if (is_server) {
+			if (checked) server_change("/api/admin/organization", "PATCH", { app_icon_preset: checked.value }, "앱 아이콘 모양을 저장했습니다.");
+			return;
+		}
 		if (checked) aux.app_icon_preset = checked.value;
 		save_aux();
 		if (typeof update_organization === "function") {
@@ -2580,6 +2703,10 @@
 		event.preventDefault();
 		var dup = Math.max(0, Math.min(1440, Number(document.getElementById("duplicate_scan_minutes").value) || 0));
 		var max_passes = Math.max(1, Math.min(10, Number(document.getElementById("max_passes_per_device").value) || 1));
+		if (is_server) {
+			server_change("/api/admin/organization", "PATCH", { duplicate_scan_minutes: dup, max_passes_per_device: max_passes }, "운영 설정을 저장했습니다.");
+			return;
+		}
 		aux.operation = { duplicate_scan_minutes: dup, max_passes_per_device: max_passes };
 		save_aux();
 		if (typeof update_organization === "function") update_organization(aux.operation);
@@ -2624,6 +2751,11 @@
 		var visitor_id = document.getElementById("consent_visitor").value;
 		var type = document.getElementById("consent_type").value;
 		if (!visitor_id) { set_status("식구를 골라 주세요.", "error"); return; }
+		if (is_server) {
+			server_change(visitor_path(visitor_id, "consent"), "POST", { consent_type: type, withdraw: withdraw },
+				visitor_name(visitor_id) + " 님의 " + consent_labels[type] + " 동의를 " + (withdraw ? "철회했습니다." : "기록했습니다."));
+			return;
+		}
 		var list = consent_source();
 		if (withdraw) {
 			list.forEach(function (c) {
@@ -2663,6 +2795,7 @@
 			row_actions(action).appendChild(make_button("연결 해제", "row_button row_button_danger",
 				visitor_name(device.visitor_id) + " 님의 " + (device.device_name || "기기") + " 연결 해제", function (event) {
 					ask_confirm("이 기기 연결을 해제할까요? 그 기기에서는 패스를 쓸 수 없게 됩니다.", "연결 해제하기", event.currentTarget, function () {
+						if (is_server) { server_change("/api/admin/devices/" + encodeURIComponent(device.id) + "/revoke", "POST", {}, "기기 연결을 해제했습니다."); return; }
 						device.revoked_at = new Date().toISOString();
 						if (device_source() === aux.devices) save_aux(); else if (typeof save_state === "function") save_state();
 						log_admin("device.revoke", visitor_name(device.visitor_id) + " · " + (device.device_name || "기기"));
@@ -3038,8 +3171,13 @@
 	}
 
 	// 시작 ---------------------------------------------------------------------
-	seed_family_meta();
-	sync_all_family_groups();
+	if (is_server) {
+		aux_from_server();
+		document.getElementById("reset_button").hidden = true; /* 시연 자료 전용 */
+	} else {
+		seed_family_meta();
+		sync_all_family_groups();
+	}
 	seed_consent_devices();
 	merge_store_events();
 	apply_demo_schedule(aux);

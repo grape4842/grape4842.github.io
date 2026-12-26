@@ -56,6 +56,7 @@ export function serialize_org(row: OrgRow) {
     stamp_designs: parse_json<Array<Record<string, unknown>>>(row.stamp_designs_json, []),
     max_passes_per_device: row.max_passes_per_device,
     duplicate_scan_minutes: row.duplicate_scan_minutes,
+    phone_masking: row.phone_masking,
     privacy_policy_version: row.privacy_policy_version,
     created_at: row.created_at,
     updated_at: row.updated_at,
@@ -87,6 +88,7 @@ export function serialize_visitor(row: VisitorRow, include_sensitive: boolean) {
     approved_by: row.approved_by,
     approved_at: row.approved_at,
     deletion_requested_at: row.deletion_requested_at,
+    ...(include_sensitive ? { care_stage: row.care_stage } : {}),
   };
 }
 
