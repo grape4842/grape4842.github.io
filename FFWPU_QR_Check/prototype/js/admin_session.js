@@ -9,7 +9,7 @@
 // 수정 위치 안내
 // - 자동 로그아웃 기본 시간·고를 수 있는 범위: admin_session_minutes_*
 //   (서버 server/src/db.ts의 ADMIN_SESSION_MINUTES_* 와 같게 둡니다)
-// - 어느 페이지에 로그인이 필요한지: admin_page_rule()
+// - 어느 페이지에 로그인이 필요한지: admin_page_rule(), 스캐너 화면은 scanner_page_rule()
 // - 역할 이름: admin_role_labels
 
 var admin_session_key = "ffwpu_admin_session";
@@ -389,6 +389,12 @@ function admin_page_rule() {
 	return null;
 }
 
+/* 스캐너 화면도 로그인부터 합니다. admin_page_rule 에 넣지 않는 이유: 그 규칙은 관리자 명단을 서버에서 불러오는 화면을 뜻하고,
+   스캐너는 최소 명단만 따로 받습니다. 역할은 가리지 않습니다. */
+function scanner_page_rule() {
+	return /^scanner/.test(admin_current_file().toLowerCase()) ? { roles: ["owner", "manager", "scanner"] } : null;
+}
+
 function admin_current_file() {
 	return (location.pathname.split("/").pop() || "index.html");
 }
@@ -599,7 +605,7 @@ function admin_notice_readonly() {
 
 // 페이지 들어올 때 검사 ---------------------------------------------------
 (function admin_gate() {
-	var rule = admin_page_rule();
+	var rule = admin_page_rule() || scanner_page_rule();
 	if (!rule) return;
 	var session = admin_session_get();
 	if (!session) {

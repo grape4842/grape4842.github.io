@@ -164,21 +164,21 @@ body .app_label {
 }
 
 /* 헤더: 가운데 제목, 오른쪽 버튼. 왼쪽 칸은 버튼과 같은 너비로 비워 제목이 정확히 가운데 옵니다. */
-body .header_inner:has(> .app_switch) {
+body .header_inner:has(> .header_actions) {
 	display: grid;
 	grid-template-columns: minmax(2.75rem, 1fr) minmax(0, auto) minmax(2.75rem, 1fr);
 	align-items: center;
 	column-gap: var(--space_2);
 	padding-inline: 0;
 }
-body .header_inner:has(> .app_switch) > .org_name {
+body .header_inner:has(> .header_actions) > .org_name {
 	grid-column: 2;
 }
 @media (orientation: landscape) and (max-height: 599.98px) {
 /* iPhone 가로(높이가 낮음): 헤더 제목을 숨겨 세로 공간을 QR·카메라에 줍니다.
    앱 바꾸기 버튼은 아래 탭 바 오른쪽 끝으로 옮기고, 탭 바는 그만큼 좁혀 겹치지 않게 합니다. */
 	body .header_inner,
-	body .header_inner:has(> .app_switch) {
+	body .header_inner:has(> .header_actions) {
 		display: block;
 		min-height: 0;
 		padding: 0;
@@ -195,16 +195,16 @@ body .header_inner:has(> .app_switch) > .org_name {
 @media (max-width: 599.98px) {
 /* 좁은 화면 헤더: 제목을 가운데 두려고 비워 둔 왼쪽 칸 때문에 이름이 글자 중간에서 끊기지 않도록
    왼쪽 칸을 없애고 제목은 왼쪽부터, 버튼은 오른쪽 끝에 둡니다. 줄바꿈은 띄어쓰기에서만 합니다. */
-	body .header_inner:has(> .app_switch) {
+	body .header_inner:has(> .header_actions) {
 		grid-template-columns: minmax(0, 1fr) auto;
 		padding-inline-start: 0;
 	}
-	body .header_inner:has(> .app_switch) > .org_name {
+	body .header_inner:has(> .header_actions) > .org_name {
 		grid-column: 1;
 		justify-content: flex-start;
 		text-align: start;
 	}
-	body .header_inner:has(> .app_switch) > .app_switch {
+	body .header_inner:has(> .header_actions) > .header_actions {
 		grid-column: 2;
 	}
 }

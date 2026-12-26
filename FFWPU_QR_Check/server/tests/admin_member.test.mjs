@@ -66,8 +66,10 @@ const opened = await open_pass("a1", { device: { device_id: "d1", platform: "web
 check("관리자 로그인으로 내 패스 열기", opened.status === "found" && opened.visitor.id === made.id, opened);
 const me = await handle_pass(new Request("https://api.test/api/pass/me", { headers: { Authorization: `Bearer ${opened.device_secret}` } }), env, "/api/pass/me");
 check("받은 비밀값으로 식구 앱이 열림", me.status === 200);
+const pass_call = (method, path) => handle_pass(new Request(`https://api.test${path}`, { method, headers: { Authorization: `Bearer ${opened.device_secret}` } }), env, path).then((r) => r.status, (e) => e.status);
 check("남의 패스는 내 계정에 이어지지 않음", (await open_pass("a3", { pass_secret: opened.device_secret })).status === "none" && linked("a3") === null);
 
+check("로그아웃하면 이 기기 연결만 끊김", (await pass_call("POST", "/api/pass/me/logout")) === 200 && (await pass_call("GET", "/api/pass/me")) === 401 && visitor(made.id).deleted_at === null);
 const { sha256_hex } = await import("../.test-build/security.mjs");
 fill("visitor_devices", { id: "dev3", visitor_id: "v3", org_id, device_id: "d3", device_token_hash: await sha256_hex("secret3"), platform: "web", bound_at: time });
 check("이름이 같은 본인 패스를 쓰고 있으면 연결", (await open_pass("a3", { pass_secret: "secret3" })).status === "linked" && linked("a3") === "v3");

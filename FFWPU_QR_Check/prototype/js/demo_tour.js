@@ -5,7 +5,7 @@
 // 이 파일은 js/include.js 가 모든 페이지에 불러옵니다.
 
 var demo_tour_steps = [
-	{ page: "index.html", title: "처음 설치", tip: "앱을 처음 열면 등록과 내 QR 찾기만 나옵니다." },
+	{ page: "index.html", title: "서비스 소개", tip: "처음 방문한 분께 소개와 함께 등록·로그인 버튼이 나옵니다." },
 	{ page: "register.html", title: "처음 등록", tip: "이름, 생년월일, 축복을 한 화면에 하나씩 입력합니다." },
 	{ page: "visitor.html", title: "내 출석 QR", tip: "등록 후에는 앱을 열자마자 이 QR이 나옵니다. 입구에서 보여 주시면 됩니다." },
 	{ page: "calendar.html", title: "출석 달력", tip: "출석한 날에 도장이 찍힙니다. 날짜를 누르면 참석한 행사가 보입니다." },

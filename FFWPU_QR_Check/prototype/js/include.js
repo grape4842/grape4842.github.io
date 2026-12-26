@@ -9,7 +9,8 @@
 // - 헤더·메뉴 모양(색상, 크기): css/components/app_header.css 의 .app_header, tab_bar.css 의 .menu_link 에서 바꿉니다.
 // - 탭 아이콘: 아래 tab_icon_paths 에 모양을 더하고 menu_items 에서 이름으로 씁니다.
 // - 기관 이름: js/config.js 의 organization_name 에서 바꿉니다.
-// - 앱 바꾸기 버튼(오른쪽 아래): 아래 app_list 를 고치세요.
+// - 앱 바꾸기 버튼(오른쪽 위, 내 계정 옆): 아래 app_list 를 고치세요.
+// - 내 계정 메뉴(오른쪽 맨 위): 아래 bind_account_menu 의 render_panel 을 고치세요.
 // - 푸터 문구: 아래 footer_html 을 고치세요. 일본어는 js/common.js 의 footer 입니다.
 // 주의: data-i18n, data-page, data-org-name 속성은 지우지 마세요.
 //       data-page 는 현재 페이지 표시(aria-current)에 쓰입니다.
@@ -64,7 +65,7 @@ function tab_link(href, page, icon, label, i18n_key) {
 
 // 앱 바꾸기 버튼 --------------------------------------------------------------
 // 식구님 앱·스캐너 앱·관리자 웹은 실제로는 따로 설치하는 별개의 앱입니다.
-// 시제품에서는 헤더 오른쪽 끝의 이 버튼 하나로만 서로 오갑니다(iPhone 가로에서는 탭 바 오른쪽 끝).
+// 시제품에서는 헤더 오른쪽, 내 계정 옆의 이 버튼 하나로만 서로 오갑니다(iPhone 가로에서는 탭 바 오른쪽 끝).
 // 앱을 더하거나 이름·첫 화면을 바꿀 때는 아래 app_list 만 고치면 됩니다.
 // (일본어 등 번역: js/common.js 의 app_switch, app_member, app_scanner, app_admin)
 var app_list = [
@@ -125,6 +126,170 @@ function bind_app_switch(root) {
 	document.addEventListener("click", function (event) {
 		if (!menu.hidden && !root.contains(event.target)) set_open(false, false);
 	});
+}
+
+// 내 계정 메뉴 ----------------------------------------------------------------
+// 헤더 맨 오른쪽 버튼입니다. 식구님 앱은 이 기기에 연결된 내 패스, 관리자·스캐너는 관리자 로그인을 보여 줍니다.
+// 내용은 열 때마다 새로 만듭니다. 문구: js/common.js 의 am_... 항목
+var account_icon_paths = {
+	person: "M28 51.91C41.05 51.91 51.91 41.08 51.91 28C51.91 14.95 41.03 4.09 27.98 4.09C14.9 4.09 4.09 14.95 4.09 28C4.09 41.08 14.92 51.91 28 51.91ZM28 35.99C20.95 35.99 15.51 38.5 13.14 41.31C10 37.8 8.1 33.13 8.1 28C8.1 16.96 16.91 8.08 27.98 8.08C39.02 8.08 47.9 16.96 47.92 28C47.92 33.16 46.02 37.82 42.86 41.34C40.49 38.52 35.05 35.99 28 35.99ZM28 32.01C32.5 32.05 36.04 28.21 36.04 23.17C36.04 18.44 32.48 14.5 28 14.5C23.5 14.5 19.91 18.44 19.96 23.17C19.98 28.21 23.48 31.96 28 32.01Z",
+	info: "M28.01 27.37C33.05 27.37 37.39 22.87 37.39 17.01C37.39 11.22 33.03 6.93 28.01 6.93C23 6.93 18.64 11.31 18.64 17.05C18.64 22.87 23 27.37 28.01 27.37ZM13.29 49.07H42.73C46.41 49.07 47.72 48.02 47.72 45.95C47.72 39.91 40.15 31.56 28.01 31.56C15.85 31.56 8.28 39.91 8.28 45.95C8.28 48.02 9.59 49.07 13.29 49.07Z",
+	key: "M28 4.26C21.46 4.26 15.48 8.92 15.48 18.51V24.13C12.95 24.44 11.71 25.96 11.71 28.96V46.84C11.71 50.22 13.26 51.74 16.38 51.74H39.62C42.74 51.74 44.29 50.22 44.29 46.84V28.94C44.29 25.94 43.05 24.34 40.52 24.06V18.51C40.52 8.92 34.54 4.26 28 4.26ZM19.26 17.99C19.26 11.45 23.15 7.87 28 7.87C32.85 7.87 36.74 11.45 36.74 17.99V24.04L19.26 24.06V17.99Z",
+	out: "M37.89 27.99C37.89 28.48 37.73 28.88 37.26 29.35L29.62 37.27C29.27 37.62 28.89 37.83 28.38 37.83C27.41 37.83 26.73 37.13 26.73 36.14C26.73 35.68 26.92 35.18 27.3 34.86L31.07 31.29L32.73 29.7L29.24 29.86H4.52C3.53 29.86 2.71 29 2.71 27.99C2.71 26.98 3.53 26.14 4.52 26.14H29.24L32.73 26.28L31.07 24.68L27.3 21.14C26.92 20.82 26.73 20.32 26.73 19.88C26.73 18.89 27.41 18.17 28.38 18.17C28.89 18.17 29.27 18.36 29.62 18.71L37.26 26.63C37.73 27.1 37.89 27.52 37.89 27.99ZM53.29 41.44C53.29 46.32 50.88 48.8 46.02 48.8H21.84C17.01 48.8 14.57 46.32 14.57 41.44V34.67H18.34V41.37C18.34 43.71 19.61 45.03 22.05 45.03H45.84C48.27 45.03 49.52 43.71 49.52 41.37V14.61C49.52 12.31 48.27 10.97 45.84 10.97H22.05C19.61 10.97 18.34 12.31 18.34 14.61V21.31H14.57V14.56C14.57 9.64 17.01 7.2 21.84 7.2H46.02C50.85 7.2 53.29 9.64 53.29 14.56V41.44Z",
+	add: "M34.07 23.15C39.11 23.15 43.45 18.65 43.45 12.79C43.45 7 39.09 2.71 34.07 2.71C29.08 2.71 24.7 7.09 24.72 12.84C24.72 18.65 29.05 23.15 34.07 23.15ZM34.07 27.34C30.06 27.34 26.57 28.28 23.73 29.73C27.11 32.5 29.27 36.7 29.27 41.38C29.27 42.55 29.12 43.75 28.84 44.85H48.79C52.47 44.85 53.78 43.8 53.78 41.73C53.78 35.69 46.21 27.34 34.07 27.34ZM14.12 53.29C20.59 53.29 26.03 47.88 26.03 41.38C26.03 34.84 20.66 29.48 14.12 29.48C7.61 29.48 2.22 34.84 2.22 41.38C2.22 47.92 7.61 53.29 14.12 53.29ZM14.15 49.12C13.33 49.12 12.6 48.55 12.6 47.66V42.81H8.12C7.33 42.81 6.67 42.16 6.67 41.38C6.67 40.59 7.33 39.93 8.12 39.93H12.6V35.08C12.6 34.19 13.33 33.65 14.15 33.65C14.95 33.65 15.67 34.19 15.67 35.08V39.93H20.15C20.95 39.93 21.58 40.59 21.58 41.38C21.58 42.16 20.95 42.81 20.15 42.81H15.67V47.66C15.67 48.55 14.95 49.12 14.15 49.12Z"
+};
+
+function account_menu_html() {
+	return '<nav class="app_switch account_menu" aria-label="내 계정" data-i18n-aria="am_title" data-account-menu>'
+		+ '<button type="button" class="app_switch_button account_button" aria-expanded="false" aria-controls="account_menu_list"></button>'
+		+ '<div class="app_switch_menu" id="account_menu_list" hidden></div>'
+		+ '</nav>';
+}
+
+/* 지금 로그인한 사람: { kind: "member|admin|demo|none", name, hint } */
+function account_info(app_role) {
+	var session = admin_session_get();
+	if (session && session.mode === "demo") return { kind: "demo", name: t("am_demo"), hint: t("am_demo_hint") };
+	if (app_role !== "member") {
+		return session ? { kind: "admin", name: session.admin.display_name || "", hint: admin_role_label(session.admin.role) } : { kind: "none", name: t("am_none"), hint: "" };
+	}
+	var link = null;
+	try { link = JSON.parse(localStorage.getItem("ffwpu_qr_check_member_v1") || "null"); } catch (error) {}
+	var visitor = link && link.device_secret && link.data && link.data.visitor;
+	return visitor ? { kind: "member", name: (visitor.profile_data || {}).f_name || "", hint: t("am_member_hint") } : { kind: "none", name: t("am_none"), hint: t("am_none_hint") };
+}
+
+function bind_account_menu(root, app_role) {
+	var button = root.querySelector(".account_button");
+	var panel = root.querySelector(".app_switch_menu");
+	function avatar(info) {
+		var node = document.createElement("span");
+		node.setAttribute("aria-hidden", "true");
+		if (info.name && (info.kind === "member" || info.kind === "admin")) {
+			node.className = "account_button_avatar";
+			node.textContent = Array.from(info.name)[0];
+		} else {
+			node.className = "account_button_empty";
+			node.innerHTML = symbol_svg("app_switch_icon", account_icon_paths.person);
+		}
+		return node;
+	}
+	function render_button() {
+		var info = account_info(app_role);
+		button.textContent = "";
+		button.appendChild(avatar(info));
+		button.setAttribute("aria-label", t("am_title") + ": " + info.name);
+	}
+	function render_panel() {
+		var info = account_info(app_role);
+		panel.textContent = "";
+		var head = document.createElement("div");
+		head.className = "account_menu_head";
+		var texts = document.createElement("div");
+		[["account_menu_name", info.name], ["account_menu_hint", info.hint]].forEach(function (item) {
+			if (!item[1]) return;
+			var line = document.createElement("p");
+			line.className = item[0];
+			line.textContent = item[1];
+			texts.appendChild(line);
+		});
+		head.append(avatar(info), texts);
+		var list = document.createElement("ul");
+		list.className = "account_menu_items";
+		function add(icon, key, target) {
+			var node = document.createElement(typeof target === "string" ? "a" : "button");
+			node.className = "app_switch_link";
+			if (typeof target === "string") node.href = target;
+			else {
+				node.type = "button";
+				node.addEventListener("click", target);
+			}
+			node.innerHTML = symbol_svg("app_switch_link_icon", account_icon_paths[icon]);
+			var label = document.createElement("span");
+			label.textContent = t(key);
+			node.appendChild(label);
+			var item = document.createElement("li");
+			item.appendChild(node);
+			list.appendChild(item);
+		}
+		if (info.kind === "member") {
+			add("info", "account_title", "account.html");
+			add("key", "am_social", "social.html");
+			add("out", "am_logout", confirm_member_logout);
+		} else if (info.kind === "admin") {
+			add("info", "am_admin_account", "admin_security.html");
+			add("out", "am_logout", function () { admin_logout(); });
+		} else if (info.kind === "demo") {
+			add("out", "am_demo_end", function () {
+				if (app_role !== "member") { admin_logout(); return; }
+				admin_session_clear();
+				location.reload();
+			});
+		} else if (app_role === "member") {
+			add("out", "am_login", "find.html");
+			add("add", "am_register", "register.html");
+		} else {
+			add("out", "am_admin_login", "admin_login.html");
+		}
+		panel.append(head, list);
+	}
+	/* 여닫기보다 먼저 내용을 채웁니다(누르는 동작은 bind_app_switch 가 맡습니다). */
+	button.addEventListener("click", render_panel);
+	bind_app_switch(root);
+	document.addEventListener("DOMContentLoaded", render_button);
+	document.addEventListener("member_updated", render_button);
+	/* 언어를 바꾸면 버튼 이름도 바꿉니다. */
+	new MutationObserver(render_button).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+}
+
+/* 식구님 로그아웃: 이 기기에서 내 QR이 사라지므로 한 번 확인합니다. */
+function confirm_member_logout() {
+	var dialog = document.createElement("dialog");
+	dialog.className = "idle_dialog";
+	dialog.setAttribute("role", "alertdialog");
+	dialog.setAttribute("aria-labelledby", "logout_title");
+	dialog.setAttribute("aria-describedby", "logout_text");
+	var title = document.createElement("h2");
+	title.id = "logout_title";
+	title.textContent = t("am_logout_title");
+	var text = document.createElement("p");
+	text.id = "logout_text";
+	text.textContent = t("am_logout_body");
+	var row = document.createElement("div");
+	row.className = "button_row";
+	[["secondary_button", "am_cancel", function () { dialog.close(); }], ["danger_button", "am_logout", member_logout]].forEach(function (item) {
+		var node = document.createElement("button");
+		node.type = "button";
+		node.className = item[0];
+		node.textContent = t(item[1]);
+		node.addEventListener("click", item[2]);
+		row.appendChild(node);
+	});
+	dialog.append(title, text, row);
+	dialog.addEventListener("close", function () {
+		dialog.remove();
+		var button = document.querySelector(".account_button");
+		if (button) button.focus();
+	});
+	document.body.appendChild(dialog);
+	dialog.showModal();
+}
+
+/* 서버에서 이 기기의 연결을 끊고 저장해 둔 내 정보를 지웁니다. 인터넷이 없어도 이 기기에서는 지웁니다. */
+function member_logout() {
+	try {
+		var link = JSON.parse(localStorage.getItem("ffwpu_qr_check_member_v1") || "null");
+		if (link && link.device_secret && app_config.api_base_url) {
+			fetch(app_config.api_base_url + "/api/pass/me/logout", {
+				method: "POST",
+				headers: { "Authorization": "Bearer " + link.device_secret },
+				keepalive: true
+			}).catch(function () {});
+		}
+		localStorage.removeItem("ffwpu_qr_check_member_v1");
+		localStorage.removeItem("my_pass_id");
+	} catch (error) {}
+	location.replace("find.html");
 }
 
 function is_app_role(role) {
@@ -231,11 +396,16 @@ function load_demo_tour() {
 			app_label.remove();
 		}
 	}
-	// 앱 바꾸기 버튼은 헤더 오른쪽 끝에 하나만 둡니다.
+	// 헤더 오른쪽: 앱 바꾸기(개발·시연용) 다음 맨 끝에 내 계정. 시작 화면에는 계정이 없습니다.
 	var header_inner = document.querySelector(".app_header .header_inner");
-	if (header_inner) header_inner.insertAdjacentHTML("beforeend", app_switch_html(app_role));
+	if (header_inner) {
+		header_inner.insertAdjacentHTML("beforeend", '<div class="header_actions">' + app_switch_html(app_role)
+			+ (is_app_role(app_role) ? account_menu_html() : "") + "</div>");
+	}
 	var app_switch = document.querySelector("[data-app-switch]");
 	if (app_switch) bind_app_switch(app_switch);
+	var account_menu = document.querySelector("[data-account-menu]");
+	if (account_menu) bind_account_menu(account_menu, app_role);
 
 	var current_page = document.body.getAttribute("data-current-page");
 	if (current_page) {

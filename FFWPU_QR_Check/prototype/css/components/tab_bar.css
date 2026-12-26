@@ -239,7 +239,7 @@ body .menu_link .ios_symbol {
 }
 @media (orientation: landscape) and (max-height: 599.98px) {
 	body .menu_nav {
-		width: min(calc(100% - 8.5rem - env(safe-area-inset-left) - env(safe-area-inset-right)), 40rem);
+		width: min(calc(100% - 15rem - env(safe-area-inset-left) - env(safe-area-inset-right)), 40rem);
 	}
 }
 body .menu_nav {
