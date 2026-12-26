@@ -6,30 +6,18 @@
    지침: 사용자가 준 samsung-one-ui.md(원칙·여백 24·대비·움직임). 글자 크기는 그보다 최신인 부품 원본 값을 씁니다.
    치수 근거: Samsung One UI 부품 원본 값(sesl_*)과 developer.samsung.com/one-ui.
    - 큰 제목 34sp·높이 105, 목록 글자 17sp, 묶음 제목 13sp, 모서리 26, 버튼 모서리 18·글자 15sp
-   - 아래 메뉴 글자만 높이 56(공식 지침: 탭은 글자만), 확인 창은 화면 아래에서
-   테마 색·글꼴·대비 높이기는 이 프로젝트 값을 그대로 씁니다.
+   - 확인 창은 화면 아래에서, 탭은 글자만(공식 지침)
+   - 최신 모양: 떠 있는 알약 아래 메뉴·둥근 뒤로 버튼(8.5), 더 작은 알약(9.0), 밝은 테두리와 옅은 그림자(9.5, 정식 발표 전 유출 화면)
+   색(테마·바탕·글자·구분선)·글꼴·대비 높이기는 모두 이 프로젝트 값을 그대로 씁니다. 모양·배치·움직임만 One UI입니다.
    ========================================================================== */
 html[data-design="one_ui"] {
-	--apple_bg: light-dark(#F6F6F8, #010101);
-	--apple_bg_secondary: light-dark(#FCFCFC, #171717);
-	--apple_label: light-dark(#010101, #FAFAFA);
-	--apple_separator: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.15));
-	--apple_field_bg: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.1));
-	--apple_track_off: light-dark(#999999, #666660);
-	--apple_label_secondary: light-dark(#636368, #B7B7BB); /* 작은 글자 4.5:1 이상 */
+	/* 색은 여기서 정하지 않습니다. 모두 tokens.css의 우리 색을 그대로 씁니다. */
 	--apple_motion: cubic-bezier(0.22, 0.25, 0, 1); /* One UI 기본 곡선. 0.1~0.5초 안에서 씁니다 */
 	--glass_spring: var(--apple_motion);
-	--one_ui_nav_height: 3.5rem; /* 56 */
+	--one_ui_float_shadow: 0 2px var(--space_2) light-dark(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.5)); /* 원본 elevation_md: 옅게 한 겹 */
 	--one_ui_button_radius: 1.125rem; /* 18 */
 	--one_ui_switch_width: 2.6875rem; /* 43 */
 	--one_ui_switch_height: 1.5rem;
-}
-/* 대비 높이기를 켜면 색은 tokens.css의 7:1 값을 씁니다. */
-html[data-design="one_ui"][data-contrast="more"] {
-	--apple_label_secondary: var(--apple_label);
-	--apple_separator: light-dark(#76767A, #8E8E93);
-	--apple_field_bg: var(--apple_bg_secondary);
-	--apple_track_off: var(--apple_bg_secondary);
 }
 
 /* 좌우 여백 24. 내 QR은 잘 찍히도록 크게 두려고 뺍니다. */
@@ -80,36 +68,46 @@ html[data-design="one_ui"] body :is(.primary_button, .secondary_button, .danger_
 	font-size: var(--text_subhead);
 	font-weight: 600;
 }
-html[data-design="one_ui"] body :is(.settings_back, .app_switch_button, .account_button) {
-	background-color: transparent;
-	border-color: transparent;
-	box-shadow: none;
-	-webkit-backdrop-filter: none;
-	backdrop-filter: none;
+/* 떠 있는 부품: 뒤로 버튼, 머리말 버튼, 아래 메뉴 */
+html[data-design="one_ui"] body :is(.menu_nav, .settings_back, .app_switch_button) {
+	background-color: var(--glass_fill);
+	border: 1px solid var(--glass_rim);
+	box-shadow: var(--one_ui_float_shadow);
+	-webkit-backdrop-filter: blur(1rem);
+	backdrop-filter: blur(1rem);
 }
-
-/* 아래 메뉴: 화면 폭을 채우고 글자만 */
-@media not all and (min-width: 744px) and (min-height: 600px) {
-	html[data-design="one_ui"] body .menu_nav {
-		left: 0;
-		right: 0;
-		bottom: 0;
-		transform: none;
-		width: 100%;
-		max-width: none;
-		padding: 0 var(--space_3) env(safe-area-inset-bottom);
-		grid-auto-columns: minmax(0, 1fr);
-		border: 0;
-		border-radius: 0;
-		box-shadow: none;
-		background-color: var(--apple_bg);
+html[data-design="one_ui"][data-contrast="more"] body :is(.menu_nav, .settings_back, .app_switch_button) {
+	background-color: var(--apple_bg_secondary);
+	border-color: var(--apple_label);
+	box-shadow: none;
+}
+@media (prefers-reduced-transparency: reduce) {
+	html[data-design="one_ui"] body :is(.menu_nav, .settings_back, .app_switch_button) {
+		background-color: var(--apple_bg_secondary);
 		-webkit-backdrop-filter: none;
 		backdrop-filter: none;
 	}
+}
+@media (forced-colors: active) {
+	html[data-design="one_ui"] body :is(.menu_nav, .settings_back, .app_switch_button) {
+		border-color: CanvasText;
+		box-shadow: none;
+	}
+}
+
+/* 아래 메뉴: 떠 있는 알약, 글자만. 고른 탭은 알약 바탕과 굵은 글자로 알립니다. */
+@media not all and (min-width: 744px) and (min-height: 600px) {
+	html[data-design="one_ui"] body .menu_nav {
+		bottom: calc(var(--space_4) + env(safe-area-inset-bottom));
+		grid-auto-columns: auto;
+		padding: 3px;
+	}
 	html[data-design="one_ui"] body .menu_link {
-		min-height: var(--one_ui_nav_height);
-		font-size: var(--text_callout);
-		font-weight: 400;
+		min-height: var(--ios_touch_min);
+		/* 좁은 화면에서 글자를 크게 키워도 한 글자씩 쪼개지지 않게 화면 너비로 위를 막습니다. */
+		padding: var(--space_1) min(var(--space_4), 4vw);
+		font-size: min(var(--text_subhead), 5vw);
+		font-weight: 500;
 	}
 	html[data-design="one_ui"] body .menu_link .ios_symbol {
 		display: none;
@@ -117,13 +115,11 @@ html[data-design="one_ui"] body :is(.settings_back, .app_switch_button, .account
 }
 html[data-design="one_ui"] body .menu_link[aria-current="page"] {
 	font-weight: 700;
-	color: var(--apple_label);
+	color: var(--apple_on_tint);
 }
 html[data-design="one_ui"] body .menu_link[aria-current="page"]::before {
-	display: none;
-}
-html[data-design="one_ui"] body .menu_link[aria-current="page"] > span {
-	border-bottom: 2px solid currentColor;
+	background: var(--apple_tint_bg);
+	box-shadow: none;
 }
 
 /* 스위치: 폭 43, 손잡이는 가는 테두리 */
@@ -144,6 +140,9 @@ html[data-design="one_ui"] body :is(.settings_switch_row, .field) input[type="ch
 	height: 1.25rem;
 	background-color: var(--apple_knob);
 	box-shadow: none;
+}
+html[data-design="one_ui"] body :is(.settings_switch_row, .field) input[type="checkbox"]:not(.scanner_consent input):checked::after {
+	background-color: var(--apple_knob_on);
 }
 
 html[data-design="one_ui"] body dialog {
