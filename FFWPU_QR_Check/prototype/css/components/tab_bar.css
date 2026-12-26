@@ -303,7 +303,7 @@ html body .menu_link[aria-current="page"]::before {
 		transform: scale(0.96);
 	}
 }
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+@media (prefers-reduced-transparency: reduce) { /* 대비 높이기는 contrast.css */
 	html body :is(.menu_nav, .settings_back, .app_switch_button, .app_switch_menu, .status_line:not(:empty)) {
 		background-color: light-dark(#FFFFFF, #1C1C1E);
 		-webkit-backdrop-filter: none;

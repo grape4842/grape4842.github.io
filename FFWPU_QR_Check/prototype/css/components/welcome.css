@@ -71,7 +71,7 @@
 	text-decoration: none;
 }
 body .welcome_actions a.primary_button {
-	color: #FFFFFF;
+	color: var(--apple_on_accent);
 }
 body .welcome_actions a.secondary_button {
 	color: var(--apple_on_tint);

@@ -255,7 +255,7 @@ body.big_text_mode .button_row .secondary_button {
 }
 .settings_item_icon {
 	background: var(--apple_mark);
-	color: #FFFFFF;
+	color: var(--apple_on_accent);
 }
 .settings_option:has(input:checked) {
 	border-color: var(--apple_mark);
@@ -325,7 +325,7 @@ body .settings_switch_row input[type="checkbox"] {
 	margin: 0;
 	border: 0;
 	border-radius: var(--ios_radius_pill);
-	background: light-dark(#E9E9EA, #39393D); /* iOS 스위치 꺼짐 트랙 */
+	background: var(--apple_track_off); /* iOS 스위치 꺼짐 트랙 */
 	position: relative;
 	cursor: pointer;
 	transition: background-color 0.25s var(--apple_motion);
@@ -337,7 +337,7 @@ body .settings_switch_row input[type="checkbox"]::after {
 	content: "";
 	position: absolute;
 	border: 0;
-	background: #FFFFFF;
+	background: var(--apple_knob);
 	box-shadow: 0 0.1875rem 0.5rem rgba(0, 0, 0, 0.15), 0 0.1875rem 0.0625rem rgba(0, 0, 0, 0.06);
 }
 body .settings_switch_row input[type="checkbox"]:checked {
@@ -346,7 +346,7 @@ body .settings_switch_row input[type="checkbox"]:checked {
 }
 body .settings_switch_row input[type="checkbox"]:checked::after {
 	left: 2px;
-	background: #FFFFFF;
+	background: var(--apple_knob_on);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -679,7 +679,7 @@ html body[data-current-page] main > h2.settings_group_title {
 }
 /* 목록 오른쪽 꺾쇠(›): iOS 3차 글자색(tertiaryLabel). 다크 모드에서 바탕과 거의 같은 #38383A라 안 보이던 것을 고침 */
 html body .settings_chevron {
-	color: light-dark(rgba(60, 60, 67, 0.3), rgba(235, 235, 245, 0.3));
+	color: var(--apple_label_tertiary);
 }
 
 /* ---------- 설정 맨 위 계정 카드 (iOS 설정의 Apple 계정 줄) ---------- */
@@ -700,7 +700,7 @@ html body .account_avatar {
 	height: 3.5rem;
 	border-radius: 50%;
 	background: var(--apple_accent_fill);
-	color: #FFFFFF;
+	color: var(--apple_on_accent);
 	font-size: 1.5rem;
 	font-weight: 600;
 }

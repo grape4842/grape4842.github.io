@@ -128,12 +128,6 @@ html body main .status_line[data-status_kind="error"]:not(:empty)::after {
 	color: var(--apple_error);
 }
 
-/* 글자가 든 작은 상태 칩: 밝힌 브랜드 위 흰 글자는 3.75:1이라 채움은 짙게 두고 테두리를 브랜드로 */
-html body .status_chip {
-	--apple_accent_fill: light-dark(var(--theme_fill), color-mix(in srgb, var(--theme_tone) 80%, #000000));
-	--apple_tint_bg: light-dark(color-mix(in srgb, var(--theme_tone) 12%, #FFFFFF), color-mix(in srgb, var(--theme_tone) 32%, transparent));
-	--apple_on_tint: light-dark(var(--theme_fill), color-mix(in srgb, var(--theme_tone) 25%, #FFFFFF));
-}
 
 /* ===== 같은 역할인데 모양이 달랐던 곳 통일 (2026-12-21) ===== */
 /* 제목 아래 소개 문단: 15쪽은 검정, 40쪽은 보조 회색이던 것을 보조 글자색 하나로(예: 내 정보 찾기 ↔ 내 정보 삭제 요청). */

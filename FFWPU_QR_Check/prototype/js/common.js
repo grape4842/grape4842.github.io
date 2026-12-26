@@ -146,6 +146,9 @@ var i18n = {
 		"font_size_note": "처음 고르면 글꼴 파일 {size}MB를 받습니다. 모바일 데이터에서는 시간이 걸릴 수 있습니다.",
 		"font_loading": "글꼴을 받는 중입니다…",
 		"settings_mode": "화면 모드",
+		"settings_contrast": "대비 높이기",
+		"settings_contrast_hint": "글자와 배경의 차이를 7:1 이상으로 높이고, 버튼과 입력 칸에 테두리를 넣습니다.",
+		"settings_contrast_device": "기기 설정에서 대비 증가가 켜져 있어 늘 적용됩니다.",
 		"settings_mode_system": "기기 설정 따르기",
 		"settings_mode_light": "밝게",
 		"settings_mode_dark": "어둡게",
@@ -385,6 +388,9 @@ var i18n = {
 		"font_size_note": "Choosing this downloads a {size} MB font file the first time. It may take a while on mobile data.",
 		"font_loading": "Downloading the font…",
 		"settings_mode": "Display mode",
+		"settings_contrast": "Increase Contrast",
+		"settings_contrast_hint": "Raises text contrast to at least 7:1 and adds borders to buttons and fields.",
+		"settings_contrast_device": "Always on because your device is set to increase contrast.",
 		"settings_mode_system": "Match device",
 		"settings_mode_light": "Light",
 		"settings_mode_dark": "Dark",
@@ -624,6 +630,9 @@ var i18n = {
 		"font_size_note": "初回は {size}MB のフォントファイルを読み込みます。モバイル通信では時間がかかる場合があります。",
 		"font_loading": "フォントを読み込み中…",
 		"settings_mode": "画面モード",
+		"settings_contrast": "コントラストを上げる",
+		"settings_contrast_hint": "文字と背景のコントラストを7:1以上にし、ボタンと入力欄に枠線を付けます。",
+		"settings_contrast_device": "端末の設定でコントラストを上げているため、常に適用されます。",
 		"settings_mode_system": "端末の設定に従う",
 		"settings_mode_light": "明るく",
 		"settings_mode_dark": "暗く",
@@ -863,6 +872,9 @@ var i18n = {
 		"font_size_note": "第一次選擇時會下載 {size}MB 的字型檔。使用行動數據可能需要一些時間。",
 		"font_loading": "正在下載字型…",
 		"settings_mode": "顯示模式",
+		"settings_contrast": "增強對比",
+		"settings_contrast_hint": "將文字與背景的對比提高到 7:1 以上，並為按鈕和輸入欄加上邊框。",
+		"settings_contrast_device": "裝置設定已開啟增強對比，因此一律套用。",
 		"settings_mode_system": "配合裝置設定",
 		"settings_mode_light": "淺色",
 		"settings_mode_dark": "深色",
@@ -1102,6 +1114,9 @@ var i18n = {
 		"font_size_note": "首次选择时会下载 {size}MB 的字体文件。使用移动数据可能需要一些时间。",
 		"font_loading": "正在下载字体…",
 		"settings_mode": "显示模式",
+		"settings_contrast": "增强对比度",
+		"settings_contrast_hint": "将文字与背景的对比度提高到 7:1 以上，并为按钮和输入框加上边框。",
+		"settings_contrast_device": "设备设置已开启增强对比度，因此始终应用。",
 		"settings_mode_system": "配合设备设置",
 		"settings_mode_light": "浅色",
 		"settings_mode_dark": "深色",
@@ -1341,6 +1356,9 @@ var i18n = {
 		"font_size_note": "Sa unang pagpili, magda-download ng {size} MB na font file. Maaaring matagalan sa mobile data.",
 		"font_loading": "Dina-download ang font…",
 		"settings_mode": "Display mode",
+		"settings_contrast": "Taasan ang contrast",
+		"settings_contrast_hint": "Ginagawang 7:1 o higit pa ang contrast ng teksto at nilalagyan ng gilid ang mga button at field.",
+		"settings_contrast_device": "Laging naka-on dahil naka-set ang device mo sa mas mataas na contrast.",
 		"settings_mode_system": "Ayon sa device",
 		"settings_mode_light": "Maliwanag",
 		"settings_mode_dark": "Madilim",
@@ -1517,7 +1535,7 @@ function font_family_stack(entry) {
 }
 
 function load_prefs() {
-	var defaults = { language: "ko", font_scale: "system", font_scale_manual: 100, font_family: "ud", theme: "system", auto_open_pass: true, boost_brightness: true, vibration: true };
+	var defaults = { language: "ko", font_scale: "system", font_scale_manual: 100, font_family: "ud", theme: "system", contrast: false, auto_open_pass: true, boost_brightness: true, vibration: true };
 	try {
 		var raw = localStorage.getItem(app_config.prefs_key);
 		if (raw) {
@@ -1555,10 +1573,22 @@ function save_prefs(prefs) {
 	}
 }
 
+/* 기기 설정(대비 증가)이 켜져 있는지 */
+function device_wants_contrast() {
+	return Boolean(window.matchMedia) && window.matchMedia("(prefers-contrast: more)").matches;
+}
+/* 대비 높이기: 설정에서 켰거나 기기에서 켰으면 적용합니다. 색은 css/tokens.css의 html[data-contrast="more"] 묶음입니다. */
+function apply_contrast(prefs) {
+	document.documentElement.setAttribute("data-contrast", prefs.contrast || device_wants_contrast() ? "more" : "standard");
+	/* 선택 칸 화살표·돋보기는 그림이라 색을 다시 만들어야 합니다(파일을 처음 읽는 중이면 아래에서 한 번 부릅니다). */
+	if (theme_default_hex) apply_theme_color(saved_theme_hex());
+}
+
 function apply_prefs(prefs) {
 	document.documentElement.lang = prefs.language;
 	var dark = prefs.theme === "dark" || (prefs.theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
 	document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+	apply_contrast(prefs);
 	document.documentElement.setAttribute("data-font-family", prefs.font_family);
 	/* 고른 글꼴을 실제로 적용합니다(css/base.css가 --app_font_family를 씁니다). */
 	var font_stack = font_family_stack(font_family_entry(prefs.font_family));
@@ -2509,9 +2539,14 @@ function fit_hero_square() {
 	var on_change = function () {
 		if (load_prefs().theme !== "system") return;
 		document.documentElement.setAttribute("data-theme", media.matches ? "dark" : "light");
+		apply_contrast(load_prefs());
 	};
 	if (media.addEventListener) media.addEventListener("change", on_change);
 	else if (media.addListener) media.addListener(on_change);
+	var contrast_media = window.matchMedia("(prefers-contrast: more)");
+	var on_contrast_change = function () { apply_contrast(load_prefs()); };
+	if (contrast_media.addEventListener) contrast_media.addEventListener("change", on_contrast_change);
+	else if (contrast_media.addListener) contrast_media.addListener(on_contrast_change);
 })();
 
 /* 실행 시 QR 바로 보기: 첫 화면을 열면 한 번만 내 출석 QR로 바로 이동합니다.
@@ -2652,12 +2687,19 @@ function theme_palette(hex) {
 			&& theme_contrast(theme_hex_to_rgb(chosen), theme_hex_to_rgb("#F2F2F7")) >= 7 ? chosen : ""
 	};
 }
+/* 선택 칸 화살표와 검색 칸 돋보기 그림 */
+function set_theme_icons(root, color) {
+	root.setProperty("--theme_icon_select", theme_icon_url("<svg xmlns='http://www.w3.org/2000/svg' width='12' height='18' viewBox='0 0 12 18'><path d='M2 7l4-4 4 4M2 11l4 4 4-4' fill='none' stroke='" + color + "' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>"));
+	root.setProperty("--theme_icon_search", theme_icon_url("<svg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 56 56'><path fill='" + color + "' fill-rule='evenodd' d='M23.96 41.77C27.85 41.77 31.48 40.5 34.43 38.39L45.54 49.5C46.06 50.02 46.74 50.28 47.44 50.28C48.96 50.28 50.07 49.11 50.07 47.61C50.07 46.9 49.83 46.25 49.32 45.73L38.28 34.67C40.6 31.62 41.98 27.85 41.98 23.75C41.98 13.83 33.87 5.72 23.96 5.72C14.02 5.72 5.93 13.83 5.93 23.75C5.93 33.66 14.02 41.77 23.96 41.77ZM23.96 37.88C16.2 37.88 9.82 31.48 9.82 23.75C9.82 16.01 16.2 9.61 23.96 9.61C31.69 9.61 38.09 16.01 38.09 23.75C38.09 31.48 31.69 37.88 23.96 37.88Z'/></svg>"));
+}
 function apply_theme_color(hex) {
 	var palette = theme_palette(hex);
 	var root = document.documentElement.style;
 	var names = ["--csw_purple", "--apple_brand", "--qr_theme_base", "--theme_tone", "--theme_fill", "--theme_icon_select", "--theme_icon_search"];
+	var more_contrast = document.documentElement.getAttribute("data-contrast") === "more";
 	if (palette.chosen === theme_default_hex) {
 		names.forEach(function (name) { root.removeProperty(name); });
+		if (more_contrast) set_theme_icons(root, document.documentElement.getAttribute("data-theme") === "dark" ? "#FFFFFF" : "#000000");
 		return palette;
 	}
 	var display = "light-dark(" + palette.light + ", " + palette.dark + ")";
@@ -2666,8 +2708,7 @@ function apply_theme_color(hex) {
 	root.setProperty("--qr_theme_base", display);
 	root.setProperty("--theme_tone", palette.tone);
 	if (palette.fill) root.setProperty("--theme_fill", palette.fill); else root.removeProperty("--theme_fill");
-	root.setProperty("--theme_icon_select", theme_icon_url("<svg xmlns='http://www.w3.org/2000/svg' width='12' height='18' viewBox='0 0 12 18'><path d='M2 7l4-4 4 4M2 11l4 4 4-4' fill='none' stroke='" + palette.light + "' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>"));
-	root.setProperty("--theme_icon_search", theme_icon_url("<svg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 56 56'><path fill='" + palette.light + "' fill-rule='evenodd' d='M23.96 41.77C27.85 41.77 31.48 40.5 34.43 38.39L45.54 49.5C46.06 50.02 46.74 50.28 47.44 50.28C48.96 50.28 50.07 49.11 50.07 47.61C50.07 46.9 49.83 46.25 49.32 45.73L38.28 34.67C40.6 31.62 41.98 27.85 41.98 23.75C41.98 13.83 33.87 5.72 23.96 5.72C14.02 5.72 5.93 13.83 5.93 23.75C5.93 33.66 14.02 41.77 23.96 41.77ZM23.96 37.88C16.2 37.88 9.82 31.48 9.82 23.75C9.82 16.01 16.2 9.61 23.96 9.61C31.69 9.61 38.09 16.01 38.09 23.75C38.09 31.48 31.69 37.88 23.96 37.88Z'/></svg>"));
+	set_theme_icons(root, !more_contrast ? palette.light : document.documentElement.getAttribute("data-theme") === "dark" ? "#FFFFFF" : "#000000");
 	return palette;
 }
 /* 식구님이 이 기기에서 직접 고른 테마 색(설정 › 화면 › 테마 색). 없으면 "". 교회 색보다 우선합니다. */

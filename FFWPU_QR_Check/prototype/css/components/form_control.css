@@ -126,7 +126,7 @@ input[type="checkbox"]:checked::after {
 	top: 0.2rem;
 	width: 0.45rem;
 	height: 0.85rem;
-	border: solid var(--pure_white);
+	border: solid var(--apple_on_accent);
 	border-width: 0 3px 3px 0;
 	transform: rotate(45deg);
 }
@@ -207,14 +207,14 @@ input[type="range"] {
 	height: 2.75rem;
 }
 input[type="range"]::-webkit-slider-thumb {
-	background: #FFFFFF;
+	background: var(--apple_knob);
 	border: 1px solid var(--apple_separator);
 	box-shadow: 0 0.125rem 0.5rem rgba(0, 0, 0, 0.25);
 	-webkit-appearance: none;
 	appearance: none;
 }
 input[type="range"]::-moz-range-thumb {
-	background: #FFFFFF;
+	background: var(--apple_knob);
 	border: 1px solid var(--apple_separator);
 	box-shadow: 0 0.125rem 0.5rem rgba(0, 0, 0, 0.25);
 }
@@ -345,12 +345,12 @@ body input[type="range"] {
 body input[type="range"]::-webkit-slider-runnable-track {
 	height: 0.25rem;
 	border-radius: var(--ios_radius_pill);
-	background: rgba(120, 120, 120, 0.2); /* iOS 27 UI Kit Slider 트랙 */
+	background: var(--apple_track); /* iOS 27 UI Kit Slider 트랙 */
 }
 body input[type="range"]::-moz-range-track {
 	height: 0.25rem;
 	border-radius: var(--ios_radius_pill);
-	background: rgba(120, 120, 120, 0.2); /* iOS 27 UI Kit Slider 트랙 */
+	background: var(--apple_track); /* iOS 27 UI Kit Slider 트랙 */
 }
 body input[type="range"]::-moz-range-progress {
 	height: 0.25rem;
@@ -364,11 +364,11 @@ body progress {
 	height: 0.25rem; /* UI Kit Progress 4 */
 	border: 0;
 	border-radius: var(--ios_radius_pill);
-	background: rgba(120, 120, 120, 0.2);
+	background: var(--apple_track);
 	overflow: hidden;
 }
 body progress::-webkit-progress-bar {
-	background: rgba(120, 120, 120, 0.2);
+	background: var(--apple_track);
 }
 body progress::-webkit-progress-value {
 	background: var(--apple_mark);

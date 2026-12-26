@@ -142,7 +142,7 @@ html[data-font-large="true"] .button_row .secondary_button {
 /* 버튼: HIG filled / tinted / plain. 주요 버튼만 브랜드 컬러. */
 .primary_button, .row_button_accent {
 	background: var(--apple_accent_fill);
-	color: #FFFFFF;
+	color: var(--apple_on_accent);
 	border: 0;
 	box-shadow: none;
 }

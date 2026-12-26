@@ -319,7 +319,7 @@ html body .theme_palette_fields .field:first-child {
 }
 .app_icon_circle {
 	background: var(--apple_mark);
-	color: #FFFFFF;
+	color: var(--apple_on_accent);
 	border-radius: 0.625rem;
 }
 .stamp_chip, .preview_chip {
@@ -589,17 +589,17 @@ body #stamp_list .stamp_row_text {
 }
 
 /* 앱 아이콘 미리보기는 흰 'QR' 글자를 올리므로 흰 글자용 채움색(흰 글자 8.5:1)을 씁니다. */
-body .app_icon_preview { background: var(--apple_accent_fill); color: #FFFFFF; }
+body .app_icon_preview { background: var(--apple_accent_fill); color: var(--apple_on_accent); }
 html body main :is(ul, ol, div, form, fieldset, .admin_list):has(+ h3) {
 	margin-bottom: 1.5rem;
 }
 html body :is(.stamp_chip, .swatch_item):has(input:checked) {
 	background: var(--apple_accent_fill);
 	border-color: var(--apple_accent_fill);
-	color: #FFFFFF;
+	color: var(--apple_on_accent);
 }
 html body :is(.stamp_chip, .swatch_item):has(input:checked) :is(span, strong, small) {
-	color: #FFFFFF;
+	color: var(--apple_on_accent);
 }
 /* 목록 행 제목 굵기 하나로(600) */
 html body .admin_list_title {

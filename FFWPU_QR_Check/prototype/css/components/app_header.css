@@ -10,7 +10,7 @@
 	left: 1rem;
 	top: -4rem;
 	background: var(--qr_theme_strong);
-	color: var(--pure_white);
+	color: var(--apple_on_accent);
 	padding: var(--space_3) var(--space_4);
 	border-radius: var(--qr_chip_radius);
 	z-index: 10;

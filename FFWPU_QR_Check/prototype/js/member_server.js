@@ -82,6 +82,15 @@ function member_link_start(result) {
 	if (!saved) throw admin_api_error(0, "STORAGE", t("mb_storage_error"));
 }
 
+/* 방금(15분 안) 새로 생긴 출석인지. 로그인한 뒤 처음 받는 기록(current가 아직 없음)은 예전 출석이므로 뺍니다. */
+function new_check_in(old_data, logs) {
+	if (!("current" in old_data) || !logs.length) return false;
+	var known = (old_data.logs || []).map(function (log) { return log.id; });
+	return logs.some(function (log) {
+		return known.indexOf(log.id) < 0 && Math.abs(Date.now() - new Date(log.checked_in_at).getTime()) < 15 * 60 * 1000;
+	});
+}
+
 /* 서버에서 내 정보·출석 기록·수정 요청을 새로 받습니다. 바뀐 내용은 store.js 상태에 반영됩니다. */
 function member_refresh() {
 	return Promise.all([
@@ -90,10 +99,14 @@ function member_refresh() {
 	]).then(function (results) {
 		var link = member_link();
 		if (!link) return;
+		var fresh_log = new_check_in(link.data, results[0].logs || []);
 		link.data = { visitor: results[0].visitor, logs: results[0].logs || [], family: results[0].family || [], request: results[1].request || null, current: results[1].current || null };
 		member_link_save(link);
 		if (typeof reload_member_state === "function") reload_member_state();
 		document.dispatchEvent(new CustomEvent("member_updated"));
+		if (fresh_log) document.dispatchEvent(new CustomEvent("member_checked_in", { detail: {
+			name: (results[0].visitor.profile_data || {}).f_name || "", count: results[0].visitor.attendance_count || 0
+		} }));
 	});
 }
 
@@ -504,8 +517,9 @@ function render_member_notice(problem) {
 /* 화면을 열 때와 다시 볼 때 서버에서 새로 받습니다(방금 찍힌 출석이 달력에 보이도록). */
 (function start_member_sync() {
 	var last_sync = 0;
+	var quick_left = 36; /* 내 QR을 열고 처음 3분(5초 × 36번)은 자주 확인 */
 	function sync() {
-		if (!uses_member_data() || Date.now() - last_sync < 5000) return;
+		if (!uses_member_data() || Date.now() - last_sync < (quick_left > 0 ? 4000 : 15000)) return;
 		last_sync = Date.now();
 		member_refresh().then(function () { render_member_notice(""); }, function (error) {
 			if (error.status === 401 || error.status === 404) {
@@ -528,8 +542,8 @@ function render_member_notice(problem) {
 			document.getElementById("find_status").textContent = t("mb_unlinked");
 		}
 	});
-	document.addEventListener("visibilitychange", function () { if (!document.hidden) sync(); });
+	document.addEventListener("visibilitychange", function () { if (document.hidden) return; quick_left = 36; sync(); });
 	window.addEventListener("online", function () { last_sync = 0; sync(); });
-	/* 내 QR 화면을 켜 둔 채로 입구에서 찍히면 곧 반영되게 20초마다 확인합니다. */
-	if (/visitor\.html$/.test(location.pathname)) window.setInterval(function () { if (!document.hidden) sync(); }, 20000);
+	/* 내 QR 화면을 켜 둔 채로 입구에서 찍히면 환영 화면이 바로 뜨게 처음 3분은 5초, 그 뒤로는 약 15초마다 확인합니다. */
+	if (/visitor\.html$/.test(location.pathname)) window.setInterval(function () { if (document.hidden) return; sync(); if (quick_left > 0) quick_left--; }, 5000);
 })();
