@@ -434,3 +434,8 @@ HIG 는 iPhone 의 탭 바·내비 바·시트 높이, 스위치 크기 같은 �
 - 최신 모양: 떠 있는 알약 메뉴와 둥근 뒤로 버튼(8.5), 더 작은 알약(9.0), 밝은 테두리와 옅은 그림자(9.5). 9.5는 정식 발표 전 유출 화면이라 정식판이 나오면 다시 맞춥니다. 탭은 공식 지침대로 글자만 씁니다.
 - 출처: developer.samsung.com/one-ui(배치·깊이·움직임), SamMobile의 8.5·9·9.5 기사, 부품 원본 값(tribalfs/sesl-androidx, OneUIProject/oneui-core).
 - 아이콘은 Material Symbols Rounded(Apache 2.0)를 씁니다. 삼성 앱에서 뽑은 아이콘 묶음(oneui-icons 등)은 삼성 저작물이라 쓰지 않습니다. `css/components/one_ui_icon.css`가 그림만 바꾸며, 안드로이드에서만 받습니다.
+
+## 전체 백업 (2026-12-27)
+- 전에는 백업 단추가 전화번호가 든 파일을 암호화하지 않고 저장했습니다. 이제 소유자만, 비밀번호로 암호화한 파일(AES-256-GCM)만 받습니다. 비밀번호는 서버로 보내지 않습니다.
+- 서버 `routes/backup.ts`, 화면 `js/backup.js`·`js/backup_file.js`, 되살리기 `docs/backup_restore.md`. 관리자 비밀번호와 잠깐 쓰는 코드는 담지 않습니다.
+- 30일 넘게 받지 않으면 소유자의 출석 관리 첫 화면에 알립니다. 새 표를 만들면 `BACKUP_TABLES` 또는 `BACKUP_SKIPPED_TABLES`에 넣습니다(시험이 확인).

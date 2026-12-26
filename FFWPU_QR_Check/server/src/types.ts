@@ -134,6 +134,8 @@ export interface OrgRow {
   duplicate_scan_minutes: number;
   /** 관리자 화면의 전화번호 표시 수준(0013): full, partial, none */
   phone_masking: string;
+  /** 마지막 전체 백업 시각(0014) */
+  last_backup_at?: string | null;
   privacy_policy_version: string;
   login_methods_json?: string;
   created_at: string;

@@ -385,6 +385,10 @@ body .settings_list {
 	background: var(--apple_bg_secondary);
 	list-style: none;
 }
+/* 첫 화면 맨 위 알림(백업할 때 등) 아래의 검색 칸과 띄웁니다. */
+body main > .settings_list + .field {
+	margin-top: var(--space_4);
+}
 body .settings_list li {
 	margin: 0;
 	padding: 0;

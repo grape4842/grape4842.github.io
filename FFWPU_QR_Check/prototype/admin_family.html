@@ -550,7 +550,7 @@
 				<nav aria-label="관련 화면"><ul class="related_links"><li><a href="admin_roster.html">식구 명단에서 직접 고치기</a></li><li><a href="admin_approval.html">출석 수정 승인</a></li><li><a href="admin_audit.html">감사 로그 보기</a></li></ul></nav>
 			</section>
 
-			<section class="feature_section" id="backup_section" data-admin-group="ops" aria-labelledby="backup_section_title"><h2 id="backup_section_title">백업·삭제 요청</h2><div class="button_row"><button type="button" class="secondary_button" id="backup_download">백업 내려받기</button></div><form id="delete_form"><div class="field"><label for="delete_visitor">삭제 요청 식구</label><select id="delete_visitor"></select></div><div class="button_row"><button type="submit" class="primary_button">삭제 요청 접수</button></div></form><p id="delete_status" role="status"></p><ul class="result_list" id="delete_list" hidden></ul></section>
+			<section class="feature_section" id="backup_section" data-admin-group="ops" aria-labelledby="backup_section_title"><h2 id="backup_section_title">백업·삭제 요청</h2><h3>전체 백업</h3><p class="feature_note" id="backup_last"></p><form id="backup_form"><p class="feature_note">한 달에 한 번 받아 두세요. 비밀번호는 서버에 보내지 않으며, 잊으면 누구도 파일을 열 수 없습니다.</p><div class="field"><label for="backup_password">백업 비밀번호</label><input type="password" id="backup_password" autocomplete="new-password" minlength="12" required aria-describedby="backup_password_hint"><p class="admin_hint" id="backup_password_hint">12자 이상. 로그인 비밀번호와 다르게 정해 주세요.</p></div><div class="field"><label for="backup_password_again">백업 비밀번호 확인</label><input type="password" id="backup_password_again" autocomplete="new-password" minlength="12" required></div><div class="button_row"><button type="submit" class="primary_button" id="backup_download">암호화해서 내려받기</button></div></form><p id="backup_status" role="status"></p><details id="backup_check"><summary>받아 둔 파일이 열리는지 확인</summary><form id="backup_check_form"><div class="field"><label for="backup_check_file">백업 파일</label><input type="file" id="backup_check_file" accept=".json,application/json"></div><div class="field"><label for="backup_check_password">그때 정한 비밀번호</label><input type="password" id="backup_check_password" autocomplete="off" required></div><div class="button_row"><button type="submit" class="secondary_button">확인하기</button></div></form><p id="backup_check_status" role="status"></p></details><h3>삭제 요청</h3><form id="delete_form"><div class="field"><label for="delete_visitor">삭제 요청 식구</label><select id="delete_visitor"></select></div><div class="button_row"><button type="submit" class="primary_button">삭제 요청 접수</button></div></form><p id="delete_status" role="status"></p><ul class="result_list" id="delete_list" hidden></ul></section>
 
 			<section id="family_section" data-admin-group="roster" aria-labelledby="family_title" class="screen_only">
 				<h2 id="family_title">가족 묶기 관리</h2>
@@ -708,5 +708,7 @@
 		<script src="js/qr.js"></script>
 		<script src="js/admin.js"></script>
 		<script src="js/features.js"></script>
+		<script src="js/backup_file.js"></script>
+		<script src="js/backup.js"></script>
 	</body>
 </html>

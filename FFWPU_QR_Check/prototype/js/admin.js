@@ -39,7 +39,7 @@
 		"icon.update": "앱 아이콘 모양 변경",
 		"flag.update": "국기 관리 변경", "operation.update": "운영 설정 저장",
 		"attendance.cancel": "출석 취소 승인", "attendance.cancel_request": "출석 취소 신청", "attendance.cancel_reject": "출석 취소 반려",
-		"visitor.import": "엑셀 가져오기", "visitor.stage": "정착 단계 변경", "visitor.deletion_request": "삭제 요청 접수", "visitor.deletion_cancel": "삭제 요청 취소",
+		"visitor.import": "엑셀 가져오기", "backup.read": "전체 백업 자료 읽기", "backup.done": "전체 백업 파일 저장", "visitor.stage": "정착 단계 변경", "visitor.deletion_request": "삭제 요청 접수", "visitor.deletion_cancel": "삭제 요청 취소",
 		"visit.create": "심방 신청", "visit.done": "심방 완료", "guardian.check": "어린이 보호자 확인",
 		"visitor.change_request": "정보 수정 요청 (식구 본인)",
 		"visitor.change_cancel": "정보 수정 요청 취소 (식구 본인)",

@@ -494,11 +494,7 @@ function init_care() {
 		if (ai !== null || ri !== null) { save_features(feature_data); render_approvals(); }
 	});
 	render_approvals();
-	// 31 백업·삭제 요청
-	el("backup_download").addEventListener("click", function () {
-		var blob = new Blob([JSON.stringify({ exported_at: new Date().toISOString(), state: get_state(), features: feature_data }, null, 2)], { type: "application/json" });
-		var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "ffwpu-qr-backup.json"; a.click(); URL.revokeObjectURL(a.href);
-	});
+	// 31 삭제 요청(백업은 js/backup.js)
 	el("delete_form").addEventListener("submit", function (e) {
 		e.preventDefault();
 		if (feature_server) {
