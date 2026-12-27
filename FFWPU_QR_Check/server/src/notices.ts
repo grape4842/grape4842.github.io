@@ -4,7 +4,7 @@ import { clean_locale, clean_text, read_json_body } from "./security";
 import { ApiError, type Env } from "./types";
 
 type Audience = "member" | "admin";
-export type NoticeKind = "approved" | "changed" | "waiting";
+export type NoticeKind = "approved" | "changed" | "newcomer" | "request";
 interface SubscriptionRow { id: string; endpoint: string; p256dh: string; auth: string; locale: string }
 interface KeyRow { public_key: string; private_jwk: string }
 
@@ -87,8 +87,9 @@ export async function encrypt_notice(text: string, p256dh: string, auth: string)
 }
 
 async function send_one(env: Env, key: KeyRow, row: SubscriptionRow, kind: NoticeKind): Promise<void> {
-  const [title, body] = kind === "waiting" ? ["승인을 기다리는 분이 있습니다", "관리자 화면에서 확인해 주세요."] : (TEXTS[row.locale] ?? TEXTS.ko!)[kind];
-  const page = kind === "waiting" ? "admin_approval.html" : "visitor.html";
+  const [title, body] = kind === "newcomer" ? ["새로 등록한 분이 있습니다", "확인하고 승인해 주세요."]
+    : kind === "request" ? ["승인을 기다리는 요청이 있습니다", "정보 수정이나 휴대폰 연결 요청을 확인해 주세요."] : (TEXTS[row.locale] ?? TEXTS.ko!)[kind];
+  const page = kind === "newcomer" ? "admin_newcomer.html" : kind === "request" ? "admin_change.html" : "visitor.html";
   const response = await fetch(row.endpoint, {
     method: "POST",
     headers: {
@@ -139,7 +140,7 @@ async function send_after(request: Request, work: Promise<void>): Promise<void> 
 }
 export const notify_member = (request: Request, env: Env, org_id: string, visitor_id: string, kind: "approved" | "changed") =>
   send_after(request, send_all(env, org_id, kind, visitor_id));
-export const notify_admins = (request: Request, env: Env, org_id: string) => send_after(request, send_all(env, org_id, "waiting", null));
+export const notify_admins = (request: Request, env: Env, org_id: string, kind: "newcomer" | "request") => send_after(request, send_all(env, org_id, kind, null));
 
 /** 이 기기의 알림 켜기·끄기. owner_id는 식구님이면 연결된 기기, 관리자면 계정입니다. */
 export async function handle_notice_setting(request: Request, env: Env, org_id: string, audience: Audience, owner_id: string): Promise<Response> {

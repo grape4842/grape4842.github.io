@@ -136,7 +136,7 @@ self.addEventListener("push", (event) => {
 		body: notice.body || "",
 		tag: notice.tag || "notice",
 		icon: new URL("img/favicon_192.png", scope_url).href,
-		data: { page: notice.page === "admin_approval.html" ? notice.page : "visitor.html" }
+		data: { page: ["admin_newcomer.html", "admin_change.html"].includes(notice.page) ? notice.page : "visitor.html" }
 	}));
 });
 self.addEventListener("notificationclick", (event) => {

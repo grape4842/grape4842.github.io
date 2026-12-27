@@ -15,6 +15,14 @@
 		? state.change_requests.filter(function (item) { return item.status === "pending"; }).length : 0);
 })();
 
+// 신규 등록 확인: 승인을 기다리는 분의 수
+(function () {
+	var node = document.querySelector("[data-newcomer-count]");
+	if (!node || typeof get_state !== "function") return;
+	var count = get_state().visitors.filter(function (v) { return !v.deleted_at && v.approval_status !== "approved" && !is_tester(v); }).length;
+	node.textContent = count ? "승인 대기 " + count + "명" : "대기 없음";
+})();
+
 // 한 달 넘게 전체 백업을 받지 않았으면 맨 위에 알립니다(소유자만).
 (function () {
 	var session = typeof admin_session_get === "function" ? admin_session_get() : null;

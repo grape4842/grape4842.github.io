@@ -2,6 +2,7 @@
 	"section_order": [
 		"admin_tabs",
 		"roster_section",
+		"newcomer_section",
 		"register_section",
 		"merge_section",
 		"trash_section",
@@ -33,6 +34,13 @@
 		"operation_section"
 	],
 	"pages": [
+		{
+			"file": "admin_newcomer.html",
+			"screen": "newcomer_section",
+			"title": "신규 등록 확인",
+			"heading": "신규 등록 확인",
+			"lead": "새로 등록한 분을 확인하고 승인하거나 거절합니다."
+		},
 		{
 			"file": "admin_absent.html",
 			"screen": "absent_section",

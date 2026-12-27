@@ -168,8 +168,13 @@ function admin_session_start_demo() {
 }
 
 /* 실제 명단을 서버에서 받아 이 탭에 둡니다(store.js가 읽습니다). */
+var admin_load_count = 0;
+var admin_loaded_key = "ffwpu_admin_data_at";
 function admin_load_server_data() {
+	var my_turn = ++admin_load_count;
 	return admin_api("/api/admin/bootstrap").then(function (data) {
+		if (my_turn !== admin_load_count) return data; /* 더 나중에 받기 시작한 자료가 있으면 옛 자료로 덮지 않습니다. */
+		try { sessionStorage.setItem(admin_loaded_key, String(Date.now())); } catch (error) {}
 		try { sessionStorage.setItem(admin_data_key, JSON.stringify(data)); } catch (error) {}
 		/* 서버 기관 정보의 테마 색을 모든 화면이 읽는 공용 저장값에 맞춥니다. */
 		var org = data && data.organization;
@@ -179,6 +184,44 @@ function admin_load_server_data() {
 		return data;
 	});
 }
+
+/* 받아 둔 명단이 오래됐으면 뒤에서 새로 받습니다. 달라졌으면 화면을 다시 열어 새 신규 등록·요청이 보이게 합니다.
+   무언가 적거나 누르는 중이면 다시 열지 않고, 다음 화면부터 새 자료를 씁니다. */
+function admin_keep_fresh() {
+	var typed = false;
+	var touched_at = 0;
+	document.addEventListener("input", function () { typed = true; }, true);
+	["pointerdown", "keydown"].forEach(function (name) {
+		window.addEventListener(name, function () { touched_at = Date.now(); }, { capture: true, passive: true });
+	});
+	/* 기기의 마지막 접속 시각만 바뀐 것은 새 자료로 보지 않습니다. */
+	function core(raw) {
+		return JSON.stringify(JSON.parse(raw), function (key, value) { return key === "last_seen_at" ? undefined : value; });
+	}
+	function refresh() {
+		var before = null;
+		var loaded_at = 0;
+		try {
+			before = sessionStorage.getItem(admin_data_key);
+			loaded_at = Number(sessionStorage.getItem(admin_loaded_key)) || 0;
+		} catch (error) {}
+		if (document.hidden || !before || !admin_session_is_server() || Date.now() - loaded_at < 20000) return;
+		var started_at = Date.now();
+		admin_load_server_data().then(function () {
+			var after = sessionStorage.getItem(admin_data_key);
+			if (!after || core(after) === core(before)) return;
+			if (typed || touched_at >= started_at || document.querySelector("dialog[open]")) return;
+			location.reload();
+		}).catch(function () { /* 인터넷이 끊겨도 받아 둔 자료로 계속 씁니다. */ });
+	}
+	refresh();
+	document.addEventListener("visibilitychange", refresh);
+	window.setInterval(refresh, 60000);
+}
+/* 관리자 화면에서만: 스캐너는 카메라가 꺼지지 않게 다시 열지 않습니다. */
+document.addEventListener("DOMContentLoaded", function () {
+	if (document.body.dataset.app === "admin" && !/admin_login\.html$/.test(location.pathname)) admin_keep_fresh();
+});
 
 function admin_logout(reason) {
 	var session = admin_session_get();

@@ -264,7 +264,7 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
       visitor_id,
       "본인 등록 (승인 대기)",
     );
-    await notify_admins(request, env, org.id);
+    await notify_admins(request, env, org.id, "newcomer");
 
     return Response.json(
       {
@@ -323,7 +323,7 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
         expires_at,
       )
       .run();
-    await notify_admins(request, env, org.id);
+    await notify_admins(request, env, org.id, "request");
     return Response.json({ status: "pending", request_secret, confirm_code, expires_at }, { status: 201 });
   }
 
@@ -716,7 +716,7 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
         .bind(id, org.id, visitor.id, JSON.stringify(kept), now_iso)
         .run();
       await write_audit(env.DB, org.id, null, "식구 본인", "visitor.change_request", label, visitor.id, differing.join(", "));
-      await notify_admins(request, env, org.id);
+      await notify_admins(request, env, org.id, "request");
       const created = await env.DB.prepare("SELECT * FROM visitor_change_requests WHERE id = ?").bind(id).first<ChangeRequestRow>();
       return Response.json({ request: serialize_change_request(created) }, { status: 201 });
     }

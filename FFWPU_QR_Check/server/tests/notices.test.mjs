@@ -118,7 +118,7 @@ await call("owner", "POST", "/api/admin/visitors/v1/approve");
 check("이미 승인된 분은 다시 안 보냄", sent.length === 0);
 
 const change = await pass("v1", "POST", "/api/pass/me/change-request", { profile_data: { f_name: "김새롬" }, f_name: "김새롬" });
-check("수정 요청하면 관리자께만 감", sent.length === 1 && sent[0].url === desk.endpoint && (await desk.open(sent[0].body)).page === "admin_approval.html", { change, n: sent.length });
+check("수정 요청하면 관리자께만 감", sent.length === 1 && sent[0].url === desk.endpoint && (await desk.open(sent[0].body)).page === "admin_change.html", { change, n: sent.length });
 sent = [];
 await call("owner", "POST", `/api/admin/change-requests/${change.request?.id}/approve`);
 check("수정 승인 알림", sent.length === 1 && (await phone.open(sent[0].body)).tag === "changed", sent.length);
