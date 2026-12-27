@@ -220,6 +220,7 @@ html[data-font-large="true"] .scanner_wizard_buttons {
 	align-items: stretch;
 }
 html[data-font-large="true"] .scanner_wizard_buttons button {
+	flex: 0 0 auto; /* 세로로 쌓으면 너비 기준(8rem)이 높이가 되므로 되돌립니다 */
 	width: 100%;
 }
 html[data-font-large="true"] .scanner_blessing .choice_list {

@@ -8,16 +8,18 @@
 .skip_link {
 	position: absolute;
 	left: 1rem;
-	top: -4rem;
+	top: 0;
+	transform: translateY(-110%); /* 글자를 키워 높이가 늘어나도 완전히 숨깁니다 */
 	background: var(--qr_theme_strong);
 	color: var(--apple_on_accent);
 	padding: var(--space_3) var(--space_4);
 	border-radius: var(--qr_chip_radius);
-	z-index: 10;
+	z-index: 45; /* 초점을 받으면 위쪽 막대(20)와 메뉴(40)보다 앞에 */
 }
 
 .skip_link:focus {
 	top: 1rem;
+	transform: none;
 }
 
 /* 공통 헤더: iOS 내비게이션 바처럼 배경에 녹아드는 상단 영역. 메뉴는 아래 탭 바입니다. */

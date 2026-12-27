@@ -232,7 +232,7 @@
 	}
 
 	/* 글자 크기: 기기에 맞춤 스위치와 슬라이더, 초기화 버튼.
-	   100~175%, 5% 단위. 기기에 맞춤을 켜면 슬라이더는 비활성화됩니다. */
+	   75~250%, 5% 단위. 기기에 맞춤을 켜면 슬라이더는 비활성화됩니다. */
 	var font_system = document.getElementById("font_system");
 	var font_slider = document.getElementById("font_percent_slider");
 	var font_value = document.getElementById("font_percent_value");
