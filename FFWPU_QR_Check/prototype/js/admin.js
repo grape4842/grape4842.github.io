@@ -614,7 +614,8 @@
 			var title = el("p", "admin_list_title name_with_avatar");
 			title.append(make_avatar(avatar_person(visitor)), el("span", "", visitor.name));
 			item.appendChild(title);
-			[["생년월일", visitor.birth_date ? format_date_ko(visitor.birth_date) : "미입력"],
+			[["성별", visitor_profile_value(visitor, "f_gender") || "미입력"],
+				["생년월일", visitor.birth_date ? format_date_ko(visitor.birth_date) : "미입력"],
 				["전화번호", mask_phone_by_level(visitor.phone) || "미입력"],
 				["소속 교회", visitor_profile_value(visitor, "f_church") || "미입력"]].forEach(function (pair) {
 				item.appendChild(el("p", "admin_list_meta", pair[0] + ": " + pair[1]));
