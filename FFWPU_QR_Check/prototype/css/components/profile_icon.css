@@ -103,6 +103,13 @@ html body .avatar_choice input[type="radio"] {
 	font-size: var(--text_body);
 	font-weight: 600;
 }
+/* 제목 옆의 고른 이름(iOS 목록의 오른쪽 값처럼 보조 글자색) */
+.avatar_chosen_name {
+	margin-inline-start: 0.5rem;
+	color: var(--apple_label_secondary);
+	font-weight: 400;
+	overflow-wrap: anywhere;
+}
 @media (forced-colors: active) {
 	html body .avatar { border: 1px solid ButtonText; }
 	.avatar_choice:has(input:checked) { border-color: Highlight; }

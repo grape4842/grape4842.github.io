@@ -60,6 +60,11 @@ Object.keys(avatar_page_i18n).forEach(function (language) {
 	}
 	/* 고를 때는 단추를 그대로 두고 동그라미만 다시 칠합니다(초점과 화살표 키 이동 유지). */
 	function show_chosen() {
+		/* 고른 것의 이름을 제목 옆에 글자로 보여 줍니다. 화면 낭독기는 단추 이름으로 이미 읽으므로 aria-hidden입니다. */
+		["icon", "color"].forEach(function (group) {
+			var input = document.querySelector('input[name="avatar_' + group + '"]:checked');
+			document.getElementById("avatar_" + group + "_name").textContent = input ? input.parentNode.querySelector(".visually_hidden").textContent : "";
+		});
 		fill_avatar(document.getElementById("avatar_preview"), person(chosen.icon, chosen.color));
 		document.querySelectorAll("#avatar_icons .avatar_choice").forEach(function (node) {
 			fill_avatar(node.querySelector(".avatar"), person(node.querySelector("input").value, chosen.color));
