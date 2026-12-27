@@ -13,7 +13,6 @@ import {
   type EventRow,
   type OrgRow,
   type ScheduleRow,
-  type ScannerContext,
   type VisitorDeviceContext,
   type VisitorRow,
 } from "./types";
@@ -164,7 +163,7 @@ type LinkedAdmin = { id: string; org_id: string; display_name: string; google_su
  * 관리자를 식구로도 등록합니다. 순서: 이미 연결된 식구 → 같은 Google·카카오 계정의 식구 → 관리자 이름으로 새 식구(승인됨).
  * - 이름이 같은 식구가 이미 있으면 같은 분인지 알 수 없어 만들지도 잇지도 않습니다(link_admin_pass로 잇습니다).
  * - 관리자가 지운 식구 정보는 다시 만들지 않습니다.
- * 식구 패스에도 같은 Google·카카오로 로그인할 수 있게, 비어 있는 간편 로그인 칸을 관리자 계정 값으로 채웁니다.
+ * 식구 패스에도 같은 Google·카카오로 로그인할 수 있게, 비어 있는 소셜 로그인 칸을 관리자 계정 값으로 채웁니다.
  */
 export async function ensure_admin_visitor(db: D1Database, admin_id: string): Promise<{ status: "ok"; visitor_id: string } | { status: "same_name" | "deleted" }> {
   const read_admin = () => db.prepare("SELECT id, org_id, display_name, google_sub, kakao_id, visitor_id FROM admin_users WHERE id = ?").bind(admin_id).first<LinkedAdmin>();
@@ -184,7 +183,7 @@ export async function ensure_admin_visitor(db: D1Database, admin_id: string): Pr
     if (same_account) {
       visitor_id = same_account.id;
       await db.prepare("UPDATE admin_users SET visitor_id = ?, updated_at = ? WHERE id = ? AND visitor_id IS NULL").bind(visitor_id, now, admin.id).run();
-      await write_audit(db, admin.org_id, admin.id, admin.display_name, "admin.member_link", mask_name(admin.display_name), visitor_id, "같은 간편 로그인 계정");
+      await write_audit(db, admin.org_id, admin.id, admin.display_name, "admin.member_link", mask_name(admin.display_name), visitor_id, "같은 소셜 로그인 계정");
     } else {
       const same_name = await db
         .prepare("SELECT id FROM visitors WHERE org_id = ? AND deleted_at IS NULL AND trim(json_extract(profile_data_json, '$.f_name')) = ? LIMIT 1")
@@ -293,22 +292,11 @@ export async function require_admin(
   return ctx;
 }
 
-export async function authenticate_scanner(request: Request, env: Env): Promise<ScannerContext | AdminContext> {
+/** 스캐너는 로그인한 계정(소유자·매니저·현장 봉사자)만 씁니다. 로그인 없이 쓰던 기기 등록 방식은 없앴습니다. */
+export async function authenticate_scanner(request: Request, env: Env): Promise<AdminContext> {
   const admin = await authenticate_admin(request, env);
-  if (admin) return admin;
-  const token = read_bearer_token(request);
-  if (!token) throw new ApiError(401, "UNAUTHORIZED", "스캐너 단말 인증이 필요합니다.");
-  const hash = await sha256_hex(token);
-  const row = await env.DB.prepare(
-    "SELECT id, org_id, name FROM scanner_devices WHERE token_hash = ? AND revoked_at IS NULL",
-  )
-    .bind(hash)
-    .first<{ id: string; org_id: string; name: string }>();
-  if (!row) throw new ApiError(401, "INVALID_SCANNER", "등록이 해제되었거나 유효하지 않은 스캐너입니다.");
-  await env.DB.prepare("UPDATE scanner_devices SET last_seen_at = ? WHERE id = ?")
-    .bind(new Date().toISOString(), row.id)
-    .run();
-  return { kind: "scanner", scanner_id: row.id, org_id: row.org_id, name: row.name };
+  if (!admin) throw new ApiError(401, "UNAUTHORIZED", "스캐너는 로그인한 뒤에 쓸 수 있습니다.");
+  return admin;
 }
 
 export async function require_visitor_device(request: Request, env: Env): Promise<VisitorDeviceContext> {
@@ -681,7 +669,6 @@ export async function perform_check_in(
     target: { kind: "schedule"; schedule_id: string } | { kind: "event"; event_id: string } | null;
     method: "scanner" | "place_qr";
     actor_id: string | null;
-    checked_in_at?: string;
   },
 ) {
   const visitor_row = await env.DB.prepare(
@@ -690,8 +677,9 @@ export async function perform_check_in(
     .bind(org.id, params.qr_token.trim())
     .first<VisitorRow>();
 
-  const now = params.checked_in_at ? new Date(params.checked_in_at) : new Date();
-  const now_iso = Number.isNaN(now.getTime()) ? new Date().toISOString() : now.toISOString();
+  // 출석 시각은 늘 서버 시각입니다. 기기 시계가 틀려도 엉뚱한 날짜로 남지 않습니다.
+  const now = new Date();
+  const now_iso = now.toISOString();
 
   if (!visitor_row) {
     return { status: "not_found" as const, visitor: null, checked_in_at: now_iso };

@@ -3,6 +3,7 @@
 		"admin_tabs",
 		"roster_section",
 		"register_section",
+		"merge_section",
 		"trash_section",
 		"audit_section",
 		"event_section",
@@ -205,7 +206,14 @@
 			"screen": "stats_section",
 			"title": "통계",
 			"heading": "통계",
-			"lead": "기간·행사별 출석 인원과 변화를 봅니다."
+			"lead": "기간을 고르면 소속·구역·행사별 출석 인원을 볼 수 있습니다."
+		},
+		{
+			"file": "admin_merge.html",
+			"screen": "merge_section",
+			"title": "중복 등록 합치기",
+			"heading": "중복 등록 합치기",
+			"lead": "같은 분이 두 번 등록되었을 때 출석 기록까지 하나로 합칩니다."
 		},
 		{
 			"file": "admin_trash.html",

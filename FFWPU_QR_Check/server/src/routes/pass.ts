@@ -66,7 +66,7 @@ function clean_device_input(raw: unknown): Record<string, string> {
   return Object.fromEntries(keys.map((key) => [key, clean_text(input[key], 128)]));
 }
 
-/** 간편 로그인: 회사마다 저장하는 칸만 다르고 규칙은 같습니다. 계정 고유번호만 저장합니다. */
+/** 소셜 로그인: 회사마다 저장하는 칸만 다르고 규칙은 같습니다. 계정 고유번호만 저장합니다. */
 type SocialProvider = "google" | "kakao";
 const SOCIAL_COLUMNS: Record<SocialProvider, "google_sub" | "kakao_id"> = { google: "google_sub", kakao: "kakao_id" };
 const SOCIAL_LABELS: Record<SocialProvider, string> = { google: "Google", kakao: "카카오" };
@@ -353,12 +353,12 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
     return Response.json({ status: "found", device_secret, visitor: serialize_visitor(visitor, false) });
   }
 
-  // 간편 로그인 버튼을 띄울 공개 번호. 설정하지 않은 쪽은 null 입니다.
+  // 소셜 로그인 버튼을 띄울 공개 번호. 설정하지 않은 쪽은 null 입니다.
   if (request.method === "GET" && path === "/api/pass/social") {
     return Response.json({ google_client_id: social_client_id(env, "google"), kakao_client_id: social_client_id(env, "kakao") });
   }
 
-  // 간편 로그인으로 찾기: 미리 연결해 둔 계정만 됩니다. 이메일이나 이름이 같다고 이어 주지 않습니다.
+  // 소셜 로그인으로 찾기: 미리 연결해 둔 계정만 됩니다. 이메일이나 이름이 같다고 이어 주지 않습니다.
   const social_match = /^\/api\/pass\/(me\/)?(google|kakao)$/.exec(path);
   if (social_match && !social_match[1] && request.method === "POST") {
     const provider = social_match[2] as SocialProvider;

@@ -51,7 +51,7 @@ await Promise.all([ensure_admin_visitor(DB, "a1"), ensure_admin_visitor(DB, "a1"
 await ensure_admin_visitor(DB, "a1");
 const made = visitor(linked("a1"));
 check("새 관리자는 승인된 식구로 한 번만 등록", count() === 1 && made.approval_status === "approved" && JSON.parse(made.profile_data_json).f_name === "새관리자", made);
-check("식구 앱에도 같은 간편 로그인", made.google_sub === "g1" && made.kakao_id === "k1", made);
+check("식구 앱에도 같은 소셜 로그인", made.google_sub === "g1" && made.kakao_id === "k1", made);
 
 add_visitor("v2", "다른이름", { kakao_id: "k2" });
 add_admin("a2", "관리자둘", { kakao_id: "k2" });

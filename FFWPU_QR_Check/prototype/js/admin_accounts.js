@@ -54,27 +54,41 @@
 	}
 
 	// 로그인 방식 -----------------------------------------------------------
+	/* Google·카카오는 「소셜 로그인」 한 칸으로 켜고 끕니다. 서버에는 전처럼 따로 저장하므로,
+	   이 칸을 건드리지 않고 저장하면 한쪽만 켜 둔 교회의 설정이 바뀌지 않습니다. */
+	var linked_methods = ["google", "kakao"];
+	var saved_linked = [];
 	function render_methods(methods) {
+		saved_linked = linked_methods.filter(function (m) { return methods.indexOf(m) !== -1; });
 		document.querySelectorAll('input[name="login_method"]').forEach(function (box) {
-			box.checked = methods.indexOf(box.value) !== -1;
+			box.checked = box.value === "linked" ? saved_linked.length > 0 : methods.indexOf(box.value) !== -1;
 		});
-		if (!kakao_configured && !is_demo) {
-			/* 고른 상태는 그대로 두어, 카카오 키를 넣으면 바로 켜지게 합니다. */
-			document.getElementById("kakao_method_hint").textContent = "서버에 카카오 키를 넣으면 로그인 화면에 버튼이 나옵니다.";
+		if (is_demo) return;
+		var linked_box = document.getElementById("method_linked");
+		var hint = document.getElementById("linked_method_hint");
+		if (!google_configured && !kakao_configured) {
+			linked_box.disabled = true;
+			linked_box.checked = false;
+			hint.textContent = "서버에 Google이나 카카오 키를 넣어야 켤 수 있습니다(설정 방법은 서버 안내 문서 참고).";
+		} else if (!google_configured || !kakao_configured) {
+			hint.textContent = "지금은 " + (google_configured ? "Google" : "카카오") + "만 쓸 수 있습니다. 서버에 " + (google_configured ? "카카오" : "Google") + " 키를 넣으면 함께 나옵니다.";
+		} else if (saved_linked.length === 1) {
+			hint.textContent = "지금은 " + method_labels[saved_linked[0]] + "만 켜져 있습니다. 껐다가 다시 고르고 저장하면 Google·카카오가 모두 켜집니다.";
 		}
-		var google_box = document.getElementById("method_google");
-		if (!google_configured && !is_demo) {
-			google_box.disabled = true;
-			google_box.checked = false;
-			document.getElementById("google_method_hint").textContent =
-				"서버에 Google 클라이언트 ID가 설정되어야 켤 수 있습니다(설정 방법은 서버 안내 문서 참고).";
-		}
+	}
+	/* 껐다가 다시 고르면 쓸 수 있는 회사를 모두 켭니다. */
+	document.getElementById("method_linked").addEventListener("change", function () { saved_linked = []; });
+	function chosen_linked() {
+		if (saved_linked.length) return saved_linked;
+		return linked_methods.filter(function (m) { return is_demo || (m === "google" ? google_configured : kakao_configured); });
 	}
 
 	document.getElementById("methods_form").addEventListener("submit", function (event) {
 		event.preventDefault();
 		var chosen = [];
-		document.querySelectorAll('input[name="login_method"]:checked').forEach(function (box) { chosen.push(box.value); });
+		document.querySelectorAll('input[name="login_method"]:checked').forEach(function (box) {
+			chosen = chosen.concat(box.value === "linked" ? chosen_linked() : [box.value]);
+		});
 		if (!chosen.length) { set_status("로그인 방식은 한 가지 이상 골라 주세요.", "error"); return; }
 		var label = chosen.map(function (m) { return method_labels[m]; }).join(", ");
 		if (is_demo) {
@@ -174,7 +188,7 @@
 			reset.type = "button";
 			reset.setAttribute("aria-label", account.display_name + " 로그인 초기화");
 			reset.addEventListener("click", function () {
-				ask_confirm(account.display_name + " 님의 비밀번호·패스키·Google 연결을 모두 지우고 새 일회용 코드를 만들까요? 휴대폰 분실이나 인수인계 때 씁니다.", "초기화", function () {
+				ask_confirm(account.display_name + " 님의 비밀번호·패스키·소셜 로그인 연결을 모두 지우고 새 일회용 코드를 만들까요? 휴대폰 분실이나 인수인계 때 씁니다.", "초기화", function () {
 					reset_login(account);
 				});
 			});

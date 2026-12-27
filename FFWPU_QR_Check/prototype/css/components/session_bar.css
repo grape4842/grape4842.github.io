@@ -108,7 +108,7 @@ body .human_check_hint {
 	margin: 0.5rem 0 0;
 }
 
-/* 새 휴대폰 연결 방법(find.html)과 간편 로그인 연결(account.html): js/member_connect.js */
+/* 새 휴대폰 연결 방법(find.html)과 소셜 로그인 연결(account.html): js/member_connect.js */
 body .connect_way {
 	margin-block: 1.5rem;
 }
@@ -150,7 +150,7 @@ html body .kakao_button {
 	color-scheme: only light; /* 야간 모드에서도 노란색 그대로 */
 	color: rgba(0, 0, 0, 0.85);
 	font-size: var(--text_callout);
-	font-weight: 600;
+	font-weight: 500; /* 공식 버튼 그림의 굵기 */
 	cursor: pointer;
 }
 html body .kakao_button[hidden] {

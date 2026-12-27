@@ -1,1 +1,17 @@
-			<section class="feature_section" id="stats_section" data-admin-group="care" aria-labelledby="stats_section_title"><h2 id="stats_section_title">통계</h2><div class="stat_grid" id="stats"></div></section>
+			<section class="feature_section" id="stats_section" data-admin-group="care" aria-labelledby="stats_section_title">
+				<h2 id="stats_section_title">통계</h2>
+				<fieldset class="admin_card">
+					<legend>기간·소속·구역 고르기</legend>
+					<div class="filter_grid">
+						<div class="field"><label for="stats_from">시작일</label><input type="date" id="stats_from"></div>
+						<div class="field"><label for="stats_to">끝일</label><input type="date" id="stats_to"></div>
+						<div class="field"><label for="stats_group">소속</label><select id="stats_group"></select></div>
+						<div class="field"><label for="stats_zone">구역</label><select id="stats_zone"></select></div>
+					</div>
+					<p role="status" id="stats_status"></p>
+				</fieldset>
+				<div class="stat_grid" id="stats"></div>
+				<div class="table_wrap" id="stats_groups" tabindex="0" role="region" aria-label="소속별 출석 표"></div>
+				<div class="table_wrap" id="stats_zones" tabindex="0" role="region" aria-label="구역별 출석 표"></div>
+				<div class="table_wrap" id="stats_events" tabindex="0" role="region" aria-label="행사별 출석 표"></div>
+			</section>

@@ -51,13 +51,12 @@ export async function handle_scanner(request: Request, env: Env, path: string): 
           ? { kind: "event" as const, event_id: clean_text(raw_target.event_id, 80) }
           : null;
 
-    const actor_id = ctx.kind === "admin" ? ctx.admin_id : ctx.scanner_id;
+    const actor_id = ctx.admin_id;
     const result = await perform_check_in(env, org, {
       qr_token,
       target,
       method: "scanner",
       actor_id,
-      checked_in_at: typeof body.checked_in_at === "string" ? body.checked_in_at : undefined,
     });
     return Response.json({ ...result, avatar_images: await avatar_images(env.DB, org.id, [result.visitor?.avatar_icon]) });
   }
@@ -90,8 +89,8 @@ export async function handle_scanner(request: Request, env: Env, path: string): 
     const now = new Date().toISOString();
     const visitor_id = crypto.randomUUID();
     const qr_token = create_qr_token();
-    const actor_id = ctx.kind === "admin" ? ctx.admin_id : null;
-    const actor_name = ctx.kind === "admin" ? ctx.display_name : ctx.name;
+    const actor_id = ctx.admin_id;
+    const actor_name = ctx.display_name;
 
     const stmts: D1PreparedStatement[] = [
       env.DB.prepare(
@@ -108,7 +107,7 @@ export async function handle_scanner(request: Request, env: Env, path: string): 
         contact_phone_alt,
         contact_note,
         birth_date,
-        ctx.kind === "admin" ? `admin:${ctx.admin_id}` : `scanner:${ctx.scanner_id}`,
+        `admin:${ctx.admin_id}`,
         now,
         now,
         now,
@@ -140,9 +139,9 @@ export async function handle_scanner(request: Request, env: Env, path: string): 
       throw new ApiError(400, "NOT_PENDING", "승인 대기 중인 방문자가 아닙니다.");
     }
     const now = new Date().toISOString();
-    const actor_id = ctx.kind === "admin" ? ctx.admin_id : null;
-    const actor_name = ctx.kind === "admin" ? ctx.display_name : ctx.name;
-    const approved_by = ctx.kind === "admin" ? `admin:${ctx.admin_id}` : `scanner:${ctx.scanner_id}`;
+    const actor_id = ctx.admin_id;
+    const actor_name = ctx.display_name;
+    const approved_by = `admin:${ctx.admin_id}`;
 
     await env.DB.prepare(
       "UPDATE visitors SET approval_status = 'approved', approved_by = ?, approved_at = ?, updated_at = ? WHERE id = ?",

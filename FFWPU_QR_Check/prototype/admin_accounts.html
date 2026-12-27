@@ -52,8 +52,7 @@
 						<legend>쓸 방식을 모두 고르세요 (한 가지 이상)</legend>
 						<label class="choice_item"><input type="checkbox" name="login_method" value="password"> <span class="choice_text">이메일·비밀번호 <span class="admin_hint">따로 준비할 것이 없습니다. 비밀번호를 잊으면 로그인 초기화로 다시 정합니다.</span></span></label>
 						<label class="choice_item"><input type="checkbox" name="login_method" value="passkey"> <span class="choice_text">패스키 (Face ID·지문) <span class="admin_hint">가장 안전합니다. 기기마다 한 번 등록합니다.</span></span></label>
-						<label class="choice_item"><input type="checkbox" name="login_method" value="google" id="method_google"> <span class="choice_text">Google 계정 <span class="admin_hint" id="google_method_hint">교회 공용 Google 계정을 쓰면 인수인계 때 계정만 넘기면 됩니다.</span></span></label>
-						<label class="choice_item"><input type="checkbox" name="login_method" value="kakao" id="method_kakao"> <span class="choice_text">카카오 계정 <span class="admin_hint" id="kakao_method_hint">각자 「내 로그인 방법」에서 연결한 뒤 쓸 수 있습니다.</span></span></label>
+						<label class="choice_item"><input type="checkbox" name="login_method" value="linked" id="method_linked"> <span class="choice_text">소셜 로그인 (Google·카카오) <span class="admin_hint" id="linked_method_hint">교회 공용 Google 계정을 쓰면 인수인계 때 계정만 넘기면 됩니다. 카카오는 각자 「내 로그인 방법」에서 연결한 뒤 쓸 수 있습니다.</span></span></label>
 					</fieldset>
 					<div class="button_row flat_button_row"><button type="submit" class="primary_button">로그인 방식 저장</button></div>
 				</form>
@@ -99,7 +98,7 @@
 				<summary>인수인계 순서</summary>
 				<ol class="handover_steps">
 					<li>새로 오신 분의 계정을 「계정 추가」로 만들고 일회용 코드를 전해 드립니다.</li>
-					<li>새로 오신 분이 코드로 들어와 비밀번호·패스키·Google 중 하나 이상을 등록합니다.</li>
+					<li>새로 오신 분이 코드로 들어와 비밀번호·패스키·소셜 로그인 중 하나 이상을 등록합니다.</li>
 					<li>그만두시는 분의 계정은 「멈추기」를 누릅니다. 기록(감사 로그)은 남고 로그인만 막힙니다.</li>
 					<li>교회 공용 Google 계정을 쓰는 교회라면, 계정 비밀번호만 바꿔 넘기면 되고 이 화면에서 할 일은 없습니다.</li>
 					<li>휴대폰을 잃어버렸거나 비밀번호를 잊으셨으면 그 분 계정의 「로그인 초기화」를 누르고 새 코드를 드립니다.</li>

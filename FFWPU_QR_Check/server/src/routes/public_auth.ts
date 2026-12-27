@@ -7,17 +7,13 @@ import {
   write_audit,
 } from "../db";
 import {
-  assert_rate_limit,
   clean_hex,
   clean_text,
-  clear_rate_limit,
   create_qr_token,
-  get_client_key,
   hash_password,
   random_hex,
   read_bearer_token,
   read_json_body,
-  record_rate_failure,
   sha256_hex,
   timing_safe_equal,
   assert_human,
@@ -26,8 +22,6 @@ import {
 import { admin_avatar, basic_icon_statements } from "../profile_icons";
 import { ApiError, type Env } from "../types";
 
-const LOGIN_RATE_POLICY = { max_attempts: 10, window_ms: 600_000, lock_ms: 600_000 };
-const PAIR_RATE_POLICY = { max_attempts: 10, window_ms: 600_000, lock_ms: 600_000 };
 const SESSION_HOURS = 12;
 
 export async function handle_public_auth(request: Request, env: Env, path: string): Promise<Response | null> {
@@ -189,44 +183,6 @@ export async function handle_public_auth(request: Request, env: Env, path: strin
     const admin = await authenticate_admin(request, env);
     if (!admin) throw new ApiError(401, "UNAUTHORIZED", "로그인이 필요합니다.");
     return Response.json({ admin, avatar: await admin_avatar(env.DB, admin.admin_id, admin.org_id) });
-  }
-
-  if (request.method === "POST" && path === "/api/scanner/pair") {
-    const client_key = await get_client_key(request, env);
-    const rate_key = `pair:${client_key}`;
-    await assert_rate_limit(env.DB, rate_key, PAIR_RATE_POLICY);
-
-    const body = await read_json_body(request);
-    await assert_human(request, env, body.turnstile_token, "scanner_pair");
-    const code = clean_text(body.code, 12).toUpperCase();
-    if (!code) throw new ApiError(400, "INVALID_CODE", "기기 연결 코드를 입력해 주세요.");
-    const code_hash = await sha256_hex(code);
-    const row = await env.DB.prepare(
-      "SELECT code_hash, org_id, device_name, expires_at, used_at FROM device_pair_codes WHERE code_hash = ?",
-    )
-      .bind(code_hash)
-      .first<{ code_hash: string; org_id: string; device_name: string; expires_at: string; used_at: string | null }>();
-
-    if (!row || row.used_at || new Date(row.expires_at).getTime() <= Date.now()) {
-      await record_rate_failure(env.DB, rate_key, PAIR_RATE_POLICY);
-      throw new ApiError(400, "PAIR_CODE_INVALID", "연결 코드가 올바르지 않거나 만료되었습니다.");
-    }
-
-    await clear_rate_limit(env.DB, rate_key);
-    const scanner_token = random_hex(32);
-    const scanner_hash = await sha256_hex(scanner_token);
-    const scanner_id = crypto.randomUUID();
-    const now = new Date().toISOString();
-
-    await env.DB.batch([
-      env.DB.prepare("UPDATE device_pair_codes SET used_at = ? WHERE code_hash = ?").bind(now, code_hash),
-      env.DB.prepare(
-        "INSERT INTO scanner_devices (id, org_id, name, token_hash, paired_at, last_seen_at) VALUES (?, ?, ?, ?, ?, ?)",
-      ).bind(scanner_id, row.org_id, row.device_name, scanner_hash, now, now),
-    ]);
-    await write_audit(env.DB, row.org_id, null, "스캐너 기기", "scanner.pair", row.device_name, scanner_id);
-
-    return Response.json({ scanner_id, org_id: row.org_id, name: row.device_name, scanner_token });
   }
 
   return null;

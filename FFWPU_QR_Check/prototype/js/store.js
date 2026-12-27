@@ -343,7 +343,7 @@ function find_by_token(token) {
 // 출석 처리: 실제 계정으로 로그인했으면 서버에, 시연 중이면 이 기기에만 기록합니다.
 // 서버 주소가 있는데 로그인하지 않았으면 기록하지 않고 오류를 던집니다(성공으로 오해하지 않도록).
 // 서버 규칙은 server/src/routes/scanner.ts 의 POST /api/scanner/check-in 입니다.
-async function check_in(token, event_id, checked_in_at) {
+async function check_in(token, event_id) {
 	if (app_config.api_base_url && !admin_session_is_demo()) {
 		if (!admin_session_is_server()) throw admin_api_error(401, "LOGIN_REQUIRED", "관리자 로그인이 필요합니다.");
 		const body = { qr_token: token };
@@ -355,7 +355,6 @@ async function check_in(token, event_id, checked_in_at) {
 				? { kind: "schedule", schedule_id: event_id.slice(9) }
 				: { kind: "event", event_id };
 		}
-		if (checked_in_at) body.checked_in_at = checked_in_at;
 		const outcome = await admin_api("/api/scanner/check-in", { method: "POST", body, allow_401: true });
 		if (outcome.visitor) {
 			outcome.visitor.name = (outcome.visitor.profile_data && outcome.visitor.profile_data.f_name) || "(이름 없음)";

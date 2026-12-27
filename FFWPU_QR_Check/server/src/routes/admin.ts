@@ -28,6 +28,7 @@ import { handle_backup } from "./backup";
 import { handle_notice_setting, notify_member } from "../notices";
 import { avatar_images, handle_profile_icons } from "../profile_icons";
 import { handle_care, load_care_records } from "./care";
+import { handle_member_tools } from "./member_tools";
 import { ApiError, type ChangeRequestRow, type Env, type VisitorRow } from "../types";
 
 /** 없는 장소로 저장하려 하면 알아볼 수 있는 오류를 냅니다. */
@@ -810,5 +811,5 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
     return Response.json({ ok: true });
   }
 
-  return (await handle_backup(request, env, path)) ?? (await handle_profile_icons(request, env, path)) ?? handle_care(request, env, path);
+  return (await handle_backup(request, env, path)) ?? (await handle_profile_icons(request, env, path)) ?? (await handle_member_tools(request, env, path)) ?? handle_care(request, env, path);
 }
