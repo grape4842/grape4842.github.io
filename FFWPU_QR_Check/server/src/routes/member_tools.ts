@@ -65,18 +65,18 @@ export async function handle_member_tools(request: Request, env: Env, path: stri
   await env.DB.batch([
     // 같은 예배에 둘 다 찍힌 출석은 한 번으로 셉니다. 횟수를 먼저 정하고 기록을 옮깁니다.
     run(
-      `UPDATE visitors SET attendance_count = MAX(0, attendance_count + (SELECT attendance_count FROM visitors WHERE id = ?2)
-         - (SELECT COUNT(*) FROM attendance_logs a JOIN attendance_logs b ON a.event_id = b.event_id WHERE a.visitor_id = ?1 AND b.visitor_id = ?2))
-       WHERE id = ?1`,
-      keep_id, drop_id,
+      `UPDATE visitors SET attendance_count = MAX(0, attendance_count + (SELECT attendance_count FROM visitors WHERE id = ?)
+         - (SELECT COUNT(*) FROM attendance_logs a JOIN attendance_logs b ON a.event_id = b.event_id WHERE a.visitor_id = ? AND b.visitor_id = ?))
+       WHERE id = ?`,
+      drop_id, keep_id, drop_id, keep_id,
     ),
-    run("DELETE FROM attendance_logs WHERE visitor_id = ?2 AND event_id IN (SELECT event_id FROM attendance_logs WHERE visitor_id = ?1 AND event_id IS NOT NULL)", keep_id, drop_id),
+    run("DELETE FROM attendance_logs WHERE visitor_id = ? AND event_id IN (SELECT event_id FROM attendance_logs WHERE visitor_id = ? AND event_id IS NOT NULL)", drop_id, keep_id),
     move("attendance_logs"),
     move("visitor_devices"),
     run(
-      `UPDATE consents SET visitor_id = ?1 WHERE visitor_id = ?2 AND withdrawn_at IS NULL
-       AND consent_type NOT IN (SELECT consent_type FROM consents WHERE visitor_id = ?1 AND withdrawn_at IS NULL)`,
-      keep_id, drop_id,
+      `UPDATE consents SET visitor_id = ? WHERE visitor_id = ? AND withdrawn_at IS NULL
+       AND consent_type NOT IN (SELECT consent_type FROM consents WHERE visitor_id = ? AND withdrawn_at IS NULL)`,
+      keep_id, drop_id, keep_id,
     ),
     ...["visitor_change_requests", "link_requests", "visit_requests", "attendance_cancel_requests", "guardian_checks", "admin_users"].map(move),
     run("DELETE FROM family_codes WHERE visitor_id = ?", drop_id),
