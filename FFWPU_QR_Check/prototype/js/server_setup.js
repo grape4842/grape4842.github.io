@@ -8,6 +8,7 @@
 	if (!form) return;
 	// 사람 확인(서버가 켰을 때만 보입니다)
 	const human = human_check_mount(document.getElementById("setup_human_check"), "admin_setup");
+	mount_church_field(document.getElementById("setup_phone").closest(".field"), "setup_church");
 	const say = function (text) { result.textContent = text; };
 
 	form.addEventListener("submit", async function (event) {
@@ -18,6 +19,12 @@
 			result.textContent = "비밀번호는 10자 이상으로 정해 주세요.";
 			return;
 		}
+		const birth_date = document.getElementById("setup_birth").value;
+		const contact_phone = document.getElementById("setup_phone").value.trim();
+		if (!birth_date && !contact_phone) {
+			say("생년월일이나 휴대폰 번호 중 하나는 입력해 주세요.");
+			return;
+		}
 		if (!human.ready_for_submit(say)) return;
 		submit.disabled = true;
 		result.textContent = "서버에 등록하고 있습니다…";
@@ -25,7 +32,14 @@
 			const response = await fetch(app_config.api_base_url + "/api/auth/setup", {
 				method: "POST",
 				headers: { "Content-Type": "application/json", "Accept": "application/json" },
-				body: JSON.stringify({ email: email, password: password, turnstile_token: human.token() })
+				body: JSON.stringify({
+					display_name: document.getElementById("setup_name").value.trim(),
+					birth_date: birth_date,
+					contact_phone: contact_phone,
+					church: read_church("setup_church"),
+					consents: ["personal_info", "sensitive_info"],
+					email: email, password: password, turnstile_token: human.token()
+				})
 			});
 			const data = await response.json().catch(function () { return {}; });
 			document.getElementById("setup_password").value = "";

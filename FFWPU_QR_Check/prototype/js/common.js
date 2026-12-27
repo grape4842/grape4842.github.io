@@ -53,6 +53,10 @@ var i18n = {
 		"find_phone_invalid": "숫자 4자리를 입력해 주세요.",
 		"find_many": "같은 정보로 등록된 분이 여러 명이에요. 안내 데스크 담당자에게 말씀해 주세요.",
 		"label_group": "소속",
+		"label_church": "소속 교회",
+		"church_other": "다른 교회",
+		"church_name": "교회 이름",
+		"church_required": "교회 이름을 입력해 주세요.",
 		"label_blessing": "축복",
 		"lock_body": "{count}번 연속 맞지 않아 {seconds}초 동안 찾기를 멈췄어요. 개인정보 보호를 위한 조치입니다.",
 		"attendance_count": "누적 출석 {count}회",
@@ -338,6 +342,10 @@ var i18n = {
 		"find_phone_invalid": "Please enter 4 digits.",
 		"find_many": "More than one person matches. Please ask at the help desk.",
 		"label_group": "Group",
+		"label_church": "Home church",
+		"church_other": "Another church",
+		"church_name": "Church name",
+		"church_required": "Please enter the church name.",
 		"label_blessing": "Blessing",
 		"lock_body": "After {count} misses in a row, search is paused for {seconds} seconds to protect personal information.",
 		"attendance_count": "{count} check-ins so far",
@@ -623,6 +631,10 @@ var i18n = {
 		"find_phone_invalid": "数字4桁を入力してください。",
 		"find_many": "同じ情報の方が複数います。案内デスクの担当者にお声がけください。",
 		"label_group": "所属",
+		"label_church": "所属教会",
+		"church_other": "ほかの教会",
+		"church_name": "教会名",
+		"church_required": "教会名を入力してください。",
 		"label_blessing": "祝福",
 		"lock_body": "{count}回続けて一致しなかったため、{seconds}秒間検索を止めました。個人情報保護のための措置です。",
 		"attendance_count": "累計出席 {count}回",
@@ -908,6 +920,10 @@ var i18n = {
 		"find_phone_invalid": "請輸入 4 位數字。",
 		"find_many": "有多位相同資料的登記者。請洽詢服務台人員。",
 		"label_group": "所屬",
+		"label_church": "所屬教會",
+		"church_other": "其他教會",
+		"church_name": "教會名稱",
+		"church_required": "請輸入教會名稱。",
 		"label_blessing": "祝福",
 		"lock_body": "連續 {count} 次不符，已暫停尋找 {seconds} 秒。這是為了保護個人資料。",
 		"attendance_count": "累計簽到 {count} 次",
@@ -1193,6 +1209,10 @@ var i18n = {
 		"find_phone_invalid": "请输入 4 位数字。",
 		"find_many": "有多位相同资料的登记者。请咨询服务台人员。",
 		"label_group": "所属",
+		"label_church": "所属教会",
+		"church_other": "其他教会",
+		"church_name": "教会名称",
+		"church_required": "请输入教会名称。",
 		"label_blessing": "祝福",
 		"lock_body": "连续 {count} 次不符，已暂停查找 {seconds} 秒。这是为了保护个人信息。",
 		"attendance_count": "累计签到 {count} 次",
@@ -1478,6 +1498,10 @@ var i18n = {
 		"find_phone_invalid": "Pakilagay ang 4 na numero.",
 		"find_many": "Higit sa isang tao ang tugma. Pakitanong sa help desk.",
 		"label_group": "Grupo",
+		"label_church": "Simbahan",
+		"church_other": "Ibang simbahan",
+		"church_name": "Pangalan ng simbahan",
+		"church_required": "Ilagay ang pangalan ng simbahan.",
 		"label_blessing": "Blessing",
 		"lock_body": "Pagkatapos ng {count} sunod-sunod na mali, ihihinto muna ang paghahanap nang {seconds} segundo para maprotektahan ang personal na impormasyon.",
 		"attendance_count": "{count} beses ka nang nag-check in",
@@ -2580,6 +2604,42 @@ function sync_bio_buttons(visitor_id, available) {
 	var linked = has_biometric_link(visitor_id);
 	if (register) register.hidden = !available || linked;
 	if (unregister) unregister.hidden = !linked;
+}
+
+/* 소속 교회 칸: 이 교회(기본값)나 「다른 교회」를 고르고, 다른 교회면 이름을 적습니다. anchor 뒤에 만들고, 다시 부르면 새로 만듭니다.
+   saved: 이미 등록된 분의 저장값. 신규 등록에서는 넣지 않습니다. */
+function mount_church_field(anchor, id, saved) {
+	var old = document.getElementById(id + "_box");
+	if (old) old.remove();
+	var home = app_config.organization_short_name;
+	var is_other = Boolean(saved) && saved !== home;
+	var box = document.createElement("div");
+	box.id = id + "_box";
+	box.dataset.is_unsaved = saved === "" ? "true" : "false";
+	box.innerHTML = '<div class="field"><label data-i18n="label_church"></label><select><option></option><option value="other" data-i18n="church_other"></option></select></div>'
+		+ '<div class="field"><label data-i18n="church_name"></label><input type="text" maxlength="60" autocomplete="off"></div>';
+	box.querySelectorAll("[data-i18n]").forEach(function (node) { node.textContent = t(node.dataset.i18n); });
+	var labels = box.querySelectorAll("label");
+	var select = box.querySelector("select");
+	var input = box.querySelector("input");
+	labels[0].htmlFor = select.id = id;
+	labels[1].htmlFor = input.id = id + "_name";
+	select.options[0].value = select.options[0].textContent = home;
+	select.value = is_other ? "other" : home;
+	input.value = is_other ? saved : "";
+	function sync() {
+		input.closest(".field").hidden = select.value !== "other";
+		input.required = select.value === "other";
+	}
+	select.addEventListener("change", sync);
+	sync();
+	anchor.insertAdjacentElement("afterend", box);
+}
+/* 고른 교회 이름. 「다른 교회」인데 이름이 비었으면 null, 저장된 값이 없던 분이 기본값을 그대로 두면 undefined(바꾸지 않음). */
+function read_church(id) {
+	var value = document.getElementById(id).value;
+	if (value === "other") return document.getElementById(id + "_name").value.replace(/\s+/g, " ").trim() || null;
+	return document.getElementById(id + "_box").dataset.is_unsaved === "true" ? undefined : value;
 }
 
 /* "미축복"을 골랐을 때만 보이는 세대 선택(fieldset)을 anchor 뒤에 만듭니다. 다시 부르면 새로 만듭니다. */

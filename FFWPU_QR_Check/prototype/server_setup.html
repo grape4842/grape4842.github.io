@@ -42,9 +42,22 @@
 				<a class="settings_back" href="admin.html"><svg class="ios_symbol" viewBox="0 0 56 56" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M35.8 47.72C36.2 48.12 36.72 48.36 37.33 48.36C38.55 48.36 39.46 47.44 39.46 46.22C39.46 45.64 39.23 45.1 38.85 44.7L21.79 28.01L38.85 11.32C39.23 10.93 39.46 10.36 39.46 9.8C39.46 8.58 38.55 7.64 37.33 7.64C36.72 7.64 36.2 7.88 35.8 8.28L17.24 26.44C16.8 26.82 16.54 27.4 16.54 28.01C16.54 28.6 16.8 29.14 17.24 29.58L35.8 47.72Z"/></svg><span>출석 관리</span></a>
 			</p>
 			<h1>서버 초기 설정</h1>
-			<p class="lead">대표 관리자 계정을 처음 한 번만 등록합니다. 등록이 끝나면 이 화면으로는 다시 만들 수 없습니다.</p>
+			<p class="lead">대표 관리자(소유자)의 식구 정보와 로그인 계정을 처음 한 번만 등록합니다. 등록이 끝나면 이 화면으로는 다시 만들 수 없습니다.</p>
 			<p class="status_line" role="status" data-status></p>
 			<form id="server_setup_form" class="admin_card">
+				<div class="field">
+					<label for="setup_name">이름</label>
+					<input type="text" id="setup_name" autocomplete="name" maxlength="40" required placeholder="예: 김민준">
+				</div>
+				<div class="field">
+					<label for="setup_birth">생년월일</label>
+					<input type="date" id="setup_birth" autocomplete="bday" aria-describedby="setup_contact_hint">
+				</div>
+				<div class="field">
+					<label for="setup_phone">휴대폰 번호</label>
+					<input type="tel" id="setup_phone" autocomplete="tel" inputmode="tel" placeholder="예: 010-1234-5678" aria-describedby="setup_contact_hint">
+					<p class="admin_hint" id="setup_contact_hint">생년월일과 휴대폰 번호 중 하나는 꼭 입력해 주세요. 대표 관리자도 식구 명단에 함께 등록됩니다.</p>
+				</div>
 				<div class="field">
 					<label for="setup_email">이메일</label>
 					<input type="email" id="setup_email" name="email" autocomplete="username" required placeholder="예: name@example.com">
@@ -54,6 +67,9 @@
 					<input type="password" id="setup_password" name="password" autocomplete="new-password" minlength="10" required aria-describedby="setup_password_hint" placeholder="예: 영문·숫자 포함 10자 이상">
 					<p class="admin_hint" id="setup_password_hint">10자 이상으로 정해 주세요. 이 비밀번호가 대표 관리자 로그인에 쓰입니다.</p>
 				</div>
+				<label class="choice_item"><input type="checkbox" id="setup_consent" required><span class="choice_text">개인정보 수집·이용에 동의합니다. (필수)</span></label>
+				<label class="choice_item"><input type="checkbox" id="setup_consent_sensitive" required><span class="choice_text">민감정보(종교 활동) 수집·이용에 동의합니다. (필수)</span></label>
+				<p class="admin_hint"><a href="privacy.html">개인정보 처리방침 보기</a></p>
 				<div id="setup_human_check"></div>
 				<div class="button_row">
 					<button type="submit" class="primary_button" id="setup_submit">대표 관리자로 등록하기</button>

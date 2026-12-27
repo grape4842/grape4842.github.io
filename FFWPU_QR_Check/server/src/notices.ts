@@ -116,7 +116,7 @@ async function send_all(env: Env, org_id: string, kind: NoticeKind, visitor_id: 
         ).bind(org_id, visitor_id).all<SubscriptionRow>()
       : await env.DB.prepare(
           `SELECT s.id, s.endpoint, s.p256dh, s.auth, s.locale FROM push_subscriptions s JOIN admin_users a ON a.id = s.admin_id
-           WHERE s.org_id = ? AND s.audience = 'admin' AND a.role IN ('owner', 'manager') LIMIT ${MAX_SEND}`,
+           WHERE s.org_id = ? AND s.audience = 'admin' AND a.role IN ('owner', 'manager') AND a.disabled_at IS NULL LIMIT ${MAX_SEND}`,
         ).bind(org_id).all<SubscriptionRow>();
     if (!found.results.length) return;
     const key = await push_key(env, org_id);

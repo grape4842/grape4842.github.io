@@ -1155,6 +1155,7 @@
 			document.getElementById("summary_name").textContent = document.getElementById("register_name").value.trim();
 			document.getElementById("summary_birth").textContent = document.getElementById("register_birth").value;
 			document.getElementById("summary_phone").textContent = mask_phone(document.getElementById("register_phone").value);
+			document.getElementById("summary_church").textContent = read_church("register_church");
 			document.getElementById("summary_group").textContent = format_group_label(
 				document.getElementById("register_group").value,
 				checked_radio_value("register_zone_choice")) || t("sc_not_chosen");
@@ -1204,6 +1205,8 @@
 			if (digits.length < 9 || digits.length > 11 || digits.charAt(0) !== "0") {
 				return t("sc_phone_invalid");
 			}
+		} else if (step === 5 && !read_church("register_church")) {
+			return t("church_required");
 		}
 		return "";
 	}
@@ -1239,6 +1242,7 @@
 	}
 
 	function init_register_profile_fields() {
+		mount_church_field(document.querySelector('.register_step[data-step="5"] [data-step-heading]'), "register_church");
 		document.getElementById("register_group").innerHTML = '<option value="">' + escape_html(t("sc_not_chosen")) + '</option>'
 			+ group_options.map(function (option) { return '<option value="' + option + '">' + option + "</option>"; }).join("");
 		render_zone_choices(document.getElementById("register_zone"), "register_zone_choice", "", t("sc_zone_not_chosen"));
@@ -1268,6 +1272,7 @@
 		admin_api("/api/scanner/register", { method: "POST", allow_401: true, body: {
 			profile_data: {
 				f_name: document.getElementById("register_name").value.trim(),
+				f_church: read_church("register_church"),
 				f_group: group,
 				f_zone: can_pick_zone(group) ? checked_radio_value("register_zone_choice") : "",
 				f_blessing: selected_blessing_value()
@@ -1306,10 +1311,11 @@
 			birth_date: document.getElementById("register_birth").value,
 			phone: phone
 		});
+		visitor.f_church = read_church("register_church");
 		visitor.f_group = document.getElementById("register_group").value;
 		visitor.f_zone = can_pick_zone(visitor.f_group) ? checked_radio_value("register_zone_choice") : "";
 		visitor.f_blessing = selected_blessing_value();
-		visitor.profile_data = { f_group: visitor.f_group, f_zone: visitor.f_zone, f_blessing: visitor.f_blessing };
+		visitor.profile_data = { f_church: visitor.f_church, f_group: visitor.f_group, f_zone: visitor.f_zone, f_blessing: visitor.f_blessing };
 		save_state();
 		fill_visitor_options(visitor.qr_token);
 		close_register_wizard();

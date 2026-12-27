@@ -19,6 +19,9 @@ import {
   ensure_admin_visitor,
   link_admin_pass,
   serialize_visitor,
+  no_email_for,
+  shown_email,
+  visitor_name,
   effective_session_minutes,
   format_session_minutes,
   is_valid_session_minutes,
@@ -276,7 +279,7 @@ async function session_response(db: D1Database, user: AdminUserRow, extra: Recor
     admin: {
       id: user.id,
       org_id: user.org_id,
-      email: user.email,
+      email: shown_email(user.email),
       display_name: user.display_name,
       role: user.role,
       must_change_password: Boolean(user.must_change_password),
@@ -284,6 +287,16 @@ async function session_response(db: D1Database, user: AdminUserRow, extra: Recor
     },
     ...extra,
   });
+}
+
+const is_email = (value: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+
+/** 이메일 없이 지정된 관리자가 로그인에 쓸 이메일을 처음 정합니다. */
+async function save_first_email(db: D1Database, admin_id: string, email: string): Promise<void> {
+  if (!is_email(email)) throw new ApiError(400, "INVALID_EMAIL", "비밀번호로 로그인할 때 쓸 이메일을 입력해 주세요.");
+  const taken = await db.prepare("SELECT id FROM admin_users WHERE email = ? AND id <> ?").bind(email, admin_id).first();
+  if (taken) throw new ApiError(409, "EMAIL_TAKEN", "다른 관리자가 쓰고 있는 이메일입니다.");
+  await db.prepare("UPDATE admin_users SET email = ?, updated_at = ? WHERE id = ?").bind(email, new Date().toISOString(), admin_id).run();
 }
 
 async function issue_invite(db: D1Database, user: AdminUserRow, created_by: string | null): Promise<{ code: string; expires_at: string }> {
@@ -320,7 +333,8 @@ async function save_challenge(db: D1Database, challenge: string, purpose: "regis
 function serialize_account(row: AdminUserRow & { passkeys: number }) {
   return {
     id: row.id,
-    email: row.email,
+    visitor_id: row.visitor_id ?? null,
+    email: shown_email(row.email),
     display_name: row.display_name,
     role: row.role,
     has_password: Boolean(row.password_hash),
@@ -508,19 +522,22 @@ export async function handle_login_routes(request: Request, env: Env, path: stri
     const body = await read_json_body(request);
     await assert_human(request, env, body.turnstile_token, "admin_invite");
     const email = clean_text(body.email, 254).toLowerCase();
+    if (!is_email(email)) throw new ApiError(400, "INVALID_EMAIL", "올바른 이메일 주소를 입력해 주세요.");
     const code = clean_text(body.code, 16).toUpperCase().replace(/[^A-Z0-9]/g, "");
     const row = await env.DB.prepare(
-      `SELECT i.code_hash, i.expires_at, i.used_at, u.id AS admin_id
+      `SELECT i.code_hash, i.expires_at, i.used_at, u.id AS admin_id, u.email
        FROM admin_invites i JOIN admin_users u ON u.id = i.admin_id
-       WHERE i.code_hash = ? AND u.email = ? AND u.disabled_at IS NULL`,
+       WHERE i.code_hash = ? AND u.disabled_at IS NULL`,
     )
-      .bind(await sha256_hex(code), email)
-      .first<{ code_hash: string; expires_at: string; used_at: string | null; admin_id: string }>();
-    if (!row || row.used_at || new Date(row.expires_at).getTime() <= Date.now()) {
+      .bind(await sha256_hex(code))
+      .first<{ code_hash: string; expires_at: string; used_at: string | null; admin_id: string; email: string }>();
+    // 이메일이 정해진 계정은 이메일도 맞아야 하고, 아직 없는 계정(명단에서 지정한 분)은 지금 적은 이메일을 로그인용으로 씁니다.
+    if (!row || (shown_email(row.email) && row.email !== email) || row.used_at || new Date(row.expires_at).getTime() <= Date.now()) {
       await record_rate_failure(env.DB, rate_key, AUTH_RATE_POLICY);
       throw new ApiError(400, "INVITE_INVALID", "이메일이나 일회용 코드가 맞지 않거나 기한이 지났습니다.");
     }
     await clear_rate_limit(env.DB, rate_key);
+    if (!shown_email(row.email)) await save_first_email(env.DB, row.admin_id, email);
     await env.DB.prepare("UPDATE admin_invites SET used_at = ? WHERE code_hash = ?").bind(new Date().toISOString(), row.code_hash).run();
     const user = await find_user(env.DB, row.admin_id);
     await write_audit(env.DB, user.org_id, user.id, user.display_name, "admin.invite_used", user.display_name, user.id);
@@ -557,7 +574,7 @@ async function handle_me(request: Request, env: Env, path: string): Promise<Resp
       .bind(user.id)
       .all<{ id: string; label: string; created_at: string; last_used_at: string | null }>();
     return Response.json({
-      admin: { id: user.id, email: user.email, display_name: user.display_name, role: user.role },
+      admin: { id: user.id, email: shown_email(user.email), display_name: user.display_name, role: user.role },
       ...shown_methods(env, methods),
       has_password: Boolean(user.password_hash),
       must_change_password: Boolean(user.must_change_password),
@@ -621,6 +638,7 @@ async function handle_me(request: Request, env: Env, path: string): Promise<Resp
       const ok = await verify_password(String(body.current_password ?? ""), user.password_salt, user.password_hash);
       if (!ok) throw new ApiError(400, "CURRENT_PASSWORD_WRONG", "지금 비밀번호가 맞지 않습니다.");
     }
+    if (!shown_email(user.email)) await save_first_email(env.DB, user.id, clean_text(body.email, 254).toLowerCase());
     const { salt, hash } = await hash_password(new_password);
     await env.DB.prepare(
       "UPDATE admin_users SET password_salt = ?, password_hash = ?, must_change_password = 0, updated_at = ? WHERE id = ?",
@@ -640,7 +658,7 @@ async function handle_me(request: Request, env: Env, path: string): Promise<Resp
     const options = await generateRegistrationOptions({
       rpName: RP_NAME,
       rpID: rp_id,
-      userName: user.email,
+      userName: shown_email(user.email) || user.display_name,
       userDisplayName: user.display_name,
       userID: new TextEncoder().encode(user.id),
       attestationType: "none",
@@ -783,26 +801,40 @@ async function handle_owner(request: Request, env: Env, path: string): Promise<R
     return Response.json({ accounts: rows.results.map(serialize_account), current_admin_id: admin.admin_id });
   }
 
+  // 관리자로 지정: 승인된 식구 중에서 고릅니다. 해제했던 분이면 그 계정을 다시 켭니다.
   if (request.method === "POST" && path === "/api/admin/accounts") {
     const body = await read_json_body(request);
-    const email = clean_text(body.email, 254).toLowerCase();
-    const display_name = clean_text(body.display_name, 60);
     const role = clean_role(body.role);
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new ApiError(400, "INVALID_EMAIL", "올바른 이메일 주소를 입력해 주세요.");
-    if (!display_name) throw new ApiError(400, "INVALID_NAME", "이름(직분)을 입력해 주세요.");
-    const exists = await env.DB.prepare("SELECT id FROM admin_users WHERE org_id = ? AND email = ?").bind(org.id, email).first();
-    if (exists) throw new ApiError(409, "EMAIL_TAKEN", "이미 등록된 이메일입니다.");
+    const visitor = await env.DB.prepare("SELECT * FROM visitors WHERE id = ? AND org_id = ? AND deleted_at IS NULL AND id <> 'tester_sample_qr'")
+      .bind(clean_text(body.visitor_id, 64), org.id)
+      .first<VisitorRow & { google_sub: string | null; kakao_id: string | null }>();
+    if (!visitor) throw new ApiError(404, "MEMBER_NOT_FOUND", "식구 명단에서 찾을 수 없습니다. 먼저 식구로 등록해 주세요.");
+    if (visitor.approval_status !== "approved") throw new ApiError(400, "MEMBER_PENDING", "승인을 기다리는 분입니다. 식구 명단에서 먼저 승인해 주세요.");
+    const before = await env.DB.prepare("SELECT * FROM admin_users WHERE visitor_id = ?").bind(visitor.id).first<AdminUserRow>();
+    if (before && !before.disabled_at) throw new ApiError(409, "ALREADY_ADMIN", "이미 관리자인 분입니다.");
+    const same_login = await env.DB.prepare("SELECT display_name FROM admin_users WHERE id <> ? AND (google_sub = ? OR kakao_id = ?)")
+      .bind(before?.id ?? "", visitor.google_sub, visitor.kakao_id)
+      .first<{ display_name: string }>();
+    if (same_login) throw new ApiError(409, "ALREADY_ADMIN", `같은 소셜 로그인을 쓰는 관리자 계정(${same_login.display_name})이 이미 있습니다.`);
+
     const now = new Date().toISOString();
-    const id = crypto.randomUUID();
-    await env.DB.prepare(
-      "INSERT INTO admin_users (id, org_id, email, display_name, role, password_salt, password_hash, created_at, updated_at) VALUES (?, ?, ?, ?, ?, '', '', ?, ?)",
-    )
-      .bind(id, org.id, email, display_name, role, now, now)
-      .run();
+    const id = before?.id ?? crypto.randomUUID();
+    const name = visitor_name(visitor).slice(0, 60);
+    await (before
+      ? env.DB.prepare(
+          "UPDATE admin_users SET role = ?, display_name = ?, disabled_at = NULL, google_sub = COALESCE(google_sub, ?), kakao_id = COALESCE(kakao_id, ?), updated_at = ? WHERE id = ?",
+        ).bind(role, name, visitor.google_sub, visitor.kakao_id, now, id)
+      : env.DB.prepare(
+          `INSERT INTO admin_users (id, org_id, email, display_name, role, password_salt, password_hash, google_sub, kakao_id, visitor_id, created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, '', '', ?, ?, ?, ?, ?)`,
+        ).bind(id, org.id, no_email_for(visitor.id), name, role, visitor.google_sub, visitor.kakao_id, visitor.id, now, now)
+    ).run();
     const user = await find_user(env.DB, id);
-    const invite = await issue_invite(env.DB, user, admin.admin_id);
-    await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, "admin.create", display_name, id, role);
-    return Response.json({ account: serialize_account({ ...user, passkeys: 0 }), invite }, { status: 201 });
+    const ways = await usable_methods(env.DB, user, methods, env);
+    // 이미 로그인할 방법(식구 앱의 소셜 로그인 등)이 있으면 일회용 코드가 필요 없습니다.
+    const invite = ways.length ? null : await issue_invite(env.DB, user, admin.admin_id);
+    await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, "admin.create", name, id, role);
+    return Response.json({ account: serialize_account({ ...user, passkeys: await passkey_count(env.DB, id) }), ways, invite }, { status: 201 });
   }
 
   const match = /^\/api\/admin\/accounts\/([0-9a-f-]{36})(?:\/(reset-login))?$/.exec(path);
@@ -832,6 +864,7 @@ async function handle_owner(request: Request, env: Env, path: string): Promise<R
       ).bind(role, display_name, disabled ? target.disabled_at ?? now : null, session_minutes, now, target.id),
       // 역할이 바뀌거나 멈추면 열려 있던 로그인을 끊습니다.
       ...(role !== target.role || disabled ? [env.DB.prepare("DELETE FROM admin_sessions WHERE admin_id = ?").bind(target.id)] : []),
+      ...(disabled ? [env.DB.prepare("DELETE FROM admin_invites WHERE admin_id = ?").bind(target.id)] : []),
     ]);
     const account_changed = role !== target.role || display_name !== target.display_name || disabled !== Boolean(target.disabled_at);
     if (account_changed) {

@@ -157,6 +157,11 @@ export async function create_admin_session(
   return { token, expires_at };
 }
 
+/** 식구 명단에서 지정한 관리자는 이메일이 없을 수 있습니다. 칸은 비울 수 없어 쓸 수 없는 주소를 넣고, 화면에는 빈 값으로 보냅니다. */
+const NO_EMAIL_DOMAIN = "@no-email.invalid";
+export const no_email_for = (visitor_id: string): string => `member-${visitor_id}${NO_EMAIL_DOMAIN}`;
+export const shown_email = (email: string): string => (email.endsWith(NO_EMAIL_DOMAIN) ? "" : email);
+
 type LinkedAdmin = { id: string; org_id: string; display_name: string; google_sub: string | null; kakao_id: string | null; visitor_id: string | null };
 
 /**
@@ -274,7 +279,7 @@ export async function authenticate_admin(request: Request, env: Env): Promise<Ad
     org_id: row.org_id,
     role: row.role,
     display_name: row.display_name,
-    email: row.email,
+    email: shown_email(row.email),
     session_minutes,
   };
 }

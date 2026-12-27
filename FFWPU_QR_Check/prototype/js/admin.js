@@ -54,12 +54,12 @@
 		"visitor.change_reject": "정보 수정 요청 거절",
 		"admin.rename": "관리자 이름 변경",
 		"admin.session_minutes": "자동 로그아웃 시간 변경",
-		"admin.create": "관리자 계정 추가", "admin.update": "관리자 역할·상태 변경", "admin.reset_login": "관리자 로그인 초기화",
+		"admin.create": "관리자 지정", "admin.update": "관리자 역할·상태 변경", "admin.reset_login": "관리자 로그인 초기화",
 		"org.update": "교회 설정 변경", "org.login_methods": "로그인 방식 변경", "org.setup": "서버 초기 설정",
 		"admin.password_set": "비밀번호 설정", "admin.passkey_add": "패스키 등록", "admin.google_link": "Google 연결", "admin.google_unlink": "Google 연결 끊기", "admin.kakao_link": "카카오 연결", "admin.kakao_unlink": "카카오 연결 끊기"
 	};
 	/* 감사 로그 상세에 적힌 항목 키를 사람이 읽는 이름으로 바꿉니다. */
-	var audit_detail_labels = { f_name: "이름", birth_date: "생년월일", contact_phone: "전화번호", f_group: "소속", f_zone: "구역", f_blessing: "축복", f_family_name: "가정명", personal_info: "개인정보", sensitive_info: "민감정보", guardian: "보호자" };
+	var audit_detail_labels = { f_name: "이름", birth_date: "생년월일", contact_phone: "전화번호", f_church: "소속 교회", f_group: "소속", f_zone: "구역", f_blessing: "축복", f_family_name: "가정명", personal_info: "개인정보", sensitive_info: "민감정보", guardian: "보호자" };
 	function audit_detail_text(detail) {
 		return String(detail || "").split(", ").map(function (part) { return audit_detail_labels[part] || part; }).join(", ");
 	}
@@ -149,6 +149,7 @@
 	var confirm_callback = null;
 	var last_opener = null;
 	var is_server = uses_server_data();
+	var is_owner = !is_server || (admin_session_get() || { admin: {} }).admin.role === "owner"; /* 시연은 소유자처럼 봅니다 */
 	var print_ready = false;
 
 	/* 실제 데이터로 로그인했으면 보조 설정도 이 탭에만 둡니다(시연 데이터와 섞지 않음). */
@@ -247,6 +248,7 @@
 			else if (field.id === "phone") body.contact_phone = value;
 			else body.profile_data[field.id === "family_name" ? "f_family_name" : field.id] = value === true ? "예" : (value || "");
 		});
+		if (values.church) body.profile_data.f_church = values.church;
 		return body;
 	}
 
@@ -326,7 +328,7 @@
 	function log_admin(action, target_label) {
 		if (is_server) {
 			/* 저장하는 일은 서버가 스스로 기록합니다. 이 화면에서만 끝나는 내려받기·인쇄만 따로 알립니다. */
-			if (action === "csv.export" || action === "print.create") admin_api("/api/admin/audit", { method: "POST", body: { action: action, target_label: target_label } }).catch(function () {});
+			if (action === "print.create") admin_api("/api/admin/audit", { method: "POST", body: { action: action, target_label: target_label } }).catch(function () {});
 			return;
 		}
 		if (typeof add_audit === "function") {
@@ -579,6 +581,13 @@
 				row_actions(action_cell).appendChild(make_button("승인 취소", "row_button",
 					visitor.name + " 승인 대기로 되돌리기", function () { set_approval(visitor.id, "pending"); }));
 			}
+			/* 관리자 지정은 소유자만: 고른 분을 관리자 계정 화면으로 넘깁니다. */
+			if (is_owner && visitor.approval_status === "approved" && !is_tester(visitor)) {
+				var admin_label = visitor.is_admin ? "관리자 계정" : "관리자로 지정";
+				row_actions(action_cell).appendChild(make_button(admin_label, "row_button", visitor.name + " " + admin_label, function () {
+					location.href = "admin_accounts.html" + (visitor.is_admin ? "" : "#member=" + encodeURIComponent(visitor.id));
+				}));
+			}
 			row_actions(action_cell).appendChild(make_button("삭제", "row_button row_button_danger",
 				visitor.name + " 삭제", function (event) {
 					ask_confirm(
@@ -703,11 +712,13 @@
 		aux.fields.forEach(function (field) {
 			container.appendChild(build_field_control("register", field, ""));
 		});
+		mount_church_field(container, "register_church");
 	}
 
 	document.getElementById("register_form").addEventListener("submit", function (event) {
 		event.preventDefault();
 		var values = read_field_values("register");
+		values.church = read_church("register_church");
 		if (!values.name) {
 			set_status("이름을 입력해 주세요.", "error");
 			var name_input = document.getElementById("register_name");
@@ -724,6 +735,8 @@
 			birth_date: values.birth_date || "",
 			phone: values.phone || ""
 		});
+		visitor.f_church = values.church;
+		if (typeof save_state === "function") save_state();
 		var meta = meta_of(visitor.id);
 		meta.family_name = values.family_name || "";
 		aux.fields.forEach(function (field) {
@@ -779,6 +792,7 @@
 			else value = meta.custom[field.id];
 			container.appendChild(build_field_control("edit", field, value));
 		});
+		mount_church_field(container, "edit_church", visitor_profile_value(visitor, "f_church"));
 		document.getElementById("edit_status").value = visitor.approval_status;
 		open_dialog(edit_dialog, opener);
 	}
@@ -788,6 +802,7 @@
 		var visitor = get_state().visitors.find(function (item) { return item.id === editing_visitor_id; });
 		if (!visitor) return;
 		var values = read_field_values("edit");
+		values.church = read_church("edit_church");
 		if (!values.name) {
 			set_status("이름을 입력해 주세요.", "error");
 			return;
@@ -811,6 +826,7 @@
 			name: values.name,
 			birth_date: values.birth_date !== undefined ? values.birth_date : visitor.birth_date,
 			phone: values.phone !== undefined ? values.phone : visitor.phone,
+			f_church: values.church || visitor.f_church,
 			approval_status: new_status
 		});
 		var meta = meta_of(visitor.id);
@@ -3195,7 +3211,14 @@
 	});
 
 	// CSV와 데모 초기화 --------------------------------------------------------
+	/* 실제 명단은 서버가 본인 확인을 마치고 감사 로그를 남긴 뒤에만 파일로 만듭니다. */
 	document.getElementById("csv_button").addEventListener("click", function () {
+		var count = filtered_visitors().filter(function (v) { return !is_tester(v); }).length;
+		if (!is_server) { log_admin("csv.export", "방문자 " + count + "명"); download_csv(); return; }
+		admin_api("/api/admin/audit", { method: "POST", body: { action: "csv.export", target_label: "방문자 " + count + "명" } })
+			.then(download_csv, function (error) { set_status("명단을 내려받지 않았습니다. " + error.message, "error"); });
+	});
+	function download_csv() {
 		var list = filtered_visitors().filter(function (v) { return !is_tester(v); });
 		var csv_text;
 		if (typeof build_csv === "function") {
@@ -3210,7 +3233,6 @@
 				]);
 			});
 			csv_text = build_csv(rows);
-			log_admin("csv.export", "방문자 " + list.length + "명");
 		} else {
 			csv_text = export_visitors_csv();
 			render_audit();
@@ -3222,7 +3244,7 @@
 		link.click();
 		URL.revokeObjectURL(link.href);
 		set_status("명단 " + list.length + "명을 CSV로 내려받았습니다. 전화번호는 들어가지 않았습니다.");
-	});
+	}
 
 	document.getElementById("reset_button").addEventListener("click", function (event) {
 		ask_confirm(
@@ -3261,7 +3283,8 @@
 			clearTimeout(search_timer);
 			search_timer = setTimeout(render_roster, 150);
 		});
-		control.addEventListener("change", function () { roster_page = 0; render_roster(); });
+		/* 검색 칸의 change는 칸을 벗어날 때 일어나, 다시 그리면 그때 누른 명단 버튼이 사라져 눌리지 않습니다. */
+		if (control !== search_input) control.addEventListener("change", function () { roster_page = 0; render_roster(); });
 	});
 	var roster_prev = document.getElementById("roster_prev");
 	var roster_next = document.getElementById("roster_next");
