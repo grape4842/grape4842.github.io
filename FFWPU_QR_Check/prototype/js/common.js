@@ -53,6 +53,12 @@ var i18n = {
 		"find_phone_invalid": "숫자 4자리를 입력해 주세요.",
 		"find_many": "같은 정보로 등록된 분이 여러 명이에요. 안내 데스크 담당자에게 말씀해 주세요.",
 		"label_group": "소속",
+		"label_gender": "성별 (선택)",
+		"gender_none": "선택 안 함",
+		"gender_male": "남성",
+		"gender_female": "여성",
+		"label_citizen_no": "천일국 국민증번호 (선택)",
+		"citizen_no_now": "지금 번호: {number}. 바꿀 때만 적어 주세요.",
 		"label_church": "소속 교회",
 		"church_other": "목록에 없는 교회(직접 입력)",
 		"church_name": "교회 이름",
@@ -342,6 +348,12 @@ var i18n = {
 		"find_phone_invalid": "Please enter 4 digits.",
 		"find_many": "More than one person matches. Please ask at the help desk.",
 		"label_group": "Group",
+		"label_gender": "Gender (optional)",
+		"gender_none": "Prefer not to say",
+		"gender_male": "Male",
+		"gender_female": "Female",
+		"label_citizen_no": "Cheon Il Guk citizen number (optional)",
+		"citizen_no_now": "Current: {number}. Type only to change it.",
 		"label_church": "Home church",
 		"church_other": "Not listed (type the name)",
 		"church_name": "Church name",
@@ -631,6 +643,12 @@ var i18n = {
 		"find_phone_invalid": "数字4桁を入力してください。",
 		"find_many": "同じ情報の方が複数います。案内デスクの担当者にお声がけください。",
 		"label_group": "所属",
+		"label_gender": "性別（任意）",
+		"gender_none": "選択しない",
+		"gender_male": "男性",
+		"gender_female": "女性",
+		"label_citizen_no": "天一国国民証番号（任意）",
+		"citizen_no_now": "現在の番号：{number}。変更するときだけ入力してください。",
 		"label_church": "所属教会",
 		"church_other": "一覧にない教会（直接入力）",
 		"church_name": "教会名",
@@ -920,6 +938,12 @@ var i18n = {
 		"find_phone_invalid": "請輸入 4 位數字。",
 		"find_many": "有多位相同資料的登記者。請洽詢服務台人員。",
 		"label_group": "所屬",
+		"label_gender": "性別（選填）",
+		"gender_none": "不選擇",
+		"gender_male": "男性",
+		"gender_female": "女性",
+		"label_citizen_no": "天一國國民證號碼（選填）",
+		"citizen_no_now": "目前號碼：{number}。僅在變更時輸入。",
 		"label_church": "所屬教會",
 		"church_other": "不在清單中的教會（自行輸入）",
 		"church_name": "教會名稱",
@@ -1209,6 +1233,12 @@ var i18n = {
 		"find_phone_invalid": "请输入 4 位数字。",
 		"find_many": "有多位相同资料的登记者。请咨询服务台人员。",
 		"label_group": "所属",
+		"label_gender": "性别（选填）",
+		"gender_none": "不选择",
+		"gender_male": "男性",
+		"gender_female": "女性",
+		"label_citizen_no": "天一国国民证号码（选填）",
+		"citizen_no_now": "当前号码：{number}。仅在更改时输入。",
 		"label_church": "所属教会",
 		"church_other": "不在列表中的教会（自行输入）",
 		"church_name": "教会名称",
@@ -1498,6 +1528,12 @@ var i18n = {
 		"find_phone_invalid": "Pakilagay ang 4 na numero.",
 		"find_many": "Higit sa isang tao ang tugma. Pakitanong sa help desk.",
 		"label_group": "Grupo",
+		"label_gender": "Kasarian (opsyonal)",
+		"gender_none": "Ayaw sabihin",
+		"gender_male": "Lalaki",
+		"gender_female": "Babae",
+		"label_citizen_no": "Numero ng Cheon Il Guk citizen card (opsyonal)",
+		"citizen_no_now": "Kasalukuyan: {number}. I-type lang kung babaguhin.",
 		"label_church": "Simbahan",
 		"church_other": "Wala sa listahan (i-type ang pangalan)",
 		"church_name": "Pangalan ng simbahan",
@@ -2666,6 +2702,43 @@ function read_church(id) {
 	var value = document.getElementById(id).value;
 	if (value === "other") return document.getElementById(id + "_name").value.replace(/\s+/g, " ").trim() || null;
 	return document.getElementById(id + "_box").dataset.is_unsaved === "true" ? undefined : value;
+}
+
+/* 성별과 천일국 국민증번호(둘 다 선택). anchor 뒤에 만들고, 다시 부르면 새로 만듭니다.
+   is_self: 본인 화면. 저장된 번호는 끝 두 자리만 받으므로 칸은 비워 두고 안내만 보여 줍니다. */
+function mount_person_fields(anchor, id, gender, citizen_no, is_self) {
+	var old = document.getElementById(id + "_box");
+	if (old) old.remove();
+	var box = document.createElement("div");
+	box.id = id + "_box";
+	box.innerHTML = '<div class="field"><label data-i18n="label_gender"></label><select><option value="" data-i18n="gender_none"></option><option value="남성" data-i18n="gender_male"></option><option value="여성" data-i18n="gender_female"></option></select></div>'
+		+ '<div class="field"><label data-i18n="label_citizen_no"></label><input type="text" maxlength="40" autocomplete="off" spellcheck="false" autocapitalize="off"></div>';
+	box.querySelectorAll("[data-i18n]").forEach(function (node) { node.textContent = t(node.dataset.i18n); });
+	var labels = box.querySelectorAll("label");
+	var select = box.querySelector("select");
+	var input = box.querySelector("input");
+	labels[0].htmlFor = select.id = id + "_gender";
+	labels[1].htmlFor = input.id = id + "_citizen_no";
+	select.value = gender || "";
+	if (is_self && citizen_no) {
+		var hint = document.createElement("p");
+		hint.className = "field_hint";
+		hint.id = input.id + "_hint";
+		hint.textContent = t("citizen_no_now", { number: citizen_no });
+		input.setAttribute("aria-describedby", hint.id);
+		input.after(hint);
+	} else input.value = citizen_no || "";
+	anchor.insertAdjacentElement("afterend", box);
+}
+function read_person_fields(id) {
+	return {
+		f_gender: document.getElementById(id + "_gender").value,
+		f_citizen_no: document.getElementById(id + "_citizen_no").value.replace(/\s+/g, " ").trim()
+	};
+}
+/* 저장값(남성·여성)을 고른 언어로 */
+function gender_text(value) {
+	return value === "남성" ? t("gender_male") : value === "여성" ? t("gender_female") : value;
 }
 
 /* "미축복"을 골랐을 때만 보이는 세대 선택(fieldset)을 anchor 뒤에 만듭니다. 다시 부르면 새로 만듭니다. */

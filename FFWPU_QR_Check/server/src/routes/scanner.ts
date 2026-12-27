@@ -17,7 +17,7 @@ import {
 } from "../security";
 import { notify_member } from "../notices";
 import { avatar_images } from "../profile_icons";
-import { ApiError, type Env, type VisitorRow } from "../types";
+import { ADMIN_ONLY_PROFILE_KEYS, ApiError, type Env, type VisitorRow } from "../types";
 
 export async function handle_scanner(request: Request, env: Env, path: string): Promise<Response | null> {
   if (request.method === "GET" && path === "/api/scanner/roster") {
@@ -71,7 +71,7 @@ export async function handle_scanner(request: Request, env: Env, path: string): 
     for (const [k, v] of Object.entries(profile_raw)) {
       const ck = clean_text(k, 40);
       const cv = clean_text(v, 120);
-      if (ck && cv) profile_data[ck] = cv;
+      if (ck && cv && !ADMIN_ONLY_PROFILE_KEYS.includes(ck)) profile_data[ck] = cv;
     }
     if (!profile_data.f_name) throw new ApiError(400, "NAME_REQUIRED", "이름을 입력해 주세요.");
 

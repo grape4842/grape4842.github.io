@@ -59,7 +59,7 @@
 		"admin.password_set": "비밀번호 설정", "admin.passkey_add": "패스키 등록", "admin.google_link": "Google 연결", "admin.google_unlink": "Google 연결 끊기", "admin.kakao_link": "카카오 연결", "admin.kakao_unlink": "카카오 연결 끊기"
 	};
 	/* 감사 로그 상세에 적힌 항목 키를 사람이 읽는 이름으로 바꿉니다. */
-	var audit_detail_labels = { f_name: "이름", birth_date: "생년월일", contact_phone: "전화번호", f_church: "소속 교회", f_group: "소속", f_zone: "구역", f_blessing: "축복", f_family_name: "가정명", personal_info: "개인정보", sensitive_info: "민감정보", guardian: "보호자" };
+	var audit_detail_labels = { f_name: "이름", birth_date: "생년월일", contact_phone: "전화번호", f_gender: "성별", f_citizen_no: "천일국 국민증번호", f_position: "직분", f_church: "소속 교회", f_group: "소속", f_zone: "구역", f_blessing: "축복", f_family_name: "가정명", personal_info: "개인정보", sensitive_info: "민감정보", guardian: "보호자" };
 	function audit_detail_text(detail) {
 		return String(detail || "").split(", ").map(function (part) { return audit_detail_labels[part] || part; }).join(", ");
 	}
@@ -249,6 +249,7 @@
 			else body.profile_data[field.id === "family_name" ? "f_family_name" : field.id] = value === true ? "예" : (value || "");
 		});
 		if (values.church) body.profile_data.f_church = values.church;
+		Object.assign(body.profile_data, values.person);
 		return body;
 	}
 
@@ -736,6 +737,28 @@
 		return values;
 	}
 
+	/* 성별·국민증번호와, 관리자만 적는 직분 */
+	function mount_admin_person(prefix, visitor) {
+		var value = function (key) { return visitor ? visitor_profile_value(visitor, key) : ""; };
+		mount_person_fields(document.getElementById(prefix + "_church_box"), prefix + "_person", value("f_gender"), value("f_citizen_no"));
+		var field = el("div", "field");
+		var label = el("label", "", "직분 (선택)");
+		var input = el("input");
+		var hint = el("p", "field_hint", "관리자만 적습니다. 예: 구역장, 부서장");
+		input.type = "text";
+		input.maxLength = 40;
+		input.autocomplete = "off";
+		label.htmlFor = input.id = prefix + "_position";
+		hint.id = input.id + "_hint";
+		input.setAttribute("aria-describedby", hint.id);
+		input.value = value("f_position");
+		field.append(label, input, hint);
+		document.getElementById(prefix + "_person_box").appendChild(field);
+	}
+	function read_admin_person(prefix) {
+		return Object.assign(read_person_fields(prefix + "_person"), { f_position: document.getElementById(prefix + "_position").value.trim() });
+	}
+
 	function render_register_fields() {
 		var container = document.getElementById("register_fields");
 		container.innerHTML = "";
@@ -743,12 +766,14 @@
 			container.appendChild(build_field_control("register", field, ""));
 		});
 		mount_church_field(container, "register_church");
+		mount_admin_person("register", null);
 	}
 
 	document.getElementById("register_form").addEventListener("submit", function (event) {
 		event.preventDefault();
 		var values = read_field_values("register");
 		values.church = read_church("register_church");
+		values.person = read_admin_person("register");
 		if (!values.name) {
 			set_status("이름을 입력해 주세요.", "error");
 			var name_input = document.getElementById("register_name");
@@ -765,7 +790,7 @@
 			birth_date: values.birth_date || "",
 			phone: values.phone || ""
 		});
-		visitor.f_church = values.church;
+		Object.assign(visitor, { f_church: values.church }, values.person);
 		if (typeof save_state === "function") save_state();
 		var meta = meta_of(visitor.id);
 		meta.family_name = values.family_name || "";
@@ -823,6 +848,7 @@
 			container.appendChild(build_field_control("edit", field, value));
 		});
 		mount_church_field(container, "edit_church", visitor_profile_value(visitor, "f_church"));
+		mount_admin_person("edit", visitor);
 		document.getElementById("edit_status").value = visitor.approval_status;
 		open_dialog(edit_dialog, opener);
 	}
@@ -833,6 +859,7 @@
 		if (!visitor) return;
 		var values = read_field_values("edit");
 		values.church = read_church("edit_church");
+		values.person = read_admin_person("edit");
 		if (!values.name) {
 			set_status("이름을 입력해 주세요.", "error");
 			return;
@@ -852,13 +879,13 @@
 			finish();
 			return;
 		}
-		update_visitor(visitor.id, {
+		update_visitor(visitor.id, Object.assign({}, values.person, {
 			name: values.name,
 			birth_date: values.birth_date !== undefined ? values.birth_date : visitor.birth_date,
 			phone: values.phone !== undefined ? values.phone : visitor.phone,
 			f_church: values.church || visitor.f_church,
 			approval_status: new_status
-		});
+		}));
 		var meta = meta_of(visitor.id);
 		if (values.family_name !== undefined) meta.family_name = values.family_name;
 		aux.fields.forEach(function (field) {

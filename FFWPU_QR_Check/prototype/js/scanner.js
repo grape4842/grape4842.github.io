@@ -1155,6 +1155,9 @@
 			document.getElementById("summary_name").textContent = document.getElementById("register_name").value.trim();
 			document.getElementById("summary_birth").textContent = document.getElementById("register_birth").value;
 			document.getElementById("summary_phone").textContent = mask_phone(document.getElementById("register_phone").value);
+			var person = read_person_fields("register_person");
+			document.getElementById("summary_gender").textContent = gender_text(person.f_gender) || t("sc_not_chosen");
+			document.getElementById("summary_citizen_no").textContent = person.f_citizen_no || t("sc_not_chosen");
 			document.getElementById("summary_church").textContent = read_church("register_church");
 			document.getElementById("summary_group").textContent = format_group_label(
 				document.getElementById("register_group").value,
@@ -1241,8 +1244,13 @@
 		});
 	}
 
+	/* 다음 분에게 앞사람의 성별·국민증번호가 보이지 않게 등록이 끝나면 비웁니다. */
+	function clear_person_fields() {
+		mount_person_fields(document.getElementById("register_church_box"), "register_person", "", "");
+	}
 	function init_register_profile_fields() {
 		mount_church_field(document.querySelector('.register_step[data-step="5"] [data-step-heading]'), "register_church");
+		clear_person_fields();
 		document.getElementById("register_group").innerHTML = '<option value="">' + escape_html(t("sc_not_chosen")) + '</option>'
 			+ group_options.map(function (option) { return '<option value="' + option + '">' + option + "</option>"; }).join("");
 		render_zone_choices(document.getElementById("register_zone"), "register_zone_choice", "", t("sc_zone_not_chosen"));
@@ -1270,13 +1278,13 @@
 		var group = document.getElementById("register_group").value;
 		register_next_button.disabled = true;
 		admin_api("/api/scanner/register", { method: "POST", allow_401: true, body: {
-			profile_data: {
+			profile_data: Object.assign(read_person_fields("register_person"), {
 				f_name: document.getElementById("register_name").value.trim(),
 				f_church: read_church("register_church"),
 				f_group: group,
 				f_zone: can_pick_zone(group) ? checked_radio_value("register_zone_choice") : "",
 				f_blessing: selected_blessing_value()
-			},
+			}),
 			contact_phone: document.getElementById("register_phone").value.trim(),
 			birth_date: document.getElementById("register_birth").value,
 			preferred_locale: document.documentElement.lang || "ko",
@@ -1284,6 +1292,7 @@
 		} }).then(function (result) {
 			["register_name", "register_birth", "register_phone"].forEach(function (id) { document.getElementById(id).value = ""; });
 			["consent_checkbox", "consent_sensitive_checkbox"].forEach(function (id) { document.getElementById(id).checked = false; });
+			clear_person_fields();
 			close_register_wizard();
 			return submit_check_in(result.visitor.qr_token, event_select.value, "");
 		}, function (error) {
@@ -1315,7 +1324,9 @@
 		visitor.f_group = document.getElementById("register_group").value;
 		visitor.f_zone = can_pick_zone(visitor.f_group) ? checked_radio_value("register_zone_choice") : "";
 		visitor.f_blessing = selected_blessing_value();
-		visitor.profile_data = { f_church: visitor.f_church, f_group: visitor.f_group, f_zone: visitor.f_zone, f_blessing: visitor.f_blessing };
+		Object.assign(visitor, read_person_fields("register_person"));
+		clear_person_fields();
+		visitor.profile_data = { f_gender: visitor.f_gender, f_citizen_no: visitor.f_citizen_no, f_church: visitor.f_church, f_group: visitor.f_group, f_zone: visitor.f_zone, f_blessing: visitor.f_blessing };
 		save_state();
 		fill_visitor_options(visitor.qr_token);
 		close_register_wizard();

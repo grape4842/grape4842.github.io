@@ -32,7 +32,9 @@ export interface Env {
 
 export type LoginMethod = "password" | "passkey" | "google" | "kakao";
 /** 식구님이 앱에서 수정을 요청할 수 있는 항목. 담당자가 본인을 확인하고 승인해야 반영됩니다. */
-export const SELF_EDITABLE_PROFILE_KEYS: ReadonlyArray<string> = ["f_name", "f_church", "f_group", "f_zone", "f_blessing"];
+export const SELF_EDITABLE_PROFILE_KEYS: ReadonlyArray<string> = ["f_name", "f_gender", "f_citizen_no", "f_church", "f_group", "f_zone", "f_blessing"];
+/** 소유자·매니저만 적는 항목: 본인 등록과 현장 등록에서 보내도 저장하지 않습니다. */
+export const ADMIN_ONLY_PROFILE_KEYS: ReadonlyArray<string> = ["f_position"];
 /** 위와 같지만 profile_data가 아니라 visitors 표의 열에 저장되는 항목 */
 export const SELF_EDITABLE_COLUMNS = ["birth_date", "contact_phone"] as const;
 

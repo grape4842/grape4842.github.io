@@ -13,6 +13,7 @@ import {
   require_org,
   require_visitor_device,
   serialize_visitor,
+  mask_citizen_no,
   visitor_name,
   write_audit,
 } from "../db";
@@ -38,7 +39,7 @@ import {
 } from "../security";
 import { verify_google_id_token } from "../google";
 import { kakao_client_id, verify_kakao_code } from "../kakao";
-import { ApiError, SELF_EDITABLE_PROFILE_KEYS, type ChangeRequestRow, type Env, type PlaceRow, type ScheduleRow, type VisitorRow } from "../types";
+import { ADMIN_ONLY_PROFILE_KEYS, ApiError, SELF_EDITABLE_PROFILE_KEYS, type ChangeRequestRow, type Env, type PlaceRow, type ScheduleRow, type VisitorRow } from "../types";
 
 type FamilyRow = Pick<VisitorRow, "id" | "profile_data_json" | "family_relation" | "avatar_icon" | "avatar_color">;
 /** 보호자 확인(이름·번호 끝 4자리)의 시도 제한 */
@@ -133,6 +134,8 @@ function clean_self_changes(body: Record<string, unknown>): Record<string, strin
       if (name) out[key] = name;
       continue;
     }
+    // 국민증번호는 본인 기기에 전체가 보이지 않으므로, 빈 값이면 바꾸지 않습니다.
+    if (key === "f_citizen_no" && !clean_text(value, 120)) continue;
     out[key] = clean_text(value, 120);
   }
   return out;
@@ -142,6 +145,7 @@ function serialize_change_request(row: ChangeRequestRow | null) {
   if (!row) return null;
   const changes = JSON.parse(row.changes_json) as Record<string, string>;
   if (changes.contact_phone) changes.contact_phone = mask_phone(changes.contact_phone);
+  if (changes.f_citizen_no) changes.f_citizen_no = mask_citizen_no(changes.f_citizen_no);
   return {
     id: row.id,
     status: row.status,
@@ -200,7 +204,7 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
     for (const [k, v] of Object.entries(profile_raw)) {
       const clean_k = clean_text(k, 40);
       const clean_v = clean_text(v, 120);
-      if (clean_k && clean_v) profile_data[clean_k] = clean_v;
+      if (clean_k && clean_v && !ADMIN_ONLY_PROFILE_KEYS.includes(clean_k)) profile_data[clean_k] = clean_v;
     }
     if (!profile_data.f_name) throw new ApiError(400, "NAME_REQUIRED", "이름을 입력해 주세요.");
 
