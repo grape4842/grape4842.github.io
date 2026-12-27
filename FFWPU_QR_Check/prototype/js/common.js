@@ -54,7 +54,7 @@ var i18n = {
 		"find_many": "같은 정보로 등록된 분이 여러 명이에요. 안내 데스크 담당자에게 말씀해 주세요.",
 		"label_group": "소속",
 		"label_church": "소속 교회",
-		"church_other": "다른 교회",
+		"church_other": "목록에 없는 교회(직접 입력)",
 		"church_name": "교회 이름",
 		"church_required": "교회 이름을 입력해 주세요.",
 		"label_blessing": "축복",
@@ -343,7 +343,7 @@ var i18n = {
 		"find_many": "More than one person matches. Please ask at the help desk.",
 		"label_group": "Group",
 		"label_church": "Home church",
-		"church_other": "Another church",
+		"church_other": "Not listed (type the name)",
 		"church_name": "Church name",
 		"church_required": "Please enter the church name.",
 		"label_blessing": "Blessing",
@@ -632,7 +632,7 @@ var i18n = {
 		"find_many": "同じ情報の方が複数います。案内デスクの担当者にお声がけください。",
 		"label_group": "所属",
 		"label_church": "所属教会",
-		"church_other": "ほかの教会",
+		"church_other": "一覧にない教会（直接入力）",
 		"church_name": "教会名",
 		"church_required": "教会名を入力してください。",
 		"label_blessing": "祝福",
@@ -921,7 +921,7 @@ var i18n = {
 		"find_many": "有多位相同資料的登記者。請洽詢服務台人員。",
 		"label_group": "所屬",
 		"label_church": "所屬教會",
-		"church_other": "其他教會",
+		"church_other": "不在清單中的教會（自行輸入）",
 		"church_name": "教會名稱",
 		"church_required": "請輸入教會名稱。",
 		"label_blessing": "祝福",
@@ -1210,7 +1210,7 @@ var i18n = {
 		"find_many": "有多位相同资料的登记者。请咨询服务台人员。",
 		"label_group": "所属",
 		"label_church": "所属教会",
-		"church_other": "其他教会",
+		"church_other": "不在列表中的教会（自行输入）",
 		"church_name": "教会名称",
 		"church_required": "请输入教会名称。",
 		"label_blessing": "祝福",
@@ -1499,7 +1499,7 @@ var i18n = {
 		"find_many": "Higit sa isang tao ang tugma. Pakitanong sa help desk.",
 		"label_group": "Grupo",
 		"label_church": "Simbahan",
-		"church_other": "Ibang simbahan",
+		"church_other": "Wala sa listahan (i-type ang pangalan)",
 		"church_name": "Pangalan ng simbahan",
 		"church_required": "Ilagay ang pangalan ng simbahan.",
 		"label_blessing": "Blessing",
@@ -2606,13 +2606,30 @@ function sync_bio_buttons(visitor_id, available) {
 	if (unregister) unregister.hidden = !linked;
 }
 
-/* 소속 교회 칸: 이 교회(기본값)나 「다른 교회」를 고르고, 다른 교회면 이름을 적습니다. anchor 뒤에 만들고, 다시 부르면 새로 만듭니다.
+/* 가정연합 공식 사이트 「교회 찾기」(ffwp.org/findchurch)의 지역과 교회 이름 그대로입니다(2026-12-28 확인).
+   서울북부의 「천원궁 천승」은 이 교회라서 뺐습니다(맨 위 기본값). */
+var church_groups = {
+	"본부특별": "가평,천원궁 천원,청평",
+	"서울북부": "강북,광진,노원,도봉,동대문,서대문,성북,은평,장안,종로,중구,중랑",
+	"서울남부": "강남,강동,강서,관악,구로,금천,명일,송파,양천,영등포,흑석동작",
+	"인천경기서부": "강화,계양,광명,군포,김포,남부천,부천,부평,서구,안산,인천,주안",
+	"경기북부": "구리,금촌,남양주,덕양,동두천,양주,양평,연천,의정부,일산,파주,포천,화도",
+	"경기남부": "과천,광주(경기남부),기흥,성남,수원,안성,안양,야목화성,여주,오산,용인,이천,일신,평택,하남",
+	"강원": "강릉,고성(강원),동해,삼척,속초,양구,양양,영월,원주,인제,정선,철원,춘천,태백,평창,홍천,화천,횡성",
+	"충북": "광혜원전도소,괴산,금왕,남일,단양,미원,보은,영동,옥천,음성,제천,증평,진천,청원,청주,충주",
+	"대전충남": "공주,금산,논산,당진,대덕,대전,대전중앙,병천,보령,부여,서산,서천,선문대학,세종,아산,예산,유성,천안,청양,태안,홍성",
+	"전북": "고창,군산,김제,남원,무주,부안,순창,완주,익산,임실,장수,전주,정읍,진안",
+	"광주전남제주": "강진,거문도,고흥,곡성,광산,광양,광주,구례,나주,남광주,담양,목포,무안,보성,서귀포,서순천,순천,영광,영암,완도,장성,장흥,제주,진도,함평,해남,해양여수,화순",
+	"대구경북": "경산,경주,고령,구미,군위,김천,달성,대구,동대구,문경,봉화,상주,선산,성주,수성,안강,안동,영덕,영양,영주,영천,예천,울릉,울진,의성,청도,청송,칠곡,포항",
+	"부산울산": "남부산,동부산,동울산,부산,북부산,서부산,울산,울주",
+	"경남": "거제,거창,고성,김해,남해,동창원,마산,밀양,사천,산청,양산,의령,진주,진해,창녕,창원,통영,하동,함안,함양,합천"
+};
+/* 소속 교회 칸: 이 교회(기본값)나 지역별 목록에서 고르고, 목록에 없으면 이름을 적습니다. anchor 뒤에 만들고, 다시 부르면 새로 만듭니다.
    saved: 이미 등록된 분의 저장값. 신규 등록에서는 넣지 않습니다. */
 function mount_church_field(anchor, id, saved) {
 	var old = document.getElementById(id + "_box");
 	if (old) old.remove();
 	var home = app_config.organization_short_name;
-	var is_other = Boolean(saved) && saved !== home;
 	var box = document.createElement("div");
 	box.id = id + "_box";
 	box.dataset.is_unsaved = saved === "" ? "true" : "false";
@@ -2625,17 +2642,26 @@ function mount_church_field(anchor, id, saved) {
 	labels[0].htmlFor = select.id = id;
 	labels[1].htmlFor = input.id = id + "_name";
 	select.options[0].value = select.options[0].textContent = home;
-	select.value = is_other ? "other" : home;
-	input.value = is_other ? saved : "";
+	Object.keys(church_groups).forEach(function (region) {
+		var group = document.createElement("optgroup");
+		group.label = region;
+		church_groups[region].split(",").forEach(function (name) { group.appendChild(new Option(name, name)); });
+		select.insertBefore(group, select.lastElementChild);
+	});
+	select.value = saved || home;
+	if (!select.value) { /* 목록에 없는 이름으로 저장된 분 */
+		select.value = "other";
+		input.value = saved;
+	}
 	function sync() {
 		input.closest(".field").hidden = select.value !== "other";
 		input.required = select.value === "other";
 	}
-	select.addEventListener("change", sync);
+	select.addEventListener("change", function () { box.dataset.is_unsaved = "false"; sync(); });
 	sync();
 	anchor.insertAdjacentElement("afterend", box);
 }
-/* 고른 교회 이름. 「다른 교회」인데 이름이 비었으면 null, 저장된 값이 없던 분이 기본값을 그대로 두면 undefined(바꾸지 않음). */
+/* 고른 교회 이름. 직접 입력인데 이름이 비었으면 null, 저장된 값이 없던 분이 기본값을 그대로 두면 undefined(바꾸지 않음). */
 function read_church(id) {
 	var value = document.getElementById(id).value;
 	if (value === "other") return document.getElementById(id + "_name").value.replace(/\s+/g, " ").trim() || null;
