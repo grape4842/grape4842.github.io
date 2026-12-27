@@ -15,16 +15,16 @@
    (npm run check:design 이 숫자를 직접 적은 곳을 찾습니다. 표: docs/design-system/DESIGN_TOKENS.md) */
 :root {
 	/* 글자 단계 (HIG 기본 크기). 행간은 UI Kit의 pt 값을 비율로 적습니다. */
-	--text_large_title: calc(2.125rem * var(--qr_font_scale)); /* 34 */
-	--text_title1: calc(1.75rem * var(--qr_font_scale));       /* 28 */
+	--text_large_title: calc(2.125rem * min(var(--qr_font_scale), 1.765)); /* 34 · 큰 글자에서 60까지(iOS Dynamic Type AX5) */
+	--text_title1: calc(1.75rem * min(var(--qr_font_scale), 2.07));  /* 28 · 58까지(AX5) */
 	--text_title2: calc(1.375rem * var(--qr_font_scale));      /* 22 */
 	--text_title3: calc(1.25rem * var(--qr_font_scale));       /* 20 · 묶음 제목 */
 	--text_body: calc(1.0625rem * var(--qr_font_scale));       /* 17 · 본문, 행 제목(Headline은 같은 크기에 굵게) */
 	--text_callout: calc(1rem * var(--qr_font_scale));         /* 16 */
 	--text_subhead: calc(0.9375rem * var(--qr_font_scale));    /* 15 · 행의 설명, 넓은 화면 탭 */
-	--text_footnote: calc(0.8125rem * var(--qr_font_scale));   /* 13 · 묶음 아래 설명, 세그먼트, 요일 */
-	--text_caption: calc(0.75rem * var(--qr_font_scale));      /* 12 · 툴바 부제목 */
-	--text_tab: calc(0.625rem * min(var(--qr_font_scale), 1.3));         /* 10 · 탭 바 글자 */
+	--text_footnote: max(0.6875rem, calc(0.8125rem * var(--qr_font_scale)));   /* 13 · 묶음 아래 설명, 세그먼트, 요일 */
+	--text_caption: max(0.6875rem, calc(0.75rem * var(--qr_font_scale)));      /* 12 · 툴바 부제목 */
+	--text_tab: calc(0.625rem * clamp(1, var(--qr_font_scale), 1.3));         /* 10 · 탭 바 글자 */
 	/* 위쪽 막대와 넓은 화면 탭 글자는 iOS처럼 글자 크기 설정을 따르지 않습니다. 커지면 이름이 세로로 떨어지고 본문을 가립니다. */
 	--text_bar_title: 1.0625rem;    /* 17 */
 	--text_bar_caption: 0.75rem;    /* 12 */

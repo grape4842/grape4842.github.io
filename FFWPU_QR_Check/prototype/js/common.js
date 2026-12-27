@@ -260,7 +260,7 @@ var i18n = {
 		"settings_auto_open": "실행 시 QR 바로 보기",
 		"settings_boost": "QR 볼 때 화면 밝게",
 		"settings_vibration": "출석 시 진동",
-		"settings_font_hint": "100%부터 175%까지 5%씩 조절할 수 있습니다.",
+		"settings_font_hint": "75%부터 250%까지 5%씩 조절할 수 있습니다.",
 		"settings_font_preview": "미리 보기: 천원궁 천승대교회 예배 안내",
 		"settings_saved": "설정을 저장했습니다.",
 		"font_reset": "글자 크기 초기화",
@@ -573,7 +573,7 @@ var i18n = {
 		"settings_auto_open": "Show QR when the app opens",
 		"settings_boost": "Brighten screen while showing QR",
 		"settings_vibration": "Vibrate on check-in",
-		"settings_font_hint": "Adjust from 100% to 175% in 5% steps.",
+		"settings_font_hint": "Adjust from 75% to 250% in 5% steps.",
 		"settings_font_preview": "Preview: Cheonwon-gung Cheonseungdae Church service guide",
 		"settings_saved": "Settings saved.",
 		"font_reset": "Reset text size",
@@ -886,7 +886,7 @@ var i18n = {
 		"settings_auto_open": "起動時にQRをすぐ表示",
 		"settings_boost": "QR表示時に画面を明るく",
 		"settings_vibration": "出席時に振動",
-		"settings_font_hint": "100%から175%まで5%ずつ調整できます。",
+		"settings_font_hint": "75%から250%まで5%ずつ調整できます。",
 		"settings_font_preview": "プレビュー：天苑宮天承大教会 礼拝案内",
 		"settings_saved": "設定を保存しました。",
 		"font_reset": "文字サイズを初期化",
@@ -1199,7 +1199,7 @@ var i18n = {
 		"settings_auto_open": "開啟時直接顯示 QR",
 		"settings_boost": "顯示 QR 時提高螢幕亮度",
 		"settings_vibration": "出席時震動",
-		"settings_font_hint": "可從 100% 到 175%，每次 5%。",
+		"settings_font_hint": "可從 75% 到 250%，每次 5%。",
 		"settings_font_preview": "預覽：天苑宮天承大教會禮拜指引",
 		"settings_saved": "已儲存設定。",
 		"font_reset": "重設文字大小",
@@ -1512,7 +1512,7 @@ var i18n = {
 		"settings_auto_open": "打开时直接显示 QR",
 		"settings_boost": "显示 QR 时提高屏幕亮度",
 		"settings_vibration": "出席时振动",
-		"settings_font_hint": "可从 100% 到 175%，每次 5%。",
+		"settings_font_hint": "可从 75% 到 250%，每次 5%。",
 		"settings_font_preview": "预览：天苑宫天承大教会礼拜指南",
 		"settings_saved": "已保存设置。",
 		"font_reset": "重置文字大小",
@@ -1825,7 +1825,7 @@ var i18n = {
 		"settings_auto_open": "Ipakita agad ang QR pagbukas",
 		"settings_boost": "Paliwanagin ang screen habang ipinapakita ang QR",
 		"settings_vibration": "Mag-vibrate sa check-in",
-		"settings_font_hint": "Maaaring ayusin mula 100% hanggang 175%, 5% bawat hakbang.",
+		"settings_font_hint": "Maaaring ayusin mula 75% hanggang 250%, 5% bawat hakbang.",
 		"settings_font_preview": "Preview: Gabay sa serbisyo ng Cheonwon-gung Cheonseungdae Church",
 		"settings_saved": "Na-save ang mga setting.",
 		"font_reset": "I-reset ang laki ng teksto",
@@ -1984,11 +1984,11 @@ function load_prefs() {
 	return defaults;
 }
 
-/* 글자 크기 수동값: 100~175%, 5% 단위로 맞춥니다. 최소 1rem(100%) 아래로는 줄이지 않습니다. */
+/* 글자 크기 수동값: 75~250%, 5% 단위로 맞춥니다. 아주 작은 글자와 큰 제목의 한계는 css/tokens.css의 --text_ 값에 있습니다. */
 function normalize_font_percent(value) {
 	var percent = Math.round(Number(value) / 5) * 5;
 	if (!isFinite(percent)) percent = 100;
-	return Math.min(175, Math.max(100, percent));
+	return Math.min(250, Math.max(75, percent));
 }
 
 function save_prefs(prefs) {
