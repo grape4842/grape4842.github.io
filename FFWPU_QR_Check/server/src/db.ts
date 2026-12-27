@@ -62,8 +62,12 @@ export function serialize_org(row: OrgRow) {
   };
 }
 
+/** 천일국 국민증번호는 소유자·매니저에게만 전부 보내고, 본인 기기와 스캐너에는 끝 두 자리만 보냅니다. */
+export const mask_citizen_no = (value: string): string => `••••${value.length > 4 ? value.slice(-2) : ""}`;
+
 export function serialize_visitor(row: VisitorRow, include_sensitive: boolean) {
   const profile_data = parse_json<Record<string, string>>(row.profile_data_json, {});
+  if (!include_sensitive && profile_data.f_citizen_no) profile_data.f_citizen_no = mask_citizen_no(profile_data.f_citizen_no);
   return {
     id: row.id,
     org_id: row.org_id,
@@ -755,6 +759,7 @@ export async function perform_check_in(
   const field_schemas = parse_json<Array<{ key: string; active?: boolean }>>(org.field_schemas_json, []);
   const make_snapshot = (v: VisitorRow, extra: Record<string, string> = {}) => {
     const profile = parse_json<Record<string, string>>(v.profile_data_json, {});
+    delete profile.f_citizen_no; // 출석 기록에는 남기지 않습니다.
     const snap: Record<string, string> = { ...(event ? { event_name: event.name } : {}), ...extra };
     for (const f of field_schemas) {
       if (f.active && f.key !== "f_name" && profile[f.key]) snap[f.key] = profile[f.key] ?? "";

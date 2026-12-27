@@ -7,7 +7,7 @@ var register_i18n = {
 		rg_heading: "신규 방문자 등록",
 		rg_phone: "휴대폰 번호",
 		rg_phone_ph: "예: 010-1234-5678",
-		rg_consent_info: "이름·생년월일·휴대폰 번호·소속 교회를 본인 확인과 출석 확인에 씁니다. 출석 기록은 종교 활동을 알 수 있는 민감정보라 따로 동의를 받습니다. 삭제를 요청하시면 휴지통으로 옮기고 30일 뒤 완전히 지웁니다. 동의하지 않을 수 있지만, 그러면 QR 출석을 쓸 수 없습니다.",
+		rg_consent_info: "이름·생년월일·휴대폰 번호·소속 교회(선택: 성별·천일국 국민증번호)를 본인 확인과 출석 확인에 씁니다. 출석 기록은 종교 활동을 알 수 있는 민감정보라 따로 동의를 받습니다. 삭제를 요청하시면 휴지통으로 옮기고 30일 뒤 완전히 지웁니다. 동의하지 않을 수 있지만, 그러면 QR 출석을 쓸 수 없습니다.",
 		rg_consent: "개인정보 수집·이용에 동의합니다. (필수)",
 		rg_consent_sensitive: "민감정보(종교 활동) 수집·이용에 동의합니다. (필수)",
 		rg_submit: "등록하고 QR 받기",
@@ -28,7 +28,7 @@ var register_i18n = {
 		rg_heading: "Your details",
 		rg_phone: "Mobile number",
 		rg_phone_ph: "e.g. 010-1234-5678",
-		rg_consent_info: "We use your name, date of birth, mobile number and home church to confirm who you are and to check attendance. Attendance records can show religious activity, which is sensitive information, so we ask for separate consent. If you request deletion, your data is moved to the trash and permanently erased after 30 days. You may refuse consent, but then you cannot use QR attendance.",
+		rg_consent_info: "We use your name, date of birth, mobile number and home church (optional: gender and Cheon Il Guk citizen number) to confirm who you are and to check attendance. Attendance records can show religious activity, which is sensitive information, so we ask for separate consent. If you request deletion, your data is moved to the trash and permanently erased after 30 days. You may refuse consent, but then you cannot use QR attendance.",
 		rg_consent: "I agree to the collection and use of my personal information. (Required)",
 		rg_consent_sensitive: "I agree to the collection and use of sensitive information (religious activity). (Required)",
 		rg_submit: "Register and get my QR",
@@ -49,7 +49,7 @@ var register_i18n = {
 		rg_heading: "登録する内容",
 		rg_phone: "携帯電話番号",
 		rg_phone_ph: "例：010-1234-5678",
-		rg_consent_info: "お名前・生年月日・携帯電話番号・所属教会は、ご本人と出席の確認に使います。出席の記録は宗教活動がわかる機微な情報のため、別に同意をいただきます。削除をご依頼いただくとゴミ箱に移し、30日後に完全に消去します。同意しないこともできますが、その場合はQR出席を利用できません。",
+		rg_consent_info: "お名前・生年月日・携帯電話番号・所属教会（任意：性別・天一国国民証番号）は、ご本人と出席の確認に使います。出席の記録は宗教活動がわかる機微な情報のため、別に同意をいただきます。削除をご依頼いただくとゴミ箱に移し、30日後に完全に消去します。同意しないこともできますが、その場合はQR出席を利用できません。",
 		rg_consent: "個人情報の収集・利用に同意します。（必須）",
 		rg_consent_sensitive: "機微な情報（宗教活動）の収集・利用に同意します。（必須）",
 		rg_submit: "登録してQRを受け取る",
@@ -70,7 +70,7 @@ var register_i18n = {
 		rg_heading: "您的資料",
 		rg_phone: "手機號碼",
 		rg_phone_ph: "例：010-1234-5678",
-		rg_consent_info: "姓名、出生日期、手機號碼與所屬教會用於確認本人身分與出席。出席紀錄可看出宗教活動，屬於敏感資料，因此另外徵求同意。申請刪除後，資料會移到垃圾桶，並在 30 天後完全刪除。您可以不同意，但將無法使用 QR 簽到。",
+		rg_consent_info: "姓名、出生日期、手機號碼與所屬教會（選填：性別、天一國國民證號碼）用於確認本人身分與出席。出席紀錄可看出宗教活動，屬於敏感資料，因此另外徵求同意。申請刪除後，資料會移到垃圾桶，並在 30 天後完全刪除。您可以不同意，但將無法使用 QR 簽到。",
 		rg_consent: "我同意蒐集與使用個人資料。（必填）",
 		rg_consent_sensitive: "我同意蒐集與使用敏感資料（宗教活動）。（必填）",
 		rg_submit: "登記並取得 QR 碼",
@@ -91,7 +91,7 @@ var register_i18n = {
 		rg_heading: "您的信息",
 		rg_phone: "手机号码",
 		rg_phone_ph: "例：010-1234-5678",
-		rg_consent_info: "姓名、出生日期、手机号码和所属教会用于确认本人身份和出席。出席记录可看出宗教活动，属于敏感信息，因此另外征求同意。申请删除后，信息会移到回收站，并在 30 天后彻底删除。您可以不同意，但将无法使用二维码签到。",
+		rg_consent_info: "姓名、出生日期、手机号码和所属教会（选填：性别、天一国国民证号码）用于确认本人身份和出席。出席记录可看出宗教活动，属于敏感信息，因此另外征求同意。申请删除后，信息会移到回收站，并在 30 天后彻底删除。您可以不同意，但将无法使用二维码签到。",
 		rg_consent: "我同意收集和使用个人信息。（必填）",
 		rg_consent_sensitive: "我同意收集和使用敏感信息（宗教活动）。（必填）",
 		rg_submit: "登记并获取二维码",
@@ -112,7 +112,7 @@ var register_i18n = {
 		rg_heading: "Ang iyong impormasyon",
 		rg_phone: "Numero ng cellphone",
 		rg_phone_ph: "hal. 010-1234-5678",
-		rg_consent_info: "Ginagamit ang pangalan, kaarawan, numero ng cellphone at simbahan para matiyak kung sino ka at ma-check ang attendance. Makikita sa tala ng attendance ang gawaing panrelihiyon, na sensitibong impormasyon, kaya hiwalay ang hinihinging pahintulot. Kapag humiling kang burahin ito, ililipat ito sa trash at tuluyang buburahin pagkalipas ng 30 araw. Maaari kang tumanggi, pero hindi mo magagamit ang QR attendance.",
+		rg_consent_info: "Ginagamit ang pangalan, kaarawan, numero ng cellphone at simbahan (opsyonal: kasarian at numero ng Cheon Il Guk citizen card) para matiyak kung sino ka at ma-check ang attendance. Makikita sa tala ng attendance ang gawaing panrelihiyon, na sensitibong impormasyon, kaya hiwalay ang hinihinging pahintulot. Kapag humiling kang burahin ito, ililipat ito sa trash at tuluyang buburahin pagkalipas ng 30 araw. Maaari kang tumanggi, pero hindi mo magagamit ang QR attendance.",
 		rg_consent: "Pumapayag ako sa pagkolekta at paggamit ng aking personal na impormasyon. (Kailangan)",
 		rg_consent_sensitive: "Pumapayag ako sa pagkolekta at paggamit ng sensitibong impormasyon (gawaing panrelihiyon). (Kailangan)",
 		rg_submit: "Magrehistro at kunin ang QR",
@@ -139,6 +139,7 @@ Object.keys(register_i18n).forEach(function (language) {
 	var human = human_check_mount(document.getElementById("member_human_check"), "pass_register");
 	var is_sending = false;
 	mount_church_field(document.getElementById("new_phone").closest(".field"), "new_church");
+	mount_person_fields(document.getElementById("new_church_box"), "new_person", "", "");
 
 	function say(text) {
 		document.getElementById("new_visitor_status").textContent = text;
@@ -173,7 +174,7 @@ Object.keys(register_i18n).forEach(function (language) {
 		is_sending = true;
 		say(t("mb_sending"));
 		member_api("/api/pass/register", { method: "POST", body: {
-			profile_data: { f_name: name, f_church: read_church("new_church") },
+			profile_data: Object.assign({ f_name: name, f_church: read_church("new_church") }, read_person_fields("new_person")),
 			birth_date: birth,
 			contact_phone: phone,
 			preferred_locale: current_language(),
@@ -226,7 +227,7 @@ Object.keys(register_i18n).forEach(function (language) {
 			birth_date: document.getElementById("new_birth").value,
 			phone: phone
 		});
-		visitor.f_church = read_church("new_church");
+		Object.assign(visitor, { f_church: read_church("new_church") }, read_person_fields("new_person"));
 		save_state();
 		try { localStorage.setItem("my_pass_id", visitor.id); } catch (error) {}
 		status.textContent = t("rg_ok", { name: name });

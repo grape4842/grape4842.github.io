@@ -226,9 +226,9 @@ function add_audit(action, target_label, options) {
 }
 
 /* ---------- 식구님 본인 정보 수정 요청 (관리자 승인 후 반영) ----------
-   고칠 수 있는 항목은 서버와 같은 허용 목록(이름·생년월일·전화번호·소속 교회·소속·구역·축복)만 받습니다.
+   고칠 수 있는 항목은 서버와 같은 허용 목록(이름·성별·국민증번호·생년월일·전화번호·소속 교회·소속·구역·축복)만 받습니다.
    한 식구에 대기 중 요청은 하나: 새로 보내면 앞의 대기 요청은 취소됩니다. */
-const self_editable_profile_keys = ["f_name", "f_church", "f_group", "f_zone", "f_blessing", "birth_date", "contact_phone"];
+const self_editable_profile_keys = ["f_name", "f_gender", "f_citizen_no", "f_church", "f_group", "f_zone", "f_blessing", "birth_date", "contact_phone"];
 
 function change_requests() {
 	if (!Array.isArray(state.change_requests)) state.change_requests = [];

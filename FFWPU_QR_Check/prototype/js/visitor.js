@@ -272,6 +272,7 @@
 		var phone_hint = document.getElementById("profile_phone_hint");
 		if (phone_hint) phone_hint.textContent = visitor.phone ? t("profile_phone_now", { phone: mask_phone(visitor.phone) }) : t("profile_phone_none");
 		mount_church_field(document.getElementById("profile_phone").closest(".field"), "profile_church", visitor_profile_value(visitor, "f_church"));
+		mount_person_fields(document.getElementById("profile_church_box"), "profile_person", visitor_profile_value(visitor, "f_gender"), visitor_profile_value(visitor, "f_citizen_no"), true);
 		fill_group_select(group_node, group);
 		render_zone_choices(document.getElementById("profile_zone"), "profile_zone_choice", zone, t("zone_none"));
 		document.getElementById("profile_zone_field").hidden = !can_pick_zone(group);
@@ -310,6 +311,9 @@
 		};
 		var church = read_church("profile_church");
 		if (church) result.f_church = church;
+		var person = read_person_fields("profile_person");
+		result.f_gender = person.f_gender;
+		if (person.f_citizen_no) result.f_citizen_no = person.f_citizen_no; /* 비어 있으면 바꾸지 않습니다 */
 		/* 이름이 비어 있으면 바꾸지 않습니다(이름은 지울 수 없음). */
 		if (name_node && name_node.value.trim()) result.f_name = name_node.value.replace(/\s+/g, " ").trim().slice(0, 40);
 		/* 생년월일·전화번호도 비어 있으면 바꾸지 않습니다. */
@@ -320,7 +324,7 @@
 		return result;
 	}
 
-	var change_field_i18n = { f_name: "label_name", birth_date: "admin_birth", contact_phone: "admin_phone", f_church: "label_church", f_group: "label_group", f_zone: "zone_label", f_blessing: "label_blessing" };
+	var change_field_i18n = { f_name: "label_name", birth_date: "admin_birth", contact_phone: "admin_phone", f_gender: "label_gender", f_citizen_no: "label_citizen_no", f_church: "label_church", f_group: "label_group", f_zone: "zone_label", f_blessing: "label_blessing" };
 
 	function format_request_time(iso) {
 		var date = new Date(iso);
@@ -341,7 +345,7 @@
 		box.setAttribute("data-change-status", request.status);
 		document.getElementById("profile_change_heading").textContent = t(title_key);
 		document.getElementById("profile_change_list").innerHTML = Object.keys(request.changes || {}).map(function (key) {
-			var value = (key === "contact_phone" ? mask_phone(request.changes[key]) : request.changes[key]) || "—";
+			var value = (key === "contact_phone" ? mask_phone(request.changes[key]) : key === "f_gender" ? gender_text(request.changes[key]) : request.changes[key]) || "—";
 			return "<li><span class=\"change_state_key\">" + esc_attr(t(change_field_i18n[key] || key)) + "</span> " + esc_attr(value) + "</li>";
 		}).join("");
 		var meta = t("change_requested_at", { time: format_request_time(request.created_at) });
