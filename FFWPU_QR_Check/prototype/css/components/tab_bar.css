@@ -184,7 +184,7 @@ body .menu_link .ios_symbol {
 		transform: translateX(-50%);
 		/* iOS 27 UI Kit Tab Bar: 화면 아래와 양옆을 21pt 띄우고, 너비는 항목 수만큼(3개면 274). */
 		width: max-content;
-		max-width: calc(100% - 2.625rem / var(--qr_font_scale));
+		max-width: calc(100% - 2.625rem);
 		margin: 0;
 		grid-auto-flow: column;
 		grid-auto-columns: minmax(0, 5.5625rem);
@@ -226,7 +226,7 @@ body .menu_link .ios_symbol {
 		justify-content: center;
 		min-height: 2.25rem;
 		padding: var(--space_1_5) var(--space_4);
-		font-size: var(--text_subhead);
+		font-size: var(--text_bar_tab);
 		font-weight: 500;
 		line-height: var(--line_subhead);
 	}

@@ -15,16 +15,21 @@
    (npm run check:design 이 숫자를 직접 적은 곳을 찾습니다. 표: docs/design-system/DESIGN_TOKENS.md) */
 :root {
 	/* 글자 단계 (HIG 기본 크기). 행간은 UI Kit의 pt 값을 비율로 적습니다. */
-	--text_large_title: 2.125rem; /* 34 */
-	--text_title1: 1.75rem;       /* 28 */
-	--text_title2: 1.375rem;      /* 22 */
-	--text_title3: 1.25rem;       /* 20 · 묶음 제목 */
-	--text_body: 1.0625rem;       /* 17 · 본문, 행 제목(Headline은 같은 크기에 굵게) */
-	--text_callout: 1rem;         /* 16 */
-	--text_subhead: 0.9375rem;    /* 15 · 행의 설명, 넓은 화면 탭 */
-	--text_footnote: 0.8125rem;   /* 13 · 묶음 아래 설명, 세그먼트, 요일 */
-	--text_caption: 0.75rem;      /* 12 · 툴바 부제목 */
-	--text_tab: 0.625rem;         /* 10 · 탭 바 글자 */
+	--text_large_title: calc(2.125rem * var(--qr_font_scale)); /* 34 */
+	--text_title1: calc(1.75rem * var(--qr_font_scale));       /* 28 */
+	--text_title2: calc(1.375rem * var(--qr_font_scale));      /* 22 */
+	--text_title3: calc(1.25rem * var(--qr_font_scale));       /* 20 · 묶음 제목 */
+	--text_body: calc(1.0625rem * var(--qr_font_scale));       /* 17 · 본문, 행 제목(Headline은 같은 크기에 굵게) */
+	--text_callout: calc(1rem * var(--qr_font_scale));         /* 16 */
+	--text_subhead: calc(0.9375rem * var(--qr_font_scale));    /* 15 · 행의 설명, 넓은 화면 탭 */
+	--text_footnote: calc(0.8125rem * var(--qr_font_scale));   /* 13 · 묶음 아래 설명, 세그먼트, 요일 */
+	--text_caption: calc(0.75rem * var(--qr_font_scale));      /* 12 · 툴바 부제목 */
+	--text_tab: calc(0.625rem * min(var(--qr_font_scale), 1.3));         /* 10 · 탭 바 글자 */
+	/* 위쪽 막대와 넓은 화면 탭 글자는 iOS처럼 글자 크기 설정을 따르지 않습니다. 커지면 이름이 세로로 떨어지고 본문을 가립니다. */
+	--text_bar_title: 1.0625rem;    /* 17 */
+	--text_bar_caption: 0.75rem;    /* 12 */
+	--text_calendar_date: calc(1.25rem * min(var(--qr_font_scale), 1.25)); /* 20 · 일곱 칸에 두 자리 숫자가 들어가야 해서 25/20까지만 커집니다 */
+	--text_bar_tab: 0.9375rem;      /* 15 */
 	--line_large_title: 1.206;    /* 34/41 */
 	--line_title3: 1.25;          /* 20/25 */
 	--line_body: 1.294;           /* 17/22 */
@@ -217,10 +222,10 @@
 	--calendar_date_size: 2.375rem;  /* 38 · 날짜 숫자 원 지름(UI Kit Date Picker) */
 }
 
-/* 글자 크기 기준: 100% = 16px 고정. 기기·브라우저 글자 크기 설정에 따라
-   기준 자체가 흔들리지 않고, 설정한 퍼센트만큼만 확대됩니다. */
+/* 1rem = 16px 고정. 글자 크기 설정(--qr_font_scale)은 위의 --text_ 값에만 곱합니다.
+   여백·단추·아이콘은 그대로 두고 글자만 키웁니다(iOS Dynamic Type과 같음). */
 html {
-	font-size: calc(16px * var(--qr_font_scale));
+	font-size: 16px;
 	/* iOS 레이아웃: 큰 제목 아래에 그룹 목록·카드를 두고, 전체 화면을 채웁니다
    (레터박스 없음). 가로 방향과 iPad 크기를 지원하며 safe area를 지킵니다.
    근거: HIG Layout, HIG Lists and tables. */

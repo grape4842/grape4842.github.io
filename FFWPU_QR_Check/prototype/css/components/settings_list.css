@@ -134,7 +134,7 @@
 	line-height: var(--line_subhead);
 	color: var(--apple_label_secondary);
 }
-html[data-font-large="true"] .settings_item {
+html[data-font-large="true"] .settings_item:not(.account_item) {
 	flex-wrap: wrap;
 }
 
@@ -186,7 +186,7 @@ html[data-font-large="true"] .settings_item {
 }
 .invite_code {
 	margin: 0.75rem 0;
-	font-size: 2rem;
+	font-size: min(calc(2rem * var(--qr_font_scale)), 10vw);
 	font-weight: 700;
 	letter-spacing: 0.08em;
 	font-variant-numeric: tabular-nums;
@@ -507,7 +507,7 @@ body .settings_list .settings_item_value {
 }
 .font_preview_text {
 	margin: 0;
-	font-size: 1.5rem;
+	font-size: calc(1.5rem * var(--qr_font_scale));
 	line-height: var(--line_body);
 	word-break: keep-all;
 	overflow-wrap: anywhere;

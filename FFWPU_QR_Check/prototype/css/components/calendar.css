@@ -128,7 +128,7 @@ body .calendar_date {
 	min-height: var(--calendar_date_size);
 	padding: 0 var(--space_1);
 	border-radius: var(--ios_radius_pill);
-	font-size: var(--text_title3);
+	font-size: var(--text_calendar_date);
 	font-weight: 400;
 	line-height: 1;
 }

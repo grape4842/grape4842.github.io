@@ -57,7 +57,7 @@
 	border-radius: 50%;
 	background: var(--apple_accent_fill);
 	color: var(--apple_on_accent);
-	font-size: var(--text_callout);
+	font-size: var(--text_bar_tab);
 	line-height: 1;
 	font-weight: 600;
 }
@@ -111,7 +111,7 @@ button.app_switch_link {
 	background: transparent;
 	color: var(--apple_accent);
 	font: inherit;
-	font-size: var(--text_subhead);
+	font-size: var(--text_bar_tab);
 	line-height: var(--line_subhead);
 	font-weight: 600;
 	word-break: keep-all;

@@ -241,7 +241,7 @@ html[data-font-large="true"] .scanner_summary div {
 .scanner_result {
 	padding: var(--space_8) var(--space_6);
 	text-align: center;
-	font-size: 2rem;
+	font-size: calc(2rem * var(--qr_font_scale));
 }
 @media (min-width: 600px) {
 /* 코드 직접 입력: 입력과 버튼을 한 줄로(좁으면 쌓입니다) */
@@ -257,7 +257,7 @@ html[data-font-large="true"] .scanner_summary div {
 	}
 	.scanner_result {
 		padding: var(--space_5);
-		font-size: 1.625rem;
+		font-size: calc(1.625rem * var(--qr_font_scale));
 	}
 }
 
