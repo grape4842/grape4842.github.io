@@ -5,6 +5,7 @@
 	if (!input) return;
 	var feature_words = {
 		"admin_roster.html": "회원 식구님 이름 찾기 전화번호 승인 대기 명부",
+		"admin_newcomer.html": "신규 회원 가입 승인 대기 새 식구 새로 온 분 등록 요청 거절",
 		"admin_register.html": "회원 추가 가입 신규 등록",
 		"admin_change.html": "변경 요청 승인 로그인 요청 확인 번호 휴대폰 바꿈 기기 연결",
 		"admin_merge.html": "두 번 등록 겹침 같은 사람 병합 통합",

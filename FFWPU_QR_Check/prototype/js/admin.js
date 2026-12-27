@@ -589,26 +589,55 @@
 				}));
 			}
 			row_actions(action_cell).appendChild(make_button("삭제", "row_button row_button_danger",
-				visitor.name + " 삭제", function (event) {
-					ask_confirm(
-						visitor.name + " 님을 휴지통으로 보낼까요? 휴지통에서 다시 되돌릴 수 있습니다.",
-						"휴지통으로 보내기",
-						event.currentTarget,
-						function () {
-							if (is_server) { server_change(visitor_path(visitor.id, "delete"), "POST", {}, visitor.name + " 님을 휴지통으로 보냈습니다. 30일 뒤 완전히 지워집니다.", focus_result); return; }
-							delete_visitor(visitor.id);
-							render_all();
-							document.getElementById("result_count").focus();
-							set_status(visitor.name + " 님을 휴지통으로 보냈습니다.");
-						});
-				}));
+				visitor.name + " 삭제", function (event) { ask_delete(visitor, event.currentTarget); }));
 			row.appendChild(action_cell);
 			tbody.appendChild(row);
 		});
 	}
 
 	// 2. 승인 처리 -----------------------------------------------------------
-	function focus_result() { document.getElementById("result_count").focus(); }
+	function focus_result() {
+		var is_newcomer = !document.getElementById("newcomer_section").hidden;
+		document.getElementById(is_newcomer ? "newcomer_count" : "result_count").focus();
+	}
+
+	// 신규 등록 확인: 승인을 기다리는 분만 최근 순으로 (admin_newcomer.html)
+	function render_newcomers() {
+		var list = document.getElementById("newcomer_list");
+		var waiting = get_state().visitors.filter(function (v) { return !v.deleted_at && v.approval_status !== "approved" && !is_tester(v); })
+			.sort(function (a, b) { return String(b.created_at || "").localeCompare(String(a.created_at || "")); });
+		document.getElementById("newcomer_count").textContent = waiting.length ? "승인을 기다리는 분 " + waiting.length + "명" : "승인을 기다리는 분이 없습니다.";
+		list.innerHTML = "";
+		waiting.forEach(function (visitor) {
+			var item = el("li", "admin_list_item");
+			var title = el("p", "admin_list_title name_with_avatar");
+			title.append(make_avatar(avatar_person(visitor)), el("span", "", visitor.name));
+			item.appendChild(title);
+			[["생년월일", visitor.birth_date ? format_date_ko(visitor.birth_date) : "미입력"],
+				["전화번호", mask_phone_by_level(visitor.phone) || "미입력"],
+				["소속 교회", visitor_profile_value(visitor, "f_church") || "미입력"]].forEach(function (pair) {
+				item.appendChild(el("p", "admin_list_meta", pair[0] + ": " + pair[1]));
+			});
+			if (visitor.created_at) item.appendChild(el("p", "admin_list_meta", "등록 " + format_datetime_ko(visitor.created_at)));
+			row_actions(item).appendChild(make_button("승인", "row_button row_button_accent", visitor.name + " 등록 승인", function () { set_approval(visitor.id, "approved"); }));
+			row_actions(item).appendChild(make_button("거절", "row_button row_button_danger", visitor.name + " 등록 거절", function (event) { ask_delete(visitor, event.currentTarget, "등록을 거절하고 휴지통으로 보낼까요?"); }));
+			list.appendChild(item);
+		});
+	}
+	/* 휴지통으로 보내기: 식구 명단의 삭제와 신규 등록 거절이 함께 씁니다. */
+	function ask_delete(visitor, opener, question) {
+		ask_confirm(
+			visitor.name + " 님" + (question ? "의 " + question : "을 휴지통으로 보낼까요?") + " 휴지통에서 다시 되돌릴 수 있습니다.",
+			"휴지통으로 보내기",
+			opener,
+			function () {
+				if (is_server) { server_change(visitor_path(visitor.id, "delete"), "POST", {}, visitor.name + " 님을 휴지통으로 보냈습니다. 30일 뒤 완전히 지워집니다.", focus_result); return; }
+				delete_visitor(visitor.id);
+				render_all();
+				focus_result();
+				set_status(visitor.name + " 님을 휴지통으로 보냈습니다.");
+			});
+	}
 	function has_consent(visitor_id) {
 		return consent_source().some(function (c) { return c.visitor_id === visitor_id && c.consent_type === "personal_info" && !c.withdrawn_at; });
 	}
@@ -633,7 +662,8 @@
 		if (typeof save_state === "function") save_state();
 		log_admin(approval_status === "approved" ? "visitor.approve" : "visitor.unapprove", visitor.name);
 		render_roster();
-		document.getElementById("result_count").focus();
+		render_newcomers();
+		focus_result();
 		set_status(approval_status === "approved"
 			? visitor.name + " 님을 승인했습니다."
 			: visitor.name + " 님을 승인 대기로 되돌렸습니다.");
@@ -3357,6 +3387,7 @@
 
 	function render_all() {
 		render_roster();
+		render_newcomers();
 		render_trash();
 		render_merge();
 		render_audit();

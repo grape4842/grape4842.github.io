@@ -77,6 +77,7 @@ function state_from_server(data) {
 		},
 		visitors: (data.visitors || []).map((visitor) => ({
 			id: visitor.id,
+			created_at: visitor.created_at,
 			is_admin: (data.admin_visitor_ids || []).includes(visitor.id),
 			name: (visitor.profile_data && visitor.profile_data.f_name) || "(이름 없음)",
 			birth_date: visitor.birth_date || "",
