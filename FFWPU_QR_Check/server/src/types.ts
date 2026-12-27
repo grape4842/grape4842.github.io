@@ -86,13 +86,6 @@ export interface AdminContext {
   session_minutes: number;
 }
 
-export interface ScannerContext {
-  kind: "scanner";
-  scanner_id: string;
-  org_id: string;
-  name: string;
-}
-
 export interface VisitorDeviceContext {
   kind: "visitor_device";
   device_row_id: string;

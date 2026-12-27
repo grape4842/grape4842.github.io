@@ -165,13 +165,16 @@
 			}
 		}
 		if (methods.indexOf("kakao") !== -1 && data.kakao_client_id) {
-			document.getElementById("login_kakao").hidden = false;
+			document.getElementById("login_linked").hidden = false;
+			document.getElementById("kakao_login_button").hidden = false;
 			document.getElementById("kakao_login_button").addEventListener("click", function () {
 				if (!kakao_start(data.kakao_client_id, "admin_login.html", "admin_login")) set_status("이 브라우저에서는 카카오 로그인을 쓸 수 없습니다. 비공개 창이면 일반 창에서 열어 주세요.", "error");
 			});
 		}
+		document.getElementById("login_linked_hint").hidden = document.getElementById("kakao_login_button").hidden;
 		if (methods.indexOf("google") !== -1 && data.google_client_id) {
-			document.getElementById("login_google").hidden = false;
+			document.getElementById("login_linked").hidden = false;
+			document.getElementById("google_button_slot").hidden = false;
 			render_google_button(document.getElementById("google_button_slot"), data.google_client_id, function (credential) {
 				admin_api("/api/auth/google", { method: "POST", body: { credential: credential } }).then(after_login, fail);
 			});

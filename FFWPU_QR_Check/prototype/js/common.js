@@ -93,7 +93,7 @@ var i18n = {
 		"am_demo": "시연 중",
 		"am_demo_hint": "예시 정보를 보고 있습니다.",
 		"am_demo_end": "시연 끝내기",
-		"am_social": "간편 로그인 연결",
+		"am_social": "소셜 로그인 연결",
 		"am_login": "로그인",
 		"am_register": "처음 등록하기",
 		"am_admin_login": "관리자 로그인",
@@ -378,7 +378,7 @@ var i18n = {
 		"am_demo": "Demo mode",
 		"am_demo_hint": "You are viewing sample information.",
 		"am_demo_end": "End demo",
-		"am_social": "Linked sign-in",
+		"am_social": "Social login",
 		"am_login": "Log in",
 		"am_register": "Register",
 		"am_admin_login": "Admin log in",
@@ -663,7 +663,7 @@ var i18n = {
 		"am_demo": "デモ中",
 		"am_demo_hint": "見本の情報を表示しています。",
 		"am_demo_end": "デモを終了",
-		"am_social": "かんたんログインの連携",
+		"am_social": "ソーシャルログインの連携",
 		"am_login": "ログイン",
 		"am_register": "初めての登録",
 		"am_admin_login": "管理者ログイン",
@@ -948,7 +948,7 @@ var i18n = {
 		"am_demo": "示範中",
 		"am_demo_hint": "目前顯示範例資料。",
 		"am_demo_end": "結束示範",
-		"am_social": "連結快速登入",
+		"am_social": "連結社群登入",
 		"am_login": "登入",
 		"am_register": "首次登錄",
 		"am_admin_login": "管理員登入",
@@ -1233,7 +1233,7 @@ var i18n = {
 		"am_demo": "演示中",
 		"am_demo_hint": "当前显示示例信息。",
 		"am_demo_end": "结束演示",
-		"am_social": "关联快捷登录",
+		"am_social": "关联社交账号登录",
 		"am_login": "登录",
 		"am_register": "首次登记",
 		"am_admin_login": "管理员登录",
@@ -1518,7 +1518,7 @@ var i18n = {
 		"am_demo": "Naka-demo",
 		"am_demo_hint": "Halimbawang impormasyon ang ipinapakita.",
 		"am_demo_end": "Tapusin ang demo",
-		"am_social": "Nakakonektang login",
+		"am_social": "Social login",
 		"am_login": "Mag-login",
 		"am_register": "Magrehistro",
 		"am_admin_login": "Admin login",
@@ -2630,6 +2630,15 @@ function visitor_profile_value(visitor, key) {
 	// 축복은 예전 저장값("36만쌍 (1995)" 등)도 새 목록 이름으로 보여 줍니다.
 	if (key === "f_blessing" && value) return blessing_canonical(value);
 	return value;
+}
+
+/* 구역은 실제 저장 필드(f_zone, 없으면 소속 f_group 자체가 구역인 경우)에서 읽습니다. 예전 zone/area 필드는 마지막 폴백입니다. */
+function visitor_zone(visitor) {
+	var zone = visitor_profile_value(visitor, "f_zone");
+	if (zone) return zone;
+	var group = visitor_profile_value(visitor, "f_group");
+	if (adult_zones.indexOf(group) !== -1) return group;
+	return visitor.zone || visitor.area || "";
 }
 
 /* ---------- 생체인증 WebAuthn 자리 (원본 lib/biometric.ts) ----------

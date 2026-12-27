@@ -106,9 +106,7 @@
 		var kakao_on = info.methods.indexOf("kakao") !== -1;
 		document.getElementById("kakao_section").hidden = !kakao_on;
 		if (kakao_on) {
-			document.getElementById("kakao_state").textContent = info.kakao_linked
-				? "카카오 계정이 연결되어 있습니다. 카카오 로그인 버튼으로 들어올 수 있습니다."
-				: "연결하면 이 카카오 계정으로 로그인합니다. 관리자는 식구 명단을 볼 수 있으니 카카오 계정에 2단계 인증을 켜 두세요.";
+			document.getElementById("kakao_state").textContent = info.kakao_linked ? "연결됨" : "연결 안 됨";
 			document.getElementById("kakao_link_slot").hidden = info.kakao_linked;
 			document.getElementById("kakao_unlink_row").hidden = !info.kakao_linked;
 		}
@@ -116,10 +114,9 @@
 		// Google
 		var google_on = info.methods.indexOf("google") !== -1;
 		document.getElementById("google_section").hidden = !google_on;
+		document.getElementById("linked_section").hidden = !google_on && !kakao_on;
 		if (google_on) {
-			document.getElementById("google_state").textContent = info.google_linked
-				? "Google 계정이 연결되어 있습니다. Google 로그인 버튼으로 들어올 수 있습니다."
-				: "연결하면 이 Google 계정으로 로그인합니다. 교회 공용 Google 계정을 쓰면 인수인계가 쉽습니다.";
+			document.getElementById("google_state").textContent = info.google_linked ? "연결됨" : "연결 안 됨";
 			document.getElementById("google_unlink_row").hidden = !info.google_linked;
 			var slot = document.getElementById("google_link_slot");
 			slot.hidden = info.google_linked;

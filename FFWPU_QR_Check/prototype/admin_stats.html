@@ -46,7 +46,7 @@
 		<main id="main" class="content_width app_main" tabindex="-1">
 			<p><a class="settings_back" href="admin.html">출석 관리</a></p>
 			<h1>통계</h1>
-			<p class="lead screen_desc">기간·행사별 출석 인원과 변화를 봅니다.</p>
+			<p class="lead screen_desc">기간을 고르면 소속·구역·행사별 출석 인원을 볼 수 있습니다.</p>
 			<p class="status_line" role="status" data-status></p>
 
 			<div class="admin_tabs" role="tablist" aria-label="관리 기능 구분">
@@ -82,6 +82,12 @@
 								<option value="this_month">이번 달 생일</option>
 								<option value="next_30">앞으로 30일 이내 생일</option>
 								<option value="missing">생년월일 미입력</option>
+							</select>
+						</div>
+						<div class="field">
+							<label for="group_filter">소속</label>
+							<select id="group_filter">
+								<option value="all">전체 소속</option>
 							</select>
 						</div>
 						<div class="field">
@@ -141,6 +147,13 @@
 					<div id="register_fields"></div>
 					<button type="submit" class="primary_button" data-i18n="admin_register_button">등록하기</button>
 				</form>
+			</section>
+
+			<section id="merge_section" data-admin-group="roster" aria-labelledby="merge_title">
+				<h2 id="merge_title">중복 등록 합치기</h2>
+				<p class="admin_hint">이름이 같은 분을 찾아 보여 줍니다. 두 분을 비교한 뒤 남길 쪽을 고르세요. 생년월일이 서로 다른 분은 다른 사람으로 보고 넣지 않습니다.</p>
+				<p class="admin_hint">출석 기록, 연결된 휴대폰, 소셜 로그인은 남길 쪽으로 옮기고 비어 있는 정보도 채웁니다. 다른 쪽은 휴지통으로 가며, 그쪽에서 인쇄한 QR은 더 쓸 수 없습니다.</p>
+				<div id="merge_list"></div>
 			</section>
 
 			<section id="trash_section" data-admin-group="roster" aria-labelledby="trash_title">
@@ -518,7 +531,23 @@
 
 			<section class="feature_section" id="weekly_section" data-admin-group="care" aria-labelledby="weekly_section_title"><h2 id="weekly_section_title">주간 출석표</h2><div class="table_wrap" id="weekly_table" tabindex="0"></div></section>
 
-			<section class="feature_section screen_only" id="stats_section" data-admin-group="care" aria-labelledby="stats_section_title"><h2 id="stats_section_title">통계</h2><div class="stat_grid" id="stats"></div></section>
+			<section class="feature_section screen_only" id="stats_section" data-admin-group="care" aria-labelledby="stats_section_title">
+				<h2 id="stats_section_title">통계</h2>
+				<fieldset class="admin_card">
+					<legend>기간·소속·구역 고르기</legend>
+					<div class="filter_grid">
+						<div class="field"><label for="stats_from">시작일</label><input type="date" id="stats_from"></div>
+						<div class="field"><label for="stats_to">끝일</label><input type="date" id="stats_to"></div>
+						<div class="field"><label for="stats_group">소속</label><select id="stats_group"></select></div>
+						<div class="field"><label for="stats_zone">구역</label><select id="stats_zone"></select></div>
+					</div>
+					<p role="status" id="stats_status"></p>
+				</fieldset>
+				<div class="stat_grid" id="stats"></div>
+				<div class="table_wrap" id="stats_groups" tabindex="0" role="region" aria-label="소속별 출석 표"></div>
+				<div class="table_wrap" id="stats_zones" tabindex="0" role="region" aria-label="구역별 출석 표"></div>
+				<div class="table_wrap" id="stats_events" tabindex="0" role="region" aria-label="행사별 출석 표"></div>
+			</section>
 
 			<section class="feature_section" id="birthday_section" data-admin-group="care" aria-labelledby="birthday_section_title"><h2 id="birthday_section_title">생일·기념일 알림</h2><ul class="result_list" id="birthday_list"></ul></section>
 
@@ -723,6 +752,7 @@
 		<script src="js/qr.js"></script>
 		<script src="js/admin.js"></script>
 		<script src="js/features.js"></script>
+		<script src="js/stats.js"></script>
 		<script src="js/backup_file.js"></script>
 		<script src="js/backup.js"></script>
 	</body>

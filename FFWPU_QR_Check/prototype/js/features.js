@@ -344,11 +344,7 @@ function init_care() {
 				return "<td>" + (hit ? "출석" : "·") + "</td>";
 			}).join("") + "</tr>";
 		}).join("") + "</tbody></table>";
-	// 17 통계
-	var ages = { "어린이": 0, "청년": 0, "장년": 0, "어르신": 0 };
-	counted_visitors().forEach(function (v) { if (!v.birth_date) { ages["나이 모름"] = (ages["나이 모름"] || 0) + 1; return; } var age = new Date().getFullYear() - +v.birth_date.slice(0, 4); ages[age < 14 ? "어린이" : age < 40 ? "청년" : age < 65 ? "장년" : "어르신"]++; });
-	el("stats").innerHTML = [["등록 식구", counted_visitors().length], ["승인 대기", counted_visitors().filter(function (v) { return v.approval_status !== "approved"; }).length], ["누적 출석", counted_visitors().reduce(function (s, v) { return s + v.attendance_count; }, 0)], ["새 식구 단계 진행", feature_server ? counted_visitors().filter(function (v) { return v.care_stage; }).length : Object.keys(feature_data.stages).length]]
-		.concat(Object.entries(ages)).map(function (pair) { return '<div class="stat_box"><strong>' + pair[1] + "</strong>" + esc(pair[0]) + "</div>"; }).join("");
+	// 17 통계는 js/stats.js
 	// 18 생일
 	var soon = counted_visitors().filter(function (v) { return v.birth_date; }).map(function (v) {
 		var b = new Date(v.birth_date + "T00:00:00"); var next = new Date(new Date().getFullYear(), b.getMonth(), b.getDate());

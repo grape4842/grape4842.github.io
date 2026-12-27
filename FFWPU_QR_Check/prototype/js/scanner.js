@@ -468,6 +468,15 @@
 		}
 		/* 시연 기록과 실제 기록을 섞지 않습니다. 실제 출석은 서버에 로그인한 뒤에만 보냅니다. */
 		var queue = load_queue().filter(function (item) { return Boolean(item.is_demo) === admin_session_is_demo(); });
+		/* 출석은 서버가 받은 시각으로 남습니다. 지난 날 저장된 건을 보내면 오늘 출석이 되므로 보내지 않고 알립니다. */
+		var today = new Date().toDateString();
+		var expired = queue.filter(function (item) { return new Date(item.queued_at).toDateString() !== today; });
+		if (expired.length) {
+			queue = queue.filter(function (item) { return expired.indexOf(item) === -1; });
+			var expired_ids = expired.map(function (item) { return item.id; });
+			save_queue(load_queue().filter(function (saved) { return expired_ids.indexOf(saved.id) === -1; }));
+			set_status(t("sc_queue_expired", { count: expired.length }));
+		}
 		if (queue.length === 0) {
 			update_queue_status();
 			return Promise.resolve();
@@ -489,7 +498,7 @@
 				return Promise.resolve();
 			}
 			var item = queue[index];
-			return check_in(item.token, item.event_id, item.queued_at).then(function (outcome) {
+			return check_in(item.token, item.event_id).then(function (outcome) {
 				// 처리한 건만 지웁니다(그 사이 새로 쌓인 건은 그대로 둡니다).
 				save_queue(load_queue().filter(function (saved) { return saved.id !== item.id; }));
 				done_count += 1;

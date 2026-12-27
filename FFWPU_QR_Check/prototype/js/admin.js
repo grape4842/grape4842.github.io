@@ -15,6 +15,7 @@
 		"visitor.update": "식구 수정",
 		"visitor.delete": "식구 삭제",
 		"visitor.restore": "휴지통에서 복구",
+		"visitor.merge": "중복 등록 합치기",
 		"visitor.purge": "식구 완전 삭제",
 		"visitor.approve": "승인",
 		"visitor.unapprove": "승인 대기로 되돌림",
@@ -438,34 +439,31 @@
 
 	var roster_page = 0;
 	var roster_page_size = 50;
-	/* 구역은 실제 저장 필드(f_zone, 없으면 소속 f_group 자체가 구역인 경우,
-	   profile_data 안의 값)에서 읽습니다. 예전 zone/area 필드는 마지막 폴백입니다. */
-	function zone_of(visitor) {
-		var zone = visitor_profile_value(visitor, "f_zone");
-		if (zone) return zone;
-		var group = visitor_profile_value(visitor, "f_group");
-		if (adult_zones.indexOf(group) !== -1) return group;
-		return visitor.zone || visitor.area || "";
-	}
-	function refresh_family_options() {
-		var selected = family_filter.value;
+	var group_filter = document.getElementById("group_filter");
+	/* 명단에 실제로 있는 소속·구역만 인원수와 함께 고르게 합니다. */
+	function refresh_name_options(select, all_label, none_label, read) {
+		var selected = select.value || "all";
 		var counts = {};
 		get_state().visitors.forEach(function (visitor) {
 			if (visitor.deleted_at || is_tester(visitor)) return;
-			var zone = zone_of(visitor) || "__none__";
-			counts[zone] = (counts[zone] || 0) + 1;
+			var name = read(visitor) || "__none__";
+			counts[name] = (counts[name] || 0) + 1;
 		});
-		family_filter.innerHTML = "";
-		var all_option = el("option", "", "전체 구역");
+		select.innerHTML = "";
+		var all_option = el("option", "", all_label);
 		all_option.value = "all";
-		family_filter.appendChild(all_option);
-		Object.keys(counts).sort().forEach(function (zone) {
-			var label = zone === "__none__" ? "구역 미지정" : zone;
-			var option = el("option", "", label + " (" + counts[zone] + "명)");
-			option.value = zone;
-			family_filter.appendChild(option);
+		select.appendChild(all_option);
+		Object.keys(counts).sort().forEach(function (name) {
+			var option = el("option", "", (name === "__none__" ? none_label : name) + " (" + counts[name] + "명)");
+			option.value = name;
+			select.appendChild(option);
 		});
-		family_filter.value = counts[selected] || selected === "all" ? selected : "all";
+		select.value = counts[selected] ? selected : "all";
+	}
+	function group_of(visitor) { return visitor_profile_value(visitor, "f_group"); }
+	function refresh_family_options() {
+		refresh_name_options(group_filter, "전체 소속", "소속 미지정", group_of);
+		refresh_name_options(family_filter, "전체 구역", "구역 미지정", visitor_zone);
 	}
 
 	function filtered_visitors() {
@@ -476,8 +474,9 @@
 			if (visitor.deleted_at) return false;
 			if (status_filter.value !== "all" && visitor.approval_status !== status_filter.value) return false;
 			var family = family_of(visitor);
-			var zone = zone_of(visitor) || "__none__";
+			var zone = visitor_zone(visitor) || "__none__";
 			if (family_filter.value !== "all" && zone !== family_filter.value) return false;
+			if (group_filter.value !== "all" && (group_of(visitor) || "__none__") !== group_filter.value) return false;
 			var birth = parse_date_parts(visitor.birth_date);
 			if (birthday_filter.value === "today") {
 				if (!birth || birth.month !== today.month || birth.day !== today.day) return false;
@@ -492,7 +491,7 @@
 				var phone_digits = String(visitor.phone || "").replace(/\D/g, "");
 				var matched = visitor.name.toLowerCase().indexOf(query) !== -1 ||
 					family.toLowerCase().indexOf(query) !== -1 ||
-					zone_of(visitor).toLowerCase().indexOf(query) !== -1 ||
+					visitor_zone(visitor).toLowerCase().indexOf(query) !== -1 ||
 					visitor_profile_value(visitor, "f_group").toLowerCase().indexOf(query) !== -1 ||
 					(query_digits && phone_digits.indexOf(query_digits) !== -1);
 				if (!matched) return false;
@@ -853,6 +852,92 @@
 	edit_dialog.addEventListener("close", function () {
 		if (last_opener && document.contains(last_opener)) last_opener.focus();
 	});
+
+	// 중복 등록 합치기 --------------------------------------------------------
+	/* 이름이 같고 생년월일이 어긋나지 않는 두 분씩 짝지어 보여 줍니다. 서버도 같은 기준으로 다시 확인합니다. */
+	function merge_pairs() {
+		var by_name = {};
+		get_state().visitors.forEach(function (visitor) {
+			if (visitor.deleted_at || is_tester(visitor)) return;
+			var key = visitor.name.replace(/\s/g, "").toLowerCase();
+			(by_name[key] = by_name[key] || []).push(visitor);
+		});
+		var pairs = [];
+		Object.keys(by_name).sort().forEach(function (key) {
+			by_name[key].forEach(function (a, i) {
+				by_name[key].slice(i + 1).forEach(function (b) {
+					if (a.birth_date && b.birth_date && a.birth_date !== b.birth_date) return;
+					pairs.push(b.attendance_count > a.attendance_count ? [b, a] : [a, b]);
+				});
+			});
+		});
+		return pairs;
+	}
+
+	function merge_done() {
+		var title = document.querySelector("main h1"); /* 구역 제목은 이 화면에서 숨겨져 초점을 받지 못합니다. */
+		title.tabIndex = -1;
+		title.focus();
+	}
+
+	function merge_visitors(keep, drop) {
+		if (is_server) {
+			server_change(visitor_path(keep.id, "merge"), "POST", { from_id: drop.id }, keep.name + " 님의 등록을 하나로 합쳤습니다.", merge_done);
+			return;
+		}
+		get_state().logs.forEach(function (log) { if (log.visitor_id === drop.id) log.visitor_id = keep.id; });
+		keep.attendance_count += drop.attendance_count;
+		drop.attendance_count = 0;
+		keep.birth_date = keep.birth_date || drop.birth_date;
+		keep.phone = keep.phone || drop.phone;
+		log_admin("visitor.merge", keep.name);
+		delete_visitor(drop.id);
+		render_all();
+		merge_done();
+		set_status(keep.name + " 님의 등록을 하나로 합쳤습니다.");
+	}
+
+	function render_merge() {
+		var list = document.getElementById("merge_list");
+		list.innerHTML = "";
+		var pairs = merge_pairs();
+		if (!pairs.length) {
+			list.appendChild(el("p", "admin_hint", "중복으로 보이는 등록이 없습니다."));
+			return;
+		}
+		pairs.forEach(function (pair, index) {
+			var same_birth = pair[0].birth_date && pair[0].birth_date === pair[1].birth_date;
+			var card = el("fieldset", "admin_card");
+			card.appendChild(el("legend", "", pair[0].name));
+			card.appendChild(el("p", "admin_hint", same_birth ? "이름과 생년월일이 같습니다. 남길 쪽을 고르세요." : "이름만 같습니다. 동명이인일 수 있으니 본인에게 확인한 뒤 합쳐 주세요."));
+			pair.forEach(function (visitor, side) {
+				var label = el("label", "choice_item");
+				var radio = el("input");
+				radio.type = "radio";
+				radio.name = "merge_keep_" + index;
+				radio.value = visitor.id;
+				radio.checked = side === 0;
+				label.appendChild(radio);
+				label.appendChild(el("span", "", [
+					"생년월일 " + (visitor.birth_date || "없음"),
+					"전화번호 " + (visitor.phone ? mask_phone_by_level(visitor.phone) : "없음"),
+					[group_of(visitor), visitor_zone(visitor)].filter(function (x, i, all) { return x && all.indexOf(x) === i; }).join(" ") || "소속 없음",
+					"출석 " + visitor.attendance_count + "회",
+					visitor.approval_status === "approved" ? "승인" : "승인 대기"
+				].join(" · ")));
+				card.appendChild(label);
+			});
+			var buttons = el("div", "button_row");
+			buttons.appendChild(make_button("하나로 합치기", "primary_button", pair[0].name + " 님의 두 등록을 하나로 합치기", function (event) {
+				var keep_first = card.querySelector("input:checked").value === pair[0].id;
+				var keep = pair[keep_first ? 0 : 1], drop = pair[keep_first ? 1 : 0];
+				ask_confirm(keep.name + " 님의 두 등록을 합칠까요? 출석 " + keep.attendance_count + "회인 쪽을 남기고, 출석 " + drop.attendance_count + "회인 쪽은 휴지통으로 옮깁니다. 합친 출석 기록은 다시 나눌 수 없습니다.",
+					"합치기", event.currentTarget, function () { merge_visitors(keep, drop); });
+			}));
+			card.appendChild(buttons);
+			list.appendChild(card);
+		});
+	}
 
 	// 공통 확인 대화상자 ------------------------------------------------------
 	var confirm_dialog = document.getElementById("confirm_dialog");
@@ -3170,7 +3255,7 @@
 
 	// 검색·필터·정렬 입력 연결 -------------------------------------------------
 	var search_timer = null;
-	[search_input, status_filter, birthday_filter, family_filter, sort_select].forEach(function (control) {
+	[search_input, status_filter, birthday_filter, group_filter, family_filter, sort_select].forEach(function (control) {
 		control.addEventListener("input", function () {
 			roster_page = 0;
 			clearTimeout(search_timer);
@@ -3188,6 +3273,7 @@
 		status_filter.value = "all";
 		birthday_filter.value = "all";
 		family_filter.value = "all";
+		group_filter.value = "all";
 		sort_select.value = "name_asc";
 		render_roster();
 		set_status("검색과 필터를 초기화했습니다.");
@@ -3249,6 +3335,7 @@
 	function render_all() {
 		render_roster();
 		render_trash();
+		render_merge();
 		render_audit();
 		render_events();
 		render_places();
