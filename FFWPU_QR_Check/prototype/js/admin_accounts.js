@@ -1,5 +1,5 @@
 // 관리자 계정 (admin_accounts.html, 소유자 전용)
-// 로그인 방식 고르기, 계정 추가(일회용 코드), 역할·자동 로그아웃 시간 바꾸기, 멈추기, 로그인 초기화.
+// 로그인 방식 고르기, 식구 명단에서 관리자로 지정, 역할·자동 로그아웃 시간 바꾸기, 해제, 로그인 초기화.
 // 시연 모드에서는 서버에 보내지 않고 화면에서만 흉내 냅니다.
 (function () {
 	var session = admin_session_get();
@@ -123,10 +123,10 @@
 			var item = el("li", "admin_list_item account_item" + (account.disabled ? " account_disabled" : ""));
 			var title = el("p", "admin_list_title", account.display_name + (is_self ? " (나)" : ""));
 			item.appendChild(title);
-			item.appendChild(el("p", "admin_hint", account.email));
+			if (account.email) item.appendChild(el("p", "admin_hint", account.email));
 			item.appendChild(el("p", "admin_hint", admin_role_label(account.role) + " · " + method_summary(account)
 				+ " · 자동 로그아웃 " + admin_format_minutes(admin_session_limit_minutes({ admin: account }))
-				+ (account.disabled ? " · 멈춤" : "")));
+				+ (account.disabled ? " · 해제됨" : "")));
 			if (is_self) {
 				item.appendChild(el("p", "admin_hint", "내 로그인과 자동 로그아웃 시간은 「내 로그인 방법」에서 바꿉니다."));
 				list.appendChild(item);
@@ -172,16 +172,16 @@
 			controls.appendChild(minutes_field);
 
 			var row = el("div", "button_row flat_button_row");
-			var toggle = el("button", "secondary_button", account.disabled ? "다시 쓰기" : "멈추기");
+			var toggle = el("button", "secondary_button", account.disabled ? "다시 지정" : "관리자 해제");
 			toggle.type = "button";
-			toggle.setAttribute("aria-label", account.display_name + " 계정 " + (account.disabled ? "다시 쓰기" : "멈추기"));
+			toggle.setAttribute("aria-label", account.display_name + " " + (account.disabled ? "다시 지정" : "관리자 해제"));
 			toggle.addEventListener("click", function () {
 				if (account.disabled) {
-					update_account(account, { disabled: false }, account.display_name + " 님 계정을 다시 쓸 수 있게 했습니다.");
+					update_account(account, { disabled: false }, account.display_name + " 님을 다시 관리자로 지정했습니다.");
 					return;
 				}
-				ask_confirm(account.display_name + " 님 계정을 멈출까요? 로그인이 바로 끊기고 다시 들어올 수 없습니다. 기록은 남습니다.", "멈추기", function () {
-					update_account(account, { disabled: true }, account.display_name + " 님 계정을 멈췄습니다.");
+				ask_confirm(account.display_name + " 님을 관리자에서 해제할까요? 바로 로그아웃되고 관리자 권한이 없어집니다. 식구 정보와 출석 기록은 그대로 남습니다.", "해제", function () {
+					update_account(account, { disabled: true }, account.display_name + " 님을 관리자에서 해제했습니다.");
 				});
 			});
 			var reset = el("button", "danger_button", "로그인 초기화");
@@ -214,6 +214,7 @@
 		}
 		admin_api("/api/admin/accounts/" + account.id, { method: "PATCH", body: changes }).then(function () {
 			set_status(message);
+			admin_load_server_data().catch(function () {}); /* 식구 명단의 관리자 표시 */
 			load();
 		}, function (error) {
 			show_error(error);
@@ -240,7 +241,7 @@
 	// 일회용 코드 보여 주기
 	function show_invite(account, invite) {
 		var card = document.getElementById("invite_card");
-		document.getElementById("invite_for").textContent = account.display_name + " (" + account.email + ") 님께 전해 드릴 코드입니다.";
+		document.getElementById("invite_for").textContent = account.display_name + (account.email ? " (" + account.email + ")" : "") + " 님께 전해 드릴 코드입니다.";
 		var code = invite.code.replace(/(.{5})/, "$1 ");
 		document.getElementById("invite_code_text").textContent = code;
 		document.getElementById("invite_code_text").setAttribute("aria-label", "코드 " + invite.code.split("").join(" "));
@@ -259,30 +260,66 @@
 			function () { set_status("복사하지 못했습니다. 코드를 직접 적어 주세요.", "error"); });
 	});
 
-	// 계정 추가 -------------------------------------------------------------
+	// 관리자로 지정 ---------------------------------------------------------
+	var member_search = document.getElementById("member_search");
+	var picked_id = decodeURIComponent((location.hash.match(/^#member=([^&]+)/) || [])[1] || ""); /* 식구 명단의 「관리자로 지정」에서 넘어온 분 */
+
+	function render_members() {
+		var query = member_search.value.replace(/\s/g, "").toLowerCase();
+		var admin_ids = accounts.filter(function (a) { return !a.disabled; }).map(function (a) { return a.visitor_id; });
+		var found = get_state().visitors.filter(function (v) {
+			return !v.deleted_at && v.approval_status === "approved" && !is_tester(v) && admin_ids.indexOf(v.id) === -1
+				&& (query ? v.name.replace(/\s/g, "").toLowerCase().indexOf(query) !== -1 : v.id === picked_id);
+		});
+		var options = document.getElementById("member_options");
+		options.innerHTML = "";
+		found.slice(0, 10).forEach(function (v) {
+			var label = el("label", "choice_item");
+			var radio = el("input");
+			radio.type = "radio";
+			radio.name = "member_id";
+			radio.value = v.id;
+			radio.checked = v.id === picked_id;
+			radio.addEventListener("change", function () { picked_id = v.id; });
+			var text = el("span", "choice_text", v.name + " ");
+			text.appendChild(el("span", "admin_hint", [v.birth_date || "생년월일 없음", visitor_profile_value(v, "f_group") || "소속 없음", v.phone ? mask_phone(v.phone) : "전화번호 없음"].join(" · ")));
+			label.appendChild(radio);
+			label.appendChild(text);
+			options.appendChild(label);
+		});
+		document.getElementById("member_results").hidden = !found.length;
+		document.getElementById("member_count").textContent = !query ? "" : !found.length ? "승인된 식구 중에 찾는 분이 없습니다. 이미 관리자인 분은 나오지 않습니다."
+			: found.length > 10 ? found.length + "명 중 10명만 보여 줍니다. 이름을 더 적어 주세요." : found.length + "명을 찾았습니다.";
+	}
+	member_search.addEventListener("input", render_members);
+
 	document.getElementById("add_account_form").addEventListener("submit", function (event) {
 		event.preventDefault();
-		var name_input = document.getElementById("account_name");
-		var email_input = document.getElementById("account_email");
-		var role = (document.querySelector('input[name="account_role"]:checked') || {}).value || "manager";
-		var name = name_input.value.trim();
-		var email = email_input.value.trim().toLowerCase();
-		if (!name) { set_status("이름·직분을 입력해 주세요.", "error"); name_input.focus(); return; }
-		if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { set_status("올바른 이메일 주소를 입력해 주세요.", "error"); email_input.focus(); return; }
-		var done = function (account, invite) {
-			name_input.value = "";
-			email_input.value = "";
-			show_invite(account, invite);
+		var picked = document.querySelector('input[name="member_id"]:checked');
+		var role = document.querySelector('input[name="account_role"]:checked').value;
+		if (!picked) { set_status("지정할 분을 이름으로 찾아 골라 주세요.", "error"); member_search.focus(); return; }
+		var done = function (account, ways, invite) {
+			picked_id = "";
+			member_search.value = "";
+			history.replaceState(null, "", location.pathname + location.search);
+			document.getElementById("invite_card").hidden = true;
+			if (invite) { show_invite(account, invite); return; }
+			set_status(account.display_name + " 님을 " + admin_role_label(role) + "(으)로 지정했습니다. 관리자 로그인 화면에서 "
+				+ ways.map(function (m) { return method_labels[m]; }).join("·") + "(으)로 바로 로그인할 수 있습니다.");
 		};
 		if (is_demo) {
-			var account = { id: "demo_" + Date.now(), email: email, display_name: name, role: role, has_password: false, passkey_count: 0, google_linked: false, disabled: false };
-			accounts.push(account);
+			var visitor = get_state().visitors.find(function (v) { return v.id === picked.value; });
+			var account = accounts.find(function (a) { return a.visitor_id === visitor.id; });
+			if (account) Object.assign(account, { disabled: false, role: role });
+			else accounts.push(account = { id: "demo_" + Date.now(), visitor_id: visitor.id, email: "", display_name: visitor.name, role: role, has_password: false, passkey_count: 0, google_linked: false, disabled: false });
+			done(account, [], { code: "DEMO4M8RTW", expires_at: new Date(Date.now() + 72 * 3600000).toISOString() });
 			render_accounts();
-			done(account, { code: "DEMO4M8RTW", expires_at: new Date(Date.now() + 72 * 3600000).toISOString() });
+			render_members();
 			return;
 		}
-		admin_api("/api/admin/accounts", { method: "POST", body: { email: email, display_name: name, role: role } }).then(function (data) {
-			done(data.account, data.invite);
+		admin_api("/api/admin/accounts", { method: "POST", body: { visitor_id: picked.value, role: role } }).then(function (data) {
+			done(data.account, data.ways, data.invite);
+			admin_load_server_data().catch(function () {}); /* 식구 명단의 관리자 표시 */
 			load();
 		}, show_error);
 	});
@@ -294,6 +331,7 @@
 			current_admin_id = "demo_owner";
 			render_methods(demo_state.methods);
 			render_accounts();
+			show_picked();
 			return;
 		}
 		Promise.all([admin_api("/api/admin/login-methods"), admin_api("/api/admin/accounts")]).then(function (results) {
@@ -303,7 +341,16 @@
 			accounts = results[1].accounts;
 			current_admin_id = results[1].current_admin_id;
 			render_accounts();
+			show_picked();
 		}, show_error);
+	}
+	/* 명단에서 넘어왔으면 그분을 고른 채로 지정 칸을 보여 줍니다. */
+	function show_picked() {
+		render_members();
+		var picked = document.querySelector('input[name="member_id"]:checked');
+		if (!picked || !location.hash) return;
+		picked.focus();
+		document.getElementById("add_account_title").scrollIntoView({ block: "start" });
 	}
 
 	if (is_demo) set_status("시연 모드입니다. 여기서 바꾼 내용은 실제 계정에 저장되지 않습니다.");

@@ -271,6 +271,7 @@
 		}
 		var phone_hint = document.getElementById("profile_phone_hint");
 		if (phone_hint) phone_hint.textContent = visitor.phone ? t("profile_phone_now", { phone: mask_phone(visitor.phone) }) : t("profile_phone_none");
+		mount_church_field(document.getElementById("profile_phone").closest(".field"), "profile_church", visitor_profile_value(visitor, "f_church"));
 		fill_group_select(group_node, group);
 		render_zone_choices(document.getElementById("profile_zone"), "profile_zone_choice", zone, t("zone_none"));
 		document.getElementById("profile_zone_field").hidden = !can_pick_zone(group);
@@ -307,6 +308,8 @@
 			f_zone: can_pick_zone(group) ? checked_radio_value("profile_zone_choice") : "",
 			f_blessing: blessing
 		};
+		var church = read_church("profile_church");
+		if (church) result.f_church = church;
 		/* 이름이 비어 있으면 바꾸지 않습니다(이름은 지울 수 없음). */
 		if (name_node && name_node.value.trim()) result.f_name = name_node.value.replace(/\s+/g, " ").trim().slice(0, 40);
 		/* 생년월일·전화번호도 비어 있으면 바꾸지 않습니다. */
@@ -317,7 +320,7 @@
 		return result;
 	}
 
-	var change_field_i18n = { f_name: "label_name", birth_date: "admin_birth", contact_phone: "admin_phone", f_group: "label_group", f_zone: "zone_label", f_blessing: "label_blessing" };
+	var change_field_i18n = { f_name: "label_name", birth_date: "admin_birth", contact_phone: "admin_phone", f_church: "label_church", f_group: "label_group", f_zone: "zone_label", f_blessing: "label_blessing" };
 
 	function format_request_time(iso) {
 		var date = new Date(iso);
@@ -350,6 +353,11 @@
 	on("profile_save","click", function () {
 		var visitor = current_visitor();
 		if (!visitor) return;
+		if (read_church("profile_church") === null) {
+			document.getElementById("profile_status").textContent = t("church_required");
+			document.getElementById("profile_church_name").focus();
+			return;
+		}
 		if (get_state().source === "member") {
 			var form = read_profile_form();
 			send_change("POST", { profile_data: form, birth_date: form.birth_date, contact_phone: form.contact_phone }, "change_sent");

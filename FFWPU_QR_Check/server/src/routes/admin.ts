@@ -81,8 +81,13 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
       load_care_records(env.DB, org.id),
     ]);
 
+    const admin_members = admin.role === "owner"
+      ? (await env.DB.prepare("SELECT visitor_id FROM admin_users WHERE visitor_id IS NOT NULL AND disabled_at IS NULL").all<{ visitor_id: string }>()).results
+      : [];
+
     return Response.json({
       organization: serialize_org(org),
+      admin_visitor_ids: admin_members.map((row) => row.visitor_id),
       current_admin: { id: admin.admin_id, display_name: admin.display_name, role: admin.role, email: admin.email },
       visitors: visitors.results.map((v) => serialize_visitor(v, true)),
       devices: devices.results,
@@ -798,6 +803,8 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
     const admin = await require_admin(request, env, ["owner", "manager"]);
     const org = await require_org(env.DB);
     const body = await read_json_body(request);
+    // 명단 파일은 이 기록이 남은 뒤에 화면이 내려받습니다(js/admin.js csv_button).
+    if (body.action === "csv.export") await assert_recent_admin(request, env);
     await write_audit(
       env.DB,
       org.id,

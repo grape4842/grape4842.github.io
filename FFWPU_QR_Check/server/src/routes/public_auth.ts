@@ -18,6 +18,8 @@ import {
   timing_safe_equal,
   assert_human,
   human_check_enabled,
+  clean_birth_date,
+  clean_phone,
 } from "../security";
 import { admin_avatar, basic_icon_statements } from "../profile_icons";
 import { ApiError, type Env } from "../types";
@@ -78,7 +80,17 @@ export async function handle_public_auth(request: Request, env: Env, path: strin
 
     const org_name = clean_text(body.org_name, 120) || "가정연합 천승대교회";
     const email = clean_text(body.email, 254).toLowerCase();
-    const display_name = clean_text(body.display_name, 60) || "대표 관리자";
+    // 첫 소유자도 식구이므로 신규 등록과 같은 정보와 동의를 함께 받습니다.
+    const display_name = clean_text(body.display_name, 60);
+    const birth_date = clean_birth_date(body.birth_date);
+    const contact_phone = clean_phone(body.contact_phone);
+    const church = clean_text(body.church, 60);
+    const consents = Array.isArray(body.consents) ? body.consents : [];
+    if (!display_name) throw new ApiError(400, "NAME_REQUIRED", "이름을 입력해 주세요.");
+    if (!birth_date && !contact_phone) throw new ApiError(400, "CONTACT_REQUIRED", "생년월일이나 휴대폰 번호 중 하나는 입력해 주세요.");
+    if (!consents.includes("personal_info") || !consents.includes("sensitive_info")) {
+      throw new ApiError(400, "CONSENT_REQUIRED", "본인의 필수 개인정보 및 민감정보 동의가 필요합니다.");
+    }
     const password = typeof body.password === "string" ? body.password : "";
     if (!email.includes("@")) throw new ApiError(400, "INVALID_EMAIL", "올바른 이메일 주소를 입력해 주세요.");
     if (password.length < 10 || password.length > 128) {
@@ -136,10 +148,20 @@ export async function handle_public_auth(request: Request, env: Env, path: strin
     const session_hash = await sha256_hex(session_token);
     const expires_at = new Date(Date.now() + SESSION_HOURS * 3600_000).toISOString();
 
+    const visitor_id = crypto.randomUUID();
+    const policy_version = (await require_org(env.DB)).privacy_policy_version;
     await env.DB.batch([
       env.DB.prepare(
-        "INSERT INTO admin_users (id, org_id, email, display_name, role, password_salt, password_hash, created_at, updated_at) VALUES (?, ?, ?, ?, 'owner', ?, ?, ?, ?)",
-      ).bind(admin_id, org_id, email, display_name, salt, hash, now, now),
+        `INSERT INTO visitors (id, org_id, qr_token, qr_token_issued_at, profile_data_json, contact_phone, birth_date, approval_status, approved_by, approved_at, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, 'approved', ?, ?, ?, ?)`,
+      ).bind(visitor_id, org_id, create_qr_token(), now, JSON.stringify({ f_name: display_name, ...(church ? { f_church: church } : {}) }), contact_phone, birth_date, `admin:${admin_id}`, now, now, now),
+      ...["personal_info", "sensitive_info"].map((type) =>
+        env.DB.prepare("INSERT INTO consents (id, visitor_id, consent_type, policy_version, agreed_at, collected_by) VALUES (?, ?, ?, ?, ?, ?)")
+          .bind(crypto.randomUUID(), visitor_id, type, policy_version, now, admin_id),
+      ),
+      env.DB.prepare(
+        "INSERT INTO admin_users (id, org_id, email, display_name, role, password_salt, password_hash, visitor_id, created_at, updated_at) VALUES (?, ?, ?, ?, 'owner', ?, ?, ?, ?, ?)",
+      ).bind(admin_id, org_id, email, display_name, salt, hash, visitor_id, now, now),
       env.DB.prepare(
         "INSERT INTO admin_sessions (token_hash, admin_id, org_id, role, expires_at, created_at, last_seen_at) VALUES (?, ?, ?, 'owner', ?, ?, ?)",
       ).bind(session_hash, admin_id, org_id, expires_at, now, now),

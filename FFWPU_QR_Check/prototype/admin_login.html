@@ -80,11 +80,12 @@
 
 			<details class="admin_card login_invite">
 				<summary>일회용 코드로 처음 들어오기</summary>
-				<p class="admin_hint">새로 등록된 관리자나 인수인계를 받은 분은 교회장님께 받은 일회용 코드로 처음 한 번 들어와, 쓰실 로그인 방법을 등록합니다. 코드는 3일 동안 한 번만 쓸 수 있습니다.</p>
+				<p class="admin_hint">관리자로 지정된 분은 교회장님께 받은 일회용 코드로 처음 한 번 들어와, 쓰실 로그인 방법을 등록합니다. 코드는 3일 동안 한 번만 쓸 수 있습니다. 식구 앱에 소셜 로그인을 연결해 두신 분은 코드 없이 위의 소셜 로그인으로 들어오세요.</p>
 				<form id="invite_form" novalidate>
 					<div class="field">
 						<label for="invite_email">이메일</label>
-						<input type="email" id="invite_email" autocomplete="username" required inputmode="email" spellcheck="false" autocapitalize="off">
+						<input type="email" id="invite_email" autocomplete="username" required inputmode="email" spellcheck="false" autocapitalize="off" aria-describedby="invite_email_hint">
+						<p class="admin_hint" id="invite_email_hint">처음이면 앞으로 로그인에 쓸 본인 이메일을 적어 주세요.</p>
 					</div>
 					<div class="field">
 						<label for="invite_code">일회용 코드 (10자리)</label>

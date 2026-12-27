@@ -75,6 +75,10 @@
 				<p class="admin_hint" id="password_state"></p>
 				<form id="password_form" novalidate>
 					<input type="text" id="password_username" autocomplete="username" aria-label="이메일" hidden>
+					<div class="field" id="password_email_field" hidden>
+						<label for="password_email">로그인에 쓸 이메일</label>
+						<input type="email" id="password_email" autocomplete="username" maxlength="254" inputmode="email" spellcheck="false" autocapitalize="off">
+					</div>
 					<div class="field" id="current_password_field">
 						<label for="current_password">지금 비밀번호</label>
 						<input type="password" id="current_password" autocomplete="current-password">

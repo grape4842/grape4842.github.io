@@ -45,7 +45,7 @@
 	function render() {
 		var summary = document.getElementById("my_account_summary");
 		summary.innerHTML = "";
-		[["이름", info.admin.display_name], ["이메일", info.admin.email || "(시연)"], ["역할", admin_role_label(info.admin.role)]].forEach(function (pair) {
+		[["이름", info.admin.display_name], ["이메일", info.admin.email || "없음"], ["역할", admin_role_label(info.admin.role)]].forEach(function (pair) {
 			summary.appendChild(el("dt", "", pair[0]));
 			summary.appendChild(el("dd", "", pair[1]));
 		});
@@ -68,6 +68,7 @@
 		var password_on = info.methods.indexOf("password") !== -1;
 		document.getElementById("password_section").hidden = !password_on;
 		if (password_on) {
+			document.getElementById("password_email_field").hidden = Boolean(info.admin.email);
 			var need_current = info.has_password && !info.must_change_password;
 			document.getElementById("current_password_field").hidden = !need_current;
 			document.getElementById("password_state").textContent = info.must_change_password
@@ -196,6 +197,8 @@
 		var current = document.getElementById("current_password");
 		var next = document.getElementById("new_password");
 		var again = document.getElementById("new_password_again");
+		var email = document.getElementById("password_email");
+		if (!info.admin.email && !email.value.trim()) { set_status("로그인에 쓸 이메일을 입력해 주세요.", "error"); email.focus(); return; }
 		if (next.value.length < 10) { set_status("새 비밀번호는 10자 이상으로 정해 주세요.", "error"); next.focus(); return; }
 		if (next.value !== again.value) { set_status("새 비밀번호 두 칸이 서로 다릅니다.", "error"); again.focus(); return; }
 		var done = function () {
@@ -205,7 +208,7 @@
 			else reload();
 		};
 		if (is_demo) { done(); return; }
-		admin_api("/api/admin/me/password", { method: "POST", body: { current_password: current.value, new_password: next.value } })
+		admin_api("/api/admin/me/password", { method: "POST", body: { email: email.value.trim(), current_password: current.value, new_password: next.value } })
 			.then(done, function (error) { set_status(error.message, "error"); });
 	});
 

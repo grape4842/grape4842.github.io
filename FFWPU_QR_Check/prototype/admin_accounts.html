@@ -42,7 +42,7 @@
 				<a class="settings_back" href="admin.html"><svg class="ios_symbol" viewBox="0 0 56 56" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M35.8 47.72C36.2 48.12 36.72 48.36 37.33 48.36C38.55 48.36 39.46 47.44 39.46 46.22C39.46 45.64 39.23 45.1 38.85 44.7L21.79 28.01L38.85 11.32C39.23 10.93 39.46 10.36 39.46 9.8C39.46 8.58 38.55 7.64 37.33 7.64C36.72 7.64 36.2 7.88 35.8 8.28L17.24 26.44C16.8 26.82 16.54 27.4 16.54 28.01C16.54 28.6 16.8 29.14 17.24 29.58L35.8 47.72Z"/></svg><span>출석 관리</span></a>
 			</p>
 			<h1>관리자 계정</h1>
-			<p class="lead">교회장님(소유자)만 볼 수 있습니다. 간사님이 바뀌면 여기서 새 계정을 만들고, 그만두시는 분의 계정은 멈춥니다.</p>
+			<p class="lead">교회장님(소유자)만 볼 수 있습니다. 간사님이 바뀌면 새로 오신 분을 식구 명단에서 관리자로 지정하고, 그만두시는 분은 해제합니다.</p>
 			<p class="status_line" role="status" id="accounts_status" data-status></p>
 
 			<section class="admin_card" aria-labelledby="methods_title">
@@ -64,24 +64,25 @@
 			</section>
 
 			<section class="admin_card" aria-labelledby="add_account_title">
-				<h2 id="add_account_title">계정 추가</h2>
+				<h2 id="add_account_title">관리자로 지정</h2>
+				<p class="admin_hint">승인된 식구 중에서 고릅니다. 명단에 없는 분은 먼저 식구로 등록해 주세요.</p>
 				<form id="add_account_form" novalidate>
 					<div class="field">
-						<label for="account_name">이름·직분</label>
-						<input type="text" id="account_name" maxlength="60" autocomplete="off" required placeholder="예: 김간사">
+						<label for="member_search">지정할 분 이름</label>
+						<input type="search" id="member_search" autocomplete="off" placeholder="예: 김민준">
 					</div>
-					<div class="field">
-						<label for="account_email">이메일</label>
-						<input type="email" id="account_email" maxlength="254" autocomplete="off" required inputmode="email" spellcheck="false" autocapitalize="off" aria-describedby="account_email_hint">
-						<p class="admin_hint" id="account_email_hint">Google로 로그인하실 분은 그 Google 계정의 이메일을 적어 주세요.</p>
-					</div>
+					<fieldset id="member_results" hidden>
+						<legend>지정할 분을 고르세요</legend>
+						<div class="choice_list" id="member_options"></div>
+					</fieldset>
+					<p class="admin_hint" role="status" id="member_count"></p>
 					<fieldset>
 						<legend>역할</legend>
 						<label class="choice_item"><input type="radio" name="account_role" value="manager" checked> <span class="choice_text">매니저 (간사님) <span class="admin_hint">명단 보기·수정, 엑셀 받기, 휴지통 복구, QR 재발급</span></span></label>
 						<label class="choice_item"><input type="radio" name="account_role" value="scanner"> <span class="choice_text">스캐너 (현장 봉사자) <span class="admin_hint">QR 스캔과 현장 도구만. 명단은 볼 수 없습니다.</span></span></label>
 						<label class="choice_item"><input type="radio" name="account_role" value="owner"> <span class="choice_text">소유자 (교회장님) <span class="admin_hint">전부, 그리고 계정·로그인 방식 관리</span></span></label>
 					</fieldset>
-					<div class="button_row flat_button_row"><button type="submit" class="primary_button">계정 만들기</button></div>
+					<div class="button_row flat_button_row"><button type="submit" class="primary_button">관리자로 지정</button></div>
 				</form>
 			</section>
 
@@ -91,15 +92,15 @@
 				<p class="invite_code" id="invite_code_text"></p>
 				<p class="admin_hint" id="invite_expires"></p>
 				<div class="button_row flat_button_row"><button type="button" class="secondary_button" id="invite_copy_button">코드 복사</button></div>
-				<p class="admin_hint">이 코드는 다시 볼 수 없습니다. 받는 분께 직접 전해 주세요. 받는 분은 관리자 로그인 화면의 「일회용 코드로 처음 들어오기」에서 이메일과 코드를 넣고, 쓰실 로그인 방법을 등록합니다.</p>
+				<p class="admin_hint">이 코드는 다시 볼 수 없습니다. 받는 분께 직접 전해 주세요. 받는 분은 관리자 로그인 화면의 「일회용 코드로 처음 들어오기」에서 본인 이메일과 코드를 넣고, 쓰실 로그인 방법을 등록합니다.</p>
 			</section>
 
 			<details class="admin_card">
 				<summary>인수인계 순서</summary>
 				<ol class="handover_steps">
-					<li>새로 오신 분의 계정을 「계정 추가」로 만들고 일회용 코드를 전해 드립니다.</li>
-					<li>새로 오신 분이 코드로 들어와 비밀번호·패스키·소셜 로그인 중 하나 이상을 등록합니다.</li>
-					<li>그만두시는 분의 계정은 「멈추기」를 누릅니다. 기록(감사 로그)은 남고 로그인만 막힙니다.</li>
+					<li>새로 오신 분이 식구로 등록되어 있는지 확인하고 「관리자로 지정」합니다.</li>
+					<li>식구 앱에 소셜 로그인을 연결한 분은 그 계정으로 바로 로그인합니다. 연결하지 않은 분께는 일회용 코드가 나오니 전해 드리고, 그분이 코드로 들어와 로그인 방법을 등록합니다.</li>
+					<li>그만두시는 분은 「관리자 해제」를 누릅니다. 바로 로그아웃되고 관리자 권한만 없어집니다. 식구 정보와 출석 기록, 감사 로그는 남습니다.</li>
 					<li>교회 공용 Google 계정을 쓰는 교회라면, 계정 비밀번호만 바꿔 넘기면 되고 이 화면에서 할 일은 없습니다.</li>
 					<li>휴대폰을 잃어버렸거나 비밀번호를 잊으셨으면 그 분 계정의 「로그인 초기화」를 누르고 새 코드를 드립니다.</li>
 				</ol>
