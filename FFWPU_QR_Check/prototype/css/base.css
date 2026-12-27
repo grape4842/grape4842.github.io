@@ -250,7 +250,7 @@ html body main :is(input[type="search"], input[type="text"], input[type="email"]
 	font-weight: 500;
 }
 html body label > span {
-	font-size: max(1rem, 1em);
+	font-size: max(var(--text_callout), 1em);
 }
 
 html body :is(#confirm_dialog, #account_confirm_dialog, #language_confirm, .idle_dialog) {
