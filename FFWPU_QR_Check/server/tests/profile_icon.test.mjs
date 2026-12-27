@@ -88,6 +88,17 @@ const saved = await pick("v1", "star", "blue");
 check("그림과 색 저장", saved.ok === true, saved);
 const me = await pass("v1", "GET", "/api/pass/me");
 check("내 정보에 바로 반영", me.visitor.avatar_icon === "star" && me.visitor.avatar_color === "blue", me.visitor);
+
+// 관리자가 정한 테마 색도 배경색으로 고를 수 있습니다.
+db.prepare("UPDATE organizations SET theme_hex = '#123456', theme_palette_json = ? WHERE id = ?").run(JSON.stringify([{ id: "a", name: "성탄 빨강", hex: "#8B1A1A" }]), org_id);
+const offered = await pass("v1", "GET", "/api/pass/me/avatar");
+check("추가한 색과 지금 테마 색을 알려 줌", JSON.stringify(offered.theme_colors) === JSON.stringify([{ hex: "#8B1A1A", name: "성탄 빨강" }, { hex: "#123456", name: "" }]), offered.theme_colors);
+check("추가한 색·기본 테마 색 저장", (await pick("v1", "star", "#006CBA")).ok && (await pick("v1", "star", "#8B1A1A")).ok);
+check("목록에 없는 색은 거절", (await pick("v1", "star", "#ABCDEF")).code === "INVALID_AVATAR_COLOR");
+db.prepare("UPDATE organizations SET theme_palette_json = '[]' WHERE id = ?").run(org_id);
+check("목록에서 빠져도 쓰던 색은 유지", (await pick("v1", "heart", "#8B1A1A")).ok === true);
+check("다른 분은 빠진 색을 못 고름", (await pick("v2", "", "#8B1A1A")).code === "INVALID_AVATAR_COLOR");
+await pick("v1", "star", "blue");
 check("없는 색·그림은 거절", (await pick("v1", "star", "pink")).code === "INVALID_AVATAR_COLOR" && (await pick("v1", "nothing", "blue")).code === "ICON_UNAVAILABLE");
 
 const added = await call("manager", "POST", base, { name: "교회 꽃", image: png });

@@ -5,6 +5,8 @@ import { ApiError, type Env } from "./types";
 
 /** 배경색 이름. 실제 색은 화면의 css/components/profile_icon.css 에 있습니다. */
 export const AVATAR_COLORS = ["red", "brown", "green", "teal", "blue", "indigo", "plum", "gray"];
+/** 화면(js/common.js theme_default_hex, theme_color_presets)과 같은 기본 테마 색 */
+export const BASIC_THEME_COLORS = ["#B03A9D", "#036457", "#006CBA", "#D31945", "#006A79"];
 export const BASIC_ICONS: ReadonlyArray<readonly [string, string]> = [
   ["star", "별"], ["heart", "하트"], ["sun", "해"], ["moon", "달"], ["cloud", "구름"], ["tree", "나무"],
   ["drop", "물방울"], ["music", "음악"], ["book", "책"], ["umbrella", "우산"], ["airplane", "비행기"], ["paw", "발바닥"],
@@ -47,11 +49,29 @@ export async function choosable_icons(db: D1Database, org_id: string, current: s
   return rows.results.map(icon_for_screen);
 }
 
+/** 배경색으로 고를 수 있는 교회 테마 색: 지금 쓰는 색(이름 없음)과 관리자가 추가한 색. 기본 테마 색은 화면이 이미 알고 있습니다. */
+export async function choosable_theme_colors(db: D1Database, org_id: string): Promise<Array<{ hex: string; name: string }>> {
+  const org = await db.prepare("SELECT theme_hex, theme_palette_json FROM organizations WHERE id = ?").bind(org_id).first<{ theme_hex: string; theme_palette_json: string | null }>();
+  let palette: Array<{ hex: string; name: string }> = [];
+  try { palette = JSON.parse(org?.theme_palette_json || "[]"); } catch { /* 깨진 목록은 비운 것으로 봅니다. */ }
+  const colors = new Map<string, string>();
+  for (const item of [...palette, { hex: org?.theme_hex ?? "", name: "" }]) {
+    const hex = String(item?.hex ?? "").toUpperCase();
+    if (/^#[0-9A-F]{6}$/.test(hex) && !BASIC_THEME_COLORS.includes(hex) && !colors.has(hex)) colors.set(hex, String(item.name ?? ""));
+  }
+  return [...colors].map(([hex, name]) => ({ hex, name }));
+}
+
 /** 식구님이 고른 값을 저장합니다. 빈 값은 이름 첫 글자 또는 기본 색으로 되돌립니다. */
 export async function save_avatar(db: D1Database, org_id: string, visitor_id: string, icon_value: unknown, color_value: unknown) {
   const icon = clean_text(icon_value, 80) || null;
   const color = clean_text(color_value, 20) || null;
-  if (color && !AVATAR_COLORS.includes(color)) throw new ApiError(400, "INVALID_AVATAR_COLOR", "고를 수 없는 배경색입니다.");
+  if (color && !AVATAR_COLORS.includes(color) && !BASIC_THEME_COLORS.includes(color)) {
+    // 관리자가 목록에서 뺀 색이라도 본인이 이미 쓰고 있으면 그대로 둘 수 있습니다.
+    const allowed = (await choosable_theme_colors(db, org_id)).some((item) => item.hex === color)
+      || (await db.prepare("SELECT avatar_color FROM visitors WHERE id = ? AND org_id = ?").bind(visitor_id, org_id).first<{ avatar_color: string | null }>())?.avatar_color === color;
+    if (!allowed) throw new ApiError(400, "INVALID_AVATAR_COLOR", "고를 수 없는 배경색입니다.");
+  }
   // 고르는 사이에 관리자가 끄거나 지운 그림이 들어가지 않게 저장하는 문장에서 함께 확인합니다.
   const result = await db.prepare(
     `UPDATE visitors SET avatar_icon = ?1, avatar_color = ?2, updated_at = ?3 WHERE id = ?4 AND org_id = ?5

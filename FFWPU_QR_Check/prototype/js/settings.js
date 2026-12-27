@@ -58,7 +58,7 @@
 		if (shown === theme_default_hex) return t("theme_name_default");
 		if (shown === church_hex) return t("theme_color_church");
 		var found = theme_palette_list().filter(function (item) { return item.hex === shown; })[0];
-		return found ? theme_palette_label(found) : shown;
+		return found ? theme_palette_label(found) : color_name(shown);
 	}
 	function render_current_values() {
 		document.querySelectorAll("[data-settings-value]").forEach(function (node) {
@@ -318,6 +318,7 @@
 			if (!matched && own) options_node.querySelectorAll('input[name="theme_color"]').forEach(function (radio) { radio.checked = false; });
 			var shown = own || church_theme_hex();
 			picker.value = shown.toLowerCase();
+			document.getElementById("theme_color_name").textContent = color_name(shown);
 			if (document.activeElement !== code_input) code_input.value = shown;
 		}
 		function choose(hex) {
@@ -328,6 +329,7 @@
 		options_node.addEventListener("change", function (event) {
 			if (event.target && event.target.name === "theme_color") choose(event.target.value);
 		});
+		picker.addEventListener("input", function () { document.getElementById("theme_color_name").textContent = color_name(picker.value); });
 		picker.addEventListener("change", function () { choose(picker.value.toUpperCase()); });
 		code_input.addEventListener("change", function () {
 			var value = code_input.value.trim();

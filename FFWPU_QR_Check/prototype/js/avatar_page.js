@@ -18,6 +18,7 @@ Object.keys(avatar_page_i18n).forEach(function (language) {
 	if (!is_live && member_uses_server()) { document.getElementById("avatar_login").hidden = false; return; }
 	var icons = Object.keys(profile_icon_paths).map(function (id) { return { id: id, image: null }; });
 	var chosen = { icon: "", color: "" };
+	var server_colors = [];
 
 	function my_visitor() {
 		var my_id = "";
@@ -31,6 +32,19 @@ Object.keys(avatar_page_i18n).forEach(function (language) {
 	}
 	/* 그림 이름: 기본 그림은 6개 언어, 관리자가 추가한 그림은 적어 둔 이름 그대로 */
 	function icon_label(item) { return profile_icon_paths[item.id] ? t("pi_i_" + item.id) : item.name; }
+
+	/* 테마 색: 기본 테마 색 + 관리자가 추가한 색 + 교회가 지금 쓰는 색. 이미 고른 색은 목록에서 빠졌어도 보여 줍니다. */
+	function theme_choices() {
+		var list = [{ hex: theme_default_hex, label: t("theme_name_default") }];
+		function add(hex, label) {
+			if (theme_valid_hex(hex) && !list.some(function (item) { return item.hex === hex.toUpperCase(); })) list.push({ hex: hex.toUpperCase(), label: label });
+		}
+		(is_live ? default_theme_palette().concat(server_colors) : theme_palette_list().concat({ hex: church_theme_hex(), name: "" })).forEach(function (item) {
+			add(item.hex, item.name || (item.name_key ? t(item.name_key) : t("theme_color_church") + " · " + color_name(item.hex)));
+		});
+		add(chosen.color, color_name(chosen.color));
+		return list;
+	}
 
 	function add_choice(box, group, value, label, shown) {
 		var node = document.createElement("label");
@@ -56,6 +70,7 @@ Object.keys(avatar_page_i18n).forEach(function (language) {
 		icons.forEach(function (item) { add_choice(icon_box, "icon", item.id, icon_label(item), person(item.id, chosen.color)); });
 		add_choice(color_box, "color", "", t("pi_basic_color"), { name: "", color: "" });
 		profile_colors.forEach(function (color) { add_choice(color_box, "color", color, t("pi_c_" + color), { name: "", color: color }); });
+		theme_choices().forEach(function (item) { add_choice(color_box, "color", item.hex, item.label, { name: "", color: item.hex }); });
 		show_chosen();
 	}
 	/* 고를 때는 단추를 그대로 두고 동그라미만 다시 칠합니다(초점과 화살표 키 이동 유지). */
@@ -84,6 +99,7 @@ Object.keys(avatar_page_i18n).forEach(function (language) {
 		}
 		member_api("/api/pass/me/avatar").then(function (result) {
 			icons = result.icons;
+			server_colors = result.theme_colors || [];
 			chosen = { icon: result.icon || "", color: result.color || "" };
 			open_form();
 		}, function (error) { set_status(error.message, "error"); });

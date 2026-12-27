@@ -2014,6 +2014,7 @@
 		});
 		if (/^#[0-9A-Fa-f]{6}$/.test(branding_draft.theme_hex)) {
 			document.getElementById("theme_color_input").value = branding_draft.theme_hex;
+			document.getElementById("theme_color_input_name").textContent = color_name(branding_draft.theme_hex);
 			document.getElementById("theme_hex_input").value = branding_draft.theme_hex.toUpperCase();
 		}
 	}

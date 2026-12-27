@@ -228,6 +228,24 @@ var i18n = {
 		"theme_color_title": "테마 색",
 		"theme_color_lead": "이 기기에서만 앱의 강조 색을 바꿉니다. 처음에는 천심원 퍼플이고, 교회가 다른 색을 정하면 그 색을 씁니다.",
 		"theme_color_church": "교회 지정 색",
+		"color_red": "빨강",
+		"color_orange": "주황",
+		"color_yellow": "노랑",
+		"color_lime": "연두",
+		"color_green": "초록",
+		"color_teal": "청록",
+		"color_sky": "하늘색",
+		"color_blue": "파랑",
+		"color_indigo": "남색",
+		"color_purple": "보라",
+		"color_magenta": "자주",
+		"color_pink": "분홍",
+		"color_brown": "갈색",
+		"color_gray": "회색",
+		"color_white": "흰색",
+		"color_black": "검정",
+		"color_dark": "진한 {color}",
+		"color_light": "연한 {color}",
 		"theme_color_custom": "직접 고르기",
 		"theme_color_code": "색 코드",
 		"theme_color_saved": "테마 색을 바꿨습니다.",
@@ -523,6 +541,24 @@ var i18n = {
 		"theme_color_title": "Theme color",
 		"theme_color_lead": "Changes the accent color on this device only. It starts as Cheonshimwon Purple; if the church sets another color, that color is used.",
 		"theme_color_church": "Church color",
+		"color_red": "Red",
+		"color_orange": "Orange",
+		"color_yellow": "Yellow",
+		"color_lime": "Lime",
+		"color_green": "Green",
+		"color_teal": "Teal",
+		"color_sky": "Sky blue",
+		"color_blue": "Blue",
+		"color_indigo": "Indigo",
+		"color_purple": "Purple",
+		"color_magenta": "Magenta",
+		"color_pink": "Pink",
+		"color_brown": "Brown",
+		"color_gray": "Gray",
+		"color_white": "White",
+		"color_black": "Black",
+		"color_dark": "Dark {color}",
+		"color_light": "Light {color}",
 		"theme_color_custom": "Pick a color",
 		"theme_color_code": "Color code",
 		"theme_color_saved": "Theme color changed.",
@@ -818,6 +854,24 @@ var i18n = {
 		"theme_color_title": "テーマカラー",
 		"theme_color_lead": "この端末だけでアプリの強調色を変更します。選ばない場合は教会の色を使います。",
 		"theme_color_church": "教会の指定色",
+		"color_red": "赤",
+		"color_orange": "オレンジ",
+		"color_yellow": "黄",
+		"color_lime": "黄緑",
+		"color_green": "緑",
+		"color_teal": "青緑",
+		"color_sky": "水色",
+		"color_blue": "青",
+		"color_indigo": "藍",
+		"color_purple": "紫",
+		"color_magenta": "赤紫",
+		"color_pink": "ピンク",
+		"color_brown": "茶",
+		"color_gray": "グレー",
+		"color_white": "白",
+		"color_black": "黒",
+		"color_dark": "濃い{color}",
+		"color_light": "薄い{color}",
 		"theme_color_custom": "自分で選ぶ",
 		"theme_color_code": "カラーコード",
 		"theme_color_saved": "テーマカラーを変更しました。",
@@ -1113,6 +1167,24 @@ var i18n = {
 		"theme_color_title": "主題色",
 		"theme_color_lead": "只在這台裝置變更 App 的強調色。未選擇時使用教會的顏色。",
 		"theme_color_church": "教會指定色",
+		"color_red": "紅色",
+		"color_orange": "橙色",
+		"color_yellow": "黃色",
+		"color_lime": "黃綠色",
+		"color_green": "綠色",
+		"color_teal": "藍綠色",
+		"color_sky": "天藍色",
+		"color_blue": "藍色",
+		"color_indigo": "靛藍色",
+		"color_purple": "紫色",
+		"color_magenta": "紫紅色",
+		"color_pink": "粉紅色",
+		"color_brown": "棕色",
+		"color_gray": "灰色",
+		"color_white": "白色",
+		"color_black": "黑色",
+		"color_dark": "深{color}",
+		"color_light": "淺{color}",
 		"theme_color_custom": "自行選擇",
 		"theme_color_code": "色碼",
 		"theme_color_saved": "已變更主題色。",
@@ -1408,6 +1480,24 @@ var i18n = {
 		"theme_color_title": "主题色",
 		"theme_color_lead": "只在这台设备更改应用的强调色。未选择时使用教会的颜色。",
 		"theme_color_church": "教会指定色",
+		"color_red": "红色",
+		"color_orange": "橙色",
+		"color_yellow": "黄色",
+		"color_lime": "黄绿色",
+		"color_green": "绿色",
+		"color_teal": "蓝绿色",
+		"color_sky": "天蓝色",
+		"color_blue": "蓝色",
+		"color_indigo": "靛蓝色",
+		"color_purple": "紫色",
+		"color_magenta": "紫红色",
+		"color_pink": "粉红色",
+		"color_brown": "棕色",
+		"color_gray": "灰色",
+		"color_white": "白色",
+		"color_black": "黑色",
+		"color_dark": "深{color}",
+		"color_light": "浅{color}",
 		"theme_color_custom": "自行选择",
 		"theme_color_code": "色码",
 		"theme_color_saved": "已更改主题色。",
@@ -1703,6 +1793,24 @@ var i18n = {
 		"theme_color_title": "Theme color",
 		"theme_color_lead": "Changes the accent color on this device only. It starts as Cheonshimwon Purple; if the church sets another color, that color is used.",
 		"theme_color_church": "Church color",
+		"color_red": "Pula",
+		"color_orange": "Kahel",
+		"color_yellow": "Dilaw",
+		"color_lime": "Dilaw-berde",
+		"color_green": "Berde",
+		"color_teal": "Teal",
+		"color_sky": "Asul-langit",
+		"color_blue": "Asul",
+		"color_indigo": "Indigo",
+		"color_purple": "Lila",
+		"color_magenta": "Magenta",
+		"color_pink": "Rosas",
+		"color_brown": "Kayumanggi",
+		"color_gray": "Abo",
+		"color_white": "Puti",
+		"color_black": "Itim",
+		"color_dark": "Madilim na {color}",
+		"color_light": "Mapusyaw na {color}",
 		"theme_color_custom": "Pick a color",
 		"theme_color_code": "Color code",
 		"theme_color_saved": "Theme color changed.",
@@ -3243,6 +3351,35 @@ function save_theme_palette(list) {
 function theme_palette_label(item) {
 	if (item.name) return item.name;
 	return item.name_key && typeof t === "function" ? t(item.name_key) : item.hex;
+}
+/* 직접 고른 색의 이름. 목록에 있는 색이면 그 이름, 아니면 색상·밝기로 정한 이름(예: 진한 파랑)입니다. */
+function color_name(hex) {
+	if (!theme_valid_hex(hex)) return "";
+	hex = hex.toUpperCase();
+	if (hex === theme_default_hex) return t("theme_name_default");
+	var known = theme_palette_list().filter(function (item) { return item.hex.toUpperCase() === hex; })[0];
+	if (known) return theme_palette_label(known);
+	var rgb = theme_hex_to_rgb(hex).map(function (value) { return value / 255; });
+	var high = Math.max.apply(null, rgb);
+	var low = Math.min.apply(null, rgb);
+	var range = high - low;
+	var light = (high + low) / 2;
+	if (light < 0.08) return t("color_black");
+	if (light > 0.96) return t("color_white");
+	var shade = light < 0.3 ? "color_dark" : light > 0.72 ? "color_light" : "";
+	var key = "gray";
+	if (range >= 0.08) {
+		var hue = high === rgb[0] ? (rgb[1] - rgb[2]) / range : high === rgb[1] ? (rgb[2] - rgb[0]) / range + 2 : (rgb[0] - rgb[1]) / range + 4;
+		hue = (hue * 60 + 360) % 360;
+		/* [이 각도보다 작으면, 이름] */
+		key = [[14, "red"], [42, "orange"], [66, "yellow"], [92, "lime"], [160, "green"], [190, "teal"], [205, "sky"], [232, "blue"], [255, "indigo"], [290, "purple"], [325, "magenta"], [345, "pink"], [361, "red"]]
+			.filter(function (step) { return hue < step[0]; })[0][1];
+		if (key === "orange" && light < 0.42) key = "brown";
+		if (key === "sky" && light < 0.45) key = "blue";
+		if (key === "red" && light > 0.72) { key = "pink"; shade = light > 0.85 ? shade : ""; }
+	}
+	var name = t("color_" + key);
+	return shade ? t(shade, { color: name }) : name;
 }
 (function apply_saved_theme_color() {
 	apply_theme_color(saved_theme_hex());
