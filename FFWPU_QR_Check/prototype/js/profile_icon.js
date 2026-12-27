@@ -29,10 +29,27 @@ function avatar_person(visitor, images) {
 	};
 }
 
+/* 테마 색(#RRGGBB) 위의 글자·그림 색. 프로필 그림은 장식이라 대비 3:1을 기준으로 합니다.
+   흰색이 3:1이 되면 흰색, 안 되는 밝은 색이면 검은색입니다. 배경은 고른 색 그대로 둡니다.
+   이 파일은 common.js보다 먼저 쓰일 수 있어 계산을 여기에 둡니다. */
+function avatar_ink(hex) {
+	var parts = [1, 3, 5].map(function (at) {
+		var value = parseInt(hex.slice(at, at + 2), 16) / 255;
+		return value <= 0.04045 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
+	});
+	return 1.05 / (parts[0] * 0.2126 + parts[1] * 0.7152 + parts[2] * 0.0722 + 0.05) >= 3 ? "#FFFFFF" : "#000000";
+}
+
 /* 동그라미 채우기. 이름은 늘 옆에 글자로 있으므로 그림은 읽어 주지 않습니다(aria-hidden은 부르는 쪽 요소에 둡니다). */
 function fill_avatar(node, person) {
 	node.textContent = "";
-	if (profile_colors.indexOf(person.color) >= 0) node.setAttribute("data-avatar_color", person.color);
+	var is_theme = /^#[0-9A-Fa-f]{6}$/.test(person.color || "");
+	if (is_theme) {
+		node.style.setProperty("--avatar_fill", person.color);
+		node.style.setProperty("--avatar_ink", avatar_ink(person.color));
+	}
+	if (is_theme) node.setAttribute("data-avatar_color", "theme");
+	else if (profile_colors.indexOf(person.color) >= 0) node.setAttribute("data-avatar_color", person.color);
 	else node.removeAttribute("data-avatar_color");
 	if (/^data:image\/(png|jpeg|webp);base64,/.test(person.image || "")) {
 		var image = document.createElement("img");

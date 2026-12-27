@@ -51,6 +51,8 @@ html body [data-avatar_color="blue"] { background: #1B4F9C; }
 html body [data-avatar_color="indigo"] { background: #43379E; }
 html body [data-avatar_color="plum"] { background: #7A2466; }
 html body [data-avatar_color="gray"] { background: #4A4A52; }
+/* 교회 테마 색: 고른 색 그대로이고, 글자색은 js/profile_icon.js avatar_ink 가 대비 3:1 이상으로 정합니다(장식). */
+html body [data-avatar_color="theme"] { background: var(--avatar_fill); color: var(--avatar_ink); }
 
 /* 고르는 화면: 동그라미 자체가 선택 단추이고, 고른 것은 둘레 고리로 알립니다. */
 .avatar_preview {
