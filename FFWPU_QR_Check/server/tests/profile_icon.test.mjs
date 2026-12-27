@@ -1,0 +1,133 @@
+// 프로필 아이콘 테스트. 실행: npm test (server 폴더)
+import { DatabaseSync } from "node:sqlite";
+import { readdirSync, readFileSync } from "node:fs";
+import { create_admin_session } from "../.test-build/db.mjs";
+import { handle_admin } from "../.test-build/admin.mjs";
+import { handle_pass } from "../.test-build/pass.mjs";
+import { handle_scanner } from "../.test-build/scanner.mjs";
+import { handle_public_auth } from "../.test-build/public_auth.mjs";
+
+const db = new DatabaseSync(":memory:");
+const folder = new URL("../migrations/", import.meta.url);
+for (const file of readdirSync(folder).sort()) db.exec(readFileSync(new URL(file, folder), "utf8"));
+const statement = (sql, args = []) => ({
+  run_now: () => db.prepare(sql).run(...args),
+  // Node 22의 node:sqlite는 번호 자리(?1)를 채우지 못합니다. D1처럼 번호에 맞는 값으로 풀어 줍니다.
+  bind: (...values) => {
+    if (!/\?\d/.test(sql)) return statement(sql, values);
+    const ordered = [];
+    return statement(sql.replace(/\?(\d+)/g, (_, number) => { ordered.push(values[number - 1]); return "?"; }), ordered);
+  },
+  first: async () => db.prepare(sql).get(...args) ?? null,
+  all: async () => ({ results: db.prepare(sql).all(...args) }),
+  run: async () => ({ meta: { changes: Number(db.prepare(sql).run(...args).changes) } }),
+});
+// D1의 batch는 트랜잭션이라 중간에 다른 요청이 끼어들지 않습니다. 여기서도 한 번에 실행합니다.
+const DB = { prepare: (sql) => statement(sql), batch: async (list) => list.map((item) => ({ meta: { changes: Number(item.run_now().changes) } })) };
+const env = { DB, RATE_LIMIT_PEPPER: "test_only", AUDIT_CHAIN_KEY: "test_only" };
+const time = new Date().toISOString();
+const fill = (table, values) => {
+  const names = Object.keys(values);
+  db.prepare(`INSERT INTO ${table} (${names.join(",")}) VALUES (${names.map(() => "?").join(",")})`).run(...Object.values(values));
+};
+const org_values = { id: "org" };
+for (const column of db.prepare("PRAGMA table_info(organizations)").all()) {
+  if (column.notnull && column.dflt_value === null && column.name !== "id") org_values[column.name] = /INT/.test(column.type) ? 1 : /_at$/.test(column.name) ? time : "시험";
+}
+if (!db.prepare("SELECT id FROM organizations").get()) fill("organizations", org_values);
+const org_id = db.prepare("SELECT id FROM organizations").get().id;
+const get = (sql, ...args) => db.prepare(sql).get(...args);
+let fails = 0;
+function check(name, ok, detail = "") {
+  console.log(ok ? "PASS" : "FAIL", name, ok ? "" : JSON.stringify(detail));
+  if (!ok) fails++;
+}
+const tokens = {};
+for (const role of ["owner", "manager", "scanner"]) {
+  fill("admin_users", { id: role, org_id, email: `${role}@example.com`, display_name: role, role, password_salt: "", password_hash: "", created_at: time, updated_at: time });
+  tokens[role] = (await create_admin_session(DB, { id: role, org_id, role })).token;
+}
+const hash = async (text) => Buffer.from(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text))).toString("hex");
+const add_visitor = async (id, name, extra = {}) => {
+  fill("visitors", { id, org_id, qr_token: `qr_${id}`, qr_token_issued_at: time, profile_data_json: JSON.stringify({ f_name: name }), approval_status: "approved", created_at: time, updated_at: time, ...extra });
+  tokens[id] = await hash(id); // 실제 비밀값처럼 64자리 16진수
+  fill("visitor_devices", { id: `d_${id}`, visitor_id: id, org_id, device_id: id, device_token_hash: await hash(tokens[id]), platform: "web", bound_at: time });
+};
+async function call(who, method, path, body, handler = handle_admin) {
+  const request = new Request(`https://api.test${path}`, { method, headers: { "Content-Type": "application/json", Authorization: `Bearer ${tokens[who]}` }, ...(body ? { body: JSON.stringify(body) } : {}) });
+  try {
+    const response = await handler(request, env, path);
+    return { status: response.status, ...(await response.json()) };
+  } catch (error) { return { status: error.status ?? 500, code: error.code, message: error.message }; }
+}
+const pass = (who, method, path, body) => call(who, method, path, body, handle_pass);
+const pick = (who, icon, color) => pass(who, "PUT", "/api/pass/me/avatar", { icon, color });
+const base = "/api/admin/profile-icons";
+const png = "data:image/png;base64,iVBORw0KGgo=";
+
+// 이미 쓰고 있는 서버처럼 교회가 있는 상태에서 마이그레이션을 돌리면 기본 그림이 들어가는지 따로 봅니다.
+const old = new DatabaseSync(":memory:");
+for (const file of readdirSync(folder).sort()) {
+  if (file.startsWith("0015")) old.prepare(`INSERT INTO organizations (${Object.keys(org_values).join(",")}) VALUES (${Object.keys(org_values).map(() => "?").join(",")})`).run(...Object.values(org_values));
+  old.exec(readFileSync(new URL(file, folder), "utf8"));
+}
+const migrated = old.prepare("SELECT id, name, sort_order FROM profile_icons ORDER BY sort_order").all();
+check("쓰던 서버에도 기본 그림 12개", migrated.length === 12, migrated.length);
+
+const { basic_icon_statements } = await import("../.test-build/profile_icons.mjs");
+await DB.batch(basic_icon_statements(DB, org_id, time));
+const fresh = db.prepare("SELECT id, name, sort_order FROM profile_icons ORDER BY sort_order").all();
+check("새 서버와 쓰던 서버의 기본 그림이 같음", JSON.stringify(fresh) === JSON.stringify(migrated));
+
+await add_visitor("v1", "김하나", { family_id: "f" });
+await add_visitor("v2", "김둘", { family_id: "f" });
+check("스캐너 담당은 그림 관리 불가", (await call("scanner", "GET", base)).code === "FORBIDDEN");
+check("식구는 그림 관리 불가", (await call("v1", "GET", base)).code === "UNAUTHORIZED");
+
+const saved = await pick("v1", "star", "blue");
+check("그림과 색 저장", saved.ok === true, saved);
+const me = await pass("v1", "GET", "/api/pass/me");
+check("내 정보에 바로 반영", me.visitor.avatar_icon === "star" && me.visitor.avatar_color === "blue", me.visitor);
+check("없는 색·그림은 거절", (await pick("v1", "star", "pink")).code === "INVALID_AVATAR_COLOR" && (await pick("v1", "nothing", "blue")).code === "ICON_UNAVAILABLE");
+
+const added = await call("manager", "POST", base, { name: "교회 꽃", image: png });
+const flower = added.icons?.at(-1);
+check("매니저가 그림 추가", flower?.name === "교회 꽃" && flower.used === 0, added);
+for (const image of ["data:image/svg+xml;base64,PHN2Zz4=", "https://example.com/a.png", "data:image/png;base64," + "A".repeat(50_000), ""]) {
+  check("받지 않는 그림: " + image.slice(0, 24), (await call("owner", "POST", base, { name: "x", image })).status === 400);
+}
+await pick("v2", flower.id, "");
+const family = await pass("v1", "GET", "/api/pass/me");
+check("가족의 그림도 함께 옴", family.family.find((f) => f.id === "v2").avatar_icon === flower.id && family.avatar_images[flower.id] === png, family.family);
+const scanned = await call("owner", "POST", "/api/scanner/check-in", { qr_token: "qr_v2" }, async (request, e, path) => { e.ATTENDANCE_HUB = { idFromName: () => 1, get: () => ({ notify_check_in: async () => {} }) }; return handle_scanner(request, e, path); });
+check("스캔 결과에 그림이 옴", scanned.visitor?.avatar_icon === flower.id && scanned.avatar_images[flower.id] === png, scanned);
+check("관리자 명단에 그림이 옴", (await call("owner", "GET", "/api/admin/bootstrap")).avatar_images?.[flower.id] === png);
+
+await call("manager", "PATCH", `${base}/${flower.id}`, { is_active: false });
+const ids = async (who) => (await pass(who, "GET", "/api/pass/me/avatar")).icons.map((icon) => icon.id);
+check("끈 그림은 쓰던 분에게만 보임", (await ids("v2")).includes(flower.id) && !(await ids("v1")).includes(flower.id));
+check("끈 그림은 새로 고를 수 없음", (await pick("v1", flower.id, "red")).code === "ICON_UNAVAILABLE");
+check("쓰던 분은 색만 바꿔도 유지", (await pick("v2", flower.id, "red")).ok === true);
+
+const order = (await call("owner", "GET", base)).icons.map((icon) => icon.id);
+const moved = await call("owner", "PUT", `${base}/order`, { ids: [order[1], order[0], ...order.slice(2)] });
+check("순서 바꾸기", moved.icons?.[0].id === order[1] && (await ids("v1"))[0] === order[1], moved);
+check("빠진 목록으로는 순서를 바꾸지 않음", (await call("owner", "PUT", `${base}/order`, { ids: order.slice(1) })).code === "ICONS_CHANGED");
+
+check("쓰는 사람 수", (await call("owner", "GET", base)).icons.find((icon) => icon.id === flower.id).used === 1);
+const removed = await call("owner", "DELETE", `${base}/${flower.id}`);
+const after = get("SELECT avatar_icon, avatar_color FROM visitors WHERE id = 'v2'");
+check("지우면 첫 글자로, 색은 유지", removed.icons.length === 12 && after.avatar_icon === null && after.avatar_color === "red", after);
+
+for (let i = 0; i < 20; i++) await call("owner", "POST", base, { name: `그림${i}`, image: png });
+check("32개까지", (await call("owner", "POST", base, { name: "더", image: png })).code === "TOO_MANY_ICONS");
+
+db.prepare("UPDATE admin_users SET visitor_id = 'v1' WHERE id = 'owner'").run();
+const session = await call("owner", "GET", "/api/auth/me", undefined, handle_public_auth);
+check("관리자 계정 버튼에 식구 앱의 그림", session.avatar?.icon === "star" && session.avatar.color === "blue" && session.avatar.image === null, session);
+check("연결된 식구가 없으면 비움", (await call("manager", "GET", "/api/auth/me", undefined, handle_public_auth)).avatar === null);
+const actions = db.prepare("SELECT DISTINCT action FROM audit_logs WHERE action LIKE 'profile_icon%'").all().map((row) => row.action).sort().join();
+check("관리 작업이 모두 기록됨", actions === "profile_icon.create,profile_icon.delete,profile_icon.order,profile_icon.update", actions);
+
+console.log(fails ? `${fails}개 실패` : "모두 통과");
+process.exit(fails ? 1 : 0);

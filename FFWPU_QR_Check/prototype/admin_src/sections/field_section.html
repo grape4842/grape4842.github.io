@@ -1,0 +1,40 @@
+			<section id="field_section" data-admin-group="design" aria-labelledby="field_title">
+				<h2 id="field_title">등록 항목 빌더</h2>
+				<p class="admin_hint">항목을 추가·삭제하고 필수 여부를 정하면 위 「새로 등록」 양식에 바로 반영됩니다. 이름 항목은 명단의 기준이라 지울 수 없습니다.</p>
+				<ul class="admin_list" id="field_list"></ul>
+				<form id="field_form" class="admin_card">
+					<fieldset>
+						<legend>새 항목 추가</legend>
+						<div class="filter_grid">
+							<div class="field">
+								<label for="new_field_label">항목 이름 (필수)</label>
+								<input id="new_field_label" required autocomplete="off" placeholder="예: 소속 부서">
+							</div>
+							<div class="field">
+								<label for="new_field_type">입력 방식</label>
+								<select id="new_field_type">
+									<option value="text">한 줄 글자</option>
+									<option value="tel">전화번호</option>
+									<option value="date">날짜</option>
+									<option value="select">목록에서 고르기</option>
+									<option value="checkbox">예·아니요 (스위치)</option>
+								</select>
+							</div>
+							<div class="field" id="new_field_options_field">
+								<label for="new_field_options">목록 선택지 (쉼표로 구분)</label>
+								<input id="new_field_options" autocomplete="off" placeholder="예: 청년부, 장년부, 부인부">
+							</div>
+							<div class="field">
+								<label>
+									<span>필수 항목으로 하기</span>
+									<input id="new_field_required" type="checkbox">
+								</label>
+							</div>
+						</div>
+						<div class="inline_button_row">
+							<button type="submit" class="primary_button">항목 추가하기</button>
+							<button type="button" class="secondary_button" id="field_reset_button">기본 항목으로 되돌리기</button>
+						</div>
+					</fieldset>
+				</form>
+			</section>

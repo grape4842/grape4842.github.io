@@ -1,0 +1,23 @@
+{
+	// 가치관 경매 게임 서버 설정 (Cloudflare Workers 무료 플랜)
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "value-auction-game",
+	"main": "src/index.js",
+	"compatibility_date": "2026-11-01",
+	"workers_dev": true,
+	"vars": {
+		// 게임 화면이 올라가 있는 주소만 서버를 쓸 수 있습니다. 여러 개면 쉼표로 구분합니다.
+		"ALLOWED_ORIGINS": "https://grape4842.github.io"
+	},
+	"durable_objects": {
+		"bindings": [
+			{ "name": "AUCTION_ROOM", "class_name": "AuctionRoom" },
+			{ "name": "RATE_LIMITER", "class_name": "RateLimiter" },
+			{ "name": "GAME_LOBBY", "class_name": "GameLobby" }
+		]
+	},
+	"migrations": [
+		{ "tag": "v1", "new_sqlite_classes": ["AuctionRoom", "RateLimiter", "GameLobby"] }
+	],
+	"observability": { "enabled": true }
+}

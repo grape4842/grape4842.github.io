@@ -1,0 +1,84 @@
+@charset "utf-8";
+/* ==========================================================================
+   펼침 목록 (disclosure)
+   대상: details·summary
+   이 컴포넌트 모양은 이 파일에서만 고칩니다.
+   ========================================================================== */
+
+/* 펼침 */
+details {
+	border: 0;
+	background: var(--qr_card_bg);
+	border-radius: var(--apple_radius_card);
+	padding: var(--space_4) var(--space_5);
+}
+
+summary {
+	font-weight: 700;
+	cursor: pointer;
+	min-height: var(--ios_touch_min);
+	list-style: none;
+}
+
+summary::-webkit-details-marker {
+	display: none;
+}
+@media (forced-colors: active) {
+	details {
+		border: 2px solid ButtonText;
+	}
+}
+
+/* 펼침·진행·표: iOS 행 구분선 방식 */
+body details > summary {
+	min-height: var(--ios_row_min);
+	padding: var(--space_3) var(--space_4);
+	font-weight: 600;
+	cursor: pointer;
+	list-style: none;
+}
+body details > summary::-webkit-details-marker {
+	display: none;
+}
+body details > summary::after {
+	content: "";
+	float: right;
+	width: 0.5rem;
+	height: 0.5rem;
+	margin-top: 0.375rem;
+	border: solid var(--apple_label_secondary);
+	border-width: 0 2px 2px 0;
+	transform: rotate(45deg);
+	transition: transform 0.25s var(--apple_motion);
+}
+body details[open] > summary::after {
+	transform: rotate(225deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	body details > summary::after {
+		transition: none;
+	}
+}
+/* 펼침 메뉴의 화살표가 가로 배치(flex) 안에서 줄어들지 않게 */
+/* 사이트 공통 root.css의 summary::after(position:absolute·rotate:45deg)가 겹쳐
+   화살표가 90° 돌아간 'ㄴ' 모양으로 위쪽에 붙던 문제를 막습니다. 회전은 transform 하나만 씁니다. */
+html body details > summary::after {
+	position: static;
+	rotate: none;
+	inset: auto;
+	flex: none;
+	margin-block: 0;
+	margin-left: auto;
+	aspect-ratio: auto;
+}
+html body details > summary:not([style*="display"]) {
+	display: flex;
+	align-items: center;
+	gap: var(--space_3);
+}
+
+/* 사이트 공통 root.css의 회색 바탕이 카드 안에서 다른 색 상자로 튀지 않게(어두운 모드에서 검은 상자로 보임) */
+html body details > summary {
+	background: transparent;
+}

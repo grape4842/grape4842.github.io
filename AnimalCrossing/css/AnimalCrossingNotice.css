@@ -1,7 +1,8 @@
-@import url("../../root.css");
 :root {
-	--default_brown : light-dark(#FEEC9E, #7E693A);
-	--invert_brown : light-dark(#7E693A, #FEEC9E);
+	/* 다크 값 #7E693A는 노란 글자와 4.46:1이라 #76622F(4.98:1)로 조정 */
+	--default_brown : light-dark(#FEEC9E, #76622F);
+	/* 라이트 값 #7E693A는 노란 배경 위 4.46:1로 기준(4.5:1) 미달이라 #76622F(4.98:1)로 조정 */
+	--invert_brown : light-dark(#76622F, #FEEC9E);
 	--dark_brown : #7E693A;
 	--light_brown : #FEEC9E;
 }
@@ -20,7 +21,7 @@ body {
     top: 0;
     background-size: contain;
     background-repeat: repeat-x;
-    width: 100vw;
+    width: 100%;
     background-position: 50% 0;
 }
 header {
@@ -97,7 +98,7 @@ footer::before {
     left: 0;
     position: absolute;
     top: -10px;
-    width: 100vw;
+    width: 100%;
 }
 footer {
 	padding-bottom:10rem;
@@ -107,7 +108,7 @@ footer:after {
 	content: '';
 	display: block;
 	position: absolute;
-	width:100vw;
+	width: 100%;
 	height: 12rem;
 	background-repeat: repeat-x;
 	bottom:0; left:0;
@@ -216,7 +217,7 @@ footer:after {
     margin-right: auto;
  }
  .headline, header {
-		width: 100vw;
+		width: 100%;
      height: 10.8vw;
       text-align: left;
 	}

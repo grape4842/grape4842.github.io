@@ -1,0 +1,20 @@
+			<section id="consent_section" data-admin-group="roster" aria-labelledby="consent_title">
+				<h2 id="consent_title">동의 현황</h2>
+				<p class="admin_hint">개인정보·민감정보·보호자 동의 기록입니다. 기록이 없는 분은 다음 방문 때 동의를 받아 주세요.</p>
+				<p class="result_count" id="consent_summary" aria-live="polite"></p>
+				<form id="consent_form" class="admin_card"><fieldset><legend>동의 기록·철회</legend>
+					<div class="filter_grid">
+						<div class="field"><label for="consent_visitor">식구</label><select id="consent_visitor"></select></div>
+						<div class="field"><label for="consent_type">동의 종류</label>
+							<select id="consent_type"><option value="personal_info">개인정보</option><option value="sensitive_info">민감정보</option><option value="guardian">보호자</option></select></div>
+					</div>
+					<div class="inline_button_row">
+						<button type="submit" class="primary_button">동의 기록하기</button>
+						<button type="button" class="secondary_button" id="consent_withdraw_button">동의 철회하기</button>
+					</div>
+				</fieldset></form>
+				<div class="table_wrap" tabindex="0" role="region" aria-label="동의 현황 표"><table class="visitor_table">
+					<caption class="a11y-txt">식구별 동의 현황</caption>
+					<thead><tr><th scope="col">이름</th><th scope="col">개인정보</th><th scope="col">민감정보</th><th scope="col">보호자</th></tr></thead>
+					<tbody id="consent_rows"></tbody></table></div>
+			</section>

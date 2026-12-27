@@ -1,0 +1,462 @@
+@charset "utf-8";
+/* ==========================================================================
+   입력 칸 묶음 (form_field)
+   대상: .field .field_hint .filter_grid .file_pick .label_card #search_input, 비활성(:disabled) 입력 모양
+   이 컴포넌트 모양은 이 파일에서만 고칩니다.
+   ========================================================================== */
+
+/* 폼과 버튼: 둥근 입력 칸과 알약형 버튼 */
+
+.field label {
+	display: block;
+}
+
+.field input[type="text"],
+.field input:not([type]),
+.field input[type="date"],
+.field input[type="tel"],
+.field select {
+	width: 100%;
+	min-height: var(--ios_row_min);
+	padding: var(--space_3) var(--space_4);
+	font-size: var(--text_body);
+	color: var(--invert_pure_mono);
+	border: 2px solid var(--placeholder);
+	border-radius: 1.25rem;
+}
+
+/* 편의 설정 스위치: 실제 체크박스를 그대로 쓰되 iOS 스위치 모양으로 보입니다.
+   키보드와 스크린 리더 동작은 기본 체크박스와 같습니다. */
+.field label:has(> input[type="checkbox"]) {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space_4);
+	min-height: var(--ios_row_min);
+	margin-bottom: 0;
+	cursor: pointer;
+}
+
+.field input[type="checkbox"] {
+	background: var(--qr_card_bg);
+}
+
+fieldset .field:last-child {
+	margin-bottom: 0;
+}
+
+input:disabled,
+select:disabled,
+textarea:disabled {
+	background: var(--qr_page_bg);
+	color: var(--placeholder);
+	border-color: var(--gray_line_color);
+	cursor: not-allowed;
+}
+
+/* 스위치 복원: 설정 편의 항목은 알약 스위치 */
+
+input[type="radio"]:disabled,
+input[type="checkbox"]:disabled {
+	border-color: var(--gray_line_color);
+	background: var(--qr_page_bg);
+	cursor: not-allowed;
+}
+.field {
+	min-width: 0;
+}
+
+/* 넓은 화면: 칸 길이를 적을 내용에 맞춥니다. 검색 칸·여러 줄 칸·여러 칸이 나란한 묶음(.filter_grid)은 그대로 채웁니다. */
+@media (min-width: 768px) {
+	html body :is(main, dialog) .field:not(.filter_grid > *) > :is(select, input:not([type="search"], [type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"])) {
+		max-width: var(--field_width);
+	}
+	html body :is(main, dialog) .field:not(.filter_grid > *) > input:is([type="date"], [type="time"], [type="tel"], [type="number"]) {
+		max-width: var(--field_width_short);
+	}
+}
+
+/* 입력 칸: 카드 위에서도 경계가 보이게 페이지 배경색 + 옅은 테두리,
+   포커스 때만 브랜드 컬러로 또렷해집니다. */
+.field input[type="text"],
+.field input:not([type]),
+.field input[type="date"],
+.field input[type="tel"],
+.field select {
+	background: var(--qr_page_bg);
+	border-color: var(--qr_line);
+}
+
+.filter_grid {
+	display: grid;
+}
+
+.field input[type="number"],
+.field input[type="time"],
+.field input[type="color"],
+.field input[type="file"],
+.field textarea {
+	width: 100%;
+	min-height: var(--ios_row_min);
+	padding: var(--space_3) var(--space_4);
+	font-size: var(--text_body);
+	color: var(--invert_pure_mono);
+	background: var(--qr_card_bg);
+	border: 2px solid var(--placeholder);
+	border-radius: 1.25rem;
+}
+
+.field input[type="color"] {
+	padding: var(--space_1);
+}
+
+/* 등록 항목 빌더 한 줄 */
+.field_builder_row {
+	display: grid;
+	gap: 0 var(--space_4);
+	align-items: end;
+}
+
+.field_builder_row .field {
+	margin-bottom: 0.5rem;
+}
+
+/* 검색·필터: 이름 검색이 주인공이라 넓게, 나머지는 한 줄에 모읍니다. */
+.filter_grid {
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+	gap: var(--space_1) var(--space_4);
+}
+@media (min-width: 700px) {
+	#roster_section .filter_grid .field:first-child {
+		grid-column: span 2;
+	}
+}
+
+.field.scanner_consent label {
+	display: flex;
+	align-items: center;
+	min-height: var(--ios_row_min);
+	cursor: pointer;
+}
+
+.field.scanner_consent input[type="checkbox"]::after {
+	content: none;
+}
+
+/* Apple 스위치: 일반 체크박스와 구분되는 고정 가로형 규격 */
+.field input[type="checkbox"] {
+	inline-size: var(--qr_switch_inline_size);
+	block-size: var(--qr_switch_block_size);
+	min-inline-size: var(--qr_switch_inline_size);
+	min-block-size: var(--qr_switch_block_size);
+}
+
+/* 개인정보 동의는 스위치가 아닌 일반 체크박스로 표시 */
+.field.scanner_consent input[type="checkbox"] {
+	inline-size: var(--qr_choice_control_size);
+	block-size: var(--qr_choice_control_size);
+	min-inline-size: var(--qr_choice_control_size);
+	min-block-size: var(--qr_choice_control_size);
+}
+
+/* 필드 안의 단독 라디오 항목도 44px 높이의 선택 행으로 만듭니다 */
+.field label:has(> input[type="radio"]) {
+	display: flex;
+	align-items: center;
+	gap: var(--space_3);
+	min-block-size: 2.75rem;
+	cursor: pointer;
+}
+
+.field_hint {
+	color: var(--apple_label_secondary);
+	font-size: var(--text_footnote);
+	line-height: var(--line_footnote);
+}
+body .search_input {
+	background: var(--apple_fill);
+}
+body .field.scanner_consent input[type="checkbox"] {
+	appearance: none;
+	-webkit-appearance: none;
+	flex: none;
+	margin: 0;
+	border: 2px solid var(--apple_control_border); /* 꺼진 원도 바탕 대비 3:1 이상 */
+	border-radius: 50%;
+	background: var(--apple_bg_secondary);
+	position: relative;
+	cursor: pointer;
+}
+body .field.scanner_consent input[type="checkbox"]:checked {
+	background: var(--apple_mark);
+	border-color: var(--apple_mark);
+}
+body .field.scanner_consent input[type="checkbox"]:checked::after {
+	content: "";
+	position: absolute;
+	left: 0.375rem;
+	top: 2px;
+	width: 0.375rem;
+	height: 0.6875rem;
+	border: solid var(--apple_on_accent);
+	border-width: 0 3px 3px 0;
+}
+/* 동의 행은 스위치가 아니라 원형 체크 + 글자입니다. */
+body .field.scanner_consent label {
+	justify-content: flex-start;
+	gap: var(--space_3);
+}
+
+/* 스위치: iOS 규격 51×31px, 손잡이 27px. 목록 행에서만 씁니다.
+   켜짐 색은 기본 초록 대신 앱 강조색(브랜드 컬러)을 씁니다(HIG 허용). */
+body .field input[type="checkbox"] {
+	appearance: none;
+	-webkit-appearance: none;
+	order: 2;
+	flex: none;
+	width: 3.1875rem;
+	height: 1.9375rem;
+	min-width: 3.1875rem;
+	margin: 0;
+	border: 0;
+	border-radius: var(--ios_radius_pill);
+	background: var(--apple_track_off); /* iOS 스위치 꺼짐 트랙 */
+	position: relative;
+	cursor: pointer;
+	transition: background-color 0.25s var(--apple_motion);
+}
+body .field label:has(> input[type="checkbox"]) > span {
+	order: 1;
+}
+body .field input[type="checkbox"]::after {
+	content: "";
+	position: absolute;
+	left: 2px;
+	top: 2px;
+	width: 1.6875rem;
+	height: 1.6875rem;
+	border: 0;
+	border-radius: 50%;
+	background: var(--apple_knob);
+	box-shadow: 0 0.1875rem 0.5rem rgba(0, 0, 0, 0.15), 0 0.1875rem 0.0625rem rgba(0, 0, 0, 0.06);
+	transform: none;
+	transition: transform 0.25s var(--apple_motion);
+}
+body .field input[type="checkbox"]:checked {
+	background: var(--apple_mark);
+	border-color: transparent;
+}
+body .field input[type="checkbox"]:checked::after {
+	left: 2px;
+	background: var(--apple_knob_on);
+	transform: translateX(1.25rem);
+}
+/* 동의 체크박스는 스위치 규칙에서 제외합니다. */
+body .field.scanner_consent input[type="checkbox"] {
+	order: 0;
+	width: 1.375rem;
+	height: 1.375rem;
+	min-width: 1.375rem;
+	min-height: 1.375rem;
+}
+body .field.scanner_consent input[type="checkbox"]::after {
+	left: 0.375rem;
+	top: 2px;
+	width: 0.375rem;
+	height: 0.6875rem;
+	box-shadow: none;
+	transform: rotate(45deg);
+}
+body .field.scanner_consent input[type="checkbox"]:checked::after {
+	transform: rotate(45deg);
+}
+body input:disabled, body select:disabled {
+	cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	body .field input[type="checkbox"],
+	body .field input[type="checkbox"]::after {
+		transition: none;
+	}
+}
+@media (forced-colors: active) {
+	body .field input[type="checkbox"]:checked {
+		background: Highlight;
+		border-color: Highlight;
+		color: HighlightText;
+	}
+	body .field input[type="checkbox"] {
+		border: 2px solid ButtonText;
+	}
+}
+body input:disabled, body select:disabled, body textarea:disabled {
+	opacity: 0.45;
+}
+body .search_input {
+	appearance: none;
+	-webkit-appearance: none;
+	background-color: var(--apple_fill);
+	background-image: var(--theme_icon_search, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 56 56'%3E%3Cpath fill='%23B03A9D' fill-rule='evenodd' d='M23.96 41.77C27.85 41.77 31.48 40.5 34.43 38.39L45.54 49.5C46.06 50.02 46.74 50.28 47.44 50.28C48.96 50.28 50.07 49.11 50.07 47.61C50.07 46.9 49.83 46.25 49.32 45.73L38.28 34.67C40.6 31.62 41.98 27.85 41.98 23.75C41.98 13.83 33.87 5.72 23.96 5.72C14.02 5.72 5.93 13.83 5.93 23.75C5.93 33.66 14.02 41.77 23.96 41.77ZM23.96 37.88C16.2 37.88 9.82 31.48 9.82 23.75C9.82 16.01 16.2 9.61 23.96 9.61C31.69 9.61 38.09 16.01 38.09 23.75C38.09 31.48 31.69 37.88 23.96 37.88Z'/%3E%3C/svg%3E"));
+	background-repeat: no-repeat;
+	background-position: left 0.6875rem center; /* UI Kit Search 48: 왼쪽 11, 오른쪽 10 */
+	border: 1px solid transparent;
+	border-radius: var(--ios_radius_pill);
+	min-height: var(--ios_search_field);
+	padding: var(--space_2_5) var(--space_2_5) var(--space_2_5) var(--space_8);
+	font-size: var(--text_body);
+	caret-color: var(--apple_accent);
+}
+
+body .field {
+	margin: 0 0 1rem;
+}
+body .field:last-child {
+	margin-bottom: 0;
+}
+body .field label, body .field legend {
+	margin-bottom: 0.375rem;
+	font-weight: 600;
+	color: var(--apple_label);
+}
+#stamp_dialog_body .field {
+	margin-top: 1rem;
+}
+/* 파일 고르기(js/common.js enhance_file_inputs): 브랜드 색 알약 버튼 + 고른 파일 이름.
+   진짜 입력칸은 버튼 위에 투명하게 겹쳐 있어 누르는 곳이 곧 입력칸입니다. */
+body .file_pick {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space_2) var(--space_3);
+	min-width: 0;
+}
+body .file_pick_button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: var(--ios_touch_min);
+	padding: var(--space_2) var(--space_5);
+	border-radius: var(--ios_radius_pill);
+	background: var(--apple_tint_bg);
+	color: var(--apple_on_tint);
+	font-weight: 600;
+}
+body .file_pick input[type="file"] {
+	position: absolute;
+	inset: auto;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	opacity: 0;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+	min-height: var(--ios_touch_min);
+	cursor: pointer;
+}
+body .file_pick {
+	position: relative;
+}
+/* 입력칸을 버튼 자리 전체에 겹칩니다(버튼이 첫 칸이라 왼쪽 위 기준). */
+body .file_pick:focus-within .file_pick_button {
+	outline: 3px solid var(--apple_accent);
+	outline-offset: 2px;
+}
+body .file_pick:active .file_pick_button {
+	background: var(--qr_theme_tint_strong);
+}
+body .file_pick_name {
+	min-width: 0;
+	color: var(--apple_label_secondary, var(--apple_label));
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+/* 파일 고르기 버튼: 좁은 화면·큰 글자에서는 줄을 바꿔 넘치지 않게 합니다. */
+body .file_pick_button {
+	max-width: 100%;
+	white-space: normal;
+	text-align: center;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+body input[type="checkbox"]:not(:checked):not(.field input):not(.settings_switch_row input) { border-color: var(--apple_control_border); }
+html body main :is(input, select, textarea) + .field_hint {
+	margin-top: 0.5rem;
+}
+html body main .filter_grid + :is(fieldset, .field) {
+	margin-top: 1rem;
+}
+html body main details[open] > summary:is(summary, .x_spacing) {
+	margin-bottom: 0.5rem;
+}
+/* 목록 다음 문단, 비밀번호 보기 다음 도움말 */
+html body main :is(ul, ol, .x_spacing):has(+ p) {
+	margin-bottom: 1rem;
+}
+
+/* ===== 폼 칸 너비 통일 (2026-12-21) =====
+   날짜·시간 칸만 내용 너비로 좁게 보이던 문제: 칸 너비는 모두 열 너비에 맞춥니다. */
+html body main .field :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="hidden"]), select, textarea) {
+	box-sizing: border-box;
+	width: 100%;
+	min-width: 0;
+}
+html body main .field select {
+	text-overflow: ellipsis;
+}
+
+/* ===== iOS 26·27 컨트롤 모양 (2026-12-21) =====
+   실제 기기와 다르던 점을 맞춥니다.
+   1) 스위치: 트랙 64×28(--qr_switch_inline_size·--qr_switch_block_size), 손잡이는 원이 아니라 가로 캡슐(38×24). 움직임은 glass_control.css. 누르는 영역은 행 전체(56px 이상).
+   2) 뒤로 버튼: 글자 없이 셰브런만 든 44pt 유리 원형 버튼. 이전 화면 이름은 화면 읽기 프로그램용 이름으로 남깁니다.
+   3) 입력 칸·선택 상자·여러 줄 칸: iOS 27 UI Kit Text Field와 같은 모서리 26px, 글자 17px Medium(500).
+   4) 세그먼트 컨트롤: 선택 조각도 캡슐. */
+html body .field input[type="checkbox"]:not(.scanner_consent input) {
+	width: 4rem;
+	min-width: 4rem;
+	height: 1.75rem;
+	min-height: 1.75rem;
+}
+html body .field input[type="checkbox"]:not(.scanner_consent input)::after {
+	top: 2px;
+	left: 2px;
+	width: 2.375rem;
+	height: 1.5rem;
+	border-radius: var(--ios_radius_pill);
+}
+
+html body :is(main, dialog) .field :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="hidden"]):not([type="search"]), select, textarea) {
+	border-radius: var(--apple_radius_card);
+	font-weight: 500;
+}
+/* 입력 칸 통일: 검색 칸만 브랜드 테두리·굵은 글자, 선택 상자만 분홍 바탕이던 것을 같은 모양으로(초점일 때만 브랜드 링). */
+html body :is(main, dialog) .field :is(input[type="search"], input[type="text"], input[type="email"], input[type="tel"], input[type="date"], input[type="time"], input[type="password"], input[type="number"], input:not([type]), select, textarea), html body main #search_input {
+	border: 2px solid transparent; /* UI Kit에는 테두리가 없습니다. 오류·강제 색상 표시용 자리만 둡니다. */
+	background-color: var(--apple_field_bg);
+	font-weight: 500;
+	font-size: var(--text_body);
+	line-height: 1.176; /* 17/20 */
+}
+/* 글을 쓰는 칸은 커서로 초점을 알립니다(UI Kit Text Field Focused). 고르는 칸은 초점 테두리를 둡니다. */
+html body :is(main, dialog) .field :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="date"]):not([type="time"]), textarea):focus-visible, html body main #search_input:focus-visible {
+	outline: none;
+	caret-color: var(--apple_mark);
+}
+html body .field label,
+html body .field legend {
+	font-size: var(--text_body);
+}
+
+/* 큰 글자·좁은 화면에서 칸의 최소 너비가 화면보다 커지지 않게 */
+.field_builder_row {
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+html body main .filter_grid > .field {
+	min-width: 0;
+}
+/* 스위치가 글자 옆에 다 들어가지 않으면 아래로 내립니다. */
+html body main :is(.field_builder_row, .filter_grid) .field > label:has(> input[type="checkbox"]) {
+	flex-wrap: wrap;
+}

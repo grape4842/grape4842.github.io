@@ -1,0 +1,127 @@
+@charset "utf-8";
+/* ==========================================================================
+   출석 완료 환영 화면 (welcome_panel)
+   대상: .welcome_panel .scan_welcome .welcome_confetti .welcome_check (js/welcome_panel.js)
+   창 모양(아래에서 올라오는 시트)은 dialog.css를 따르고, 여기서는 안쪽만 정합니다.
+   ========================================================================== */
+body .welcome_panel {
+	overflow-x: hidden;
+	text-align: center;
+}
+.welcome_confetti {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	pointer-events: none;
+}
+.welcome_confetti span {
+	position: absolute;
+	top: -1rem;
+	width: 0.5rem;
+	height: 1rem;
+	border-radius: 2px;
+	background: var(--apple_mark);
+	animation: welcome_confetti_fall 2.4s ease-in both;
+}
+.welcome_confetti span:nth-child(4n + 1) { background: #FF9500; }
+.welcome_confetti span:nth-child(4n + 2) { background: #34C759; }
+.welcome_confetti span:nth-child(4n + 3) { background: #007AFF; }
+@keyframes welcome_confetti_fall {
+	to { transform: translateY(32rem) rotate(540deg); opacity: 0; }
+}
+.welcome_check {
+	margin-block: 1rem 0.75rem;
+	color: var(--apple_green);
+	animation: welcome_check_pop 0.6s var(--glass_spring) both;
+}
+.welcome_check {
+	--welcome_size: 6rem;
+}
+.welcome_check > .ios_symbol {
+	width: var(--welcome_size);
+	height: var(--welcome_size);
+}
+/* 프로필 그림을 고른 분: 그림을 크게, 체크 표시는 오른쪽 아래에 */
+.welcome_person {
+	position: relative;
+	width: var(--welcome_size);
+	margin-inline: auto;
+}
+.welcome_person > .avatar {
+	--avatar_size: var(--welcome_size);
+}
+.welcome_person > .ios_symbol {
+	position: absolute;
+	right: -0.25rem;
+	bottom: -0.25rem;
+	width: calc(var(--welcome_size) * 0.4);
+	height: calc(var(--welcome_size) * 0.4);
+	border-radius: 50%;
+	background: var(--apple_bg_secondary);
+}
+@keyframes welcome_check_pop {
+	from { transform: scale(0.4); opacity: 0; }
+}
+html body .welcome_panel_title {
+	margin-block: 0 0.5rem;
+	font-size: var(--text_title1);
+	font-weight: 700;
+	text-align: center;
+	outline: none; /* 창을 열 때 읽기용으로만 초점을 받는 제목 */
+}
+html body .welcome_panel_line {
+	margin-block: 0.25rem;
+	font-size: var(--text_body);
+}
+.welcome_check_info {
+	color: var(--apple_mark);
+}
+/* 스캐너: 화면 전체 덮개. 조금 떨어져서도 읽히게 화면 크기에 맞춰 키웁니다. 결과 테두리 번쩍임(100)보다 아래 */
+.scan_welcome {
+	position: fixed;
+	inset: 0;
+	z-index: 90;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden auto;
+	padding: var(--space_6);
+	background: var(--apple_bg_secondary);
+	color: var(--apple_label);
+	text-align: center;
+	cursor: pointer;
+}
+.scan_welcome > .welcome_check {
+	margin-block-start: auto;
+}
+.scan_welcome > .welcome_panel_text {
+	margin-block-end: auto;
+}
+.scan_welcome .welcome_check {
+	--welcome_size: min(40vw, 32vh, 16rem);
+}
+html body .scan_welcome .welcome_panel_title {
+	font-size: clamp(var(--text_large_title), 8vmin, 5rem);
+	line-height: 1.25;
+}
+html body .scan_welcome .welcome_panel_line {
+	font-size: clamp(var(--text_title2), 4vmin, 2.5rem);
+	line-height: 1.4;
+}
+.scan_welcome .welcome_confetti span {
+	animation-name: scan_welcome_confetti_fall;
+}
+@keyframes scan_welcome_confetti_fall {
+	to { transform: translateY(105vh) rotate(540deg); opacity: 0; }
+}
+.welcome_panel_actions {
+	display: grid;
+	gap: var(--button_gap);
+	margin-block-start: 1.5rem;
+}
+@media (prefers-reduced-motion: reduce) {
+	.welcome_confetti { display: none; }
+	.welcome_check { animation: welcome_check_fade 0.2s linear both; }
+}
+@keyframes welcome_check_fade {
+	from { opacity: 0; }
+}

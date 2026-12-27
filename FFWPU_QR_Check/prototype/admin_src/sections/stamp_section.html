@@ -1,0 +1,14 @@
+			<section id="stamp_section" data-admin-group="design" aria-labelledby="stamp_title">
+				<h2 id="stamp_title">출석 달력 도장</h2>
+				<p class="admin_hint">출석한 날 달력에 찍히는 도장입니다. 그림을 올리면 여백을 자르고 도장 크기에 맞게 자동 편집되어 찍히고, 이 브라우저에 저장됩니다. 첫 번째 도장이 기본입니다. 행사에 도장을 정해 두면 그 도장이 먼저 찍힙니다.</p>
+				<form id="stamp_form" class="admin_card"><fieldset><legend>도장 추가</legend>
+					<div class="filter_grid">
+						<div class="field"><label for="stamp_name">도장 이름 (필수)</label><input id="stamp_name" required autocomplete="off" placeholder="예: 대예배"></div>
+						<div class="field"><label for="stamp_logo">로고</label>
+							<select id="stamp_logo"><option value="logo">천원궁 천승대교회</option></select></div>
+						<div class="field"><label for="stamp_file">다른 그림 파일 (선택, 자동 편집)</label><input id="stamp_file" type="file" accept="image/*"></div>
+					</div>
+					<div class="inline_button_row"><button type="submit" class="primary_button">도장 추가하기</button></div>
+				</fieldset></form>
+				<ul class="admin_list" id="stamp_list"></ul>
+			</section>

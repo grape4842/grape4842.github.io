@@ -72,7 +72,8 @@ header {
 	display: block;
 	position: absolute;
 	bottom:0px;
-	width: 100vw;
+	left: 0;
+	right: 0;
 	height: 1px;
 	z-index: 1;
 }

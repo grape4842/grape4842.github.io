@@ -1,0 +1,103 @@
+@charset "utf-8";
+/* ==========================================================================
+   이용 방법 (guide.html)
+   대상: .guide_
+   단계마다 카드 하나: 좁은 화면은 글 아래 사진, 넓은 화면은 글 왼쪽·사진 오른쪽.
+   ========================================================================== */
+.guide_steps {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--space_5);
+	margin: var(--space_6) 0 0;
+	padding: 0;
+	list-style: none;
+}
+.guide_step,
+.guide_faq {
+	box-sizing: border-box;
+	padding: var(--space_5);
+	border-radius: var(--apple_radius_card);
+	background: var(--apple_bg_secondary);
+}
+.guide_step {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--space_5);
+	align-items: center;
+}
+.guide_step_text {
+	min-width: 0;
+}
+.guide_step_number {
+	display: grid;
+	place-items: center;
+	width: 2rem;
+	height: 2rem;
+	border-radius: 50%;
+	background: var(--apple_accent_fill);
+	color: var(--apple_on_accent);
+	font-size: var(--text_body);
+	font-weight: 600;
+}
+html body main .guide_step_title {
+	margin: var(--space_2) 0 0;
+	padding: 0;
+	color: var(--apple_label);
+	font-size: var(--text_title3);
+	line-height: var(--line_title3);
+	font-weight: 600;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+html body main .guide_step_text p {
+	margin: var(--space_2) 0 0;
+	font-size: var(--text_body);
+	line-height: 1.5;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+html body main .guide_step_text .guide_step_tip {
+	margin-top: var(--space_3);
+	color: var(--apple_label_secondary);
+	font-size: var(--text_subhead);
+}
+.guide_step_tip strong {
+	color: var(--apple_accent);
+}
+.guide_step_image {
+	display: block;
+	box-sizing: border-box;
+	width: min(100%, 16rem);
+	height: auto;
+	margin-inline: auto;
+	border: 1px solid var(--apple_separator);
+	border-radius: var(--ios_radius_alert);
+}
+.guide_faq_section {
+	margin-top: var(--space_8);
+}
+.guide_faq {
+	margin: var(--space_4) 0 0;
+}
+.guide_faq_item + .guide_faq_item {
+	margin-top: var(--space_4);
+	padding-top: var(--space_4);
+	border-top: 1px solid var(--apple_separator);
+}
+.guide_faq dt {
+	font-weight: 600;
+	word-break: keep-all;
+}
+.guide_faq dd {
+	margin: var(--space_1) 0 0;
+	color: var(--apple_label_secondary);
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+@media (min-width: 744px) {
+	.guide_step {
+		grid-template-columns: minmax(0, 1fr) 16rem;
+		gap: var(--space_8);
+		padding: var(--space_8);
+	}
+}

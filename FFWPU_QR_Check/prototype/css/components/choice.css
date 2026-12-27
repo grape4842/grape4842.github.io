@@ -1,0 +1,457 @@
+@charset "utf-8";
+/* ==========================================================================
+   선택지 목록 (choice)
+   대상: .choice_item .choice_list .choice_fieldset .weekday_item .scanner_mode_option
+   이 컴포넌트 모양은 이 파일에서만 고칩니다.
+   ========================================================================== */
+
+.choice_fieldset {
+	border: 0;
+	margin: 1rem 0;
+	padding: 0;
+}
+.choice_list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space_3);
+}
+.choice_item {
+	display: flex;
+	align-items: center;
+	gap: var(--space_2);
+	cursor: pointer;
+}
+.choice_item input {
+	flex: none;
+	width: 1.5rem;
+	height: 1.5rem;
+	margin: 0;
+}
+html[data-font-large="true"] .choice_list {
+	flex-direction: column;
+	align-items: stretch;
+}
+/* 선택지 글자 + 설명: 좁은 화면·큰 글자에서 줄바꿈 */
+body .choice_item .choice_text {
+	display: block;
+	flex: 1 1 auto;
+	min-width: 0;
+	white-space: normal;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+body .choice_item .choice_text .admin_hint {
+	display: block;
+	margin: 0.25rem 0 0;
+}
+
+/* 라디오 선택 목록 */
+:where(body[data-app="admin"]) .choice_list {
+	display: grid;
+	gap: var(--space_2);
+	margin-bottom: 1rem;
+}
+
+:where(body[data-app="admin"]) .choice_item {
+	display: flex;
+	align-items: center;
+	gap: var(--space_3);
+	min-height: var(--ios_row_min);
+	padding: var(--space_3) var(--space_4);
+	border: 2px solid var(--placeholder);
+	border-radius: 1.25rem;
+	font-size: var(--text_body);
+	font-weight: 700;
+	cursor: pointer;
+}
+
+:where(body[data-app="admin"]) .choice_item input[type="radio"] {
+	flex: none;
+	width: 1.5rem;
+	height: 1.5rem;
+	margin: 0;
+}
+
+:where(body[data-app="admin"]) .choice_item:has(input:focus-visible) {
+	outline: 3px solid var(--focus_ring);
+	outline-offset: 2px;
+}
+
+/* 요일 체크박스: common.css 스위치 모양이 아니라 네모 체크박스로 둡니다. */
+:where(body[data-app="admin"]) .weekday_fieldset {
+	margin-bottom: 0;
+}
+
+:where(body[data-app="admin"]) .weekday_row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space_2);
+}
+
+:where(body[data-app="admin"]) .weekday_item {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space_2);
+	min-height: var(--ios_touch_min);
+	padding: var(--space_2) var(--space_3);
+	border: 2px solid var(--placeholder);
+	border-radius: var(--qr_chip_radius);
+	font-weight: 700;
+	cursor: pointer;
+}
+
+:where(body[data-app="admin"]) .weekday_item input[type="checkbox"] {
+	width: 1.5rem;
+	height: 1.5rem;
+	margin: 0;
+	border: none;
+	background: transparent;
+	cursor: pointer;
+}
+
+:where(body[data-app="admin"]) .weekday_item input[type="checkbox"]::after {
+	content: none;
+}
+
+@media (forced-colors: active) {
+	:where(body[data-app="admin"]) .choice_item,
+	:where(body[data-app="admin"]) .weekday_item {
+		border: 2px solid ButtonText;
+	}
+
+	:where(body[data-app="admin"]) .choice_item:has(input:checked),
+	:where(body[data-app="admin"]) .weekday_item:has(input:checked) {
+		outline: 3px solid Highlight;
+		outline-offset: -3px;
+	}
+}
+
+/* 선택지(라디오): 넓은 화면에서 나란히, 좁은 화면에서 한 열 */
+:where(body[data-app="admin"]) .choice_list {
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+:where(body[data-app="admin"]) .choice_item {
+	border-color: var(--qr_line);
+	background: var(--qr_page_bg);
+}
+:where(body[data-app="admin"]) .choice_item:has(input:checked) {
+	border-color: var(--csw_purple);
+	background: var(--qr_theme_tint);
+}
+
+/* 요일 선택: 고른 요일은 브랜드 컬러로 채워 한눈에 보입니다(흰 글자 5.33:1). */
+:where(body[data-app="admin"]) .weekday_item {
+	border-color: var(--qr_line);
+	background: var(--qr_page_bg);
+}
+:where(body[data-app="admin"]) .weekday_item:has(input:checked) {
+	border-color: var(--csw_purple);
+	background: var(--csw_purple);
+	color: var(--apple_on_accent);
+}
+
+/* 스캔 방식 선택: 행 전체가 터치 영역입니다. */
+.scanner_mode {
+	margin: 0 0 1rem;
+	padding: var(--space_2);
+	background: var(--qr_page_bg);
+	box-shadow: none;
+}
+
+.scanner_mode_option {
+	gap: var(--space_3);
+	font-size: var(--text_body);
+}
+
+.scanner_mode_option input[type="radio"] {
+	flex: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.scanner_mode_option {
+		transition: none;
+	}
+}
+@media (forced-colors: active) {
+	.scanner_mode_option:has(input:checked) {
+		border: 2px solid ButtonText;
+	}
+}
+@media (min-width: 600px) {
+/* 스캔 방식: 넓은 화면에서 나란히 골라 한눈에 비교합니다. */
+	.scanner_mode {
+		grid-template-columns: 1fr 1fr;
+	}
+	.scanner_mode legend {
+		grid-column: 1 / -1;
+	}
+}
+
+.choice_item,
+.weekday_item,
+.scanner_mode_option {
+	min-block-size: 2.75rem;
+}
+
+.choice_item:has(input:checked), .weekday_item:has(input:checked), .scanner_mode_option:has(input:checked) {
+	border-color: var(--apple_mark);
+}
+body .choice_item:has(input:focus-visible),
+body .weekday_item:has(input:focus-visible),
+body .scanner_mode_option:has(input:focus-visible) {
+	outline: 3px solid var(--apple_mark);
+	outline-offset: 2px;
+}
+
+/* 다중·단일 선택 카드: iOS 원형 체크 표시(빈 원 → 브랜드 원 + 흰 체크).
+   색만으로 상태를 알리지 않도록 체크 모양을 함께 씁니다(HIG Toggles). */
+body .choice_item input[type="radio"],
+body .choice_item input[type="checkbox"] {
+	appearance: none;
+	-webkit-appearance: none;
+	flex: none;
+	width: 1.375rem;
+	height: 1.375rem;
+	min-width: 1.375rem;
+	min-height: 1.375rem;
+	margin: 0;
+	border: 2px solid var(--apple_control_border); /* 꺼진 원도 바탕 대비 3:1 이상 */
+	border-radius: 50%;
+	background: var(--apple_bg_secondary);
+	position: relative;
+	cursor: pointer;
+}
+body .choice_item input[type="radio"]:checked,
+body .choice_item input[type="checkbox"]:checked {
+	background: var(--apple_mark);
+	border-color: var(--apple_mark);
+}
+body .choice_item input[type="radio"]:checked::after,
+body .choice_item input[type="checkbox"]:checked::after {
+	content: "";
+	position: absolute;
+	left: 0.375rem;
+	top: 2px;
+	width: 0.375rem;
+	height: 0.6875rem;
+	border: solid var(--apple_on_accent);
+	border-width: 0 3px 3px 0;
+	transform: rotate(45deg);
+}
+body .choice_item {
+	font-weight: 400;
+}
+body .choice_item:has(input:checked) {
+	border-color: var(--apple_mark);
+}
+
+/* 요일 다중 선택: 입력은 숨기고 알약 자체가 선택 상태입니다. */
+body .weekday_item {
+	position: relative;
+	border: 1px solid var(--apple_separator);
+	border-radius: var(--ios_radius_pill);
+	background: var(--apple_bg_secondary);
+	color: var(--apple_label);
+	font-weight: 400;
+}
+body .weekday_item input[type="checkbox"] {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+body .weekday_item:has(input:checked) {
+	border-color: var(--apple_mark);
+	background: var(--apple_accent_fill);
+	color: var(--apple_on_accent);
+	font-weight: 600;
+}
+
+/* 스캔 방식 2개: 세그먼티드 컨트롤(같은 너비, 선택만 흰 알약). */
+body .scanner_mode {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2px;
+}
+body .scanner_mode legend {
+	flex: 1 1 100%;
+	margin-bottom: 0.5rem;
+}
+body .scanner_mode_option {
+	position: relative;
+	flex: 1 1 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: var(--ios_touch_min);
+	padding: var(--space_2) var(--space_3);
+	border: 0;
+	background: var(--apple_fill);
+	color: var(--apple_label);
+	font-weight: 400;
+	text-align: center;
+	cursor: pointer;
+}
+body .scanner_mode_option input[type="radio"] {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+body .scanner_mode_option:has(input:checked) {
+	background: var(--apple_bg_secondary);
+	color: var(--apple_label);
+	font-weight: 600;
+	box-shadow: 0 0.1875rem 0.5rem rgba(0, 0, 0, 0.12), 0 0.1875rem 0.0625rem rgba(0, 0, 0, 0.04);
+}
+@media (forced-colors: active) {
+	body .choice_item input[type="radio"]:checked,
+	body .choice_item input[type="checkbox"]:checked,
+	body .weekday_item:has(input:checked) {
+		background: Highlight;
+		border-color: Highlight;
+		color: HighlightText;
+	}
+	body .choice_item input[type="radio"],
+	body .choice_item input[type="checkbox"] {
+		border: 2px solid ButtonText;
+	}
+}
+
+/* 선택 목록: 카드가 아니라 그룹 행. 선택은 체크 표시와 굵기로만 */
+body .choice_item {
+	border: 0;
+	border-bottom: 1px solid var(--apple_separator);
+	border-radius: 0;
+	background: var(--apple_bg_secondary); flex-wrap: wrap;
+}
+body .choice_item:has(input:checked) {
+	background: var(--apple_bg_secondary);
+	color: var(--apple_label);
+}
+body .choice_item:active {
+	background: var(--apple_fill);
+}
+
+/* 선택지 안의 그림(앱 아이콘 미리보기 등)과 글자가 큰 글자·좁은 화면에서 넘치지 않도록 줄바꿈합니다. */
+body .choice_item > span { min-width: 0; overflow-wrap: anywhere; }
+/* 글은 선택 원 옆에 둡니다. 옆자리가 128px보다 좁을 때만 아래로 내립니다. */
+body .choice_item > span:last-child { flex: 1 1 8rem; }
+
+/* 식구님 화면의 선택 목록(내 정보 찾기 등): iOS 그룹 목록처럼 행이 카드 폭을 꽉 채우고,
+   묶음 제목(legend)은 카드 바깥 위에 둡니다. 구분선은 행 사이에만, 선택 표시는 체크와 굵기로만. */
+html body main .choice_fieldset {
+	background: transparent;
+	border-radius: 0;
+	padding: 0;
+}
+html body main .choice_fieldset > legend {
+	padding: 0 0 var(--space_2);
+	font-weight: 600;
+}
+html body main .choice_fieldset .choice_list {
+	flex-direction: column;
+	flex-wrap: nowrap;
+	gap: 0;
+	overflow: hidden;
+	border-radius: var(--apple_radius_group);
+	background: var(--apple_bg_secondary);
+}
+html body main .choice_fieldset .choice_item {
+	width: 100%;
+	box-sizing: border-box;
+	border-bottom: 1px solid var(--apple_separator);
+}
+html body main .choice_fieldset .choice_item:last-child {
+	border-bottom: 0;
+}
+
+/* ===== 카드형 fieldset의 제목(legend) (2026-12-21) =====
+   legend는 기본으로 fieldset 위쪽 테두리 선 위에 걸쳐 앉아, 둥근 카드의 위 가장자리를 가렸습니다.
+   float로 카드 안쪽 첫 줄에 넣어 카드 모서리와 테두리가 온전히 보이게 합니다. */
+html body main fieldset:not(.choice_fieldset):not(.stamp_choice) > legend {
+	float: left;
+	width: 100%;
+	margin: 0 0 0.75rem;
+	padding: 0;
+	font-weight: 600;
+}
+html body main fieldset:not(.choice_fieldset):not(.stamp_choice) > legend + * {
+	clear: both;
+}
+html body .scanner_mode_option {
+	border-radius: var(--ios_radius_pill);
+}
+/* 가족 선택 등 선택 행: 글자 크기·여백을 다른 선택 목록과 같게 */
+html body .choice_item {
+	font-size: var(--text_body);
+	padding: var(--space_3) var(--space_4);
+	min-height: var(--ios_row_min);
+}
+html body form > .choice_item {
+	background: var(--apple_bg_secondary);
+}
+
+/* ===== 스캔 방식 = iOS 세그먼트 컨트롤(HIG Segmented controls) =====
+   fieldset은 카드가 아니라 묶음 역할만 하고, 회색 트랙(.segmented_track) 위의 선택 칸만 밝게 띄웁니다. */
+html body main fieldset.scanner_mode {
+	display: block;
+	margin: 0 0 1rem;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	box-shadow: none;
+}
+html body .segmented_track {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space_1);
+	padding: 2px; /* iOS 27 UI Kit Segmented Control(Large): 트랙 50pt, 안쪽 2pt, 칸 사이 4pt */
+	border-radius: 2rem;
+	background: rgba(118, 118, 128, 0.12); /* fills/tertiary */
+	background: light-dark(rgba(118, 118, 128, 0.12), rgba(118, 118, 128, 0.24));
+}
+html body .segmented_track .scanner_mode_option {
+	min-height: var(--ios_segment);
+	padding: 3px var(--space_1_5);
+	font-size: var(--text_footnote);
+	line-height: var(--line_footnote);
+	font-weight: 500;
+	background: transparent;
+}
+html body .segmented_track .scanner_mode_option:has(input:checked) {
+	font-weight: 600;
+	background: light-dark(#fff, #555);
+	box-shadow: 0 2px 1.25rem rgba(0, 0, 0, 0.08);
+}
+@media (forced-colors: active) {
+	html body .segmented_track .scanner_mode_option:has(input:checked) {
+		outline: 3px solid Highlight;
+		outline-offset: -3px;
+	}
+}
+
+
+/* 묶음 이름 없이 쓰는 선택 목록(가족 고르기)도 같은 인셋 그룹 모양 */
+html body main #family_choices {
+	flex-direction: column;
+	flex-wrap: nowrap;
+	gap: 0;
+	overflow: hidden;
+	border-radius: var(--apple_radius_group);
+	background: var(--apple_bg_secondary);
+}
+html body main #family_choices > p {
+	margin: 0;
+	padding: var(--space_3) var(--space_4);
+}
+html body main #family_choices .choice_item {
+	width: 100%;
+	box-sizing: border-box;
+}

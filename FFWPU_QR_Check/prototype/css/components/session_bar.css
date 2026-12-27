@@ -1,0 +1,171 @@
+@charset "utf-8";
+/* ==========================================================================
+   로그인 세션 띠·사람 확인 (session_bar)
+   대상: .session_bar .session_badge .session_timer .human_check
+   이 컴포넌트 모양은 이 파일에서만 고칩니다.
+   ========================================================================== */
+
+/* ---------------------------------------------------------------
+   관리자 로그인 상태 막대 (js/admin_session.js가 넣습니다)
+   --------------------------------------------------------------- */
+.session_bar {
+	align-items: center;
+	justify-content: space-between;
+	color: var(--apple_label);
+}
+.session_badge_server {
+	border-color: var(--apple_green);
+}
+/* 터치 목표 44px 이상 */
+.session_bar_notice {
+	margin: 0;
+}
+.session_bar_notice:empty {
+	display: none;
+}
+
+/* 관리자 로그인 배지: 화면 맨 위의 작은 알약 하나만 둡니다(메뉴는 출석 관리 첫 화면의 계정·보안 묶음). */
+body .session_bar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space_2);
+	margin: 0 0 0.75rem;
+	padding: 0;
+	background: none;
+	border-radius: 0;
+}
+body .session_badge {
+	display: inline-block;
+	margin: 0;
+	padding: var(--space_1) var(--space_3);
+	border: 0;
+	border-radius: var(--ios_radius_pill);
+	background: var(--apple_tint_bg);
+	color: var(--apple_on_tint);
+	font-size: var(--text_footnote);
+	line-height: var(--line_footnote);
+	font-weight: 700;
+	white-space: normal;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+body .session_badge_server {
+	background: var(--apple_success_bg);
+	color: light-dark(#1B6A2F, #FFFFFF);
+}
+body .session_bar_notice {
+	flex-basis: 100%;
+}
+/* 자동 로그아웃까지 남은 시간 + 로그인 연장 버튼: 넓으면 배지 오른쪽, 좁으면 다음 줄 */
+body .session_timer {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space_2) var(--space_3);
+	margin-inline-start: auto;
+}
+body .session_timer_text {
+	margin: 0;
+	color: var(--apple_label);
+	font-size: var(--text_footnote);
+	line-height: var(--line_footnote);
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+body .session_extend_button {
+	border: 0;
+	background: var(--apple_tint_bg);
+	color: var(--apple_on_tint);
+	font-family: inherit;
+	cursor: pointer;
+	word-break: keep-all;
+}
+@media (hover: hover) {
+	body .session_extend_button:hover {
+		opacity: 0.85;
+	}
+}
+
+/* 사람 확인(Cloudflare Turnstile) 자리: 서버가 켰을 때만 보입니다(js/human_check.js). */
+body .human_check {
+	margin: 1rem 0 0;
+	max-width: 100%;
+}
+body .human_check:focus-visible {
+	outline: 3px solid var(--apple_focus, var(--apple_accent));
+	outline-offset: 0.25rem;
+	border-radius: var(--apple_radius_control);
+}
+body .human_check_label {
+	margin: 0 0 0.5rem;
+	font-weight: 600;
+}
+body .human_check_widget {
+	max-width: 100%;
+	min-height: 4.25rem;
+}
+body .human_check_hint {
+	margin: 0.5rem 0 0;
+}
+
+/* 새 휴대폰 연결 방법(find.html)과 간편 로그인 연결(account.html): js/member_connect.js */
+body .connect_way {
+	margin-block: 1.5rem;
+}
+body .connect_way h2 {
+	margin: 0 0 0.5rem;
+	padding: 0;
+	font-size: var(--text_title3);
+}
+/* 이름에 social 을 쓰지 않습니다. 광고·소셜 차단 목록(예: .social_row)이 로그인 버튼까지 숨깁니다. */
+body .login_choices {
+	display: grid;
+	justify-items: center;
+	gap: var(--button_gap);
+	margin-block-start: 1rem;
+}
+/* 버튼을 그리기 전에 너비가 정해져 있어야 Google 버튼 오른쪽이 잘리지 않습니다. */
+body .login_choices .google_button_slot {
+	width: 100%;
+	max-width: 400px;
+}
+body .login_choice_row {
+	margin-block-start: 1rem;
+}
+/* 카카오 디자인 가이드(developers.kakao.com/docs/ko/kakaologin/design-guide): 노란 바탕 #FEE500, 말풍선 #000000, 글자 #000000 85%,
+   모서리 12px, 글꼴은 기기 기본 서체, 문구는 「카카오 로그인」. 어두운 모드용 색은 따로 없어 그대로 둡니다. */
+html body .kakao_button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--space_2);
+	width: 100%;
+	max-width: 400px; /* Google 버튼 최대 너비(px 고정)와 같게 */
+	min-height: var(--ios_touch_min);
+	padding: var(--space_2) var(--space_4);
+	border: 0;
+	border-radius: var(--apple_radius_control);
+	background: #fee500;
+	font-family: system-ui, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+	color-scheme: only light; /* 야간 모드에서도 노란색 그대로 */
+	color: rgba(0, 0, 0, 0.85);
+	font-size: var(--text_callout);
+	font-weight: 600;
+	cursor: pointer;
+}
+html body .kakao_button[hidden] {
+	display: none;
+}
+html body .kakao_button span {
+	font-family: inherit;
+}
+html body .kakao_button svg {
+	flex: none;
+	width: 1.25rem;
+	height: 1.25rem;
+	fill: #000000;
+}
+html body .kakao_button:focus-visible {
+	outline: 3px solid var(--apple_focus, var(--apple_accent));
+	outline-offset: 0.25rem;
+}

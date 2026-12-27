@@ -1,0 +1,6 @@
+# 로컬 개발용 설정 예시입니다. 이 파일을 .dev.vars 로 복사해 씁니다(.dev.vars는 저장소에 올리지 않습니다).
+# wrangler dev 를 실행하면 wrangler.jsonc 의 vars 대신 이 값이 쓰입니다.
+ALLOW_LOCALHOST_DEV=true
+# 사람 확인(Turnstile)을 로컬에서 시험할 때: Cloudflare가 공개한 시험용 키(항상 통과)
+# TURNSTILE_SITE_KEY=1x00000000000000000000AA
+# TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA

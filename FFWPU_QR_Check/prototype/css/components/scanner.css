@@ -1,0 +1,396 @@
+@charset "utf-8";
+/* ==========================================================================
+   스캐너 앱 (scanner)
+   대상: .scanner_card .scanner_result .scan_stage .camera_video, body[data-result-flash]
+   이 컴포넌트 모양은 이 파일에서만 고칩니다.
+   ========================================================================== */
+
+/* 스캐너: 카메라 화면도 둥근 카드 층위로 */
+.camera_video {
+	width: 100%;
+	max-height: 24rem;
+	background: #000000;
+	box-shadow: var(--qr_card_shadow);
+	/* 카메라 화면: 비율을 고정해 켜고 끌 때 배치가 흔들리지 않게 합니다. */
+	aspect-ratio: 4 / 3;
+	object-fit: cover;
+	max-height: 65dvh;
+}
+
+/* 현장 스캐너 전용 모양: 관리자 인증 자리, 기기 행사 고정, 스캔 방식,
+   큰 결과 표시, 오프라인 대기열, 처음 온 분 등록 단계.
+   색은 css/apple.css 토큰과 대비 7:1 이상인 고정 색만 씁니다.
+   터치 영역은 44px(2.75rem) 이상, 주요 버튼은 공통 3.5rem을 따릅니다. */
+
+.scanner_card {
+	color: var(--invert_pure_mono);
+}
+
+.scanner_card h2 {
+	margin-top: 0;
+}
+
+.scanner_card h3 {
+	margin: 0 0 0.75rem;
+	font-size: var(--text_title3);
+	line-height: var(--line_body);
+}
+
+.scanner_note {
+	overflow-wrap: anywhere;
+}
+
+.scanner_error {
+	padding: var(--space_4);
+	border: 2px solid var(--apple_red);
+	border-radius: var(--apple_radius_card);
+	background: var(--apple_error_bg);
+}
+
+/* 큰 결과 표시 (2026-12-20 2차): iOS 알림처럼 흰(다크: 짙은 회색) 카드에 기본 글자색.
+   상태는 왼쪽 큰 아이콘으로 보여 줍니다. 아이콘 색만 Apple 빨강·초록이고,
+   문구는 기본 글자색이라 대비 7:1 이상입니다. 색만으로 구분하지 않도록
+   아이콘 모양(체크·느낌표·시계)과 문구가 상태마다 다릅니다. */
+.scanner_result {
+	--result_icon_color: var(--apple_mark);
+	--result_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56'%3E%3Cpath fill-rule='evenodd' d='M28 51.91C41.05 51.91 51.91 41.08 51.91 28C51.91 14.95 41.03 4.09 27.98 4.09C14.9 4.09 4.09 14.95 4.09 28C4.09 41.08 14.92 51.91 28 51.91ZM27.98 31.52C26.73 31.52 26.05 30.79 26.01 29.55L25.68 17.97C25.63 16.68 26.62 15.77 27.95 15.77C29.27 15.77 30.27 16.7 30.23 17.99L29.9 29.55C29.85 30.81 29.15 31.52 27.98 31.52ZM27.98 40.14C26.62 40.14 25.35 39.06 25.35 37.61C25.35 36.16 26.59 35.08 27.98 35.08C29.34 35.08 30.6 36.13 30.6 37.61C30.6 39.09 29.31 40.14 27.98 40.14Z'/%3E%3C/svg%3E");
+	display: grid;
+	grid-template-columns: auto 1fr;
+	column-gap: var(--space_4);
+	align-items: start;
+	margin: 1rem 0;
+	border-radius: var(--qr_card_radius);
+	background: var(--apple_bg_secondary);
+	color: var(--apple_label);
+	box-shadow: inset 0 0 0 2px var(--result_icon_color);
+	line-height: var(--line_body);
+	font-weight: 700;
+	overflow-wrap: anywhere;
+}
+.scanner_result::before {
+	content: "";
+	grid-row: span 2;
+	width: 2.5rem;
+	height: 2.5rem;
+	margin-top: 0.125rem;
+	background: var(--result_icon_color);
+	-webkit-mask: var(--result_icon) center / contain no-repeat;
+	mask: var(--result_icon) center / contain no-repeat;
+}
+.scanner_result > * {
+	grid-column: 2;
+}
+
+/* 출석 인정: 초록 체크 */
+.scanner_result[data-result-kind="ok"] {
+	--result_icon_color: var(--apple_green);
+	--result_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56'%3E%3Cpath fill-rule='evenodd' d='M28 51.91C41.05 51.91 51.91 41.08 51.91 28C51.91 14.95 41.03 4.09 27.98 4.09C14.9 4.09 4.09 14.95 4.09 28C4.09 41.08 14.92 51.91 28 51.91ZM24.77 40.02C23.97 40.02 23.36 39.67 22.68 38.88L15.93 30.53C15.58 30.09 15.37 29.52 15.37 29.01C15.37 27.91 16.23 27.06 17.27 27.06C17.95 27.06 18.51 27.32 19.07 28.05L24.67 35.29L35.57 17.83C36.02 17.1 36.62 16.75 37.23 16.75C38.27 16.75 39.27 17.43 39.27 18.55C39.27 19.07 38.97 19.63 38.66 20.1L26.76 38.88C26.24 39.65 25.59 40.02 24.77 40.02Z'/%3E%3C/svg%3E");
+}
+
+/* 이미 출석·승인 대기·오프라인 대기: 강조색 시계 */
+.scanner_result[data-result-kind="duplicate"],
+.scanner_result[data-result-kind="pending"],
+.scanner_result[data-result-kind="queued"] {
+	--result_icon_color: var(--apple_mark);
+	--result_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56'%3E%3Cpath fill-rule='evenodd' d='M28 51.91C41.05 51.91 51.91 41.08 51.91 28C51.91 14.95 41.03 4.09 27.98 4.09C14.9 4.09 4.09 14.95 4.09 28C4.09 41.08 14.92 51.91 28 51.91ZM15.72 30.53C14.8 30.53 14.1 29.83 14.1 28.89C14.1 27.98 14.8 27.27 15.72 27.27H26.36V13.09C26.36 12.18 27.06 11.48 27.98 11.48C28.89 11.48 29.62 12.18 29.62 13.09V28.89C29.62 29.83 28.89 30.53 27.98 30.53H15.72Z'/%3E%3C/svg%3E");
+}
+
+/* 찾지 못함·오류: 빨간 느낌표 */
+.scanner_result[data-result-kind="not_found"],
+.scanner_result[data-result-kind="error"],
+.scanner_result[data-result-kind="server_error"] {
+	--result_icon_color: var(--apple_red);
+}
+
+@media (forced-colors: active) {
+	.scanner_result::before {
+		background: CanvasText;
+	}
+}
+
+.scanner_result_detail {
+	display: block;
+	margin-top: 0.5rem;
+	font-size: var(--text_body);
+	font-weight: 400;
+}
+
+/* 동의 체크: 공통 스위치 모양 대신 보통 체크박스로 되돌립니다. */
+.scanner_consent_text {
+	margin-bottom: 1rem;
+	padding: var(--space_4);
+	border-radius: 1rem;
+	background: var(--qr_page_bg);
+	color: var(--invert_pure_mono);
+}
+
+.scanner_summary {
+	margin: 0 0 1rem;
+}
+
+.scanner_summary div {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space_2) var(--space_4);
+	padding: var(--space_3) 0;
+	border-bottom: 1px solid var(--gray_line_color);
+}
+
+.scanner_summary dt {
+	flex: 0 0 6rem;
+	font-weight: 700;
+}
+
+.scanner_summary dd {
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+
+.scanner_wizard_buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--button_gap);
+	margin-top: 1.5rem;
+}
+
+.scanner_wizard_buttons button {
+	flex: 1 1 8rem;
+	min-height: var(--qr_button_height);
+}
+
+.scanner_sound_field {
+	max-width: 28rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.scanner_result {
+		transition: none;
+	}
+}
+@media (forced-colors: active) {
+/* 강제 색상 모드: 결과와 선택 상태가 테두리로 구분되게 합니다. */
+	.scanner_result,
+	.scanner_error {
+		border: 2px solid ButtonText;
+	}
+}
+
+/* 자동 모드(연속 스캔) 토글과 축복 선택 */
+.scanner_auto_field {
+	max-width: 28rem;
+}
+.scanner_blessing {
+	border: 0;
+	margin: 1rem 0;
+	padding: 0;
+}
+.scanner_blessing .choice_list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space_3);
+}
+.scanner_blessing .choice_item {
+	display: flex;
+	align-items: center;
+	gap: var(--space_2);
+	min-height: 3rem;
+	padding: var(--space_2) var(--space_4);
+	border-radius: var(--qr_chip_radius);
+	background: var(--qr_page_bg);
+	cursor: pointer;
+	min-block-size: 2.75rem;
+}
+.scanner_blessing .choice_item:has(input:checked) {
+	background: var(--qr_theme_tint);
+}
+.scanner_blessing .choice_item:has(input:focus-visible) {
+	outline: 3px solid var(--focus_ring);
+	outline-offset: 2px;
+}
+.scanner_blessing .choice_item input {
+	flex: none;
+	width: 1.5rem;
+	height: 1.5rem;
+	margin: 0;
+}
+
+/* 큰 글자(125% 이상) 1열 재배치 */
+html[data-font-large="true"] .scanner_wizard_buttons {
+	flex-direction: column;
+	align-items: stretch;
+}
+html[data-font-large="true"] .scanner_wizard_buttons button {
+	width: 100%;
+}
+html[data-font-large="true"] .scanner_blessing .choice_list {
+	flex-direction: column;
+	align-items: stretch;
+}
+html[data-font-large="true"] .scanner_summary div {
+	flex-direction: column;
+	gap: var(--space_1);
+}
+
+/* ===== 2026-12-19 QR 스캔 레이아웃 리메이크 =====
+   현장 순서(행사 확인 → 카메라 켜기 → 결과 확인)에 맞춰 카메라 버튼과
+   결과를 가장 크게 둡니다. 기능·옵션값 무변경. */
+
+/* 카메라 켜기는 다른 주요 버튼과 같은 primary_button 모양입니다(색을 따로 두지 않음). */
+
+/* 결과: 가운데 정렬 큰 글자로 멀리서도 읽히게 */
+.scanner_result {
+	padding: var(--space_8) var(--space_6);
+	text-align: center;
+	font-size: 2rem;
+}
+@media (min-width: 600px) {
+/* 코드 직접 입력: 입력과 버튼을 한 줄로(좁으면 쌓입니다) */
+	.scanner_card .field:has(> input[type="text"]) {
+		max-width: 36rem;
+	}
+}
+@media (orientation: landscape) and (max-height: 500px) {
+/* 모바일 가로: 카메라가 화면 높이를 넘지 않게 */
+	.camera_video {
+		aspect-ratio: 16 / 9;
+		max-height: 72dvh;
+	}
+	.scanner_result {
+		padding: var(--space_5);
+		font-size: 1.625rem;
+	}
+}
+
+/* 진동 대체 화면 깜빡임 (2026-12-20 2차): 진동이 안 되는 브라우저(아이폰 사파리 등).
+   화면 가장자리에 결과 색 테두리를 0.7초 보여 줍니다. 상태는 큰 결과 카드의 문구로도
+   알리므로 색만으로 전달하지 않습니다. 움직임 줄이기에서는 깜빡이지 않고 잠깐 보였다 사라집니다. */
+body[data-result-flash]::after {
+	content: "";
+	position: fixed;
+	inset: 0;
+	z-index: 100;
+	pointer-events: none;
+	box-shadow: inset 0 0 0 0.75rem var(--flash_color, var(--apple_mark));
+	animation: result_flash 0.7s ease-out both;
+}
+body[data-result-flash="ok"] { --flash_color: var(--apple_green); }
+body[data-result-flash="wait"] { --flash_color: var(--apple_mark); }
+body[data-result-flash="error"] { --flash_color: var(--apple_red); }
+@keyframes result_flash {
+	0% { opacity: 0; }
+	15% { opacity: 1; }
+	100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+	body[data-result-flash]::after {
+		animation: none;
+		opacity: 1;
+	}
+}
+
+@media (max-width: 479.98px) {
+/* 좁은 화면: 아이콘을 글 위로 올려 글이 한 글자씩 꺾이지 않게 합니다. */
+	.scanner_result {
+		grid-template-columns: 1fr;
+		justify-items: center;
+		row-gap: var(--space_2);
+		font-size: var(--text_title1);
+	}
+	.scanner_result::before {
+		grid-row: auto;
+		margin-top: 0;
+	}
+	.scanner_result > * {
+		grid-column: 1;
+	}
+}
+
+.scanner_note {
+	color: var(--apple_label_secondary);
+	font-size: var(--text_footnote);
+	line-height: var(--line_footnote);
+}
+.scanner_card {
+	background: var(--apple_bg_secondary);
+}
+.scanner_error {
+	color: var(--apple_label);
+	font-weight: 600;
+}
+.camera_video {
+	border-radius: var(--apple_radius_card);
+}
+body .scanner_card {
+	border: 0;
+	border-radius: var(--apple_radius_card);
+	padding: var(--space_4);
+	margin: 0 0 1.5rem;
+	box-shadow: none;
+}
+body .scan_stage[data-hero-square] {
+	box-sizing: border-box;
+	display: block;
+	width: var(--hero_size, min(100%, 20rem));
+	height: var(--hero_size, min(100%, 20rem));
+	max-width: none;
+	max-height: none;
+	margin-inline: auto;
+}
+
+/* 스캐너 앱: 카메라 정사각 무대. 꺼져 있을 때도 같은 크기로 자리를 지키고 안내 글을 보여 줍니다. */
+body .scan_stage {
+	position: relative;
+	margin-top: 0.5rem;
+	margin-bottom: 1rem;
+	overflow: hidden;
+	border-radius: 1rem;
+	background: #000000;
+}
+body .scan_stage .camera_video {
+	display: block;
+	width: 100%;
+	height: 100%;
+	max-height: none;
+	aspect-ratio: auto;
+	object-fit: cover;
+	border-radius: 0;
+	box-shadow: none;
+}
+body .scan_stage .camera_video[hidden] {
+	display: none;
+}
+body .scan_stage_note {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin: 0;
+	padding: var(--space_6);
+	overflow-y: auto;
+	color: #FFFFFF;
+	font-size: var(--text_body);
+	text-align: center;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+body .scan_stage:has(.camera_video:not([hidden])) .scan_stage_note {
+	display: none;
+}
+@media (forced-colors: active) {
+	body .scan_stage {
+		border: 2px solid CanvasText;
+	}
+}
+@media (orientation: landscape) and (max-height: 599.98px) {
+	body .scan_stage {
+		margin-top: 0.25rem;
+	}
+}
+
+/* 스캐너 장소 QR 안내: 번역용으로 나눈 조각(span·code)이 한 문단으로 이어지게 합니다. */
+body .scanner_note > span,
+body .scanner_note > code,
+body .scanner_note > code > span {
+	display: inline;
+}

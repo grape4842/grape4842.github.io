@@ -1,0 +1,5 @@
+# Copy to .dev.vars for LOCAL `wrangler dev` only (gitignored).
+# Production secrets go through: npx wrangler secret put IP_HASH_PEPPER
+IP_HASH_PEPPER=replace-with-a-long-random-value-for-local-dev-only
+# Optional: enables the Turnstile gate on POST /api/registrations.
+# TURNSTILE_SECRET_KEY=

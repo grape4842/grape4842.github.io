@@ -1,0 +1,139 @@
+@charset "utf-8";
+/* ==========================================================================
+   표 (table)
+   대상: table·th·td, .table_wrap .visitor_table
+   이 컴포넌트 모양은 이 파일에서만 고칩니다.
+   ========================================================================== */
+
+/* 표 */
+table {
+	width: 100%;
+	border-collapse: separate;
+	border-spacing: 0;
+	background: var(--qr_card_bg);
+	border-radius: 1.25rem;
+	overflow: hidden;
+}
+
+/* 머리글: 바탕 없이 13/18 Semibold 보조 글자. 줄 이름(본문 th)은 본문 글자 */
+th {
+	padding: var(--space_3) var(--space_4);
+	color: var(--apple_label_secondary);
+	font-size: var(--text_footnote);
+	line-height: var(--line_footnote);
+	font-weight: 600;
+	text-align: start;
+}
+tbody th {
+	color: var(--apple_label);
+	font-size: var(--text_body);
+	line-height: var(--line_body);
+	font-weight: 400;
+}
+
+td {
+	padding: var(--space_3) var(--space_4);
+	border-top: 1px solid var(--gray_line_color);
+}
+@media (forced-colors: active) {
+	table {
+		border: 2px solid ButtonText;
+	}
+}
+
+/* 관리자 명단 표: 둥근 카드 안에 행 구분선만 남긴 표 */
+.table_wrap {
+	box-shadow: var(--qr_card_shadow);
+	padding: 0;
+}
+
+.visitor_table {
+	width: 100%;
+	border-collapse: collapse;
+	min-width: 38rem;
+}
+
+.visitor_table th,
+.visitor_table td {
+	vertical-align: middle;
+	padding: var(--space_3_5) var(--space_4);
+}
+
+.visitor_table tbody tr:last-child td {
+	border-bottom: none;
+}
+
+/* 머리글 칸: 스크롤해도 위에 붙어 있습니다. */
+.visitor_table thead th {
+	letter-spacing: 0;
+	position: sticky;
+	top: 0;
+	border-top: none;
+	z-index: 1;
+}
+
+/* 명단 표: 격자선 없는 목록형. 머리글 고정, 이름 열 강조, 행 구분선만. */
+.visitor_table tbody tr:hover {
+	background: var(--qr_theme_tint);
+}
+.visitor_table tbody td:first-child {
+	font-weight: 400;
+}
+
+.table_wrap table { width: 100%;
+	min-width: 38rem;
+	border-collapse: separate;
+	border-spacing: 0; }
+
+/* 표: features.css 옛 격자선을 목록형으로 교체합니다. */
+.table_wrap th,
+.table_wrap td {
+	border: none;
+	border-top: 1px solid var(--qr_line);
+	padding: var(--space_3_5) var(--space_4);
+}
+.table_wrap thead th {
+	position: sticky;
+	top: 0;
+	border-top: none;
+	z-index: 1;
+}
+.table_wrap tbody tr:hover {
+	background: var(--qr_theme_tint);
+}
+
+/* 표 */
+.table_wrap {
+	border: 0;
+	background: var(--apple_bg_secondary);
+}
+body .visitor_table th, body .visitor_table td {
+	border: 0;
+	border-bottom: 1px solid var(--apple_separator);
+}
+body .table_wrap thead th {
+	background: var(--apple_bg_secondary); /* 고정 머리글 뒤로 내용이 비치지 않게 */
+}
+th,td { min-width: 0; }
+/* 표: 날짜·전화번호는 한 줄로 두고(표는 가로로 밀어 봅니다), 표 제목(caption)은 넓은 표 가운데가 아니라 왼쪽에 둡니다. */
+html body .cell_nowrap {
+	white-space: nowrap;
+}
+html body .table_wrap caption {
+	padding: var(--space_3) var(--space_4) var(--space_2);
+	text-align: start;
+	font-weight: 600;
+}
+
+/* ===== 표 머리글 모서리 (2026-12-21) =====
+   머리글 칸이 아래 모서리까지 둥글어 부자연스러웠습니다. 표 카드(.table_wrap)가 위쪽 모서리를 둥글게 잘라 주므로
+   머리글 칸은 모서리를 직각으로 두고, 머리글과 본문 사이는 가는 구분선만 둡니다. */
+body .visitor_table thead th,
+body .visitor_table thead th:first-child,
+body .visitor_table thead th:last-child {
+	border-radius: 0;
+}
+body .table_wrap {
+	overflow-x: auto;
+	border-radius: var(--apple_radius_card);
+}

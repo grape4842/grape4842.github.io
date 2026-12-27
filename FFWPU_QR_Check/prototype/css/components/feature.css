@@ -1,0 +1,169 @@
+@charset "utf-8";
+/* ==========================================================================
+   기능 구역·결과 목록 (feature)
+   대상: .feature_section .result_list .result_card .stat_box .related_links
+   이 컴포넌트 모양은 이 파일에서만 고칩니다.
+   ========================================================================== */
+
+.boost_note {
+	color: var(--apple_label_secondary);
+	overflow-wrap: anywhere;
+}
+.handover_steps {
+	margin: 0.75rem 0 0;
+	padding-left: var(--space_6);
+}
+.handover_steps li + li {
+	margin-top: 0.5rem;
+}
+body .feature_section .button_row {
+	position: static;
+	margin: 1rem 0 0;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+}
+
+/* 추가 기능 화면: iOS 그룹 카드와 KRDS 터치·대비 기준을 따릅니다. */
+.feature_section h2 { margin-top: 0; }
+.stat_grid { display: grid; gap: var(--space_4); }
+.stat_box strong { display: block;
+	font-size: var(--text_large_title);
+	line-height: var(--line_large_title); }
+@media print {
+	.feature_section { break-inside: avoid; }
+}
+html[data-font-large="true"] .stat_grid {
+	grid-template-columns: 1fr;
+}
+
+/* ===== 2026-12-19 추가 기능·현장 도구 레이아웃 리메이크 =====
+   통계 숫자는 크게, 목록은 행 카드로, 표는 격자선 없는 목록형으로.
+   기능·옵션값 무변경. */
+
+/* 통계: 숫자 주인공 카드 */
+.stat_grid {
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+}
+.stat_box {
+	color: var(--qr_theme_on_tint);
+	padding: var(--space_5);
+	text-align: center;
+}
+
+/* 결과 목록: 점 목록 대신 행 카드로 읽고 누르기 쉽게 */
+.result_list li {
+	padding: var(--space_3_5) var(--space_4);
+	overflow-wrap: anywhere;
+	min-height: var(--ios_row_min);
+	position: relative;
+}
+.result_list:empty {
+	display: none;
+}
+.feature_section .field {
+	max-width: 36rem;
+}
+
+.feature_note {
+	color: var(--apple_label_secondary);
+	font-size: var(--text_footnote);
+	line-height: var(--line_footnote);
+}
+.feature_section, .stat_box {
+	background: var(--apple_bg_secondary);
+	border: 0;
+	border-radius: var(--apple_radius_card);
+	box-shadow: none;
+}
+/* 카드 안의 숫자 칸은 한 단계 안쪽 바탕으로 구분합니다. */
+.feature_section .stat_box {
+	background: var(--apple_bg_tertiary);
+}
+body .result_list li:last-child {
+	border-bottom: 0;
+}
+body .result_list {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: var(--apple_radius_group);
+	overflow: hidden;
+	background: var(--apple_bg_secondary);
+	list-style: none;
+}
+body .feature_section {
+	border: 0;
+	border-radius: var(--apple_radius_card);
+	padding: var(--space_4);
+	margin: 0 0 1.5rem;
+	box-shadow: none;
+}
+body .feature_section .feature_section {
+	border: 0;
+	border-radius: 0;
+	padding: 0;
+	margin: 0;
+	background: transparent;
+}
+.result_list li::after {
+	content: "";
+	position: absolute;
+	left: 1rem;
+	right: 1rem;
+	bottom: 0;
+	border-bottom: 1px solid var(--apple_separator);
+}
+.result_list li:last-child::after {
+	border-bottom: 0;
+}
+body .result_list li {
+	border-bottom: 0;
+}
+/* 카드 안 목록은 카드가 이미 16을 들였으므로 한 번 더 들이지 않습니다. */
+body .feature_section .result_list {
+	border-radius: 0;
+}
+body .feature_section .result_list li {
+	padding-inline: 0;
+}
+body .feature_section .result_list li::after {
+	left: 0;
+	right: 0;
+}
+body[data-current-page="visitor"] .boost_note {
+	max-width: 30rem;
+	margin-inline: auto;
+	text-align: center;
+}
+
+/* ---------- 연관 화면 바로가기(관리자) ---------- */
+html body .related_links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space_3);
+	margin: 1.5rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+html body .related_links a {
+	display: inline-flex;
+	align-items: center;
+	background: var(--apple_tint_bg);
+	color: var(--apple_on_tint);
+	text-decoration: none;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+html body .related_links a::after {
+	content: "›";
+	margin-inline-start: 0.5rem;
+	font-weight: 400;
+}
+html body .related_links a:hover {
+	text-decoration: underline;
+}

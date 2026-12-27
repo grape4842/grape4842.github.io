@@ -1,0 +1,87 @@
+@charset "utf-8";
+/* ==========================================================================
+   시연 안내 (demo)
+   대상: .demo_panel .demo_tour_
+   이 컴포넌트 모양은 이 파일에서만 고칩니다.
+   ========================================================================== */
+
+/* 시연 전용 영역: 실제 앱에는 없습니다. 접힌 상태로 아래에 둡니다. */
+.demo_panel {
+	margin-top: 2rem;
+	padding: var(--space_3) var(--space_4);
+	border-radius: var(--apple_radius_group, 0.75rem);
+	background: var(--apple_bg_secondary);
+}
+.demo_panel > summary {
+	min-height: var(--ios_touch_min);
+	display: flex;
+	align-items: center;
+	font-weight: 600;
+	cursor: pointer;
+}
+.demo_panel[open] > summary {
+	margin-bottom: 0.75rem;
+}
+
+/* ===== 시연 안내 (demo.html, js/demo_tour.js) — 실제 앱에는 없습니다 ===== */
+.demo_tour_bar {
+	display: grid;
+	gap: var(--space_2);
+	margin-top: 0.5rem;
+	padding: var(--space_4);
+	border-radius: var(--apple_radius_group, 0.75rem);
+	background: var(--apple_tint_bg);
+	color: var(--apple_label);
+}
+.demo_tour_count {
+	margin: 0;
+	font-weight: 700;
+}
+.demo_tour_tip {
+	margin: 0;
+}
+.demo_tour_actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--button_gap);
+}
+.demo_tour_actions button {
+	flex: 1 1 auto;
+}
+.demo_tour_item {
+	width: 100%;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+.demo_tour_item .settings_item_text {
+	gap: var(--space_1);
+}
+.demo_notes {
+	display: grid;
+	gap: var(--space_3);
+	padding-left: var(--space_5);
+	color: var(--apple_label_secondary);
+}
+body .demo_tour_item .settings_item_text {
+	display: grid;
+	flex: 1 1 auto;
+}
+body .demo_tour_item .settings_item_name,
+body .demo_tour_item .settings_item_value {
+	overflow: visible;
+	white-space: normal;
+	text-align: left;
+	text-overflow: clip;
+}
+body .demo_tour_item .settings_item_value {
+	color: var(--apple_label_secondary);
+}
+
+/* 시연 영역 제목: 화살표를 제목 줄 가운데 높이에 맞춥니다(위쪽 여백 0). */
+html body .demo_panel > summary {
+	padding-inline: 0;
+}

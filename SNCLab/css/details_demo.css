@@ -7,7 +7,8 @@ ol li::marker {
 }
 details {
 	border-radius:0.25rem;
-	width:30rem;
+	width: min(30rem, 100%);
+	box-sizing: border-box;
 	padding:1rem 2rem;
 }
 summary {

@@ -1,0 +1,76 @@
+			<section id="roster_section" data-admin-group="roster" aria-labelledby="roster_title">
+				<h2 id="roster_title">식구 명단</h2>
+				<fieldset class="admin_card">
+					<legend>명단 검색과 거르기</legend>
+					<div class="filter_grid">
+						<div class="field">
+							<label for="search_input">이름·전화번호·가정명 검색</label>
+							<input id="search_input" type="search" autocomplete="off" placeholder="예: 김민준, 1001, 김민준 가정">
+						</div>
+						<div class="field">
+							<label for="status_filter">승인 상태</label>
+							<select id="status_filter">
+								<option value="all">전체</option>
+								<option value="approved">승인</option>
+								<option value="pending">승인 대기</option>
+							</select>
+						</div>
+						<div class="field">
+							<label for="birthday_filter">생일</label>
+							<select id="birthday_filter">
+								<option value="all">전체</option>
+								<option value="today">오늘 생일</option>
+								<option value="this_month">이번 달 생일</option>
+								<option value="next_30">앞으로 30일 이내 생일</option>
+								<option value="missing">생년월일 미입력</option>
+							</select>
+						</div>
+						<div class="field">
+							<label for="family_filter">구역</label>
+							<select id="family_filter">
+								<option value="all">전체 구역</option>
+							</select>
+						</div>
+						<div class="field">
+							<label for="sort_select">정렬</label>
+							<select id="sort_select">
+								<option value="name_asc">이름 가나다순</option>
+								<option value="name_desc">이름 역순</option>
+								<option value="birth_asc">생년월일 빠른 순</option>
+								<option value="birth_desc">생년월일 늦은 순</option>
+								<option value="birthday_soon">다가오는 생일 순</option>
+								<option value="attendance_desc">누적 출석 많은 순</option>
+								<option value="attendance_asc">누적 출석 적은 순</option>
+								<option value="status">승인 대기 먼저</option>
+							</select>
+						</div>
+					</div>
+					<div class="inline_button_row">
+						<button type="button" class="secondary_button" id="filter_reset_button">검색·필터 초기화</button>
+					</div>
+					<p class="result_count" id="result_count" aria-live="polite" tabindex="-1"></p>
+					<div class="button_row"><button type="button" class="secondary_button" id="roster_prev">이전 50명</button><button type="button" class="secondary_button" id="roster_next">다음 50명</button></div>
+				</fieldset>
+				<div class="button_row">
+					<button type="button" class="secondary_button" id="csv_button" data-i18n="admin_csv">CSV 내려받기</button>
+					<button type="button" class="secondary_button" id="reset_button" data-i18n="admin_reset">데모 데이터 초기화</button>
+				</div>
+				<p class="admin_hint">CSV에는 지금 검색·필터로 보이는 명단만 들어갑니다. 전화번호는 넣지 않습니다.</p>
+				<div class="table_wrap" tabindex="0" role="region" aria-label="등록된 식구 명단 표">
+					<table class="visitor_table">
+						<caption class="a11y-txt">등록된 식구 명단</caption>
+						<thead>
+							<tr>
+								<th scope="col" data-i18n="admin_name">이름</th>
+								<th scope="col" data-i18n="admin_birth">생년월일</th>
+								<th scope="col" data-i18n="admin_phone">전화번호</th>
+								<th scope="col">가정</th>
+								<th scope="col" data-i18n="admin_status">상태</th>
+								<th scope="col" data-i18n="admin_count">누적 출석</th>
+								<th scope="col">관리</th>
+							</tr>
+						</thead>
+						<tbody id="visitor_rows"></tbody>
+					</table>
+				</div>
+			</section>

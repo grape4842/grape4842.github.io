@@ -75,7 +75,8 @@ document.addEventListener("DOMContentLoaded", function () {
     const fontForm = document.getElementById('font-form');
     const contentText = document.querySelector('.content_text');
 
-    fontForm.addEventListener('change', (event) => {
+    // 글꼴 고르기 양식(#font-form)이 없는 페이지에서는 건너뜁니다(없으면 오류로 아래 코드가 멈춤).
+    if (fontForm && contentText) fontForm.addEventListener('change', (event) => {
         const selectedFont = event.target.value;
         contentText.classList.remove('biz-udpgothic', 'biz-udpmincho');
         contentText.classList.add(selectedFont.toLowerCase().replace(/-/g, '-'));

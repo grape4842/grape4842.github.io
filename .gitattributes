@@ -1,0 +1,18 @@
+# 모든 텍스트 파일은 LF 줄바꿈으로 유지합니다.
+* text=auto eol=lf
+
+# 바이너리 파일은 줄바꿈 변환을 하지 않습니다.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.pdf binary
+*.zip binary
+*.mp3 binary
+*.mp4 binary

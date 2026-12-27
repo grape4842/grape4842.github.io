@@ -16,6 +16,18 @@
 	100% {left:0rem;}
 }
 
+/* 오른쪽에서 날아오는 동안 화면 밖 부분이 가로 스크롤을 만들지 않게 감싼 요소에서 잘라 냅니다. */
+:has(> .STF) {
+	overflow-x: clip;
+}
+/* 움직임 줄이기 설정이면 날아오지 않고 바로 보입니다. */
+@media (prefers-reduced-motion: reduce) {
+	.STF {
+		animation: none;
+		left: 0;
+	}
+}
+
 .STF dt {
 	display:inline-block;
 	border-top-left-radius:2rem;

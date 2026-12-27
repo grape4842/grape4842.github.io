@@ -1,0 +1,629 @@
+@charset "utf-8";
+/* ==========================================================================
+   관리자 화면 (admin)
+   대상: .admin_card .admin_tabs .admin_list .admin_dialog .swatch_item .theme_palette .stamp_ (관리자 도장) .screen_only
+   이 컴포넌트 모양은 이 파일에서만 고칩니다.
+   ========================================================================== */
+
+/* 출석 도장 */
+.stamp_list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space_3);
+	padding: var(--space_5);
+	margin: 0;
+	list-style: none;
+	border-radius: var(--qr_card_radius);
+	background: var(--qr_card_bg);
+	box-shadow: var(--qr_card_shadow);
+}
+
+.stamp_item {
+	width: 4.5rem;
+	height: 4.5rem;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 50%;
+	border: 3px solid var(--qr_stamp_color);
+	background: var(--qr_stamp_bg);
+	color: var(--qr_stamp_color);
+	font-weight: 700;
+	text-align: center;
+}
+
+.stamp_item_empty {
+	border-style: dashed;
+	background: var(--qr_card_bg);
+	color: var(--placeholder);
+}
+.admin_card > summary {
+	min-height: var(--ios_touch_min);
+	cursor: pointer;
+	font-weight: 600;
+}
+/* 계정·패스키 목록: 이름·설명·버튼을 위아래로 쌓습니다. */
+body .admin_list .admin_list_item.account_item,
+body .admin_list .admin_list_item.passkey_item {
+	display: block;
+	padding: var(--space_3) var(--space_4);
+}
+
+/* fieldset 카드 안쪽 fieldset은 그림자 없이 이어 붙입니다. */
+.admin_card fieldset {
+	box-shadow: none;
+	background: transparent;
+	padding: 0;
+}
+
+.admin_hint {
+	margin: 0.5rem 0 1rem;
+}
+
+/* 행사·장소·등록 항목 목록 */
+.admin_list {
+	display: grid;
+	gap: var(--space_3);
+}
+
+.admin_list_title {
+	font-size: var(--text_body);
+	line-height: var(--line_body);
+	margin: 0 0 0.25rem;
+	overflow-wrap: anywhere;
+}
+
+.admin_list_meta {
+	color: var(--apple_label_secondary);
+	font-size: var(--text_subhead);
+	line-height: var(--line_subhead);
+	margin: 0 0 0.5rem;
+	overflow-wrap: anywhere;
+}
+
+.admin_list_empty {
+	border-radius: var(--qr_card_radius);
+	background: var(--qr_card_bg);
+	color: var(--apple_label_secondary);
+}
+
+/* 테마 색 견본 */
+.swatch_list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space_3);
+	margin-bottom: 1rem;
+}
+
+.swatch_item {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: var(--space_1);
+	min-width: 5rem;
+	min-height: var(--ios_touch_min);
+	padding: var(--space_2);
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.swatch_color {
+	width: 3rem;
+	height: 3rem;
+	border: 2px solid var(--placeholder);
+	border-radius: 50%;
+}
+
+/* 테마 색 목록(관리자 추가·수정·삭제): 줄마다 견본 + 번호·이름 제목 */
+.theme_palette_list {
+	margin-bottom: 1rem;
+}
+.theme_palette_row fieldset {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	min-width: 0;
+}
+.theme_palette_legend {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space_3);
+	margin-bottom: 0.75rem;
+	font-size: var(--text_title3);
+	font-weight: 700;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+.theme_palette_legend .swatch_color,
+.theme_fixed_row .swatch_color {
+	flex: none;
+}
+/* 기본 색(고정): 견본 옆에 이름, 그 아래 색 코드 */
+html body .theme_fixed_row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space_3);
+	padding-block: var(--space_2);
+}
+.theme_fixed_text {
+	display: grid;
+	flex: 1 1 8rem; /* 확대해서 좁아지면 견본 아래로 내려갑니다 */
+	min-width: 0;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+.theme_fixed_hex {
+	color: var(--apple_label_secondary);
+	font-size: var(--text_subhead);
+}
+/* 이름은 한 줄 전체, 색 고르기·색 코드는 넓이가 되면 나란히(좁거나 확대하면 1열) */
+html body .theme_palette_fields {
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+}
+html body .theme_palette_fields .field:first-child {
+	grid-column: 1 / -1;
+}
+
+/* 로고·테마 미리보기 */
+.branding_preview {
+	border: 2px solid var(--placeholder);
+	border-radius: var(--qr_card_radius);
+	padding: var(--space_5);
+	background: var(--qr_page_bg);
+	color: var(--invert_pure_mono);
+}
+
+.preview_org {
+	display: flex;
+	align-items: center;
+	gap: var(--space_3);
+	margin: 0 0 1rem;
+	font-size: var(--text_title3);
+	font-weight: 700;
+}
+
+.preview_logo {
+	width: 3rem;
+	height: 3rem;
+	object-fit: contain;
+}
+
+.preview_actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--button_gap);
+	margin: 0;
+}
+
+.preview_button,
+.preview_chip {
+	display: inline-flex;
+	align-items: center;
+	min-height: var(--ios_touch_min);
+	padding: var(--space_2) var(--space_5);
+	border-radius: var(--qr_chip_radius);
+	font-weight: 700;
+}
+
+.preview_button {
+	background: var(--admin_preview_accent, var(--qr_theme_strong));
+	color: var(--admin_preview_accent_fg, var(--pure_white));
+	border: 2px solid var(--admin_preview_accent, var(--qr_theme_strong));
+}
+
+.preview_chip {
+	color: var(--invert_pure_mono);
+}
+
+/* 대화상자 */
+
+.admin_dialog h2 {
+	margin-top: 0;
+}
+
+@media (forced-colors: active) {
+	.swatch_item:has(input:checked) {
+		outline: 3px solid Highlight;
+		outline-offset: -3px;
+	}
+}
+
+/* iOS 세그먼트 컨트롤: 한 덩어리 구간 선택 막대. 링크·칩과 달리 테두리 없는
+   옅은 배경 위에 선택된 탭만 브랜드 컬러 알약으로 표시합니다.
+   터치 영역 최소 44pt, 모바일에서는 두 줄로 나눕니다. */
+.admin_tabs {
+	display: flex;
+	gap: var(--space_1);
+	margin: 0 0 1rem;
+}
+.admin_tabs [role="tab"] {
+	flex: 1 1 auto;
+	min-width: max-content;
+	min-height: 3rem;
+	padding: var(--space_3) var(--space_5);
+	border: none;
+	border-radius: var(--qr_chip_radius);
+	background: transparent;
+	font-size: var(--text_subhead);
+	line-height: var(--line_subhead);
+	font-weight: 700;
+	white-space: nowrap;
+	cursor: pointer;
+	color: var(--apple_label);
+}
+@media (min-width: 43.75rem) {
+	.admin_tabs [role="tab"] {
+		flex: 0 1 auto;
+	}
+}
+[data-admin-group][hidden] { display: none; }
+
+/* 도장·앱 아이콘·국기 */
+.stamp_preview { display: inline-flex; flex: none; width: 3.5rem; height: 3.5rem; align-items: center; justify-content: center; }
+.stamp_preview_image { width: 3.5rem; height: 3.5rem; object-fit: contain; border-radius: 50%; }
+.event_stamp_field { margin: 0.5rem 0; }
+.event_stamp_field select { width: 100%; }
+.app_icon_preview { display: inline-flex; width: 4.5rem; height: 4.5rem; align-items: center; justify-content: center; flex: none; border: 2px solid var(--placeholder); font-weight: 900; font-size: 1.5rem; }
+.app_icon_rounded { border-radius: 22%; }
+.app_icon_square { border-radius: 0; }
+@media (forced-colors: active) {
+	.app_icon_preview { border: 2px solid ButtonText; }
+}
+
+/* ===== 2026-12-19 출석 관리 레이아웃 리메이크 =====
+   간사님 업무 순서(명단 검색 → 확인 → 등록·내려받기)에 맞춰 검색을 가장 크게,
+   탭은 스크롤해도 붙어 있게, 표는 격자선 없는 목록형으로 바꿉니다.
+   기능·옵션값·문구는 바꾸지 않고 배치와 시각 위계만 조정합니다. */
+
+/* 관리 탭: 스크롤해도 화면 위에 붙어 있어 구역 이동이 빠릅니다. */
+.admin_tabs {
+	position: sticky;
+	top: 0.75rem;
+	z-index: 15;
+	margin-bottom: 0.5rem;
+	box-shadow: var(--qr_card_shadow);
+}
+
+/* 구역 제목 간격: 탭 바로 아래 첫 구역은 가깝게 둡니다. */
+[data-admin-group] > h2 {
+	margin-top: 1.75rem;
+}
+
+
+/* 목록 항목: 왼쪽 브랜드 막대로 항목 경계를 또렷하게 */
+.admin_list_empty {
+	text-align: center;
+	padding: var(--space_8) var(--space_5);
+}
+@media (orientation: landscape) and (max-height: 500px) {
+/* 모바일 가로(높이 낮음): 탭이 화면을 많이 차지하지 않게 */
+	.admin_tabs {
+		top: 0.5rem;
+	}
+	.admin_tabs [role="tab"] {
+		min-height: var(--ios_touch_min);
+		padding-top: var(--space_2);
+		padding-bottom: var(--space_2);
+	}
+}
+
+.admin_hint {
+	color: var(--apple_label_secondary);
+	font-size: var(--text_footnote);
+	line-height: var(--line_footnote);
+}
+.admin_card {
+	background: var(--apple_bg_secondary);
+}
+.app_icon_circle {
+	background: var(--apple_mark);
+	color: var(--apple_on_accent);
+	border-radius: 0.625rem;
+}
+.stamp_chip, .preview_chip {
+	background: var(--apple_bg_secondary);
+	border: 1px solid var(--apple_separator);
+	border-radius: var(--apple_radius_group);
+}
+/* 세그먼티드 컨트롤: 관리자 탭 */
+.admin_tabs {
+	background: var(--apple_fill);
+	-webkit-backdrop-filter: blur(1.25rem) saturate(1.8);
+	backdrop-filter: blur(1.25rem) saturate(1.8);
+	padding: var(--space_1); flex-wrap: wrap;
+}
+.admin_tabs button, .admin_tabs a {
+	color: var(--apple_label);
+	font-weight: 600;
+}
+.admin_tabs [aria-selected="true"], .admin_tabs .is_active, .admin_tabs button[aria-pressed="true"] {
+	background: var(--apple_bg_secondary);
+	color: var(--apple_on_tint);
+	box-shadow: 0 0.125rem 0.5rem rgba(0, 0, 0, 0.15);
+}
+.admin_dialog {
+	max-height: calc(100vh - 2rem);
+	background: var(--apple_bg_secondary);
+	color: var(--apple_label);
+}
+@media (prefers-reduced-transparency: reduce) {
+	.admin_tabs {
+		background: var(--apple_bg_secondary);
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+	}
+}
+body .admin_list_item:last-child {
+	border-bottom: 0;
+}
+body .swatch_item:has(input:focus-visible) {
+	outline: 3px solid var(--apple_mark);
+	outline-offset: 2px;
+}
+
+/* 색 견본 선택: 라디오 원 대신 견본 둘레 링으로 표시합니다. */
+body .swatch_item {
+	position: relative;
+	border: 1px solid var(--apple_separator);
+	border-radius: var(--apple_radius_group);
+	background: var(--apple_bg_secondary);
+}
+body .swatch_item input[type="radio"] {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+body .swatch_item:has(input:checked) {
+	border-color: var(--apple_mark);
+	background: var(--apple_tint_bg);
+}
+body .swatch_item:has(input:checked) .swatch_color {
+	outline: 3px solid var(--apple_mark);
+	outline-offset: 3px;
+}
+
+/* 관리자 탭 세그먼트: 같은 너비, 선택 알약 그림자. */
+body .admin_tabs {
+	border-radius: var(--apple_radius_control);
+}
+body .admin_tabs button, body .admin_tabs a {
+	min-height: var(--ios_touch_min);
+	border-radius: 0.625rem;
+}
+
+/* 기능별 화면 분리: 관리자·스캐너는 목록에서 골라 들어가는 화면마다
+   해당 기능 하나만 보여 줍니다. 다른 기능은 그 화면에 나오지 않습니다. */
+body[data-admin-screen] .admin_tabs,
+body[data-admin-screen] main > section[data-admin-group]:not(.screen_only) {
+	display: none;
+}
+body .admin_list_item:active {
+	background: var(--apple_fill);
+}
+body .admin_dialog {
+	width: min(34rem, calc(100vw - 2rem));
+	max-height: 92dvh;
+	overflow: auto;
+	border: 0;
+	border-radius: 1.75rem;
+	padding: var(--space_6);
+	box-shadow: var(--apple_shadow);
+}
+@media (max-width: 599.98px) {
+	body .admin_dialog {
+		width: 100vw;
+		max-width: 100vw;
+		margin: auto 0 0;
+		border-radius: 1.75rem 1.75rem 0 0;
+		padding-bottom: calc(var(--space_6) + env(safe-area-inset-bottom));
+	}
+}
+body .admin_dialog[open] {
+	animation: apple_sheet_in 0.35s var(--apple_motion);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	body .admin_dialog[open] {
+		animation: none;
+	}
+}
+body .admin_list {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: var(--apple_radius_group);
+	overflow: hidden;
+	background: var(--apple_bg_secondary);
+	list-style: none;
+}
+body .admin_list li {
+	margin: 0;
+	padding: 0;
+}
+body .admin_list_item {
+	display: flex;
+	align-items: center;
+	gap: var(--space_3);
+	min-height: var(--ios_row_min);
+	margin: 0;
+	padding: var(--space_1) var(--space_4);
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
+}
+body .admin_list li:last-child .admin_list_item {
+	border-bottom: 0;
+}
+body .admin_card {
+	border: 0;
+	border-radius: var(--apple_radius_card);
+	padding: var(--space_4);
+	margin: 0 0 1.5rem;
+	box-shadow: none;
+}
+body .admin_card .admin_card {
+	border: 0;
+	border-radius: 0;
+	padding: 0;
+	margin: 0;
+	background: transparent;
+}
+body .admin_list .admin_list_item {
+	min-height: var(--ios_row_min);
+	padding: var(--space_1) var(--space_4);
+}
+.admin_list_item {
+	position: relative;
+}
+.admin_list_item::after {
+	content: "";
+	position: absolute;
+	left: 1rem;
+	right: 1rem;
+	bottom: 0;
+	border-bottom: 1px solid var(--apple_separator);
+}
+.admin_list_item:last-child::after {
+	border-bottom: 0;
+}
+
+/* 카드 안 목록은 카드가 이미 16을 들였으므로 한 번 더 들이지 않습니다. */
+body .admin_card .admin_list {
+	border-radius: 0;
+}
+body .admin_card .admin_list .admin_list_item {
+	padding-inline: 0;
+}
+body .admin_card .admin_list_item::after {
+	left: 0;
+	right: 0;
+}
+/* 기능별 화면: 큰 제목(h1)과 같은 섹션 제목(h2)이 한 번 더 나오지 않게 숨깁니다.
+   aria-labelledby는 숨긴 제목도 읽으므로 섹션 이름은 그대로 전달됩니다. */
+body[data-admin-screen] main > section.screen_only > h2:first-child {
+	display: none;
+}
+
+/* 편집 칸이 들어 있는 관리 목록 항목(도장 등)은 한 줄로 늘어놓지 않고 위에서 아래로 쌓습니다. */
+body .admin_list_item:has(.filter_grid),
+body .admin_list_item:has(.field) {
+	display: block;
+	padding-top: var(--space_4);
+	padding-bottom: var(--space_4);
+}
+body .stamp_head {
+	display: flex;
+	align-items: center;
+	gap: var(--space_3);
+	margin-bottom: 0.75rem;
+}
+/* 꾸미기 미리보기: 긴 기관 이름이 좁은 화면·큰 글자에서 넘치지 않게 줄을 바꿉니다. */
+body .preview_org {
+	flex-wrap: wrap;
+	min-width: 0;
+}
+body .admin_list_item {
+	border-bottom: 0;
+}
+/* 도장 관리 목록: 한 줄(도장 그림 + 이름 + 설명 + ›), 누르면 도장 고치기 시트가 열립니다. */
+body #stamp_list > .stamp_admin_item {
+	position: relative;
+	list-style: none;
+}
+body #stamp_list > .stamp_admin_item::after {
+	content: "";
+	position: absolute;
+	left: 5.25rem;
+	right: 1rem;
+	bottom: 0;
+	border-bottom: 1px solid var(--apple_separator);
+}
+body #stamp_list > .stamp_admin_item:last-child::after {
+	border-bottom: 0;
+}
+.stamp_row {
+	display: flex;
+	align-items: center;
+	gap: var(--space_3);
+	width: 100%;
+	min-height: 4.5rem;
+	padding: var(--space_2) var(--space_4);
+	border: 0;
+	background: transparent;
+	color: var(--apple_label);
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+.stamp_row:active {
+	background: var(--apple_fill);
+}
+.stamp_row_text {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	min-width: 0;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+.stamp_row_name {
+	font-weight: 600;
+}
+.stamp_row_value {
+	color: var(--apple_label_secondary, var(--apple_label));
+}
+body #stamp_list .stamp_row {
+	justify-content: flex-start;
+	text-align: left;
+}
+body #stamp_list .stamp_row_text {
+	align-items: flex-start;
+	text-align: left;
+}
+
+/* 앱 아이콘 미리보기는 흰 'QR' 글자를 올리므로 흰 글자용 채움색(흰 글자 8.5:1)을 씁니다. */
+body .app_icon_preview { background: var(--apple_accent_fill); color: var(--apple_on_accent); }
+html body main :is(ul, ol, div, form, fieldset, .admin_list):has(+ h3) {
+	margin-bottom: 1.5rem;
+}
+html body :is(.stamp_chip, .swatch_item):has(input:checked) {
+	background: var(--apple_accent_fill);
+	border-color: var(--apple_accent_fill);
+	color: var(--apple_on_accent);
+}
+html body :is(.stamp_chip, .swatch_item):has(input:checked) :is(span, strong, small) {
+	color: var(--apple_on_accent);
+}
+/* 목록 행 제목 굵기 하나로(600) */
+html body .admin_list_title {
+	font-weight: 600;
+}
+/* 목록 행(장소·행사·계정 등): 제목·설명은 한 줄 전체, 버튼은 그 아래 오른쪽 정렬.
+   좁은 화면에서 버튼 두 개 옆에 끼어 제목이 한 글자씩 세로로 꺾이던 문제를 고칩니다. */
+html body .admin_list_item:has(> .admin_list_title) {
+	flex-wrap: wrap;
+	row-gap: var(--space_1);
+	padding-block: var(--space_3);
+}
+html body .admin_list_item:has(> .admin_list_title) > :is(.admin_list_title, .admin_list_meta, p, div:not(.inline_button_row)) {
+	flex: 1 1 100%;
+	min-width: 0;
+	margin: 0;
+}
+/* 감사 로그 무결성 확인 카드 */
+body .audit_verify_card {
+	margin-top: 1.5rem;
+}
+body .audit_verify_card h3 {
+	margin: 0 0 0.5rem;
+}
+body .audit_verify_card #audit_verify_result:empty {
+	display: none;
+}

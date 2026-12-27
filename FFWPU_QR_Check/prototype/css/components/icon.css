@@ -1,0 +1,16 @@
+@charset "utf-8";
+/* ==========================================================================
+   아이콘 (icon)
+   대상: .ios_symbol
+   이 컴포넌트 모양은 이 파일에서만 고칩니다.
+   ========================================================================== */
+
+/* 아이콘: SF Symbols와 비슷한 Framework7 Icons(MIT, licenses/framework7_icons.txt)를 인라인 SVG로 넣습니다(SF Symbols 자체는 웹 사용 불가).
+   아이콘 글꼴(부분집합 woff2)은 메뉴에서 tofu로 깨지는 경우가 있어 쓰지 않습니다.
+   색은 글자색(currentColor)을 따르므로 메뉴 선택 상태에서도 함께 바뀝니다. */
+.ios_symbol {
+	width: 1.5rem;
+	height: 1.5rem;
+	flex: none;
+	fill: currentColor;
+}

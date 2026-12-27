@@ -1,0 +1,13 @@
+@charset "utf-8";
+body .flag_icon {
+	flex: none;
+	width: 2rem;
+	height: 1.5rem;
+	object-fit: cover;
+	border-radius: 0.25rem;
+	background: transparent;
+	box-shadow: 0 0 0 1px var(--apple_separator);  /* 국기 크기를 바꾸지 않는 헤어라인 */
+}
+@media (forced-colors: active) {
+	body .flag_icon { outline: 1px solid CanvasText; }
+}

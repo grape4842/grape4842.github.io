@@ -1,0 +1,252 @@
+@charset "utf-8";
+/* ==========================================================================
+   앱 바꾸기 버튼·메뉴 (app_switch)
+   대상: .app_switch .app_switch_button .app_switch_menu .app_switch_link
+   이 컴포넌트 모양은 이 파일에서만 고칩니다.
+   ========================================================================== */
+
+/* 헤더 오른쪽 버튼 묶음: 앱 바꾸기, 맨 끝에 내 계정 */
+.header_actions {
+	display: flex;
+	align-items: center;
+	gap: var(--space_2);
+	grid-column: 3;
+	justify-self: end;
+}
+.app_switch {
+	position: relative;
+}
+/* 크게 확대한 좁은 화면: 메뉴를 버튼이 아니라 화면 너비에 맞춥니다. */
+@media (max-width: 359.98px) {
+	/* 기관 이름이 한 글자씩 끊기지 않게 버튼은 56px까지만 커지고 앱 이름 표시는 숨깁니다. */
+	.header_actions {
+		gap: var(--space_1);
+	}
+	.header_actions .app_switch_button {
+		width: min(2.75rem, 56px);
+		min-width: 0;
+		min-height: min(var(--ios_touch_min), 56px);
+		padding: 0;
+	}
+	body .org_name .app_label {
+		display: none;
+	}
+	.app_switch {
+		position: static;
+	}
+	.app_header .app_switch_menu {
+		right: var(--space_4);
+		min-inline-size: min(14.875rem, calc(100vw - 2rem));
+	}
+}
+/* 내 계정 버튼: 로그인하면 이름 첫 글자, 아니면 사람 아이콘 */
+.account_button {
+	width: 2.75rem;
+	padding: 0;
+}
+.account_button_avatar,
+.account_button_empty {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+}
+.account_button_avatar {
+	width: 2rem;
+	height: 2rem;
+	border-radius: 50%;
+	background: var(--apple_accent_fill);
+	color: var(--apple_on_accent);
+	font-size: var(--text_callout);
+	line-height: 1;
+	font-weight: 600;
+}
+.account_menu_head {
+	display: flex;
+	align-items: center;
+	gap: var(--space_2_5);
+	padding: var(--space_1_5) var(--space_1_5) var(--space_2_5);
+	border-bottom: 1px solid var(--apple_separator);
+	color: var(--apple_accent);
+}
+html body .account_menu_head p {
+	margin: 0;
+	color: var(--apple_label);
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+html body .account_menu_head .account_menu_name {
+	font-size: var(--text_body);
+	line-height: 1.3;
+	font-weight: 600;
+}
+html body .account_menu_head .account_menu_hint {
+	font-size: var(--text_footnote);
+	line-height: var(--line_footnote);
+	color: var(--apple_label_secondary);
+}
+.account_menu_items {
+	margin: 0;
+	padding: var(--space_1_5) 0 0;
+	list-style: none;
+}
+button.app_switch_link {
+	width: 100%;
+	border: 0;
+	background: transparent;
+	font-family: inherit;
+	text-align: start;
+	cursor: pointer;
+}
+.app_switch_button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--space_1_5);
+	min-width: 2.75rem;
+	min-height: var(--ios_touch_min);
+	padding: var(--space_1) var(--space_3);
+	border: 0;
+	border-radius: var(--ios_radius_pill);
+	background: transparent;
+	color: var(--apple_accent);
+	font: inherit;
+	font-size: var(--text_subhead);
+	line-height: var(--line_subhead);
+	font-weight: 600;
+	word-break: keep-all;
+	white-space: nowrap;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+	touch-action: manipulation;
+}
+.app_switch_button[aria-expanded="true"],
+.app_switch_button:active {
+	background: var(--apple_tint_bg);
+	color: var(--apple_on_tint);
+}
+.app_switch_icon,
+.app_switch_link_icon,
+.app_switch_check {
+	flex: none;
+	width: 1.5rem;
+	height: 1.5rem;
+	fill: currentColor;
+}
+@media (max-width: 599.98px) {
+	.app_switch_button {
+		padding: var(--space_1);
+	}
+	.app_switch_text {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+}
+/* 목록: 버튼 아래로 펼쳐지는 iOS 메뉴 모양 */
+.app_switch_menu {
+	position: absolute;
+	top: calc(100% + 0.25rem);
+	right: 0;
+	z-index: 40;
+	box-sizing: border-box;
+	min-inline-size: 14.875rem;
+	max-inline-size: calc(100vw - 2rem);
+	max-block-size: calc(100svh - 5rem);
+	overflow-y: auto;
+	margin: 0;
+	padding: var(--space_2_5) var(--space_4); /* iOS 27 UI Kit Menu: 너비 238, 모서리 34, 위아래 10·좌우 16, 항목 40, 항목 사이 구분선 없음 */
+	list-style: none;
+	border-radius: var(--ios_radius_alert);
+	background: var(--apple_bg_secondary);
+	box-shadow: var(--apple_shadow);
+	text-align: start;
+}
+.app_switch_menu[hidden] {
+	display: none;
+}
+.app_switch_link {
+	display: flex;
+	align-items: center;
+	gap: var(--space_2);
+	min-height: var(--ios_menu_item);
+	padding: var(--space_1) var(--space_2) var(--space_1) var(--space_1_5);
+	border-radius: 1.25rem;
+	color: var(--apple_label);
+	font-size: var(--text_body);
+	line-height: 1.25;
+	font-weight: 400;
+	text-decoration: none;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+/* 시연 안내: 앱 세 개와 다른 묶음 */
+.app_switch_demo {
+	margin-top: var(--space_1_5);
+	padding-top: var(--space_1_5);
+	border-top: 1px solid var(--apple_separator);
+}
+.app_switch_link > span {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+.app_switch_link_icon,
+.app_switch_check {
+	color: var(--apple_accent);
+}
+.app_switch_link[aria-current] {
+	font-weight: 600;
+}
+
+@media (forced-colors: active) {
+	.app_switch_button {
+		border: 2px solid ButtonText;
+	}
+	.app_switch_menu {
+		border: 1px solid CanvasText;
+	}
+	.app_switch_link[aria-current] {
+		text-decoration: underline;
+	}
+}
+@media print {
+	.header_actions {
+		display: none;
+	}
+}
+@media (orientation: landscape) and (max-height: 599.98px) {
+	.header_actions {
+		position: fixed;
+		right: calc(1rem + env(safe-area-inset-right));
+		bottom: calc(0.5rem + env(safe-area-inset-bottom));
+		z-index: 30;
+	}
+	.app_switch_button {
+		width: 2.75rem;
+		height: 2.75rem;
+		padding: 0;
+		background: var(--glass_fill);
+		-webkit-backdrop-filter: blur(1.5rem) saturate(1.8);
+		backdrop-filter: blur(1.5rem) saturate(1.8);
+		border: 1px solid var(--apple_glass_border);
+		box-shadow: var(--apple_shadow);
+	}
+	.app_switch_text {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+	.app_switch_menu {
+		top: auto;
+		bottom: calc(100% + 0.5rem);
+		max-block-size: calc(100svh - 4.5rem);
+	}
+}

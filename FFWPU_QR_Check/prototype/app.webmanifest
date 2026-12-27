@@ -1,0 +1,17 @@
+{
+	"id": "./visitor.html",
+	"name": "천승대교회 QR 출석",
+	"short_name": "QR 출석",
+	"description": "예배당 입구에서 보여 주는 내 출석 QR",
+	"lang": "ko",
+	"start_url": "./visitor.html",
+	"scope": "./",
+	"display": "standalone",
+	"background_color": "#f2f2f7",
+	"theme_color": "#f2f2f7",
+	"icons": [
+		{ "src": "img/favicon_192.png", "sizes": "192x192", "type": "image/png" },
+		{ "src": "img/app_icon_512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+		{ "src": "img/app_icon_512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+	]
+}
