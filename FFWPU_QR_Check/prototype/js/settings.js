@@ -23,7 +23,7 @@
 	function current_value(key) {
 		if (key === "language") return language_names[prefs.language] || prefs.language;
 		if (key === "font_size") {
-			if (prefs.font_scale === "system") return t("settings_font_system");
+			if (prefs.font_scale === "system") return t("settings_font_system") + " (" + device_font_percent() + "%)";
 			return normalize_font_percent(prefs.font_scale_manual) + "%";
 		}
 		if (key === "font_family") {
@@ -82,6 +82,7 @@
 	render_current_values();
 	/* 다른 기기나 관리자가 고친 내 이름이 서버에서 오면 계정 카드도 바로 바꿉니다. */
 	document.addEventListener("member_updated", render_current_values);
+	document.addEventListener("device_font_changed", render_current_values);
 
 	/* 글꼴 화면: 목록을 font_family_catalog에서 묶음별로 만듭니다(설정 항목은 iOS 그룹 목록 모양). */
 	function render_font_family_options() {
@@ -240,7 +241,7 @@
 	if (font_system && font_slider) {
 		function render_font_size() {
 			var system = prefs.font_scale === "system";
-			var percent = normalize_font_percent(prefs.font_scale_manual);
+			var percent = current_font_percent(prefs);
 			font_system.checked = system;
 			font_slider.value = percent;
 			font_slider.disabled = system;
@@ -260,6 +261,7 @@
 		});
 		font_slider.addEventListener("input", function () { set_percent(font_slider.value); });
 		if (font_reset) font_reset.addEventListener("click", function () { set_percent(100); });
+		document.addEventListener("device_font_changed", render_font_size);
 		render_font_size();
 	}
 	/* ---------- 테마 색 (settings_theme_color.html): 이 기기에서만 바꿉니다 ---------- */

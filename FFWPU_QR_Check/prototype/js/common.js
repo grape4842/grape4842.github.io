@@ -2021,6 +2021,28 @@ function system_is_dark() {
 	probe.remove();
 	return is_dark;
 }
+/* 기기에 맞춤: 기기(또는 브라우저)에서 정한 글자 크기를 퍼센트로 읽습니다. 75~250%.
+   - 아이폰·아이패드: 시스템 본문(-apple-system-body)이 기본 17px입니다. Mac은 13px이라 쓰지 않습니다.
+   - 그 밖: 브라우저 기본 글자(medium)가 기본 16px입니다. 각 화면의 <meta name="text-scale" content="scale"> 덕분에
+     지원하는 브라우저(안드로이드 Chrome 150부터 등)는 기기 글자 크기도 여기에 담고, 화면을 따로 키우지 않습니다.
+   읽을 수 없는 브라우저는 100%입니다. */
+function device_font_percent() {
+	var is_ios = navigator.maxTouchPoints > 1 && window.CSS && CSS.supports("font", "-apple-system-body");
+	var probe = document.createElement("span");
+	probe.setAttribute("aria-hidden", "true");
+	probe.style.cssText = "position:absolute;visibility:hidden;" + (is_ios ? "font:-apple-system-body" : "font-size:medium") + " !important";
+	document.documentElement.appendChild(probe);
+	var size = parseFloat(window.getComputedStyle(probe).fontSize);
+	probe.remove();
+	/* 아이폰이 아니면 브라우저가 1px 단위로 반올림해 알려 주므로 5% 단위로 맞춥니다. */
+	var percent = is_ios ? Math.round(size / 17 * 100) : Math.round(size / 16 * 20) * 5;
+	return isFinite(percent) && percent > 0 ? Math.min(250, Math.max(75, percent)) : 100;
+}
+/* 지금 화면에 쓰는 글자 크기(%) */
+function current_font_percent(prefs) {
+	return prefs.font_scale === "system" ? device_font_percent() : normalize_font_percent(prefs.font_scale_manual);
+}
+
 function apply_prefs(prefs) {
 	document.documentElement.lang = prefs.language;
 	var dark = prefs.theme === "dark" || (prefs.theme === "system" && system_is_dark());
@@ -2031,8 +2053,8 @@ function apply_prefs(prefs) {
 	var font_stack = font_family_stack(font_family_entry(prefs.font_family));
 	if (font_stack) document.documentElement.style.setProperty("--app_font_family", font_stack);
 	else document.documentElement.style.removeProperty("--app_font_family");
-	/* 기준은 100% = 16px 고정입니다. 기기에 맞춤(system)은 이 고정 기준 100%를 뜻합니다. */
-	var percent = prefs.font_scale === "system" ? 100 : normalize_font_percent(prefs.font_scale_manual);
+	/* 1rem은 16px 고정이고, 글자 배율만 곱합니다. */
+	var percent = current_font_percent(prefs);
 	document.documentElement.style.setProperty("--qr_font_scale", String(percent / 100));
 	/* 큰 글자(125% 이상)에서는 카드·버튼을 1열로 재배치합니다(css/components/ 각 컴포넌트 파일). */
 	document.documentElement.setAttribute("data-font-large", percent >= 125 ? "true" : "false");
@@ -3019,6 +3041,14 @@ function unregister_biometric(visitor_id) {
 }
 
 apply_prefs(load_prefs());
+/* 기기 설정에서 글자 크기를 바꾸고 돌아오면 바로 맞춥니다. */
+document.addEventListener("visibilitychange", function () {
+	var prefs = load_prefs();
+	if (document.hidden || prefs.font_scale !== "system") return;
+	if (String(device_font_percent() / 100) === document.documentElement.style.getPropertyValue("--qr_font_scale")) return;
+	apply_prefs(prefs);
+	document.dispatchEvent(new Event("device_font_changed"));
+});
 /* 화면별 번역(js/member_server.js, register.js 등)은 이 파일보다 늦게 실리므로, 다 실린 뒤 한 번 더 적용합니다. */
 if (current_language() !== "ko") {
 	document.addEventListener("DOMContentLoaded", function () { apply_prefs(load_prefs()); });
