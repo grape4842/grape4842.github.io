@@ -131,7 +131,6 @@ footer {
 	width: max-content;
 	max-width: 100%;
 	margin: 0 auto;
-	overflow-wrap: anywhere;
 }
 ::-webkit-scrollbar-thumb {
 	background:rgba(0 0 0 / 0.1); /* 스크롤바의 색상 */
