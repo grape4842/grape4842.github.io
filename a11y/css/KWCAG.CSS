@@ -126,9 +126,12 @@ footer {
 #page_top .icon_img {
 	fill:var(--data_cell);
 }
+/* 넓은 화면: 내용 폭만큼 가운데 정렬 / 좁은 화면: 팝업 폭을 넘지 않고 줄바꿈 (가로 스크롤 방지) */
 .KWCAG_other_page {
 	width: max-content;
-	margin:0rem auto;
+	max-width: 100%;
+	margin: 0 auto;
+	overflow-wrap: anywhere;
 }
 ::-webkit-scrollbar-thumb {
 	background:rgba(0 0 0 / 0.1); /* 스크롤바의 색상 */
