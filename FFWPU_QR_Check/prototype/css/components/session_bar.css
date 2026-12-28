@@ -147,7 +147,7 @@ html body .kakao_button {
 	border-radius: var(--apple_radius_control);
 	background: #fee500;
 	font-family: system-ui, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
-	color-scheme: only light; /* 야간 모드에서도 노란색 그대로 */
+	color-scheme: only light;
 	color: rgba(0, 0, 0, 0.85);
 	font-size: var(--text_callout);
 	font-weight: 500; /* 공식 버튼 그림의 굵기 */
@@ -164,6 +164,23 @@ html body .kakao_button svg {
 	width: 1.25rem;
 	height: 1.25rem;
 	fill: #000000;
+}
+/* 크롬 계열 야간 모드는 단색을 뒤집어 노란색이 갈색이 됩니다. 그림과 어두운 그러데이션은 뒤집지 않으므로 같은 색을 그 방법으로 칠합니다.
+   html[data-forced-dark]는 js/common.js가 야간 모드일 때만 붙입니다. */
+html[data-forced-dark] body .kakao_button {
+	background: url("../../img/kakao_yellow.svg");
+}
+html[data-forced-dark] body .kakao_button span {
+	background: linear-gradient(rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.85));
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+}
+html[data-forced-dark] body .kakao_button svg {
+	background: linear-gradient(#000000, #000000);
+	-webkit-mask: url("../../img/kakao_bubble.svg") center / contain no-repeat;
+	mask: url("../../img/kakao_bubble.svg") center / contain no-repeat;
+	fill: transparent;
 }
 html body .kakao_button:focus-visible {
 	outline: 3px solid var(--apple_focus, var(--apple_accent));

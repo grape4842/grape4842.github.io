@@ -2013,7 +2013,10 @@ function apply_contrast(prefs) {
 /* 기기가 어두운 모드이거나, 브라우저 야간 모드(Brave·Chrome·삼성 인터넷)가 밝은 색을 뒤집고 있으면 우리 어두운 화면을 씁니다.
    뒤집힌 색에 맡기면 카카오 버튼이 갈색이 되는 등 색이 틀어집니다. 야간 모드에서는 밝은 바탕(Canvas)이 흰색이 아닙니다. */
 function system_is_dark() {
-	if (window.matchMedia("(prefers-color-scheme: dark)").matches) return true;
+	return dark_reader_seen || window.matchMedia("(prefers-color-scheme: dark)").matches || browser_forces_dark();
+}
+/* 크롬 계열 브라우저의 야간 모드가 색을 뒤집고 있는지 */
+function browser_forces_dark() {
 	var probe = document.createElement("div");
 	probe.style.cssText = "display: none; background-color: canvas; color-scheme: light";
 	document.documentElement.appendChild(probe);
@@ -2043,10 +2046,37 @@ function current_font_percent(prefs) {
 	return prefs.font_scale === "system" ? device_font_percent() : normalize_font_percent(prefs.font_scale_manual);
 }
 
+/* 아이폰·아이패드 Brave의 야간 모드와 Dark Reader 확장 프로그램은 바깥 화면의 색만 바꾸고 Google 버튼(iframe)은 그대로 두어,
+   버튼 둘레가 흰 상자로 남고 카카오 글자가 흐려집니다. 켜진 것을 알아채면 멈추게 하고(darkreader-lock) 우리 어두운 화면을 씁니다.
+   앱 설정에서 「밝게」를 직접 고른 사람에게는 고른 대로 밝은 화면을 보여 줍니다. */
+var dark_reader_seen = false;
+function lock_dark_reader(dark) {
+	var lock = document.querySelector('meta[name="darkreader-lock"]');
+	if ((dark || dark_reader_seen) && !lock) {
+		lock = document.createElement("meta");
+		lock.name = "darkreader-lock";
+		document.head.appendChild(lock);
+	} else if (!dark && !dark_reader_seen && lock) lock.remove();
+}
+function watch_dark_reader() {
+	var root = document.documentElement;
+	var check = function () {
+		if (dark_reader_seen || !root.hasAttribute("data-darkreader-mode")) return;
+		dark_reader_seen = true;
+		lock_dark_reader(true);
+		apply_prefs(load_prefs());
+	};
+	new MutationObserver(check).observe(root, { attributes: true, attributeFilter: ["data-darkreader-mode"] });
+	check();
+}
+
 function apply_prefs(prefs) {
 	document.documentElement.lang = prefs.language;
 	var dark = prefs.theme === "dark" || (prefs.theme === "system" && system_is_dark());
 	document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+	lock_dark_reader(dark);
+	/* 야간 모드가 뒤집는 동안에만 카카오 버튼 색을 따로 지킵니다(css/components/session_bar.css). */
+	document.documentElement.toggleAttribute("data-forced-dark", browser_forces_dark());
 	apply_contrast(prefs);
 	document.documentElement.setAttribute("data-font-family", prefs.font_family);
 	/* 고른 글꼴을 실제로 적용합니다(css/base.css가 --app_font_family를 씁니다). */
@@ -3114,12 +3144,15 @@ function fit_hero_square() {
 	if (header && window.ResizeObserver) new ResizeObserver(schedule).observe(header);
 })();
 
+watch_dark_reader();
+
 (function watch_system_theme() {
 	if (!window.matchMedia) return;
 	var media = window.matchMedia("(prefers-color-scheme: dark)");
 	var on_change = function () {
 		if (load_prefs().theme !== "system") return;
 		document.documentElement.setAttribute("data-theme", system_is_dark() ? "dark" : "light");
+		lock_dark_reader(document.documentElement.getAttribute("data-theme") === "dark");
 		apply_contrast(load_prefs());
 	};
 	if (media.addEventListener) media.addEventListener("change", on_change);

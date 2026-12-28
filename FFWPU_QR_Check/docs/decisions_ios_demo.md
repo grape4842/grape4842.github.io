@@ -532,3 +532,9 @@ HIG 는 iPhone 의 탭 바·내비 바·시트 높이, 스위치 크기 같은 �
 - 아이폰·아이패드는 `-apple-system-body`(기본 17px), 그 밖은 브라우저 기본 글자(기본 16px)를 봅니다.
 - 모든 화면에 `<meta name="text-scale" content="scale">`를 둡니다. 새 화면에도 넣어야 합니다. 지원하지 않는 브라우저는 100%입니다.
 - 근거: MDN meta text-scale, Chrome Respect Operating System Text Scale.
+
+## 소셜 로그인 버튼과 브라우저 야간 모드 (2026-12-28)
+
+- Google 버튼은 알약 모양(`shape: "pill"`)으로 그립니다. [공식 지침](https://developers.google.com/identity/branding-guidelines)이 정한 두 모양(사각형·알약) 중 하나입니다. 카카오는 공식 가이드의 모서리 12px을 그대로 둡니다.
+- 아이폰·아이패드 Brave의 야간 모드는 Dark Reader를 바깥 화면에만 적용합니다(brave-core `DarkReaderScriptHandler.swift`의 `forMainFrameOnly: true`). 그래서 Google 버튼만 흰 상자로 남았습니다. 켜진 것을 알아채면 `darkreader-lock`으로 멈추고 우리 어두운 화면을 씁니다. 앱에서 「밝게」를 직접 골랐으면 밝은 화면입니다.
+- 크롬 계열 야간 모드가 색을 뒤집을 때는 `html[data-forced-dark]`에서 카카오 버튼을 그림과 그러데이션으로 칠해 원래 색을 지킵니다.
