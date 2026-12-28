@@ -395,8 +395,8 @@ function draw_google_button(container) {
 	window.google.accounts.id.renderButton(container, {
 		theme: google_button_theme(),
 		size: "large",
-		/* 카카오 버튼과 나란히 놓이므로 모서리·글자 자리·너비를 맞춥니다. */
-		shape: "rectangular",
+		/* 알약 모양: Google 지침이 허용하는 두 모양(사각형·알약) 중 하나입니다. 글자 자리와 너비는 카카오 버튼과 맞춥니다. */
+		shape: "pill",
 		logo_alignment: "center",
 		text: "signin_with",
 		locale: document.documentElement.lang || "ko",
