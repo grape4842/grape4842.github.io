@@ -138,7 +138,7 @@ html[data-font-large="true"] .button_row {
 	align-items: stretch;
 }
 /* 세로로 쌓을 때는 위의 너비 기준(10rem)이 버튼 높이가 되므로 내용 높이로 되돌립니다. */
-:is(html[data-font-large="true"] body, body.big_text_mode) .button_row > :is(.primary_button, .secondary_button, .danger_button) {
+html[data-font-large="true"] .button_row > :is(.primary_button, .secondary_button, .danger_button) {
 	flex: 0 0 auto;
 }
 html[data-font-large="true"] .button_row .primary_button,

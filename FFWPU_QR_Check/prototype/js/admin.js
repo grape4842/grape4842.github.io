@@ -1235,38 +1235,15 @@
 	}
 
 	function refresh_place_selects() {
-		["event_place", "print_place"].forEach(function (select_id) {
-			var select = document.getElementById(select_id);
-			var selected = select.value;
-			select.innerHTML = "";
-			if (select_id === "event_place") {
-				var blank = el("option", "", "장소 미지정");
-				blank.value = "";
-				select.appendChild(blank);
-			}
-			var choices = selectable_places();
-			choices.forEach(function (place) {
-				var option = el("option", "", place.name);
-				option.value = place.id;
-				select.appendChild(option);
-			});
-			select.value = selected;
-			if (select_id === "print_place" && !select.value && choices.length) {
-				select.value = choices[0].id;
-			}
+		var select = document.getElementById("event_place");
+		var selected = select.value;
+		select.innerHTML = "";
+		[{ id: "", name: "장소 미지정" }].concat(selectable_places()).forEach(function (place) {
+			var option = el("option", "", place.name);
+			option.value = place.id;
+			select.appendChild(option);
 		});
-		var event_select = document.getElementById("print_event");
-		var selected_event = event_select.value;
-		event_select.innerHTML = "";
-		var no_event = el("option", "", "행사 표시 없음");
-		no_event.value = "";
-		event_select.appendChild(no_event);
-		aux.events.forEach(function (event_item) {
-			var option = el("option", "", event_item.name + " · " + format_date_ko(event_item.date));
-			option.value = event_item.id;
-			event_select.appendChild(option);
-		});
-		event_select.value = selected_event;
+		select.value = selected;
 	}
 
 	/* 실제 계정: 예배 일정·행사를 서버에 저장합니다. 스캐너의 행사 목록과 장소 QR 출석이 이 일정을 씁니다. */
@@ -2169,19 +2146,8 @@
 	});
 
 	// 8. 인쇄: 이름표·장소 QR ------------------------------------------
-	function print_kind() {
-		var checked = document.querySelector("input[name='print_kind']:checked");
-		return checked ? checked.value : "name_tag";
-	}
-
 	function sync_print_fields() {
-		var kind = print_kind();
-		var is_place = kind === "place_qr";
-		document.getElementById("print_target_field").hidden = is_place;
-		document.getElementById("print_visitor_field").hidden =
-			is_place || document.getElementById("print_target").value !== "single";
-		document.getElementById("print_place_field").hidden = !is_place;
-		document.getElementById("print_event_field").hidden = !is_place;
+		document.getElementById("print_visitor_field").hidden = document.getElementById("print_target").value !== "single";
 	}
 
 	function refresh_print_visitors() {
@@ -2193,7 +2159,7 @@
 			option.value = visitor.id;
 			select.appendChild(option);
 		});
-		select.value = selected;
+		if (selected) select.value = selected;
 	}
 
 	function append_qr_card(area, card) {
@@ -2216,84 +2182,42 @@
 		return canvas;
 	}
 
+	/* 장소 QR은 field_place.html에서 인쇄합니다. */
 	function build_print_preview() {
-		var kind = print_kind();
 		var copies = Math.min(50, Math.max(1, Number(document.getElementById("print_copies").value) || 1));
 		var area = document.getElementById("print_area");
 		area.innerHTML = "";
 		var made = 0;
-		if (kind === "place_qr") {
-			var place = selectable_places().find(function (item) {
-				return item.id === document.getElementById("print_place").value;
+		var targets;
+		if (document.getElementById("print_target").value === "single") {
+			var single = get_state().visitors.find(function (item) {
+				return item.id === document.getElementById("print_visitor").value && !item.deleted_at;
 			});
-			if (!place) {
-				area.appendChild(el("p", "admin_hint", "먼저 장소를 추가해 주세요."));
-				print_ready = false;
-				return;
-			}
-			var event_item = aux.events.find(function (item) {
-				return item.id === document.getElementById("print_event").value;
-			});
-			for (var i = 0; i < copies; i++) {
-				var place_card = el("article", "print_card print_place_qr");
-				place_card.appendChild(el("p", "print_org", app_config.organization_name));
-				if (place.title) place_card.appendChild(el("p", "print_title", place.title));
-				place_card.appendChild(el("p", "print_name", place.name));
-				if (event_item) {
-					place_card.appendChild(el("p", "print_meta",
-						event_item.name + " · " + format_date_ko(event_item.date) +
-						(event_item.time ? " " + describe_event_time(event_item) : "")));
-				}
-				if (place.address) place_card.appendChild(el("p", "print_meta", place.address));
-				place_card.appendChild(make_qr_canvas(
-					place.qr_text || place_checkin_url(place.id), place.name + " 장소 QR 코드"));
-				place_card.appendChild(el("p", "print_notice", place.notice || place_notice_default));
-				append_qr_card(area, place_card);
+			targets = single ? [single] : [];
+		} else {
+			targets = filtered_visitors();
+		}
+		if (!targets.length) {
+			area.appendChild(empty_with_links("p", "admin_hint", "인쇄할 식구가 없습니다.", [{ label: "식구 명단에서 필터 확인", href: "admin_roster.html" }, { label: "새로 등록", href: "admin_register.html" }]));
+			print_ready = false;
+			return;
+		}
+		targets.forEach(function (visitor) {
+			for (var copy = 0; copy < copies; copy++) {
+				var card = el("article", "print_card print_name_tag");
+				card.appendChild(el("p", "print_org", app_config.organization_name));
+				card.appendChild(el("p", "print_name", visitor.name));
+				if (family_of(visitor)) card.appendChild(el("p", "print_family", family_of(visitor)));
+				card.appendChild(make_qr_canvas(visitor.qr_token, visitor.name + " 님 출석 QR 코드"));
+				append_qr_card(area, card);
 				made++;
 			}
-			log_admin("print.create", "장소 QR · " + place.name + " " + made + "장");
-		} else {
-			var targets;
-			if (document.getElementById("print_target").value === "single") {
-				var single = get_state().visitors.find(function (item) {
-					return item.id === document.getElementById("print_visitor").value && !item.deleted_at;
-				});
-				targets = single ? [single] : [];
-			} else {
-				targets = filtered_visitors();
-			}
-			if (!targets.length) {
-				area.appendChild(empty_with_links("p", "admin_hint", "인쇄할 식구가 없습니다.", [{ label: "식구 명단에서 필터 확인", href: "admin_roster.html" }, { label: "새로 등록", href: "admin_register.html" }]));
-				print_ready = false;
-				return;
-			}
-			targets.forEach(function (visitor) {
-				for (var copy = 0; copy < copies; copy++) {
-					var card = el("article",
-						"print_card print_name_tag");
-					if (kind === "name_tag") {
-						card.appendChild(el("p", "print_org", app_config.organization_name));
-					}
-					card.appendChild(el("p", "print_name", visitor.name));
-					if (kind === "name_tag" && family_of(visitor)) {
-						card.appendChild(el("p", "print_family", family_of(visitor)));
-					}
-					card.appendChild(make_qr_canvas(
-						visitor.qr_token, visitor.name + " 님 출석 QR 코드"));
-					append_qr_card(area, card);
-					made++;
-				}
-			});
-			log_admin("print.create",
-				"이름표 " + made + "장");
-		}
+		});
+		log_admin("print.create", "이름표 " + made + "장");
 		print_ready = made > 0;
 		set_status("인쇄 미리보기 " + made + "장을 만들었습니다. 인쇄하기를 누르면 이 영역만 인쇄됩니다.");
 	}
 
-	document.querySelectorAll("input[name='print_kind']").forEach(function (radio) {
-		radio.addEventListener("change", sync_print_fields);
-	});
 	document.getElementById("print_target").addEventListener("change", sync_print_fields);
 
 	document.getElementById("print_form").addEventListener("submit", function (event) {

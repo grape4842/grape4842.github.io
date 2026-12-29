@@ -6,7 +6,6 @@
 	if (!session) return;
 	var is_demo = session.mode === "demo";
 	var is_setup = /[?&]setup=1/.test(location.search);
-	var status_node = document.getElementById("security_status");
 	var info = null;
 	var demo_info = {
 		admin: { email: "owner@example.org", display_name: "시연 관리자", role: "owner" },
@@ -20,10 +19,6 @@
 		session_minutes: admin_session_limit_minutes(session),
 		passkeys: []
 	};
-
-	function set_status(text, kind) {
-		write_status(status_node, text, kind);
-	}
 
 	function el(tag, class_name, text) {
 		var node = document.createElement(tag);

@@ -3,7 +3,9 @@
 (function () {
 	var counters = document.querySelectorAll("[data-change-count]");
 	if (!counters.length) return;
+	/* 휴대폰 연결·정보 수정·삭제 요청을 더한 수 */
 	function show(count) {
+		if (typeof get_state === "function") count += get_state().visitors.filter(function (v) { return !v.deleted_at && v.deletion_requested_at; }).length;
 		counters.forEach(function (node) { node.textContent = count ? "승인 대기 " + count + "건" : "대기 없음"; });
 	}
 	if (typeof admin_session_is_server === "function" && admin_session_is_server()) {
