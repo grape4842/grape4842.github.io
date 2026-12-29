@@ -17,7 +17,7 @@ var profile_icon_paths = {
 };
 var profile_icon_names = { star: "별", heart: "하트", sun: "해", moon: "달", cloud: "구름", tree: "나무", drop: "물방울", music: "음악", book: "책", umbrella: "우산", airplane: "비행기", paw: "발바닥",
 	rose: "장미", narcissus: "수선화", lily: "백합", azalea: "어젤리아", "family-mark": "가정연합 마크", "cheonilguk-mark": "천일국 마크", "tongil-mark": "통일 마크" };
-/* 파일로 둔 기본 그림(img/profile/). 모양과 농담만 쓰고 색은 기호 색으로 칠합니다. 마크는 공식 한 색 원본 그대로이니 모양을 고치지 않습니다. */
+/* 파일로 둔 기본 그림(img/profile/). 모양만 쓰고 색은 기호 색으로 칠합니다. 마크는 공식 한 색 원본 그대로이니 모양을 고치지 않습니다. */
 var profile_icon_files = { rose: "rose.svg", narcissus: "narcissus.svg", lily: "lily.svg", azalea: "azalea.svg", "family-mark": "family-mark.svg", "cheonilguk-mark": "cheonilguk-mark.webp", "tongil-mark": "tongil-mark.svg" };
 var profile_colors = ["red", "brown", "green", "teal", "blue", "indigo", "plum", "gray"];
 
