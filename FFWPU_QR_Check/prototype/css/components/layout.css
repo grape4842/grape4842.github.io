@@ -80,7 +80,7 @@ body .app_main .demo_badge {
 	letter-spacing: -0.02em;
 }
 .app_main h2 {
-	line-height: 1.25;
+	line-height: var(--line_title3);
 	letter-spacing: -0.01em;
 }
 .app_main h3 {

@@ -118,7 +118,7 @@
 | `--text_body` | 17 | HIG Typography, 본문·행 제목·입력 칸 |
 | `--text_callout` | 16 | HIG Typography |
 | `--text_subhead` · `_footnote` · `_caption` · `_tab` | 15·13·12·10 | UI Kit 행 설명 · 묶음 설명·세그먼트·요일 · 툴바 부제목 · 탭 바 |
-| `--line_body` · `_subhead` · `_footnote` | 17/22 · 15/20 · 13/18 | UI Kit 행간 |
+| `--line_body` · `_subhead` · `_footnote` | 17/22 · 15/20 · 13/18 | UI Kit 행간. 글자를 키우면 비율이 줄어듭니다(HIG Dynamic Type) |
 | `--apple_field_bg` | 회색 16%·12% | UI Kit Text Field Background |
 | `--ios_touch_min` | 44 | 최소 터치 영역, 툴바 버튼 |
 | `--ios_button_medium` | 34 | 목록 안 작은 버튼 |

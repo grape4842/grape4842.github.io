@@ -154,14 +154,6 @@
 		result_actions.hidden = !ok;
 	}
 
-	/* 내 패스: 내 패스 찾기로 정한 것(my_pass_id). 시연에서는 없으면 첫 데모 식구입니다. */
-	function my_visitor() {
-		var visitors = get_state().visitors.filter(function (item) { return !item.deleted_at; });
-		var saved = "";
-		try { saved = localStorage.getItem("my_pass_id") || ""; } catch (error) {}
-		return visitors.find(function (item) { return item.id === saved; }) || visitors[0] || null;
-	}
-
 	function format_when(date) {
 		var language = tts_language[current_language()] || "ko-KR";
 		return new Intl.DateTimeFormat(language, { month: "long", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit" }).format(date);

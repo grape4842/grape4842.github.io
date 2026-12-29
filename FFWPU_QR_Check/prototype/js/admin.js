@@ -1940,7 +1940,7 @@
 	var branding_draft = null;
 
 	function theme_result(hex) {
-		if (typeof accessible_theme === "function" && /^#[0-9A-Fa-f]{6}$/.test(hex)) {
+		if (typeof accessible_theme === "function" && theme_valid_hex(hex)) {
 			return accessible_theme(hex.toUpperCase());
 		}
 		return { background_hex: "#B03A9D", foreground_hex: "#FFFFFF", ratio: 9.79 };
@@ -1950,10 +1950,8 @@
 		var swatch_list = document.getElementById("theme_swatch_list");
 		swatch_list.innerHTML = "";
 		/* 맨 앞은 늘 기본 색(천심원 퍼플 #B03A9D), 그 뒤에 테마 색 목록(기관 색). 같은 색은 한 번만 보입니다. */
-		var church_choices = [{ name_key: "theme_name_default", name: "", hex: theme_default_hex }].concat(
-			theme_palette_list().filter(function (item) { return item.hex !== theme_default_hex; }));
-		church_choices.forEach(function (preset) {
-			var name = theme_palette_label(preset);
+		theme_choice_list(theme_palette_list(), "").forEach(function (preset) {
+			var name = preset.label;
 			var label = el("label", "swatch_item");
 			var color = el("span", "swatch_color");
 			color.style.background = preset.hex;
@@ -1983,11 +1981,7 @@
 		document.querySelectorAll("input[name='theme_preset']").forEach(function (radio) {
 			radio.checked = radio.value.toUpperCase() === String(branding_draft.theme_hex).toUpperCase();
 		});
-		if (/^#[0-9A-Fa-f]{6}$/.test(branding_draft.theme_hex)) {
-			document.getElementById("theme_color_input").value = branding_draft.theme_hex;
-			document.getElementById("theme_color_input_name").textContent = color_name(branding_draft.theme_hex);
-			document.getElementById("theme_hex_input").value = branding_draft.theme_hex.toUpperCase();
-		}
+		if (theme_valid_hex(branding_draft.theme_hex)) show_branding_color(branding_draft.theme_hex);
 	}
 
 	function logo_src_for(branding) {
@@ -2061,22 +2055,21 @@
 		reader.readAsDataURL(file);
 	});
 
-	document.getElementById("theme_color_input").addEventListener("input", function (event) {
-		branding_draft.theme_hex = event.target.value.toUpperCase();
-		sync_branding_inputs();
-		render_branding_preview();
-	});
-
-	document.getElementById("theme_hex_input").addEventListener("change", function (event) {
-		var value = event.target.value.trim();
-		if (!/^#[0-9A-Fa-f]{6}$/.test(value)) {
-			set_status("색 코드는 #B03A9D처럼 # 뒤에 여섯 자리로 입력해 주세요.", "error");
-			event.target.value = branding_draft.theme_hex;
-			return;
+	var hex_help = "색 코드는 #B03A9D처럼 # 뒤에 여섯 자리로 입력해 주세요.";
+	var show_branding_color = bind_color_inputs({
+		picker: document.getElementById("theme_color_input"),
+		code: document.getElementById("theme_hex_input"),
+		name: document.getElementById("theme_color_input_name"),
+		live: true,
+		on_change: function (hex) {
+			branding_draft.theme_hex = hex;
+			sync_branding_inputs();
+			render_branding_preview();
+		},
+		on_invalid: function () {
+			set_status(hex_help, "error");
+			show_branding_color(branding_draft.theme_hex);
 		}
-		branding_draft.theme_hex = value.toUpperCase();
-		sync_branding_inputs();
-		render_branding_preview();
 	});
 
 	document.getElementById("branding_form").addEventListener("submit", function (event) {
@@ -2576,7 +2569,6 @@
 	   추가한 색의 규칙(최대 12개·이름 필수 20자·#RRGGBB·같은 색 중복 금지)은 서버 clean_theme_palette와 같습니다.
 	   이름·색 수정은 ‘변경 내용 저장하기’로, 추가·삭제는 누르는 즉시 목록 전체를 저장합니다. */
 	var palette_draft = [];
-	var palette_hex_pattern = /^#[0-9A-Fa-f]{6}$/;
 
 	function palette_copy(list) {
 		return list.map(function (item) { return { id: item.id, name: item.name, hex: item.hex.toUpperCase() }; });
@@ -2603,7 +2595,7 @@
 			if (!String(item.name || "").trim()) {
 				return { text: number + "번 색의 이름을 입력해 주세요.", focus_id: "palette_name_" + item.id };
 			}
-			if (!palette_hex_pattern.test(item.hex)) {
+			if (!theme_valid_hex(item.hex)) {
 				return { text: number + "번 색의 색 코드를 #B03A9D처럼 # 뒤에 여섯 자리로 입력해 주세요.", focus_id: "palette_hex_" + item.id };
 			}
 			var hex = item.hex.toUpperCase();
@@ -2632,14 +2624,14 @@
 	function draw_fixed_palette() {
 		var list_node = document.getElementById("theme_fixed_list");
 		list_node.textContent = "";
-		[{ name_key: "theme_name_default", hex: theme_default_hex }].concat(default_theme_palette()).forEach(function (item) {
+		theme_choice_list(default_theme_palette(), "").forEach(function (item) {
 			var row = el("li", "admin_list_item theme_fixed_row");
 			var swatch = el("span", "swatch_color");
 			swatch.setAttribute("aria-hidden", "true");
 			swatch.style.background = item.hex;
 			row.appendChild(swatch);
 			var text = el("span", "theme_fixed_text");
-			text.appendChild(el("span", "", theme_palette_label(item)));
+			text.appendChild(el("span", "", item.label));
 			text.appendChild(el("span", "theme_fixed_hex", item.hex));
 			row.appendChild(text);
 			list_node.appendChild(row);
@@ -2686,21 +2678,18 @@
 				item.name = value;
 				legend_text.textContent = (index + 1) + "번 색 · " + (value.trim() || "이름 없음");
 			});
-			function set_row_hex(hex) {
-				item.hex = hex.toUpperCase();
-				swatch.style.background = item.hex;
-				color_input.value = item.hex.toLowerCase();
-				hex_input.value = item.hex;
-			}
-			color_input.addEventListener("input", function () { set_row_hex(color_input.value); });
-			hex_input.addEventListener("change", function () {
-				var value = hex_input.value.trim();
-				if (!palette_hex_pattern.test(value)) {
-					set_status("색 코드는 #B03A9D처럼 # 뒤에 여섯 자리로 입력해 주세요.", "error");
-					hex_input.value = item.hex;
-					return;
+			var show_row_color = bind_color_inputs({
+				picker: color_input,
+				code: hex_input,
+				live: true,
+				on_change: function (hex) {
+					item.hex = hex;
+					swatch.style.background = hex;
+				},
+				on_invalid: function () {
+					set_status(hex_help, "error");
+					show_row_color(item.hex);
 				}
-				set_row_hex(value);
 			});
 
 			var actions = el("div", "inline_button_row");
@@ -2777,26 +2766,20 @@
 
 	var palette_new_color = document.getElementById("palette_new_color");
 	var palette_new_hex = document.getElementById("palette_new_hex");
-	palette_new_color.addEventListener("input", function () {
-		palette_new_hex.value = palette_new_color.value.toUpperCase();
-	});
-	palette_new_hex.addEventListener("change", function () {
-		var value = palette_new_hex.value.trim();
-		if (palette_hex_pattern.test(value)) palette_new_color.value = value.toLowerCase();
-	});
+	bind_color_inputs({ picker: palette_new_color, code: palette_new_hex, live: true });
 
 	document.getElementById("theme_palette_add_form").addEventListener("submit", function (event) {
 		event.preventDefault();
 		var name_input = document.getElementById("palette_new_name");
 		var name = name_input.value.trim();
-		var hex = palette_new_hex.value.trim().toUpperCase();
+		var hex = parse_hex_input(palette_new_hex.value);
 		if (!name) {
 			set_status("추가할 색의 이름을 입력해 주세요.", "error");
 			name_input.focus();
 			return;
 		}
-		if (!palette_hex_pattern.test(hex)) {
-			set_status("색 코드는 #B03A9D처럼 # 뒤에 여섯 자리로 입력해 주세요.", "error");
+		if (!hex) {
+			set_status(hex_help, "error");
 			palette_new_hex.focus();
 			return;
 		}

@@ -17,7 +17,7 @@
 		<meta name="format-detection" content="telephone=no">
 		<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
 		<meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)">
-		<title>화면 모드 · QR 출석 시제품</title>
+		<title>화면 모드·대비 · QR 출석 시제품</title>
 		<meta name="description" content="QR 출석 웹 시제품">
 		<meta property="og:image" content="https://grape4842.github.io/FFWPU_QR_Check/prototype/img/og_church.jpg">
 		<meta property="og:image:width" content="1200">
@@ -41,12 +41,12 @@
 		<div data-include="header"></div>
 		<main id="main" class="content_width app_main" tabindex="-1">
 			<p class="settings_back_row">
-				<a class="settings_back" href="settings.html"><svg class="ios_symbol" viewBox="0 0 56 56" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M35.8 47.72C36.2 48.12 36.72 48.36 37.33 48.36C38.55 48.36 39.46 47.44 39.46 46.22C39.46 45.64 39.23 45.1 38.85 44.7L21.79 28.01L38.85 11.32C39.23 10.93 39.46 10.36 39.46 9.8C39.46 8.58 38.55 7.64 37.33 7.64C36.72 7.64 36.2 7.88 35.8 8.28L17.24 26.44C16.8 26.82 16.54 27.4 16.54 28.01C16.54 28.6 16.8 29.14 17.24 29.58L35.8 47.72Z"/></svg><span data-i18n="settings_back">설정</span></a>
+				<a class="settings_back" href="settings.html" data-i18n="settings_back">설정</a>
 			</p>
-			<h1 data-i18n="settings_mode">화면 모드</h1>
+			<h1 data-i18n="settings_mode_contrast">화면 모드·대비</h1>
 			<p class="status_line" role="status" data-status></p>
 			<form id="settings_form">
-				<div class="settings_card" role="group" aria-label="화면 모드">
+				<div class="settings_card" role="group" aria-label="화면 모드" data-i18n-aria="settings_mode">
 					<label class="settings_option">
 						<span class="settings_option_label"><span data-i18n="settings_mode_system">기기 설정 따르기</span></span>
 						<input type="radio" name="theme" value="system">
@@ -60,7 +60,17 @@
 						<input type="radio" name="theme" value="dark">
 					</label>
 				</div>
+				<div class="settings_card">
+					<div class="field settings_switch_row">
+						<label>
+							<span data-i18n="settings_contrast">대비 높이기</span>
+							<input type="checkbox" id="contrast" name="contrast" aria-describedby="contrast_hint">
+						</label>
+					</div>
+				</div>
 			</form>
+			<p class="field_hint" id="contrast_hint" data-i18n="settings_contrast_hint">글자와 배경의 차이를 7:1 이상으로 높이고, 버튼과 입력 칸에 테두리를 넣습니다.</p>
+			<p class="field_hint" id="contrast_device" data-i18n="settings_contrast_device" hidden>기기 설정에서 대비 증가가 켜져 있어 늘 적용됩니다.</p>
 		</main>
 		<!-- 공통 푸터 자리: 실제 마크업은 js/include.js 한 곳에 있습니다. -->
 		<div data-include="footer"></div>
