@@ -21,6 +21,21 @@ var qr_reader = (function () {
 		return jsqr_loading;
 	}
 
+	/* 장소 QR이면 장소 id(형식이 틀리면 ""), 장소 QR이 아니면 null.
+	   서버 QR(QRCHECK:PLACE:<id>[:분 코드]), 인쇄용 주소(place_checkin.html?place=<id>), 옛 형식(ffwpu-place:, place:)을 읽습니다. */
+	function place_id(raw_text) {
+		var text = String(raw_text || "").trim();
+		var prefixed = /^(?:qrcheck:place|ffwpu-place|place):([^:]*)/i.exec(text);
+		var id = prefixed ? prefixed[1].trim() : null;
+		if (/^https?:\/\//i.test(text)) {
+			try {
+				var url = new URL(text);
+				if (/place_checkin\.html$/.test(url.pathname)) id = url.searchParams.get("place") || "";
+			} catch (error) { /* 주소로 읽지 못하면 장소 QR이 아닙니다. */ }
+		}
+		return id === null ? null : /^[A-Za-z0-9_-]{1,64}$/.test(id) ? id : "";
+	}
+
 	/* 인식기를 준비하고 종류("barcode_detector" 또는 "jsqr")를 알려 줍니다. */
 	function prepare() {
 		if (!window.BarcodeDetector) return load_jsqr();
@@ -83,5 +98,5 @@ var qr_reader = (function () {
 		});
 	}
 
-	return { prepare: prepare, read_video: read_video, read_file: read_file, open_camera: open_camera };
+	return { place_id: place_id, prepare: prepare, read_video: read_video, read_file: read_file, open_camera: open_camera };
 })();

@@ -9,13 +9,15 @@
 		role: "이 계정의 역할로는 그 화면을 열 수 없습니다."
 	};
 
-	/* 로그인 뒤 갈 화면: 같은 폴더의 .html 파일 이름(내 계정 화면은 ?app=admin 포함)만 받습니다(다른 사이트로 보내지 않음). */
+	/* 로그인 뒤 갈 화면: 같은 폴더의 .html 파일 이름(?app=admin, ?screen=… 포함)만 받습니다(다른 사이트로 보내지 않음). */
+	function next_param() {
+		var match = /[?&]next=([A-Za-z0-9_-]+\.html(?:%3Fapp%3Dadmin|%3Fscreen%3D[a-z]+)?)(?:&|$)/.exec(location.search);
+		return match && match[1] !== "admin_login.html" ? decodeURIComponent(match[1]) : "";
+	}
 	function next_page(role) {
-		var match = /[?&]next=([A-Za-z0-9_-]+\.html(?:%3Fapp%3Dadmin)?)(?:&|$)/.exec(location.search);
-		var next = match ? decodeURIComponent(match[1]) : "";
+		var next = next_param();
 		if (role === "scanner") return /^(field|scanner)|\?app=admin$/.test(next) ? next : "field.html";
-		if (next && next !== "admin_login.html") return next;
-		return "admin.html";
+		return next || "admin.html";
 	}
 
 	function after_login(result) {
@@ -87,8 +89,7 @@
 
 	document.getElementById("demo_login_button").addEventListener("click", function () {
 		admin_session_start_demo();
-		var match = /[?&]next=([A-Za-z0-9_-]+\.html)/.exec(location.search);
-		location.replace(match && match[1] !== "admin_login.html" ? match[1] : "admin.html");
+		location.replace(next_page("demo"));
 	});
 
 	// 사람 확인(서버가 켰을 때만 보입니다): 비밀번호·일회용 코드 대입 봇을 막습니다.

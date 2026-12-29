@@ -1,7 +1,7 @@
 @charset "utf-8";
 /* ==========================================================================
    선택지 목록 (choice)
-   대상: .choice_item .choice_list .choice_fieldset .weekday_item .scanner_mode_option
+   대상: .choice_item .choice_list .choice_fieldset .weekday_item
    이 컴포넌트 모양은 이 파일에서만 고칩니다.
    ========================================================================== */
 
@@ -150,55 +150,16 @@ body .choice_item .choice_text .admin_hint {
 	color: var(--apple_on_accent);
 }
 
-/* 스캔 방식 선택: 행 전체가 터치 영역입니다. */
-.scanner_mode {
-	margin: 0 0 1rem;
-	padding: var(--space_2);
-	background: var(--qr_page_bg);
-	box-shadow: none;
-}
-
-.scanner_mode_option {
-	gap: var(--space_3);
-	font-size: var(--text_body);
-}
-
-.scanner_mode_option input[type="radio"] {
-	flex: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.scanner_mode_option {
-		transition: none;
-	}
-}
-@media (forced-colors: active) {
-	.scanner_mode_option:has(input:checked) {
-		border: 2px solid ButtonText;
-	}
-}
-@media (min-width: 600px) {
-/* 스캔 방식: 넓은 화면에서 나란히 골라 한눈에 비교합니다. */
-	.scanner_mode {
-		grid-template-columns: 1fr 1fr;
-	}
-	.scanner_mode legend {
-		grid-column: 1 / -1;
-	}
-}
-
 .choice_item,
-.weekday_item,
-.scanner_mode_option {
+.weekday_item {
 	min-block-size: 2.75rem;
 }
 
-.choice_item:has(input:checked), .weekday_item:has(input:checked), .scanner_mode_option:has(input:checked) {
+.choice_item:has(input:checked), .weekday_item:has(input:checked) {
 	border-color: var(--apple_mark);
 }
 body .choice_item:has(input:focus-visible),
-body .weekday_item:has(input:focus-visible),
-body .scanner_mode_option:has(input:focus-visible) {
+body .weekday_item:has(input:focus-visible) {
 	outline: 3px solid var(--apple_mark);
 	outline-offset: 2px;
 }
@@ -270,46 +231,6 @@ body .weekday_item:has(input:checked) {
 	font-weight: 600;
 }
 
-/* 스캔 방식 2개: 세그먼티드 컨트롤(같은 너비, 선택만 흰 알약). */
-body .scanner_mode {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 2px;
-}
-body .scanner_mode legend {
-	flex: 1 1 100%;
-	margin-bottom: 0.5rem;
-}
-body .scanner_mode_option {
-	position: relative;
-	flex: 1 1 0;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	min-height: var(--ios_touch_min);
-	padding: var(--space_2) var(--space_3);
-	border: 0;
-	background: var(--apple_fill);
-	color: var(--apple_label);
-	font-weight: 400;
-	text-align: center;
-	cursor: pointer;
-}
-body .scanner_mode_option input[type="radio"] {
-	position: absolute;
-	inset: 0;
-	width: 100%;
-	height: 100%;
-	margin: 0;
-	opacity: 0;
-	cursor: pointer;
-}
-body .scanner_mode_option:has(input:checked) {
-	background: var(--apple_bg_secondary);
-	color: var(--apple_label);
-	font-weight: 600;
-	box-shadow: 0 0.1875rem 0.5rem rgba(0, 0, 0, 0.12), 0 0.1875rem 0.0625rem rgba(0, 0, 0, 0.04);
-}
 @media (forced-colors: active) {
 	body .choice_item input[type="radio"]:checked,
 	body .choice_item input[type="checkbox"]:checked,
@@ -385,9 +306,6 @@ html body main fieldset:not(.choice_fieldset):not(.stamp_choice) > legend {
 html body main fieldset:not(.choice_fieldset):not(.stamp_choice) > legend + * {
 	clear: both;
 }
-html body .scanner_mode_option {
-	border-radius: var(--ios_radius_pill);
-}
 /* 가족 선택 등 선택 행: 글자 크기·여백을 다른 선택 목록과 같게 */
 html body .choice_item {
 	font-size: var(--text_body);
@@ -398,44 +316,6 @@ html body form > .choice_item {
 	background: var(--apple_bg_secondary);
 }
 
-/* ===== 스캔 방식 = iOS 세그먼트 컨트롤(HIG Segmented controls) =====
-   fieldset은 카드가 아니라 묶음 역할만 하고, 회색 트랙(.segmented_track) 위의 선택 칸만 밝게 띄웁니다. */
-html body main fieldset.scanner_mode {
-	display: block;
-	margin: 0 0 1rem;
-	padding: 0;
-	border: 0;
-	background: transparent;
-	box-shadow: none;
-}
-html body .segmented_track {
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--space_1);
-	padding: 2px; /* iOS 27 UI Kit Segmented Control(Large): 트랙 50pt, 안쪽 2pt, 칸 사이 4pt */
-	border-radius: 2rem;
-	background: rgba(118, 118, 128, 0.12); /* fills/tertiary */
-	background: light-dark(rgba(118, 118, 128, 0.12), rgba(118, 118, 128, 0.24));
-}
-html body .segmented_track .scanner_mode_option {
-	min-height: var(--ios_segment);
-	padding: 3px var(--space_1_5);
-	font-size: var(--text_footnote);
-	line-height: var(--line_footnote);
-	font-weight: 500;
-	background: transparent;
-}
-html body .segmented_track .scanner_mode_option:has(input:checked) {
-	font-weight: 600;
-	background: light-dark(#fff, #555);
-	box-shadow: 0 2px 1.25rem rgba(0, 0, 0, 0.08);
-}
-@media (forced-colors: active) {
-	html body .segmented_track .scanner_mode_option:has(input:checked) {
-		outline: 3px solid Highlight;
-		outline-offset: -3px;
-	}
-}
 
 
 /* 묶음 이름 없이 쓰는 선택 목록(가족 고르기)도 같은 인셋 그룹 모양 */

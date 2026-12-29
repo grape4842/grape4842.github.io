@@ -138,7 +138,6 @@
 	});
 	apply_prefs(load_prefs());
 
-	var place_id_pattern = /^[A-Za-z0-9_-]{1,64}$/;
 	var status_node = document.getElementById("place_status");
 	var result_actions = document.getElementById("place_result_actions");
 	var video = document.getElementById("place_video");
@@ -163,31 +162,9 @@
 		return visitors.find(function (item) { return item.id === saved; }) || visitors[0] || null;
 	}
 
-	/* 찍은 값에서 장소 id만 꺼냅니다. 장소 QR이 아니면 "" */
-	function parse_place_text(raw_text) {
-		var text = String(raw_text || "").trim();
-		var id = "";
-		var server_place = /^QRCHECK:PLACE:([A-Za-z0-9_-]{1,64})(?::\d+)?$/i.exec(text);
-		if (server_place) id = server_place[1];
-		else if (/^ffwpu-place:/i.test(text)) id = text.slice(12).trim();
-		else if (/^place:/i.test(text)) id = text.slice(6).trim().split(":")[0];
-		else if (/^https?:\/\//i.test(text)) {
-			try {
-				var url = new URL(text);
-				if (/place_checkin\.html$/.test(url.pathname)) id = url.searchParams.get("place") || "";
-			} catch (error) { id = ""; }
-		}
-		return place_id_pattern.test(id) ? id : "";
-	}
-
 	function format_when(date) {
 		var language = tts_language[current_language()] || "ko-KR";
 		return new Intl.DateTimeFormat(language, { month: "long", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit" }).format(date);
-	}
-
-	/* 출석이 되면 짧게 두 번 진동합니다(설정 → 출석 시 진동을 끄면 생략). */
-	function vibrate_ok() {
-		if (load_prefs().vibration !== false && navigator.vibrate) navigator.vibrate([60, 40, 60]);
 	}
 
 	/* 실제 출석: 서버가 예배 시간과 중복을 확인합니다. */
@@ -267,7 +244,7 @@
 	}
 
 	function handle_scanned(text) {
-		var place_id = parse_place_text(text);
+		var place_id = qr_reader.place_id(text);
 		if (!place_id) { show(t("pc_not_place"), false); return; }
 		stop_camera();
 		check_in_place(place_id, text);
@@ -346,6 +323,6 @@
 
 	/* 휴대폰 기본 카메라로 찍어 ?place= 로 열렸으면 바로 처리합니다. */
 	var from_url = new URLSearchParams(location.search).get("place") || "";
-	if (place_id_pattern.test(from_url)) check_in_place(from_url);
+	if (qr_reader.place_id("place:" + from_url)) check_in_place(from_url);
 	else if (from_url) show(t("pc_not_place"), false);
 })();
