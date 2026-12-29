@@ -652,11 +652,7 @@
 		var note = document.getElementById("boost_note");
 		if (!load_prefs().boost_brightness) { if (note) note.textContent = ""; return; }
 		var apply = function () {
-			if (!("wakeLock" in navigator) || document.visibilityState !== "visible") {
-				if (note) note.textContent = t("brightness_hint");
-				return;
-			}
-			navigator.wakeLock.request("screen").then(function (lock) {
+			keep_screen_on().then(function (lock) {
 				wake_lock = lock;
 				if (note) note.textContent = t("boost_on") + " " + t("brightness_hint");
 			}).catch(function () {

@@ -339,8 +339,7 @@ var i18n = {
 		"auto_ready": "다음 QR을 비춰 주세요. (연속 스캔 {count}건 처리)",
 		"stamp_logo": "기본 도장",
 		"stamp_choice_current": "고른 도장",
-		"field_title": "현장 도구",
-		"voice_listen": "음성으로 듣기"
+		"field_title": "현장 도구"
 	},
 	"en": {
 		"pass_title": "Digital Attendance Pass",
@@ -677,8 +676,7 @@ var i18n = {
 		"auto_ready": "Show the next QR. ({count} scanned in a row)",
 		"stamp_logo": "Default stamp",
 		"stamp_choice_current": "Selected stamp",
-		"field_title": "Field tools",
-		"voice_listen": "Listen"
+		"field_title": "Field tools"
 	},
 	"ja": {
 		"pass_title": "デジタル出席パス",
@@ -1015,8 +1013,7 @@ var i18n = {
 		"auto_ready": "次のQRをかざしてください。（連続{count}件処理）",
 		"stamp_logo": "基本スタンプ",
 		"stamp_choice_current": "選んだスタンプ",
-		"field_title": "現場ツール",
-		"voice_listen": "音声で聞く"
+		"field_title": "現場ツール"
 	},
 	"zh-TW": {
 		"pass_title": "數位簽到證",
@@ -1353,8 +1350,7 @@ var i18n = {
 		"auto_ready": "請出示下一個 QR。（已連續處理 {count} 件）",
 		"stamp_logo": "預設印章",
 		"stamp_choice_current": "已選印章",
-		"field_title": "現場工具",
-		"voice_listen": "語音聆聽"
+		"field_title": "現場工具"
 	},
 	"zh-CN": {
 		"pass_title": "数字签到证",
@@ -1691,8 +1687,7 @@ var i18n = {
 		"auto_ready": "请出示下一个 QR。（已连续处理 {count} 件）",
 		"stamp_logo": "默认印章",
 		"stamp_choice_current": "已选印章",
-		"field_title": "现场工具",
-		"voice_listen": "语音聆听"
+		"field_title": "现场工具"
 	},
 	"fil": {
 		"pass_title": "Digital na Attendance Pass",
@@ -2029,8 +2024,7 @@ var i18n = {
 		"auto_ready": "Ipakita ang susunod na QR. ({count} ang na-scan)",
 		"stamp_logo": "Default stamp",
 		"stamp_choice_current": "Napiling tatak",
-		"field_title": "Mga field tool",
-		"voice_listen": "Pakinggan"
+		"field_title": "Mga field tool"
 	}
 };
 
@@ -2624,6 +2618,26 @@ function describe_event_time(event_item) {
 	if (!event_item.time) return "";
 	if (!event_item.end_time) return event_item.time;
 	return event_item.time + "~" + (event_crosses_midnight(event_item) ? "다음 날 " : "") + event_item.end_time;
+}
+
+/* 반복을 글자로: "매일", "매월 5일", "매주 일요일·수요일". 반복이 없으면 빈 글자 */
+function describe_event_repeat(event_item) {
+	if (event_item.repeat === "daily") return "매일";
+	if (event_item.repeat === "monthly") return "매월 " + (event_item.month_day || +String(event_item.date || "").slice(8, 10)) + "일";
+	if (event_item.repeat !== "weekly") return "";
+	var days = (event_item.weekdays || []).slice().sort().map(function (day) { return ["일", "월", "화", "수", "목", "금", "토"][day] + "요일"; });
+	return "매주" + (days.length ? " " + days.join("·") : "");
+}
+
+/* 글자 복사. 지원하지 않거나 막히면 실패(reject)하므로 부르는 쪽에서 직접 복사하도록 안내합니다. */
+function copy_text(text) {
+	return navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject(new Error("clipboard"));
+}
+
+/* 화면이 저절로 꺼지지 않게 합니다. 지원하지 않거나 화면이 가려져 있으면 실패(reject)합니다. */
+function keep_screen_on() {
+	if (!("wakeLock" in navigator) || document.visibilityState !== "visible") return Promise.reject(new Error("wake_lock"));
+	return navigator.wakeLock.request("screen");
 }
 
 /* 회차 키: "<행사 id>@2026-12-14" (새벽 출석도 시작한 날짜로) */
