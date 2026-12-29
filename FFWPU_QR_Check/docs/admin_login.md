@@ -16,7 +16,7 @@
 | 방식 | 좋은 점 | 준비 |
 |---|---|---|
 | 이메일·비밀번호 | 따로 준비할 것 없음 | 없음 |
-| 패스키 (Face ID·지문) | 가장 안전, 피싱 불가, 비밀번호 불필요 | 기기마다 「내 로그인 방법」에서 한 번 등록 |
+| 패스키 (Face ID·지문) | 가장 안전, 피싱 불가, 비밀번호 불필요 | 기기마다 「내 정보·보안」에서 한 번 등록 |
 | Google 계정 | 교회 공용 Google 계정이면 인수인계가 쉬움 | 서버에 Google 클라이언트 ID 설정(아래, 무료) |
 
 비용은 모두 무료입니다.
@@ -25,7 +25,7 @@
 
 1. 교회장님이 식구 명단이나 「관리자 계정」에서 승인된 식구를 골라 「관리자로 지정」합니다. 식구 앱에 Google·카카오를 연결한 분은 그 계정으로 바로 로그인하고, 아니면 일회용 코드(10자리, 3일, 한 번만)가 나옵니다.
 2. 받는 분은 관리자 로그인 화면의 「일회용 코드로 처음 들어오기」에 본인 이메일과 코드를 넣습니다. 처음이면 이 이메일이 로그인용 이메일이 됩니다.
-3. 바로 「내 로그인 방법」 화면이 열리고, 교회가 켠 방식 중 하나 이상을 등록합니다.
+3. 바로 「내 정보·보안」 화면이 열리고, 교회가 켠 방식 중 하나 이상을 등록합니다.
 4. 그만두시는 분은 「관리자 해제」. 바로 로그아웃되고 관리자 권한만 없어지며, 식구 정보·출석 기록·감사 로그는 남습니다.
 5. 휴대폰 분실·비밀번호 분실은 그 분 계정의 「로그인 초기화」 → 새 일회용 코드.
 
@@ -38,7 +38,7 @@
 - 실제 계정으로 로그인하면 명단을 서버에서 받아 **이 탭에만**(sessionStorage) 둡니다.
   탭·브라우저를 닫거나 로그아웃하면 지워집니다. 웹 시연판에서는 실제 데이터는 보기만 합니다.
 - 조작이 없으면 자동 로그아웃합니다. 기본 1시간, 계정마다 30분 단위로 30분~5시간(`admin_users.session_minutes`, 마이그레이션 0005).
-  - 본인: 「내 로그인 방법 › 자동 로그아웃」(`PATCH /api/admin/me/session`). 소유자: 「관리자 계정」에서 다른 계정 것도 바꿈(`PATCH /api/admin/accounts/:id` 의 `session_minutes`).
+  - 본인: 「내 정보·보안 › 자동 로그아웃」(`PATCH /api/admin/me/session`). 소유자: 「관리자 계정」에서 다른 계정 것도 바꿈(`PATCH /api/admin/accounts/:id` 의 `session_minutes`).
   - 바꾸면 감사 로그 `admin.session_minutes`에 「이전 → 새 시간」을 남깁니다.
   - 화면 위에 「자동 로그아웃까지 약 ○분」과 「로그인 연장」 버튼(`POST /api/auth/extend`). 5분 전에 경고 대화상자를 띄우고 같은 버튼으로 연장합니다.
   - 서버도 같은 시간 동안 요청이 없는 세션을 끊습니다. 연장해도 로그인 자체의 최대 유지 시간(12시간)은 넘지 않습니다.
@@ -68,7 +68,7 @@
 끌 때는 `TURNSTILE_SITE_KEY`를 비우고 배포하면 화면과 서버가 함께 꺼집니다.
 
 카카오 로그인(식구님·관리자) 켜기: 카카오디벨로퍼스에서 앱을 만들고 카카오 로그인을 켠 뒤,
-REST API 키의 리다이렉트 URI에 `https://grape4842.github.io/FFWPU_QR_Check/prototype/find.html`(식구님)과 `https://grape4842.github.io/FFWPU_QR_Check/prototype/admin_login.html`(관리자)을 둘 다 등록합니다. 관리자는 다른 방법으로 먼저 로그인해 「내 로그인 방법」에서 연결한 카카오 계정만 쓸 수 있습니다(이메일 자동 연결 없음).
+REST API 키의 리다이렉트 URI에 `https://grape4842.github.io/FFWPU_QR_Check/prototype/find.html`(식구님)과 `https://grape4842.github.io/FFWPU_QR_Check/prototype/admin_login.html`(관리자)을 둘 다 등록합니다. 관리자는 다른 방법으로 먼저 로그인해 「내 정보·보안」에서 연결한 카카오 계정만 쓸 수 있습니다(이메일 자동 연결 없음).
 REST API 키는 `wrangler.jsonc`의 `KAKAO_REST_API_KEY`, 클라이언트 시크릿은 `npx wrangler secret put KAKAO_CLIENT_SECRET`으로 넣고 배포합니다. 둘 다 있어야 버튼이 보입니다.
 
 사람이 직접 해 둘 것(무료): Cloudflare·GitHub·Google 계정에 2단계 인증(가능하면 패스키), 소유자 계정은 패스키·Google 로그인 등록.
@@ -106,7 +106,7 @@ REST API 키는 `wrangler.jsonc`의 `KAKAO_REST_API_KEY`, 클라이언트 시크
 | Google 토큰 검증 | `server/src/google.ts` (테스트: `server/tests/google.test.mjs`, `npm test`) |
 | DB 변경 | `server/migrations/0002_admin_login_methods.sql` |
 | 웹 로그인 상태·자동 로그아웃·페이지 규칙 | `prototype/js/admin_session.js` |
-| 화면 | `admin_login.html`, `admin_security.html`(내 로그인 방법), `admin_accounts.html`(관리자 계정) |
+| 화면 | `admin_login.html`, `account.html?app=admin`(내 정보·보안), `admin_security.html`(이름·비밀번호·자동 로그아웃), `admin_accounts.html`(관리자 계정) |
 
 ## API
 
@@ -120,7 +120,7 @@ REST API 키는 `wrangler.jsonc`의 `KAKAO_REST_API_KEY`, 클라이언트 시크
 | `POST /api/auth/passkey/options`, `/verify` | 패스키 로그인 |
 | `POST /api/auth/google` | Google ID 토큰 로그인 (같은 이메일 계정에 처음 한 번 자동 연결) |
 | `POST /api/auth/invite` | 일회용 코드로 처음 들어오기 |
-| `GET /api/admin/me/security` | 내 로그인 방법 |
+| `GET /api/admin/me/security` | 내 정보·보안 |
 | `POST /api/admin/me/password` | 비밀번호 설정·변경 |
 | `POST /api/admin/me/passkeys/options`, `POST /api/admin/me/passkeys`, `DELETE /api/admin/me/passkeys/:id` | 패스키 등록·삭제 |
 | `POST`·`DELETE /api/admin/me/google` | Google 연결·해제 |

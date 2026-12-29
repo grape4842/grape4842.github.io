@@ -129,6 +129,7 @@ html body .avatar_color_group input[type="color"] {
 	padding: var(--space_1);
 }
 /* 이름이 있는 색, 순수한 색, 직접 고르기 */
+.avatar_choices + .avatar_color_group,
 .avatar_color_group + .avatar_color_group {
 	margin-block-start: var(--space_4);
 }

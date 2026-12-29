@@ -44,7 +44,7 @@
 		<main id="main" class="content_width app_main" tabindex="-1">
 			<p class="settings_back_row"><a class="settings_back" href="account.html" data-i18n="account_title">내 정보·보안</a></p>
 			<h1 data-i18n="pi_title">프로필 그림</h1>
-			<!-- 내 정보·보안(account.html) 목록에서 들어옵니다. 동작은 js/avatar_page.js -->
+			<!-- 내 정보·보안(account.html) 목록에서 들어옵니다. 관리자도 이 화면을 쓰고(?app=admin), 관리자만 사진을 직접 올립니다. 동작은 js/avatar_page.js -->
 			<p class="lead" data-i18n="pi_lead">그림과 배경색을 고르면 바로 바뀝니다. 가족, 담당자, 입구의 환영 화면에 보입니다.</p>
 			<p class="status_line" role="status" data-status></p>
 			<div class="account_card" id="avatar_login" hidden>
@@ -56,6 +56,17 @@
 				<fieldset>
 					<legend><span data-i18n="pi_icon">그림</span> <span class="avatar_chosen_name" id="avatar_icon_name" aria-hidden="true"></span></legend>
 					<div class="avatar_choices" id="avatar_icons"></div>
+					<div class="avatar_color_group" data-app-only="admin">
+						<div class="field">
+							<label for="avatar_photo_file">내 사진 올리기</label>
+							<input type="file" id="avatar_photo_file" accept="image/*" aria-describedby="avatar_photo_hint">
+							<p class="field_hint" id="avatar_photo_hint">아무 그림이나 올릴 수 있습니다. 가운데를 정사각형으로 잘라 동그랗게 보여 줍니다. 저장해야 바뀌며, 나만 쓰고 식구님 목록에는 나오지 않습니다. 새로 올리면 전 사진은 지워집니다.</p>
+						</div>
+						<div class="inline_button_row">
+							<button type="button" class="btn" id="avatar_photo_remove" hidden>올린 사진 지우기</button>
+							<a class="btn" id="avatar_icon_manage" href="admin_profile_icon.html" hidden>식구님이 고를 그림 관리</a>
+						</div>
+					</div>
 				</fieldset>
 				<fieldset>
 					<legend><span data-i18n="pi_color">배경색</span> <span class="avatar_chosen_name" id="avatar_color_name" aria-hidden="true"></span></legend>

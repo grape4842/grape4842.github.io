@@ -43,7 +43,7 @@
 			<h1 data-i18n="menu_settings">설정</h1>
 			<!-- 앱 설정 방식: iOS 설정 앱처럼 묶음으로 나누고, 항목을 누르면 항목별 페이지로 이동합니다.
 			     앱마다 필요한 묶음만 보입니다(js/include.js 의 data-app-only).
-			     맨 위 계정 카드 → 개인정보 설정 한 화면(식구님 account.html / 관리자 admin_security.html)
+			     맨 위 계정 카드 → 개인정보 설정 한 화면(account.html, 관리자는 ?app=admin)
 			     식구님: 계정 · 화면 · QR·출석 · 도움말 / 관리자: 계정 · 화면 · 교회 운영 · 도움말 / 스캐너: 화면 · 스캐너 · 도움말 -->
 			<nav aria-label="설정 항목" data-i18n-aria="settings_list_label">
 				<!-- 계정 카드(iOS 설정 맨 위 Apple 계정 줄과 같은 자리): 개인정보가 담긴 설정은 모두 이 한 화면 안에 있습니다. -->
@@ -82,11 +82,11 @@
 				</ul>
 				<ul class="settings_list account_entry" data-app-only="admin">
 					<li>
-						<a class="settings_item account_item" href="admin_security.html">
+						<a class="settings_item account_item" href="account.html?app=admin">
 							<span class="account_avatar" aria-hidden="true" data-avatar_of="admin"></span>
 							<span class="settings_item_text">
 								<span class="settings_item_name account_name" data-settings-value="admin_name"></span>
-								<span class="account_hint">이름·로그인 방법</span>
+								<span class="account_hint">프로필 그림·이름·로그인 방법</span>
 							</span>
 							<svg class="ios_symbol settings_chevron" viewBox="0 0 56 56" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M18.7 48.37C19.28 48.37 19.8 48.13 20.22 47.73L38.78 29.57C39.23 29.12 39.46 28.59 39.46 28C39.46 27.39 39.23 26.83 38.78 26.43L20.22 8.29C19.82 7.87 19.28 7.63 18.7 7.63C17.48 7.63 16.54 8.57 16.54 9.79C16.54 10.35 16.8 10.91 17.17 11.31L34.21 28L17.17 44.69C16.8 45.09 16.54 45.62 16.54 46.21C16.54 47.43 17.48 48.37 18.7 48.37Z"/></svg>
 						</a>

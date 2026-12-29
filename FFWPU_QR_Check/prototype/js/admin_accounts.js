@@ -128,7 +128,7 @@
 				+ " · 자동 로그아웃 " + admin_format_minutes(admin_session_limit_minutes({ admin: account }))
 				+ (account.disabled ? " · 해제됨" : "")));
 			if (is_self) {
-				item.appendChild(el("p", "admin_hint", "내 로그인과 자동 로그아웃 시간은 「내 로그인 방법」에서 바꿉니다."));
+				item.appendChild(el("p", "admin_hint", "내 로그인과 자동 로그아웃 시간은 「내 정보·보안」에서 바꿉니다."));
 				list.appendChild(item);
 				return;
 			}

@@ -87,7 +87,7 @@ function admin_format_minutes(minutes) {
 	return rest ? hours + "시간 " + rest + "분" : hours + "시간";
 }
 
-/* 고를 수 있는 시간 목록 [[30, "30분"], … [300, "5시간"]] — 내 로그인 방법·관리자 계정 화면이 같이 씁니다. */
+/* 고를 수 있는 시간 목록 [[30, "30분"], … [300, "5시간"]] — 이름·비밀번호·자동 로그아웃·관리자 계정 화면이 같이 씁니다. */
 function admin_session_minute_options() {
 	var out = [];
 	for (var m = admin_session_minutes_min; m <= admin_session_minutes_max; m += admin_session_minutes_step) {
@@ -312,6 +312,8 @@ function passkey_error_message(error) {
 // 카카오 로그인: 카카오 화면에 다녀오는 방식입니다. 식구님 화면과 관리자 화면이 함께 씁니다.
 // 돌아오는 주소(return_page)는 카카오디벨로퍼스의 리다이렉트 URI에 등록해야 합니다: find.html(식구님), admin_login.html(관리자)
 var kakao_trip_key = "ffwpu_qr_check_kakao_trip";
+/* 계정 연결을 마치고 social.html로 돌아갈 때 보일 안내 { text, kind } */
+var social_message_key = "ffwpu_qr_check_social_message";
 function kakao_start(client_id, return_page, mode) {
 	var redirect_uri = new URL(return_page, location.href.split(/[?#]/)[0]).href;
 	var state = Array.from(crypto.getRandomValues(new Uint8Array(16)), function (byte) { return byte.toString(16).padStart(2, "0"); }).join("");
@@ -429,8 +431,17 @@ function render_google_button(container, client_id, on_credential, blocked_text)
 
 // 페이지별 로그인 규칙 --------------------------------------------------
 // roles: 들어올 수 있는 역할. null이면 로그인이 필요 없는 페이지입니다.
+/* 식구님과 관리자가 같이 쓰는 내 계정 화면. 주소에 ?app=admin 이 있으면 관리자 계정을, 없으면 식구님 정보를 다룹니다.
+   보여 줄 내용은 data-app-only="member|admin"으로 나눕니다(js/include.js). */
+var account_page_pattern = /^(account|social|bio|profile_icon)\.html$/;
+if (account_page_pattern.test(admin_current_file()) && new URLSearchParams(location.search).get("app") === "admin") document.body.setAttribute("data-app", "admin");
+function is_admin_account_page() {
+	return account_page_pattern.test(admin_current_file()) && document.body.getAttribute("data-app") === "admin";
+}
+
 function admin_page_rule() {
 	var file = (location.pathname.split("/").pop() || "index.html").toLowerCase();
+	if (is_admin_account_page()) return { roles: ["owner", "manager", "scanner"] };
 	if (file === "admin_login.html" || file === "server_setup.html") return null;
 	if (file === "admin_accounts.html") return { roles: ["owner"] };
 	if (file === "admin_security.html") return { roles: ["owner", "manager", "scanner"] };
@@ -686,7 +697,7 @@ function has_member_login() {
 	var session = admin_session_get();
 	if (!session) {
 		admin_session_clear();
-		location.replace("admin_login.html?next=" + encodeURIComponent(admin_current_file()));
+		location.replace("admin_login.html?next=" + encodeURIComponent(admin_current_file() + (is_admin_account_page() ? "?app=admin" : "")));
 		return;
 	}
 	if (session.mode === "server" && rule.roles.indexOf(session.admin.role) === -1) {

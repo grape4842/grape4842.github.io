@@ -1,5 +1,5 @@
 import { handle_notice_setting, notify_admins, notify_member } from "../notices";
-import { avatar_images, choosable_icons, choosable_theme_colors, save_avatar } from "../profile_icons";
+import { avatar_images, avatar_settings, save_avatar } from "../profile_icons";
 import {
   change_request_values,
   create_visitor_device_binding,
@@ -663,7 +663,7 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
       await save_avatar(env.DB, org.id, visitor.id, body.icon, body.color, body.icon_color);
       return Response.json({ ok: true });
     }
-    return Response.json({ icons: await choosable_icons(env.DB, org.id, visitor.avatar_icon), icon: visitor.avatar_icon, color: visitor.avatar_color, icon_color: visitor.avatar_icon_color, theme_colors: await choosable_theme_colors(env.DB, org.id) });
+    return Response.json(await avatar_settings(env.DB, org.id, visitor));
   }
 
   /* 승인 알림을 이 기기에서 받을지 */

@@ -240,7 +240,8 @@ function bind_account_menu(root, app_role) {
 			add("key", "am_social", "social.html");
 			add("out", "am_logout", confirm_member_logout);
 		} else if (info.kind === "admin") {
-			add("info", "am_admin_account", "admin_security.html");
+			add("info", "account_title", "account.html?app=admin");
+			add("key", "am_social", "social.html?app=admin");
 			add("out", "am_logout", function () { admin_logout(); });
 		} else if (info.kind === "demo") {
 			add("out", "am_demo_end", function () {
@@ -335,11 +336,14 @@ function is_app_role(role) {
 	return role === "member" || role === "scanner" || role === "admin";
 }
 
-// settings*.html 로 가는 링크에 ?app= 을 붙입니다. 이미 붙어 있으면 그대로 둡니다.
+// settings*.html 과 내 계정 화면으로 가는 링크에 ?app= 을 붙입니다. 이미 붙어 있으면 그대로 둡니다.
 function keep_app_in_links(role) {
-	var links = document.querySelectorAll('a[href^="settings"]');
+	var links = document.querySelectorAll("a[href]");
 	for (var i = 0; i < links.length; i++) {
 		var url = new URL(links[i].getAttribute("href"), location.href);
+		var file = url.pathname.split("/").pop();
+		/* 내 계정 화면은 ?app= 이 없으면 식구님 정보이므로 관리자일 때만 붙입니다. */
+		if (url.origin !== location.origin || !(/^settings/.test(file) || (role === "admin" && account_page_pattern.test(file)))) continue;
 		if (url.searchParams.has("app")) continue;
 		url.searchParams.set("app", role);
 		links[i].setAttribute("href", url.pathname.split("/").pop() + url.search + url.hash);
@@ -422,8 +426,16 @@ function load_demo_tour() {
 		else nav.remove();
 	}
 	// 함께 쓰는 페이지 안의 설정 링크(설정 목록·뒤로 가기)도 같은 앱을 유지합니다.
-	if (is_shared_page && is_app_role(app_role)) keep_app_in_links(app_role);
+	if ((is_shared_page || account_page_pattern.test(admin_current_file())) && is_app_role(app_role)) keep_app_in_links(app_role);
 	// 헤더에 지금 어느 앱인지 짧게 보여 줍니다. 시작 화면에는 없습니다.
+	/* 처음 들어온 관리자가 로그인 방법을 등록하는 중이면 그 화면으로 돌아갑니다. */
+	if (is_admin_account_page() && /[?&]setup=1/.test(location.search)) {
+		var setup_back = document.querySelector(".settings_back");
+		setup_back.href = "admin_security.html?setup=1";
+		setup_back.removeAttribute("data-i18n");
+		setup_back.textContent = "로그인 방법 등록";
+	}
+
 	var current_app = find_app(app_role);
 	var app_label = document.querySelector("[data-app-label]");
 	if (app_label) {

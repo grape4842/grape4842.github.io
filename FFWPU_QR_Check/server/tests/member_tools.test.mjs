@@ -55,7 +55,9 @@ db.prepare("UPDATE admin_users SET visitor_id = 'b' WHERE id = 'scanner'").run()
 check("현장 봉사자는 합칠 수 없음", (await merge("a", "b", "scanner")).status === 403);
 check("자기 자신과는 합칠 수 없음", (await merge("a", "a")).code === "INVALID_MERGE");
 check("이름이 다르면 거절", (await merge("a", "c")).code === "DIFFERENT_PERSON");
+db.exec("INSERT INTO profile_icons (id, org_id, name, image_data, sort_order, created_at, owner_visitor_id) SELECT 'photo_b', org_id, '내 사진', 'x', 0, 'now', 'b' FROM visitors WHERE id = 'b'; UPDATE visitors SET avatar_icon = 'photo_b' WHERE id = 'b'");
 const done = await merge("a", "b");
+check("그림이 없던 분은 합친 쪽 사진을 이어받음", get("SELECT i.id FROM visitors v JOIN profile_icons i ON i.id = v.avatar_icon AND i.owner_visitor_id = v.id WHERE v.id = 'a'")?.id === "photo_b");
 const [a, b] = [get("SELECT * FROM visitors WHERE id = 'a'"), get("SELECT * FROM visitors WHERE id = 'b'")];
 check("합치기 성공", done.ok === true, done);
 check("겹친 예배는 한 번만 셈(3+5-1)", a.attendance_count === 7 && get("SELECT count(*) n FROM attendance_logs WHERE visitor_id = 'a'").n === 3, a);

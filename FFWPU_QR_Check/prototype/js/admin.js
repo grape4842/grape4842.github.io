@@ -2631,25 +2631,6 @@
 		}) : Promise.resolve().then(demo_change);
 		return saving.then(function () { render_profile_icons(focus_key); set_status(message); return true; }, function (error) { set_status(error.message, "error"); return false; });
 	}
-	/* 가운데 정사각형으로 잘라 160px로 줄입니다. 서버는 40,000자까지 받습니다. */
-	function shrink_profile_image(file) {
-		return createImageBitmap(file).then(function (bitmap) {
-			var side = Math.min(bitmap.width, bitmap.height);
-			var canvas = el("canvas");
-			canvas.width = canvas.height = 160;
-			var context = canvas.getContext("2d");
-			var draw = function () { context.drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, 160, 160); };
-			draw();
-			var url = canvas.toDataURL("image/png");
-			if (url.length <= 40000) return url;
-			url = canvas.toDataURL("image/webp", 0.85);
-			if (url.indexOf("data:image/webp") === 0 && url.length <= 40000) return url;
-			context.fillStyle = "#FFFFFF";
-			context.fillRect(0, 0, 160, 160);
-			draw();
-			return canvas.toDataURL("image/jpeg", 0.8);
-		}, function () { throw new Error("그림을 열지 못했습니다. PNG, JPG, WebP 파일을 골라 주세요."); });
-	}
 	(function () {
 		var form = document.getElementById("profile_icon_form");
 		if (!form || document.body.getAttribute("data-admin-screen") !== "profile_icon_section") return;

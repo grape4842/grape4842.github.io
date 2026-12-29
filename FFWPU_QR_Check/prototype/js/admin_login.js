@@ -14,11 +14,11 @@
 		write_status(status_node, text, kind);
 	}
 
-	/* 로그인 뒤 갈 화면: 같은 폴더의 .html 파일 이름만 받습니다(다른 사이트로 보내지 않음). */
+	/* 로그인 뒤 갈 화면: 같은 폴더의 .html 파일 이름(내 계정 화면은 ?app=admin 포함)만 받습니다(다른 사이트로 보내지 않음). */
 	function next_page(role) {
-		var match = /[?&]next=([A-Za-z0-9_-]+\.html)/.exec(location.search);
-		var next = match ? match[1] : "";
-		if (role === "scanner") return /^(field|scanner)/.test(next) ? next : "field.html";
+		var match = /[?&]next=([A-Za-z0-9_-]+\.html(?:%3Fapp%3Dadmin)?)(?:&|$)/.exec(location.search);
+		var next = match ? decodeURIComponent(match[1]) : "";
+		if (role === "scanner") return /^(field|scanner)|\?app=admin$/.test(next) ? next : "field.html";
 		if (next && next !== "admin_login.html") return next;
 		return "admin.html";
 	}
@@ -51,12 +51,12 @@
 
 	var current = admin_session_get();
 
-	// 카카오에서 돌아온 경우: 로그인하거나, 「내 로그인 방법」에서 시작한 계정 연결을 마칩니다.
+	// 카카오에서 돌아온 경우: 로그인하거나, 「소셜 로그인 연결」에서 시작한 계정 연결을 마칩니다.
 	var kakao_trip = kakao_take_return();
 	if (kakao_trip && kakao_trip.mode === "admin_link" && current && current.mode === "server") {
 		var back_to_security = function (text, kind) {
-			try { sessionStorage.setItem("ffwpu_qr_check_kakao_result", JSON.stringify({ text: text, kind: kind })); } catch (error) {}
-			location.replace(/^admin_security\.html(\?setup=1)?$/.test(kakao_trip.from) ? kakao_trip.from : "admin_security.html");
+			try { sessionStorage.setItem(social_message_key, JSON.stringify({ text: text, kind: kind })); } catch (error) {}
+			location.replace(/^social\.html\?app=admin(&setup=1)?$/.test(kakao_trip.from) ? kakao_trip.from : "social.html?app=admin");
 		};
 		if (!kakao_trip.proof) { back_to_security("카카오 연결을 마치지 못했습니다. 다시 시도해 주세요.", "error"); return; }
 		set_status("카카오 계정을 연결하는 중입니다…");

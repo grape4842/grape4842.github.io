@@ -92,6 +92,12 @@ export async function handle_member_tools(request: Request, env: Env, path: stri
       JSON.stringify(profile), drop.birth_date, drop.contact_phone, drop.contact_phone_alt, drop.contact_note, drop.family_relation, drop.family_id, drop.stamp_id,
       drop.google_sub, drop.kakao_id, drop.last_checked_in_at ?? "", now, keep_id,
     ),
+    // 남길 분이 고른 그림이 없으면 다른 쪽의 프로필 그림(직접 올린 사진 포함)을 이어받습니다.
+    ...(keep.avatar_icon || !drop.avatar_icon ? [] : [
+      run("DELETE FROM profile_icons WHERE owner_visitor_id = ?", keep_id),
+      run("UPDATE profile_icons SET owner_visitor_id = ? WHERE owner_visitor_id = ?", keep_id, drop_id),
+      run("UPDATE visitors SET avatar_icon = ?, avatar_color = COALESCE(avatar_color, ?), avatar_icon_color = COALESCE(avatar_icon_color, ?) WHERE id = ?", drop.avatar_icon, drop.avatar_color, drop.avatar_icon_color, keep_id),
+    ]),
   ]);
   await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, "visitor.merge", mask_name(visitor_name(keep)), keep_id, `합친 뒤 휴지통으로 옮긴 등록: ${drop_id}`);
   return Response.json({ ok: true });

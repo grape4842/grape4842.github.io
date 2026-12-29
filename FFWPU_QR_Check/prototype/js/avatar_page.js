@@ -14,8 +14,13 @@ Object.keys(avatar_page_i18n).forEach(function (language) {
 
 (function () {
 	var form = document.getElementById("avatar_form");
-	var is_live = uses_member_data();
-	if (!is_live && member_uses_server()) { document.getElementById("avatar_login").hidden = false; return; }
+	var is_admin = is_admin_account_page();
+	var session = is_admin ? admin_session_get() : null;
+	if (is_admin && !session) return;
+	var is_live = is_admin ? session.mode === "server" : uses_member_data();
+	/* 관리자가 올린 본인 사진: undefined는 그대로, 그림은 새 사진, ""는 지우기 */
+	var photo;
+	if (!is_admin && !is_live && member_uses_server()) { document.getElementById("avatar_login").hidden = false; return; }
 	var icons = Object.keys(profile_icon_paths).map(function (id) { return { id: id, image: null }; });
 	var chosen = { icon: "", color: "", icon_color: "" };
 	var server_colors = [];
@@ -28,10 +33,10 @@ Object.keys(avatar_page_i18n).forEach(function (language) {
 	}
 	function person(icon, color, icon_color) {
 		var found = icons.find(function (item) { return item.id === icon; });
-		return { name: my_visitor().name, icon: icon, color: color, icon_color: icon_color, image: found ? found.image : "" };
+		return { name: is_admin ? session.admin.display_name || "" : my_visitor().name, icon: icon, color: color, icon_color: icon_color, image: found ? found.image : "" };
 	}
 	/* 그림 이름: 기본 그림은 6개 언어, 관리자가 추가한 그림은 적어 둔 이름 그대로 */
-	function icon_label(item) { return profile_icon_paths[item.id] ? t("pi_i_" + item.id) : item.name; }
+	function icon_label(item) { return item.is_mine ? "내 사진" : profile_icon_paths[item.id] ? t("pi_i_" + item.id) : item.name; }
 
 	/* 순수한 색: 빛의 삼원색과 그 보색, 순백·순흑 */
 	var pure_colors = ["#FF0000", "#FFFF00", "#00FF00", "#00FFFF", "#0000FF", "#FF00FF", "#FFFFFF", "#000000"];
@@ -128,21 +133,85 @@ Object.keys(avatar_page_i18n).forEach(function (language) {
 		new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 	}
 
+	/* 서버가 준 그림 목록과 지금 고른 값 */
+	function use_settings(result) {
+		icons = result.icons;
+		server_colors = result.theme_colors || [];
+		chosen = { icon: result.icon || "", color: result.color || "", icon_color: result.icon_color || "" };
+		photo = undefined;
+	}
+	function show_photo_buttons() {
+		document.getElementById("avatar_photo_remove").hidden = !icons.some(function (item) { return item.is_mine; });
+	}
+	if (is_admin) {
+		document.getElementById("avatar_icon_manage").hidden = session.admin.role === "scanner";
+		document.getElementById("avatar_photo_file").addEventListener("change", function (event) {
+			var input = event.target;
+			if (!input.files[0]) return;
+			shrink_profile_image(input.files[0]).then(function (image) {
+				photo = image;
+				icons = [{ id: "my_photo", image: image, is_mine: true }].concat(icons.filter(function (item) { return !item.is_mine; }));
+				chosen.icon = "my_photo";
+				render();
+				show_photo_buttons();
+				set_status("사진을 골랐습니다. 저장하기를 누르면 바뀝니다.");
+			}).catch(function (error) { input.value = ""; set_status(error.message, "error"); });
+		});
+		document.getElementById("avatar_photo_remove").addEventListener("click", function () {
+			photo = "";
+			if (icons.some(function (item) { return item.is_mine && item.id === chosen.icon; })) chosen.icon = "";
+			icons = icons.filter(function (item) { return !item.is_mine; });
+			document.getElementById("avatar_photo_file").value = "";
+			render();
+			show_photo_buttons();
+			document.getElementById("avatar_photo_file").focus();
+			set_status("사진을 뺐습니다. 저장하기를 누르면 지워집니다.");
+		});
+	}
+
 	document.addEventListener("DOMContentLoaded", function () {
+		if (is_admin && !is_live) {
+			var saved = session.avatar || {};
+			if (saved.image) icons.unshift({ id: "my_photo", image: saved.image, is_mine: true });
+			chosen = { icon: saved.icon || "", color: saved.color || "", icon_color: saved.icon_color || "" };
+			show_photo_buttons();
+			open_form();
+			return;
+		}
 		if (!is_live) {
 			chosen = { icon: my_visitor().avatar_icon || "", color: my_visitor().avatar_color || "", icon_color: my_visitor().avatar_icon_color || "" };
 			open_form();
 			return;
 		}
-		member_api("/api/pass/me/avatar").then(function (result) {
-			icons = result.icons;
-			server_colors = result.theme_colors || [];
-			chosen = { icon: result.icon || "", color: result.color || "", icon_color: result.icon_color || "" };
+		(is_admin ? admin_api("/api/admin/me/avatar") : member_api("/api/pass/me/avatar")).then(function (result) {
+			use_settings(result);
+			if (is_admin) show_photo_buttons();
 			open_form();
 		}, function (error) { set_status(error.message, "error"); });
 	});
+	/* 관리자: 계정 버튼과 설정의 그림도 바로 바꿉니다. */
+	function save_admin() {
+		var button = form.querySelector("button[type=submit]");
+		var body = Object.assign({}, chosen, photo === "" || (photo && chosen.icon === "my_photo") ? { photo: photo } : {});
+		if (body.icon === "my_photo") body.icon = "";
+		button.disabled = true;
+		(is_live ? admin_api("/api/admin/me/avatar", { method: "PUT", body: body }) : Promise.resolve(null)).then(function (result) {
+			if (result) { use_settings(result); render(); show_photo_buttons(); }
+			var mine = icons.find(function (item) { return item.id === chosen.icon; });
+			var now = admin_session_get();
+			if (now) {
+				now.avatar = { icon: chosen.icon, color: chosen.color, icon_color: chosen.icon_color, image: mine ? mine.image || null : null };
+				now.avatar_at = Date.now();
+				admin_session_save(now);
+				document.dispatchEvent(new CustomEvent("admin_avatar_updated"));
+			}
+			document.getElementById("avatar_photo_file").value = "";
+			set_status(t("pi_saved"));
+		}).catch(function (error) { set_status(error.message, "error"); }).then(function () { button.disabled = false; });
+	}
 	form.addEventListener("submit", function (event) {
 		event.preventDefault();
+		if (is_admin) { save_admin(); return; }
 		if (!is_live) {
 			Object.assign(my_visitor(), { avatar_icon: chosen.icon, avatar_color: chosen.color, avatar_icon_color: chosen.icon_color });
 			save_state();
