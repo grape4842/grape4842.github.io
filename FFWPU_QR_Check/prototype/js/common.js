@@ -307,6 +307,11 @@ var i18n = {
 		"blessing_zone_title": "축복·구역 입력",
 		"zone_label": "구역",
 		"zone_none": "구역 안 고름",
+		"not_chosen": "안 고름",
+		"blessing_blessed": "축복가정",
+		"blessing_none": "미축복",
+		"blessing_peace": "평화대사",
+		"blessing_guest": "아직 식구 아님",
 		"blessing_status": "식구 여부",
 		"generation_label": "세대",
 		"generation_1": "1세",
@@ -640,6 +645,11 @@ var i18n = {
 		"blessing_zone_title": "Blessing and zone",
 		"zone_label": "Zone",
 		"zone_none": "No zone",
+		"not_chosen": "Not chosen",
+		"blessing_blessed": "Blessed family",
+		"blessing_none": "Not blessed",
+		"blessing_peace": "Ambassador for Peace",
+		"blessing_guest": "Not a member yet",
 		"blessing_status": "Membership / blessing",
 		"generation_label": "Generation",
 		"generation_1": "1st generation",
@@ -973,6 +983,11 @@ var i18n = {
 		"blessing_zone_title": "祝福・区域入力",
 		"zone_label": "区域",
 		"zone_none": "区域を選ばない",
+		"not_chosen": "選ばない",
+		"blessing_blessed": "祝福家庭",
+		"blessing_none": "未祝福",
+		"blessing_peace": "平和大使",
+		"blessing_guest": "まだ食口ではない",
 		"blessing_status": "食口かどうか",
 		"generation_label": "世代",
 		"generation_1": "1世",
@@ -1306,6 +1321,11 @@ var i18n = {
 		"blessing_zone_title": "祝福・區域輸入",
 		"zone_label": "區域",
 		"zone_none": "不選區域",
+		"not_chosen": "未選擇",
+		"blessing_blessed": "祝福家庭",
+		"blessing_none": "未祝福",
+		"blessing_peace": "和平大使",
+		"blessing_guest": "尚非食口",
 		"blessing_status": "成員／祝福狀態",
 		"generation_label": "世代",
 		"generation_1": "1世",
@@ -1639,6 +1659,11 @@ var i18n = {
 		"blessing_zone_title": "祝福・区域输入",
 		"zone_label": "区域",
 		"zone_none": "不选区域",
+		"not_chosen": "未选择",
+		"blessing_blessed": "祝福家庭",
+		"blessing_none": "未祝福",
+		"blessing_peace": "和平大使",
+		"blessing_guest": "尚非食口",
 		"blessing_status": "成员／祝福状态",
 		"generation_label": "世代",
 		"generation_1": "1世",
@@ -1972,6 +1997,11 @@ var i18n = {
 		"blessing_zone_title": "Blessing at zone",
 		"zone_label": "Zone",
 		"zone_none": "Walang zone",
+		"not_chosen": "Hindi pinili",
+		"blessing_blessed": "Blessed na pamilya",
+		"blessing_none": "Hindi pa blessed",
+		"blessing_peace": "Ambassador for Peace",
+		"blessing_guest": "Hindi pa miyembro",
 		"blessing_status": "Membership / blessing",
 		"generation_label": "Henerasyon",
 		"generation_1": "Unang henerasyon",
@@ -3032,6 +3062,60 @@ function mount_generation_field(anchor, radio_name, value) {
 	field.hidden = blessing_choice_of(value) !== "none";
 	anchor.insertAdjacentElement("afterend", field);
 	return field;
+}
+
+/* 소속·구역·식구 여부·축복 입력칸: 내 정보 수정(id "profile")과 스캐너의 처음 오신 분 등록(id "register")이 같이 씁니다.
+   화면에는 <id>_group, _zone_field, _zone, _blessing_choices, _blessing_name_field, _blessing_name 자리가 있어야 합니다.
+   저장값은 한국어 그대로이고 화면 글자만 번역합니다. */
+function mount_group_fields(id, group, zone, blessing, birth_date) {
+	var group_node = document.getElementById(id + "_group");
+	var zone_field = document.getElementById(id + "_zone_field");
+	var name_field = document.getElementById(id + "_blessing_name_field");
+	var choices = document.getElementById(id + "_blessing_choices");
+	var choice = blessing_choice_of(blessing);
+	group_node.replaceChildren.apply(group_node, [new Option(t("not_chosen"), "")].concat(group_options.map(function (option) { return new Option(option, option); })));
+	group_node.value = group || "";
+	if (!group_node.value) group_node.value = "";
+	group_node.onchange = function () { zone_field.hidden = !can_pick_zone(group_node.value); };
+	group_node.onchange();
+	render_zone_choices(document.getElementById(id + "_zone"), id + "_zone_choice", zone, t("zone_none"));
+	render_radio_choices(choices, id + "_blessing_choice", ["blessed", "none", "peace", "guest"].map(function (value) {
+		return { value: value, label: t("blessing_" + value) };
+	}), choice);
+	fill_blessing_names(id, birth_date, choice === "blessed" ? blessing : "");
+	name_field.hidden = choice !== "blessed";
+	var generation_field = mount_generation_field(choices.closest("fieldset"), id + "_generation", blessing);
+	choices.onchange = function (event) {
+		name_field.hidden = event.target.value !== "blessed";
+		generation_field.hidden = event.target.value !== "none";
+	};
+}
+
+/* 축복 이름 목록: 생년월일에 맞는 축복만 보이고, 이미 저장한 값은 목록에 없어도 남깁니다. */
+function fill_blessing_names(id, birth_date, value) {
+	var node = document.getElementById(id + "_blessing_name");
+	var names = [blessing_unnamed].concat(blessing_options(birth_date ? Number(String(birth_date).slice(0, 4)) : null));
+	if (value && names.indexOf(value) === -1) names.splice(1, 0, value);
+	node.replaceChildren.apply(node, names.map(function (name) { return new Option(name, name); }));
+	node.value = value || blessing_unnamed;
+}
+
+function read_group_fields(id) {
+	var group = document.getElementById(id + "_group").value;
+	var choice = checked_radio_value(id + "_blessing_choice");
+	return {
+		f_group: group,
+		f_zone: can_pick_zone(group) ? checked_radio_value(id + "_zone_choice") : "",
+		f_blessing: choice === "blessed" ? document.getElementById(id + "_blessing_name").value
+			: choice === "none" ? unblessed_value(checked_radio_value(id + "_generation"))
+			: choice === "peace" ? blessing_peace
+			: choice === "guest" ? blessing_guest : ""
+	};
+}
+
+/* 출석이 되면 짧게 두 번 진동합니다(설정 → 출석 시 진동을 끄면 생략). */
+function vibrate_ok() {
+	if (load_prefs().vibration && navigator.vibrate) navigator.vibrate([60, 40, 60]);
 }
 
 function blessing_choice_of(value) {

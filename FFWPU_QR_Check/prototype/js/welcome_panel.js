@@ -118,7 +118,7 @@ function show_welcome_panel(name, count, person) {
 	document.body.appendChild(dialog);
 	dialog.showModal();
 	speak_welcome(name, count, false, []);
-	if (load_prefs().vibration !== false && navigator.vibrate) navigator.vibrate([60, 40, 60]);
+	vibrate_ok();
 }
 
 document.addEventListener("member_checked_in", function (event) {

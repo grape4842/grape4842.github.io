@@ -229,35 +229,8 @@
 		return get_state().visitors.find(function (v) { return v.id === select.value; }) || null;
 	}
 
-	function fill_group_select(node, value) {
-		node.innerHTML = '<option value="">' + t("zone_none") + "</option>" + group_options.map(function (option) {
-			return '<option value="' + option + '"' + (option === value ? " selected" : "") + ">" + option + "</option>";
-		}).join("");
-	}
-
-	function blessing_choices_html(name, choice) {
-		var options = [
-			["blessed", "축복가정"], ["none", blessing_none], ["peace", blessing_peace], ["guest", blessing_guest]
-		];
-		return options.map(function (option) {
-			return '<label class="choice_item"><input type="radio" name="' + name + '" value="' + option[0] + '"'
-				+ (option[0] === choice ? " checked" : "") + "><span>" + option[1] + "</span></label>";
-		}).join("");
-	}
-
-	function fill_blessing_name_select(node, value, birth_year) {
-		var options = blessing_options(birth_year);
-		if (value && value !== blessing_unnamed && options.indexOf(value) === -1) options = [value].concat(options);
-		node.innerHTML = '<option value="' + blessing_unnamed + '">' + blessing_unnamed + "</option>" + options.map(function (option) {
-			/* 저장된 값(value)이 목록에 섞여 들어오므로 이스케이프합니다. */
-			return '<option value="' + esc_attr(option) + '"' + (option === value ? " selected" : "") + ">" + esc_attr(option) + "</option>";
-		}).join("");
-		if (value) node.value = value;
-	}
-
 	function render_profile(visitor) {
-		var group_node = document.getElementById("profile_group");
-		if (!group_node || !visitor) return;
+		if (!document.getElementById("profile_group") || !visitor) return;
 		var group = visitor_profile_value(visitor, "f_group");
 		var zone = visitor_profile_value(visitor, "f_zone");
 		var blessing = visitor_profile_value(visitor, "f_blessing");
@@ -273,42 +246,13 @@
 		if (phone_hint) phone_hint.textContent = visitor.phone ? t("profile_phone_now", { phone: mask_phone(visitor.phone) }) : t("profile_phone_none");
 		mount_church_field(document.getElementById("profile_phone").closest(".field"), "profile_church", visitor_profile_value(visitor, "f_church"));
 		mount_person_fields(document.getElementById("profile_church_box"), "profile_person", visitor_profile_value(visitor, "f_gender"), visitor_profile_value(visitor, "f_citizen_no"), true);
-		fill_group_select(group_node, group);
-		render_zone_choices(document.getElementById("profile_zone"), "profile_zone_choice", zone, t("zone_none"));
-		document.getElementById("profile_zone_field").hidden = !can_pick_zone(group);
-		var choice = blessing_choice_of(blessing);
-		document.getElementById("profile_blessing_choices").innerHTML = blessing_choices_html("profile_blessing_choice", choice);
-		var birth_year = visitor.birth_date ? Number(String(visitor.birth_date).slice(0, 4)) : null;
-		fill_blessing_name_select(document.getElementById("profile_blessing_name"), choice === "blessed" ? blessing : "", birth_year);
-		var generation_field = mount_generation_field(document.getElementById("profile_blessing_choices").closest("fieldset"), "profile_generation", blessing);
-		document.getElementById("profile_blessing_name_field").hidden = choice !== "blessed";
-		document.querySelectorAll('input[name="profile_blessing_choice"]').forEach(function (radio) {
-			radio.addEventListener("change", function () {
-				document.getElementById("profile_blessing_name_field").hidden = radio.value !== "blessed";
-				generation_field.hidden = radio.value !== "none";
-			});
-		});
+		mount_group_fields("profile", group, zone, blessing, visitor.birth_date);
 	}
-
-	on("profile_group","change", function (event) {
-		document.getElementById("profile_zone_field").hidden = !can_pick_zone(event.target.value);
-	});
 
 	/* 식구님이 고친 정보는 바로 바뀌지 않고, 관리자 승인 후에 반영됩니다. */
 	function read_profile_form() {
-		var checked = document.querySelector('input[name="profile_blessing_choice"]:checked');
-		var choice = checked ? checked.value : "";
-		var blessing = choice === "blessed" ? document.getElementById("profile_blessing_name").value
-			: choice === "none" ? unblessed_value(checked_radio_value("profile_generation"))
-			: choice === "peace" ? blessing_peace
-			: choice === "guest" ? blessing_guest : "";
-		var group = document.getElementById("profile_group").value;
 		var name_node = document.getElementById("profile_name");
-		var result = {
-			f_group: group,
-			f_zone: can_pick_zone(group) ? checked_radio_value("profile_zone_choice") : "",
-			f_blessing: blessing
-		};
+		var result = read_group_fields("profile");
 		var church = read_church("profile_church");
 		if (church) result.f_church = church;
 		var person = read_person_fields("profile_person");

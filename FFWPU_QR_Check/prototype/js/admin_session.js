@@ -462,6 +462,19 @@ function scanner_page_rule() {
 	return /^scanner/.test(admin_current_file().toLowerCase()) ? { roles: ["owner", "manager", "scanner"] } : null;
 }
 
+/* 스캐너 화면의 하위 화면: scanner.html?screen=manual|queue|register. 없으면 스캔 화면입니다. */
+function scanner_screen() {
+	var match = /[?&]screen=(manual|queue|register)(?:&|$)/.exec(location.search);
+	return match ? match[1] : "scan";
+}
+
+/* 로그인한 뒤 돌아올 주소: 파일 이름에 화면을 가르는 값만 붙입니다(받는 쪽: js/admin_login.js next_param). */
+function admin_return_page() {
+	var file = admin_current_file();
+	if (is_admin_account_page()) return file + "?app=admin";
+	return file === "scanner.html" && scanner_screen() !== "scan" ? file + "?screen=" + scanner_screen() : file;
+}
+
 function admin_current_file() {
 	return (location.pathname.split("/").pop() || "index.html");
 }
@@ -703,7 +716,7 @@ function has_member_login() {
 	var session = admin_session_get();
 	if (!session) {
 		admin_session_clear();
-		location.replace("admin_login.html?next=" + encodeURIComponent(admin_current_file() + (is_admin_account_page() ? "?app=admin" : "")));
+		location.replace("admin_login.html?next=" + encodeURIComponent(admin_return_page()));
 		return;
 	}
 	if (session.mode === "server" && rule.roles.indexOf(session.admin.role) === -1) {

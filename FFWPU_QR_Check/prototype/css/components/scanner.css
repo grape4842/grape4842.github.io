@@ -179,40 +179,6 @@
 .scanner_auto_field {
 	max-width: 28rem;
 }
-.scanner_blessing {
-	border: 0;
-	margin: 1rem 0;
-	padding: 0;
-}
-.scanner_blessing .choice_list {
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--space_3);
-}
-.scanner_blessing .choice_item {
-	display: flex;
-	align-items: center;
-	gap: var(--space_2);
-	min-height: 3rem;
-	padding: var(--space_2) var(--space_4);
-	border-radius: var(--qr_chip_radius);
-	background: var(--qr_page_bg);
-	cursor: pointer;
-	min-block-size: 2.75rem;
-}
-.scanner_blessing .choice_item:has(input:checked) {
-	background: var(--qr_theme_tint);
-}
-.scanner_blessing .choice_item:has(input:focus-visible) {
-	outline: 3px solid var(--focus_ring);
-	outline-offset: 2px;
-}
-.scanner_blessing .choice_item input {
-	flex: none;
-	width: 1.5rem;
-	height: 1.5rem;
-	margin: 0;
-}
 
 /* 큰 글자(125% 이상) 1열 재배치 */
 html[data-font-large="true"] .scanner_wizard_buttons {
@@ -222,10 +188,6 @@ html[data-font-large="true"] .scanner_wizard_buttons {
 html[data-font-large="true"] .scanner_wizard_buttons button {
 	flex: 0 0 auto; /* 세로로 쌓으면 너비 기준(8rem)이 높이가 되므로 되돌립니다 */
 	width: 100%;
-}
-html[data-font-large="true"] .scanner_blessing .choice_list {
-	flex-direction: column;
-	align-items: stretch;
 }
 html[data-font-large="true"] .scanner_summary div {
 	flex-direction: column;
@@ -394,4 +356,13 @@ body .scanner_note > span,
 body .scanner_note > code,
 body .scanner_note > code > span {
 	display: inline;
+}
+
+/* 스캐너의 하위 화면 나누기: js/scanner.js가 화면 이름을 정하기 전에는 모두 숨깁니다. */
+body[data-scanner-screen=""] .screen_block,
+body[data-scanner-screen="scan"] .screen_block:not(.screen_scan),
+body[data-scanner-screen="manual"] .screen_block:not(.screen_manual),
+body[data-scanner-screen="queue"] .screen_block:not(.screen_queue),
+body[data-scanner-screen="register"] .screen_block:not(.screen_register) {
+	display: none;
 }

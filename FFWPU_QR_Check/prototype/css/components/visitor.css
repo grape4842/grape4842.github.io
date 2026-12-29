@@ -1,7 +1,7 @@
 @charset "utf-8";
 /* ==========================================================================
    식구님 화면 구역 (visitor)
-   대상: .visitor_section .privacy_page .screen_block
+   대상: .visitor_section .privacy_page
    이 컴포넌트 모양은 이 파일에서만 고칩니다.
    ========================================================================== */
 
@@ -49,12 +49,6 @@
 
 .visitor_section {
 	background: var(--apple_bg_secondary);
-}
-body[data-scanner-screen="scan"] .screen_block:not(.screen_scan),
-body[data-scanner-screen="manual"] .screen_block:not(.screen_manual),
-body[data-scanner-screen="queue"] .screen_block:not(.screen_queue),
-body[data-scanner-screen="register"] .screen_block:not(.screen_register) {
-	display: none;
 }
 body .visitor_section {
 	border: 0;

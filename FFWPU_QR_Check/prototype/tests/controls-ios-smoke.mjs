@@ -35,7 +35,7 @@ const size_cases = [
 	["settings_font_family.html", 'input[name="font_family"]', ios_choice],
 	["admin_masking.html", 'input[name="logo_type"]', ios_choice],
 	["admin_masking.html", 'input[name="masking"]', ios_choice],
-	["scanner.html", "#consent_checkbox", ios_choice],
+	["scanner.html?screen=register", "#consent_checkbox", ios_choice],
 	["scanner.html", "#auto_mode_toggle", ios_switch],
 	["scanner.html", "#sound_toggle", ios_switch],
 	["settings_access.html", "#auto_open_pass", ios_switch],
@@ -46,7 +46,7 @@ const size_cases = [
 /* 터치 영역 점검: [화면, 선택자] — 보이는 요소마다 높이 44px 이상 */
 const target_cases = [
 	["visitor.html", ".menu_nav a"],
-	["scanner.html", 'label:has(> input[name="scan_mode"])'],
+	["scanner.html", "label:has(> #auto_mode_toggle)"],
 	["settings_language.html", 'label:has(> input[name="language"])'],
 	["settings_access.html", ".settings_switch_row"],
 	["admin_login.html", "button:not([hidden])"],
@@ -54,7 +54,7 @@ const target_cases = [
 ];
 
 const overflow_pages = [
-	"index.html?home=1", "visitor.html", "calendar.html", "scanner.html", "field.html",
+	"index.html?home=1", "visitor.html", "calendar.html", "scanner.html", "scanner.html?screen=manual", "scanner.html?screen=queue", "scanner.html?screen=register", "field.html",
 	"admin.html", "admin_login.html", "admin_accounts.html", "admin_security.html", "settings.html",
 	"admin_cancel.html", "admin_absent.html", "admin_change.html", "field_register.html", "find.html", "claim.html", "account.html?app=admin"
 ];
