@@ -37,10 +37,9 @@
 		"server_setup.html": "처음 설정 연결 주소",
 		"field_place.html": "벽 부착 셀프 출석 장소 인쇄 프린트",
 		"field_register.html": "가입 주소 공유 초대 대형 화면 모니터 크게 띄우기",
-		"field_vibrate.html": "알림 무음",
 		"field_guardian.html": "아이 자녀 하원 인계",
 		"scanner.html?screen=queue": "동기화 상태 인터넷 끊김 전송 대기 업로드",
-		"field_voice.html": "소리 읽어 주기 어르신"
+		"field_voice.html": "소리 읽어 주기 어르신 예배 시간 알림 무음 방송"
 	};
 	var initials = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
 	var count = document.getElementById("feature_search_count");

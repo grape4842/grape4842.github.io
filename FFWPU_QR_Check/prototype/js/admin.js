@@ -1180,15 +1180,8 @@
 	}
 
 	function repeat_text(event_item) {
-		if (event_item.repeat === "daily") return "매일 반복";
-		if (event_item.repeat === "monthly") return "매월 같은 날 반복";
-		if (event_item.repeat === "weekly") {
-			var days = (event_item.weekdays || []).slice().sort().map(function (day) {
-				return weekday_labels[day] + "요일";
-			});
-			return days.length ? "매주 " + days.join("·") + " 반복" : "매주 반복";
-		}
-		return "반복 없음";
+		var text = describe_event_repeat(event_item);
+		return text ? text + " 반복" : "반복 없음";
 	}
 
 	// 오늘 이후 다음 일정 날짜를 최대 개수만큼 계산합니다.
@@ -1326,7 +1319,7 @@
 	}
 
 	function schedule_text(row) {
-		return row.repeat_kind === "monthly" ? "매월 " + row.month_day + "일" : "매주 " + weekday_labels[row.weekday] + "요일";
+		return describe_event_repeat({ repeat: row.repeat_kind === "monthly" ? "monthly" : "weekly", weekdays: [row.weekday], month_day: row.month_day });
 	}
 
 	/* 한 번만 있는 행사를 양식으로 불러와 고칩니다(한국 시간). */

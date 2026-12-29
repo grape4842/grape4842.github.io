@@ -250,8 +250,7 @@
 
 	document.getElementById("invite_copy_button").addEventListener("click", function () {
 		var code = document.getElementById("invite_card").dataset.code || "";
-		if (!navigator.clipboard) { set_status("복사를 지원하지 않는 브라우저입니다. 코드를 직접 적어 주세요.", "error"); return; }
-		navigator.clipboard.writeText(code).then(function () { set_status("코드를 복사했습니다."); },
+		copy_text(code).then(function () { set_status("코드를 복사했습니다."); },
 			function () { set_status("복사하지 못했습니다. 코드를 직접 적어 주세요.", "error"); });
 	});
 
