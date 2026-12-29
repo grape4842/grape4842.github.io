@@ -283,6 +283,7 @@
 			options_node.querySelectorAll('input[name="theme_color"]').forEach(function (radio) { radio.checked = radio.value === own; });
 			var shown = own || church_theme_hex();
 			show_color(shown);
+			mark_color_picker(document.getElementById("theme_color_picker"), options_node.querySelector("input:checked") ? "" : own);
 		}
 		function choose(hex) {
 			save_user_theme_hex(hex && hex.toUpperCase() === church_hex ? "" : hex).then(function () {

@@ -643,3 +643,4 @@ HIG 는 iPhone 의 탭 바·내비 바·시트 높이, 스위치 크기 같은 �
 ## 프로필 그림에 꽃과 마크 추가 (2026-12-30)
 - 장미·수선화·백합·어젤리아는 GPT 이미지 모델(gpt-image-2.5-sunburst, 피그마 연결)이 새로 그린 한 송이를 벡터(SVG)로 바꾼 것이고(꽉 찬 꽃잎과 빈 선만 사용. 원본은 피그마 파일 「프로필 꽃 아이콘」), 가정연합·통일·천일국 마크는 저장소의 한 색 원본(`FFWPU/img/ffwpu-site-logo-icon.svg`, `tongil-mark-red.svg`, `CHEON-IL-GUK-LOGO_TWhite.png`)을 모양 그대로 씁니다.
 - 파일은 `prototype/img/profile/`에 두고 CSS mask로 기호 색을 입힙니다. 이름과 순서는 다른 기본 그림과 같은 목록에서 관리합니다.
+- 「직접 고르기」는 다른 색과 같은 동그라미(`.avatar_choice`)입니다. 고르기 전에는 무지개, 직접 고르면 그 색과 선택 고리를 보입니다. 배경색·기호 색·설정의 테마 색이 `mark_color_picker()`를 같이 씁니다.
