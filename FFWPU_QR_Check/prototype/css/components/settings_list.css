@@ -538,7 +538,7 @@ body .settings_card .settings_option:not(:last-child)::before {
 }
 /* 글꼴 이름과 크기 안내는 위아래로 쌓아 좁은 화면에서도 이름이 잘게 쪼개지지 않게 합니다. */
 body .settings_option_label {
-	display: block;
+	display: grid; /* 글자 칸이 줄 맞춤 때문에 1px 높아져 행이 53이 되던 것을 52로 */
 	min-width: 0;
 	flex: 1 1 auto;
 }

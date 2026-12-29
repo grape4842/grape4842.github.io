@@ -4,26 +4,11 @@
    3) 가로 스크롤이 생기지 않는지, 스크립트 오류가 없는지
    실행: FFWPU_QR_Check 폴더에서 node prototype/tests/controls-ios-smoke.mjs
    다른 엔진으로 비교하려면 TEST_BROWSER=chromium 을 붙입니다. */
-import { createServer } from "node:http";
-import { readFile } from "node:fs/promises";
-import { extname, resolve, sep } from "node:path";
 import { webkit, chromium, devices } from "playwright";
+import { base_path, prepare_context, start_site, stop_site } from "./test_site.mjs";
 
-/* ../../root/*.css 를 읽으려면 저장소 최상위를 내보내야 합니다. */
-const site_root = resolve(process.cwd(), "..");
-const base_path = "/FFWPU_QR_Check/prototype/";
 const browser_type = process.env.TEST_BROWSER === "chromium" ? chromium : webkit;
 const device_names = ["iPhone 16", "iPad (gen 11)"];
-
-const mime_types = {
-	".html": "text/html; charset=utf-8",
-	".css": "text/css; charset=utf-8",
-	".js": "text/javascript; charset=utf-8",
-	".json": "application/json; charset=utf-8",
-	".svg": "image/svg+xml",
-	".png": "image/png",
-	".woff2": "font/woff2"
-};
 
 const ios_choice = { width: 22, height: 22 };
 const ios_switch = { width: 64, height: 28 };
@@ -59,44 +44,9 @@ const overflow_pages = [
 	"admin_cancel.html", "admin_absent.html", "admin_change.html", "field_register.html", "find.html", "claim.html", "account.html?app=admin"
 ];
 
-const server = createServer(async (request, response) => {
-	try {
-		const pathname = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
-		const file = resolve(site_root, "." + pathname);
-		if (!file.startsWith(site_root + sep)) {
-			response.writeHead(403).end("Forbidden");
-			return;
-		}
-		const body = await readFile(file);
-		response.writeHead(200, { "content-type": mime_types[extname(file)] || "application/octet-stream" });
-		response.end(body);
-	} catch {
-		response.writeHead(404).end("Not found");
-	}
-});
-
-/* 관리자·현장 화면은 로그인 게이트가 있으므로 시연 세션으로 엽니다. */
-function start_demo_session() {
-	try {
-		sessionStorage.setItem("ffwpu_admin_session", JSON.stringify({
-			mode: "demo",
-			admin: { display_name: "시연 관리자", role: "owner", email: "" },
-			last_active: Date.now()
-		}));
-	} catch (error) {}
-}
-
 async function check_device(browser, origin, device_name, failures) {
 	const context = await browser.newContext({ ...devices[device_name] });
-	await context.addInitScript(start_demo_session);
-	/* 운영 API는 허용된 출처(github.io)만 받으므로 로컬·CI에서는 거절됩니다.
-	   네트워크에 기대지 않도록 API는 '서버 점검 중'(503)으로 대신 답해, 화면이 서버 없이도 오류 없이 도는지 봅니다. */
-	await context.route("https://ffwpu-qr-check-api.grape4842.workers.dev/**", (route) => route.fulfill({
-		status: 503,
-		contentType: "application/json",
-		headers: { "access-control-allow-origin": "*" },
-		body: JSON.stringify({ error: { code: "OFFLINE", message: "점검용 응답" } })
-	}));
+	await prepare_context(context);
 	const page = await context.newPage();
 	let current = "";
 	page.on("pageerror", (error) => failures.push(`${device_name} ${current}: 스크립트 오류 ${error.message}`));
@@ -144,11 +94,7 @@ async function check_device(browser, origin, device_name, failures) {
 
 let browser;
 try {
-	await new Promise((resolve_listen, reject) => {
-		server.once("error", reject);
-		server.listen(0, "127.0.0.1", resolve_listen);
-	});
-	const origin = `http://127.0.0.1:${server.address().port}`;
+	const origin = await start_site();
 	browser = await browser_type.launch({ headless: true });
 	const failures = [];
 	for (const device_name of device_names) await check_device(browser, origin, device_name, failures);
@@ -162,5 +108,5 @@ try {
 	}
 } finally {
 	if (browser) await browser.close();
-	server.close();
+	stop_site();
 }

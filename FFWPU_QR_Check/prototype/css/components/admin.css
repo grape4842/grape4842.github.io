@@ -468,7 +468,7 @@ body .admin_card {
 	margin: 0 0 1.5rem;
 	box-shadow: none;
 }
-body .admin_card .admin_card {
+body :is(.admin_card, .feature_section) .admin_card {
 	border: 0;
 	border-radius: 0;
 	padding: 0;
