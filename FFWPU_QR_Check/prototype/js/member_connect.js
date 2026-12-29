@@ -1,5 +1,5 @@
 // 새 휴대폰 연결(실제 서버를 쓸 때): Google·카카오로 찾기, 담당자 확인 요청, 카카오에서 돌아온 계정 연결. 연결·끊기 화면은 js/social_links.js입니다.
-// find.html(로그인), account_find.html(계정 찾기), register.html(등록 완료), account.html(목록의 소셜 로그인 줄)에서 씁니다. 옮기기 코드는 claim.html(js/visitor.js)입니다.
+// find.html(로그인), account_find.html(계정 찾기), register.html(등록 완료), account.html(목록의 소셜 로그인 줄)에서 씁니다. 옮기기 코드는 js/visitor.js가 맡습니다(만들기 claim.html, 입력 find.html).
 // 이름·생년월일만으로는 연결되지 않습니다. 서버 규칙은 server/src/routes/pass.ts 입니다.
 // 카카오는 카카오 화면에 다녀오는 방식이라 돌아오는 주소를 find.html 하나로 씁니다(카카오 앱 설정에 등록).
 var link_request_key = "ffwpu_qr_check_link_request_v1";
@@ -13,13 +13,11 @@ var link_request_key = "ffwpu_qr_check_link_request_v1";
 	if (!member_uses_server()) return;
 	var find_form = document.getElementById("find_form");
 	var login_page = document.getElementById("find_social_way");
-	/* 내 정보·보안 목록: 이 휴대폰에 내 정보가 연결되어 있고 서버가 켰을 때만 「소셜 로그인 연결」 줄을 보여 줍니다. */
+	/* 내 정보·보안 목록과 등록 완료 안내: 이 휴대폰에 내 정보가 연결되어 있고 서버가 켰을 때만 「소셜 로그인 연결」을 보여 줍니다. */
 	var link_row = document.getElementById("social_link_row");
 	if (link_row && member_link()) {
 		document.addEventListener("DOMContentLoaded", function () {
-			var again = document.getElementById("login_again");
-			again.setAttribute("data-i18n", "mb_login_again");
-			again.textContent = t("mb_login_again");
+			if (document.getElementById("login_again")) set_i18n("login_again", "mb_login_again");
 			member_api("/api/pass/social").then(function (ids) { link_row.hidden = !ids.google_client_id && !ids.kakao_client_id; }, function () {});
 		});
 	}
@@ -128,7 +126,7 @@ var link_request_key = "ffwpu_qr_check_link_request_v1";
 			document.querySelectorAll("[data-register-form]").forEach(function (node) { node.hidden = true; });
 			done.hidden = false;
 			document.getElementById("register_done_title").focus();
-			return; /* 소셜 로그인 연결 칸은 js/social_links.js */
+			return;
 		}
 		if (find_form) {
 			set_i18n("find_submit", "mb_request_send");

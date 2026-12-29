@@ -7,8 +7,6 @@
 	var sound_key = "ffwpu_qr_check_scanner_sound_v1";
 	var auto_mode_key = "ffwpu_qr_check_scanner_auto_v1";
 	var auto_scan_count = 0;
-	/* Brave Shields 등 외부 CDN 차단에 걸리지 않게 저장소 안 파일을 쓴다. */
-	var jsqr_url = "js/jsqr.min.js";
 
 	var state = get_state();
 	var event_select = document.getElementById("event_select");
@@ -16,14 +14,11 @@
 	var result = document.getElementById("scan_result");
 	var camera_button = document.getElementById("camera_button");
 	var video = document.getElementById("camera_video");
-	var scan_canvas = document.getElementById("scan_canvas");
 	var sound_toggle = document.getElementById("sound_toggle");
 
 	var camera_stream = null;
 	var camera_starting = false;
 	var scan_timer = null;
-	var barcode_detector = null;
-	var jsqr_loading = null;
 	var is_processing = false;
 	var last_scanned_text = "";
 	var last_scanned_at = 0;
@@ -800,90 +795,11 @@
 
 	/* ---------- 카메라와 QR 인식 (10) ---------- */
 
-	function load_jsqr() {
-		if (window.jsQR) {
-			return Promise.resolve(window.jsQR);
-		}
-		if (jsqr_loading) {
-			return jsqr_loading;
-		}
-		jsqr_loading = new Promise(function (resolve, reject) {
-			var script = document.createElement("script");
-			script.src = jsqr_url;
-			script.async = true;
-			script.onload = function () {
-				if (window.jsQR) {
-					resolve(window.jsQR);
-				} else {
-					reject(new Error(t("sc_jsqr_load_fail")));
-				}
-			};
-			script.onerror = function () {
-				jsqr_loading = null;
-				reject(new Error(t("sc_qr_file_load_fail")));
-			};
-			document.head.appendChild(script);
-		});
-		return jsqr_loading;
-	}
-
-	function prepare_detector() {
-		if (window.BarcodeDetector) {
-			var create_detector = function () {
-				barcode_detector = new window.BarcodeDetector({ formats: ["qr_code"] });
-				return "barcode_detector";
-			};
-			if (window.BarcodeDetector.getSupportedFormats) {
-				return window.BarcodeDetector.getSupportedFormats().then(function (formats) {
-					if (formats.indexOf("qr_code") !== -1) {
-						return create_detector();
-					}
-					return load_jsqr().then(function () { return "jsqr"; });
-				}).catch(function () {
-					return load_jsqr().then(function () { return "jsqr"; });
-				});
-			}
-			try {
-				return Promise.resolve(create_detector());
-			} catch (error) {
-				return load_jsqr().then(function () { return "jsqr"; });
-			}
-		}
-		return load_jsqr().then(function () { return "jsqr"; });
-	}
-
-	function detect_with_jsqr() {
-		if (!window.jsQR || video.videoWidth === 0) {
-			return Promise.resolve("");
-		}
-		var scale = Math.min(1, 640 / video.videoWidth);
-		scan_canvas.width = Math.round(video.videoWidth * scale);
-		scan_canvas.height = Math.round(video.videoHeight * scale);
-		var context = scan_canvas.getContext("2d", { willReadFrequently: true });
-		context.drawImage(video, 0, 0, scan_canvas.width, scan_canvas.height);
-		var image_data = context.getImageData(0, 0, scan_canvas.width, scan_canvas.height);
-		var decoded = window.jsQR(image_data.data, image_data.width, image_data.height, {
-			inversionAttempts: "attemptBoth"
-		});
-		return Promise.resolve(decoded && decoded.data ? decoded.data : "");
-	}
-
-	function detect_frame() {
-		if (barcode_detector) {
-			return barcode_detector.detect(video).then(function (codes) {
-				return codes && codes.length > 0 ? codes[0].rawValue || "" : "";
-			}).catch(function () {
-				return detect_with_jsqr();
-			});
-		}
-		return detect_with_jsqr();
-	}
-
 	function scan_loop() {
 		if (!camera_stream) {
 			return;
 		}
-		detect_frame().then(function (text) {
+		qr_reader.read_video(video).then(function (text) {
 			if (text && !is_processing && !scan_alert.open) {
 				var now = Date.now();
 				// 같은 QR을 계속 비추면 중복 처리하지 않도록 잠시 쉽니다.
@@ -926,19 +842,6 @@
 		camera_button.setAttribute("aria-pressed", "false");
 	}
 
-	function request_camera_stream() {
-		return navigator.mediaDevices.getUserMedia({
-			video: { facingMode: { ideal: "environment" } },
-			audio: false
-		}).catch(function (error) {
-			var name = error && error.name ? error.name : "";
-			if (name === "OverconstrainedError" || name === "NotFoundError" || name === "NotReadableError") {
-				return navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-			}
-			throw error;
-		});
-	}
-
 	/* from_auto: 화면을 열 때 저절로 켠 경우입니다. 이때 실패하면 화면을 아래로 옮기지 않고
 	   맨 위 카메라 자리(.scan_stage_note)에 이유를 보여 줍니다. */
 	var stage_note = document.querySelector(".scan_stage_note");
@@ -956,7 +859,7 @@
 		camera_starting = true;
 		camera_button.disabled = true;
 		set_status(t("sc_camera_opening"));
-		request_camera_stream().then(function (stream) {
+		qr_reader.open_camera().then(function (stream) {
 			camera_stream = stream;
 			video.muted = true;
 			video.setAttribute("playsinline", "");
@@ -964,7 +867,7 @@
 			video.hidden = false;
 			/* play()가 거부되어도 스트림 자체는 유지합니다. */
 			return Promise.resolve(video.play()).catch(function () {}).then(function () {
-				return prepare_detector();
+				return qr_reader.prepare();
 			}).then(function (detector_kind) {
 				camera_starting = false;
 				camera_button.disabled = false;
@@ -1000,44 +903,6 @@
 	var camera_app_button = document.getElementById("camera_app_button");
 	var camera_app_input = document.getElementById("camera_app_input");
 
-	function decode_qr_image(file) {
-		return load_jsqr().then(function () {
-			var draw_and_decode = function (source, width, height) {
-				var scale = Math.min(1, 1600 / Math.max(width, height));
-				scan_canvas.width = Math.max(1, Math.round(width * scale));
-				scan_canvas.height = Math.max(1, Math.round(height * scale));
-				var context = scan_canvas.getContext("2d", { willReadFrequently: true });
-				context.drawImage(source, 0, 0, scan_canvas.width, scan_canvas.height);
-				var image_data = context.getImageData(0, 0, scan_canvas.width, scan_canvas.height);
-				var decoded = window.jsQR(image_data.data, image_data.width, image_data.height, {
-					inversionAttempts: "attemptBoth"
-				});
-				return decoded && decoded.data ? decoded.data : "";
-			};
-			if (window.createImageBitmap) {
-				return window.createImageBitmap(file).then(function (bitmap) {
-					var text = draw_and_decode(bitmap, bitmap.width, bitmap.height);
-					if (bitmap.close) bitmap.close();
-					return text;
-				});
-			}
-			return new Promise(function (resolve, reject) {
-				var image = new Image();
-				var object_url = URL.createObjectURL(file);
-				image.onload = function () {
-					var text = draw_and_decode(image, image.naturalWidth, image.naturalHeight);
-					URL.revokeObjectURL(object_url);
-					resolve(text);
-				};
-				image.onerror = function () {
-					URL.revokeObjectURL(object_url);
-					reject(new Error(t("sc_photo_open_fail")));
-				};
-				image.src = object_url;
-			});
-		});
-	}
-
 	if (camera_app_button && camera_app_input) {
 		camera_app_button.addEventListener("click", function () {
 			unlock_audio();
@@ -1051,7 +916,7 @@
 				return;
 			}
 			set_status(t("sc_photo_reading"));
-			decode_qr_image(file).then(function (text) {
+			qr_reader.read_file(file).then(function (text) {
 				if (!text) {
 					show_result({ status: "error", visitor: null }, t("sc_photo_no_qr"));
 					return null;
