@@ -33,7 +33,7 @@ Object.keys(avatar_page_i18n).forEach(function (language) {
 	/* 그림 이름: 기본 그림은 6개 언어, 관리자가 추가한 그림은 적어 둔 이름 그대로 */
 	function icon_label(item) { return profile_icon_paths[item.id] ? t("pi_i_" + item.id) : item.name; }
 
-	/* 테마 색: 기본 테마 색 + 관리자가 추가한 색 + 교회가 지금 쓰는 색. 이미 고른 색은 목록에서 빠졌어도 보여 줍니다. */
+	/* 테마 색: 기본 테마 색 + 관리자가 추가한 색 + 교회가 지금 쓰는 색. 그 밖의 이름 없는 색은 넣지 않습니다. */
 	function theme_choices() {
 		var list = [{ hex: theme_default_hex, label: t("theme_name_default"), named: true }];
 		function add(hex, label, named) {
@@ -42,7 +42,6 @@ Object.keys(avatar_page_i18n).forEach(function (language) {
 		(is_live ? default_theme_palette().concat(server_colors) : theme_palette_list().concat({ hex: church_theme_hex(), name: "" })).forEach(function (item) {
 			add(item.hex, item.name || (item.name_key ? t(item.name_key) : t("theme_color_church") + " · " + color_name(item.hex)), Boolean(item.name || item.name_key));
 		});
-		add(chosen.color, color_name(chosen.color), false);
 		return list;
 	}
 
@@ -63,7 +62,7 @@ Object.keys(avatar_page_i18n).forEach(function (language) {
 	}
 	function render() {
 		var icon_box = document.getElementById("avatar_icons");
-		/* 색은 두 목록으로 나눕니다: 정해진 이름이 있는 테마 색, 그 밖의 색(일반 색과 이름 없이 고른 색). 단추 묶음은 하나라 한 색만 골라집니다. */
+		/* 색은 두 목록으로 나눕니다: 정해진 이름이 있는 테마 색, 그 밖의 색(일반 색과 이름 없는 교회 색). 단추 묶음은 하나라 한 색만 골라집니다. */
 		var named_box = document.getElementById("avatar_colors_named");
 		var other_box = document.getElementById("avatar_colors_other");
 		icon_box.textContent = "";
@@ -78,10 +77,11 @@ Object.keys(avatar_page_i18n).forEach(function (language) {
 	}
 	/* 고를 때는 단추를 그대로 두고 동그라미만 다시 칠합니다(초점과 화살표 키 이동 유지). */
 	function show_chosen() {
+		/* 전에 저장한 색이 목록에서 빠졌어도 다른 색을 고를 때까지 그대로 둡니다. */
 		/* 고른 것의 이름을 제목 옆에 글자로 보여 줍니다. 화면 낭독기는 단추 이름으로 이미 읽으므로 aria-hidden입니다. */
 		["icon", "color"].forEach(function (group) {
 			var input = document.querySelector('input[name="avatar_' + group + '"]:checked');
-			document.getElementById("avatar_" + group + "_name").textContent = input ? input.parentNode.querySelector(".visually_hidden").textContent : "";
+			document.getElementById("avatar_" + group + "_name").textContent = input ? input.parentNode.querySelector(".visually_hidden").textContent : group === "color" ? color_name(chosen.color) : "";
 		});
 		fill_avatar(document.getElementById("avatar_preview"), person(chosen.icon, chosen.color));
 		document.querySelectorAll("#avatar_icons .avatar_choice").forEach(function (node) {
