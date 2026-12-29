@@ -72,6 +72,16 @@ var link_request_key = "ffwpu_qr_check_link_request_v1";
 		}).catch(show_error);
 	}
 
+	/* 패스키: 등록은 bio.html(js/passkeys.js) */
+	function find_with_passkey() {
+		passkey_get(member_api, "/api/pass/passkey/options").then(function (response) {
+			status.textContent = t("mb_sending");
+			return member_api("/api/pass/passkey/verify", { method: "POST", body: { response: response, device: member_device() } });
+		}).then(function (result) {
+			if (result.device_secret) open_pass(result); else status.textContent = t("pk_not_linked");
+		}).catch(function (error) { show_error(passkey_error(error)); });
+	}
+
 	/* ---------- 담당자 확인 요청 ---------- */
 	function load_request() {
 		try {
@@ -149,6 +159,8 @@ var link_request_key = "ffwpu_qr_check_link_request_v1";
 			document.getElementById("find_account_text").hidden = true;
 			set_i18n("find_account_link", "mb_wait_open");
 		}
+		document.getElementById("find_passkey_way").hidden = !passkey_supported();
+		document.getElementById("find_passkey_button").addEventListener("click", find_with_passkey);
 		finish_kakao();
 		member_api("/api/pass/social").then(function (ids) {
 			client_ids = ids;

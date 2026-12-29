@@ -116,13 +116,9 @@
 
 	// 패스키
 	document.getElementById("passkey_login_button").addEventListener("click", function () {
-		admin_api("/api/auth/passkey/options", { method: "POST", body: {} }).then(function (data) {
-			return navigator.credentials.get({ publicKey: passkey_request_options(data.options) });
-		}).then(function (credential) {
-			return admin_api("/api/auth/passkey/verify", { method: "POST", body: { response: passkey_to_json(credential) } });
-		}).then(after_login, function (error) {
-			fail(error && error.status !== undefined ? error : { message: passkey_error_message(error) });
-		});
+		passkey_get(admin_api, "/api/auth/passkey/options").then(function (response) {
+			return admin_api("/api/auth/passkey/verify", { method: "POST", body: { response: response } });
+		}).then(after_login, function (error) { fail(passkey_error(error)); });
 	});
 
 	// 일회용 코드
@@ -155,7 +151,7 @@
 				button.disabled = true;
 				var note = document.createElement("p");
 				note.className = "admin_hint";
-				note.textContent = "이 브라우저는 패스키를 지원하지 않습니다. 다른 방법으로 로그인해 주세요.";
+				note.textContent = t("pk_unsupported");
 				box.appendChild(note);
 			}
 		}

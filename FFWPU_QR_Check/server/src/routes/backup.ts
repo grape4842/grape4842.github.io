@@ -6,7 +6,7 @@ import { ApiError, type Env } from "../types";
 
 /** 되살릴 때 넣는 순서(가리키는 표가 먼저). 화면은 거꾸로 받아 갑니다. 그래야 받는 동안 새로 생긴 줄도 가리키는 줄이 빠지지 않습니다. */
 export const BACKUP_TABLES = [
-  "organizations", "profile_icons", "admin_users", "admin_passkeys", "visitors", "visitor_devices", "scanner_devices", "places",
+  "organizations", "profile_icons", "admin_users", "admin_passkeys", "visitors", "visitor_passkeys", "visitor_devices", "scanner_devices", "places",
   "event_schedules", "attendance_events", "attendance_logs", "consents", "visitor_change_requests",
   "visit_requests", "attendance_cancel_requests", "guardian_checks", "audit_logs",
 ];

@@ -35,14 +35,6 @@ var i18n = {
 		"find_birth_legend": "생년월일",
 		"find_birth_invalid": "생년월일을 바르게 입력해 주세요. 예: 1960년 3월 5일",
 		"find_no_phone_hint": "휴대폰이 없으면 생년월일로 찾을 수 있어요.",
-		"bio_find": "지문으로 찾기",
-		"bio_find_hint": "이 휴대폰에서 전에 설정해 두셨다면 손가락만 대면 돼요.",
-		"bio_failed": "지문 확인이 되지 않았어요. 이름으로 찾아 주세요.",
-		"bio_setup": "다음부터 지문으로 찾기",
-		"bio_setup_hint": "휴대폰을 바꾸거나 패스가 사라졌을 때, 이 휴대폰에서는 지문만으로 다시 열 수 있어요. 지문 정보는 휴대폰 밖으로 나가지 않아요.",
-		"bio_setup_done": "설정했어요. 다음부터는 지문으로 찾을 수 있어요.",
-		"bio_setup_failed": "설정하지 못했어요. 나중에 상세 메뉴에서 다시 할 수 있어요.",
-		"bio_setup_on": "지문으로 찾기 설정됨",
 		"claim_title": "패스 옮기기",
 		"claim_ok": "패스를 이 휴대폰으로 옮겼어요.",
 		"claim_expired": "시간이 지난 코드예요. 담당자에게 새 QR을 부탁해 주세요.",
@@ -109,7 +101,7 @@ var i18n = {
 		"am_admin_account": "내 관리자 계정",
 		"am_logout": "로그아웃",
 		"am_logout_title": "로그아웃할까요?",
-		"am_logout_body": "이 기기에서 내 QR이 사라집니다. 다시 쓰려면 연결해 둔 카카오·Google 계정이나 다른 기기에서 만든 옮기기 코드가 필요합니다. 둘 다 없으면 담당자의 확인을 받아야 합니다.",
+		"am_logout_body": "이 기기에서 내 QR이 사라집니다. 다시 쓰려면 등록해 둔 패스키, 연결해 둔 카카오·Google 계정, 다른 기기에서 만든 옮기기 코드가 필요합니다. 모두 없으면 담당자의 확인을 받아야 합니다.",
 		"am_cancel": "취소",
 		"app_member": "식구님 앱",
 		"app_scanner": "스캐너 앱",
@@ -276,11 +268,32 @@ var i18n = {
 		"guide_open": "이용 안내",
 		"cheonryeok_today": "{date}",
 		"bio_title": "생체인증",
-		"bio_unregister": "생체인증 해제",
-		"bio_unregistered": "생체인증을 해제했습니다.",
-		"bio_unsupported": "이 기기·브라우저에서는 생체인증을 쓸 수 없습니다. HTTPS(또는 localhost)와 지문 인증이 필요합니다. 이름으로 찾기를 이용해 주세요.",
-		"bio_none": "등록된 생체인증이 없습니다.",
-		"bio_find_none": "이 휴대폰에는 아직 지문을 등록하지 않았어요. 이름으로 패스를 찾은 뒤 설정 → 내 정보·보안 → 생체인증에서 등록할 수 있어요.",
+		"pk_intro": "지문이나 얼굴, 화면 잠금 번호로 로그인합니다. 등록해 두시면 내 QR이 사라져도 다시 열 수 있습니다. 지문과 얼굴 정보는 기기 밖으로 나가지 않습니다.",
+		"pk_empty": "등록된 패스키가 없습니다.",
+		"pk_default": "패스키",
+		"pk_added_at": "등록 {time}",
+		"pk_used_at": "마지막 사용 {time}",
+		"pk_never": "없음",
+		"pk_label": "기기 이름 (선택)",
+		"pk_label_hint": "예: 내 휴대폰",
+		"pk_add": "이 기기에 패스키 등록",
+		"pk_added": "「{name}」 패스키를 등록했습니다. 다음부터 「패스키로 로그인」을 누르세요.",
+		"pk_remove": "삭제",
+		"pk_remove_aria": "{name} 삭제",
+		"pk_confirm": "「{name}」를 삭제할까요? 이 패스키로는 더 이상 로그인할 수 없습니다.",
+		"pk_removed": "패스키를 삭제했습니다.",
+		"pk_unsupported": "이 브라우저는 패스키를 지원하지 않습니다. 다른 방법으로 로그인해 주세요.",
+		"pk_unsupported_button": "패스키 미지원 브라우저",
+		"pk_church_off": "교회에서 패스키 로그인을 쓰지 않습니다. 소유자가 「관리자 계정」에서 켤 수 있습니다.",
+		"pk_need_login": "로그인하신 뒤에 패스키를 등록할 수 있습니다.",
+		"pk_demo": "시연이라 실제로 저장하지 않습니다.",
+		"pk_login": "패스키로 로그인",
+		"pk_login_body": "「생체인증」에서 지문이나 얼굴을 등록해 두셨다면 바로 로그인할 수 있습니다.",
+		"pk_not_linked": "등록된 패스키가 아니거나 확인하지 못했습니다. 다른 방법으로 로그인해 주세요.",
+		"pk_cancelled": "패스키 사용을 취소했거나 시간이 지났습니다. 다시 시도해 주세요.",
+		"pk_exists": "이 기기에는 이미 패스키가 등록되어 있습니다.",
+		"pk_bad_address": "이 주소에서는 패스키를 쓸 수 없습니다.",
+		"pk_failed": "패스키를 쓰지 못했습니다.",
 		"place_checkin_open": "장소 QR로 출석",
 		"find_found": "{name}님의 패스를 찾았습니다.",
 		"claim_issue": "옮기기 코드 발급",
@@ -355,14 +368,6 @@ var i18n = {
 		"find_birth_legend": "Date of birth",
 		"find_birth_invalid": "Please enter a valid date of birth.",
 		"find_no_phone_hint": "No phone? You can use your date of birth.",
-		"bio_find": "Find with fingerprint",
-		"bio_find_hint": "If you set it up on this phone before, just use your finger.",
-		"bio_failed": "Fingerprint check failed. Please find by name.",
-		"bio_setup": "Use fingerprint next time",
-		"bio_setup_hint": "If your pass disappears, you can open it again on this phone with just your fingerprint or face. Your fingerprint never leaves the phone.",
-		"bio_setup_done": "Done. Next time you can use your fingerprint.",
-		"bio_setup_failed": "Couldn't set it up. You can try again later from the menu.",
-		"bio_setup_on": "Fingerprint is set up",
 		"claim_title": "Move pass",
 		"claim_ok": "Your pass is now on this phone.",
 		"claim_expired": "This code has expired. Please ask a staff member for a new QR.",
@@ -429,7 +434,7 @@ var i18n = {
 		"am_admin_account": "My admin account",
 		"am_logout": "Log out",
 		"am_logout_title": "Log out?",
-		"am_logout_body": "Your QR will be removed from this device. To use it again you need a linked Kakao or Google account, or a transfer code from another device. Without either, a staff member must confirm you.",
+		"am_logout_body": "Your QR will be removed from this device. To use it again you need a passkey, a linked Kakao or Google account, or a transfer code from another device. Without any of these, a staff member must confirm you.",
 		"am_cancel": "Cancel",
 		"app_member": "Member app",
 		"app_scanner": "Scanner app",
@@ -596,11 +601,32 @@ var i18n = {
 		"guide_open": "How to use",
 		"cheonryeok_today": "Today is {date}.",
 		"bio_title": "Biometrics",
-		"bio_unregister": "Remove biometrics",
-		"bio_unregistered": "Biometrics removed.",
-		"bio_unsupported": "Biometrics isn't available on this device/browser. It needs HTTPS (or localhost) and fingerprint unlock. Please find by name.",
-		"bio_none": "No biometrics registered yet.",
-		"bio_find_none": "No fingerprint is set up on this phone yet. Find your pass by name first, then set it up in Settings → Personal info & security → Biometrics.",
+		"pk_intro": "Log in with your fingerprint, face, or screen lock. Once it is set up, you can open your QR again even if it disappears. Your fingerprint and face data never leave the device.",
+		"pk_empty": "No passkeys registered.",
+		"pk_default": "Passkey",
+		"pk_added_at": "Added {time}",
+		"pk_used_at": "Last used {time}",
+		"pk_never": "never",
+		"pk_label": "Device name (optional)",
+		"pk_label_hint": "e.g. My phone",
+		"pk_add": "Add a passkey on this device",
+		"pk_added": "Passkey “{name}” added. Next time, tap “Log in with a passkey”.",
+		"pk_remove": "Delete",
+		"pk_remove_aria": "Delete {name}",
+		"pk_confirm": "Delete “{name}”? You will no longer be able to log in with this passkey.",
+		"pk_removed": "Passkey deleted.",
+		"pk_unsupported": "This browser does not support passkeys. Please log in another way.",
+		"pk_unsupported_button": "Passkeys not supported",
+		"pk_church_off": "Your church does not use passkey login. The owner can turn it on under admin accounts.",
+		"pk_need_login": "Log in first to add a passkey.",
+		"pk_demo": "This is a demo, so nothing is saved.",
+		"pk_login": "Log in with a passkey",
+		"pk_login_body": "If you registered your fingerprint or face under “Biometrics”, you can log in right away.",
+		"pk_not_linked": "That passkey is not registered or could not be confirmed. Please log in another way.",
+		"pk_cancelled": "The passkey request was canceled or timed out. Please try again.",
+		"pk_exists": "This device already has a passkey.",
+		"pk_bad_address": "Passkeys cannot be used at this address.",
+		"pk_failed": "Could not use the passkey.",
 		"place_checkin_open": "Check in with place QR",
 		"find_found": "Found the pass for {name}.",
 		"claim_issue": "Issue a transfer code",
@@ -675,14 +701,6 @@ var i18n = {
 		"find_birth_legend": "生年月日",
 		"find_birth_invalid": "正しい生年月日を入力してください。",
 		"find_no_phone_hint": "携帯電話がない方は生年月日で探せます。",
-		"bio_find": "指紋（顔）で探す",
-		"bio_find_hint": "この携帯で以前設定した方は、指や顔をかざすだけです。",
-		"bio_failed": "指紋（顔）の確認ができませんでした。お名前で探してください。",
-		"bio_setup": "次回から指紋（顔）で探す",
-		"bio_setup_hint": "パスが消えても、この携帯なら指紋や顔だけで再び開けます。指紋情報は携帯の外に出ません。",
-		"bio_setup_done": "設定しました。次回から指紋（顔）で探せます。",
-		"bio_setup_failed": "設定できませんでした。後でメニューから再度お試しください。",
-		"bio_setup_on": "指紋（顔）で探す設定済み",
 		"claim_title": "パスの移動",
 		"claim_ok": "パスをこの携帯に移しました。",
 		"claim_expired": "期限切れのコードです。担当者に新しいQRを依頼してください。",
@@ -749,7 +767,7 @@ var i18n = {
 		"am_admin_account": "自分の管理者アカウント",
 		"am_logout": "ログアウト",
 		"am_logout_title": "ログアウトしますか？",
-		"am_logout_body": "この端末から自分のQRが消えます。もう一度使うには、連携済みのカカオ・Googleアカウントか、別の端末で作った引き継ぎコードが必要です。どちらもない場合は担当者の確認が必要です。",
+		"am_logout_body": "この端末から自分のQRが消えます。もう一度使うには、登録したパスキー、連携済みのカカオ・Googleアカウント、別の端末で作った引き継ぎコードのいずれかが必要です。どれもない場合は担当者の確認が必要です。",
 		"am_cancel": "キャンセル",
 		"app_member": "会員アプリ",
 		"app_scanner": "スキャナーアプリ",
@@ -916,11 +934,32 @@ var i18n = {
 		"guide_open": "利用案内",
 		"cheonryeok_today": "今日は{date}です。",
 		"bio_title": "生体認証",
-		"bio_unregister": "生体認証を解除",
-		"bio_unregistered": "生体認証を解除しました。",
-		"bio_unsupported": "この端末・ブラウザでは生体認証を使えません。HTTPS（またはlocalhost）と指紋・顔認証が必要です。名前で探してください。",
-		"bio_none": "登録された生体認証はありません。",
-		"bio_find_none": "このスマートフォンにはまだ指紋が登録されていません。名前でパスを探したあと、「設定 → 個人情報・セキュリティ → 生体認証」で登録できます。",
+		"pk_intro": "指紋や顔、画面ロックでログインします。登録しておくと、自分のQRが消えてももう一度開けます。指紋や顔の情報は端末の外に出ません。",
+		"pk_empty": "登録されたパスキーはありません。",
+		"pk_default": "パスキー",
+		"pk_added_at": "登録 {time}",
+		"pk_used_at": "最終使用 {time}",
+		"pk_never": "なし",
+		"pk_label": "端末の名前（任意）",
+		"pk_label_hint": "例：私の携帯",
+		"pk_add": "この端末にパスキーを登録",
+		"pk_added": "「{name}」のパスキーを登録しました。次回から「パスキーでログイン」を押してください。",
+		"pk_remove": "削除",
+		"pk_remove_aria": "{name}を削除",
+		"pk_confirm": "「{name}」を削除しますか？このパスキーではログインできなくなります。",
+		"pk_removed": "パスキーを削除しました。",
+		"pk_unsupported": "このブラウザはパスキーに対応していません。別の方法でログインしてください。",
+		"pk_unsupported_button": "パスキー非対応",
+		"pk_church_off": "この教会ではパスキーログインを使っていません。所有者が管理者アカウントでオンにできます。",
+		"pk_need_login": "ログインするとパスキーを登録できます。",
+		"pk_demo": "デモのため、実際には保存しません。",
+		"pk_login": "パスキーでログイン",
+		"pk_login_body": "「生体認証」で指紋や顔を登録していれば、すぐにログインできます。",
+		"pk_not_linked": "登録されていないパスキーか、確認できませんでした。別の方法でログインしてください。",
+		"pk_cancelled": "パスキーの使用がキャンセルされたか、時間切れです。もう一度お試しください。",
+		"pk_exists": "この端末にはすでにパスキーが登録されています。",
+		"pk_bad_address": "このアドレスではパスキーを使えません。",
+		"pk_failed": "パスキーを使えませんでした。",
 		"place_checkin_open": "場所QRで出席",
 		"find_found": "{name}さんのパスを見つけました。",
 		"claim_issue": "移行コードを発行",
@@ -995,14 +1034,6 @@ var i18n = {
 		"find_birth_legend": "出生日期",
 		"find_birth_invalid": "請輸入正確的出生日期。",
 		"find_no_phone_hint": "沒有手機也可以用出生日期查詢。",
-		"bio_find": "用指紋（臉部）查詢",
-		"bio_find_hint": "如果之前在這支手機設定過，只要用手指或臉部即可。",
-		"bio_failed": "指紋（臉部）驗證失敗，請用姓名查詢。",
-		"bio_setup": "下次用指紋（臉部）查詢",
-		"bio_setup_hint": "通行證不見時，在這支手機上只要用指紋或臉部就能再次開啟。指紋資料不會離開手機。",
-		"bio_setup_done": "已設定。下次可以用指紋（臉部）查詢。",
-		"bio_setup_failed": "無法設定，之後可在選單中再試一次。",
-		"bio_setup_on": "已設定指紋（臉部）查詢",
 		"claim_title": "移動通行證",
 		"claim_ok": "通行證已移到這支手機。",
 		"claim_expired": "此代碼已過期，請向工作人員索取新的 QR 碼。",
@@ -1069,7 +1100,7 @@ var i18n = {
 		"am_admin_account": "我的管理員帳號",
 		"am_logout": "登出",
 		"am_logout_title": "要登出嗎？",
-		"am_logout_body": "您的 QR 會從此裝置移除。若要再次使用，需要已連結的 Kakao 或 Google 帳號，或在其他裝置建立的轉移代碼。兩者皆無時，需由負責人確認。",
+		"am_logout_body": "您的 QR 會從此裝置移除。若要再次使用，需要已登錄的通行密鑰、已連結的 Kakao 或 Google 帳號，或在其他裝置建立的轉移代碼。皆無時，需由負責人確認。",
 		"am_cancel": "取消",
 		"app_member": "會員應用程式",
 		"app_scanner": "掃描應用程式",
@@ -1236,11 +1267,32 @@ var i18n = {
 		"guide_open": "使用說明",
 		"cheonryeok_today": "今天是 {date}。",
 		"bio_title": "生物辨識",
-		"bio_unregister": "解除生物辨識",
-		"bio_unregistered": "已解除生物辨識。",
-		"bio_unsupported": "此裝置・瀏覽器無法使用生物辨識。需要 HTTPS（或 localhost）與指紋・臉部解鎖。請用姓名尋找。",
-		"bio_none": "尚未登記生物辨識。",
-		"bio_find_none": "這支手機尚未登錄指紋。請先用姓名找到通行證，再到「設定 → 個人資料與安全 → 生物辨識」登錄。",
+		"pk_intro": "使用指紋、臉部或螢幕鎖定登入。登錄後，即使我的 QR 不見了也能再次開啟。指紋與臉部資料不會離開裝置。",
+		"pk_empty": "沒有已登錄的通行密鑰。",
+		"pk_default": "通行密鑰",
+		"pk_added_at": "登錄 {time}",
+		"pk_used_at": "上次使用 {time}",
+		"pk_never": "無",
+		"pk_label": "裝置名稱（選填）",
+		"pk_label_hint": "例如：我的手機",
+		"pk_add": "在此裝置登錄通行密鑰",
+		"pk_added": "已登錄通行密鑰「{name}」。下次請點「使用通行密鑰登入」。",
+		"pk_remove": "刪除",
+		"pk_remove_aria": "刪除 {name}",
+		"pk_confirm": "要刪除「{name}」嗎？之後將無法用這個通行密鑰登入。",
+		"pk_removed": "已刪除通行密鑰。",
+		"pk_unsupported": "此瀏覽器不支援通行密鑰，請用其他方式登入。",
+		"pk_unsupported_button": "不支援通行密鑰",
+		"pk_church_off": "教會未使用通行密鑰登入。擁有者可在管理員帳號中開啟。",
+		"pk_need_login": "登入後即可登錄通行密鑰。",
+		"pk_demo": "這是示範，不會實際儲存。",
+		"pk_login": "使用通行密鑰登入",
+		"pk_login_body": "若已在「生物辨識」登錄指紋或臉部，即可直接登入。",
+		"pk_not_linked": "此通行密鑰未登錄或無法確認，請用其他方式登入。",
+		"pk_cancelled": "已取消或逾時，請再試一次。",
+		"pk_exists": "此裝置已登錄通行密鑰。",
+		"pk_bad_address": "此網址無法使用通行密鑰。",
+		"pk_failed": "無法使用通行密鑰。",
 		"place_checkin_open": "用場地 QR 出席",
 		"find_found": "已找到 {name} 的通行證。",
 		"claim_issue": "發行移轉代碼",
@@ -1315,14 +1367,6 @@ var i18n = {
 		"find_birth_legend": "出生日期",
 		"find_birth_invalid": "请输入正确的出生日期。",
 		"find_no_phone_hint": "没有手机也可以用出生日期查找。",
-		"bio_find": "用指纹（面容）查找",
-		"bio_find_hint": "如果之前在这部手机上设置过，只要用手指或面容即可。",
-		"bio_failed": "指纹（面容）验证失败，请用姓名查找。",
-		"bio_setup": "下次用指纹（面容）查找",
-		"bio_setup_hint": "通行证不见时，在这部手机上只需指纹或面容就能再次打开。指纹信息不会离开手机。",
-		"bio_setup_done": "已设置。下次可以用指纹（面容）查找。",
-		"bio_setup_failed": "无法设置，之后可在菜单中再试一次。",
-		"bio_setup_on": "已设置指纹（面容）查找",
 		"claim_title": "转移通行证",
 		"claim_ok": "通行证已转移到这部手机。",
 		"claim_expired": "此代码已过期，请向工作人员索取新的二维码。",
@@ -1389,7 +1433,7 @@ var i18n = {
 		"am_admin_account": "我的管理员账号",
 		"am_logout": "退出登录",
 		"am_logout_title": "要退出登录吗？",
-		"am_logout_body": "您的 QR 将从此设备移除。若要再次使用，需要已关联的 Kakao 或 Google 账号，或在其他设备上创建的转移代码。两者都没有时，需由负责人确认。",
+		"am_logout_body": "您的 QR 将从此设备移除。若要再次使用，需要已登记的通行密钥、已关联的 Kakao 或 Google 账号，或在其他设备上创建的转移代码。都没有时，需由负责人确认。",
 		"am_cancel": "取消",
 		"app_member": "会员应用",
 		"app_scanner": "扫描应用",
@@ -1556,11 +1600,32 @@ var i18n = {
 		"guide_open": "使用说明",
 		"cheonryeok_today": "今天是 {date}。",
 		"bio_title": "生物识别",
-		"bio_unregister": "解除生物识别",
-		"bio_unregistered": "已解除生物识别。",
-		"bio_unsupported": "此设备・浏览器无法使用生物识别。需要 HTTPS（或 localhost）与指纹・面部解锁。请用姓名查找。",
-		"bio_none": "尚未登记生物识别。",
-		"bio_find_none": "这部手机还没有登记指纹。请先用姓名找到通行证，再到“设置 → 个人信息与安全 → 生物识别”登记。",
+		"pk_intro": "使用指纹、面容或屏幕锁登录。登记后，即使我的 QR 不见了也能再次打开。指纹和面容信息不会离开设备。",
+		"pk_empty": "没有已登记的通行密钥。",
+		"pk_default": "通行密钥",
+		"pk_added_at": "登记 {time}",
+		"pk_used_at": "上次使用 {time}",
+		"pk_never": "无",
+		"pk_label": "设备名称（选填）",
+		"pk_label_hint": "例如：我的手机",
+		"pk_add": "在此设备登记通行密钥",
+		"pk_added": "已登记通行密钥“{name}”。下次请点“使用通行密钥登录”。",
+		"pk_remove": "删除",
+		"pk_remove_aria": "删除 {name}",
+		"pk_confirm": "要删除“{name}”吗？之后将无法用这个通行密钥登录。",
+		"pk_removed": "已删除通行密钥。",
+		"pk_unsupported": "此浏览器不支持通行密钥，请用其他方式登录。",
+		"pk_unsupported_button": "不支持通行密钥",
+		"pk_church_off": "教会未使用通行密钥登录。所有者可在管理员账号中开启。",
+		"pk_need_login": "登录后即可登记通行密钥。",
+		"pk_demo": "这是演示，不会实际保存。",
+		"pk_login": "使用通行密钥登录",
+		"pk_login_body": "如果已在“生物识别”登记指纹或面容，即可直接登录。",
+		"pk_not_linked": "此通行密钥未登记或无法确认，请用其他方式登录。",
+		"pk_cancelled": "已取消或超时，请再试一次。",
+		"pk_exists": "此设备已登记通行密钥。",
+		"pk_bad_address": "此网址无法使用通行密钥。",
+		"pk_failed": "无法使用通行密钥。",
 		"place_checkin_open": "用场地 QR 出席",
 		"find_found": "已找到 {name} 的通行证。",
 		"claim_issue": "发行转移代码",
@@ -1635,14 +1700,6 @@ var i18n = {
 		"find_birth_legend": "Kaarawan",
 		"find_birth_invalid": "Pakilagay ang tamang kaarawan.",
 		"find_no_phone_hint": "Walang telepono? Puwede ang iyong kaarawan.",
-		"bio_find": "Hanapin gamit ang fingerprint (mukha)",
-		"bio_find_hint": "Kung na-set up mo na ito sa teleponong ito, gamitin lang ang daliri o mukha.",
-		"bio_failed": "Hindi gumana ang fingerprint (mukha). Pakihanap gamit ang pangalan.",
-		"bio_setup": "Gamitin ang fingerprint (mukha) sa susunod",
-		"bio_setup_hint": "Kung mawala ang pass, mabubuksan mo ulit ito sa teleponong ito gamit lang ang fingerprint o mukha. Hindi lumalabas sa telepono ang iyong fingerprint.",
-		"bio_setup_done": "Tapos na. Sa susunod, puwede mo nang gamitin ang fingerprint (mukha).",
-		"bio_setup_failed": "Hindi ito na-set up. Puwede mong subukan ulit mamaya sa menu.",
-		"bio_setup_on": "Naka-set up na ang fingerprint (mukha)",
 		"claim_title": "Ilipat ang pass",
 		"claim_ok": "Nasa teleponong ito na ang iyong pass.",
 		"claim_expired": "Expired na ang code na ito. Humingi ng bagong QR sa staff.",
@@ -1709,7 +1766,7 @@ var i18n = {
 		"am_admin_account": "Admin account ko",
 		"am_logout": "Mag-logout",
 		"am_logout_title": "Mag-logout?",
-		"am_logout_body": "Mawawala ang QR mo sa device na ito. Para magamit ulit, kailangan ang nakakonektang Kakao o Google account, o transfer code mula sa ibang device. Kung wala ang dalawa, kailangan ng kumpirmasyon ng staff.",
+		"am_logout_body": "Mawawala ang QR mo sa device na ito. Para magamit ulit, kailangan ang passkey, nakakonektang Kakao o Google account, o transfer code mula sa ibang device. Kung wala ang mga ito, kailangan ng kumpirmasyon ng staff.",
 		"am_cancel": "Kanselahin",
 		"app_member": "App ng miyembro",
 		"app_scanner": "Scanner app",
@@ -1876,11 +1933,32 @@ var i18n = {
 		"guide_open": "Paano gamitin",
 		"cheonryeok_today": "Ngayon ay {date}.",
 		"bio_title": "Biometrics",
-		"bio_unregister": "Alisin ang biometrics",
-		"bio_unregistered": "Naalis ang biometrics.",
-		"bio_unsupported": "Hindi available ang biometrics sa device/browser na ito. Kailangan ng HTTPS (o localhost) at fingerprint unlock. Hanapin gamit ang pangalan.",
-		"bio_none": "Wala pang nakarehistrong biometrics.",
-		"bio_find_none": "Wala pang naka-set na fingerprint sa teleponong ito. Hanapin muna ang pass gamit ang pangalan, saka i-set ito sa Settings → Personal info & security → Biometrics.",
+		"pk_intro": "Mag-login gamit ang fingerprint, mukha, o screen lock. Kapag na-set up mo na, mabubuksan mo ulit ang QR mo kahit mawala ito. Hindi lumalabas sa device ang fingerprint at mukha mo.",
+		"pk_empty": "Walang nakarehistrong passkey.",
+		"pk_default": "Passkey",
+		"pk_added_at": "Idinagdag {time}",
+		"pk_used_at": "Huling ginamit {time}",
+		"pk_never": "wala pa",
+		"pk_label": "Pangalan ng device (opsyonal)",
+		"pk_label_hint": "hal. Telepono ko",
+		"pk_add": "Magdagdag ng passkey sa device na ito",
+		"pk_added": "Naidagdag ang passkey na “{name}”. Sa susunod, pindutin ang “Mag-login gamit ang passkey”.",
+		"pk_remove": "Burahin",
+		"pk_remove_aria": "Burahin ang {name}",
+		"pk_confirm": "Buburahin ang “{name}”? Hindi ka na makakapag-login gamit ang passkey na ito.",
+		"pk_removed": "Nabura ang passkey.",
+		"pk_unsupported": "Hindi suportado ng browser na ito ang passkey. Mag-login sa ibang paraan.",
+		"pk_unsupported_button": "Hindi suportado ang passkey",
+		"pk_church_off": "Hindi gumagamit ng passkey login ang church. Maaari itong i-on ng may-ari sa mga admin account.",
+		"pk_need_login": "Mag-login muna para makapagdagdag ng passkey.",
+		"pk_demo": "Demo ito, kaya walang talagang nase-save.",
+		"pk_login": "Mag-login gamit ang passkey",
+		"pk_login_body": "Kung nairehistro mo ang fingerprint o mukha mo sa “Biometrics”, makakapag-login ka agad.",
+		"pk_not_linked": "Hindi nakarehistro o hindi nakumpirma ang passkey. Mag-login sa ibang paraan.",
+		"pk_cancelled": "Kinansela o nag-expire ang passkey. Subukan ulit.",
+		"pk_exists": "May passkey na ang device na ito.",
+		"pk_bad_address": "Hindi magagamit ang passkey sa address na ito.",
+		"pk_failed": "Hindi nagamit ang passkey.",
 		"place_checkin_open": "Mag-check in gamit ang place QR",
 		"find_found": "Natagpuan ang pass ni {name}.",
 		"claim_issue": "Mag-issue ng transfer code",
@@ -2835,15 +2913,6 @@ function render_zone_choices(list, radio_name, selected, none_label) {
 	})), selected || "");
 }
 
-/* 지문: 설정했으면 등록 버튼을, 설정 전이면 해제 버튼을 숨깁니다. */
-function sync_bio_buttons(visitor_id, available) {
-	var register = document.getElementById("bio_register");
-	var unregister = document.getElementById("bio_unregister");
-	var linked = has_biometric_link(visitor_id);
-	if (register) register.hidden = !available || linked;
-	if (unregister) unregister.hidden = !linked;
-}
-
 /* 가정연합 공식 사이트 「교회 찾기」(ffwp.org/findchurch)의 지역과 교회 이름 그대로입니다(2026-12-28 확인).
    서울북부의 「천원궁 천승」은 이 교회라서 뺐습니다(맨 위 기본값). */
 var church_groups = {
@@ -3002,115 +3071,8 @@ function visitor_zone(visitor) {
 	return visitor.zone || visitor.area || "";
 }
 
-/* ---------- 생체인증 WebAuthn 자리 (원본 lib/biometric.ts) ----------
-   지문 정보는 기기 밖으로 나가지 않습니다. 이 기기에는
-   "인증 키 ID → 방문자 ID" 연결만 저장합니다. 시제품이라 서버 검증은 없고,
-   실제 서비스에서는 서버가 challenge를 만들고 서명을 검증해야 합니다.
-   보안 연결(https 또는 localhost)에서만 동작합니다. */
-var biometric_key = "qr_attendance_biometric_v1";
-
-function biometric_links() {
-	try {
-		var parsed = JSON.parse(localStorage.getItem(biometric_key) || "[]");
-		return Array.isArray(parsed) ? parsed : [];
-	} catch (error) {
-		return [];
-	}
-}
-
-function save_biometric_links(links) {
-	try { localStorage.setItem(biometric_key, JSON.stringify(links)); } catch (error) {}
-}
-
-function has_biometric_link(visitor_id) {
-	var links = biometric_links();
-	return visitor_id ? links.some(function (l) { return l.visitor_id === visitor_id; }) : links.length > 0;
-}
-
-function biometric_supported() {
-	return Boolean(window.isSecureContext && window.PublicKeyCredential && navigator.credentials);
-}
-
-function is_biometric_available() {
-	if (!biometric_supported()) return Promise.resolve(false);
-	if (!PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable) return Promise.resolve(false);
-	return PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(function () { return false; });
-}
-
-function biometric_random_bytes(length) {
-	return crypto.getRandomValues(new Uint8Array(length));
-}
-
-function biometric_to_base64url(buffer) {
-	var binary = "";
-	new Uint8Array(buffer).forEach(function (byte) { binary += String.fromCharCode(byte); });
-	return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-
-function biometric_from_base64url(value) {
-	var base64 = value.replace(/-/g, "+").replace(/_/g, "/");
-	while (base64.length % 4) base64 += "=";
-	var binary = atob(base64);
-	var bytes = new Uint8Array(binary.length);
-	for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-	return bytes;
-}
-
-/* 지문 등록. 성공하면 true, 미지원·취소·실패면 false */
-function register_biometric(visitor_id, display_name) {
-	if (!biometric_supported()) return Promise.resolve(false);
-	return navigator.credentials.create({
-		publicKey: {
-			challenge: biometric_random_bytes(32),
-			rp: { name: app_config.organization_name },
-			/* user.id에는 개인정보가 아닌 무작위 값을 넣습니다. */
-			user: { id: biometric_random_bytes(16), name: display_name, displayName: display_name },
-			pubKeyCredParams: [
-				{ type: "public-key", alg: -7 },
-				{ type: "public-key", alg: -257 }
-			],
-			authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required", residentKey: "preferred" },
-			attestation: "none",
-			timeout: 60000
-		}
-	}).then(function (credential) {
-		if (!credential) return false;
-		var links = biometric_links().filter(function (l) { return l.visitor_id !== visitor_id; });
-		links.push({ credential_id: biometric_to_base64url(credential.rawId), visitor_id: visitor_id });
-		save_biometric_links(links);
-		return true;
-	}).catch(function () { return false; });
-}
-
-/* 지문로 확인하고 연결된 방문자 ID를 돌려줍니다. 실패·취소면 null */
-function authenticate_biometric() {
-	var links = biometric_links();
-	if (!links.length || !biometric_supported()) return Promise.resolve(null);
-	return navigator.credentials.get({
-		publicKey: {
-			challenge: biometric_random_bytes(32),
-			allowCredentials: links.map(function (l) {
-				return { type: "public-key", id: biometric_from_base64url(l.credential_id) };
-			}),
-			userVerification: "required",
-			timeout: 60000
-		}
-	}).then(function (credential) {
-		if (!credential) return null;
-		var id = biometric_to_base64url(credential.rawId);
-		var link = links.find(function (l) { return l.credential_id === id; });
-		return link ? link.visitor_id : null;
-	}).catch(function () { return null; });
-}
-
-/* 생체인증 해제: 이 기기의 연결만 지웁니다(기기 자체의 지문 등록은 그대로). */
-function unregister_biometric(visitor_id) {
-	if (visitor_id) {
-		save_biometric_links(biometric_links().filter(function (l) { return l.visitor_id !== visitor_id; }));
-	} else {
-		save_biometric_links([]);
-	}
-}
+/* 예전 시제품이 이 기기에만 저장하던 지문 연결은 서버 패스키(js/passkeys.js)로 바뀌어 지웁니다. */
+try { localStorage.removeItem("qr_attendance_biometric_v1"); } catch (error) {}
 
 apply_prefs(load_prefs());
 /* 기기 설정에서 글자 크기를 바꾸고 돌아오면 바로 맞춥니다. */
