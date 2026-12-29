@@ -1,6 +1,8 @@
 @charset "utf-8";
 
+/* 달력은 일곱 칸을 줄일 수 없어, 글자는 200%에서 멈추고 좁은 카드에서는 카드 너비에 맞는 크기(cqi)까지만 커집니다. */
 body .calendar_card {
+	container-type: inline-size;
 	margin: 0 0 1.5rem;
 	padding: var(--space_4) var(--space_3) var(--space_2);
 	border: 0;
@@ -60,7 +62,7 @@ body .calendar_nav:hover {
 }
 body .calendar_title {
 	margin: 0;
-	font-size: var(--text_body);
+	font-size: min(var(--text_body), 2.125rem, max(1.0625rem, 9cqi));
 	font-weight: 600;
 	line-height: var(--line_body);
 	text-align: center;
@@ -68,7 +70,7 @@ body .calendar_title {
 /* 양력 제목 아래 그 달의 천력 범위 */
 body .calendar_title_sub {
 	display: block;
-	font-size: var(--text_footnote);
+	font-size: min(var(--text_footnote), 1.625rem, max(0.8125rem, 7.5cqi));
 	line-height: var(--line_footnote);
 	font-weight: 400;
 	color: var(--apple_label_secondary);
@@ -95,7 +97,7 @@ body .calendar_table th {
 	border-radius: 0;
 	background: transparent;
 	color: var(--apple_label);
-	font-size: var(--text_footnote);
+	font-size: min(var(--text_footnote), 1.625rem, max(0.8125rem, 8cqi));
 	line-height: var(--line_footnote);
 	font-weight: 600;
 	text-align: center;
@@ -124,9 +126,9 @@ body .calendar_date {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	min-width: var(--calendar_date_size);
+	min-width: min(var(--calendar_date_size), 14cqi);
 	min-height: var(--calendar_date_size);
-	padding: 0 var(--space_1);
+	padding: 0;
 	border-radius: var(--ios_radius_pill);
 	font-size: var(--text_calendar_date);
 	font-weight: 400;
