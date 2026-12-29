@@ -51,7 +51,6 @@
 	background: var(--apple_bg_secondary);
 }
 body[data-scanner-screen="scan"] .screen_block:not(.screen_scan),
-body[data-scanner-screen="auth"] .screen_block:not(.screen_auth),
 body[data-scanner-screen="manual"] .screen_block:not(.screen_manual),
 body[data-scanner-screen="queue"] .screen_block:not(.screen_queue),
 body[data-scanner-screen="register"] .screen_block:not(.screen_register) {

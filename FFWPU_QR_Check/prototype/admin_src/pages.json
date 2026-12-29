@@ -14,14 +14,12 @@
 		"cancel_section",
 		"stage_section",
 		"absent_section",
-		"pattern_section",
 		"weekly_section",
 		"stats_section",
 		"birthday_section",
 		"import_section",
 		"visit_section",
 		"masking_section",
-		"approval_section",
 		"change_section",
 		"backup_section",
 		"family_section",
@@ -44,16 +42,9 @@
 		{
 			"file": "admin_absent.html",
 			"screen": "absent_section",
-			"title": "미출석자 목록",
-			"heading": "미출석자 목록",
-			"lead": "최근 예배에 나오지 않은 식구를 기간별로 모아 봅니다. 연락할 분을 고를 때 씁니다."
-		},
-		{
-			"file": "admin_approval.html",
-			"screen": "approval_section",
-			"title": "출석 수정 승인 절차",
-			"heading": "출석 수정 승인 절차",
-			"lead": "지난 출석을 고칠 때 거칠 승인 절차를 정합니다."
+			"title": "미출석자",
+			"heading": "미출석자",
+			"lead": "2주 넘게 빠졌거나, 평소 자주 오시다가 요즘 안 보이는 식구를 모아 봅니다. 연락할 분을 고를 때 씁니다."
 		},
 		{
 			"file": "admin_audit.html",
@@ -65,9 +56,9 @@
 		{
 			"file": "admin_backup.html",
 			"screen": "backup_section",
-			"title": "백업·삭제 요청",
-			"heading": "백업·삭제 요청",
-			"lead": "모든 기록을 암호화한 백업 파일로 내려받고, 식구가 요청한 정보 삭제를 접수합니다."
+			"title": "전체 백업",
+			"heading": "전체 백업",
+			"lead": "모든 기록을 암호화한 백업 파일로 내려받습니다."
 		},
 		{
 			"file": "admin_birthday.html",
@@ -86,16 +77,16 @@
 		{
 			"file": "admin_cancel.html",
 			"screen": "cancel_section",
-			"title": "출석 취소 신청",
-			"heading": "출석 취소 신청",
-			"lead": "식구의 출석 취소를 날짜와 사유를 적어 신청합니다."
+			"title": "출석 취소",
+			"heading": "출석 취소",
+			"lead": "잘못 찍힌 출석을 취소합니다. 날짜와 사유를 적어 신청하고, 아래 목록에서 승인하면 반영됩니다."
 		},
 		{
 			"file": "admin_change.html",
 			"screen": "change_section",
-			"title": "정보 수정·연결 요청",
-			"heading": "정보 수정·연결 요청",
-			"lead": "식구님이 앱에서 직접 고친 내용을 확인하고 승인하거나 거절합니다."
+			"title": "식구님 요청",
+			"heading": "식구님 요청",
+			"lead": "새 휴대폰 연결, 정보 수정, 정보 삭제 요청을 확인하고 처리합니다."
 		},
 		{
 			"file": "admin_consent.html",
@@ -161,18 +152,11 @@
 			"lead": "중복 출석으로 볼 시간과 휴대폰 한 대에 보관할 패스 수를 정합니다."
 		},
 		{
-			"file": "admin_pattern.html",
-			"screen": "pattern_section",
-			"title": "출석 패턴 감지",
-			"heading": "출석 패턴 감지",
-			"lead": "출석이 줄거나 끊긴 식구를 찾아봅니다."
-		},
-		{
 			"file": "admin_print.html",
 			"screen": "print_section",
-			"title": "인쇄",
-			"heading": "인쇄",
-			"lead": "이름표와 입구에 붙일 장소 QR을 인쇄합니다."
+			"title": "이름표 인쇄",
+			"heading": "이름표 인쇄",
+			"lead": "식구 이름과 출석 QR이 들어간 이름표를 인쇄합니다."
 		},
 		{
 			"file": "admin_register.html",

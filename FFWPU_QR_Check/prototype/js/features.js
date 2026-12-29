@@ -169,7 +169,6 @@ function init_place_poster() {
 function init_field() {
 	// 도구마다 화면이 나뉘어 있어, 있는 요소만 초기화합니다.
 	if (el("place_qr")) init_place_poster();
-	if (el("display_qr")) draw_qr(el("display_qr"), new URL("register.html", location.href).href);
 	if (el("register_qr")) draw_qr(el("register_qr"), new URL("register.html", location.href).href);
 	if (el("register_link")) el("register_link").value = new URL("register.html", location.href).href;
 	function on(id, event_name, handler) { if (el(id)) el(id).addEventListener(event_name, handler); }
@@ -193,21 +192,6 @@ function init_field() {
 		el("vibrate_status").textContent = time + "에 진동으로 알려 드립니다. 이 화면을 열어 두세요.";
 	});
 	if (el("guardian_child")) init_guardian(on);
-	function render_queue() {
-		if (!el("queue_status")) return;
-		var queue = [];
-		try { queue = JSON.parse(localStorage.getItem("ffwpu_qr_check_scanner_queue_v1") || "[]"); } catch {}
-		el("queue_status").textContent = "동기화 대기 " + queue.length + "건" + (navigator.onLine ? " · 온라인" : " · 오프라인");
-		el("queue_list").innerHTML = queue.map(function (q) { return "<li>" + esc(q.queued_at || q.checked_in_at || "") + " 대기 중</li>"; }).join("");
-	}
-	render_queue(); window.addEventListener("online", render_queue); window.addEventListener("offline", render_queue);
-	on("queue_retry","click", render_queue);
-	on("big_text","change", function () {
-		document.body.classList.toggle("big_text_mode", el("big_text").checked);
-		// 큰 글씨에서는 카드·버튼을 1열로 재배치합니다(css/components/feature.css).
-		document.documentElement.setAttribute("data-font-large", el("big_text").checked ? "true" : "false");
-		if (el("big_text").checked) speak(t("big_text"));
-	});
 	on("voice_read","click", function () { speak(el("voice_text").textContent); });
 }
 
@@ -306,12 +290,12 @@ function init_care() {
 		e.preventDefault();
 		if (feature_server) {
 			feature_save(el("cancel_status"), "/api/admin/attendance-cancels", "POST", { visitor_id: el("cancel_visitor").value, cancel_date: el("cancel_date").value, reason: el("cancel_reason").value }, function () {
-				el("cancel_form").reset(); render_approvals(); return "취소 신청을 접수했습니다. 「출석 수정 승인 절차」에서 승인하면 반영됩니다.";
+				el("cancel_form").reset(); render_approvals(); return "취소 신청을 접수했습니다. 아래 목록에서 승인하면 반영됩니다.";
 			});
 			return;
 		}
 		feature_data.cancel_requests.unshift({ id: "cancel_" + Date.now(), visitor_id: el("cancel_visitor").value, date: el("cancel_date").value, reason: el("cancel_reason").value.trim(), status: "대기", created_at: new Date().toISOString() });
-		save_features(feature_data); render_approvals(); el("cancel_status").textContent = "취소 신청을 접수했습니다. 승인 절차에서 처리합니다.";
+		save_features(feature_data); render_approvals(); el("cancel_status").textContent = "취소 신청을 접수했습니다. 아래 목록에서 승인하면 반영됩니다.";
 	});
 	// 11 새 식구 정착 단계
 	el("stage_list").innerHTML = counted_visitors().map(function (v) {
@@ -327,12 +311,13 @@ function init_care() {
 		}
 		feature_data.stages[id] = e.target.value; save_features(feature_data);
 	});
-	// 13 미출석자, 15 패턴 감지
-	var absent = counted_visitors().map(function (v) { return { v: v, weeks: weeks_absent(v.id), last: last_log(v.id) }; }).filter(function (x) { return x.weeks >= 2; }).sort(function (a, b) { return b.weeks - a.weeks; });
-	el("absent_list").innerHTML = absent.length ? absent.map(function (x) { return "<li>" + esc(x.v.name) + " · " + (x.weeks === 99 ? "출석 기록 없음" : x.weeks + "주째 미출석 · 마지막 " + esc(x.last)) + "</li>"; }).join("") : "<li>2주 이상 빠진 분이 없습니다.</li>";
-	el("pattern_list").innerHTML = counted_visitors().filter(function (v) { return v.attendance_count >= 8 && weeks_absent(v.id) >= 1; }).map(function (v) {
-		return "<li>" + esc(v.name) + "님은 평소 자주 오셨는데 최근 기록이 없습니다.</li>";
-	}).join("") || "<li>눈에 띄는 변화가 없습니다.</li>";
+	// 13 미출석자: 2주 넘게 빠진 분과, 평소 자주(8번 이상) 오시다가 한 주라도 빠진 분. 자주 오시던 분이 먼저 나옵니다.
+	var absent = counted_visitors().map(function (v) { return { v: v, weeks: weeks_absent(v.id), last: last_log(v.id), is_regular: v.attendance_count >= 8 }; })
+		.filter(function (x) { return x.weeks >= (x.is_regular ? 1 : 2); })
+		.sort(function (a, b) { return b.is_regular - a.is_regular || b.weeks - a.weeks; });
+	el("absent_list").innerHTML = absent.map(function (x) {
+		return "<li>" + esc(x.v.name) + " · " + (x.weeks === 99 ? "출석 기록 없음" : x.weeks + "주째 미출석 · 마지막 " + esc(x.last)) + (x.is_regular ? " · 평소 자주 오시던 분" : "") + "</li>";
+	}).join("") || "<li>오래 빠진 분이 없습니다.</li>";
 	// 16 주간 출석표
 	var days = ["월","화","수","목","금","토","일"];
 	var monday = new Date(); monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
@@ -490,12 +475,12 @@ function init_care() {
 		if (ai !== null || ri !== null) { save_features(feature_data); render_approvals(); }
 	});
 	render_approvals();
-	// 31 삭제 요청(백업은 js/backup.js)
+	// 31 삭제 요청(식구님 요청 화면)
 	el("delete_form").addEventListener("submit", function (e) {
 		e.preventDefault();
 		if (feature_server) {
 			feature_save(el("delete_status"), "/api/admin/visitors/" + encodeURIComponent(el("delete_visitor").value) + "/deletion-request", "POST", {}, function () {
-				render_deletions(); return "삭제 요청을 접수했습니다. 본인을 확인한 뒤 아래 목록에서 처리해 주세요.";
+				render_deletions(); return "삭제 요청을 접수했습니다. 본인을 확인한 뒤 위 목록에서 처리해 주세요.";
 			});
 			return;
 		}

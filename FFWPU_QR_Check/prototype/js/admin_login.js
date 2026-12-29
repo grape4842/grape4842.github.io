@@ -2,17 +2,12 @@
 // 교회가 켜 둔 로그인 방식만 보여 줍니다: Google / 카카오 / 패스키 / 이메일·비밀번호.
 // 서버 쪽 처리: server/src/routes/admin_auth.ts
 (function () {
-	var status_node = document.getElementById("login_status");
 	var reason_messages = {
 		idle: "30분 동안 사용하지 않아 자동으로 로그아웃했습니다. 다시 로그인해 주세요.",
 		expired: "로그인 시간이 끝났습니다. 다시 로그인해 주세요.",
 		manual: "로그아웃했습니다.",
 		role: "이 계정의 역할로는 그 화면을 열 수 없습니다."
 	};
-
-	function set_status(text, kind) {
-		write_status(status_node, text, kind);
-	}
 
 	/* 로그인 뒤 갈 화면: 같은 폴더의 .html 파일 이름(내 계정 화면은 ?app=admin 포함)만 받습니다(다른 사이트로 보내지 않음). */
 	function next_page(role) {

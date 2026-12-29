@@ -5,7 +5,6 @@
 	var session = admin_session_get();
 	if (!session) return;
 	var is_demo = session.mode === "demo";
-	var status_node = document.getElementById("accounts_status");
 	var accounts = [];
 	var current_admin_id = "";
 	var google_configured = false;
@@ -20,10 +19,6 @@
 			{ id: "demo_scanner", email: "volunteer@example.org", display_name: "현장 봉사자", role: "scanner", has_password: true, passkey_count: 0, google_linked: false, disabled: false, session_minutes: 30 }
 		]
 	};
-
-	function set_status(text, kind) {
-		write_status(status_node, text, kind);
-	}
 
 	function el(tag, class_name, text) {
 		var node = document.createElement(tag);

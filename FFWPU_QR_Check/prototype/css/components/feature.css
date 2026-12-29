@@ -30,6 +30,11 @@ body .feature_section .button_row {
 
 /* 추가 기능 화면: iOS 그룹 카드와 KRDS 터치·대비 기준을 따릅니다. */
 .feature_section h2 { margin-top: 0; }
+/* 앞 묶음(상태 글·버튼 줄) 바로 뒤에 오는 새 묶음을 띄웁니다. */
+.feature_section [role="status"] + h3,
+.feature_section .button_row + .field {
+	margin-block-start: var(--space_6);
+}
 .stat_grid { display: grid; gap: var(--space_4); }
 .stat_box strong { display: block;
 	font-size: var(--text_large_title);

@@ -324,7 +324,6 @@ var i18n = {
 		"stamp_logo": "기본 도장",
 		"stamp_choice_current": "고른 도장",
 		"field_title": "현장 도구",
-		"big_text": "큰 글씨 모드",
 		"voice_listen": "음성으로 듣기"
 	},
 	"en": {
@@ -647,7 +646,6 @@ var i18n = {
 		"stamp_logo": "Default stamp",
 		"stamp_choice_current": "Selected stamp",
 		"field_title": "Field tools",
-		"big_text": "Large text mode",
 		"voice_listen": "Listen"
 	},
 	"ja": {
@@ -970,7 +968,6 @@ var i18n = {
 		"stamp_logo": "基本スタンプ",
 		"stamp_choice_current": "選んだスタンプ",
 		"field_title": "現場ツール",
-		"big_text": "大きな文字モード",
 		"voice_listen": "音声で聞く"
 	},
 	"zh-TW": {
@@ -1293,7 +1290,6 @@ var i18n = {
 		"stamp_logo": "預設印章",
 		"stamp_choice_current": "已選印章",
 		"field_title": "現場工具",
-		"big_text": "大字模式",
 		"voice_listen": "語音聆聽"
 	},
 	"zh-CN": {
@@ -1616,7 +1612,6 @@ var i18n = {
 		"stamp_logo": "默认印章",
 		"stamp_choice_current": "已选印章",
 		"field_title": "现场工具",
-		"big_text": "大字模式",
 		"voice_listen": "语音聆听"
 	},
 	"fil": {
@@ -1939,7 +1934,6 @@ var i18n = {
 		"stamp_logo": "Default stamp",
 		"stamp_choice_current": "Napiling tatak",
 		"field_title": "Mga field tool",
-		"big_text": "Malaking teksto",
 		"voice_listen": "Pakinggan"
 	}
 };

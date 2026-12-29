@@ -216,22 +216,6 @@ html[data-font-large="true"] .settings_item:not(.account_item) {
 	overflow-wrap: anywhere;
 }
 
-body.big_text_mode { font-size: 125%; }
-body.big_text_mode .primary_button, body.big_text_mode .secondary_button { min-height: 4.5rem; font-size: var(--text_title3); }
-
-/* 큰 글자 1열 재배치: 큰 글씨 모드와 글자 크기 125% 이상 모두 */
-body.big_text_mode .stat_grid {
-	grid-template-columns: 1fr;
-}
-body.big_text_mode .button_row {
-	flex-direction: column;
-	align-items: stretch;
-}
-body.big_text_mode .button_row .primary_button,
-body.big_text_mode .button_row .secondary_button {
-	width: 100%;
-}
-
 .settings_switch_row input[type="checkbox"] {
 	inline-size: var(--qr_switch_inline_size);
 	block-size: var(--qr_switch_block_size);
