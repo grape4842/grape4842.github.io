@@ -143,7 +143,6 @@
 	var result_actions = document.getElementById("place_result_actions");
 	var video = document.getElementById("place_video");
 	var stage_note = document.getElementById("place_stage_note");
-	var scan_canvas = document.getElementById("place_scan_canvas");
 	var camera_button = document.getElementById("place_camera_button");
 	var photo_button = document.getElementById("place_photo_button");
 	var photo_input = document.getElementById("place_photo_input");
@@ -275,39 +274,13 @@
 	}
 
 	/* ---------- 카메라 (jsQR, 스캐너 앱과 같은 인식기) ---------- */
-	var jsqr_loading = null;
-	function load_jsqr() {
-		if (window.jsQR) return Promise.resolve(window.jsQR);
-		if (jsqr_loading) return jsqr_loading;
-		jsqr_loading = new Promise(function (resolve, reject) {
-			var script = document.createElement("script");
-			script.src = "js/jsqr.min.js";
-			script.async = true;
-			script.onload = function () { if (window.jsQR) resolve(window.jsQR); else reject(new Error("jsQR")); };
-			script.onerror = function () { reject(new Error("jsQR")); };
-			document.head.appendChild(script);
-		});
-		return jsqr_loading;
-	}
-
-	function decode_source(source, width, height, max_side) {
-		var scale = Math.min(1, max_side / Math.max(width, height));
-		scan_canvas.width = Math.max(1, Math.round(width * scale));
-		scan_canvas.height = Math.max(1, Math.round(height * scale));
-		var context = scan_canvas.getContext("2d", { willReadFrequently: true });
-		context.drawImage(source, 0, 0, scan_canvas.width, scan_canvas.height);
-		var image_data = context.getImageData(0, 0, scan_canvas.width, scan_canvas.height);
-		var decoded = window.jsQR(image_data.data, image_data.width, image_data.height, { inversionAttempts: "attemptBoth" });
-		return decoded && decoded.data ? decoded.data : "";
-	}
-
 	function scan_loop() {
 		if (!camera_stream) return;
-		if (!busy && window.jsQR && video.videoWidth) {
-			var text = decode_source(video, video.videoWidth, video.videoHeight, 640);
-			if (text) { busy = true; handle_scanned(text); busy = false; }
-		}
-		if (camera_stream) window.requestAnimationFrame(scan_loop);
+		qr_reader.read_video(video).then(function (text) {
+			if (text && camera_stream && !busy) { busy = true; handle_scanned(text); busy = false; }
+		}).catch(function () { /* 다음 장면에서 다시 읽습니다. */ }).then(function () {
+			if (camera_stream) window.setTimeout(scan_loop, 100);
+		});
 	}
 
 	function stop_camera() {
@@ -323,9 +296,7 @@
 	function start_camera() {
 		if (camera_stream) return;
 		if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { stage_note.textContent = t("pc_camera_denied"); return; }
-		/* 클릭 처리 안에서 바로 카메라를 요청해야 일부 모바일 브라우저가 권한 창을 띄웁니다. */
-		navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false })
-			.catch(function () { return navigator.mediaDevices.getUserMedia({ video: true, audio: false }); })
+		qr_reader.open_camera()
 			.then(function (stream) {
 				camera_stream = stream;
 				video.srcObject = stream;
@@ -333,9 +304,9 @@
 				stage_note.hidden = true;
 				camera_button.textContent = t("pc_camera_stop");
 				camera_button.setAttribute("aria-pressed", "true");
-				return load_jsqr();
+				return qr_reader.prepare();
 			})
-			.then(function () { window.requestAnimationFrame(scan_loop); })
+			.then(scan_loop)
 			.catch(function () {
 				stop_camera();
 				stage_note.textContent = t("pc_camera_denied");
@@ -350,13 +321,7 @@
 		var file = photo_input.files && photo_input.files[0];
 		photo_input.value = "";
 		if (!file) return;
-		load_jsqr().then(function () {
-			return window.createImageBitmap(file).then(function (bitmap) {
-				var text = decode_source(bitmap, bitmap.width, bitmap.height, 1600);
-				if (bitmap.close) bitmap.close();
-				return text;
-			});
-		}).then(function (text) {
+		qr_reader.read_file(file).then(function (text) {
 			if (text) handle_scanned(text); else show(t("pc_photo_none"), false);
 		}).catch(function () { show(t("pc_photo_none"), false); });
 	});

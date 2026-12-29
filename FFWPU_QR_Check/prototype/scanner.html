@@ -50,7 +50,6 @@
 				<video class="camera_video" id="camera_video" autoplay playsinline muted hidden aria-label="QR 스캔 카메라 화면" data-i18n-aria="sc_camera_aria"></video>
 				<p class="scan_stage_note" data-i18n="scan_stage_off">카메라가 꺼져 있습니다. 아래 ‘카메라 켜기’를 눌러 주세요.</p>
 			</div>
-			<canvas id="scan_canvas" hidden aria-hidden="true"></canvas>
 			<p class="status_line" role="status" data-status></p>
 			<p class="lead" data-i18n="scanner_lead">열면 카메라가 바로 켜집니다. QR을 비춰 주세요. 카메라가 없으면 시험 스캔으로 확인할 수 있습니다.</p>
 			<div class="button_row screen_block screen_scan">
@@ -297,6 +296,7 @@
 		<script src="js/scanner_i18n.js"></script>
 		<script src="js/store.js"></script>
 		<script src="js/welcome_panel.js"></script>
+		<script src="js/qr_reader.js"></script>
 		<script src="js/scanner.js"></script>
 	</body>
 </html>

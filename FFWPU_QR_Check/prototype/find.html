@@ -55,7 +55,17 @@
 			<section class="connect_way" id="find_code_way" aria-labelledby="find_code_title">
 				<h2 id="find_code_title" data-i18n="mb_way_code">옮기기 코드로 로그인</h2>
 				<p data-i18n="mb_way_code_body">전에 쓰던 휴대폰의 「패스 옮기기」에서 코드를 만들어 입력합니다.</p>
-				<div class="pass_actions"><a class="btn" href="claim.html" data-i18n="mb_way_code_open">옮기기 코드 입력하기</a></div>
+				<form id="claim_form">
+					<div class="field">
+						<label for="claim_input" data-i18n="claim_input_label">옮기기 코드 입력</label>
+						<input type="text" id="claim_input" autocomplete="off" inputmode="text" placeholder="AB12-CD34">
+					</div>
+					<div id="member_human_check"></div>
+					<div class="pass_actions">
+						<button type="submit" class="btn" data-i18n="am_login">로그인</button>
+					</div>
+				</form>
+				<p role="status" id="claim_status"></p>
 			</section>
 			<section class="connect_way" aria-labelledby="find_account_title">
 				<h2 id="find_account_title" data-i18n="mb_find_account_q">계정도 전에 쓰던 휴대폰도 없으신가요?</h2>

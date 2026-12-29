@@ -741,6 +741,8 @@
 		});
 	});
 
+	/* 이 휴대폰에 저장된 시연 명단에서만 찾습니다. 실제 정보는 서버 로그인(find.html)으로 엽니다. */
+	if (member_uses_server() && document.getElementById("bio_find")) document.getElementById("bio_find").hidden = true;
 	on("bio_find","click", function () {
 		var status = document.getElementById("find_status");
 		/* 아직 등록 전이면 어디서 등록하는지 알려 줍니다. */

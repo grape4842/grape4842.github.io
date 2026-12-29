@@ -52,7 +52,6 @@
 				<video class="camera_video" id="place_video" autoplay playsinline muted hidden aria-label="장소 QR 스캔 카메라 화면" data-i18n-aria="pc_camera_aria"></video>
 				<p class="scan_stage_note" id="place_stage_note" data-i18n="pc_stage_off">카메라가 꺼져 있습니다. 아래 ‘카메라 켜기’를 눌러 주세요.</p>
 			</div>
-			<canvas id="place_scan_canvas" hidden aria-hidden="true"></canvas>
 			<p class="status_line place_result" id="place_status" role="status" aria-live="polite"></p>
 			<div class="place_result_actions" id="place_result_actions" hidden>
 				<a class="btn" href="calendar.html" data-i18n="pc_go_calendar">출석 달력 보기</a>
@@ -86,6 +85,7 @@
 		<script src="js/member_server.js"></script>
 		<script src="js/store.js"></script>
 		<script src="js/welcome_panel.js"></script>
+		<script src="js/qr_reader.js"></script>
 		<script src="js/place_checkin.js"></script>
 	</body>
 </html>
