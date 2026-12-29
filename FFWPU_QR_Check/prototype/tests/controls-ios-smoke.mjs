@@ -34,7 +34,7 @@ const size_cases = [
 	["settings_theme.html", 'input[name="theme"]', ios_choice],
 	["settings_font_family.html", 'input[name="font_family"]', ios_choice],
 	["admin_masking.html", 'input[name="logo_type"]', ios_choice],
-	["admin_masking.html", 'input[name="print_kind"]', ios_choice],
+	["admin_masking.html", 'input[name="masking"]', ios_choice],
 	["scanner.html", "#consent_checkbox", ios_choice],
 	["scanner.html", "#auto_mode_toggle", ios_switch],
 	["scanner.html", "#sound_toggle", ios_switch],
@@ -55,7 +55,8 @@ const target_cases = [
 
 const overflow_pages = [
 	"index.html?home=1", "visitor.html", "calendar.html", "scanner.html", "field.html",
-	"admin.html", "admin_login.html", "admin_accounts.html", "admin_security.html", "settings.html"
+	"admin.html", "admin_login.html", "admin_accounts.html", "admin_security.html", "settings.html",
+	"admin_cancel.html", "admin_absent.html", "admin_change.html", "field_register.html", "find.html", "claim.html", "account.html?app=admin"
 ];
 
 const server = createServer(async (request, response) => {
