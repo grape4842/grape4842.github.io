@@ -95,15 +95,15 @@ db.prepare("UPDATE organizations SET theme_hex = '#123456', theme_palette_json =
 const offered = await pass("v1", "GET", "/api/pass/me/avatar");
 check("추가한 색과 지금 테마 색을 알려 줌", JSON.stringify(offered.theme_colors) === JSON.stringify([{ hex: "#8B1A1A", name: "성탄 빨강" }, { hex: "#123456", name: "" }]), offered.theme_colors);
 check("추가한 색·기본 테마 색 저장", (await pick("v1", "star", "#006CBA")).ok && (await pick("v1", "star", "#8B1A1A")).ok);
-check("목록에 없는 색은 거절", (await pick("v1", "star", "#ABCDEF")).code === "INVALID_AVATAR_COLOR");
+check("직접 고른 색 저장(대문자로 맞춤)", (await pick("v1", "star", "#abcdef")).ok === true && (await pass("v1", "GET", "/api/pass/me/avatar")).color === "#ABCDEF");
+for (const bad of ["#ABC", "red;}", "#GGGGGG", "javascript:"]) check("색 코드가 아니면 거절: " + bad, (await pick("v1", "star", bad)).code === "INVALID_AVATAR_COLOR");
 db.prepare("UPDATE organizations SET theme_palette_json = '[]' WHERE id = ?").run(org_id);
 check("목록에서 빠져도 쓰던 색은 유지", (await pick("v1", "heart", "#8B1A1A")).ok === true);
-check("다른 분은 빠진 색을 못 고름", (await pick("v2", "", "#8B1A1A")).code === "INVALID_AVATAR_COLOR");
 
-// 기호 색도 같은 목록에서 고릅니다.
+// 기호 색도 같은 방식으로 고릅니다.
 const pick_ink = (icon_color) => pass("v1", "PUT", "/api/pass/me/avatar", { icon: "star", color: "blue", icon_color });
 check("기호 색 저장", (await pick_ink("#FFFFFF")).ok === true && (await pass("v1", "GET", "/api/pass/me/avatar")).icon_color === "#FFFFFF" && (await pass("v1", "GET", "/api/pass/me")).visitor.avatar_icon_color === "#FFFFFF");
-check("목록에 없는 기호 색은 거절", (await pick_ink("#ABCDEF")).code === "INVALID_AVATAR_COLOR");
+check("색 코드가 아닌 기호 색은 거절", (await pick_ink("#ABCDE")).code === "INVALID_AVATAR_COLOR");
 check("기호 색을 보내지 않으면 그대로", (await pick("v1", "star", "blue")).ok === true && (await pass("v1", "GET", "/api/pass/me/avatar")).icon_color === "#FFFFFF");
 check("기호 색을 자동으로 되돌림", (await pick_ink("")).ok === true && (await pass("v1", "GET", "/api/pass/me/avatar")).icon_color === null);
 const screen_presets = [...readFileSync(new URL("../../prototype/js/common.js", import.meta.url), "utf8").match(/var theme_color_presets = \[([\s\S]*?)\n\];/)[1].matchAll(/hex: "(#[0-9A-F]{6})"/g)].map((item) => item[1]);

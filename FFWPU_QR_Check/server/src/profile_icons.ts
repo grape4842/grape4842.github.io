@@ -3,7 +3,7 @@ import { require_admin, require_org, write_audit } from "./db";
 import { clean_image_data_url, clean_text, read_json_body } from "./security";
 import { ApiError, type Env } from "./types";
 
-/** 배경색 이름. 실제 색은 화면의 css/components/profile_icon.css 에 있습니다. */
+/** 예전에 고를 수 있던 배경색 이름(저장된 분을 위해 유지). 실제 색은 화면의 css/components/profile_icon.css 에 있습니다. */
 export const AVATAR_COLORS = ["red", "brown", "green", "teal", "blue", "indigo", "plum", "gray"];
 /** 화면(js/common.js theme_default_hex, theme_color_presets)과 같은 기본 테마 색 */
 export const BASIC_THEME_COLORS = ["#B03A9D", "#036457", "#006CBA", "#D31945", "#006A79", "#005BA6", "#99C143", "#727171",
@@ -63,21 +63,22 @@ export async function choosable_theme_colors(db: D1Database, org_id: string): Pr
   return [...colors].map(([hex, name]) => ({ hex, name }));
 }
 
+/** 색은 직접 고를 수 있어 어떤 #RRGGBB든 받습니다. 예전 화면이 쓰던 색 이름도 그대로 받습니다. */
+function clean_color(value: unknown): string | null {
+  const text = clean_text(value, 20);
+  if (!text || AVATAR_COLORS.includes(text)) return text || null;
+  if (!/^#[0-9A-Fa-f]{6}$/.test(text)) throw new ApiError(400, "INVALID_AVATAR_COLOR", "색 코드가 올바르지 않습니다.");
+  return text.toUpperCase();
+}
+
 /** 식구님이 고른 값을 저장합니다. 빈 값은 이름 첫 글자 또는 기본 색으로 되돌립니다. */
 export async function save_avatar(db: D1Database, org_id: string, visitor_id: string, icon_value: unknown, color_value: unknown, icon_color_value?: unknown) {
   const icon = clean_text(icon_value, 80) || null;
-  const color = clean_text(color_value, 20) || null;
-  const now = await db.prepare("SELECT avatar_color, avatar_icon_color FROM visitors WHERE id = ? AND org_id = ?").bind(visitor_id, org_id)
-    .first<{ avatar_color: string | null; avatar_icon_color: string | null }>();
+  const color = clean_color(color_value);
   // 기호 색을 모르는 예전 화면에서 저장하면 전에 고른 기호 색을 그대로 둡니다.
-  const icon_color = icon_color_value === undefined ? (now?.avatar_icon_color ?? null) : clean_text(icon_color_value, 20) || null;
-  const unlisted = [[color, now?.avatar_color], [icon_color, now?.avatar_icon_color]]
-    .filter(([value, current]) => value && value !== current && !AVATAR_COLORS.includes(value) && !BASIC_THEME_COLORS.includes(value));
-  if (unlisted.length) {
-    // 관리자가 목록에서 뺀 색이라도 본인이 이미 쓰고 있으면 그대로 둘 수 있습니다.
-    const listed = await choosable_theme_colors(db, org_id);
-    if (unlisted.some(([value]) => !listed.some((item) => item.hex === value))) throw new ApiError(400, "INVALID_AVATAR_COLOR", "고를 수 없는 색입니다.");
-  }
+  const icon_color = icon_color_value === undefined
+    ? ((await db.prepare("SELECT avatar_icon_color FROM visitors WHERE id = ? AND org_id = ?").bind(visitor_id, org_id).first<{ avatar_icon_color: string | null }>())?.avatar_icon_color ?? null)
+    : clean_color(icon_color_value);
   // 고르는 사이에 관리자가 끄거나 지운 그림이 들어가지 않게 저장하는 문장에서 함께 확인합니다.
   const result = await db.prepare(
     `UPDATE visitors SET avatar_icon = ?1, avatar_color = ?2, avatar_icon_color = ?6, updated_at = ?3 WHERE id = ?4 AND org_id = ?5

@@ -217,6 +217,7 @@ https://developer.apple.com/documentation/webkit/configuring-your-web-applicatio
 | `calendar.css` | 출석 달력 | 모든 날짜 칸에 같은 크기의 도장 자리(`.calendar_stamp_slot`)가 있어 도장 유무와 상관없이 칸 크기가 같음. 크기는 `--calendar_stamp_size` 한 곳 |
 | `stamp_tile.css` | 출석 도장 고르기 | 선택하면 바탕은 그대로, 테마 색 테두리 3px + 체크 표시. 선택 안 한 타일도 투명 테두리로 크기 고정 |
 | `flag_icon.css` | 언어 국기 | 바탕색 없음(헤어라인만), 국기-글자 간격 1rem |
+| `tooltip.css` | 아이콘 이름 말풍선 | 마우스·키보드 초점에만, 낭독기에는 읽히지 않음 |
 | `theme_swatch.css` | 테마 색 견본 | 이름 한 줄 + 색 코드 보조 줄 |
 
 예) 달력 도장을 조금 키우려면 `css/components/calendar.css`의 `--calendar_stamp_size: 2rem;` 한 줄만 바꿉니다.
