@@ -73,6 +73,7 @@ export async function handle_member_tools(request: Request, env: Env, path: stri
     run("DELETE FROM attendance_logs WHERE visitor_id = ? AND event_id IN (SELECT event_id FROM attendance_logs WHERE visitor_id = ? AND event_id IS NOT NULL)", drop_id, keep_id),
     move("attendance_logs"),
     move("visitor_devices"),
+    move("visitor_passkeys"),
     run(
       `UPDATE consents SET visitor_id = ? WHERE visitor_id = ? AND withdrawn_at IS NULL
        AND consent_type NOT IN (SELECT consent_type FROM consents WHERE visitor_id = ? AND withdrawn_at IS NULL)`,

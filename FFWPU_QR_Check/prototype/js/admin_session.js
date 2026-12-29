@@ -300,12 +300,18 @@ function passkey_to_json(credential) {
 	return json;
 }
 
-/* 패스키 오류를 쉬운 말로 바꿉니다. */
-function passkey_error_message(error) {
-	if (error && error.name === "NotAllowedError") return "패스키 사용을 취소했거나 시간이 지났습니다. 다시 시도해 주세요.";
-	if (error && error.name === "InvalidStateError") return "이 기기에는 이미 패스키가 등록되어 있습니다.";
-	if (error && error.name === "SecurityError") return "이 주소에서는 패스키를 쓸 수 없습니다.";
-	return (error && error.message) || "패스키를 쓰지 못했습니다.";
+/* 서버에 준비를 요청하고(options_path) 기기의 패스키로 서명한 응답을 줍니다. api는 admin_api 또는 member_api. 로그인과 본인 확인이 함께 씁니다. */
+function passkey_get(api, options_path) {
+	return api(options_path, { method: "POST", body: {} }).then(function (data) {
+		return navigator.credentials.get({ publicKey: passkey_request_options(data.options) });
+	}).then(passkey_to_json);
+}
+
+/* 패스키 오류를 쉬운 말로 바꿉니다. 서버가 준 오류는 그대로 둡니다. */
+function passkey_error(error) {
+	if (error && error.status !== undefined) return error;
+	var keys = { NotAllowedError: "pk_cancelled", InvalidStateError: "pk_exists", SecurityError: "pk_bad_address" };
+	return { message: t(keys[error && error.name] || "pk_failed") };
 }
 
 // Google 로그인 스크립트 -----------------------------------------------

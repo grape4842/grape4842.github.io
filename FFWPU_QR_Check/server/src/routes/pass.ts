@@ -1,4 +1,5 @@
 import { handle_notice_setting, notify_admins, notify_member } from "../notices";
+import { delete_passkey, list_passkeys, passkey_count, passkey_login_options, passkey_register_options, save_passkey, verify_passkey } from "../passkeys";
 import { avatar_images, avatar_settings, save_avatar } from "../profile_icons";
 import {
   change_request_values,
@@ -84,12 +85,16 @@ async function verify_social_id(env: Env, provider: SocialProvider, body: Record
   return verify_kakao_code(env, clean_text(body.code, 1024), clean_text(body.redirect_uri, 300));
 }
 
-/** 식구님은 비밀번호가 없습니다. 연결한 Google·카카오가 있으면 그것으로만, 없으면 등록된 생년월일·전화번호로 확인합니다. */
-type ReauthWay = SocialProvider | "birth" | "phone";
-function reauth_ways(env: Env, visitor: VisitorRow): ReauthWay[] {
+/**
+ * 식구님은 비밀번호가 없습니다. 패스키와 연결한 Google·카카오로 확인하고, 소셜 로그인이 없으면 등록된 생년월일·전화번호도 받습니다.
+ * 패스키만 있는 분에게 생년월일·전화번호를 남겨 두는 까닭: 휴대폰에서 패스키를 지우면 확인할 방법이 없어 스스로 잠깁니다.
+ */
+type ReauthWay = SocialProvider | "passkey" | "birth" | "phone";
+async function reauth_ways(env: Env, visitor: VisitorRow): Promise<ReauthWay[]> {
+  const passkey = (await passkey_count(env.DB, "member", visitor.id)) ? ["passkey" as const] : [];
   const social = (["google", "kakao"] as const).filter((provider) => visitor[SOCIAL_COLUMNS[provider]] && social_client_id(env, provider));
-  if (social.length) return social;
-  return [...(visitor.birth_date ? ["birth" as const] : []), ...(get_last_four_digits(visitor.contact_phone).length === 4 ? ["phone" as const] : [])];
+  if (social.length) return [...passkey, ...social];
+  return [...passkey, ...(visitor.birth_date ? ["birth" as const] : []), ...(get_last_four_digits(visitor.contact_phone).length === 4 ? ["phone" as const] : [])];
 }
 
 /** 중요한 동작 앞의 본인 재확인. 확인할 정보가 하나도 없는 분은 지나갑니다(담당자가 등록만 해 둔 경우). */
@@ -98,7 +103,7 @@ async function assert_recent_member(env: Env, device_row_id: string, visitor: Vi
     .bind(device_row_id)
     .first<{ verified_at: string }>();
   if (device && is_recently_verified(device.verified_at)) return;
-  if (reauth_ways(env, visitor).length) throw new ApiError(403, "REAUTH_REQUIRED", "중요한 작업이라 본인 확인이 한 번 더 필요합니다.");
+  if ((await reauth_ways(env, visitor)).length) throw new ApiError(403, "REAUTH_REQUIRED", "중요한 작업이라 본인 확인이 한 번 더 필요합니다.");
 }
 
 /** 기기 비밀값으로 확인한 본인의 정보 */
@@ -409,6 +414,49 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
     return Response.json({ linked: Boolean(social_id) });
   }
 
+  // 패스키로 로그인: 미리 등록해 둔 지문·얼굴·화면 잠금으로 내 패스를 엽니다.
+  if (request.method === "POST" && (path === "/api/pass/passkey/options" || path === "/api/pass/passkey/verify")) {
+    const org = await require_org(env.DB);
+    const client_key = await get_client_key(request, env);
+    const rate_key = `pass_passkey:${client_key}`;
+    await assert_rate_limit(env.DB, rate_key, CLAIM_RATE_POLICY);
+    if (path === "/api/pass/passkey/options") return passkey_login_options(request, env, "member", null, client_key);
+    const body = await read_json_body(request);
+    const visitor_id = await verify_passkey(request, env, "member", null, body.response);
+    const visitor = await env.DB.prepare("SELECT * FROM visitors WHERE id = ? AND org_id = ? AND deleted_at IS NULL").bind(visitor_id ?? "", org.id).first<VisitorRow>();
+    if (!visitor) {
+      await record_rate_failure(env.DB, rate_key, CLAIM_RATE_POLICY);
+      return Response.json({ status: "not_linked" });
+    }
+    await clear_rate_limit(env.DB, rate_key);
+    const { device_secret } = await create_visitor_device_binding(env.DB, org, visitor.id, clean_device_input(body.device));
+    await write_audit(env.DB, org.id, null, "패스 기기", "pass.passkey_use", mask_name(visitor_name(visitor)), visitor.id, "패스키로 연결");
+    return Response.json({ status: "found", device_secret, visitor: serialize_visitor(visitor, false) });
+  }
+
+  // 내 패스키 보기·등록·삭제. 등록과 삭제는 본인 재확인 뒤에만 합니다.
+  const passkey_match = /^\/api\/pass\/me\/passkeys(?:\/([A-Za-z0-9_-]{1,512}))?$/.exec(path);
+  if (passkey_match) {
+    const { visitor, org, ctx } = await require_own_visitor(request, env);
+    const label = mask_name(visitor_name(visitor));
+    if (request.method === "GET" && !passkey_match[1]) return Response.json({ passkeys: await list_passkeys(env.DB, "member", visitor.id) });
+    await assert_recent_member(env, ctx.device_row_id, visitor);
+    if (request.method === "POST" && passkey_match[1] === "options") {
+      const name = visitor_name(visitor);
+      return passkey_register_options(request, env, "member", { id: visitor.id, name: `${name} (식구님)`, display_name: name });
+    }
+    if (request.method === "POST" && !passkey_match[1]) {
+      const passkey_label = await save_passkey(request, env, "member", org.id, visitor.id, await read_json_body(request));
+      await write_audit(env.DB, org.id, null, "식구 본인", "pass.passkey_add", label, visitor.id, passkey_label);
+      return Response.json({ ok: true }, { status: 201 });
+    }
+    if (request.method === "DELETE" && passkey_match[1]) {
+      await delete_passkey(env.DB, "member", visitor.id, passkey_match[1]);
+      await write_audit(env.DB, org.id, null, "식구 본인", "pass.passkey_remove", label, visitor.id);
+      return Response.json({ ok: true });
+    }
+  }
+
   if (request.method === "POST" && path === "/api/pass/claim") {
     const org = await require_org(env.DB);
     const client_key = await get_client_key(request, env);
@@ -514,9 +562,14 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
     return Response.json({ ok: true });
   }
 
+  if (request.method === "POST" && path === "/api/pass/me/reauth/passkey") {
+    const { visitor } = await require_own_visitor(request, env);
+    return passkey_login_options(request, env, "member", visitor.id, visitor.id);
+  }
+
   if (path === "/api/pass/me/reauth" && (request.method === "GET" || request.method === "POST")) {
     const { visitor, ctx } = await require_own_visitor(request, env);
-    const ways = reauth_ways(env, visitor);
+    const ways = await reauth_ways(env, visitor);
     if (request.method === "GET") {
       return Response.json({ ways, google_client_id: social_client_id(env, "google"), kakao_client_id: social_client_id(env, "kakao") });
     }
@@ -526,7 +579,8 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
     const way = ways.find((item) => item === body.way);
     if (!way) throw new ApiError(400, "INVALID_WAY", "이 계정에 등록된 확인 방법이 아닙니다.");
     let is_me = false;
-    if (way === "birth") is_me = clean_birth_date(body.birth_date) === visitor.birth_date;
+    if (way === "passkey") is_me = (await verify_passkey(request, env, "member", visitor.id, body.response)) === visitor.id;
+    else if (way === "birth") is_me = clean_birth_date(body.birth_date) === visitor.birth_date;
     else if (way === "phone") is_me = clean_text(body.digits, 4) === get_last_four_digits(visitor.contact_phone);
     else {
       const social_id = await verify_social_id(env, way, body).catch(async (error) => {

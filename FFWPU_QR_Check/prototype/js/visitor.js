@@ -203,7 +203,6 @@
 		render_profile(visitor);
 		render_change_state(visitor);
 		render_family(visitor);
-		render_bio_status(visitor);
 	}
 
 	on("calendar_prev","click", function () {
@@ -693,65 +692,6 @@
 		render();
 		status.textContent = t("claim_ok");
 		announce(t("claim_ok"));
-	});
-
-	/* ---------- 생체인증 등록/해제/찾기 ---------- */
-	function render_bio_status(visitor) {
-		var status = document.getElementById("bio_status");
-		if (!status) return;
-		is_biometric_available().then(function (available) {
-			/* 내 출석 QR 화면의 등록 권유는 지문을 쓸 수 있고 아직 등록하지 않았을 때만 보입니다. */
-			var offer = document.getElementById("bio_offer");
-			if (offer) offer.hidden = !available || !visitor || has_biometric_link(visitor.id);
-			sync_bio_buttons(visitor ? visitor.id : null, available);
-			if (!available) {
-				status.textContent = t("bio_unsupported");
-			} else if (visitor && has_biometric_link(visitor.id)) {
-				status.textContent = "✓ " + t("bio_setup_on");
-			} else {
-				status.textContent = t("bio_none") + " " + t("bio_find_hint");
-			}
-		});
-	}
-
-	on("bio_register","click", function () {
-		var visitor = current_visitor();
-		var status = document.getElementById("bio_status");
-		if (!visitor) return;
-		is_biometric_available().then(function (available) {
-			if (!available) { status.textContent = t("bio_unsupported"); return; }
-			register_biometric(visitor.id, visitor.name).then(function (ok) {
-				status.textContent = ok ? t("bio_setup_done") : t("bio_setup_failed");
-				if (ok) {
-					announce(t("bio_setup_done"));
-					render_bio_status(visitor);
-				}
-			});
-		});
-	});
-
-	on("bio_unregister","click", function () {
-		var visitor = current_visitor();
-		unregister_biometric(visitor ? visitor.id : null);
-		document.getElementById("bio_status").textContent = t("bio_unregistered");
-		is_biometric_available().then(function (available) {
-			sync_bio_buttons(visitor ? visitor.id : null, available);
-			var register = document.getElementById("bio_register");
-			if (register && !register.hidden) register.focus(); /* 누른 버튼이 사라지므로 초점을 옮깁니다. */
-		});
-	});
-
-	/* 이 휴대폰에 저장된 시연 명단에서만 찾습니다. 실제 정보는 서버 로그인(find.html)으로 엽니다. */
-	if (member_uses_server() && document.getElementById("bio_find")) document.getElementById("bio_find").hidden = true;
-	on("bio_find","click", function () {
-		var status = document.getElementById("find_status");
-		/* 아직 등록 전이면 어디서 등록하는지 알려 줍니다. */
-		if (!has_biometric_link()) { status.textContent = t("bio_find_none"); return; }
-		authenticate_biometric().then(function (visitor_id) {
-			var visitor = get_state().visitors.find(function (v) { return v.id === visitor_id && !v.deleted_at; });
-			if (visitor) show_found_pass(visitor);
-			else status.textContent = t("bio_failed");
-		});
 	});
 
 	/* ---------- 환영 음성 다시 듣기 ---------- */

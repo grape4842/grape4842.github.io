@@ -44,26 +44,18 @@
 		<main id="main" class="content_width app_main" tabindex="-1">
 			<p class="settings_back_row"><a class="settings_back" href="account.html" data-i18n="account_title">내 정보·보안</a></p>
 			<h1 data-i18n="bio_title">생체인증</h1>
-			<!-- 내 정보·보안(account.html) 목록에서 들어옵니다. 식구님 동작은 js/visitor.js, 관리자 패스키는 js/passkeys.js -->
-			<p class="lead" data-i18n="bio_setup_hint" data-app-only="member">휴대폰을 바꾸거나 패스가 사라졌을 때, 이 휴대폰에서는 지문만으로 다시 열 수 있어요. 지문 정보는 휴대폰 밖으로 나가지 않아요.</p>
+			<!-- 내 정보·보안(account.html) 목록에서 들어옵니다. 식구님과 관리자가 같은 js/passkeys.js를 씁니다. -->
 			<p class="status_line" role="status" data-status></p>
-			<div class="account_card" data-app-only="member">
-				<p role="status" id="bio_status"></p>
-				<div class="pass_actions">
-					<button type="button" class="btn" id="bio_register" data-i18n="bio_setup">다음부터 지문으로 찾기</button>
-					<button type="button" class="btn" id="bio_unregister" data-i18n="bio_unregister">생체인증 해제</button>
-				</div>
-			</div>
-			<section class="admin_card" aria-labelledby="passkey_title" data-app-only="admin">
-				<h2 id="passkey_title" tabindex="-1">패스키 (Face ID·지문)</h2>
-				<p class="admin_hint">이 기기의 화면 잠금(Face ID·지문·PIN)으로 로그인합니다. 비밀번호를 외울 필요가 없고, 가짜 사이트에 속아 넘겨줄 수도 없습니다.</p>
+			<section class="admin_card" aria-labelledby="passkey_title">
+				<h2 id="passkey_title" tabindex="-1" data-i18n="pk_default">패스키</h2>
+				<p class="admin_hint" data-i18n="pk_intro">지문이나 얼굴, 화면 잠금 번호로 로그인합니다. 등록해 두시면 내 QR이 사라져도 다시 열 수 있습니다. 지문과 얼굴 정보는 기기 밖으로 나가지 않습니다.</p>
 				<ul class="admin_list" id="passkey_list"></ul>
 				<form id="passkey_form" novalidate>
 					<div class="field">
-						<label for="passkey_label">기기 이름 (선택)</label>
-						<input type="text" id="passkey_label" maxlength="40" autocomplete="off" placeholder="예: 내 아이폰">
+						<label for="passkey_label" data-i18n="pk_label">기기 이름 (선택)</label>
+						<input type="text" id="passkey_label" maxlength="40" autocomplete="off" placeholder="예: 내 휴대폰" data-i18n-placeholder="pk_label_hint">
 					</div>
-					<div class="button_row flat_button_row"><button type="submit" class="primary_button" id="passkey_add_button">이 기기에 패스키 등록</button></div>
+					<div class="button_row flat_button_row"><button type="submit" class="primary_button" id="passkey_add_button" data-i18n="pk_add">이 기기에 패스키 등록</button></div>
 				</form>
 			</section>
 		</main>

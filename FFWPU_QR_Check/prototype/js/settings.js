@@ -32,7 +32,6 @@
 		}
 		if (key === "theme") return t("settings_mode_" + prefs.theme);
 		if (key === "contrast") return t(prefs.contrast || device_wants_contrast() ? "settings_on" : "settings_off");
-		if (key === "bio") return typeof has_biometric_link === "function" && has_biometric_link() ? t("settings_on") : t("settings_off");
 		if (key === "access") {
 			var on = [prefs.auto_open_pass, prefs.boost_brightness, prefs.vibration].filter(Boolean).length;
 			return on + " / 3";
@@ -212,24 +211,6 @@
 		contrast_node.checked = true;
 		contrast_node.disabled = true;
 		document.getElementById("contrast_device").hidden = false;
-	}
-
-	/* 생체인증 자리: 상태 표시와 해제. 등록은 내 출석 QR 화면에서 합니다. */
-	var bio_status = document.getElementById("bio_status");
-	var bio_unregister = document.getElementById("bio_unregister");
-	if (bio_status && bio_unregister) {
-		var render_bio = function () {
-			is_biometric_available().then(function (available) {
-				if (!available) bio_status.textContent = t("bio_unsupported");
-				else if (has_biometric_link()) bio_status.textContent = "✓ " + t("bio_setup_on");
-				else bio_status.textContent = t("bio_none");
-			});
-		};
-		bio_unregister.addEventListener("click", function () {
-			unregister_biometric(null);
-			bio_status.textContent = t("bio_unregistered");
-		});
-		render_bio();
 	}
 
 	/* 글자 크기: 기기에 맞춤 스위치와 슬라이더, 초기화 버튼.

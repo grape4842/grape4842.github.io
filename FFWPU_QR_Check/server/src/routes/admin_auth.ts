@@ -5,14 +5,6 @@
 //   (비밀번호를 말이나 문자로 전달하지 않기 위함)
 
 import {
-  generateAuthenticationOptions,
-  generateRegistrationOptions,
-  verifyAuthenticationResponse,
-  verifyRegistrationResponse,
-  type AuthenticationResponseJSON,
-  type RegistrationResponseJSON,
-} from "@simplewebauthn/server";
-import {
   ADMIN_SESSION_MINUTES_DEFAULT,
   create_admin_session,
   create_visitor_device_binding,
@@ -31,10 +23,10 @@ import {
 } from "../db";
 import { verify_google_id_token } from "../google";
 import { kakao_client_id, verify_kakao_code } from "../kakao";
+import { delete_passkey, list_passkeys, passkey_count, passkey_login_options, passkey_register_options, save_passkey, verify_passkey } from "../passkeys";
 import { handle_admin_avatar } from "../profile_icons";
 import {
   assert_rate_limit,
-  count_rate_request,
   clean_text,
   clear_rate_limit,
   create_short_code,
@@ -60,13 +52,10 @@ import {
 } from "../types";
 
 const AUTH_RATE_POLICY = { max_attempts: 10, window_ms: 600_000, lock_ms: 600_000 };
-const PASSKEY_OPTIONS_RATE_POLICY = { max_attempts: 30, window_ms: 600_000, lock_ms: 600_000 };
-const CHALLENGE_MINUTES = 5;
 const INVITE_HOURS = 72;
 const PASSWORD_MIN = 10;
 const PASSWORD_MAX = 128;
 const ROLES: ReadonlyArray<AdminRole> = ["owner", "manager", "scanner"];
-const RP_NAME = "QR 출석 관리자";
 
 // ---------------------------------------------------------------------
 // 공통 도우미
@@ -114,27 +103,6 @@ function assert_method(methods: LoginMethod[], method: LoginMethod): void {
   }
 }
 
-/** 패스키의 RP ID와 출처는 요청을 보낸 화면 주소(Origin)에서 정합니다. 허용 출처 검사는 index.ts에서 끝났습니다. */
-function webauthn_origin(request: Request): { origin: string; rp_id: string } {
-  const origin = request.headers.get("Origin");
-  if (!origin) throw new ApiError(400, "ORIGIN_REQUIRED", "브라우저에서 다시 시도해 주세요.");
-  return { origin, rp_id: new URL(origin).hostname };
-}
-
-function bytes_to_base64url(bytes: Uint8Array): string {
-  let binary = "";
-  bytes.forEach((b) => (binary += String.fromCharCode(b)));
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-
-function base64url_to_bytes(text: string): Uint8Array<ArrayBuffer> {
-  const normalized = text.replace(/-/g, "+").replace(/_/g, "/");
-  const binary = atob(normalized + "=".repeat((4 - (normalized.length % 4)) % 4));
-  const out = new Uint8Array(new ArrayBuffer(binary.length));
-  for (let i = 0; i < binary.length; i += 1) out[i] = binary.charCodeAt(i);
-  return out;
-}
-
 function clean_password(value: unknown): string {
   const password = typeof value === "string" ? value : "";
   if (password.length < PASSWORD_MIN || password.length > PASSWORD_MAX) {
@@ -162,16 +130,11 @@ async function find_user(db: D1Database, admin_id: string): Promise<AdminUserRow
   return user;
 }
 
-async function passkey_count(db: D1Database, admin_id: string): Promise<number> {
-  const row = await db.prepare("SELECT COUNT(*) AS cnt FROM admin_passkeys WHERE admin_id = ?").bind(admin_id).first<{ cnt: number }>();
-  return row?.cnt ?? 0;
-}
-
 /** 이 계정이 지금 켜진 로그인 방식 중 하나로 들어올 수 있는지 */
 async function usable_methods(db: D1Database, user: AdminUserRow, methods: LoginMethod[], env: Env): Promise<LoginMethod[]> {
   const out: LoginMethod[] = [];
   if (methods.includes("password") && user.password_hash) out.push("password");
-  if (methods.includes("passkey") && (await passkey_count(db, user.id)) > 0) out.push("passkey");
+  if (methods.includes("passkey") && (await passkey_count(db, "admin", user.id)) > 0) out.push("passkey");
   if (google_ready(env, methods) && user.google_sub) out.push("google");
   if (kakao_ready(env, methods) && user.kakao_id) out.push("kakao");
   return out;
@@ -206,15 +169,7 @@ async function handle_reauth(request: Request, env: Env, path: string): Promise<
 
   if (path === "/api/auth/reauth/passkey") {
     if (!ways.includes("passkey")) assert_method([], "passkey");
-    await count_rate_request(env.DB, `passkey_options:${user.id}`, PASSKEY_OPTIONS_RATE_POLICY);
-    const own = await env.DB.prepare("SELECT id FROM admin_passkeys WHERE admin_id = ?").bind(user.id).all<{ id: string }>();
-    const options = await generateAuthenticationOptions({
-      rpID: webauthn_origin(request).rp_id,
-      userVerification: "required",
-      allowCredentials: own.results.map((p) => ({ id: p.id })),
-    });
-    await save_challenge(env.DB, options.challenge, "login", user.id);
-    return Response.json({ options });
+    return passkey_login_options(request, env, "admin", user.id, user.id);
   }
 
   const rate_key = `reauth:${user.id}`;
@@ -227,7 +182,7 @@ async function handle_reauth(request: Request, env: Env, path: string): Promise<
     if (way === "password") is_me = await verify_password(String(body.password ?? ""), user.password_salt, user.password_hash);
     if (way === "google") is_me = (await verify_google_id_token(String(body.credential ?? ""), google_audiences(env))).sub === user.google_sub;
     if (way === "kakao") is_me = (await verify_kakao_code(env, clean_text(body.code, 1024), clean_text(body.redirect_uri, 300))) === user.kakao_id;
-    if (way === "passkey") is_me = await verify_own_passkey(request, env, user.id, body.response as AuthenticationResponseJSON | undefined);
+    if (way === "passkey") is_me = (await verify_passkey(request, env, "admin", user.id, body.response)) === user.id;
   } catch (error) {
     await record_rate_failure(env.DB, rate_key, AUTH_RATE_POLICY);
     throw error;
@@ -241,33 +196,6 @@ async function handle_reauth(request: Request, env: Env, path: string): Promise<
     .bind(new Date().toISOString(), await sha256_hex(read_bearer_token(request) ?? ""))
     .run();
   return Response.json({ ok: true });
-}
-
-async function verify_own_passkey(request: Request, env: Env, admin_id: string, response: AuthenticationResponseJSON | undefined): Promise<boolean> {
-  if (!response || typeof response.id !== "string") return false;
-  const passkey = await env.DB.prepare("SELECT * FROM admin_passkeys WHERE id = ? AND admin_id = ?")
-    .bind(clean_text(response.id, 512), admin_id)
-    .first<{ id: string; public_key: string; counter: number; transports_json: string }>();
-  if (!passkey) return false;
-  const { origin, rp_id } = webauthn_origin(request);
-  const result = await verifyAuthenticationResponse({
-    response,
-    expectedChallenge: (challenge) => take_challenge(env.DB, challenge, "login", admin_id),
-    expectedOrigin: origin,
-    expectedRPID: rp_id,
-    requireUserVerification: true,
-    credential: {
-      id: passkey.id,
-      publicKey: base64url_to_bytes(passkey.public_key),
-      counter: passkey.counter,
-      transports: JSON.parse(passkey.transports_json || "[]") as string[],
-    },
-  }).catch(() => null);
-  if (!result?.verified) return false;
-  await env.DB.prepare("UPDATE admin_passkeys SET counter = ?, last_used_at = ? WHERE id = ?")
-    .bind(result.authenticationInfo.newCounter, new Date().toISOString(), passkey.id)
-    .run();
-  return true;
 }
 
 async function session_response(db: D1Database, user: AdminUserRow, extra: Record<string, unknown> = {}): Promise<Response> {
@@ -310,25 +238,6 @@ async function issue_invite(db: D1Database, user: AdminUserRow, created_by: stri
       .bind(await sha256_hex(code), user.id, user.org_id, created_by, expires_at),
   ]);
   return { code, expires_at };
-}
-
-async function take_challenge(db: D1Database, challenge: string, purpose: "register" | "login", admin_id: string | null): Promise<boolean> {
-  const row = await db
-    .prepare("SELECT challenge, admin_id, expires_at FROM webauthn_challenges WHERE challenge = ? AND purpose = ?")
-    .bind(challenge, purpose)
-    .first<{ challenge: string; admin_id: string | null; expires_at: string }>();
-  if (!row) return false;
-  await db.prepare("DELETE FROM webauthn_challenges WHERE challenge = ?").bind(challenge).run();
-  if (new Date(row.expires_at).getTime() <= Date.now()) return false;
-  return admin_id === null || row.admin_id === admin_id;
-}
-
-async function save_challenge(db: D1Database, challenge: string, purpose: "register" | "login", admin_id: string | null): Promise<void> {
-  const expires_at = new Date(Date.now() + CHALLENGE_MINUTES * 60_000).toISOString();
-  await db
-    .prepare("INSERT INTO webauthn_challenges (challenge, purpose, admin_id, expires_at) VALUES (?, ?, ?, ?)")
-    .bind(challenge, purpose, admin_id, expires_at)
-    .run();
 }
 
 function serialize_account(row: AdminUserRow & { passkeys: number }) {
@@ -403,14 +312,8 @@ export async function handle_login_routes(request: Request, env: Env, path: stri
     const org = await require_org(env.DB);
     assert_method(parse_login_methods(org), "passkey");
     const client_key = await get_client_key(request, env);
-    // 준비 요청도 횟수를 셉니다(봇이 챌린지를 대량으로 만들어 DB를 채우지 못하게).
-    await count_rate_request(env.DB, `passkey_options:${client_key}`, PASSKEY_OPTIONS_RATE_POLICY);
     await assert_rate_limit(env.DB, `passkey:${client_key}`, AUTH_RATE_POLICY);
-    const { rp_id } = webauthn_origin(request);
-    // allowCredentials를 비워 두면 기기에 저장된 패스키 목록에서 고릅니다(이메일 입력 없이 로그인).
-    const options = await generateAuthenticationOptions({ rpID: rp_id, userVerification: "required" });
-    await save_challenge(env.DB, options.challenge, "login", null);
-    return Response.json({ options });
+    return passkey_login_options(request, env, "admin", null, client_key);
   }
 
   if (request.method === "POST" && path === "/api/auth/passkey/verify") {
@@ -420,45 +323,13 @@ export async function handle_login_routes(request: Request, env: Env, path: stri
     const rate_key = `passkey:${client_key}`;
     await assert_rate_limit(env.DB, rate_key, AUTH_RATE_POLICY);
     const body = await read_json_body(request);
-    const response = body.response as AuthenticationResponseJSON | undefined;
-    if (!response || typeof response.id !== "string") throw new ApiError(400, "INVALID_PASSKEY", "패스키 응답이 올바르지 않습니다.");
-
-    const passkey = await env.DB.prepare("SELECT * FROM admin_passkeys WHERE id = ?")
-      .bind(clean_text(response.id, 512))
-      .first<{ id: string; admin_id: string; public_key: string; counter: number; transports_json: string }>();
-    const fail = async (): Promise<never> => {
+    const admin_id = await verify_passkey(request, env, "admin", null, body.response);
+    const user = admin_id ? await find_user(env.DB, admin_id) : null;
+    if (!user || user.disabled_at) {
       await record_rate_failure(env.DB, rate_key, AUTH_RATE_POLICY);
       throw new ApiError(401, "PASSKEY_NOT_ACCEPTED", "등록된 패스키가 아니거나 확인하지 못했습니다.");
-    };
-    if (!passkey) return fail();
-    const user = await find_user(env.DB, passkey.admin_id);
-    if (user.disabled_at) return fail();
-
-    const { origin, rp_id } = webauthn_origin(request);
-    let verification;
-    try {
-      verification = await verifyAuthenticationResponse({
-        response,
-        expectedChallenge: (challenge) => take_challenge(env.DB, challenge, "login", null),
-        expectedOrigin: origin,
-        expectedRPID: rp_id,
-        requireUserVerification: true,
-        credential: {
-          id: passkey.id,
-          publicKey: base64url_to_bytes(passkey.public_key),
-          counter: passkey.counter,
-          transports: JSON.parse(passkey.transports_json || "[]") as string[],
-        },
-      });
-    } catch {
-      return fail();
     }
-    if (!verification.verified) return fail();
-
     await clear_rate_limit(env.DB, rate_key);
-    await env.DB.prepare("UPDATE admin_passkeys SET counter = ?, last_used_at = ? WHERE id = ?")
-      .bind(verification.authenticationInfo.newCounter, new Date().toISOString(), passkey.id)
-      .run();
     return session_response(env.DB, user);
   }
 
@@ -569,11 +440,6 @@ async function handle_me(request: Request, env: Env, path: string): Promise<Resp
   if (request.method !== "GET" && changes_login) await assert_recent_admin(request, env);
 
   if (request.method === "GET" && path === "/api/admin/me/security") {
-    const passkeys = await env.DB.prepare(
-      "SELECT id, label, created_at, last_used_at FROM admin_passkeys WHERE admin_id = ? ORDER BY created_at ASC",
-    )
-      .bind(user.id)
-      .all<{ id: string; label: string; created_at: string; last_used_at: string | null }>();
     return Response.json({
       admin: { id: user.id, email: shown_email(user.email), display_name: user.display_name, role: user.role },
       ...shown_methods(env, methods),
@@ -582,7 +448,7 @@ async function handle_me(request: Request, env: Env, path: string): Promise<Resp
       google_linked: Boolean(user.google_sub),
       kakao_linked: Boolean(user.kakao_id),
       session_minutes: effective_session_minutes(user.session_minutes),
-      passkeys: passkeys.results.map((p) => ({ ...p, id_hint: p.id.slice(-6) })),
+      passkeys: await list_passkeys(env.DB, "admin", user.id),
     });
   }
 
@@ -655,69 +521,19 @@ async function handle_me(request: Request, env: Env, path: string): Promise<Resp
 
   if (request.method === "POST" && path === "/api/admin/me/passkeys/options") {
     assert_method(methods, "passkey");
-    const { rp_id } = webauthn_origin(request);
-    const existing = await env.DB.prepare("SELECT id, transports_json FROM admin_passkeys WHERE admin_id = ?")
-      .bind(user.id)
-      .all<{ id: string; transports_json: string }>();
-    const options = await generateRegistrationOptions({
-      rpName: RP_NAME,
-      rpID: rp_id,
-      userName: shown_email(user.email) || user.display_name,
-      userDisplayName: user.display_name,
-      userID: new TextEncoder().encode(user.id),
-      attestationType: "none",
-      excludeCredentials: existing.results.map((p) => ({ id: p.id })),
-      authenticatorSelection: { residentKey: "required", userVerification: "required" },
-    });
-    await save_challenge(env.DB, options.challenge, "register", user.id);
-    return Response.json({ options });
+    return passkey_register_options(request, env, "admin", { id: user.id, name: shown_email(user.email) || user.display_name, display_name: user.display_name });
   }
 
   if (request.method === "POST" && path === "/api/admin/me/passkeys") {
     assert_method(methods, "passkey");
-    const body = await read_json_body(request);
-    const response = body.response as RegistrationResponseJSON | undefined;
-    if (!response || typeof response.id !== "string") throw new ApiError(400, "INVALID_PASSKEY", "패스키 응답이 올바르지 않습니다.");
-    const { origin, rp_id } = webauthn_origin(request);
-    let verification;
-    try {
-      verification = await verifyRegistrationResponse({
-        response,
-        expectedChallenge: (challenge) => take_challenge(env.DB, challenge, "register", user.id),
-        expectedOrigin: origin,
-        expectedRPID: rp_id,
-        requireUserVerification: true,
-      });
-    } catch {
-      throw new ApiError(400, "PASSKEY_NOT_SAVED", "패스키를 확인하지 못했습니다. 다시 시도해 주세요.");
-    }
-    if (!verification.verified) throw new ApiError(400, "PASSKEY_NOT_SAVED", "패스키를 확인하지 못했습니다. 다시 시도해 주세요.");
-    const credential = verification.registrationInfo.credential;
-    const label = clean_text(body.label, 40) || "패스키";
-    await env.DB.prepare(
-      "INSERT INTO admin_passkeys (id, admin_id, org_id, public_key, counter, transports_json, label, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-    )
-      .bind(
-        credential.id,
-        user.id,
-        org.id,
-        bytes_to_base64url(credential.publicKey),
-        credential.counter,
-        JSON.stringify(credential.transports ?? []),
-        label,
-        new Date().toISOString(),
-      )
-      .run();
+    const label = await save_passkey(request, env, "admin", org.id, user.id, await read_json_body(request));
     await write_audit(env.DB, org.id, user.id, user.display_name, "admin.passkey_add", user.display_name, user.id, label);
     return Response.json({ ok: true }, { status: 201 });
   }
 
   const passkey_match = /^\/api\/admin\/me\/passkeys\/([A-Za-z0-9_-]{8,512})$/.exec(path);
   if (request.method === "DELETE" && passkey_match) {
-    const result = await env.DB.prepare("DELETE FROM admin_passkeys WHERE id = ? AND admin_id = ?")
-      .bind(passkey_match[1], user.id)
-      .run();
-    if (!result.meta.changes) throw new ApiError(404, "PASSKEY_NOT_FOUND", "패스키를 찾을 수 없습니다.");
+    await delete_passkey(env.DB, "admin", user.id, passkey_match[1]!);
     await write_audit(env.DB, org.id, user.id, user.display_name, "admin.passkey_remove", user.display_name, user.id);
     return Response.json({ ok: true });
   }
@@ -838,7 +654,7 @@ async function handle_owner(request: Request, env: Env, path: string): Promise<R
     // 이미 로그인할 방법(식구 앱의 소셜 로그인 등)이 있으면 일회용 코드가 필요 없습니다.
     const invite = ways.length ? null : await issue_invite(env.DB, user, admin.admin_id);
     await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, "admin.create", name, id, role);
-    return Response.json({ account: serialize_account({ ...user, passkeys: await passkey_count(env.DB, id) }), ways, invite }, { status: 201 });
+    return Response.json({ account: serialize_account({ ...user, passkeys: await passkey_count(env.DB, "admin", id) }), ways, invite }, { status: 201 });
   }
 
   const match = /^\/api\/admin\/accounts\/([0-9a-f-]{36})(?:\/(reset-login))?$/.exec(path);

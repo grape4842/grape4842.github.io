@@ -1,5 +1,5 @@
 // 중요한 동작 앞의 본인 확인 창. 서버가 REAUTH_REQUIRED 로 거절하면 admin_api·member_api 가 부르고, 확인되면 하던 요청을 이어서 보냅니다.
-// 관리자는 등록해 둔 로그인 방법으로, 식구님은 연결한 Google·카카오(없으면 등록한 생년월일이나 번호)로 확인합니다.
+// 관리자는 등록해 둔 로그인 방법으로, 식구님은 패스키나 연결한 Google·카카오(소셜 로그인이 없으면 등록한 생년월일이나 번호)로 확인합니다.
 // 어떤 동작에 필요한지는 서버가 정합니다: server/src/routes/admin_auth.ts assert_recent_admin, pass.ts assert_recent_member
 var reauth_i18n = {
 	"ko": {"ra_title": "본인 확인", "ra_body": "중요한 작업이라 본인인지 한 번 더 확인합니다. 확인하면 5분 동안 다시 묻지 않습니다.", "ra_password": "비밀번호", "ra_passkey": "패스키로 확인", "ra_birth": "등록한 생년월일", "ra_phone": "등록한 휴대폰 번호 끝 4자리", "ra_ok": "확인", "ra_cancel": "취소", "ra_cancelled": "본인 확인을 취소했습니다.", "ra_or": "또는", "ra_done": "본인 확인을 마쳤습니다. 하던 일을 한 번 더 눌러 주세요.", "ra_failed": "본인 확인을 마치지 못했습니다. 다시 시도해 주세요.", "ra_sending": "확인하는 중입니다.", "ra_kakao": "카카오 로그인", "ra_google_blocked": "Google 버튼을 불러오지 못했습니다. 광고 차단을 끄고 다시 시도해 주세요."},
@@ -100,11 +100,9 @@ function reauth_dialog(kind, info) {
 				var passkey = make("button", "secondary_button reauth_wide", "ra_passkey");
 				passkey.type = "button";
 				passkey.addEventListener("click", function () {
-					admin_api("/api/auth/reauth/passkey", { method: "POST", body: {} }).then(function (data) {
-						return navigator.credentials.get({ publicKey: passkey_request_options(data.options) });
-					}).then(function (credential) {
-						return send({ way: "passkey", response: passkey_to_json(credential) });
-					}, function (error) { fail(error && error.status !== undefined ? error : { message: passkey_error_message(error) }); });
+					passkey_get(kind === "admin" ? admin_api : member_api, kind === "admin" ? "/api/auth/reauth/passkey" : "/api/pass/me/reauth/passkey").then(function (response) {
+						return send({ way: "passkey", response: response });
+					}, function (error) { fail(passkey_error(error)); });
 				});
 				dialog.appendChild(passkey);
 			} else if (way === "google") {
