@@ -123,11 +123,11 @@ input[type="checkbox"]:disabled {
 
 /* 검색·필터: 이름 검색이 주인공이라 넓게, 나머지는 한 줄에 모읍니다. */
 .filter_grid {
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(13rem * max(1, var(--qr_font_scale)))), 1fr));
 	gap: var(--space_1) var(--space_4);
 }
 @media (min-width: 700px) {
-	#roster_section .filter_grid .field:first-child {
+	html:not([data-font-large="true"]) #roster_section .filter_grid .field:first-child {
 		grid-column: span 2;
 	}
 }
@@ -442,6 +442,14 @@ html body :is(main, dialog) .field :is(input[type="search"], input[type="text"],
 	font-weight: 500;
 	font-size: var(--text_body);
 	line-height: 1.176; /* 17/20 */
+}
+/* 날짜·시각은 줄을 바꿀 수 없는 칸이라, 글자와 달력 그림이 칸에 모두 들어가는 크기까지만 커집니다.
+   필요한 너비는 글자의 약 8.2배 + 안쪽 여백 48입니다. */
+html body :is(main, dialog) .field:has(> :is(input[type="date"], input[type="time"])) {
+	container-type: inline-size;
+}
+html body :is(main, dialog) .field > :is(input[type="date"], input[type="time"]) {
+	font-size: min(var(--text_body), max(1rem, (100cqi - 3rem) / 8.2));
 }
 /* 글을 쓰는 칸은 커서로 초점을 알립니다(UI Kit Text Field Focused). 고르는 칸은 초점 테두리를 둡니다. */
 html body :is(main, dialog) .field :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="date"]):not([type="time"]), textarea):focus-visible, html body main #search_input:focus-visible {
