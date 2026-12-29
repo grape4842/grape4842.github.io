@@ -21,7 +21,7 @@ import {
   clean_birth_date,
   clean_phone,
 } from "../security";
-import { admin_avatar, basic_icon_statements } from "../profile_icons";
+import { admin_look, basic_icon_statements } from "../profile_icons";
 import { ApiError, type Env } from "../types";
 
 const SESSION_HOURS = 12;
@@ -204,7 +204,7 @@ export async function handle_public_auth(request: Request, env: Env, path: strin
   if (request.method === "GET" && path === "/api/auth/me") {
     const admin = await authenticate_admin(request, env);
     if (!admin) throw new ApiError(401, "UNAUTHORIZED", "로그인이 필요합니다.");
-    return Response.json({ admin, avatar: await admin_avatar(env.DB, admin.admin_id, admin.org_id) });
+    return Response.json({ admin, ...(await admin_look(env.DB, admin.admin_id, admin.org_id)) });
   }
 
   return null;

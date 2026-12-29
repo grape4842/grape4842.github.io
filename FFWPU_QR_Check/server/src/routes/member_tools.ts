@@ -87,10 +87,10 @@ export async function handle_member_tools(request: Request, env: Env, path: stri
     run("UPDATE visitors SET google_sub = NULL, kakao_id = NULL, attendance_count = 0, deleted_at = ?, updated_at = ? WHERE id = ?", now, now, drop_id),
     run(
       `UPDATE visitors SET profile_data_json = ?, birth_date = COALESCE(birth_date, ?), contact_phone = COALESCE(contact_phone, ?), contact_phone_alt = COALESCE(contact_phone_alt, ?),
-         contact_note = COALESCE(contact_note, ?), family_relation = CASE WHEN family_id IS NULL THEN ? ELSE family_relation END, family_id = COALESCE(family_id, ?), stamp_id = COALESCE(stamp_id, ?),
+         contact_note = COALESCE(contact_note, ?), family_relation = CASE WHEN family_id IS NULL THEN ? ELSE family_relation END, family_id = COALESCE(family_id, ?), stamp_id = COALESCE(stamp_id, ?), theme_hex = COALESCE(theme_hex, ?),
          google_sub = COALESCE(google_sub, ?), kakao_id = COALESCE(kakao_id, ?),
          last_checked_in_at = NULLIF(MAX(COALESCE(last_checked_in_at, ''), ?), ''), updated_at = ? WHERE id = ?`,
-      JSON.stringify(profile), drop.birth_date, drop.contact_phone, drop.contact_phone_alt, drop.contact_note, drop.family_relation, drop.family_id, drop.stamp_id,
+      JSON.stringify(profile), drop.birth_date, drop.contact_phone, drop.contact_phone_alt, drop.contact_note, drop.family_relation, drop.family_id, drop.stamp_id, drop.theme_hex,
       drop.google_sub, drop.kakao_id, drop.last_checked_in_at ?? "", now, keep_id,
     ),
     // 남길 분이 고른 그림이 없으면 다른 쪽의 프로필 그림(직접 올린 사진 포함)을 이어받습니다.

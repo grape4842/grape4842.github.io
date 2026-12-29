@@ -231,7 +231,8 @@ var i18n = {
 		"theme_name_purewhite": "순백색",
 		"theme_name_pureblack": "순흑색",
 		"theme_color_title": "테마 색",
-		"theme_color_lead": "이 기기에서만 앱의 강조 색을 바꿉니다. 처음에는 천심원 퍼플이고, 교회가 다른 색을 정하면 그 색을 씁니다.",
+		"theme_color_lead": "앱의 강조 색을 바꿉니다. 고른 색은 내 계정에 저장되어 로그인한 기기마다 똑같이 보입니다. 고르지 않으면 교회가 정한 색을 씁니다.",
+		"theme_color_login": "로그인하면 테마 색을 고를 수 있습니다. 로그인하기 전에는 교회가 정한 색으로 보입니다.",
 		"theme_color_church": "교회 지정 색",
 		"color_red": "빨강",
 		"color_orange": "주황",
@@ -572,7 +573,8 @@ var i18n = {
 		"theme_name_purewhite": "Pure White",
 		"theme_name_pureblack": "Pure Black",
 		"theme_color_title": "Theme color",
-		"theme_color_lead": "Changes the accent color on this device only. It starts as Cheonshimwon Purple; if the church sets another color, that color is used.",
+		"theme_color_lead": "Changes the app’s accent color. Your choice is saved to your account and appears on every device where you log in. If you don’t choose one, the church’s color is used.",
+		"theme_color_login": "Log in to choose a theme color. Until then, the church’s color is used.",
 		"theme_color_church": "Church color",
 		"color_red": "Red",
 		"color_orange": "Orange",
@@ -913,7 +915,8 @@ var i18n = {
 		"theme_name_purewhite": "純白",
 		"theme_name_pureblack": "純黒",
 		"theme_color_title": "テーマカラー",
-		"theme_color_lead": "この端末だけでアプリの強調色を変更します。選ばない場合は教会の色を使います。",
+		"theme_color_lead": "アプリの強調色を変更します。選んだ色はアカウントに保存され、ログインしたどの端末でも同じ色になります。選ばない場合は教会の色を使います。",
+		"theme_color_login": "ログインするとテーマカラーを選べます。ログインするまでは教会の色で表示します。",
 		"theme_color_church": "教会の指定色",
 		"color_red": "赤",
 		"color_orange": "オレンジ",
@@ -1254,7 +1257,8 @@ var i18n = {
 		"theme_name_purewhite": "純白色",
 		"theme_name_pureblack": "純黑色",
 		"theme_color_title": "主題色",
-		"theme_color_lead": "只在這台裝置變更 App 的強調色。未選擇時使用教會的顏色。",
+		"theme_color_lead": "變更 App 的強調色。選擇的顏色會儲存在您的帳號，在每台登入的裝置上都相同。未選擇時使用教會的顏色。",
+		"theme_color_login": "登入後即可選擇主題色。登入前會以教會的顏色顯示。",
 		"theme_color_church": "教會指定色",
 		"color_red": "紅色",
 		"color_orange": "橙色",
@@ -1595,7 +1599,8 @@ var i18n = {
 		"theme_name_purewhite": "纯白色",
 		"theme_name_pureblack": "纯黑色",
 		"theme_color_title": "主题色",
-		"theme_color_lead": "只在这台设备更改应用的强调色。未选择时使用教会的颜色。",
+		"theme_color_lead": "更改应用的强调色。选择的颜色会保存到您的账号，在每台登录的设备上都相同。未选择时使用教会的颜色。",
+		"theme_color_login": "登录后即可选择主题色。登录前会以教会的颜色显示。",
 		"theme_color_church": "教会指定色",
 		"color_red": "红色",
 		"color_orange": "橙色",
@@ -1936,7 +1941,8 @@ var i18n = {
 		"theme_name_purewhite": "Purong Puti",
 		"theme_name_pureblack": "Purong Itim",
 		"theme_color_title": "Theme color",
-		"theme_color_lead": "Changes the accent color on this device only. It starts as Cheonshimwon Purple; if the church sets another color, that color is used.",
+		"theme_color_lead": "Pinapalitan ang accent color ng app. Sine-save sa account mo ang napiling kulay at lalabas ito sa bawat device kung saan ka naka-log in. Kung wala kang pipiliin, kulay ng simbahan ang gagamitin.",
+		"theme_color_login": "Mag-log in para pumili ng kulay ng tema. Bago iyon, kulay ng simbahan ang ipapakita.",
 		"theme_color_church": "Church color",
 		"color_red": "Pula",
 		"color_orange": "Kahel",
@@ -3483,20 +3489,82 @@ function apply_theme_color(hex) {
 	set_theme_icons(root, !more_contrast ? palette.light : document.documentElement.getAttribute("data-theme") === "dark" ? "#FFFFFF" : "#000000");
 	return palette;
 }
-/* 식구님이 이 기기에서 직접 고른 테마 색(설정 › 화면 › 테마 색). 없으면 "". 교회 색보다 우선합니다. */
+/* 본인이 고른 테마 색(설정 › 화면 › 테마 색). 교회 색보다 우선하고, 계정에 저장해 로그인한 기기마다 같습니다.
+   로그인하지 않았으면 교회 색을 씁니다. 시연에서 고른 색은 이 탭에만 남습니다.
+   theme_user_suffix: 예전에 기기에 저장하던 색. 로그인한 분의 계정으로 한 번 옮긴 뒤 지웁니다. */
 var theme_user_suffix = "_theme_hex_user";
-function user_theme_hex() {
+var theme_member_key = "ffwpu_qr_check_member_v1"; /* js/member_server.js의 member_link_key와 같은 값 */
+/* 지금 누구의 색을 쓰는지: { kind: "demo|admin|member|none", theme_hex } */
+function theme_account() {
+	var session = typeof admin_session_get === "function" ? admin_session_get() : null;
 	try {
-		var own = localStorage.getItem(app_config.storage_key + theme_user_suffix);
-		return theme_valid_hex(own) ? own.toUpperCase() : "";
+		if (!app_config.api_base_url || (session && session.mode === "demo")) return { kind: "demo", theme_hex: sessionStorage.getItem(app_config.storage_key + theme_user_suffix) };
+		if (session) return { kind: "admin", theme_hex: session.theme_hex };
+		var link = JSON.parse(localStorage.getItem(theme_member_key) || "null");
+		if (link && link.device_secret && link.data) return { kind: "member", theme_hex: link.data.theme_hex };
+	} catch (error) { /* 저장값이 깨져 있으면 로그인하지 않은 것으로 봅니다. */ }
+	return { kind: "none", theme_hex: "" };
+}
+function old_device_theme_hex() {
+	try {
+		var hex = localStorage.getItem(app_config.storage_key + theme_user_suffix);
+		return theme_valid_hex(hex) ? hex.toUpperCase() : "";
 	} catch (error) { return ""; }
 }
-function save_user_theme_hex(hex) {
+function user_theme_hex() {
+	var account = theme_account();
+	if (theme_valid_hex(account.theme_hex)) return account.theme_hex.toUpperCase();
+	return account.kind === "admin" || account.kind === "member" ? old_device_theme_hex() : "";
+}
+/* 서버가 알려 준 색을 이 기기의 로그인 정보에 적고 화면에 입힙니다. */
+function keep_account_theme(kind, theme_hex) {
 	try {
-		if (theme_valid_hex(hex)) localStorage.setItem(app_config.storage_key + theme_user_suffix, hex.toUpperCase());
-		else localStorage.removeItem(app_config.storage_key + theme_user_suffix);
+		if (kind === "admin") {
+			var session = admin_session_get();
+			if (session) { session.theme_hex = theme_hex; sessionStorage.setItem(admin_session_key, JSON.stringify(session)); }
+		} else {
+			var link = JSON.parse(localStorage.getItem(theme_member_key) || "null");
+			if (link && link.data) { link.data.theme_hex = theme_hex; localStorage.setItem(theme_member_key, JSON.stringify(link)); }
+		}
 	} catch (error) {}
 	apply_theme_color(saved_theme_hex());
+}
+/* 내 정보를 새로 받았을 때 부릅니다. 계정에 색이 없고 예전에 기기에서 고른 색이 있으면 계정으로 옮깁니다. */
+function account_theme_received(kind, theme_hex) {
+	if (theme_hex === undefined) return; /* 색을 모르는 예전 서버 */
+	keep_account_theme(kind, theme_hex);
+	if (theme_account().kind !== kind) return;
+	var old_hex = old_device_theme_hex();
+	if (old_hex && !theme_hex && old_hex !== church_theme_hex()) save_user_theme_hex(old_hex).catch(function () {});
+	else forget_old_device_theme();
+}
+function forget_old_device_theme() {
+	try { localStorage.removeItem(app_config.storage_key + theme_user_suffix); } catch (error) {}
+}
+/* 고른 순서대로 하나씩 보내, 빨리 여러 번 골라도 마지막 색이 남습니다. 실패하면 저장된 색으로 되돌립니다. */
+var theme_save_queue = Promise.resolve();
+function save_user_theme_hex(hex) {
+	var value = theme_valid_hex(hex) ? hex.toUpperCase() : "";
+	var kind = theme_account().kind;
+	if (kind === "none") return Promise.resolve();
+	if (kind === "demo") {
+		try { sessionStorage.setItem(app_config.storage_key + theme_user_suffix, value); } catch (error) {}
+		apply_theme_color(saved_theme_hex());
+		return Promise.resolve();
+	}
+	apply_theme_color(value || church_theme_hex());
+	var sent = theme_save_queue.then(function () {
+		var options = { method: "PUT", body: { theme_hex: value } };
+		return kind === "admin" ? admin_api("/api/admin/me/theme", options) : member_api("/api/pass/me/theme", options);
+	}).then(function (result) {
+		forget_old_device_theme();
+		keep_account_theme(kind, result.theme_hex);
+	}, function (error) {
+		apply_theme_color(saved_theme_hex());
+		throw error;
+	});
+	theme_save_queue = sent.catch(function () {});
+	return sent;
 }
 /* 교회가 정한 테마 색: 공용 키 → (예전 저장값) 관리자 보조 저장소 순서로 찾습니다. */
 function church_theme_hex() {
@@ -3508,7 +3576,7 @@ function church_theme_hex() {
 	} catch (error) { /* 저장값이 깨져 있으면 기본색 */ }
 	return theme_default_hex;
 }
-/* 화면에 실제로 쓰는 테마 색: 이 기기에서 고른 색 → 교회 색 */
+/* 화면에 실제로 쓰는 테마 색: 본인이 고른 색 → 교회 색 */
 function saved_theme_hex() {
 	return user_theme_hex() || church_theme_hex();
 }
@@ -3651,7 +3719,7 @@ function color_name(hex) {
 	apply_theme_color(saved_theme_hex());
 	/* 다른 탭(예: 관리자 화면)에서 테마를 바꾸면 열려 있는 화면도 바로 바뀝니다. */
 	window.addEventListener("storage", function (event) {
-		if (event.key === app_config.storage_key + theme_storage_suffix || event.key === app_config.storage_key + theme_user_suffix) apply_theme_color(saved_theme_hex());
+		if (event.key === app_config.storage_key + theme_storage_suffix || event.key === theme_member_key) apply_theme_color(saved_theme_hex());
 	});
 })();
 

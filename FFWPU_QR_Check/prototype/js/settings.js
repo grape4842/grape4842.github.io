@@ -38,7 +38,7 @@
 		return "";
 	}
 	/* 설정 목록에 보이는 테마 색 이름: 기본은 천심원 퍼플, 교회가 바꾼 색이면 "교회 지정 색",
-	 * 이 기기에서 고른 색이면 목록 이름(없으면 색 코드). */
+	 * 본인이 고른 색이면 목록 이름(없으면 색 코드). */
 	function current_theme_color_name() {
 		if (typeof user_theme_hex !== "function") return "";
 		var church_hex = church_theme_hex();
@@ -237,13 +237,16 @@
 		document.addEventListener("device_font_changed", render_font_size);
 		render_font_size();
 	}
-	/* ---------- 테마 색 (settings_theme_color.html): 이 기기에서만 바꿉니다 ---------- */
+	/* ---------- 테마 색 (settings_theme_color.html): 본인 계정에 저장합니다 ---------- */
 	var theme_form = document.getElementById("theme_color_form");
-	if (theme_form) {
+	if (theme_form && theme_account().kind === "none") {
+		theme_form.hidden = true;
+		document.getElementById("theme_login").hidden = false;
+	} else if (theme_form) {
 		var options_node = document.getElementById("theme_color_options");
 		var code_input = document.getElementById("theme_color_code");
 		var theme_status = document.querySelector("[data-status]");
-		/* 값 ""은 "교회 색 따르기", 그 밖에는 이 기기에서 고른 색입니다. */
+		/* 값 ""은 "교회 색 따르기", 그 밖에는 본인이 고른 색입니다. */
 		var church_hex = church_theme_hex();
 		var choices = theme_choice_list(theme_palette_list(), church_hex);
 		choices.forEach(function (choice) {
@@ -282,9 +285,13 @@
 			show_color(shown);
 		}
 		function choose(hex) {
-			save_user_theme_hex(hex && hex.toUpperCase() === church_hex ? "" : hex);
-			sync_theme_inputs();
-			write_status(theme_status, t("theme_color_saved"));
+			save_user_theme_hex(hex && hex.toUpperCase() === church_hex ? "" : hex).then(function () {
+				sync_theme_inputs();
+				write_status(theme_status, t("theme_color_saved"));
+			}, function (error) {
+				sync_theme_inputs();
+				write_status(theme_status, error.message, "error");
+			});
 		}
 		options_node.addEventListener("change", function (event) {
 			if (event.target && event.target.name === "theme_color") choose(event.target.value);

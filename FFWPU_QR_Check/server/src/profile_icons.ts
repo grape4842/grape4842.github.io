@@ -1,4 +1,4 @@
-// 프로필 아이콘: 식구님은 그림과 배경색을 고르고, 소유자·매니저는 고를 수 있는 그림을 관리합니다.
+// 프로필 아이콘과 개인 테마 색: 식구님은 그림과 배경색을 고르고, 소유자·매니저는 고를 수 있는 그림을 관리합니다.
 import { ensure_admin_visitor, require_admin, require_org, write_audit } from "./db";
 import { clean_image_data_url, clean_text, read_json_body } from "./security";
 import { ApiError, type AdminUserRow, type Env } from "./types";
@@ -11,6 +11,7 @@ export const BASIC_THEME_COLORS = ["#B03A9D", "#036457", "#006CBA", "#D31945", "
 export const BASIC_ICONS: ReadonlyArray<readonly [string, string]> = [
   ["star", "별"], ["heart", "하트"], ["sun", "해"], ["moon", "달"], ["cloud", "구름"], ["tree", "나무"],
   ["drop", "물방울"], ["music", "음악"], ["book", "책"], ["umbrella", "우산"], ["airplane", "비행기"], ["paw", "발바닥"],
+  ["rose", "장미"], ["narcissus", "수선화"], ["lily", "백합"], ["azalea", "어젤리아"], ["family-mark", "가정연합 마크"], ["cheonilguk-mark", "천일국 마크"], ["tongil-mark", "통일 마크"],
 ];
 const MAX_ICONS = 60;
 const MAX_IMAGE_CHARS = 40_000;
@@ -36,14 +37,17 @@ export async function avatar_images(db: D1Database, org_id: string, used: Readon
   return Object.fromEntries(rows.results.filter((row) => custom.has(row.id)).map((row) => [row.id, row.image_data]));
 }
 
-/** 관리자 계정에 연결된 식구가 고른 그림. 관리자·스캐너 화면의 계정 버튼에 씁니다. */
-export async function admin_avatar(db: D1Database, admin_id: string, org_id: string) {
-  const row = await db.prepare("SELECT v.avatar_icon, v.avatar_color, v.avatar_icon_color FROM admin_users a JOIN visitors v ON v.id = a.visitor_id WHERE a.id = ? AND v.deleted_at IS NULL")
+/** 관리자 계정에 연결된 식구가 고른 그림과 테마 색. 관리자·스캐너 화면에 씁니다. */
+export async function admin_look(db: D1Database, admin_id: string, org_id: string) {
+  const row = await db.prepare("SELECT v.avatar_icon, v.avatar_color, v.avatar_icon_color, v.theme_hex FROM admin_users a JOIN visitors v ON v.id = a.visitor_id WHERE a.id = ? AND v.deleted_at IS NULL")
     .bind(admin_id)
-    .first<{ avatar_icon: string | null; avatar_color: string | null; avatar_icon_color: string | null }>();
-  if (!row) return null;
+    .first<Omit<AvatarOwner, "id"> & { theme_hex: string | null }>();
+  if (!row) return { avatar: null, theme_hex: null };
   const images = await avatar_images(db, org_id, [row.avatar_icon]);
-  return { icon: row.avatar_icon, color: row.avatar_color, icon_color: row.avatar_icon_color, image: row.avatar_icon ? (images[row.avatar_icon] ?? null) : null };
+  return {
+    avatar: { icon: row.avatar_icon, color: row.avatar_color, icon_color: row.avatar_icon_color, image: row.avatar_icon ? (images[row.avatar_icon] ?? null) : null },
+    theme_hex: row.theme_hex,
+  };
 }
 
 /** 고를 수 있는 그림: 켜 둔 그림, 꺼졌더라도 본인이 이미 쓰는 그림, 본인이 올린 사진 */
@@ -68,12 +72,29 @@ export async function handle_admin_avatar(request: Request, env: Env, user: Admi
   const load = (id: string) => env.DB.prepare("SELECT id, avatar_icon, avatar_color, avatar_icon_color FROM visitors WHERE id = ? AND deleted_at IS NULL").bind(id).first<AvatarOwner>();
   if (request.method === "GET") return Response.json(await avatar_settings(env.DB, user.org_id, user.visitor_id ? await load(user.visitor_id) : null));
   const body = await read_json_body(request, 60_000);
-  const linked = await ensure_admin_visitor(env.DB, user.id);
+  const visitor_id = await own_visitor_id(env.DB, user.id);
+  await save_avatar(env.DB, user.org_id, visitor_id, body.icon, body.color, body.icon_color, body.photo);
+  return Response.json(await avatar_settings(env.DB, user.org_id, await load(visitor_id)));
+}
+
+/** 관리자 계정에 이어진 본인의 식구 번호. 아직 없으면 만들고, 이을 수 없으면 이유를 알립니다. */
+async function own_visitor_id(db: D1Database, admin_id: string): Promise<string> {
+  const linked = await ensure_admin_visitor(db, admin_id);
   if (linked.status === "same_name") throw new ApiError(409, "MEMBER_NOT_LINKED", "이름이 같은 식구가 이미 있어 관리자 계정과 자동으로 잇지 못했습니다. 식구님 앱에서 로그인해 내 패스를 연 뒤 다시 저장해 주세요.");
   if (linked.status !== "ok") throw new ApiError(409, "MEMBER_DELETED", "관리자 계정에 연결된 식구 정보가 삭제되어 있습니다. 휴지통에서 복구해 주세요.");
-  await save_avatar(env.DB, user.org_id, linked.visitor_id, body.icon, body.color, body.icon_color, body.photo);
-  return Response.json(await avatar_settings(env.DB, user.org_id, await load(linked.visitor_id)));
+  return linked.visitor_id;
 }
+
+/** 본인이 고른 앱 테마 색을 저장합니다. 빈 값이면 교회 색을 따릅니다. 식구님과 관리자가 같이 씁니다. */
+export async function save_theme_color(request: Request, db: D1Database, visitor_id: string): Promise<Response> {
+  const text = clean_text((await read_json_body(request)).theme_hex, 20);
+  if (text && !/^#[0-9A-Fa-f]{6}$/.test(text)) throw new ApiError(400, "INVALID_THEME_COLOR", "색 코드가 올바르지 않습니다.");
+  const theme_hex = text ? text.toUpperCase() : null;
+  await db.prepare("UPDATE visitors SET theme_hex = ?, updated_at = ? WHERE id = ?").bind(theme_hex, new Date().toISOString(), visitor_id).run();
+  return Response.json({ theme_hex });
+}
+export const handle_admin_theme = async (request: Request, env: Env, user: AdminUserRow): Promise<Response> =>
+  save_theme_color(request, env.DB, await own_visitor_id(env.DB, user.id));
 
 /** 배경색으로 고를 수 있는 교회 테마 색: 지금 쓰는 색(이름 없음)과 관리자가 추가한 색. 기본 테마 색은 화면이 이미 알고 있습니다. */
 export async function choosable_theme_colors(db: D1Database, org_id: string): Promise<Array<{ hex: string; name: string }>> {

@@ -166,6 +166,8 @@ export interface VisitorRow {
   avatar_color: string | null;
   /** 기호 색(0018). 비어 있으면 자동 */
   avatar_icon_color: string | null;
+  /** 본인이 고른 앱 테마 색(0021). 비어 있으면 교회 색 */
+  theme_hex: string | null;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;

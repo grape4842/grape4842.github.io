@@ -101,8 +101,9 @@ function member_refresh() {
 		var link = member_link();
 		if (!link) return;
 		var fresh_log = new_check_in(link.data, results[0].logs || []);
-		link.data = { visitor: results[0].visitor, logs: results[0].logs || [], family: results[0].family || [], request: results[1].request || null, current: results[1].current || null, avatar_images: results[0].avatar_images || {} };
+		link.data = { visitor: results[0].visitor, logs: results[0].logs || [], family: results[0].family || [], request: results[1].request || null, current: results[1].current || null, avatar_images: results[0].avatar_images || {}, theme_hex: link.data.theme_hex };
 		member_link_save(link);
+		account_theme_received("member", results[0].theme_hex);
 		if (typeof reload_member_state === "function") reload_member_state();
 		document.dispatchEvent(new CustomEvent("member_updated"));
 		if (fresh_log) document.dispatchEvent(new CustomEvent("member_checked_in", { detail: {

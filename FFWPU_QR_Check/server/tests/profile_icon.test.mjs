@@ -74,7 +74,7 @@ for (const file of readdirSync(folder).sort()) {
   old.exec(readFileSync(new URL(file, folder), "utf8"));
 }
 const migrated = old.prepare("SELECT id, name, sort_order FROM profile_icons ORDER BY sort_order").all();
-check("쓰던 서버에도 기본 그림 12개", migrated.length === 12, migrated.length);
+check("쓰던 서버에도 기본 그림 19개", migrated.length === 19, migrated.length);
 
 const { basic_icon_statements } = await import("../.test-build/profile_icons.mjs");
 await DB.batch(basic_icon_statements(DB, org_id, time));
@@ -140,7 +140,7 @@ check("빠진 목록으로는 순서를 바꾸지 않음", (await call("owner", 
 check("쓰는 사람 수", (await call("owner", "GET", base)).icons.find((icon) => icon.id === flower.id).used === 1);
 const removed = await call("owner", "DELETE", `${base}/${flower.id}`);
 const after = get("SELECT avatar_icon, avatar_color FROM visitors WHERE id = 'v2'");
-check("지우면 첫 글자로, 색은 유지", removed.icons.length === 12 && after.avatar_icon === null && after.avatar_color === "red", after);
+check("지우면 첫 글자로, 색은 유지", removed.icons.length === 19 && after.avatar_icon === null && after.avatar_color === "red", after);
 
 for (let i = 0; i < 48; i++) await call("owner", "POST", base, { name: `그림${i}`, image: png });
 check("60개까지", (await call("owner", "POST", base, { name: "더", image: png })).code === "TOO_MANY_ICONS");
@@ -175,6 +175,18 @@ check("식구로 연결되지 않은 관리자도 올림", first.icons?.some((ic
 check("식구는 관리자 주소를 쓸 수 없음", (await mine("v2", "PUT", { photo: png })).status === 401);
 db.prepare("DELETE FROM visitors WHERE id = ?").run(scanner_visitor);
 check("식구 정보를 지우면 사진도 지움", !get("SELECT id FROM profile_icons WHERE owner_visitor_id = ?", scanner_visitor));
+
+// 개인 테마 색: 계정에 저장해 로그인한 기기마다 같은 색이 보입니다.
+const my_theme = async (who) => (await pass(who, "GET", "/api/pass/me")).theme_hex;
+const set_theme = (who, theme_hex) => pass(who, "PUT", "/api/pass/me/theme", { theme_hex });
+check("테마 색은 처음에 비어 있음(교회 색)", (await my_theme("v1")) === null);
+check("테마 색 저장(대문자로 맞춤)", (await set_theme("v1", "#abcdef")).theme_hex === "#ABCDEF" && (await my_theme("v1")) === "#ABCDEF" && (await my_theme("v2")) === null);
+check("틀린 색 코드는 거절", (await set_theme("v1", "red")).code === "INVALID_THEME_COLOR" && (await my_theme("v1")) === "#ABCDEF");
+check("교회 색으로 되돌림", (await set_theme("v1", "")).theme_hex === null && (await my_theme("v1")) === null);
+const admin_theme = await call("manager", "PUT", "/api/admin/me/theme", { theme_hex: "#036457" }, handle_admin_auth);
+const manager_look = await call("manager", "GET", "/api/auth/me", null, handle_public_auth);
+check("관리자 테마 색도 본인 식구 정보에 저장", admin_theme.theme_hex === "#036457" && manager_look.theme_hex === "#036457", { admin_theme, manager_look });
+check("식구는 관리자 테마 주소를 쓸 수 없음", (await call("v2", "PUT", "/api/admin/me/theme", { theme_hex: "" }, handle_admin_auth)).status === 401);
 
 const actions = db.prepare("SELECT DISTINCT action FROM audit_logs WHERE action LIKE 'profile_icon%'").all().map((row) => row.action).sort().join();
 check("관리 작업이 모두 기록됨", actions === "profile_icon.create,profile_icon.delete,profile_icon.order,profile_icon.update", actions);
