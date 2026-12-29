@@ -119,12 +119,19 @@ function make_avatar(person, class_name) {
 	return fill_avatar(node, person);
 }
 
-/* 「직접 고르기」 동그라미: 직접 고른 색이면 그 색과 선택 고리를, 아니면 무지개를 보입니다. */
-function mark_color_picker(picker, custom_hex) {
+/* 색 고르기 칸(input type="color")을 다른 색과 같은 동그라미로 보입니다. 틀이 없으면 여기서 만듭니다.
+   hex가 비면 무지개(아직 직접 고르지 않음), is_chosen이면 둘레에 선택 고리를 그립니다. */
+function mark_color_picker(picker, hex, is_chosen) {
+	if (!picker.parentNode.classList.contains("avatar_choice")) {
+		var box = document.createElement("span");
+		box.className = "avatar_choice";
+		picker.replaceWith(box);
+		box.append(picker, make_avatar({ name: "", color: "" }));
+	}
 	var circle = picker.parentNode.querySelector(".avatar");
-	picker.toggleAttribute("data-chosen", Boolean(custom_hex));
-	fill_avatar(circle, { name: "", color: custom_hex || "" });
-	if (!custom_hex) circle.setAttribute("data-avatar_color", "custom");
+	picker.toggleAttribute("data-chosen", Boolean(hex && is_chosen));
+	fill_avatar(circle, { name: "", color: hex || "" });
+	if (!hex) circle.setAttribute("data-avatar_color", "custom");
 }
 
 /* 올릴 그림을 가운데 정사각형으로 잘라 160px로 줄입니다. 브라우저가 열 수 있는 그림이면 종류와 크기를 가리지 않습니다.

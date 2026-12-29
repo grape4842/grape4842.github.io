@@ -1981,7 +1981,10 @@
 		document.querySelectorAll("input[name='theme_preset']").forEach(function (radio) {
 			radio.checked = radio.value.toUpperCase() === String(branding_draft.theme_hex).toUpperCase();
 		});
-		if (theme_valid_hex(branding_draft.theme_hex)) show_branding_color(branding_draft.theme_hex);
+		if (!theme_valid_hex(branding_draft.theme_hex)) return;
+		show_branding_color(branding_draft.theme_hex);
+		var is_listed = document.querySelector("input[name='theme_preset']:checked");
+		mark_color_picker(document.getElementById("theme_color_input"), is_listed ? "" : branding_draft.theme_hex.toUpperCase(), true);
 	}
 
 	function logo_src_for(branding) {
@@ -2691,6 +2694,7 @@
 					show_row_color(item.hex);
 				}
 			});
+			show_row_color(item.hex);
 
 			var actions = el("div", "inline_button_row");
 			var delete_button = el("button", "danger_button", "삭제하기");
@@ -2766,7 +2770,7 @@
 
 	var palette_new_color = document.getElementById("palette_new_color");
 	var palette_new_hex = document.getElementById("palette_new_hex");
-	bind_color_inputs({ picker: palette_new_color, code: palette_new_hex, live: true });
+	bind_color_inputs({ picker: palette_new_color, code: palette_new_hex, live: true })(palette_new_hex.value);
 
 	document.getElementById("theme_palette_add_form").addEventListener("submit", function (event) {
 		event.preventDefault();
