@@ -1,0 +1,28 @@
+@charset "utf-8";
+/* ==========================================================================
+   말풍선 (tooltip)
+   대상: .tooltip (js/common.js 맨 아래가 하나만 만들어 씁니다)
+   아이콘만 보이는 단추·색·도장에 마우스를 올리거나 키보드 초점이 가면 이름을 보여 줍니다.
+   화면 낭독기는 원래 이름을 이미 읽으므로 aria-hidden입니다. title 속성은 쓰지 않습니다.
+   ========================================================================== */
+html body .tooltip {
+	position: fixed;
+	z-index: 110;
+	inset: auto;
+	width: max-content;
+	max-width: min(18rem, calc(100vw - 1rem));
+	margin: 0;
+	padding: var(--space_1) var(--space_2);
+	border: 1px solid var(--apple_separator_opaque);
+	border-radius: 0.5rem;
+	background: var(--apple_bg_secondary);
+	color: var(--apple_label);
+	box-shadow: var(--apple_shadow);
+	font-size: var(--text_footnote);
+	line-height: 1.5;
+	overflow-wrap: anywhere;
+}
+/* 공통 CSS의 대화상자 뒷배경(어둡게·흐리게)이 말풍선에는 생기지 않게 */
+html body .tooltip::backdrop {
+	display: none;
+}

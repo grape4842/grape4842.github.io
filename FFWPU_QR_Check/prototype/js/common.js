@@ -3508,7 +3508,7 @@ function color_name(hex) {
 		var hue = high === rgb[0] ? (rgb[1] - rgb[2]) / range : high === rgb[1] ? (rgb[2] - rgb[0]) / range + 2 : (rgb[0] - rgb[1]) / range + 4;
 		hue = (hue * 60 + 360) % 360;
 		/* [이 각도보다 작으면, 이름] */
-		key = [[14, "red"], [42, "orange"], [66, "yellow"], [92, "lime"], [160, "green"], [190, "teal"], [205, "sky"], [232, "blue"], [255, "indigo"], [290, "purple"], [325, "magenta"], [345, "pink"], [361, "red"]]
+		key = [[14, "red"], [42, "orange"], [66, "yellow"], [92, "lime"], [160, "green"], [190, "teal"], [205, "sky"], [241, "blue"], [255, "indigo"], [290, "purple"], [325, "magenta"], [345, "pink"], [361, "red"]]
 			.filter(function (step) { return hue < step[0]; })[0][1];
 		if (key === "orange" && light < 0.42) key = "brown";
 		if (key === "sky" && light < 0.45) key = "blue";
@@ -3617,4 +3617,95 @@ function color_name(hex) {
 		event.preventDefault();
 		event.stopPropagation();
 	}, true);
+})();
+
+/* ---------- 말풍선: 아이콘만 보이는 단추·색·도장의 이름을 마우스와 키보드 초점에 보여 줍니다 ----------
+   이름은 data-tooltip → aria-label → 화면에 숨긴 글자 순서로 찾고, 글자가 이미 보이는 요소에는 띄우지 않습니다.
+   낭독기는 요소의 원래 이름만 읽습니다(말풍선은 aria-hidden, title·aria-describedby를 쓰지 않음).
+   Esc로 닫히고, 말풍선 위로 마우스를 옮겨도 유지됩니다(WCAG 1.4.13). 터치에는 띄우지 않습니다. */
+(function () {
+	var target_selector = '[data-tooltip], button, a[href], label, summary, [role="button"], [role="img"][aria-label]:not(canvas)';
+	var show_delay_ms = 400;
+	var hide_delay_ms = 120;
+	var tip = null;
+	var current = null;
+	var timer = 0;
+
+	function shows_text(node) {
+		var walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+		while (walker.nextNode()) {
+			var parent = walker.currentNode.parentElement;
+			if (!/[\p{L}\p{N}]/u.test(walker.currentNode.data) || parent.closest('[aria-hidden="true"]')) continue;
+			var box = parent.getBoundingClientRect();
+			if (box.width > 1 && box.height > 1) return true;
+		}
+		return false;
+	}
+	function tooltip_text(node) {
+		if (node.dataset.tooltip) return node.dataset.tooltip;
+		/* 입력 칸이 따로 보이는 label과 글자가 보이는 요소는 이름을 이미 알 수 있습니다. */
+		if (shows_text(node)) return "";
+		var image = node.querySelector("img[alt]");
+		return (node.getAttribute("aria-label") || node.textContent || (image && image.alt) || "").replace(/\s+/g, " ").trim();
+	}
+	function hide() {
+		window.clearTimeout(timer);
+		current = null;
+		if (!tip || tip.hidden) return;
+		if (tip.hidePopover && tip.matches(":popover-open")) tip.hidePopover();
+		tip.hidden = true;
+	}
+	function show(node, text) {
+		if (!node.isConnected) return hide();
+		if (!tip) {
+			tip = document.createElement("div");
+			tip.className = "tooltip";
+			tip.setAttribute("aria-hidden", "true");
+			tip.setAttribute("popover", "manual");
+		}
+		if (tip.showPopover && tip.isConnected && tip.matches(":popover-open")) tip.hidePopover();
+		/* 열린 대화상자 안이면 그 안에 두어야 마우스를 받을 수 있습니다. */
+		(node.closest("dialog") || document.body).appendChild(tip);
+		tip.textContent = text;
+		tip.hidden = false;
+		if (tip.showPopover) tip.showPopover();
+		var box = node.getBoundingClientRect();
+		var size = tip.getBoundingClientRect();
+		var top = box.bottom + 4;
+		if (top + size.height > window.innerHeight - 8) top = Math.max(8, box.top - size.height - 4);
+		tip.style.top = top + "px";
+		tip.style.left = Math.max(8, Math.min(box.left + (box.width - size.width) / 2, document.documentElement.clientWidth - size.width - 8)) + "px";
+	}
+	function enter(origin) {
+		if (tip && tip.contains(origin)) { window.clearTimeout(timer); return; }
+		var node = origin.closest ? origin.closest(target_selector) : null;
+		if (node && node === current) {
+			if (tip && !tip.hidden) window.clearTimeout(timer);
+			return;
+		}
+		var text = node ? tooltip_text(node) : "";
+		var was_open = Boolean(tip && !tip.hidden);
+		window.clearTimeout(timer);
+		if (!text) {
+			if (was_open) timer = window.setTimeout(hide, hide_delay_ms); else current = null;
+			return;
+		}
+		current = node;
+		timer = window.setTimeout(function () { show(node, text); }, was_open ? hide_delay_ms : show_delay_ms);
+	}
+	document.addEventListener("pointerover", function (event) { if (event.pointerType !== "touch") enter(event.target); });
+	document.documentElement.addEventListener("pointerleave", hide);
+	document.addEventListener("focusin", function (event) {
+		if (event.target.matches(":focus-visible")) enter(event.target); else hide();
+	});
+	document.addEventListener("focusout", hide);
+	document.addEventListener("pointerdown", function (event) {
+		if (tip && tip.contains(event.target)) return;
+		var pressed = current;
+		hide();
+		current = pressed; /* 누른 뒤 마우스가 그대로 있으면 다시 띄우지 않습니다. */
+	});
+	document.addEventListener("keydown", function (event) { if (event.key === "Escape") hide(); });
+	document.addEventListener("scroll", hide, true);
+	window.addEventListener("resize", hide);
 })();
