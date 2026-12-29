@@ -1,6 +1,6 @@
 import { handle_notice_setting, notify_admins, notify_member } from "../notices";
 import { delete_passkey, list_passkeys, passkey_count, passkey_login_options, passkey_register_options, save_passkey, verify_passkey } from "../passkeys";
-import { avatar_images, avatar_settings, save_avatar } from "../profile_icons";
+import { avatar_images, avatar_settings, save_avatar, save_theme_color } from "../profile_icons";
 import {
   change_request_values,
   create_visitor_device_binding,
@@ -529,6 +529,7 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
       google_linked: Boolean(visitor.google_sub),
       kakao_linked: Boolean(visitor.kakao_id),
       visitor: serialize_visitor(visitor, false),
+      theme_hex: visitor.theme_hex,
       logs: logs.results.map((l: Record<string, unknown>) => ({
         id: l.id,
         org_id: l.org_id,
@@ -718,6 +719,12 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
       return Response.json({ ok: true });
     }
     return Response.json(await avatar_settings(env.DB, org.id, visitor));
+  }
+
+  /* 내 테마 색: 로그인한 기기마다 같은 색이 보입니다. */
+  if (path === "/api/pass/me/theme" && request.method === "PUT") {
+    const { visitor } = await require_own_visitor(request, env);
+    return save_theme_color(request, env.DB, visitor.id);
   }
 
   /* 승인 알림을 이 기기에서 받을지 */

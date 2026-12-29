@@ -24,7 +24,7 @@ import {
 import { verify_google_id_token } from "../google";
 import { kakao_client_id, verify_kakao_code } from "../kakao";
 import { delete_passkey, list_passkeys, passkey_count, passkey_login_options, passkey_register_options, save_passkey, verify_passkey } from "../passkeys";
-import { handle_admin_avatar } from "../profile_icons";
+import { handle_admin_avatar, handle_admin_theme } from "../profile_icons";
 import {
   assert_rate_limit,
   clean_text,
@@ -469,6 +469,7 @@ async function handle_me(request: Request, env: Env, path: string): Promise<Resp
 
   /* 내 프로필 그림: 식구님과 같은 화면을 쓰고, 관리자는 사진을 직접 올릴 수 있습니다. */
   if (path === "/api/admin/me/avatar" && (request.method === "GET" || request.method === "PUT")) return handle_admin_avatar(request, env, user);
+  if (path === "/api/admin/me/theme" && request.method === "PUT") return handle_admin_theme(request, env, user);
 
   /* 내 이름 바꾸기: 감사 로그에 바꾸기 전·후 이름을 남깁니다. */
   if (request.method === "PATCH" && path === "/api/admin/me/profile") {

@@ -2547,7 +2547,7 @@
 		if (!form || document.body.getAttribute("data-admin-screen") !== "profile_icon_section") return;
 		if (is_server) admin_api("/api/admin/profile-icons").then(function (result) { profile_icons = result.icons; render_profile_icons(); }, function (error) { set_status(error.message, "error"); });
 		else {
-			profile_icons = Object.keys(profile_icon_paths).map(function (id) { return { id: id, name: profile_icon_names[id], image: null, is_active: true, used: get_state().visitors.filter(function (v) { return !v.deleted_at && v.avatar_icon === id; }).length }; });
+			profile_icons = Object.keys(profile_icon_names).map(function (id) { return { id: id, name: profile_icon_names[id], image: null, is_active: true, used: get_state().visitors.filter(function (v) { return !v.deleted_at && v.avatar_icon === id; }).length }; });
 			render_profile_icons();
 		}
 		form.addEventListener("submit", function (event) {

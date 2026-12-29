@@ -268,7 +268,7 @@ function bind_account_menu(root, app_role) {
 	new MutationObserver(render_button).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 }
 
-/* 관리자 계정 버튼의 그림은 식구님 앱에서 고른 것을 씁니다. 5분에 한 번만 서버에 묻습니다. */
+/* 관리자 계정 버튼의 그림과 테마 색은 본인 계정에서 고른 것을 씁니다. 5분에 한 번만 서버에 묻습니다. */
 function refresh_admin_avatar() {
 	var session = admin_session_get();
 	if (!session || session.mode !== "server" || Date.now() - (session.avatar_at || 0) < 300000) return;
@@ -278,6 +278,7 @@ function refresh_admin_avatar() {
 		now.avatar = result.avatar || null;
 		now.avatar_at = Date.now();
 		admin_session_save(now);
+		account_theme_received("admin", result.theme_hex);
 		document.dispatchEvent(new CustomEvent("admin_avatar_updated"));
 	}).catch(function () {});
 }

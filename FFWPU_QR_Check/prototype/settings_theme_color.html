@@ -44,8 +44,12 @@
 				<a class="settings_back" href="settings.html" data-i18n="settings_back">설정</a>
 			</p>
 			<h1 data-i18n="theme_color_title">테마 색</h1>
-			<p class="lead" data-i18n="theme_color_lead">이 기기에서만 앱의 강조 색을 바꿉니다. 고르지 않으면 교회가 정한 색을 씁니다.</p>
+			<p class="lead" data-i18n="theme_color_lead">앱의 강조 색을 바꿉니다. 고른 색은 내 계정에 저장되어 로그인한 기기마다 똑같이 보입니다. 고르지 않으면 교회가 정한 색을 씁니다.</p>
 			<p class="status_line" role="status" data-status></p>
+			<div class="account_card" id="theme_login" hidden>
+				<p data-i18n="theme_color_login">로그인하면 테마 색을 고를 수 있습니다. 로그인하기 전에는 교회가 정한 색으로 보입니다.</p>
+				<div class="pass_actions"><a class="btn" href="find.html" data-i18n="am_login">로그인</a></div>
+			</div>
 			<form id="theme_color_form" novalidate>
 				<fieldset class="settings_card theme_color_card">
 					<legend class="visually_hidden" data-i18n="theme_color_title">테마 색</legend>
@@ -72,6 +76,7 @@
 		<script src="js/reauth.js"></script>
 		<script src="js/include.js"></script>
 		<script src="js/common.js"></script>
+		<script src="js/member_server.js"></script>
 		<script src="js/settings.js"></script>
 	</body>
 </html>

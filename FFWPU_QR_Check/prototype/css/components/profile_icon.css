@@ -25,6 +25,14 @@ html body .avatar .ios_symbol {
 	height: 55%;
 	fill: currentColor;
 }
+/* 파일로 둔 그림: 모양만 가져와 기호 색(currentColor)으로 칠합니다. */
+.avatar_shape {
+	width: 70%;
+	height: 70%;
+	background: currentColor;
+	-webkit-mask: center / contain no-repeat;
+	mask: center / contain no-repeat;
+}
 html body .avatar_large {
 	--avatar_size: 6rem;
 }
@@ -147,6 +155,7 @@ html body .avatar_group_title {
 }
 @media (forced-colors: active) {
 	html body .avatar { border: 1px solid ButtonText; }
+	.avatar_shape { forced-color-adjust: none; background: ButtonText; }
 	.avatar_choice:has(input:checked) { border-color: Highlight; }
 }
 
