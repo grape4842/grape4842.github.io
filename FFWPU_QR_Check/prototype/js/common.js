@@ -3667,6 +3667,7 @@ function parse_hex_input(text) {
 function bind_color_inputs(options) {
 	function show(hex) {
 		options.picker.value = hex.toLowerCase();
+		mark_color_picker(options.picker, hex.toUpperCase(), false);
 		options.code.value = hex.toUpperCase();
 		if (options.name) options.name.textContent = color_name(hex);
 	}

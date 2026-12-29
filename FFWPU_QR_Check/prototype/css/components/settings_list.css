@@ -402,7 +402,14 @@ body .settings_item_icon {
 	min-width: var(--row_icon_size);
 	border-radius: 0.4375rem;
 }
-body .settings_item_icon .ios_symbol {
+/* 내 프로필 그림이 들어간 자리(프로필 그림 줄) */
+body .settings_item_icon:has(> .avatar) {
+	background: none;
+}
+html body .settings_item_icon > .avatar {
+	--avatar_size: var(--row_icon_size);
+}
+body .settings_item_icon > .ios_symbol {
 	width: 60%;
 	height: 60%;
 	stroke: currentColor;

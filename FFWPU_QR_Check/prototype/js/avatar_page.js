@@ -106,7 +106,7 @@ Object.keys(avatar_page_i18n).forEach(function (language) {
 		document.getElementById("avatar_icon_color_picker").value = (avatar_hex(chosen.icon_color) || avatar_ink(chosen.color, "") || "#ffffff").toLowerCase();
 		["color", "icon_color"].forEach(function (group) {
 			var is_listed = document.querySelector('input[name="avatar_' + group + '"]:checked');
-			mark_color_picker(document.getElementById("avatar_" + group + "_picker"), is_listed ? "" : avatar_hex(chosen[group]));
+			mark_color_picker(document.getElementById("avatar_" + group + "_picker"), is_listed ? "" : avatar_hex(chosen[group]), true);
 		});
 		fill_avatar(document.getElementById("avatar_preview"), person(chosen.icon, chosen.color, chosen.icon_color));
 		document.querySelectorAll("#avatar_icons .avatar_choice").forEach(function (node) {

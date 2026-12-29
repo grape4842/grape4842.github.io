@@ -52,12 +52,6 @@
 		document.querySelectorAll("[data-settings-value]").forEach(function (node) {
 			node.textContent = current_value(node.getAttribute("data-settings-value"));
 		});
-		document.querySelectorAll("[data-avatar_of]").forEach(function (node) {
-			var me = node.getAttribute("data-avatar_of") === "member" ? my_visitor() : null;
-			var session = me ? null : admin_session_get();
-			if (me) fill_avatar(node, avatar_person(me));
-			else if (session && node.getAttribute("data-avatar_of") === "admin") fill_avatar(node, Object.assign({}, session.avatar, { name: session.admin.display_name || "" }));
-		});
 	}
 	/* 설정 맨 위: 로그인한 식구님(또는 시연)은 계정 카드, 아니면 로그인·처음 등록하기.
 	   예시 식구의 이름이 내 이름처럼 보이지 않게 합니다. */
@@ -283,7 +277,7 @@
 			options_node.querySelectorAll('input[name="theme_color"]').forEach(function (radio) { radio.checked = radio.value === own; });
 			var shown = own || church_theme_hex();
 			show_color(shown);
-			mark_color_picker(document.getElementById("theme_color_picker"), options_node.querySelector("input:checked") ? "" : own);
+			mark_color_picker(document.getElementById("theme_color_picker"), options_node.querySelector("input:checked") ? "" : own, true);
 		}
 		function choose(hex) {
 			save_user_theme_hex(hex && hex.toUpperCase() === church_hex ? "" : hex).then(function () {

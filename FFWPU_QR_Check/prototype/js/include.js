@@ -182,6 +182,24 @@ function account_info(app_role) {
 	return visitor ? { kind: "member", name: (visitor.profile_data || {}).f_name || "", hint: t("am_member_hint"), avatar: avatar_person(visitor, link.data.avatar_images) } : { kind: "none", name: t("am_none"), hint: t("am_none_hint") };
 }
 
+/* 화면 안의 내 프로필 그림: data-avatar_of="member|admin", "me"는 지금 앱의 나(메뉴 줄의 아이콘 자리).
+   로그인하지 않았으면 원래 내용을 그대로 둡니다. */
+function render_my_avatars(app_role) {
+	var session = admin_session_get();
+	document.querySelectorAll("[data-avatar_of]").forEach(function (node) {
+		var of = node.getAttribute("data-avatar_of");
+		var is_member = (of === "me" ? app_role : of) === "member";
+		var person = null;
+		if (is_member) {
+			var me = !app_config.api_base_url || admin_session_is_demo() || has_member_login() ? my_visitor() : null;
+			person = me && avatar_person(me);
+		} else if (session) person = Object.assign({}, session.avatar, { name: session.admin.display_name || "" });
+		if (!person) return;
+		if (of === "me") node.replaceChildren(make_avatar(person));
+		else fill_avatar(node, person);
+	});
+}
+
 function bind_account_menu(root, app_role) {
 	var button = root.querySelector(".account_button");
 	var panel = root.querySelector(".app_switch_menu");
@@ -263,6 +281,9 @@ function bind_account_menu(root, app_role) {
 	document.addEventListener("DOMContentLoaded", render_button);
 	document.addEventListener("member_updated", render_button);
 	document.addEventListener("admin_avatar_updated", render_button);
+	["DOMContentLoaded", "member_updated", "admin_avatar_updated"].forEach(function (name) {
+		document.addEventListener(name, function () { render_my_avatars(app_role); });
+	});
 	document.addEventListener("DOMContentLoaded", refresh_admin_avatar);
 	/* 언어를 바꾸면 버튼 이름도 바꿉니다. */
 	new MutationObserver(render_button).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
