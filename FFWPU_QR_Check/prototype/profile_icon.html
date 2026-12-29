@@ -59,7 +59,14 @@
 				</fieldset>
 				<fieldset>
 					<legend><span data-i18n="pi_color">배경색</span> <span class="avatar_chosen_name" id="avatar_color_name" aria-hidden="true"></span></legend>
-					<div class="avatar_choices" id="avatar_colors"></div>
+					<div class="avatar_color_group" role="group" aria-labelledby="avatar_named_title">
+						<p class="avatar_group_title" id="avatar_named_title" data-i18n="pi_color_named">이름이 있는 색</p>
+						<div class="avatar_choices" id="avatar_colors_named"></div>
+					</div>
+					<div class="avatar_color_group" role="group" aria-labelledby="avatar_other_title">
+						<p class="avatar_group_title" id="avatar_other_title" data-i18n="pi_color_other">그 밖의 색</p>
+						<div class="avatar_choices" id="avatar_colors_other"></div>
+					</div>
 				</fieldset>
 				<div class="pass_actions"><button type="submit" class="primary_button" data-i18n="pi_save">저장하기</button></div>
 			</form>

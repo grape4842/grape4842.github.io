@@ -105,6 +105,15 @@ html body .avatar_choice input[type="radio"] {
 	font-size: var(--text_body);
 	font-weight: 600;
 }
+/* 배경색의 두 목록(이름이 있는 색, 그 밖의 색) */
+.avatar_color_group + .avatar_color_group {
+	margin-block-start: var(--space_4);
+}
+html body .avatar_group_title {
+	margin: 0 0 var(--space_2);
+	color: var(--apple_label_secondary);
+	font-size: var(--text_footnote);
+}
 /* 제목 옆의 고른 이름(iOS 목록의 오른쪽 값처럼 보조 글자색) */
 .avatar_chosen_name {
 	margin-inline-start: 0.5rem;
