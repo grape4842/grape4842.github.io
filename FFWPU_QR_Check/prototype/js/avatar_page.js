@@ -25,12 +25,6 @@ Object.keys(avatar_page_i18n).forEach(function (language) {
 	var chosen = { icon: "", color: "", icon_color: "" };
 	var server_colors = [];
 
-	function my_visitor() {
-		var my_id = "";
-		try { my_id = localStorage.getItem("my_pass_id") || ""; } catch (error) {}
-		var list = get_state().visitors.filter(function (item) { return !item.deleted_at; });
-		return list.find(function (item) { return item.id === my_id; }) || list[0];
-	}
 	function person(icon, color, icon_color) {
 		var found = icons.find(function (item) { return item.id === icon; });
 		return { name: is_admin ? session.admin.display_name || "" : my_visitor().name, icon: icon, color: color, icon_color: icon_color, image: found ? found.image : "" };
@@ -42,15 +36,8 @@ Object.keys(avatar_page_i18n).forEach(function (language) {
 	var pure_colors = ["#FF0000", "#FFFF00", "#00FF00", "#00FFFF", "#0000FF", "#FF00FF", "#FFFFFF", "#000000"];
 	/* 이름이 있는 색: 기본 테마 색 + 관리자가 추가한 색 + 교회 지정 색. 순백·순흑은 순수한 색 목록에 둡니다. */
 	function theme_choices() {
-		var list = [{ hex: theme_default_hex, label: t("theme_name_default") }];
-		function add(hex, label) {
-			if (hex === "#FFFFFF" || hex === "#000000") return;
-			if (theme_valid_hex(hex) && !list.some(function (item) { return item.hex === hex.toUpperCase(); })) list.push({ hex: hex.toUpperCase(), label: label });
-		}
-		(is_live ? default_theme_palette().concat(server_colors) : theme_palette_list().concat({ hex: church_theme_hex(), name: "" })).forEach(function (item) {
-			add(item.hex, item.name || t(item.name_key || "theme_color_church"));
-		});
-		return list;
+		return theme_choice_list(is_live ? default_theme_palette().concat(server_colors) : theme_palette_list(), church_theme_hex())
+			.filter(function (item) { return item.hex !== "#FFFFFF" && item.hex !== "#000000"; });
 	}
 
 	function add_choice(box, group, value, label, shown) {

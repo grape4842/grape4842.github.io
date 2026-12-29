@@ -10,18 +10,8 @@
 	}
 
 	/* 설정 목록: 항목마다 현재 값을 보여 줍니다. */
-	var language_names = { ko: "한국어", en: "English", ja: "日本語", "zh-TW": "繁體中文(台灣)", "zh-CN": "简体中文", fil: "Filipino" };
-	/* 이 기기의 내 패스(식구님). 설정 맨 위 계정 카드에 이름을 보여 줍니다. */
-	function my_visitor() {
-		if (typeof get_state !== "function") return null;
-		var my_id = "";
-		try { my_id = localStorage.getItem("my_pass_id") || ""; } catch (error) {}
-		var list = get_state().visitors.filter(function (v) { return !v.deleted_at; });
-		return list.find(function (v) { return v.id === my_id; }) || list[0] || null;
-	}
-
 	function current_value(key) {
-		if (key === "language") return language_names[prefs.language] || prefs.language;
+		if (key === "language") return language_label(prefs.language);
 		if (key === "font_size") {
 			if (prefs.font_scale === "system") return t("settings_font_system") + " (" + device_font_percent() + "%)";
 			return normalize_font_percent(prefs.font_scale_manual) + "%";
@@ -30,8 +20,7 @@
 			var font_entry = font_family_entry(prefs.font_family);
 			return font_entry ? font_family_label(font_entry) : t("settings_font_ud");
 		}
-		if (key === "theme") return t("settings_mode_" + prefs.theme);
-		if (key === "contrast") return t(prefs.contrast || device_wants_contrast() ? "settings_on" : "settings_off");
+		if (key === "theme") return t("settings_mode_" + prefs.theme) + (prefs.contrast || device_wants_contrast() ? " · " + t("settings_contrast") : "");
 		if (key === "access") {
 			var on = [prefs.auto_open_pass, prefs.boost_brightness, prefs.vibration].filter(Boolean).length;
 			return on + " / 3";
@@ -82,6 +71,12 @@
 	/* 다른 기기나 관리자가 고친 내 이름이 서버에서 오면 계정 카드도 바로 바꿉니다. */
 	document.addEventListener("member_updated", render_current_values);
 	document.addEventListener("device_font_changed", render_current_values);
+
+	/* 언어 화면: 목록을 language_catalog에서 만듭니다. */
+	var language_box = document.getElementById("language_options");
+	if (language_box) language_box.innerHTML = language_catalog.map(function (item) {
+		return '<label class="settings_option"><span class="settings_option_label"><img class="flag_icon" src="../../icon/country_flags/' + item.flag + '" alt="" width="32" height="24"><span lang="' + item.id + '">' + item.label + '</span></span><input type="radio" name="language" value="' + item.id + '"></label>';
+	}).join("");
 
 	/* 글꼴 화면: 목록을 font_family_catalog에서 묶음별로 만듭니다(설정 항목은 iOS 그룹 목록 모양). */
 	function render_font_family_options() {
@@ -168,20 +163,17 @@
 				if (name === "language" && node.value !== prefs.language) {
 					var dialog = document.getElementById("language_confirm");
 					var text = document.getElementById("language_confirm_text");
-					if (dialog && text) {
-						text.textContent = language_names[node.value] + "로 변경하시겠습니까?";
-						dialog.showModal();
-						document.getElementById("language_cancel").onclick = function () {
-							dialog.close();
-							nodes.forEach(function (n) { n.checked = n.value === String(prefs.language); });
-						};
-						document.getElementById("language_apply").onclick = function () {
-							dialog.close();
-							prefs.language = node.value;
-							save_and_apply();
-						};
-						return;
-					}
+					text.textContent = t("language_confirm_text", { language: language_label(node.value) });
+					/* 취소·Esc로 닫으면 쓰던 언어로 표시를 되돌립니다. */
+					dialog.onclose = function () { nodes.forEach(function (n) { n.checked = n.value === String(prefs.language); }); };
+					document.getElementById("language_cancel").onclick = function () { dialog.close(); };
+					document.getElementById("language_apply").onclick = function () {
+						prefs.language = node.value;
+						dialog.close();
+						save_and_apply();
+					};
+					dialog.showModal();
+					return;
 				}
 				prefs[name] = node.value;
 				save_and_apply();
@@ -249,19 +241,11 @@
 	var theme_form = document.getElementById("theme_color_form");
 	if (theme_form) {
 		var options_node = document.getElementById("theme_color_options");
-		var picker = document.getElementById("theme_color_picker");
 		var code_input = document.getElementById("theme_color_code");
 		var theme_status = document.querySelector("[data-status]");
-		/* 순서: ① 기본 색(천심원 퍼플 #B03A9D) ② 교회가 바꾼 색(기본과 다를 때만) ③ 관리자 목록의 기관 색
-		 * 값 ""은 "교회 색 따르기", 그 밖에는 이 기기에서 고른 색입니다. 같은 색은 한 번만 보입니다. */
+		/* 값 ""은 "교회 색 따르기", 그 밖에는 이 기기에서 고른 색입니다. */
 		var church_hex = church_theme_hex();
-		var church_differs = church_hex !== theme_default_hex;
-		var choices = [{ value: church_differs ? theme_default_hex : "", label: t("theme_name_default"), hex: theme_default_hex }];
-		if (church_differs) choices.push({ value: "", label: t("theme_color_church"), hex: church_hex });
-		theme_palette_list().forEach(function (item) {
-			if (item.hex === theme_default_hex || item.hex === church_hex) return;
-			choices.push({ value: item.hex, label: theme_palette_label(item), hex: item.hex });
-		});
+		var choices = theme_choice_list(theme_palette_list(), church_hex);
 		choices.forEach(function (choice) {
 			var label = document.createElement("label");
 			label.className = "settings_option theme_color_option";
@@ -283,7 +267,7 @@
 			var radio = document.createElement("input");
 			radio.type = "radio";
 			radio.name = "theme_color";
-			radio.value = choice.value;
+			radio.value = choice.hex === church_hex ? "" : choice.hex;
 			label.appendChild(swatch);
 			label.appendChild(text);
 			label.appendChild(radio);
@@ -293,16 +277,9 @@
 			var own = user_theme_hex();
 			/* 교회 색과 같은 색을 고른 것은 "교회 색 따르기"와 같게 봅니다(같은 색 라디오가 둘 켜지지 않게). */
 			if (own && own === church_hex) own = "";
-			var matched = false;
-			options_node.querySelectorAll('input[name="theme_color"]').forEach(function (radio) {
-				radio.checked = radio.value === own;
-				if (radio.checked) matched = true;
-			});
-			if (!matched && own) options_node.querySelectorAll('input[name="theme_color"]').forEach(function (radio) { radio.checked = false; });
+			options_node.querySelectorAll('input[name="theme_color"]').forEach(function (radio) { radio.checked = radio.value === own; });
 			var shown = own || church_theme_hex();
-			picker.value = shown.toLowerCase();
-			document.getElementById("theme_color_name").textContent = color_name(shown);
-			if (document.activeElement !== code_input) code_input.value = shown;
+			show_color(shown);
 		}
 		function choose(hex) {
 			save_user_theme_hex(hex && hex.toUpperCase() === church_hex ? "" : hex);
@@ -312,13 +289,12 @@
 		options_node.addEventListener("change", function (event) {
 			if (event.target && event.target.name === "theme_color") choose(event.target.value);
 		});
-		picker.addEventListener("input", function () { document.getElementById("theme_color_name").textContent = color_name(picker.value); });
-		picker.addEventListener("change", function () { choose(picker.value.toUpperCase()); });
-		code_input.addEventListener("change", function () {
-			var value = code_input.value.trim();
-			if (value && value.charAt(0) !== "#") value = "#" + value;
-			if (!/^#[0-9A-Fa-f]{6}$/.test(value)) { write_status(theme_status, t("theme_color_invalid"), "error"); code_input.focus(); return; }
-			choose(value.toUpperCase());
+		var show_color = bind_color_inputs({
+			picker: document.getElementById("theme_color_picker"),
+			code: code_input,
+			name: document.getElementById("theme_color_name"),
+			on_change: choose,
+			on_invalid: function () { write_status(theme_status, t("theme_color_invalid"), "error"); code_input.focus(); }
 		});
 		sync_theme_inputs();
 	}

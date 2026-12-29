@@ -28,7 +28,7 @@ CSS를 찾지 못해 색과 글꼴과 본문 너비가 깨집니다. 로컬에�
 | `scanner.html` | 현장 스캐너 (시험 스캔, 카메라) |
 | `admin.html` | 관리자 명단, 등록, CSV |
 | `settings.html` | 설정 목록 (항목을 누르면 항목별 페이지로 이동) |
-| `settings_language.html` `settings_font_size.html` `settings_font_family.html` `settings_theme.html` `settings_access.html` | 설정 항목별 페이지 (언어, 글자 크기, 글꼴, 화면 모드, 편의 설정) |
+| `settings_language.html` `settings_font_size.html` `settings_font_family.html` `settings_theme.html` `settings_access.html` | 설정 항목별 페이지 (언어, 글자 크기, 글꼴, 화면 모드·대비, 편의 설정) |
 | `../../root/colors.css` `../../root/font.css` `../../root/root.css` | 사이트 공통 파일 (저장소 `root/` 폴더, 이 앱에서 수정하지 않음) |
 | `css/app.css` | 앱 CSS 입구. 모든 화면이 이 파일 하나만 불러오고, 아래 파일들을 순서대로 `@import` 함 |
 | `css/tokens.css` | 공통 값(색·모서리·그림자·글자 크기 등 `:root` 변수) |

@@ -188,6 +188,10 @@ var i18n = {
 		"font_size_note": "처음 고르면 글꼴 파일 {size}MB를 받습니다. 모바일 데이터에서는 시간이 걸릴 수 있습니다.",
 		"font_loading": "글꼴을 받는 중입니다…",
 		"settings_mode": "화면 모드",
+		"settings_mode_contrast": "화면 모드·대비",
+		"language_confirm_title": "언어를 바꿀까요?",
+		"language_confirm_text": "화면의 글자가 {language}(으)로 바뀝니다.",
+		"language_apply": "바꾸기",
 		"settings_contrast": "대비 높이기",
 		"settings_contrast_hint": "글자와 배경의 차이를 7:1 이상으로 높이고, 버튼과 입력 칸에 테두리를 넣습니다.",
 		"settings_contrast_device": "기기 설정에서 대비 증가가 켜져 있어 늘 적용됩니다.",
@@ -525,6 +529,10 @@ var i18n = {
 		"font_size_note": "Choosing this downloads a {size} MB font file the first time. It may take a while on mobile data.",
 		"font_loading": "Downloading the font…",
 		"settings_mode": "Display mode",
+		"settings_mode_contrast": "Display Mode & Contrast",
+		"language_confirm_title": "Change language?",
+		"language_confirm_text": "The app will be shown in {language}.",
+		"language_apply": "Change",
 		"settings_contrast": "Increase Contrast",
 		"settings_contrast_hint": "Raises text contrast to at least 7:1 and adds borders to buttons and fields.",
 		"settings_contrast_device": "Always on because your device is set to increase contrast.",
@@ -862,6 +870,10 @@ var i18n = {
 		"font_size_note": "初回は {size}MB のフォントファイルを読み込みます。モバイル通信では時間がかかる場合があります。",
 		"font_loading": "フォントを読み込み中…",
 		"settings_mode": "画面モード",
+		"settings_mode_contrast": "画面モードとコントラスト",
+		"language_confirm_title": "言語を変更しますか？",
+		"language_confirm_text": "画面の表示が{language}に変わります。",
+		"language_apply": "変更",
 		"settings_contrast": "コントラストを上げる",
 		"settings_contrast_hint": "文字と背景のコントラストを7:1以上にし、ボタンと入力欄に枠線を付けます。",
 		"settings_contrast_device": "端末の設定でコントラストを上げているため、常に適用されます。",
@@ -1199,6 +1211,10 @@ var i18n = {
 		"font_size_note": "第一次選擇時會下載 {size}MB 的字型檔。使用行動數據可能需要一些時間。",
 		"font_loading": "正在下載字型…",
 		"settings_mode": "顯示模式",
+		"settings_mode_contrast": "顯示模式與對比",
+		"language_confirm_title": "要變更語言嗎？",
+		"language_confirm_text": "畫面文字將改為{language}。",
+		"language_apply": "變更",
 		"settings_contrast": "增強對比",
 		"settings_contrast_hint": "將文字與背景的對比提高到 7:1 以上，並為按鈕和輸入欄加上邊框。",
 		"settings_contrast_device": "裝置設定已開啟增強對比，因此一律套用。",
@@ -1536,6 +1552,10 @@ var i18n = {
 		"font_size_note": "首次选择时会下载 {size}MB 的字体文件。使用移动数据可能需要一些时间。",
 		"font_loading": "正在下载字体…",
 		"settings_mode": "显示模式",
+		"settings_mode_contrast": "显示模式与对比度",
+		"language_confirm_title": "要更改语言吗？",
+		"language_confirm_text": "界面文字将改为{language}。",
+		"language_apply": "更改",
 		"settings_contrast": "增强对比度",
 		"settings_contrast_hint": "将文字与背景的对比度提高到 7:1 以上，并为按钮和输入框加上边框。",
 		"settings_contrast_device": "设备设置已开启增强对比度，因此始终应用。",
@@ -1873,6 +1893,10 @@ var i18n = {
 		"font_size_note": "Sa unang pagpili, magda-download ng {size} MB na font file. Maaaring matagalan sa mobile data.",
 		"font_loading": "Dina-download ang font…",
 		"settings_mode": "Display mode",
+		"settings_mode_contrast": "Display Mode at Contrast",
+		"language_confirm_title": "Palitan ang wika?",
+		"language_confirm_text": "Ipapakita ang app sa {language}.",
+		"language_apply": "Palitan",
 		"settings_contrast": "Taasan ang contrast",
 		"settings_contrast_hint": "Ginagawang 7:1 o higit pa ang contrast ng teksto at nilalagyan ng gilid ang mga button at field.",
 		"settings_contrast_device": "Laging naka-on dahil naka-set ang device mo sa mas mataas na contrast.",
@@ -2102,6 +2126,29 @@ function font_family_stack(entry) {
 	if (!entry || !entry.stack) return "";
 	if (entry.id === "system") return entry.stack;
 	return entry.stack + ", " + font_family_fallback + ", " + (entry.serif ? "serif" : "sans-serif");
+}
+
+/* 고를 수 있는 언어(설정 › 언어, 설정 목록의 현재 값) */
+var language_catalog = [
+	{ id: "ko", label: "한국어", flag: "KR.svg" },
+	{ id: "en", label: "English", flag: "US.gif" },
+	{ id: "ja", label: "日本語", flag: "JP.gif" },
+	{ id: "zh-TW", label: "繁體中文(台灣)", flag: "TW.svg" },
+	{ id: "zh-CN", label: "简体中文", flag: "CN.gif" },
+	{ id: "fil", label: "Filipino", flag: "PH.gif" }
+];
+function language_label(id) {
+	var found = language_catalog.find(function (item) { return item.id === id; });
+	return found ? found.label : id;
+}
+
+/* 이 기기의 내 패스(식구님). 정한 적이 없으면 목록의 첫 분(시연)입니다. */
+function my_visitor() {
+	if (typeof get_state !== "function") return null;
+	var my_id = "";
+	try { my_id = localStorage.getItem("my_pass_id") || ""; } catch (error) {}
+	var list = get_state().visitors.filter(function (item) { return !item.deleted_at; });
+	return list.find(function (item) { return item.id === my_id; }) || list[0] || null;
 }
 
 function load_prefs() {
@@ -3529,6 +3576,47 @@ function save_theme_palette(list) {
 function theme_palette_label(item) {
 	if (item.name) return item.name;
 	return item.name_key && typeof t === "function" ? t(item.name_key) : item.hex;
+}
+/* 고르는 화면의 색 목록: 기본 색 → 교회 지정 색(기본과 다를 때) → 기관 색·관리자가 추가한 색. 같은 색은 한 번만 넣습니다.
+   설정의 테마 색, 관리자의 로고·테마 색, 프로필 그림이 같이 씁니다. */
+function theme_choice_list(palette, church_hex) {
+	var list = [];
+	[{ hex: theme_default_hex, name_key: "theme_name_default" }, { hex: church_hex, name_key: "theme_color_church" }].concat(palette).forEach(function (item) {
+		if (!theme_valid_hex(item.hex)) return;
+		var hex = item.hex.toUpperCase();
+		if (!list.some(function (choice) { return choice.hex === hex; })) list.push({ hex: hex, label: theme_palette_label(item) });
+	});
+	return list;
+}
+/* 손으로 적은 색 코드를 #RRGGBB로 맞춥니다. #은 빼고 적어도 됩니다. 틀리면 "" */
+function parse_hex_input(text) {
+	var value = String(text).trim();
+	if (value && value.charAt(0) !== "#") value = "#" + value;
+	return theme_valid_hex(value) ? value.toUpperCase() : "";
+}
+/* 색 고르기 칸(picker)과 색 코드 칸(code), 색 이름(name)을 묶습니다. 돌려주는 함수에 색을 넣으면 세 곳이 함께 바뀝니다.
+   live: 끄는 동안에도 on_change를 부릅니다. 아니면 다 고른 뒤 한 번 부릅니다. */
+function bind_color_inputs(options) {
+	function show(hex) {
+		options.picker.value = hex.toLowerCase();
+		options.code.value = hex.toUpperCase();
+		if (options.name) options.name.textContent = color_name(hex);
+	}
+	function change(hex) {
+		show(hex);
+		if (options.on_change) options.on_change(hex);
+	}
+	options.picker.addEventListener("input", function () {
+		var hex = options.picker.value.toUpperCase();
+		if (options.live) change(hex); else show(hex);
+	});
+	if (!options.live) options.picker.addEventListener("change", function () { change(options.picker.value.toUpperCase()); });
+	options.code.addEventListener("change", function () {
+		var hex = parse_hex_input(options.code.value);
+		if (hex) change(hex);
+		else if (options.on_invalid) options.on_invalid();
+	});
+	return show;
 }
 /* 직접 고른 색의 이름. 목록에 있는 색이면 그 이름, 아니면 색상·밝기로 정한 이름(예: 진한 파랑)입니다. */
 function color_name(hex) {

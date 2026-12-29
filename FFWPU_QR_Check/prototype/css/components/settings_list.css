@@ -59,7 +59,10 @@
 }
 .settings_switch_row {
 	margin-bottom: 0;
-	padding: var(--space_1) var(--space_4);
+	padding: 0 var(--space_4);
+}
+.settings_switch_row > :not(label):last-child {
+	padding-bottom: var(--ios_row_pad); /* 스위치 아래 설명이 있는 행 */
 }
 .settings_switch_row + .settings_switch_row {
 	border-top: 1px solid var(--gray_line_color);
@@ -266,7 +269,7 @@ body .settings_item:last-child {
 body .settings_option {
 	position: relative;
 	min-height: var(--ios_row_min);
-	padding: var(--space_3) 3rem var(--space_3) var(--space_4);
+	padding: var(--ios_row_pad) 3rem var(--ios_row_pad) var(--space_4);
 	border-radius: 0;
 	background: transparent;
 	font-weight: 400;
@@ -315,6 +318,7 @@ body .settings_switch_row input[type="checkbox"] {
 	transition: background-color 0.25s var(--apple_motion);
 }
 body .settings_switch_row label > span {
+	padding-block: var(--ios_row_pad);
 	order: 1;
 }
 body .settings_switch_row input[type="checkbox"]::after {
@@ -383,7 +387,7 @@ body .settings_item {
 	gap: var(--space_3);
 	min-height: var(--ios_row_min);
 	margin: 0;
-	padding: var(--space_1) var(--space_4);
+	padding: 0 var(--space_4);
 	border: 0;
 	border-radius: 0;
 	background: transparent;
@@ -393,14 +397,14 @@ body .settings_list li:last-child .settings_item {
 	border-bottom: 0;
 }
 body .settings_item_icon {
-	width: 1.875rem;
-	height: 1.875rem;
-	min-width: 1.875rem;
+	width: var(--row_icon_size);
+	height: var(--row_icon_size);
+	min-width: var(--row_icon_size);
 	border-radius: 0.4375rem;
 }
 body .settings_item_icon .ios_symbol {
-	width: 1.125rem;
-	height: 1.125rem;
+	width: 60%;
+	height: 60%;
 	stroke: currentColor;
 	stroke-width: 1.5; /* 작은 칸에서 선이 가늘어 보이지 않게(56 격자 기준) */
 }
@@ -411,6 +415,7 @@ body .settings_item_text {
 	justify-content: space-between;
 	gap: var(--space_4);
 	min-width: 0;
+	padding-block: var(--ios_row_pad); /* 행이 아니라 글자 칸에 두어야 아이콘 때문에 행이 높아지지 않습니다 */
 }
 body .settings_item_name {
 	font-size: var(--text_body);
@@ -422,8 +427,8 @@ body .settings_item_value {
 	text-align: start;
 }
 body .settings_chevron {
-	width: 0.875rem;
-	height: 0.875rem;
+	width: calc(0.875rem * var(--icon_scale));
+	height: calc(0.875rem * var(--icon_scale));
 	stroke: currentColor;
 	stroke-width: 3; /* 애플 원본의 굵은 화살표 */
 	stroke-linejoin: round;
@@ -443,10 +448,6 @@ body .settings_card .settings_card {
 	padding: 0;
 	margin: 0;
 	background: transparent;
-}
-body .settings_list .settings_item {
-	min-height: var(--ios_row_min);
-	padding: var(--space_1) var(--space_4);
 }
 body .settings_list .settings_item_text {
 	flex-flow: row wrap; /* 이름과 값이 한 줄에 안 들어가면 값을 아랫줄로 */
@@ -538,6 +539,7 @@ body .settings_option_label {
 /* iOS 부제목 목록(Subtitle cell): 제목 아래에 설명을 작은 회색 글자로 둡니다.
    설명이 긴 목록(내 정보 등)에서 제목이 잘게 쪼개지거나 설명이 잘리지 않게 합니다. */
 body .settings_list_subtitle .settings_item_text {
+	--ios_row_pad: 0.75rem; /* 68 = 12 + 22 + 2 + 20 + 12 */
 	flex-direction: column;
 	align-items: flex-start;
 	gap: 2px;
@@ -578,7 +580,7 @@ body .settings_item {
 }
 /* 아이콘이 있는 줄의 구분선은 iOS처럼 글자 시작점부터 긋습니다(여백 1rem + 아이콘 + 간격). */
 body .settings_item:has(.settings_item_icon)::after {
-	left: calc(1rem + 1.875rem + 0.75rem);
+	left: calc(1rem + var(--row_icon_size) + 0.75rem);
 }
 body[data-current-page="visitor"] .cheonryeok_line {
 	display: block;
@@ -642,7 +644,7 @@ html body .settings_switch_row input[type="checkbox"]::after {
    그 아래 작은 묶음은 Nested(17/22 Semibold, 보조 글자색) */
 html body .settings_group_title, html body .font_group_title {
 	font-size: var(--text_title3);
-	line-height: 1.25;
+	line-height: var(--line_title3);
 	font-weight: 600;
 	color: var(--apple_label);
 	margin-inline: 0;
@@ -662,7 +664,7 @@ html body[data-current-page] main > h2.settings_group_title {
 	margin: 1.5rem 0 0.5rem;
 	padding-inline: var(--space_4);
 	font-size: var(--text_title3);
-	line-height: 1.25;
+	line-height: var(--line_title3);
 	font-weight: 600;
 }
 /* 목록 오른쪽 꺾쇠(›): iOS 3차 글자색(tertiaryLabel). 다크 모드에서 바탕과 거의 같은 #38383A라 안 보이던 것을 고침 */
@@ -754,6 +756,7 @@ html body .account_card_title {
 	color: var(--apple_label);
 }
 html body .account_item .settings_item_text {
+	padding-block: 0; /* 계정 카드는 카드에 여백이 있습니다 */
 	display: flex;
 	flex: 1 1 auto;
 	flex-direction: column;
@@ -775,6 +778,9 @@ html body .account_item .account_name {
    - 국기와 글자 사이: iOS 설정 목록의 아이콘-글자 간격처럼 1rem(16pt).
      (예전에는 apple.css가 이 줄을 display:block으로 바꿔 간격이 0이 되어 붙어 보였습니다.)
    ========================================================================== */
+body .settings_option_label > .flag_icon {
+	margin-block: -1px; /* 국기 24가 글자 줄 22보다 커서 행이 52를 넘지 않게 */
+}
 body .settings_option_label:has(> .flag_icon) {
 	display: flex;
 	align-items: center;

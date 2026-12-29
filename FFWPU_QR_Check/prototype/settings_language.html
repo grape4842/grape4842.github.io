@@ -41,44 +41,21 @@
 		<div data-include="header"></div>
 		<main id="main" class="content_width app_main" tabindex="-1">
 			<p class="settings_back_row">
-				<a class="settings_back" href="settings.html"><svg class="ios_symbol" viewBox="0 0 56 56" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M35.8 47.72C36.2 48.12 36.72 48.36 37.33 48.36C38.55 48.36 39.46 47.44 39.46 46.22C39.46 45.64 39.23 45.1 38.85 44.7L21.79 28.01L38.85 11.32C39.23 10.93 39.46 10.36 39.46 9.8C39.46 8.58 38.55 7.64 37.33 7.64C36.72 7.64 36.2 7.88 35.8 8.28L17.24 26.44C16.8 26.82 16.54 27.4 16.54 28.01C16.54 28.6 16.8 29.14 17.24 29.58L35.8 47.72Z"/></svg><span data-i18n="settings_back">설정</span></a>
+				<a class="settings_back" href="settings.html" data-i18n="settings_back">설정</a>
 			</p>
 			<h1 data-i18n="settings_language">언어</h1>
 			<p class="status_line" role="status" data-status></p>
 			<form id="settings_form">
-				<div class="settings_card" role="group" aria-label="언어">
-					<label class="settings_option">
-						<span class="settings_option_label"><img class="flag_icon" src="../../icon/country_flags/KR.svg" alt="" width="32" height="24"><span lang="ko">한국어</span></span>
-						<input type="radio" name="language" value="ko">
-					</label>
-					<label class="settings_option">
-						<span class="settings_option_label"><img class="flag_icon" src="../../icon/country_flags/US.gif" alt="" width="32" height="24"><span lang="en">English</span></span>
-						<input type="radio" name="language" value="en">
-					</label>
-					<label class="settings_option">
-						<span class="settings_option_label"><img class="flag_icon" src="../../icon/country_flags/JP.gif" alt="" width="32" height="24"><span lang="ja">日本語</span></span>
-						<input type="radio" name="language" value="ja">
-					</label>
-					<label class="settings_option">
-						<span class="settings_option_label"><img class="flag_icon" src="../../icon/country_flags/TW.svg" alt="" width="32" height="24"><span lang="zh-TW">繁體中文(台灣)</span></span>
-						<input type="radio" name="language" value="zh-TW">
-					</label>
-					<label class="settings_option">
-						<span class="settings_option_label"><img class="flag_icon" src="../../icon/country_flags/CN.gif" alt="" width="32" height="24"><span lang="zh-CN">简体中文</span></span>
-						<input type="radio" name="language" value="zh-CN">
-					</label>
-					<label class="settings_option">
-						<span class="settings_option_label"><img class="flag_icon" src="../../icon/country_flags/PH.gif" alt="" width="32" height="24"><span lang="fil">Filipino</span></span>
-						<input type="radio" name="language" value="fil">
-					</label>
+				<!-- 언어 목록은 js/common.js의 language_catalog 한 곳에서 만듭니다. -->
+				<div class="settings_card" id="language_options" role="group" aria-label="언어" data-i18n-aria="settings_language">
 				</div>
 			</form>
 				<dialog id="language_confirm" aria-labelledby="language_confirm_title">
-				<h2 id="language_confirm_title">언어를 변경하시겠습니까?</h2>
+				<h2 id="language_confirm_title" data-i18n="language_confirm_title">언어를 변경하시겠습니까?</h2>
 				<p id="language_confirm_text"></p>
 				<div class="button_row">
-					<button type="button" class="primary_button" id="language_apply">변경</button>
-					<button type="button" class="secondary_button" id="language_cancel">취소</button>
+					<button type="button" class="primary_button" id="language_apply" data-i18n="language_apply">변경</button>
+					<button type="button" class="secondary_button" id="language_cancel" data-i18n="am_cancel">취소</button>
 				</div>
 			</dialog>
 	</main>
