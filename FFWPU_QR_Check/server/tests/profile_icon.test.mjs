@@ -3,6 +3,7 @@ import { DatabaseSync } from "node:sqlite";
 import { readdirSync, readFileSync } from "node:fs";
 import { create_admin_session } from "../.test-build/db.mjs";
 import { handle_admin } from "../.test-build/admin.mjs";
+import { handle_account_routes as handle_admin_auth } from "../.test-build/admin_auth.mjs";
 import { handle_pass } from "../.test-build/pass.mjs";
 import { handle_scanner } from "../.test-build/scanner.mjs";
 import { BASIC_THEME_COLORS } from "../.test-build/profile_icons.mjs";
@@ -141,13 +142,40 @@ const removed = await call("owner", "DELETE", `${base}/${flower.id}`);
 const after = get("SELECT avatar_icon, avatar_color FROM visitors WHERE id = 'v2'");
 check("지우면 첫 글자로, 색은 유지", removed.icons.length === 12 && after.avatar_icon === null && after.avatar_color === "red", after);
 
-for (let i = 0; i < 20; i++) await call("owner", "POST", base, { name: `그림${i}`, image: png });
-check("32개까지", (await call("owner", "POST", base, { name: "더", image: png })).code === "TOO_MANY_ICONS");
+for (let i = 0; i < 48; i++) await call("owner", "POST", base, { name: `그림${i}`, image: png });
+check("60개까지", (await call("owner", "POST", base, { name: "더", image: png })).code === "TOO_MANY_ICONS");
 
 db.prepare("UPDATE admin_users SET visitor_id = 'v1' WHERE id = 'owner'").run();
 const session = await call("owner", "GET", "/api/auth/me", undefined, handle_public_auth);
 check("관리자 계정 버튼에 식구 앱의 그림", session.avatar?.icon === "star" && session.avatar.color === "blue" && session.avatar.image === null, session);
 check("연결된 식구가 없으면 비움", (await call("manager", "GET", "/api/auth/me", undefined, handle_public_auth)).avatar === null);
+// 관리자 본인 사진: 식구님과 같은 화면, 관리자만 올리기
+const me_path = "/api/admin/me/avatar";
+const mine = (who, method, body) => call(who, method, me_path, body, handle_admin_auth);
+const shared_ids = async () => (await call("owner", "GET", base)).icons.map((icon) => icon.id);
+const before_ids = await shared_ids();
+check("관리자가 지금 그림을 받음", (await mine("owner", "GET")).icon === "star");
+const up = await mine("owner", "PUT", { icon: "", color: "", icon_color: "", photo: png });
+const photo = up.icons.find((icon) => icon.is_mine);
+check("관리자가 본인 사진을 올림", up.icon === photo?.id && photo.image === png, up);
+check("본인 사진은 계정 버튼과 식구 앱에 나옴", (await call("owner", "GET", "/api/auth/me", undefined, handle_public_auth)).avatar.image === png && (await pass("v1", "GET", "/api/pass/me")).avatar_images[photo.id] === png);
+check("본인 사진은 관리 목록에 없고 수도 세지 않음", JSON.stringify(await shared_ids()) === JSON.stringify(before_ids));
+check("다른 식구에게는 보이지 않고 고를 수도 없음", !(await pass("v2", "GET", "/api/pass/me/avatar")).icons.some((icon) => icon.id === photo.id) && (await pick("v2", photo.id, "")).code === "ICON_UNAVAILABLE");
+check("다른 관리자가 그림 관리로 지울 수 없음", (await call("manager", "DELETE", `${base}/${photo.id}`)).code === "ICON_NOT_FOUND");
+check("식구 앱에서는 사진을 올릴 수 없음", (await pass("v2", "PUT", "/api/pass/me/avatar", { icon: "", color: "", photo: png })).ok === true && !get("SELECT id FROM profile_icons WHERE owner_visitor_id = 'v2'"));
+check("식구 화면 저장에서 내 사진 유지", (await pick("v1", photo.id, "#123456")).ok === true);
+check("그림이 아닌 파일은 거절하고 전 사진 유지", (await mine("owner", "PUT", { icon: photo.id, color: "", photo: "data:image/svg+xml;base64,AA" })).status === 400 && get("SELECT avatar_icon FROM visitors WHERE id = 'v1'").avatar_icon === photo.id);
+const again = await mine("owner", "PUT", { icon: "", color: "", photo: png });
+check("새 사진은 전 사진을 대신함", again.icon !== photo.id && get("SELECT COUNT(*) AS n FROM profile_icons WHERE owner_visitor_id = 'v1'").n === 1);
+const gone = await mine("owner", "PUT", { icon: again.icon, color: "", photo: "" });
+check("사진을 지우면 이름 첫 글자로", gone.icon === null && !gone.icons.some((icon) => icon.is_mine), gone);
+const first = await mine("scanner", "PUT", { icon: "", color: "", photo: png });
+const scanner_visitor = get("SELECT visitor_id FROM admin_users WHERE id = 'scanner'").visitor_id;
+check("식구로 연결되지 않은 관리자도 올림", first.icons?.some((icon) => icon.is_mine) && Boolean(scanner_visitor), first);
+check("식구는 관리자 주소를 쓸 수 없음", (await mine("v2", "PUT", { photo: png })).status === 401);
+db.prepare("DELETE FROM visitors WHERE id = ?").run(scanner_visitor);
+check("식구 정보를 지우면 사진도 지움", !get("SELECT id FROM profile_icons WHERE owner_visitor_id = ?", scanner_visitor));
+
 const actions = db.prepare("SELECT DISTINCT action FROM audit_logs WHERE action LIKE 'profile_icon%'").all().map((row) => row.action).sort().join();
 check("관리 작업이 모두 기록됨", actions === "profile_icon.create,profile_icon.delete,profile_icon.order,profile_icon.update", actions);
 

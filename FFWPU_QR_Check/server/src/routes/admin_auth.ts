@@ -31,6 +31,7 @@ import {
 } from "../db";
 import { verify_google_id_token } from "../google";
 import { kakao_client_id, verify_kakao_code } from "../kakao";
+import { handle_admin_avatar } from "../profile_icons";
 import {
   assert_rate_limit,
   count_rate_request,
@@ -475,7 +476,7 @@ export async function handle_login_routes(request: Request, env: Env, path: stri
     const user = await env.DB.prepare("SELECT * FROM admin_users WHERE kakao_id = ? LIMIT 1").bind(kakao_id).first<AdminUserRow>();
     if (!user || user.disabled_at) {
       await record_rate_failure(env.DB, rate_key, AUTH_RATE_POLICY);
-      throw new ApiError(403, "KAKAO_NOT_LINKED", "이 카카오 계정은 관리자 계정에 연결되어 있지 않습니다. 다른 방법으로 로그인한 뒤 「내 로그인 방법」에서 연결해 주세요.");
+      throw new ApiError(403, "KAKAO_NOT_LINKED", "이 카카오 계정은 관리자 계정에 연결되어 있지 않습니다. 다른 방법으로 로그인한 뒤 「내 정보·보안」에서 연결해 주세요.");
     }
     await clear_rate_limit(env.DB, rate_key);
     return session_response(env.DB, user);
@@ -548,7 +549,7 @@ export async function handle_login_routes(request: Request, env: Env, path: stri
 }
 
 // ---------------------------------------------------------------------
-// 로그인한 뒤: 내 로그인 방법 / 관리자 계정 / 로그인 방식 설정
+// 로그인한 뒤: 내 정보·보안 / 관리자 계정 / 로그인 방식 설정
 // ---------------------------------------------------------------------
 
 export async function handle_account_routes(request: Request, env: Env, path: string): Promise<Response | null> {
@@ -599,6 +600,9 @@ async function handle_me(request: Request, env: Env, path: string): Promise<Resp
     await write_audit(env.DB, org.id, user.id, user.display_name, "pass.admin_use", user.display_name, result.visitor_id, "관리자 로그인으로 패스 연결");
     return Response.json({ status: "found", device_secret, visitor: visitor ? serialize_visitor(visitor, false) : null });
   }
+
+  /* 내 프로필 그림: 식구님과 같은 화면을 쓰고, 관리자는 사진을 직접 올릴 수 있습니다. */
+  if (path === "/api/admin/me/avatar" && (request.method === "GET" || request.method === "PUT")) return handle_admin_avatar(request, env, user);
 
   /* 내 이름 바꾸기: 감사 로그에 바꾸기 전·후 이름을 남깁니다. */
   if (request.method === "PATCH" && path === "/api/admin/me/profile") {
@@ -879,7 +883,7 @@ async function handle_owner(request: Request, env: Env, path: string): Promise<R
   }
 
   if (request.method === "POST" && match[2] === "reset-login") {
-    if (is_self) throw new ApiError(400, "SELF_CHANGE", "내 로그인은 「내 로그인 방법」에서 바꿔 주세요.");
+    if (is_self) throw new ApiError(400, "SELF_CHANGE", "내 로그인은 「내 정보·보안」에서 바꿔 주세요.");
     // 인수인계·기기 분실: 비밀번호·패스키·Google·카카오 연결을 모두 지우고 새 일회용 코드를 줍니다.
     const now = new Date().toISOString();
     await env.DB.batch([

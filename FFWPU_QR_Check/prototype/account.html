@@ -42,16 +42,17 @@
 		<!-- 공통 헤더와 메뉴 자리: 실제 마크업은 js/include.js 한 곳에 있습니다. -->
 		<div data-include="header"></div>
 		<main id="main" class="content_width app_main" tabindex="-1">
-			<p class="settings_back_row"><a class="settings_back" href="settings.html?app=member" data-i18n="settings_back">설정</a></p>
+			<p class="settings_back_row"><a class="settings_back" href="settings.html" data-i18n="settings_back">설정</a></p>
 			<h1 data-i18n="account_title">내 정보·보안</h1>
 			<p class="lead" data-i18n="account_lead">내 정보와 로그인 방법을 이곳에서 관리합니다.</p>
 			<!-- 구성은 대형 계정 화면(Google 계정: 개인 정보 · 보안 · 데이터 및 개인 정보 보호 / Apple 계정: 개인 정보 · 로그인 및 보안 · 기기)을 따릅니다.
 			     개인정보를 다루는 항목(이름·생년월일·전화번호·소속·구역·축복·생체인증·패스 옮기기·가족·삭제 요청)은 이 화면에서 들어가는 하위 화면에만 둡니다.
-			     이 화면은 목록만 두고, 고치는 양식은 한 단계 안쪽(profile·bio·social.html)에 둡니다. -->
+			     이 화면은 목록만 두고, 고치는 양식은 한 단계 안쪽(profile·bio·social.html)에 둡니다.
+			     관리자도 이 화면을 씁니다(?app=admin). 한쪽에만 있는 줄은 data-app-only 로 표시합니다. -->
 			<section class="account_section" id="personal" aria-labelledby="account_group_personal">
 				<h2 class="settings_group_title" id="account_group_personal" data-i18n="account_group_personal">개인 정보</h2>
 				<ul class="settings_list" aria-labelledby="account_group_personal">
-					<li>
+					<li data-app-only="member">
 						<a class="settings_item" href="profile.html">
 							<span class="settings_item_icon"><svg class="ios_symbol" viewBox="0 0 56 56" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M48.78 9.98 50.46 8.24C51.29 7.42 51.29 6.27 50.49 5.5L49.95 4.94C49.22 4.21 48.07 4.3 47.3 5.05L45.59 6.74L48.78 9.98ZM21.8 34.35 26.37 32.36 47.07 11.69 43.86 8.52 23.18 29.2 21.07 33.6C20.89 34 21.36 34.54 21.8 34.35ZM12.07 51.79H39.59C43.81 51.79 46.25 49.35 46.25 44.52V18.44L42.47 22.21V44.34C42.47 46.77 41.16 48.02 39.54 48.02H12.14C9.8 48.02 8.49 46.77 8.49 44.34V17.73C8.49 15.3 9.8 14.03 12.14 14.03H32.42L36.19 10.26H12.07C7.2 10.26 4.71 12.7 4.71 17.52V44.52C4.71 49.38 7.2 51.79 12.07 51.79Z"/></svg></span>
 							<span class="settings_item_text"><span class="settings_item_name" data-i18n="profile_edit_title">내 정보 수정</span></span>
@@ -70,6 +71,13 @@
 			<section class="account_section" id="security" aria-labelledby="account_group_security">
 				<h2 class="settings_group_title" id="account_group_security" data-i18n="account_group_security">로그인·보안</h2>
 				<ul class="settings_list" aria-labelledby="account_group_security">
+					<li data-app-only="admin">
+						<a class="settings_item" href="admin_security.html">
+							<span class="settings_item_icon"><svg class="ios_symbol" viewBox="0 0 56 56" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M28 4.26C21.46 4.26 15.48 8.92 15.48 18.51V24.13C12.95 24.44 11.71 25.96 11.71 28.96V46.84C11.71 50.22 13.26 51.74 16.38 51.74H39.62C42.74 51.74 44.29 50.22 44.29 46.84V28.94C44.29 25.94 43.05 24.34 40.52 24.06V18.51C40.52 8.92 34.54 4.26 28 4.26ZM19.26 17.99C19.26 11.45 23.15 7.87 28 7.87C32.85 7.87 36.74 11.45 36.74 17.99V24.04L19.26 24.06V17.99Z"/></svg></span>
+							<span class="settings_item_text"><span class="settings_item_name">이름·비밀번호·자동 로그아웃</span></span>
+							<svg class="ios_symbol settings_chevron" viewBox="0 0 56 56" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M18.7 48.37C19.28 48.37 19.8 48.13 20.22 47.73L38.78 29.57C39.23 29.12 39.46 28.59 39.46 28C39.46 27.39 39.23 26.83 38.78 26.43L20.22 8.29C19.82 7.87 19.28 7.63 18.7 7.63C17.48 7.63 16.54 8.57 16.54 9.79C16.54 10.35 16.8 10.91 17.17 11.31L34.21 28L17.17 44.69C16.8 45.09 16.54 45.62 16.54 46.21C16.54 47.43 17.48 48.37 18.7 48.37Z"/></svg>
+						</a>
+					</li>
 					<li>
 						<a class="settings_item" href="bio.html">
 							<span class="settings_item_icon"><svg class="ios_symbol" viewBox="0 0 56 56" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M27.99 51.3C28.36 51.3 28.95 51.16 29.56 50.85C42.66 43.47 47.18 40.38 47.18 31.96V14.29C47.18 11.88 46.13 11.1 44.18 10.28C41.44 9.16 32.65 5.99 29.93 5.03C29.3 4.84 28.67 4.7 27.99 4.7C27.33 4.7 26.7 4.84 26.07 5.03C23.35 6.02 14.56 9.18 11.82 10.28C9.87 11.08 8.82 11.88 8.82 14.29V31.96C8.82 40.38 13.36 43.45 26.44 50.85C27.05 51.16 27.61 51.3 27.99 51.3ZM19.76 35.73V26.64C19.76 25.12 20.35 24.32 21.59 24.13V21.32C21.59 17.01 24.19 14.1 27.99 14.1C31.81 14.1 34.39 17.01 34.39 21.32V24.11C35.65 24.3 36.24 25.09 36.24 26.64V35.73C36.24 37.49 35.46 38.31 33.82 38.31H22.15C20.54 38.31 19.76 37.49 19.76 35.73ZM24.05 24.09 31.95 24.06V21.06C31.95 18.3 30.38 16.47 27.99 16.47C25.62 16.47 24.05 18.3 24.05 21.06V24.09Z"/></svg></span>
@@ -85,14 +93,14 @@
 							<svg class="ios_symbol settings_chevron" viewBox="0 0 56 56" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M18.7 48.37C19.28 48.37 19.8 48.13 20.22 47.73L38.78 29.57C39.23 29.12 39.46 28.59 39.46 28C39.46 27.39 39.23 26.83 38.78 26.43L20.22 8.29C19.82 7.87 19.28 7.63 18.7 7.63C17.48 7.63 16.54 8.57 16.54 9.79C16.54 10.35 16.8 10.91 17.17 11.31L34.21 28L17.17 44.69C16.8 45.09 16.54 45.62 16.54 46.21C16.54 47.43 17.48 48.37 18.7 48.37Z"/></svg>
 						</a>
 					</li>
-					<li>
+					<li data-app-only="member">
 						<a class="settings_item" href="claim.html">
 							<span class="settings_item_icon"><svg class="ios_symbol" viewBox="0 0 56 56" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M50.15 16.36C50.15 15.14 49.28 14.25 48.06 14.25H17.66L12.16 14.51L16.61 10.71L23.36 4.11C23.73 3.75 23.92 3.29 23.92 2.68C23.92 1.48 23.1 0.61 21.86 0.61C21.34 0.61 20.73 0.87 20.34 1.27L6.55 14.79C6.09 15.24 5.85 15.78 5.85 16.36C5.85 16.93 6.09 17.46 6.55 17.91L20.34 31.46C20.73 31.86 21.34 32.09 21.86 32.09C23.1 32.09 23.92 31.25 23.92 30.03C23.92 29.42 23.73 28.97 23.36 28.6L16.61 22.01L12.16 18.21L17.66 18.45H48.06C49.28 18.45 50.15 17.58 50.15 16.36ZM50.15 39.64C50.15 39.05 49.94 38.51 49.45 38.07L35.66 24.54C35.27 24.14 34.66 23.89 34.16 23.89C32.9 23.89 32.08 24.75 32.08 25.97C32.08 26.56 32.29 27.03 32.66 27.4L39.41 33.99L43.84 37.79L38.36 37.55H7.94C6.74 37.55 5.85 38.42 5.85 39.64C5.85 40.86 6.74 41.72 7.94 41.72H38.36L43.84 41.49L39.41 45.29L32.66 51.87C32.29 52.25 32.08 52.71 32.08 53.3C32.08 54.52 32.9 55.39 34.16 55.39C34.66 55.39 35.27 55.13 35.66 54.73L49.45 41.21C49.94 40.76 50.15 40.22 50.15 39.64Z"/></svg></span>
 							<span class="settings_item_text"><span class="settings_item_name" data-i18n="claim_title">패스 옮기기</span></span>
 							<svg class="ios_symbol settings_chevron" viewBox="0 0 56 56" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M18.7 48.37C19.28 48.37 19.8 48.13 20.22 47.73L38.78 29.57C39.23 29.12 39.46 28.59 39.46 28C39.46 27.39 39.23 26.83 38.78 26.43L20.22 8.29C19.82 7.87 19.28 7.63 18.7 7.63C17.48 7.63 16.54 8.57 16.54 9.79C16.54 10.35 16.8 10.91 17.17 11.31L34.21 28L17.17 44.69C16.8 45.09 16.54 45.62 16.54 46.21C16.54 47.43 17.48 48.37 18.7 48.37Z"/></svg>
 						</a>
 					</li>
-					<li>
+					<li data-app-only="member">
 						<a class="settings_item" href="find.html">
 							<span class="settings_item_icon"><svg class="ios_symbol" viewBox="0 0 56 56" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M28 51.91C41.05 51.91 51.91 41.08 51.91 28C51.91 14.95 41.03 4.09 27.98 4.09C14.9 4.09 4.09 14.95 4.09 28C4.09 41.08 14.92 51.91 28 51.91ZM28 14.5C32.48 14.5 36.04 18.44 36.04 23.17C36.04 28.21 32.5 32.05 28 32.01C23.48 31.96 19.96 28.21 19.96 23.17C19.91 18.44 23.5 14.5 28 14.5ZM42.25 41.88 42.32 42.18C38.71 46.02 33.37 48.23 28 48.23C22.61 48.23 17.27 46.02 13.66 42.18L13.73 41.88C15.77 39.06 20.78 35.99 28 35.99C35.2 35.99 40.23 39.06 42.25 41.88Z"/></svg></span>
 							<span class="settings_item_text"><span class="settings_item_name" id="login_again" data-i18n="find_open">로그인</span></span>
@@ -101,7 +109,7 @@
 					</li>
 				</ul>
 			</section>
-			<section class="account_section" id="family" aria-labelledby="account_group_family">
+			<section class="account_section" id="family" data-app-only="member" aria-labelledby="account_group_family">
 				<h2 class="settings_group_title" id="account_group_family" data-i18n="account_group_family">가족</h2>
 				<ul class="settings_list" aria-labelledby="account_group_family">
 					<li>
@@ -116,7 +124,7 @@
 			<section class="account_section" id="data" aria-labelledby="account_group_data">
 				<h2 class="settings_group_title" id="account_group_data" data-i18n="account_group_data">데이터·개인정보</h2>
 				<ul class="settings_list" aria-labelledby="account_group_data">
-					<li>
+					<li data-app-only="member">
 						<a class="settings_item" href="delete_request.html">
 							<span class="settings_item_icon"><svg class="ios_symbol" viewBox="0 0 56 56" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M11.64 14.66 13.14 48.91C13.26 51.84 15.02 53.43 17.9 53.43H38.12C41.01 53.43 42.77 51.84 42.88 48.91L44.38 14.66H47.08C48.04 14.66 48.81 13.87 48.81 12.91C48.81 11.95 48.04 11.12 47.08 11.12H37.45V7.77C37.45 4.56 35.31 2.57 32.29 2.57H23.66C20.64 2.57 18.53 4.56 18.53 7.77V11.12H8.95C8.01 11.12 7.19 11.95 7.19 12.91C7.19 13.87 8.01 14.66 8.95 14.66H11.64ZM21.72 7.77C21.72 6.44 22.7 5.5 24.11 5.5H31.87C33.3 5.5 34.28 6.44 34.28 7.77V11.12H21.72V7.77ZM35.62 48.65C34.7 48.65 34.07 47.85 34.09 46.89L35.05 19.7C35.1 18.77 35.78 17.99 36.62 17.99C37.49 17.99 38.2 18.74 38.17 19.7L37.12 46.91C37.09 47.92 36.48 48.65 35.62 48.65ZM20.41 48.65C19.54 48.65 18.93 47.92 18.91 46.91L17.85 19.7C17.83 18.72 18.53 17.99 19.4 17.99C20.24 17.99 20.95 18.77 20.97 19.7L21.93 46.89C21.95 47.85 21.32 48.65 20.41 48.65ZM29.62 46.89C29.62 47.85 28.87 48.65 28.02 48.65C27.18 48.65 26.43 47.85 26.43 46.89V19.7C26.43 18.77 27.18 17.99 28.02 17.99C28.87 17.99 29.64 18.77 29.64 19.7L29.62 46.89Z"/></svg></span>
 							<span class="settings_item_text"><span class="settings_item_name" data-i18n="delete_open">내 정보 삭제 요청</span></span>

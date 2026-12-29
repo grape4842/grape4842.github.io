@@ -108,3 +108,37 @@ function make_avatar(person, class_name) {
 	node.setAttribute("aria-hidden", "true");
 	return fill_avatar(node, person);
 }
+
+/* 올릴 그림을 가운데 정사각형으로 잘라 160px로 줄입니다. 브라우저가 열 수 있는 그림이면 종류와 크기를 가리지 않습니다.
+   서버는 40,000자까지 받습니다. 관리자 그림 목록(js/admin.js)과 관리자 본인 사진(js/avatar_page.js)이 같이 씁니다. */
+function open_image_file(file) {
+	return new Promise(function (resolve, reject) {
+		var url = URL.createObjectURL(file);
+		var image = new Image();
+		image.onload = function () { URL.revokeObjectURL(url); resolve(image); };
+		image.onerror = function () { URL.revokeObjectURL(url); reject(new Error("그림을 열지 못했습니다. 다른 그림 파일을 골라 주세요.")); };
+		image.src = url;
+	});
+}
+function shrink_profile_image(file) {
+	return open_image_file(file).then(function (image) {
+		/* 크기가 적혀 있지 않은 SVG는 0으로 나오므로 정사각형으로 봅니다. */
+		var width = image.naturalWidth || 160;
+		var height = image.naturalHeight || 160;
+		var side = Math.min(width, height);
+		var canvas = document.createElement("canvas");
+		canvas.width = canvas.height = 160;
+		var context = canvas.getContext("2d");
+		context.imageSmoothingQuality = "high";
+		function draw() { context.drawImage(image, (width - side) / 2, (height - side) / 2, side, side, 0, 0, 160, 160); }
+		draw();
+		var url = canvas.toDataURL("image/png");
+		if (url.length <= 40000) return url;
+		url = canvas.toDataURL("image/webp", 0.85);
+		if (url.indexOf("data:image/webp") === 0 && url.length <= 40000) return url;
+		context.fillStyle = "#FFFFFF";
+		context.fillRect(0, 0, 160, 160);
+		draw();
+		return canvas.toDataURL("image/jpeg", 0.8);
+	});
+}

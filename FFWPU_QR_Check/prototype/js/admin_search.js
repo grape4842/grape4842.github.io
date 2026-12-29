@@ -29,7 +29,7 @@
 		"admin_stamp.html": "스탬프 달력 그림",
 		"admin_profile_icon.html": "프로필 아이콘 사진 아바타 얼굴 캐릭터",
 		"admin_icon.html": "홈 화면 아이콘 앱 그림",
-		"admin_security.html": "비밀번호 암호 패스키 지문 얼굴 소셜 구글 카카오 로그인 연결",
+		"account.html?app=admin": "내 계정 프로필 그림 사진 이름 자동 로그아웃 로그인 방법 비밀번호 암호 패스키 지문 얼굴 소셜 구글 카카오 로그인 연결",
 		"admin_accounts.html": "비밀번호 암호 초대 권한 매니저 스캐너 담당자 봉사자 추가",
 		"admin_audit.html": "기록 이력 누가 바꿨는지 작업 내역 로그",
 		"admin_import.html": "CSV 업로드 불러오기 명단 올리기",
