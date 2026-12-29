@@ -5,6 +5,7 @@ import { create_admin_session } from "../.test-build/db.mjs";
 import { handle_admin } from "../.test-build/admin.mjs";
 import { handle_pass } from "../.test-build/pass.mjs";
 import { handle_scanner } from "../.test-build/scanner.mjs";
+import { BASIC_THEME_COLORS } from "../.test-build/profile_icons.mjs";
 import { handle_public_auth } from "../.test-build/public_auth.mjs";
 
 const db = new DatabaseSync(":memory:");
@@ -98,6 +99,16 @@ check("목록에 없는 색은 거절", (await pick("v1", "star", "#ABCDEF")).co
 db.prepare("UPDATE organizations SET theme_palette_json = '[]' WHERE id = ?").run(org_id);
 check("목록에서 빠져도 쓰던 색은 유지", (await pick("v1", "heart", "#8B1A1A")).ok === true);
 check("다른 분은 빠진 색을 못 고름", (await pick("v2", "", "#8B1A1A")).code === "INVALID_AVATAR_COLOR");
+
+// 기호 색도 같은 목록에서 고릅니다.
+const pick_ink = (icon_color) => pass("v1", "PUT", "/api/pass/me/avatar", { icon: "star", color: "blue", icon_color });
+check("기호 색 저장", (await pick_ink("#FFFFFF")).ok === true && (await pass("v1", "GET", "/api/pass/me/avatar")).icon_color === "#FFFFFF" && (await pass("v1", "GET", "/api/pass/me")).visitor.avatar_icon_color === "#FFFFFF");
+check("목록에 없는 기호 색은 거절", (await pick_ink("#ABCDEF")).code === "INVALID_AVATAR_COLOR");
+check("기호 색을 보내지 않으면 그대로", (await pick("v1", "star", "blue")).ok === true && (await pass("v1", "GET", "/api/pass/me/avatar")).icon_color === "#FFFFFF");
+check("기호 색을 자동으로 되돌림", (await pick_ink("")).ok === true && (await pass("v1", "GET", "/api/pass/me/avatar")).icon_color === null);
+const screen_presets = [...readFileSync(new URL("../../prototype/js/common.js", import.meta.url), "utf8").match(/var theme_color_presets = \[([\s\S]*?)\n\];/)[1].matchAll(/hex: "(#[0-9A-F]{6})"/g)].map((item) => item[1]);
+check("화면의 기본 기관 색과 서버 목록이 같음", JSON.stringify(["#B03A9D", ...screen_presets]) === JSON.stringify(BASIC_THEME_COLORS), screen_presets);
+
 await pick("v1", "star", "blue");
 check("없는 색·그림은 거절", (await pick("v1", "star", "pink")).code === "INVALID_AVATAR_COLOR" && (await pick("v1", "nothing", "blue")).code === "ICON_UNAVAILABLE");
 

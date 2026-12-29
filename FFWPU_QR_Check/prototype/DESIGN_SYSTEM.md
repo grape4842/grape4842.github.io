@@ -224,7 +224,7 @@ https://developer.apple.com/documentation/webkit/configuring-your-web-applicatio
 ### 테마 색 후보
 1. 천심원 퍼플 `#B03A9D` (기본, 늘 맨 앞)
 2. 교회 지정 색 (관리자가 기본과 다른 색을 정했을 때만)
-3. 기관 색: 가정연합 그린 `#036457`, HJ 포인트 블루 `#006CBA`, 선문대학교 레드 `#D31945`, 선문대학교 그린 `#006A79` (`/root/colors.css`의 `--ffwpu_green`, `--hj_point_color`, `--sunmoon_red`, `--sunmoon_green`)
+3. 기관 색: 가정연합 그린 `#036457`, HJ 포인트 블루 `#006CBA`, 선문대학교 레드 `#D31945`, 선문대학교 그린 `#006A79` (`/root/colors.css`의 `--ffwpu_green`, `--hj_point_color`, `--sunmoon_red`, `--sunmoon_green`), 가평군 블루 `#005BA6`·그린 `#99C143`·그레이 `#727171`([가평군 상징물](https://www.gp.go.kr/portal/contents.do?key=2489)의 주색 RGB 값), 정부 청색 `#003764`·적색 `#E4032E`·회색 `#575757`([정부상징](https://www.mcst.go.kr/site/s_about/intro/symbol.jsp)), 태극기 빨강 `#CD2E3A`·파랑 `#0047A0`(표준색도의 CIE 색좌표를 sRGB로 바꾼 값), 순백색 `#FFFFFF`, 순흑색 `#000000`
 
 색 이름만 있던 예전 기본 7색(보라·남색·청록·초록·갈색·자주·검정)은 뺐고, 저장된 목록에 남아 있어도 후보에서 거릅니다.
 

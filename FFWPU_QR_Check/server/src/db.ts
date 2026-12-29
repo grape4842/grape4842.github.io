@@ -85,6 +85,7 @@ export function serialize_visitor(row: VisitorRow, include_sensitive: boolean) {
     stamp_id: row.stamp_id,
     avatar_icon: row.avatar_icon,
     avatar_color: row.avatar_color,
+    avatar_icon_color: row.avatar_icon_color,
     created_at: row.created_at,
     updated_at: row.updated_at,
     deleted_at: row.deleted_at,

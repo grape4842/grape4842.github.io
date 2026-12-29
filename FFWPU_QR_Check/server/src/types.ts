@@ -164,6 +164,8 @@ export interface VisitorRow {
   care_stage: string | null;
   avatar_icon: string | null;
   avatar_color: string | null;
+  /** 기호 색(0018). 비어 있으면 자동 */
+  avatar_icon_color: string | null;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;

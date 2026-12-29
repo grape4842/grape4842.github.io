@@ -131,6 +131,7 @@ function member_state() {
 			attendance_count: visitor.attendance_count || 0,
 			avatar_icon: visitor.avatar_icon || "",
 			avatar_color: visitor.avatar_color || "",
+			avatar_icon_color: visitor.avatar_icon_color || "",
 			avatar_image: (data.avatar_images || {})[visitor.avatar_icon] || "",
 			deleted_at: null,
 			profile_data: profile

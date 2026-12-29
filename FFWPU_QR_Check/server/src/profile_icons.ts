@@ -6,7 +6,8 @@ import { ApiError, type Env } from "./types";
 /** 배경색 이름. 실제 색은 화면의 css/components/profile_icon.css 에 있습니다. */
 export const AVATAR_COLORS = ["red", "brown", "green", "teal", "blue", "indigo", "plum", "gray"];
 /** 화면(js/common.js theme_default_hex, theme_color_presets)과 같은 기본 테마 색 */
-export const BASIC_THEME_COLORS = ["#B03A9D", "#036457", "#006CBA", "#D31945", "#006A79"];
+export const BASIC_THEME_COLORS = ["#B03A9D", "#036457", "#006CBA", "#D31945", "#006A79", "#005BA6", "#99C143", "#727171",
+  "#003764", "#E4032E", "#575757", "#CD2E3A", "#0047A0", "#FFFFFF", "#000000"];
 export const BASIC_ICONS: ReadonlyArray<readonly [string, string]> = [
   ["star", "별"], ["heart", "하트"], ["sun", "해"], ["moon", "달"], ["cloud", "구름"], ["tree", "나무"],
   ["drop", "물방울"], ["music", "음악"], ["book", "책"], ["umbrella", "우산"], ["airplane", "비행기"], ["paw", "발바닥"],
@@ -33,12 +34,12 @@ export async function avatar_images(db: D1Database, org_id: string, used: Readon
 
 /** 관리자 계정에 연결된 식구가 고른 그림. 관리자·스캐너 화면의 계정 버튼에 씁니다. */
 export async function admin_avatar(db: D1Database, admin_id: string, org_id: string) {
-  const row = await db.prepare("SELECT v.avatar_icon, v.avatar_color FROM admin_users a JOIN visitors v ON v.id = a.visitor_id WHERE a.id = ? AND v.deleted_at IS NULL")
+  const row = await db.prepare("SELECT v.avatar_icon, v.avatar_color, v.avatar_icon_color FROM admin_users a JOIN visitors v ON v.id = a.visitor_id WHERE a.id = ? AND v.deleted_at IS NULL")
     .bind(admin_id)
-    .first<{ avatar_icon: string | null; avatar_color: string | null }>();
+    .first<{ avatar_icon: string | null; avatar_color: string | null; avatar_icon_color: string | null }>();
   if (!row) return null;
   const images = await avatar_images(db, org_id, [row.avatar_icon]);
-  return { icon: row.avatar_icon, color: row.avatar_color, image: row.avatar_icon ? (images[row.avatar_icon] ?? null) : null };
+  return { icon: row.avatar_icon, color: row.avatar_color, icon_color: row.avatar_icon_color, image: row.avatar_icon ? (images[row.avatar_icon] ?? null) : null };
 }
 
 /** 식구님이 고를 수 있는 그림: 켜 둔 그림과, 꺼졌더라도 본인이 이미 쓰는 그림 */
@@ -63,21 +64,26 @@ export async function choosable_theme_colors(db: D1Database, org_id: string): Pr
 }
 
 /** 식구님이 고른 값을 저장합니다. 빈 값은 이름 첫 글자 또는 기본 색으로 되돌립니다. */
-export async function save_avatar(db: D1Database, org_id: string, visitor_id: string, icon_value: unknown, color_value: unknown) {
+export async function save_avatar(db: D1Database, org_id: string, visitor_id: string, icon_value: unknown, color_value: unknown, icon_color_value?: unknown) {
   const icon = clean_text(icon_value, 80) || null;
   const color = clean_text(color_value, 20) || null;
-  if (color && !AVATAR_COLORS.includes(color) && !BASIC_THEME_COLORS.includes(color)) {
+  const now = await db.prepare("SELECT avatar_color, avatar_icon_color FROM visitors WHERE id = ? AND org_id = ?").bind(visitor_id, org_id)
+    .first<{ avatar_color: string | null; avatar_icon_color: string | null }>();
+  // 기호 색을 모르는 예전 화면에서 저장하면 전에 고른 기호 색을 그대로 둡니다.
+  const icon_color = icon_color_value === undefined ? (now?.avatar_icon_color ?? null) : clean_text(icon_color_value, 20) || null;
+  const unlisted = [[color, now?.avatar_color], [icon_color, now?.avatar_icon_color]]
+    .filter(([value, current]) => value && value !== current && !AVATAR_COLORS.includes(value) && !BASIC_THEME_COLORS.includes(value));
+  if (unlisted.length) {
     // 관리자가 목록에서 뺀 색이라도 본인이 이미 쓰고 있으면 그대로 둘 수 있습니다.
-    const allowed = (await choosable_theme_colors(db, org_id)).some((item) => item.hex === color)
-      || (await db.prepare("SELECT avatar_color FROM visitors WHERE id = ? AND org_id = ?").bind(visitor_id, org_id).first<{ avatar_color: string | null }>())?.avatar_color === color;
-    if (!allowed) throw new ApiError(400, "INVALID_AVATAR_COLOR", "고를 수 없는 배경색입니다.");
+    const listed = await choosable_theme_colors(db, org_id);
+    if (unlisted.some(([value]) => !listed.some((item) => item.hex === value))) throw new ApiError(400, "INVALID_AVATAR_COLOR", "고를 수 없는 색입니다.");
   }
   // 고르는 사이에 관리자가 끄거나 지운 그림이 들어가지 않게 저장하는 문장에서 함께 확인합니다.
   const result = await db.prepare(
-    `UPDATE visitors SET avatar_icon = ?1, avatar_color = ?2, updated_at = ?3 WHERE id = ?4 AND org_id = ?5
+    `UPDATE visitors SET avatar_icon = ?1, avatar_color = ?2, avatar_icon_color = ?6, updated_at = ?3 WHERE id = ?4 AND org_id = ?5
      AND (?1 IS NULL OR EXISTS (SELECT 1 FROM profile_icons i WHERE i.id = ?1 AND i.org_id = ?5 AND (i.is_active = 1 OR i.id = visitors.avatar_icon)))`,
   )
-    .bind(icon, color, new Date().toISOString(), visitor_id, org_id)
+    .bind(icon, color, new Date().toISOString(), visitor_id, org_id, icon_color)
     .run();
   if (!result.meta.changes) throw new ApiError(409, "ICON_UNAVAILABLE", "지금은 고를 수 없는 그림입니다. 다른 그림을 골라 주세요.");
 }

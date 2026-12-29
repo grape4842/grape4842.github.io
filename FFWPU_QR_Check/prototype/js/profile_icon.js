@@ -25,19 +25,52 @@ function avatar_person(visitor, images) {
 		name: visitor.name || (visitor.profile_data || {}).f_name || "",
 		icon: icon,
 		color: visitor.avatar_color || "",
+		icon_color: visitor.avatar_icon_color || "",
 		image: visitor.avatar_image || (images && icon && images[icon]) || ""
 	};
 }
 
-/* 테마 색(#RRGGBB) 위의 글자·그림 색. 프로필 그림은 장식이라 대비 3:1을 기준으로 합니다.
-   흰색이 3:1이 되면 흰색, 안 되는 밝은 색이면 검은색입니다. 배경은 고른 색 그대로 둡니다.
-   이 파일은 common.js보다 먼저 쓰일 수 있어 계산을 여기에 둡니다. */
-function avatar_ink(hex) {
+/* 색 계산. 프로필 그림은 장식이라 대비 3:1을 기준으로 합니다. 이 파일은 common.js보다 먼저 쓰일 수 있어 계산을 여기에 둡니다. */
+var profile_color_hex = { red: "#9E1B1B", brown: "#6B4423", green: "#1E5E35", teal: "#0B5A66", blue: "#1B4F9C", indigo: "#43379E", plum: "#7A2466", gray: "#4A4A52" }; /* css/components/profile_icon.css와 같은 값 */
+function avatar_hex(color) {
+	if (Object.prototype.hasOwnProperty.call(profile_color_hex, color)) return profile_color_hex[color];
+	return /^#[0-9A-Fa-f]{6}$/.test(color || "") ? color : "";
+}
+function avatar_luminance(hex) {
 	var parts = [1, 3, 5].map(function (at) {
 		var value = parseInt(hex.slice(at, at + 2), 16) / 255;
 		return value <= 0.04045 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
 	});
-	return 1.05 / (parts[0] * 0.2126 + parts[1] * 0.7152 + parts[2] * 0.0722 + 0.05) >= 3 ? "#FFFFFF" : "#000000";
+	return parts[0] * 0.2126 + parts[1] * 0.7152 + parts[2] * 0.0722;
+}
+function avatar_contrast(hex_a, hex_b) {
+	var a = avatar_luminance(hex_a), b = avatar_luminance(hex_b);
+	return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+/* 배경색의 실제 값. 고르지 않은 사람(기본 색)은 지금 화면의 테마 색이라 1px을 칠해 읽습니다. */
+function avatar_background_hex(color) {
+	var hex = avatar_hex(color);
+	if (hex || !document.body) return hex;
+	var probe = document.createElement("span");
+	probe.className = "avatar";
+	probe.hidden = true;
+	document.body.appendChild(probe);
+	var pen = document.createElement("canvas").getContext("2d");
+	pen.fillStyle = getComputedStyle(probe).backgroundColor;
+	probe.remove();
+	pen.fillRect(0, 0, 1, 1);
+	return "#" + Array.from(pen.getImageData(0, 0, 1, 1).data).slice(0, 3).map(function (part) { return part.toString(16).padStart(2, "0"); }).join("");
+}
+/* 기호·글자 색: 고른 색이 배경과 3:1이 되면 그 색, 아니면 자동(흰색, 흰색이 3:1이 안 되는 밝은 배경이면 검은색)입니다.
+   배경이 기본 색이고 고른 색도 없으면 ""를 돌려주어 CSS의 값을 그대로 씁니다. */
+function avatar_ink(color, icon_color) {
+	var ink = avatar_hex(icon_color);
+	if (ink) {
+		var background = avatar_background_hex(color);
+		if (background && avatar_contrast(ink, background) >= 3) return ink;
+	}
+	var fill = avatar_hex(color);
+	return !fill ? "" : avatar_contrast("#FFFFFF", fill) >= 3 ? "#FFFFFF" : "#000000";
 }
 
 /* 동그라미 채우기. 이름은 늘 옆에 글자로 있으므로 그림은 읽어 주지 않습니다(aria-hidden은 부르는 쪽 요소에 둡니다). */
@@ -46,8 +79,12 @@ function fill_avatar(node, person) {
 	var is_theme = /^#[0-9A-Fa-f]{6}$/.test(person.color || "");
 	if (is_theme) {
 		node.style.setProperty("--avatar_fill", person.color);
-		node.style.setProperty("--avatar_ink", avatar_ink(person.color));
-	}
+		/* 흰색·검은색에 가까운 배경은 카드와 붙어 보이지 않게 테두리를 그립니다. */
+		node.toggleAttribute("data-avatar_edge", avatar_luminance(person.color) > 0.7 || avatar_luminance(person.color) < 0.05);
+	} else node.removeAttribute("data-avatar_edge");
+	var ink = avatar_ink(person.color, person.icon_color);
+	if (ink) node.style.setProperty("--avatar_ink", ink); else node.style.removeProperty("--avatar_ink");
+	node.toggleAttribute("data-avatar_ink", Boolean(ink));
 	if (is_theme) node.setAttribute("data-avatar_color", "theme");
 	else if (profile_colors.indexOf(person.color) >= 0) node.setAttribute("data-avatar_color", person.color);
 	else node.removeAttribute("data-avatar_color");
