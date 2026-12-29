@@ -41,7 +41,7 @@ import { verify_google_id_token } from "../google";
 import { kakao_client_id, verify_kakao_code } from "../kakao";
 import { ADMIN_ONLY_PROFILE_KEYS, ApiError, SELF_EDITABLE_PROFILE_KEYS, type ChangeRequestRow, type Env, type PlaceRow, type ScheduleRow, type VisitorRow } from "../types";
 
-type FamilyRow = Pick<VisitorRow, "id" | "profile_data_json" | "family_relation" | "avatar_icon" | "avatar_color">;
+type FamilyRow = Pick<VisitorRow, "id" | "profile_data_json" | "family_relation" | "avatar_icon" | "avatar_color" | "avatar_icon_color">;
 /** 보호자 확인(이름·번호 끝 4자리)의 시도 제한 */
 const LOOKUP_RATE_POLICY = { max_attempts: 5, window_ms: 300_000, lock_ms: 30_000 };
 const CLAIM_RATE_POLICY = { max_attempts: 10, window_ms: 600_000, lock_ms: 600_000 };
@@ -470,7 +470,7 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
         .bind(ctx.visitor_id)
         .all(),
       visitor.family_id
-        ? env.DB.prepare("SELECT id, profile_data_json, family_relation, avatar_icon, avatar_color FROM visitors WHERE org_id = ? AND family_id = ? AND deleted_at IS NULL")
+        ? env.DB.prepare("SELECT id, profile_data_json, family_relation, avatar_icon, avatar_color, avatar_icon_color FROM visitors WHERE org_id = ? AND family_id = ? AND deleted_at IS NULL")
             .bind(ctx.org_id, visitor.family_id)
             .all<FamilyRow>()
         : Promise.resolve({ results: [] as Array<FamilyRow> }),
@@ -498,6 +498,7 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
         family_relation: f.family_relation,
         avatar_icon: f.avatar_icon,
         avatar_color: f.avatar_color,
+        avatar_icon_color: f.avatar_icon_color,
         is_companion: companion_ids.includes(f.id),
       })),
       avatar_images: await avatar_images(env.DB, ctx.org_id, [visitor.avatar_icon, ...family_rows.results.map((f) => f.avatar_icon)]),
@@ -659,10 +660,10 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
     const { visitor, org } = await require_own_visitor(request, env);
     if (request.method === "PUT") {
       const body = await read_json_body(request);
-      await save_avatar(env.DB, org.id, visitor.id, body.icon, body.color);
+      await save_avatar(env.DB, org.id, visitor.id, body.icon, body.color, body.icon_color);
       return Response.json({ ok: true });
     }
-    return Response.json({ icons: await choosable_icons(env.DB, org.id, visitor.avatar_icon), icon: visitor.avatar_icon, color: visitor.avatar_color, theme_colors: await choosable_theme_colors(env.DB, org.id) });
+    return Response.json({ icons: await choosable_icons(env.DB, org.id, visitor.avatar_icon), icon: visitor.avatar_icon, color: visitor.avatar_color, icon_color: visitor.avatar_icon_color, theme_colors: await choosable_theme_colors(env.DB, org.id) });
   }
 
   /* 승인 알림을 이 기기에서 받을지 */

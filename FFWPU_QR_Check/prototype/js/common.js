@@ -225,6 +225,16 @@ var i18n = {
 		"theme_name_hjblue": "HJ 포인트 블루",
 		"theme_name_sunmoonred": "선문대학교 레드",
 		"theme_name_sunmoongreen": "선문대학교 그린",
+		"theme_name_gapyeongblue": "가평군 블루",
+		"theme_name_gapyeonggreen": "가평군 그린",
+		"theme_name_gapyeonggray": "가평군 그레이",
+		"theme_name_govblue": "정부 청색",
+		"theme_name_govred": "정부 적색",
+		"theme_name_govgray": "정부 회색",
+		"theme_name_taegeukred": "태극기 빨강",
+		"theme_name_taegeukblue": "태극기 파랑",
+		"theme_name_purewhite": "순백색",
+		"theme_name_pureblack": "순흑색",
 		"theme_color_title": "테마 색",
 		"theme_color_lead": "이 기기에서만 앱의 강조 색을 바꿉니다. 처음에는 천심원 퍼플이고, 교회가 다른 색을 정하면 그 색을 씁니다.",
 		"theme_color_church": "교회 지정 색",
@@ -538,6 +548,16 @@ var i18n = {
 		"theme_name_hjblue": "HJ Point Blue",
 		"theme_name_sunmoonred": "Sun Moon University Red",
 		"theme_name_sunmoongreen": "Sun Moon University Green",
+		"theme_name_gapyeongblue": "Gapyeong County Blue",
+		"theme_name_gapyeonggreen": "Gapyeong County Green",
+		"theme_name_gapyeonggray": "Gapyeong County Gray",
+		"theme_name_govblue": "Korean Government Blue",
+		"theme_name_govred": "Korean Government Red",
+		"theme_name_govgray": "Korean Government Gray",
+		"theme_name_taegeukred": "Taegukgi Red",
+		"theme_name_taegeukblue": "Taegukgi Blue",
+		"theme_name_purewhite": "Pure White",
+		"theme_name_pureblack": "Pure Black",
 		"theme_color_title": "Theme color",
 		"theme_color_lead": "Changes the accent color on this device only. It starts as Cheonshimwon Purple; if the church sets another color, that color is used.",
 		"theme_color_church": "Church color",
@@ -851,6 +871,16 @@ var i18n = {
 		"theme_name_hjblue": "HJポイントブルー",
 		"theme_name_sunmoonred": "鮮文大学レッド",
 		"theme_name_sunmoongreen": "鮮文大学グリーン",
+		"theme_name_gapyeongblue": "加平郡ブルー",
+		"theme_name_gapyeonggreen": "加平郡グリーン",
+		"theme_name_gapyeonggray": "加平郡グレー",
+		"theme_name_govblue": "韓国政府ブルー",
+		"theme_name_govred": "韓国政府レッド",
+		"theme_name_govgray": "韓国政府グレー",
+		"theme_name_taegeukred": "太極旗レッド",
+		"theme_name_taegeukblue": "太極旗ブルー",
+		"theme_name_purewhite": "純白",
+		"theme_name_pureblack": "純黒",
 		"theme_color_title": "テーマカラー",
 		"theme_color_lead": "この端末だけでアプリの強調色を変更します。選ばない場合は教会の色を使います。",
 		"theme_color_church": "教会の指定色",
@@ -1164,6 +1194,16 @@ var i18n = {
 		"theme_name_hjblue": "HJ 重點藍",
 		"theme_name_sunmoonred": "鮮文大學紅",
 		"theme_name_sunmoongreen": "鮮文大學綠",
+		"theme_name_gapyeongblue": "加平郡藍",
+		"theme_name_gapyeonggreen": "加平郡綠",
+		"theme_name_gapyeonggray": "加平郡灰",
+		"theme_name_govblue": "韓國政府藍",
+		"theme_name_govred": "韓國政府紅",
+		"theme_name_govgray": "韓國政府灰",
+		"theme_name_taegeukred": "太極旗紅",
+		"theme_name_taegeukblue": "太極旗藍",
+		"theme_name_purewhite": "純白色",
+		"theme_name_pureblack": "純黑色",
 		"theme_color_title": "主題色",
 		"theme_color_lead": "只在這台裝置變更 App 的強調色。未選擇時使用教會的顏色。",
 		"theme_color_church": "教會指定色",
@@ -1477,6 +1517,16 @@ var i18n = {
 		"theme_name_hjblue": "HJ 重点蓝",
 		"theme_name_sunmoonred": "鲜文大学红",
 		"theme_name_sunmoongreen": "鲜文大学绿",
+		"theme_name_gapyeongblue": "加平郡蓝",
+		"theme_name_gapyeonggreen": "加平郡绿",
+		"theme_name_gapyeonggray": "加平郡灰",
+		"theme_name_govblue": "韩国政府蓝",
+		"theme_name_govred": "韩国政府红",
+		"theme_name_govgray": "韩国政府灰",
+		"theme_name_taegeukred": "太极旗红",
+		"theme_name_taegeukblue": "太极旗蓝",
+		"theme_name_purewhite": "纯白色",
+		"theme_name_pureblack": "纯黑色",
 		"theme_color_title": "主题色",
 		"theme_color_lead": "只在这台设备更改应用的强调色。未选择时使用教会的颜色。",
 		"theme_color_church": "教会指定色",
@@ -1790,6 +1840,16 @@ var i18n = {
 		"theme_name_hjblue": "HJ Point Blue",
 		"theme_name_sunmoonred": "Sun Moon University Red",
 		"theme_name_sunmoongreen": "Sun Moon University Green",
+		"theme_name_gapyeongblue": "Gapyeong County Blue",
+		"theme_name_gapyeonggreen": "Gapyeong County Green",
+		"theme_name_gapyeonggray": "Gapyeong County Gray",
+		"theme_name_govblue": "Korean Government Blue",
+		"theme_name_govred": "Korean Government Red",
+		"theme_name_govgray": "Korean Government Gray",
+		"theme_name_taegeukred": "Taegukgi Red",
+		"theme_name_taegeukblue": "Taegukgi Blue",
+		"theme_name_purewhite": "Purong Puti",
+		"theme_name_pureblack": "Purong Itim",
 		"theme_color_title": "Theme color",
 		"theme_color_lead": "Changes the accent color on this device only. It starts as Cheonshimwon Purple; if the church sets another color, that color is used.",
 		"theme_color_church": "Church color",
@@ -3213,14 +3273,27 @@ watch_dark_reader();
 var theme_default_hex = "#B03A9D";
 var theme_reference_luminance = 0.1466;
 var theme_storage_suffix = "_theme_hex";
-/* 기본 기관 색: 관리자도 고치거나 지울 수 없습니다. 바꾸려면 이 목록을 고칩니다. */
+/* 기본 기관 색: 관리자도 고치거나 지울 수 없습니다. 바꾸려면 이 목록과 server/src/profile_icons.ts BASIC_THEME_COLORS를 함께 고칩니다. */
 /* 고를 수 있는 기관 색(가정연합과 유관기관). 단순한 색 이름(보라·남색…)만 있는 색은 두지 않습니다.
  * 값은 /root/colors.css의 같은 이름 변수와 맞춥니다. 화면에는 대비(3:1·7:1)를 맞춘 색으로 자동 조정해 씁니다. */
 var theme_color_presets = [
 	{ key: "theme_name_ffwpugreen", hex: "#036457" },    /* --ffwpu_green 가정연합 그린 */
 	{ key: "theme_name_hjblue", hex: "#006CBA" },        /* --hj_point_color HJ 포인트 색 */
 	{ key: "theme_name_sunmoonred", hex: "#D31945" },    /* --sunmoon_red 선문대학교 */
-	{ key: "theme_name_sunmoongreen", hex: "#006A79" }   /* --sunmoon_green 선문대학교 */
+	{ key: "theme_name_sunmoongreen", hex: "#006A79" },  /* --sunmoon_green 선문대학교 */
+	/* 가평군 주색 3개: https://www.gp.go.kr/portal/contents.do?key=2489 */
+	{ key: "theme_name_gapyeongblue", hex: "#005BA6" },  /* Pantone 3005C */
+	{ key: "theme_name_gapyeonggreen", hex: "#99C143" }, /* Pantone 2299C */
+	{ key: "theme_name_gapyeonggray", hex: "#727171" },  /* Pantone 430C */
+	/* 대한민국 정부상징 색: https://www.mcst.go.kr/site/s_about/intro/symbol.jsp */
+	{ key: "theme_name_govblue", hex: "#003764" },
+	{ key: "theme_name_govred", hex: "#E4032E" },
+	{ key: "theme_name_govgray", hex: "#575757" },
+	/* 태극기 표준색: 법령의 CIE 색좌표를 화면 색(sRGB, D65)으로 바꾼 값. 정부가 정한 RGB 값은 없습니다. */
+	{ key: "theme_name_taegeukred", hex: "#CD2E3A" },
+	{ key: "theme_name_taegeukblue", hex: "#0047A0" },
+	{ key: "theme_name_purewhite", hex: "#FFFFFF" },
+	{ key: "theme_name_pureblack", hex: "#000000" }
 ];
 
 function theme_hex_to_rgb(hex) {

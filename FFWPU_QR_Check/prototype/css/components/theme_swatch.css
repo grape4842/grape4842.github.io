@@ -29,7 +29,7 @@ html body .theme_swatch {
 	width: 1.75rem;
 	height: 1.75rem;
 	border-radius: 50%;
-	box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2);
+	box-shadow: inset 0 0 0 1px rgba(142, 142, 147, 0.7); /* 밝은·어두운 화면 모두에서 순백색·순흑색이 보이게 */
 }
 /* 이름(본문) + 색 코드(보조 글자, 한 덩어리로 줄바꿈 없음) */
 html body .theme_color_option .theme_color_name {
