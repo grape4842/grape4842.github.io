@@ -657,3 +657,4 @@ HIG 는 iPhone 의 탭 바·내비 바·시트 높이, 스위치 크기 같은 �
 - 문장은 GPT(`codex exec --ignore-user-config`, ChatGPT 로그인)가 쓰고 실제 화면과 대조해 몇 군데 고쳤습니다. 이 컴퓨터의 Codex 기본 설정은 GPT가 아니라 Ollama의 작은 모델이라, GPT를 쓸 때는 이 옵션을 붙입니다. 사진은 6개 언어 모두 다시 찍었습니다.
 - 줄바꿈은 `--text_word_break`로 씁니다. 한글은 낱말 단위(keep-all), 일본어·중국어는 글자 단위(normal)입니다.
 - 뮤즈(meta.ai)가 6개 언어 문장을 한 번 더 검토했고, 화면과 맞는지 대조해 받아들였습니다.
+- 필리핀어 생년월일은 모든 화면에서 「Petsa ng kapanganakan」으로 씁니다. 「Kaarawan」(생일)은 태어난 해가 빠진 뜻이라 쓰지 않습니다(사용자 결정, 2026-12-31).
