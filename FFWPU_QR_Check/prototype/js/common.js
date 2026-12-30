@@ -2354,7 +2354,7 @@ var status_tokens = typeof WeakMap === "function" ? new WeakMap() : null;
 function write_status(node, message, kind) {
 	if (!node) return;
 	var kind_text = kind || "";
-	if (node.textContent === message && (node.getAttribute("data-status_kind") || "") === kind_text) {
+	if (node.textContent.split(soft_hyphen).join("") === message && (node.getAttribute("data-status_kind") || "") === kind_text) {
 		node.dispatchEvent(new CustomEvent("status_refresh"));
 		announce(message, kind_text === "error");
 		return;
@@ -3935,8 +3935,10 @@ function hyphenate_word(word, language) {
 
 (function keep_long_words_readable() {
 	if (!window.MutationObserver || !window.ResizeObserver || !document.createTreeWalker) return;
-	/* 상태 알림은 글을 바꾸면 화면 낭독기가 다시 읽으므로 뺍니다. */
-	var skip = "script, style, textarea, select, svg, [contenteditable], [translate='no'], .visually_hidden, [role='status'], [role='alert'], [aria-live]";
+	var skip = "script, style, textarea, select, svg, [contenteditable], [translate='no'], .visually_hidden, .a11y-txt";
+	/* 상태 알림은 나중에 글을 바꾸면 화면 낭독기가 다시 읽습니다. 그래서 문구가 들어온 순간(화면에 그리기 전) 한 번만 나누고,
+	   그 뒤 화면 폭이 바뀌어도 되돌리지 않습니다(한 줄에 들어가면 붙임표는 보이지 않습니다). */
+	var live = "[role='status'], [role='alert'], [aria-live]";
 	var changed = [], timer = 0, must_restore = false, last_width = 0;
 
 	function restore() {
@@ -3950,14 +3952,15 @@ function hyphenate_word(word, language) {
 		var rects = range.getClientRects();
 		return rects.length > 1 && Math.abs(rects[rects.length - 1].top - rects[0].top) > rects[0].height / 2;
 	}
-	function fix() {
-		timer = 0;
-		var language = document.documentElement.lang;
-		if (must_restore) { restore(); must_restore = false; }
-		if (language === "fil" || language === "en") {
-			var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), found = [], node;
+	/* roots 안에서 끊긴 낱말을 찾아 나누고, 바꾼 글을 돌려줍니다. */
+	function split_words(roots, is_live) {
+		var language = document.documentElement.lang, found = [];
+		if (language !== "fil" && language !== "en") return found;
+		Array.prototype.forEach.call(roots, function (root) {
+			var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), node;
 			while ((node = walker.nextNode())) {
 				if (!/[a-z]{8}/i.test(node.data) || node.data.indexOf(soft_hyphen) >= 0 || node.parentElement.closest(skip)) continue;
+				if (!is_live && node.parentElement.closest(live)) continue;
 				var text = node.data, after = "", from = 0, token, tokens = /[^\s\-\/]+/g;
 				while ((token = tokens.exec(text))) {
 					/* 메일·주소·번호가 섞인 낱말은 그대로 둡니다. */
@@ -3968,16 +3971,26 @@ function hyphenate_word(word, language) {
 				}
 				if (from) found.push({ node: node, before: text, after: after + text.slice(from) });
 			}
-			found.forEach(function (item) { item.node.data = item.after; });
-			changed = changed.filter(function (item) { return item.node.isConnected; }).concat(found);
-		}
+		});
+		found.forEach(function (item) { item.node.data = item.after; });
+		return found;
+	}
+	function fix() {
+		timer = 0;
+		if (must_restore) { restore(); must_restore = false; }
+		changed = changed.filter(function (item) { return item.node.isConnected; }).concat(split_words([document.body], false));
 		observer.takeRecords(); /* 방금 직접 바꾼 것은 다시 살피지 않습니다. */
+	}
+	function fix_live() {
+		split_words(document.querySelectorAll(live), true);
+		observer.takeRecords();
 	}
 	function plan(restore_first) {
 		must_restore = must_restore || restore_first;
 		if (!timer) timer = setTimeout(fix, 60);
 	}
 	var observer = new MutationObserver(function (records) {
+		fix_live();
 		plan(records.some(function (record) { return record.target === document.documentElement && record.type === "attributes"; }));
 	});
 	function start() {
@@ -3989,6 +4002,7 @@ function hyphenate_word(word, language) {
 			last_width = width;
 		}).observe(document.body);
 		if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { plan(true); });
+		fix_live();
 		plan(false);
 	}
 	if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
