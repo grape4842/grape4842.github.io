@@ -139,7 +139,7 @@ var guide_text = {
 		tip: "Tip", start: "Unang page", alt: "Larawan ng screen: {title}", faq_title: "Mga madalas itanong",
 		submit: "Magrehistro at kunin ang QR",
 		steps: [
-			["Magrehistro", "Pindutin ang “{register}”. Ilagay ang pangalan, piliin ang simbahang kinabibilangan mo, at ilagay ang kahit isa: kaarawan o numero ng cellphone. Lagyan ng check ang dalawang kinakailangang pahintulot, tapos pindutin ang “{submit}”.", "Kung wala ka pang 14 taong gulang, lumapit sa staff kasama ang iyong guardian."],
+			["Magrehistro", "Pindutin ang “{register}”. Ilagay ang pangalan, piliin ang simbahang kinabibilangan mo, at ilagay ang kahit isa: petsa ng kapanganakan o numero ng cellphone. Lagyan ng check ang dalawang kinakailangang pahintulot, tapos pindutin ang “{submit}”.", "Kung wala ka pang 14 taong gulang, lumapit sa staff kasama ang iyong guardian."],
 			["Hintayin ang pag-apruba", "Lalabas agad ang QR mo pagkatapos magrehistro. Magagamit mo ito sa attendance kapag inaprubahan ng staff. Puwede mo ring ipakita ang QR sa pasukan ng kapilya para maaprubahan doon mismo.", "I-on ang abiso sa “{settings}” > “{notice}” para malaman mo kapag naaprubahan na."],
 			["Ipakita ang QR sa pasukan", "Itapat ang QR mo sa scanner sa pasukan ng kapilya.", "Kung hindi mabasa, pataasin nang kaunti ang liwanag ng screen ng cellphone."],
 			["Mag-attendance gamit ang QR ng lugar", "Kung may QR sa lugar ng pagsamba, pindutin ang “{place}” sa screen ng QR mo at i-scan ang QR na naroon. Puwede mo ring gamitin ang camera ng cellphone.", "Ituturing na attendance ang pag-scan mula 30 minuto bago magsimula ang pagsamba hanggang matapos ito."],

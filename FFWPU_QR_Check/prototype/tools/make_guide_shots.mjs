@@ -1,5 +1,5 @@
 // 이용 방법(guide.html)에 들어가는 화면 사진을 6개 언어로 다시 찍습니다.
-// 쓰는 법: Playwright가 있는 곳에서  node prototype/tools/make_guide_shots.mjs
+// 쓰는 법: Playwright가 있는 곳에서  node prototype/tools/make_guide_shots.mjs (한 언어만: 끝에 fil처럼 적기)
 // - 서버에는 아무것도 보내지 않습니다. 이름은 예시이고, QR 값도 등록되지 않은 것이라 비춰도 출석되지 않습니다.
 import { chromium } from "playwright";
 import http from "node:http";
@@ -108,7 +108,7 @@ async function take(browser, encoder, language, index) {
 }
 
 // 날짜 칸은 브라우저 언어를 따르므로 언어마다 브라우저를 따로 엽니다. 한꺼번에 세 언어씩 찍습니다.
-const languages = Object.keys(names);
+const languages = process.argv[2] ? process.argv[2].split(",") : Object.keys(names);
 await Promise.all(Array.from({ length: 3 }, async () => {
 	for (let language = languages.shift(); language; language = languages.shift()) {
 		const browser = await chromium.launch({ args: [`--lang=${language}`] });
