@@ -374,7 +374,7 @@ body .file_pick:active .file_pick_button {
 body .file_pick_name {
 	min-width: 0;
 	color: var(--apple_label_secondary, var(--apple_label));
-	word-break: keep-all;
+	word-break: var(--text_word_break);
 	overflow-wrap: anywhere;
 }
 /* 파일 고르기 버튼: 좁은 화면·큰 글자에서는 줄을 바꿔 넘치지 않게 합니다. */
@@ -382,7 +382,7 @@ body .file_pick_button {
 	max-width: 100%;
 	white-space: normal;
 	text-align: center;
-	word-break: keep-all;
+	word-break: var(--text_word_break);
 	overflow-wrap: anywhere;
 }
 body input[type="checkbox"]:not(:checked):not(.field input):not(.settings_switch_row input) { border-color: var(--apple_control_border); }

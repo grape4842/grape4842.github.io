@@ -72,7 +72,7 @@
 html body .account_menu_head p {
 	margin: 0;
 	color: var(--apple_label);
-	word-break: keep-all;
+	word-break: var(--text_word_break);
 	overflow-wrap: anywhere;
 }
 html body .account_menu_head .account_menu_name {
@@ -114,7 +114,7 @@ button.app_switch_link {
 	font-size: var(--text_bar_tab);
 	line-height: var(--line_subhead);
 	font-weight: 600;
-	word-break: keep-all;
+	word-break: var(--text_word_break);
 	white-space: nowrap;
 	cursor: pointer;
 	-webkit-tap-highlight-color: transparent;
@@ -181,7 +181,7 @@ button.app_switch_link {
 	line-height: 1.25;
 	font-weight: 400;
 	text-decoration: none;
-	word-break: keep-all;
+	word-break: var(--text_word_break);
 	overflow-wrap: anywhere;
 }
 /* 시연 안내: 앱 세 개와 다른 묶음 */

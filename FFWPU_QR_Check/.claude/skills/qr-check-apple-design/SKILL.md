@@ -41,7 +41,7 @@ description: FFWPU_QR_Check 화면을 만들거나 고칠 때 항상 먼저 읽�
 - 밝은 화면과 어두운 화면(아이콘 포함), 기기의 대비 증가(`prefers-contrast: more`)
 - 390px, 320px에서 200% 확대, iPhone 가로, 넓은 화면: 겹침과 가로 넘침 없음
 - 키보드와 Esc, 화면 낭독기 이름
-- CSS를 바꾸면 `npm run check:design`, 관리자 화면을 바꾸면 `npm run check:admin`, 서버를 바꾸면 `server/`에서 `npm test`와 `npm run typecheck`
+- CSS를 바꾸면 `npm run check:design`과 `npm run check:spec`(모든 화면의 부품 치수, 두 모양), 관리자 화면을 바꾸면 `npm run check:admin`, 서버를 바꾸면 `server/`에서 `npm test`와 `npm run typecheck`
 - 숫자만 보지 말고 화면 그림을 직접 본다.
 
 ## 마무리

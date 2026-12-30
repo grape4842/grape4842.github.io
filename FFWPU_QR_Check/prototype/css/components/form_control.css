@@ -433,7 +433,7 @@ body input[type="radio"]:not(:checked) { border-color: var(--apple_control_borde
 		font-size: var(--text_body);
 		line-height: 1.176;
 		white-space: normal;
-		word-break: keep-all;
+		word-break: var(--text_word_break);
 		overflow-wrap: anywhere;
 		border: 0;
 		border-radius: 0;

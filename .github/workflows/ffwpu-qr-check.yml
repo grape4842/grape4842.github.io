@@ -69,3 +69,6 @@ jobs:
 
       - name: Run prototype iOS smoke tests (WebKit, iPhone and iPad)
         run: node prototype/tests/controls-ios-smoke.mjs
+
+      - name: Component sizes match the design specs (iOS and One UI)
+        run: node prototype/tests/design-spec-smoke.mjs

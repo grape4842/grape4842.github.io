@@ -142,6 +142,7 @@ body .calendar_today .calendar_date {
 }
 /* 도장 자리: 모든 날짜에 같은 크기로 있습니다. */
 body .calendar_stamp_slot {
+	position: relative;
 	display: block;
 	width: var(--calendar_stamp_size);
 	height: var(--calendar_stamp_size);
@@ -155,17 +156,24 @@ body .calendar_stamp_slot > .stamp_mark {
 	object-fit: contain;
 	color: var(--qr_stamp_color);
 }
-/* 같은 날 여러 번 출석: 도장 오른쪽 위 숫자 */
+/* 같은 날 여러 번 출석: 도장 오른쪽 아래의 작은 동그라미 숫자. 날짜 숫자를 가리지 않게 도장 안에 붙이고,
+   칸이 넓어지지 않으므로 글자는 15px까지만 커집니다(횟수는 화면 낭독기에 칸 이름으로도 읽힙니다). */
 body .calendar_badge {
 	position: absolute;
-	top: 0.375rem;
-	right: 50%;
-	margin-right: -2rem;
-	min-width: 1.5rem;
+	right: -6px;
+	bottom: -3px;
+	box-sizing: border-box;
+	min-width: 1.25rem;
+	height: 1.25rem;
+	padding-inline: var(--space_1);
 	border-radius: var(--qr_chip_radius);
 	background: var(--qr_theme_strong);
+	box-shadow: 0 0 0 2px var(--apple_bg_secondary);
 	color: var(--apple_on_accent);
+	font-size: min(var(--text_caption), 0.9375rem);
 	font-weight: 700;
+	line-height: 1.25rem;
+	text-align: center;
 }
 @media (forced-colors: active) {
 	body .calendar_card { border: 2px solid CanvasText; }

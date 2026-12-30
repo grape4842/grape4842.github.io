@@ -334,7 +334,7 @@ body .scan_stage_note {
 	color: #FFFFFF;
 	font-size: var(--text_body);
 	text-align: center;
-	word-break: keep-all;
+	word-break: var(--text_word_break);
 	overflow-wrap: anywhere;
 }
 body .scan_stage:has(.camera_video:not([hidden])) .scan_stage_note {

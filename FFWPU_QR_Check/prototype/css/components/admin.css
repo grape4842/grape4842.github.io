@@ -132,7 +132,7 @@ body .admin_list .admin_list_item.passkey_item {
 	margin-bottom: 0.75rem;
 	font-size: var(--text_title3);
 	font-weight: 700;
-	word-break: keep-all;
+	word-break: var(--text_word_break);
 	overflow-wrap: anywhere;
 }
 .theme_palette_legend .swatch_color,
@@ -151,7 +151,7 @@ html body .theme_fixed_row {
 	display: grid;
 	flex: 1 1 8rem; /* 확대해서 좁아지면 견본 아래로 내려갑니다 */
 	min-width: 0;
-	word-break: keep-all;
+	word-break: var(--text_word_break);
 	overflow-wrap: anywhere;
 }
 .theme_fixed_hex {
@@ -468,7 +468,7 @@ body .admin_card {
 	margin: 0 0 1.5rem;
 	box-shadow: none;
 }
-body .admin_card .admin_card {
+body :is(.admin_card, .feature_section) .admin_card {
 	border: 0;
 	border-radius: 0;
 	padding: 0;
@@ -570,7 +570,7 @@ body #stamp_list > .stamp_admin_item:last-child::after {
 	flex: 1 1 auto;
 	flex-direction: column;
 	min-width: 0;
-	word-break: keep-all;
+	word-break: var(--text_word_break);
 	overflow-wrap: anywhere;
 }
 .stamp_row_name {

@@ -132,7 +132,7 @@ body {
 	background: var(--apple_bg);
 	color: var(--apple_label);
 	line-height: var(--line_body);
-	letter-spacing: -0.01em; word-break: keep-all; overflow-wrap: break-word;
+	letter-spacing: -0.01em; word-break: var(--text_word_break); overflow-wrap: break-word;
 }
 :focus-visible {
 	outline: 3px solid var(--apple_mark);
@@ -167,7 +167,7 @@ body #preview_org_name {
 	min-width: 0;
 	max-width: 100%;
 	white-space: normal;
-	word-break: keep-all;
+	word-break: var(--text_word_break);
 	overflow-wrap: anywhere;
 }
 body[data-current-page="my"] main > h2 {

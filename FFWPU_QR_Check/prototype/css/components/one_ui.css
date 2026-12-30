@@ -23,6 +23,7 @@ html[data-design="one_ui"] {
 	--one_ui_switch_width: 2.5rem; /* 40 */
 	--one_ui_switch_height: 1.375rem; /* 22 */
 	--apple_radius_card: 1.75rem; /* 28 */
+	--apple_radius_group: var(--apple_radius_card);
 }
 
 /* 좌우 여백 24. 내 QR은 잘 찍히도록 크게 두려고 뺍니다. */
@@ -42,8 +43,9 @@ html[data-design="one_ui"] body main > h1:not(.visually_hidden) {
 }
 
 /* 묶음 목록 */
-html[data-design="one_ui"] body .settings_group_title {
+html[data-design="one_ui"] body .settings_group_title.settings_group_title { /* 두 번 적은 것은 화면에 바로 놓인 제목 규칙(main > h2)보다 앞서게 하려는 것 */
 	font-size: var(--text_footnote);
+	line-height: var(--line_footnote);
 	font-weight: 600;
 	color: var(--apple_label_secondary);
 }
@@ -71,7 +73,7 @@ html[data-design="one_ui"] body .settings_item_value {
 }
 
 /* 버튼: 알약, 그림자와 유리 없음 */
-html[data-design="one_ui"] body :is(.primary_button, .secondary_button, .danger_button) {
+html[data-design="one_ui"] body :is(.primary_button, .secondary_button, .danger_button, .btn:not(.calendar_nav)) {
 	border-radius: var(--one_ui_button_radius);
 	font-size: var(--text_subhead);
 	font-weight: 700;
@@ -289,8 +291,9 @@ html[data-design="one_ui"] body main .status_line:not(:empty) {
 }
 
 /* 입력 칸: 높이 48, 좌우 24 */
-html[data-design="one_ui"] body :is(main, dialog) .field > :is(select, input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="search"])) {
+html[data-design="one_ui"] body :is(main, dialog) .field :is(select, input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="search"])) {
 	min-height: 3rem;
+	padding-block: var(--space_2_5); /* 날짜·시각 칸이 기기 그림 때문에 48보다 높아지지 않게 */
 	padding-inline-start: var(--space_6);
 }
 @media (forced-colors: active) {

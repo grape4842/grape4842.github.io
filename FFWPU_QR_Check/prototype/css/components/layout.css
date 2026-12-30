@@ -47,7 +47,7 @@
 	margin: 0;
 	font-size: var(--text_large_title);
 	line-height: var(--line_large_title);
-	word-break: keep-all;
+	word-break: var(--text_word_break);
 }
 .app_main .demo_badge {
 	display: inline-block;
@@ -154,6 +154,10 @@ html body main h1:not(.visually_hidden) {
 }
 html body main :is(p, ul, ol):not(.lead, .status_line, .demo_badge, .settings_back_row, .admin_list_item p):has(+ :is(div, form, section, ul, ol, fieldset, details, nav, table)) {
 	margin-bottom: 1rem;
+}
+/* 아직 알릴 것이 없는 상태 글은 자리도 차지하지 않습니다(카드 아래가 넓어 보이던 것). */
+html body main p[role="status"]:empty {
+	margin-block: 0;
 }
 /* 구역 제목(h2)·그룹 제목·입력 라벨: 15px로 최소 글자 1rem보다 작던 것을 1rem으로, 들여쓰기 하나로. */
 html body .app_main h2:is(:not([class]), .screen_block) {

@@ -11,7 +11,8 @@
     "typecheck": "npm run typecheck --workspace packages/shared-types",
     "build:admin": "node prototype/tools/build_admin_pages.mjs",
     "check:admin": "node prototype/tools/build_admin_pages.mjs --check",
-    "check:design": "node prototype/tools/check_design_tokens.mjs"
+    "check:design": "node prototype/tools/check_design_tokens.mjs",
+    "check:spec": "node prototype/tests/design-spec-smoke.mjs"
   },
   "engines": {
     "node": ">=22"

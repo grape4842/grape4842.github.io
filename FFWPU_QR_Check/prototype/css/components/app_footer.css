@@ -20,7 +20,7 @@
 	margin: 0.5rem 1rem 1.5rem;
 	color: var(--apple_label_secondary, var(--apple_label));
 	line-height: var(--line_body);
-	word-break: keep-all;
+	word-break: var(--text_word_break);
 	overflow-wrap: anywhere;
 }
 .settings_footer:empty {
