@@ -3908,3 +3908,89 @@ function color_name(hex) {
 	document.addEventListener("scroll", hide, true);
 	window.addEventListener("resize", hide);
 })();
+
+/* 긴 낱말 줄바꿈(영어·필리핀어): 낱말 하나가 칸보다 길어 중간에서 끊길 때만 음절 자리에 붙임표가 나오게 합니다.
+   한 줄에 들어가는 낱말은 건드리지 않습니다. 화면 폭이나 글자 크기가 바뀌면 원래 글로 되돌리고 다시 잽니다.
+   브라우저의 hyphens: auto 는 필리핀어 사전이 없어 쓰지 않습니다. */
+var soft_hyphen = "\u00AD";
+
+/* 모음 사이 자음 묶음에서 마지막 소리 하나를 다음 음절로 보냅니다: kapanganakan → ka-pa-nga-na-kan.
+   필리핀어의 gr·gl은 mag-·pag- 뒤에서 만나는 일이 많아 나눕니다: mag-re-his-tro */
+function hyphenate_word(word, language) {
+	var units = language === "fil" ? "ng|ch|sh|ph|th|[bcdfkpt][lr]|[^aeiou]" : "ch|sh|ph|th|[bcdfgkpt][lr]|[^aeiou]";
+	var pattern = new RegExp("([aeiou])((?:[^aeiou])*?)((?:" + units + "))(?=[aeiou])", "gi");
+	var cuts = [], match;
+	while ((match = pattern.exec(word))) {
+		/* 묶음 안에서 뒤쪽 소리 단위를 가장 길게 잡습니다. */
+		var cluster = match[2] + match[3];
+		var last = cluster.match(new RegExp("(?:" + units + ")$", "i"))[0];
+		cuts.push(match.index + 1 + cluster.length - last.length);
+		pattern.lastIndex = match.index + 1 + cluster.length;
+	}
+	/* 앞 2글자, 뒤 3글자보다 짧은 조각은 만들지 않습니다. */
+	return cuts.filter(function (cut) { return cut >= 2 && word.length - cut >= 3; }).reverse().reduce(function (text, cut) {
+		return text.slice(0, cut) + soft_hyphen + text.slice(cut);
+	}, word);
+}
+
+(function keep_long_words_readable() {
+	if (!window.MutationObserver || !window.ResizeObserver || !document.createTreeWalker) return;
+	/* 상태 알림은 글을 바꾸면 화면 낭독기가 다시 읽으므로 뺍니다. */
+	var skip = "script, style, textarea, select, svg, [contenteditable], [translate='no'], .visually_hidden, [role='status'], [role='alert'], [aria-live]";
+	var changed = [], timer = 0, must_restore = false, last_width = 0;
+
+	function restore() {
+		changed.forEach(function (item) { if (item.node.data === item.after) item.node.data = item.before; });
+		changed = [];
+	}
+	function is_broken(node, start, end) {
+		var range = document.createRange();
+		range.setStart(node, start);
+		range.setEnd(node, end);
+		var rects = range.getClientRects();
+		return rects.length > 1 && Math.abs(rects[rects.length - 1].top - rects[0].top) > rects[0].height / 2;
+	}
+	function fix() {
+		timer = 0;
+		var language = document.documentElement.lang;
+		if (must_restore) { restore(); must_restore = false; }
+		if (language === "fil" || language === "en") {
+			var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), found = [], node;
+			while ((node = walker.nextNode())) {
+				if (!/[a-z]{8}/i.test(node.data) || node.data.indexOf(soft_hyphen) >= 0 || node.parentElement.closest(skip)) continue;
+				var text = node.data, after = "", from = 0, token, tokens = /[^\s\-\/]+/g;
+				while ((token = tokens.exec(text))) {
+					/* 메일·주소·번호가 섞인 낱말은 그대로 둡니다. */
+					if (!/[a-z]{8}/i.test(token[0]) || /[@\d_]|\.\w/.test(token[0])) continue;
+					if (!is_broken(node, token.index, token.index + token[0].length)) continue;
+					after += text.slice(from, token.index) + token[0].replace(/[a-z]{8,}/gi, function (word) { return hyphenate_word(word, language); });
+					from = token.index + token[0].length;
+				}
+				if (from) found.push({ node: node, before: text, after: after + text.slice(from) });
+			}
+			found.forEach(function (item) { item.node.data = item.after; });
+			changed = changed.filter(function (item) { return item.node.isConnected; }).concat(found);
+		}
+		observer.takeRecords(); /* 방금 직접 바꾼 것은 다시 살피지 않습니다. */
+	}
+	function plan(restore_first) {
+		must_restore = must_restore || restore_first;
+		if (!timer) timer = setTimeout(fix, 60);
+	}
+	var observer = new MutationObserver(function (records) {
+		plan(records.some(function (record) { return record.target === document.documentElement && record.type === "attributes"; }));
+	});
+	function start() {
+		observer.observe(document.documentElement, { attributes: true, attributeFilter: ["lang", "style", "data-font-family", "data-design"] });
+		observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["hidden", "open"] });
+		new ResizeObserver(function () {
+			var width = document.body.clientWidth;
+			plan(width !== last_width);
+			last_width = width;
+		}).observe(document.body);
+		if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { plan(true); });
+		plan(false);
+	}
+	if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+	else start();
+})();
