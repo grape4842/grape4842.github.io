@@ -106,7 +106,7 @@
 	background: #fff;
 	color: #000;
 	text-align: center;
-	word-break: keep-all;
+	word-break: var(--text_word_break);
 	overflow-wrap: anywhere;
 }
 .place_poster p, .place_poster h2 { margin: 0; color: #000; }

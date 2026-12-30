@@ -90,7 +90,7 @@ html body main .status_line:not(:empty) {
 	box-shadow: var(--apple_shadow);
 	text-align: start;
 	overflow-wrap: anywhere;
-	word-break: keep-all;
+	word-break: var(--text_word_break);
 	cursor: pointer;
 	animation: status_toast_in 0.25s var(--apple_motion, ease-out);
 }
@@ -163,7 +163,7 @@ html body .change_state_list {
 html body .change_state_list li {
 	padding-block: var(--space_1);
 	font-size: var(--text_body);
-	word-break: keep-all;
+	word-break: var(--text_word_break);
 	overflow-wrap: anywhere;
 }
 html body .change_state_key {
@@ -198,7 +198,7 @@ html body .empty_notice p {
 	font-size: var(--text_subhead);
 	line-height: var(--line_subhead);
 	color: var(--apple_label);
-	word-break: keep-all;
+	word-break: var(--text_word_break);
 	overflow-wrap: anywhere;
 }
 html body .empty_notice p:last-child,

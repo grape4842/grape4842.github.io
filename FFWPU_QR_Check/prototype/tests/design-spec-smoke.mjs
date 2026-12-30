@@ -25,6 +25,7 @@ const specs = [
 	["한 줄 입력 칸", 'main .field input:is([type="text"], [type="tel"], [type="password"], [type="date"], [type="time"])', { height: [52, 48] }],
 	["검색 칸", 'main .field input[type="search"]', { height: [48, 58] }],
 	["스위치", '.settings_switch_row input[type="checkbox"]', { height: [28, 22], width: [64, 40] }],
+	["고른 항목 글자(덧선 없음)", "label:has(input:checked)", { "-webkit-text-stroke-width": 0 }],
 	["라디오", ".choice_item input", { height: 22, width: 22 }],
 	["아래 메뉴 칸", ".menu_nav .menu_link", { height: [54, 46], "font-size": 10 }],
 	["카드 속 카드", ":is(.admin_card, .feature_section) .admin_card", { "padding-left": 0 }]
@@ -49,7 +50,7 @@ function measure({ specs, forbidden, design_index }) {
 				const expected = Array.isArray(value) ? value[design_index] : value;
 				const is_size = ["height", "width", "min"].includes(property);
 				const found = is_size ? parseFloat(property === "width" ? style.width : style.height)
-					: typeof expected === "number" ? parseFloat(style[property]) : style[property];
+					: typeof expected === "number" ? parseFloat(style.getPropertyValue(property)) : style.getPropertyValue(property);
 				const is_ok = property === "min" ? found >= expected - 0.6 : typeof expected === "number" ? Math.abs(found - expected) <= 0.6 : found === expected;
 				if (!is_ok) problems.push(`${part} ${name_of(element)}: ${property} ${expected} 기대, ${found}`);
 			}

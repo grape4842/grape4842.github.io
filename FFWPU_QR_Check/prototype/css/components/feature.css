@@ -161,7 +161,7 @@ html body .related_links a {
 	background: var(--apple_tint_bg);
 	color: var(--apple_on_tint);
 	text-decoration: none;
-	word-break: keep-all;
+	word-break: var(--text_word_break);
 	overflow-wrap: anywhere;
 }
 html body .related_links a::after {

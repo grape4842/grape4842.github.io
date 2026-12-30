@@ -138,7 +138,7 @@ html body main .welcome_heading {
 	font-size: var(--text_title2);
 	line-height: var(--line_title2);
 	font-weight: 700;
-	word-break: keep-all;
+	word-break: var(--text_word_break);
 }
 .welcome_intro,
 .welcome_steps li,

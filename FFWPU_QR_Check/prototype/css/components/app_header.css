@@ -213,7 +213,7 @@ body .header_inner:has(> .header_actions) > .org_name {
 	}
 }
 body .org_name > span {
-	word-break: keep-all;
+	word-break: var(--text_word_break);
 }
 
 html body .settings_back {

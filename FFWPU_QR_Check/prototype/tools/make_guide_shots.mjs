@@ -12,14 +12,19 @@ const repo_dir = resolve(prototype_dir, "../..");
 const api_url = "https://ffwpu-qr-check-api.grape4842.workers.dev";
 const mime = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".webp": "image/webp", ".jpg": "image/jpeg" };
 const names = { ko: "김민준", en: "Maria Santos", ja: "山田 花子", "zh-TW": "王小明", "zh-CN": "王小明", fil: "Maria Santos" };
-const now = "2026-12-26T11:00:00+09:00";
-const attended = ["2026-12-06", "2026-12-13", "2026-12-20"];
+const relatives = { ko: ["이서연", "김하늘"], en: ["Jose Santos", "Ana Santos"], ja: ["山田 太郎", "山田 さくら"], "zh-TW": ["陳美玲", "王小華"], "zh-CN": ["陈美玲", "王小华"], fil: ["Jose Santos", "Ana Santos"] };
+const icons = ["star", "heart", "sun", "moon", "cloud", "tree", "book", "rose", "narcissus", "lily", "azalea", "family-mark", "cheonilguk-mark", "tongil-mark"];
+const now = "2026-12-30T11:00:00+09:00";
+const attended = ["2026-12-06", "2026-12-13", "2026-12-20", "2026-12-27"];
 const shots = [
 	{ page: "register.html" },
 	{ page: "visitor.html", member: "pending" },
 	{ page: "visitor.html", member: "approved" },
+	{ page: "place_checkin.html", member: "approved" },
 	{ page: "visitor.html", member: "approved", welcome: true },
 	{ page: "calendar.html", member: "approved" },
+	{ page: "family.html", member: "approved" },
+	{ page: "profile_icon.html?app=member", member: "approved" },
 	{ page: "home_screen.html", member: "approved" },
 	{ page: "find.html" },
 	{ page: "settings_font_size.html?app=member", member: "approved" }
@@ -53,19 +58,21 @@ async function take(browser, encoder, language, index) {
 		id: "guide", qr_token: "guide-sample-not-registered", approval_status: shot.member || "approved",
 		attendance_count: shot.member === "pending" ? 0 : attended.length, profile_data: { f_name: names[language] }
 	};
+	const family = relatives[language].map((name, i) => ({ id: "guide" + i, name, is_companion: true }));
 	const logs = shot.member === "pending" ? [] : attended.map((day, i) => ({ id: "g" + i, visitor_id: "guide", checked_in_at: `${day}T10:50:00+09:00`, cancelled_at: null }));
 	await context.route(/workers\.dev/, (route) => {
 		const url = route.request().url();
 		const body = url.endsWith("/api/pass/social") ? social
 			: url.includes("human-check") ? {}
 			: url.includes("change-request") ? { request: null, current: null }
-			: { visitor, logs, family: [], visitors: [], requests: [] };
+			: url.endsWith("/avatar") ? { icons: icons.map((id) => ({ id, name: id, image: null })), icon: null, color: null, icon_color: null, theme_colors: [] }
+			: { visitor, logs, family, visitors: [], requests: [] };
 		return route.fulfill({ status: 200, headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, contentType: "application/json", body: JSON.stringify(body) });
 	});
 	if (shot.member) {
 		await context.addInitScript((data) => {
 			localStorage.setItem("ffwpu_qr_check_member_v1", JSON.stringify({ device_secret: "guide", data }));
-		}, { visitor, logs, family: [], request: null });
+		}, { visitor, logs, family, request: null });
 	}
 	const page = await context.newPage();
 	await page.clock.setFixedTime(new Date(now));

@@ -146,8 +146,8 @@
 				+ (is_today ? " aria-current=\"date\"" : "") + " aria-label=\"" + esc_attr(label) + "\">"
 				+ "<span class=\"calendar_date\">" + date + "</span>"
 				/* 도장 자리는 도장이 없어도 같은 크기로 둡니다(모든 날짜 칸 크기 일관, css/components/calendar.css). */
-				+ "<span class=\"calendar_stamp_slot\"" + (count ? " data-tooltip=\"" + esc_attr(entry.stamp.name || stamp_label(chosen_stamp)) + "\"" : "") + ">" + (count ? entry.stamp.html : "") + "</span>"
-				+ (count > 1 ? "<span class=\"calendar_badge\">" + count + "</span>" : "")
+				+ "<span class=\"calendar_stamp_slot\"" + (count ? " data-tooltip=\"" + esc_attr(entry.stamp.name || stamp_label(chosen_stamp)) + "\"" : "") + ">" + (count ? entry.stamp.html : "")
+				+ (count > 1 ? "<span class=\"calendar_badge\">" + count + "</span>" : "") + "</span>"
 				+ "</td>";
 			if ((first_day + date) % 7 === 0 && date < last_date) html += "</tr><tr>";
 		}

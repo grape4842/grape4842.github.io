@@ -5,6 +5,10 @@
    이 컴포넌트 모양은 이 파일에서만 고칩니다.
    ========================================================================== */
 
+/* 고른 항목은 체크·라디오·고리로만 알립니다(애플·One UI 공통). 사이트 공통 규칙이 글자에 덧선을 그려 굵어 보이던 것을 끕니다. */
+html body label:has(input:checked) {
+	-webkit-text-stroke: 0;
+}
 .choice_fieldset {
 	border: 0;
 	margin: 1rem 0;
@@ -37,7 +41,7 @@ body .choice_item .choice_text {
 	flex: 1 1 auto;
 	min-width: 0;
 	white-space: normal;
-	word-break: keep-all;
+	word-break: var(--text_word_break);
 	overflow-wrap: anywhere;
 }
 body .choice_item .choice_text .admin_hint {
@@ -135,7 +139,6 @@ body .choice_item .choice_text .admin_hint {
 	background: var(--qr_page_bg);
 }
 :where(body[data-app="admin"]) .choice_item:has(input:checked) {
-	border-color: var(--csw_purple);
 	background: var(--qr_theme_tint);
 }
 
@@ -155,7 +158,7 @@ body .choice_item .choice_text .admin_hint {
 	min-block-size: 2.75rem;
 }
 
-.choice_item:has(input:checked), .weekday_item:has(input:checked) {
+.weekday_item:has(input:checked) { /* 목록 줄(choice_item)은 구분선 색을 바꾸지 않습니다 */
 	border-color: var(--apple_mark);
 }
 body .choice_item:has(input:focus-visible),
@@ -201,9 +204,6 @@ body .choice_item input[type="checkbox"]:checked::after {
 }
 body .choice_item {
 	font-weight: 400;
-}
-body .choice_item:has(input:checked) {
-	border-color: var(--apple_mark);
 }
 
 /* 요일 다중 선택: 입력은 숨기고 알약 자체가 선택 상태입니다. */

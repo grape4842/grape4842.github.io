@@ -479,7 +479,7 @@ body .settings_list .settings_item_value {
 }
 /* 마지막 줄만 선을 없앱니다. 항목은 li마다 하나씩이라 li 기준으로 찾아야 합니다. */
 .settings_list > li:last-child > .settings_item::after,
-.settings_list > .settings_item:last-child::after {
+.settings_list > .settings_item:not(:has(~ .settings_item:not([hidden])))::after { /* 뒤의 줄이 숨겨져 있으면 보이는 마지막 줄 */
 	border-bottom: 0;
 }
 /* 들여 그은 선(::after)이 있는 줄에는 li의 전체 폭 테두리를 겹쳐 긋지 않습니다. */
@@ -501,7 +501,7 @@ body .settings_list .settings_item_value {
 	margin: 0;
 	font-size: calc(1.5rem * var(--qr_font_scale));
 	line-height: var(--line_body);
-	word-break: keep-all;
+	word-break: var(--text_word_break);
 	overflow-wrap: anywhere;
 }
 .font_group_title {
@@ -556,7 +556,7 @@ body .settings_list_subtitle .settings_item_value {
 	line-height: var(--line_subhead);
 	text-align: left;
 	white-space: normal;
-	word-break: keep-all;
+	word-break: var(--text_word_break);
 	overflow-wrap: anywhere;
 }
 body .settings_list_subtitle .settings_item {
@@ -733,7 +733,7 @@ html body .account_hint {
 	font-size: var(--text_footnote);
 	line-height: var(--line_footnote);
 	color: var(--apple_label_secondary);
-	word-break: keep-all;
+	word-break: var(--text_word_break);
 	overflow-wrap: anywhere;
 }
 
@@ -753,7 +753,7 @@ html body .account_card > p {
 	margin: 0 0 0.75rem;
 	font-size: var(--text_subhead);
 	line-height: var(--line_subhead);
-	word-break: keep-all;
+	word-break: var(--text_word_break);
 	overflow-wrap: anywhere;
 }
 html body .account_card_title {
@@ -772,7 +772,7 @@ html body .account_item .settings_item_text {
 	min-width: 0;
 }
 html body .account_item .account_name {
-	word-break: keep-all;
+	word-break: var(--text_word_break);
 	overflow-wrap: anywhere;
 }
 

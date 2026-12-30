@@ -46,14 +46,14 @@ html body main .guide_step_title {
 	font-size: var(--text_title3);
 	line-height: var(--line_title3);
 	font-weight: 600;
-	word-break: keep-all;
+	word-break: var(--text_word_break);
 	overflow-wrap: anywhere;
 }
 html body main .guide_step_text p {
 	margin: var(--space_2) 0 0;
 	font-size: var(--text_body);
 	line-height: 1.5;
-	word-break: keep-all;
+	word-break: var(--text_word_break);
 	overflow-wrap: anywhere;
 }
 html body main .guide_step_text .guide_step_tip {
@@ -86,12 +86,12 @@ html body main .guide_step_text .guide_step_tip {
 }
 .guide_faq dt {
 	font-weight: 600;
-	word-break: keep-all;
+	word-break: var(--text_word_break);
 }
 .guide_faq dd {
 	margin: var(--space_1) 0 0;
 	color: var(--apple_label_secondary);
-	word-break: keep-all;
+	word-break: var(--text_word_break);
 	overflow-wrap: anywhere;
 }
 @media (min-width: 744px) {

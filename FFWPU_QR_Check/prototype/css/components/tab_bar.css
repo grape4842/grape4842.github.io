@@ -133,7 +133,7 @@ body .menu_link span {
 	max-width: 100%;
 	line-height: 1.2;
 	white-space: normal;
-	word-break: keep-all;
+	word-break: var(--text_word_break);
 	overflow-wrap: anywhere;
 }
 @media (max-width: 599.98px) {

@@ -225,6 +225,7 @@
 	--glass_highlight: light-dark(rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.14));
 	--glass_shade: light-dark(rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.35));
 	--glass_shadow: 0 0.5rem 1.5rem light-dark(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.45)), 0 1px 0.25rem light-dark(rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.3));
+	--text_word_break: keep-all;    /* 한글은 낱말 단위로 줄바꿈 */
 	--calendar_stamp_size: 2rem;     /* 도장 지름 (넓은 화면 2.5rem) */
 	--calendar_date_size: 2.375rem;  /* 38 · 날짜 숫자 원 지름(UI Kit Date Picker) */
 }
@@ -329,3 +330,6 @@ html[data-contrast="more"] {
 @media (min-width: 744px) {
 	:root { --calendar_stamp_size: 2.5rem; }
 }
+
+/* 띄어쓰기가 없는 일본어·중국어는 글자 단위로 줄을 바꿉니다(keep-all이면 줄이 들쭉날쭉하고 마침표만 다음 줄로 떨어짐). */
+:root:lang(ja), :root:lang(zh) { --text_word_break: normal; }
