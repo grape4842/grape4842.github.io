@@ -87,22 +87,22 @@ var guide_text = {
 		tip: "小提示", start: "起始畫面", alt: "{title}的畫面圖片", faq_title: "常見問題",
 		submit: "登記並取得 QR 碼",
 		steps: [
-			["登記", "請點「{register}」。輸入姓名，選擇所屬教會，出生日期或手機號碼請務必填寫其中一項。勾選兩項必填同意後，點「{submit}」。", "未滿 14 歲請與監護人一起告知工作人員。"],
+			["登記", "請點「{register}」。輸入姓名，選擇所屬教會，出生日期或手機號碼請務必填寫其中一項。勾選兩項必填同意後，點「{submit}」。", "未滿 14 歲者，請和監護人一起向工作人員說明。"],
 			["等候工作人員核准", "登記完成後會立即顯示您的 QR 碼。工作人員核准後即可用來簽到。您也可以在禮拜堂入口出示 QR 碼，當場獲得核准。", "在「{settings}」的「{notice}」開啟核准通知，核准後就會收到通知。"],
 			["在入口出示 QR 碼", "請將您的 QR 碼對準禮拜堂入口的掃描器。", "若不易讀取，請將手機螢幕調亮一些。"],
-			["用場所 QR 碼簽到", "若禮拜場所貼有 QR 碼，請點您的 QR 碼畫面中的「{place}」，再掃描該 QR 碼。也可以用手機內建相機掃描。", "從禮拜開始前 30 分鐘到結束為止，都會認列為出席。"],
-			["確認簽到完成", "手機會顯示歡迎詞與「{done}」。看到這句話就表示已完成簽到。", "若沒有出現，請再掃描一次。"],
-			["查看出席月曆", "點「{calendar}」，可看到出席日期上的印章。您也可以在同一畫面選擇印章圖案。", "若來的那天沒有印章，請告知工作人員。"],
-			["與家人一起簽到", "請到「{settings}」的「{account}」，點「{family}」。一位家人建立家庭代碼並告知其他家人，其他家人請在 10 分鐘內於自己手機的相同畫面輸入，即可連結。選擇要一起簽到的家人並儲存後，就能用您的 QR 碼一起簽到。", "沒有手機的家人，請告知工作人員。"],
-			["選擇個人圖案", "請到「{settings}」的「{account}」，點「{avatar}」，即可選擇圖案和背景色。會顯示給家人和工作人員，也會出現在入口的歡迎畫面。", "若未選擇，會顯示姓名的第一個字。"],
-			["加入主畫面", "依照「{settings}」中「{home}」的步驟設定後，就能像 App 一樣一按即開。事先準備好，沒有網路也能顯示您的 QR 碼。", "iPhone 請從主畫面的新圖示開啟，再登入一次。"],
-			["更換手機時", "更換手機前，請到「{settings}」的「{account}」，連結 Kakao 或 Google 帳號，或註冊「{passkey}」。在新手機點「{login}」，用該方法重新開啟您的 QR 碼即可。", "若還有之前使用的手機，也可以用在「{transfer}」建立的代碼。若都沒有，請從「{find_account}」請工作人員確認。"],
+			["用場所 QR 碼簽到", "若禮拜場所貼有 QR 碼，請點您的 QR 碼畫面中的「{place}」，再掃描該 QR 碼。也可以用手機內建相機掃描。", "從禮拜開始前 30 分鐘到結束為止，都會視為出席。"],
+			["確認簽到完成", "會顯示歡迎語和「{done}」。看到這句話就表示已完成簽到。", "若沒有出現，請再掃描一次。"],
+			["查看出席月曆", "點「{calendar}」，可看到出席日期上的印章。您也可以在同一畫面選擇印章圖案。", "若您來的那天沒有印章，請向工作人員說明。"],
+			["與家人一起簽到", "請到「{settings}」的「{account}」，點「{family}」。一位家人建立家庭代碼並告知其他家人，其他家人請在 10 分鐘內於自己手機的相同畫面輸入，即可連結。選擇要一起簽到的家人並儲存後，就能用您的 QR 碼一起簽到。", "家人若沒有手機，請向工作人員說明。"],
+			["選擇個人圖示", "請到「{settings}」的「{account}」，點「{avatar}」，即可選擇圖案和背景色。會顯示給家人和工作人員，也會出現在入口的歡迎畫面。", "若未選擇，會顯示姓名的第一個字。"],
+			["加入主畫面", "依照「{settings}」中「{home}」的步驟設定後，就能像 App 一樣一點就開。事先準備好，沒有網路也能顯示您的 QR 碼。", "iPhone 請從主畫面的新圖示開啟，再登入一次。"],
+			["更換手機時", "更換手機前，請到「{settings}」的「{account}」，連結 Kakao 或 Google 帳號，或登錄「{passkey}」。在新手機點「{login}」，用該方法重新開啟您的 QR 碼即可。", "若還有之前使用的手機，也可以用在「{transfer}」建立的代碼重新開啟您的 QR 碼。若都沒有，請從「{find_account}」請工作人員確認。"],
 			["文字太小或模糊時", "文字大小一開始會跟隨手機的文字大小設定。請到「{settings}」的「{font}」，關閉「{system}」後，就能自行選擇 75% 到 250% 的大小。", "在「{settings}」的「{display}」開啟「{contrast}」，文字會更清楚。"]
 		],
 		faq: [
 			["家人可以一起簽到嗎？", "連結家人後，用一個人的 QR 碼就能一起簽到。"],
 			["QR 碼裡有個人資料嗎？", "不含姓名與電話號碼。"],
-			["沒有手機怎麼辦？", "請告知工作人員。"],
+			["沒有手機怎麼辦？", "請向工作人員說明。"],
 			["姓名或電話號碼變更時怎麼辦？", "請到「{settings}」的「{account}」，點「{edit}」修改後送出。工作人員核准後就會變更。"],
 			["我想刪除自己的資料。", "請到「{settings}」的「{account}」，點「{delete}」。工作人員確認後，資料會移至垃圾桶，並在 30 天後永久刪除。處理前，您可以撤回申請。"]
 		]
@@ -110,25 +110,25 @@ var guide_text = {
 	"zh-CN": {
 		title: "二维码签到使用方法",
 		lead: "按顺序说明，第一次来的朋友也能轻松跟着做。请看着图片一步一步进行。",
-		tip: "小提示", start: "起始页面", alt: "{title}的画面图片", faq_title: "常见问题",
+		tip: "小提示", start: "起始页面", alt: "{title}的页面图片", faq_title: "常见问题",
 		submit: "登记并获取二维码",
 		steps: [
-			["登记", "请点“{register}”。输入姓名，并选择所属教会，出生日期或手机号码请务必填写其中一项。勾选两项必填同意后，点“{submit}”。", "未满 14 岁请与监护人一起告知工作人员。"],
+			["登记", "请点“{register}”。输入姓名，并选择所属教会，出生日期或手机号码请务必填写其中一项。勾选两项必填同意后，点“{submit}”。", "未满 14 岁者，请和监护人一起向工作人员说明。"],
 			["等候工作人员批准", "登记完成后会立即显示您的二维码。工作人员批准后即可用于签到。您也可以在礼拜堂入口出示二维码，当场获得批准。", "在“{settings}”的“{notice}”中开启批准通知，批准后就会收到通知。"],
 			["在入口出示二维码", "请将您的二维码对准礼拜堂入口的扫描器。", "如果不易读取，请把手机屏幕调亮一些。"],
-			["使用场所二维码签到", "如果礼拜场所贴有二维码，请点您二维码画面上的“{place}”，再扫描那个二维码。也可以用手机自带的相机扫描。", "从礼拜开始前 30 分钟到结束为止，都会算作出席。"],
-			["确认签到完成", "手机会显示欢迎词和“{done}”。看到这句话就表示已完成签到。", "如果没有出现，请再扫描一次。"],
-			["查看出席日历", "点“{calendar}”，可看到出席日期上的印章。也可以在同一画面选择印章图案。", "如果来的那天没有印章，请告知工作人员。"],
-			["和家人一起签到", "在“{settings}”的“{account}”中点“{family}”。一位家人创建家庭代码并告知其他人，其他家人在自己手机的同一画面中于 10 分钟内输入代码，就能关联。选择要一起签到的家人并保存后，用您的一个二维码就能一起签到。", "没有手机的家人，请告知工作人员。"],
-			["选择个人资料图片", "在“{settings}”的“{account}”中点“{avatar}”，即可选择图片和背景颜色。会显示给家人和工作人员，也会出现在入口的欢迎画面。", "如果不选择，就会显示姓名的第一个字。"],
-			["添加到主屏幕", "按照“{settings}”中“{home}”的步骤设置后，就能像应用一样一点即开。事先准备好，没有网络也能显示您的二维码。", "iPhone 请从主屏幕的新图标打开，再登录一次。"],
-			["更换手机时", "更换手机前，请在“{settings}”的“{account}”中关联 Kakao 或 Google 账号，或登记“{passkey}”。在新手机点“{login}”，用该方式重新打开您的二维码即可。", "如果有旧手机，也可以使用在“{transfer}”中创建的代码。都没有的话，请在“{find_account}”中请求工作人员确认。"],
+			["使用场所二维码签到", "如果礼拜场所贴有二维码，请点您二维码页面上的“{place}”，再扫描那个二维码。也可以用手机自带的相机扫描。", "从礼拜开始前 30 分钟到结束为止，都会算作出席。"],
+			["确认签到完成", "会显示欢迎语和“{done}”。看到这句话就表示已完成签到。", "如果没有出现，请再扫描一次。"],
+			["查看出席日历", "点“{calendar}”，可看到出席日期上的印章。也可以在同一页面选择印章图案。", "如果您来的那天没有印章，请向工作人员说明。"],
+			["和家人一起签到", "在“{settings}”的“{account}”中点“{family}”。一位家人创建家庭代码并告知其他人，其他家人请在 10 分钟内，在自己手机的同一页面输入代码，即可关联。选择要一起签到的家人并保存后，用您的一个二维码就能一起签到。", "家人若没有手机，请向工作人员说明。"],
+			["选择个人图标", "在“{settings}”的“{account}”中点“{avatar}”，即可选择图片和背景颜色。会显示给家人和工作人员，也会出现在入口的欢迎页面上。", "如果不选择，就会显示姓名的第一个字。"],
+			["添加到主屏幕", "按照“{settings}”中“{home}”的步骤设置后，就能像 App 一样一点就开。事先准备好，没有网络也能显示您的二维码。", "iPhone 请从主屏幕的新图标打开，再登录一次。"],
+			["更换手机时", "更换手机前，请在“{settings}”的“{account}”中关联 Kakao 或 Google 账号，或登记“{passkey}”。在新手机点“{login}”，用该方式重新打开您的二维码即可。", "如果有旧手机，也可以用在“{transfer}”中创建的代码重新打开您的二维码。都没有的话，请在“{find_account}”中请求工作人员确认。"],
 			["文字太小或模糊时", "文字大小最初会跟随手机的文字大小设置。在“{settings}”的“{font}”中关闭“{system}”后，可自行选择 75% 到 250% 的大小。", "在“{settings}”的“{display}”中开启“{contrast}”，文字会更清晰。"]
 		],
 		faq: [
 			["家人可以一起签到吗？", "关联家人后，用一个人的二维码就能一起签到。"],
 			["二维码里有个人信息吗？", "不含姓名和电话号码。"],
-			["没有手机怎么办？", "请告知工作人员。"],
+			["没有手机怎么办？", "请向工作人员说明。"],
 			["姓名或电话号码变更了怎么办？", "在“{settings}”的“{account}”中点“{edit}”，修改后提交。工作人员批准后就会更新。"],
 			["我想删除自己的信息。", "请在“{settings}”的“{account}”中点“{delete}”。工作人员确认后，信息会移到回收站，并在 30 天后彻底删除。处理前，您可以撤回申请。"]
 		]
@@ -139,16 +139,16 @@ var guide_text = {
 		tip: "Tip", start: "Unang page", alt: "Larawan ng screen: {title}", faq_title: "Mga madalas itanong",
 		submit: "Magrehistro at kunin ang QR",
 		steps: [
-			["Magrehistro", "Pindutin ang “{register}”. Ilagay ang pangalan, piliin ang simbahang kinabibilangan mo, at ilagay ang kahit isa: kaarawan o numero ng cellphone. I-check ang dalawang kailangang pahintulot, tapos pindutin ang “{submit}”.", "Kung wala ka pang 14 taong gulang, lumapit sa staff kasama ang iyong guardian."],
+			["Magrehistro", "Pindutin ang “{register}”. Ilagay ang pangalan, piliin ang simbahang kinabibilangan mo, at ilagay ang kahit isa: kaarawan o numero ng cellphone. Lagyan ng check ang dalawang kinakailangang pahintulot, tapos pindutin ang “{submit}”.", "Kung wala ka pang 14 taong gulang, lumapit sa staff kasama ang iyong guardian."],
 			["Hintayin ang pag-apruba", "Lalabas agad ang QR mo pagkatapos magrehistro. Magagamit mo ito sa attendance kapag inaprubahan ng staff. Puwede mo ring ipakita ang QR sa pasukan ng kapilya para maaprubahan doon mismo.", "I-on ang abiso sa “{settings}” > “{notice}” para malaman mo kapag naaprubahan na."],
-			["Ipakita ang QR sa pasukan", "Itapat ang QR mo sa scanner sa pasukan ng kapilya.", "Kung hindi mabasa, liwanagan nang kaunti ang screen ng cellphone."],
-			["Mag-attendance gamit ang QR ng lugar", "Kung may QR sa lugar ng pagsamba, pindutin ang “{place}” sa screen ng QR mo at itapat ang cellphone mo sa QR na naroon. Puwede mo ring gamitin ang camera ng cellphone.", "Ituturing na attendance ang pag-scan mula 30 minuto bago magsimula ang pagsamba hanggang matapos ito."],
+			["Ipakita ang QR sa pasukan", "Itapat ang QR mo sa scanner sa pasukan ng kapilya.", "Kung hindi mabasa, pataasin nang kaunti ang liwanag ng screen ng cellphone."],
+			["Mag-attendance gamit ang QR ng lugar", "Kung may QR sa lugar ng pagsamba, pindutin ang “{place}” sa screen ng QR mo at i-scan ang QR na naroon. Puwede mo ring gamitin ang camera ng cellphone.", "Ituturing na attendance ang pag-scan mula 30 minuto bago magsimula ang pagsamba hanggang matapos ito."],
 			["Tiyaking naka-check in ka", "Lalabas sa cellphone ang pagbati at “{done}”. Kapag nakita mo ito, naitala na ang attendance mo.", "Kung hindi lumabas, i-scan muli."],
 			["Tingnan ang kalendaryo", "Pindutin ang “{calendar}” para makita ang tatak sa bawat araw na dumalo ka. Puwede ka ring pumili ng larawan ng tatak sa screen ding iyon.", "Kung walang tatak ang araw na pumunta ka, sabihin sa staff."],
-			["Mag-attendance kasama ang pamilya", "Sa “{settings}” > “{account}”, pindutin ang “{family}”. Isang kapamilya ang gagawa ng family code at ibibigay ito sa iba. Ilagay naman ito ng ibang kapamilya sa kaparehong screen sa cellphone nila sa loob ng 10 minuto para maikonekta kayo. Piliin at i-save ang mga kapamilyang sasabay sa attendance para makapag-attendance kayo gamit ang iisang QR mo.", "Kung walang cellphone ang kapamilya, sabihin sa staff."],
+			["Mag-attendance kasama ang pamilya", "Sa “{settings}” > “{account}”, pindutin ang “{family}”. Isang kapamilya ang gagawa ng family code at ibibigay ito sa iba. Ilagay ito ng ibang kapamilya sa kaparehong screen sa cellphone nila sa loob ng 10 minuto para maikonekta kayo. Piliin at i-save ang mga kapamilyang sasabay sa attendance para makapag-attendance kayo gamit ang QR mo.", "Kung walang cellphone ang kapamilya, sabihin sa staff."],
 			["Pumili ng larawan sa profile", "Sa “{settings}” > “{account}”, pindutin ang “{avatar}” para pumili ng larawan at kulay ng background. Makikita ito ng pamilya at staff, pati sa welcome screen sa pasukan.", "Kung hindi ka pipili, unang letra ng pangalan mo ang lalabas."],
 			["Idagdag sa home screen", "Sundin ang mga hakbang sa “{settings}” > “{home}” para mabuksan ito sa isang pindot na parang app. Kapag naihanda na, lalabas ang QR mo kahit walang internet.", "Sa iPhone, buksan ito mula sa bagong icon sa home screen at mag-login ulit."],
-			["Kapag nagpalit ng cellphone", "Bago magpalit, ikonekta ang Kakao o Google account sa “{settings}” > “{account}”, o magrehistro ng “{passkey}”. Sa bagong cellphone, pindutin ang “{login}” at gamitin ang paraang iyon para buksan ulit ang QR mo.", "Kung nasa iyo pa ang dati mong cellphone, puwede rin ang code na ginawa sa “{transfer}”. Kung wala ni isa sa mga ito, gamitin ang “{find_account}” para magpakumpirma sa staff."],
+			["Kapag nagpalit ng cellphone", "Bago magpalit, ikonekta ang Kakao o Google account sa “{settings}” > “{account}”, o magrehistro ng “{passkey}”. Sa bagong cellphone, pindutin ang “{login}” at gamitin ang paraang iyon para buksan ulit ang QR mo.", "Kung nasa iyo pa ang dati mong cellphone, puwede rin ang code na ginawa sa “{transfer}”. Kung wala ni isa sa mga ito, gamitin ang “{find_account}” para humingi ng kumpirmasyon sa staff."],
 			["Kapag maliit o malabo ang letra", "Sa umpisa, sumusunod ang laki ng letra sa setting ng cellphone mo. Sa “{settings}” > “{font}”, i-off ang “{system}” para ikaw ang pumili ng laki mula 75% hanggang 250%.", "Sa “{settings}” > “{display}”, i-on ang “{contrast}” para mas luminaw ang letra."]
 		],
 		faq: [
@@ -156,7 +156,7 @@ var guide_text = {
 			["May personal na impormasyon ba sa QR?", "Walang pangalan o numero ng telepono rito."],
 			["Paano kung wala akong cellphone?", "Magsabi sa staff."],
 			["Paano kung magbago ang pangalan o numero ng cellphone ko?", "Sa “{settings}” > “{account}”, pindutin ang “{edit}”, baguhin ang impormasyon at ipadala ito. Magbabago ito kapag inaprubahan ng staff."],
-			["Gusto kong burahin ang impormasyon ko.", "Sa “{settings}” > “{account}”, pindutin ang “{delete}”. Kapag kinumpirma ng staff, ililipat ito sa basurahan at tuluyang buburahin pagkalipas ng 30 araw. Puwede mong bawiin ang kahilingan bago ito maproseso."]
+			["Gusto kong burahin ang impormasyon ko.", "Sa “{settings}” > “{account}”, pindutin ang “{delete}”. Kapag kinumpirma ng staff, ililipat ito sa Trash at tuluyang buburahin pagkalipas ng 30 araw. Puwede mong bawiin ang kahilingan bago ito maproseso."]
 		]
 	}
 };
