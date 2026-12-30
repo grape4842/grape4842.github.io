@@ -51,12 +51,13 @@
 			<div class="waiting_card" aria-live="polite">
 				<p class="eyebrow">내 이름</p>
 				<p class="my_name" id="my_name">참가자</p>
+				<button class="secondary_button rename_button" id="rename_button" type="button" aria-haspopup="dialog">이름 바꾸기</button>
 				<p id="waiting_status">사회자가 게임을 시작하면 경매 화면으로 자동으로 바뀝니다. 그 전에는 언제든 홈으로 나갈 수 있어요.</p>
 			</div>
 			<p class="form_message" id="screen_message" role="status"></p>
 			<section class="inner_panel" id="plan_panel" aria-labelledby="plan_title">
 				<h2 id="plan_title">나의 입찰 계획</h2>
-				<p class="helper_text">36개 품목마다 쓸 금액을 미리 적어 두세요. 이 기기에만 저장되며 다른 사람에게는 보이지 않습니다. 예산은 <span data-money="budget">100만 원</span>입니다.</p>
+				<p class="helper_text">이번에 경매할 <span data-item-count>36개</span> 품목마다 쓸 금액을 미리 적어 두세요. 이 기기에만 저장되며 다른 사람에게는 보이지 않습니다. 예산은 <span data-money="budget">100만 원</span>입니다.</p>
 				<p class="helper_text">꼭 사고 싶은 가치는 이름 앞의 별을 눌러 4개까지 표시하세요. 게임이 끝나면 실제로 산 가치와 비교해 볼 수 있어요. 게임 중에는 계획표가 보이지 않습니다.</p>
 				<p class="star_status" id="star_status" role="status"></p>
 				<p class="form_message" id="star_message" role="status"></p>
@@ -81,12 +82,28 @@
 				<p class="helper_text" id="people_count" role="status"></p>
 				<ul class="participant_list" id="participant_list"></ul>
 			</section>
+			<dialog class="app_dialog" id="rename_dialog" aria-labelledby="rename_dialog_title">
+				<form method="dialog" id="rename_form">
+					<h2 class="popup_title" id="rename_dialog_title">이름 바꾸기</h2>
+					<button class="popup_close" type="button" data-dialog-close>
+						<img class="icon_img" src="icon/Xclose.svg" alt="">
+						<span class="sr_only">이름 바꾸기 닫기</span>
+					</button>
+					<div class="popup_body">
+						<label class="setting_label" for="rename_input">새 이름</label>
+						<input id="rename_input" type="text" maxlength="20" autocomplete="nickname" aria-describedby="rename_help" required>
+						<p class="helper_text" id="rename_help">전광판에 보이는 이름입니다. 게임이 시작되면 사회자만 바꿀 수 있습니다.</p>
+						<p class="form_message" id="rename_message" role="alert"></p>
+						<div class="dialog_actions"><button class="primary_button" type="submit" value="save">이름 바꾸기</button></div>
+					</div>
+				</form>
+			</dialog>
 			<details class="rule_summary">
 				<summary>게임 규칙 요약</summary>
 				<ul>
 					<li>공개 입찰로 진행합니다. 최고 입찰자 이름과 금액은 모든 화면에 실시간으로 보입니다.</li>
 					<li>모두 가상 <span data-money="budget">100만 원</span>으로 시작합니다. 실제 돈이 아닙니다.</li>
-					<li>36개 품목을 모두 경매하며, 어떤 품목을 언제 열지는 사회자가 정합니다.</li>
+					<li>이번 게임에서는 <span data-item-count>36개</span> 품목을 경매하며, 어떤 품목을 언제 열지는 사회자가 정합니다.</li>
 					<li>최소 입찰과 입찰 단위는 <span data-money="step">1만 원</span>이며, 현재 최고가보다 높게 입찰해야 합니다.</li>
 					<li>잔액보다 많이 입찰할 수 없고, 접수된 입찰은 취소할 수 없습니다.</li>
 					<li>사회자가 마감하거나 남은 시간이 0이 되면 최고 입찰자가 낙찰되고 그 금액만 차감됩니다. 입찰이 없으면 유찰됩니다.</li>

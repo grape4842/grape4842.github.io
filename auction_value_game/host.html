@@ -115,7 +115,11 @@
 					<p class="sr_only" id="timer_announce" role="status"></p>
 					<section class="inner_panel" id="selection_panel" aria-labelledby="selection_title">
 						<h2 id="selection_title">게임 시작</h2>
-						<p class="helper_text">36개 가치관 품목을 모두 경매에 올립니다. 게임을 시작한 뒤 어떤 품목을 먼저 열지 사회자가 고릅니다. 참가자가 다 들어오면 게임을 시작하세요.</p>
+						<p class="helper_text">참가자가 다 들어오면 게임을 시작하세요. 어떤 품목을 먼저 열지는 시작한 뒤에 고릅니다.</p>
+						<div class="item_summary_row">
+							<p><span class="setting_label">경매할 품목</span> <span id="item_summary">전체 36개</span></p>
+							<button class="secondary_button" id="item_picker_button" type="button" aria-haspopup="dialog">품목 고르기</button>
+						</div>
 						<p class="helper_text" id="host_budget"></p>
 						<button class="primary_button" id="start_game_button" type="button">게임 시작</button>
 					</section>
@@ -150,6 +154,10 @@
 					</section>
 					<section class="inner_panel" id="finish_panel" aria-labelledby="finish_title" hidden>
 						<h2 id="finish_title">마무리 진행</h2>
+						<div class="resume_game_row" id="resume_game_row" hidden>
+							<button class="secondary_button" id="resume_game_button" type="button" aria-describedby="resume_game_help">게임 다시 이어 하기</button>
+							<p class="helper_text" id="resume_game_help"></p>
+						</div>
 						<div class="finish_views" role="group" aria-labelledby="finish_views_title">
 							<p class="setting_label" id="finish_views_title">전광판에 보여 줄 화면</p>
 							<button class="secondary_button" type="button" data-finish-view="best" aria-pressed="true">1. 베스트 3</button>
@@ -160,9 +168,15 @@
 							<label class="setting_label" for="share_question">한 단어 나눔 질문</label>
 							<input id="share_question" type="text" maxlength="60" aria-describedby="share_question_help">
 							<p class="helper_text" id="share_question_help">열면 참가자 휴대폰에 입력 칸이 뜨고, 전광판이 단어 구름으로 바뀝니다. 이름 없이 단어만 보입니다.</p>
+							<label class="check_label"><input type="checkbox" id="share_review" aria-describedby="share_review_help"> <span>내가 확인한 단어만 띄우기</span></label>
+							<p class="helper_text" id="share_review_help">나눔을 열기 전에 고릅니다. 켜면 들어온 단어를 하나씩 보고 전광판에 띄웁니다.</p>
 							<button class="primary_button" id="share_toggle_button" type="submit">한 단어 나눔 열기</button>
 						</form>
-						<h3 class="share_words_title" id="share_words_title">들어온 단어 <span id="share_word_count">0개</span></h3>
+						<div class="share_pending" id="share_pending" hidden>
+							<h3 class="share_words_title" id="share_pending_title">확인을 기다리는 단어 <span id="share_pending_count">0개</span></h3>
+							<ul class="share_word_list" id="share_pending_list" aria-labelledby="share_pending_title"></ul>
+						</div>
+						<h3 class="share_words_title" id="share_words_title">전광판에 띄운 단어 <span id="share_word_count">0개</span></h3>
 						<ul class="share_word_list" id="share_word_list" aria-labelledby="share_words_title"></ul>
 						<p class="form_message" id="finish_message" role="status"></p>
 					</section>
@@ -255,6 +269,7 @@
 					<button class="secondary_button" type="button" data-host-action="undo">낙찰 취소</button>
 					<button class="secondary_button" type="button" data-host-action="look" aria-pressed="false">전광판 봐 주세요</button>
 					<button class="danger_button" type="button" data-host-action="finish">게임 종료</button>
+					<button class="secondary_button" type="button" data-host-action="resume">게임 다시 이어 하기</button>
 					<button class="secondary_button" type="button" data-host-action="view_best" aria-pressed="false">베스트 3</button>
 					<button class="secondary_button" type="button" data-host-action="view_talk" aria-pressed="false">이야기 나누기</button>
 					<button class="secondary_button" type="button" data-host-action="view_words" aria-pressed="false">한 단어 구름</button>
@@ -285,6 +300,69 @@
 					</div>
 				</form>
 			</dialog>
+			<dialog class="app_dialog item_dialog" id="item_dialog" aria-labelledby="item_dialog_title">
+				<form method="dialog" id="item_form" novalidate>
+					<h2 class="popup_title" id="item_dialog_title">경매할 품목 고르기</h2>
+					<button class="popup_close" type="button" data-dialog-close>
+						<img class="icon_img" src="icon/Xclose.svg" alt="">
+						<span class="sr_only">경매할 품목 고르기 닫기</span>
+					</button>
+					<div class="popup_body">
+						<fieldset class="item_random">
+							<legend>무작위로 고르기</legend>
+							<label for="item_random_count">개수</label>
+							<input id="item_random_count" type="number" inputmode="numeric" min="1" max="36" step="1" value="12">
+							<label class="check_label"><input type="checkbox" id="item_random_balanced" checked> <span>영역마다 고르게</span></label>
+							<button class="secondary_button" id="item_random_button" type="button">무작위로 고르기</button>
+						</fieldset>
+						<p class="helper_text">아래에서 하나씩 고르거나, 영역별로 한꺼번에 넣고 뺄 수 있습니다. 저장해야 적용됩니다.</p>
+						<div class="item_group_actions">
+							<button class="secondary_button" id="item_all_button" type="button">전체 고르기</button>
+							<button class="secondary_button" id="item_none_button" type="button">전체 빼기</button>
+						</div>
+						<div class="item_groups" id="item_groups"></div>
+						<div class="item_dialog_footer">
+							<p id="item_pick_count" role="status"></p>
+							<p class="form_message" id="item_picker_message" role="status"></p>
+							<button class="primary_button" type="submit" value="save">이 품목으로 저장</button>
+						</div>
+					</div>
+				</form>
+			</dialog>
+			<dialog class="app_dialog" id="person_dialog" aria-labelledby="person_dialog_title">
+				<form method="dialog" id="person_form">
+					<h2 class="popup_title" id="person_dialog_title">참가자 관리</h2>
+					<button class="popup_close" type="button" data-dialog-close>
+						<img class="icon_img" src="icon/Xclose.svg" alt="">
+						<span class="sr_only">참가자 관리 닫기</span>
+					</button>
+					<div class="popup_body person_body">
+						<label class="setting_label" for="person_name">이름</label>
+						<div class="person_name_row">
+							<input id="person_name" type="text" maxlength="20" autocomplete="off" required>
+							<button class="primary_button" type="submit" value="rename">이름 바꾸기</button>
+						</div>
+						<section class="person_section" aria-labelledby="person_reentry_title">
+							<h3 id="person_reentry_title">휴대폰을 바꿨나요?</h3>
+							<p class="helper_text">새 휴대폰에서 이름, 잔액, 낙찰받은 가치를 이어 갑니다. 들어오면 예전 휴대폰의 연결은 끊깁니다. 입찰 계획은 옮겨지지 않습니다.</p>
+							<button class="secondary_button" id="person_reentry_button" type="button">재입장 번호 만들기</button>
+							<div class="person_reentry_result" id="person_reentry_result" hidden>
+								<div class="person_reentry_qr" id="person_reentry_qr"></div>
+								<div>
+									<p>QR 코드를 찍거나, 홈의 '휴대폰을 바꿨어요'에 번호를 넣습니다.</p>
+									<p class="person_reentry_code" id="person_reentry_code"></p>
+									<p class="helper_text" id="person_reentry_until"></p>
+								</div>
+							</div>
+						</section>
+						<section class="person_section" id="person_kick_section" aria-labelledby="person_kick_title">
+							<h3 id="person_kick_title">대기실에서 내보내기</h3>
+							<button class="danger_button" id="person_kick_button" type="button">내보내기</button>
+						</section>
+						<p class="form_message" id="person_message" role="status"></p>
+					</div>
+				</form>
+			</dialog>
 			<dialog class="app_dialog" id="undo_dialog" aria-labelledby="undo_dialog_title" aria-describedby="undo_dialog_text">
 				<form method="dialog">
 					<h2 class="popup_title" id="undo_dialog_title">직전 낙찰 취소</h2>
@@ -306,6 +384,7 @@
 	</main>
 	<!-- 결과 인쇄 때만 보이는 정리표. 화면에서는 숨깁니다. -->
 	<section class="print_report" id="print_report"></section>
+	<script async src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js" integrity="sha384-e9EFD6BGC90bkW9aDV5xbbBfzwN7G8YImHao2lfLVKV/hPB0E0go+H3I64h7oHtA" crossorigin="anonymous"></script>
 	<script src="js/auction_values.js"></script>
 	<script src="js/auction_quotes.js"></script>
 	<script src="js/auction_config.js"></script>

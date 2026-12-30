@@ -73,6 +73,18 @@
 						<p class="helper_text" id="room_list_status" role="status">방 목록을 불러오는 중입니다.</p>
 						<ul class="room_list" id="room_list"></ul>
 					</section>
+					<details class="inner_panel lobby_card reentry_panel" id="reentry_panel">
+						<summary>휴대폰을 바꿨어요 (재입장)</summary>
+						<form class="stack_form" id="reentry_form">
+							<p class="helper_text" id="reentry_help">사회자에게 재입장 번호를 받으세요. 이름, 잔액, 낙찰받은 가치가 그대로 이어집니다. 예전 휴대폰에 적은 입찰 계획은 옮겨지지 않습니다.</p>
+							<label for="reentry_room">방 이름</label>
+							<input id="reentry_room" type="text" autocomplete="off" spellcheck="false" maxlength="30" required>
+							<label for="reentry_code">재입장 번호 6자리</label>
+							<input id="reentry_code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7" pattern="[0-9]{3} ?[0-9]{3}" title="숫자 6자리" required>
+							<button class="primary_button" id="reentry_submit" type="submit" aria-describedby="reentry_help">이 기기에서 이어서 하기</button>
+						</form>
+						<p class="form_message" id="reentry_message" role="alert"></p>
+					</details>
 					<details class="inner_panel lobby_card host_login_panel">
 						<summary>다른 기기에서 사회자로 이어서 진행하기</summary>
 						<form class="stack_form" id="host_login_form">
