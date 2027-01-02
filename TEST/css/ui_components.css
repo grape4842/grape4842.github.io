@@ -212,7 +212,7 @@
 }
 
 /* 앵커 위치를 지원하면 버튼 바로 아래에 붙입니다. 지원하지 않으면 root.css대로 화면 가운데 */
-@supports (anchor-name: --a) {
+@supports (position-area: block-end) {
     .ui_menu_button {
         anchor-name: --ui_menu_anchor;
     }
