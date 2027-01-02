@@ -506,15 +506,22 @@
 					</div>
 					<p class="field_hint" id="print_size" role="status"></p>
 					<div class="inline_button_row">
-						<button type="submit" class="secondary_button">인쇄 미리보기 만들기</button>
-						<button type="button" class="primary_button" id="print_button">인쇄하기</button>
+						<button type="submit" class="primary_button">인쇄 미리보기</button>
 					</div>
 				</form>
-				<nav aria-label="관련 화면"><ul class="related_links"><li><a href="field_place.html">입구에 붙일 장소 QR 인쇄</a></li></ul></nav>
-				<h3 aria-level="2">인쇄 미리보기</h3>
-				<div id="print_area" class="print_area" aria-label="인쇄 미리보기 영역">
-					<p class="admin_hint">아직 만든 미리보기가 없습니다. 대상을 고른 뒤 「인쇄 미리보기 만들기」를 눌러 주세요.</p>
+				<!-- 인쇄는 미리보기를 본 뒤에만 할 수 있습니다. 미리보기를 만들면 나타납니다(js/admin.js). -->
+				<div id="print_preview" class="print_preview" hidden>
+					<h3 aria-level="2" id="print_preview_title" tabindex="-1">미리보기</h3>
+					<div id="print_ready_box">
+						<p id="print_summary"></p>
+						<p class="admin_hint">인쇄 창에서 용지는 A4, 배율은 100%로 두면 위에 적힌 크기대로 나옵니다.</p>
+						<div class="inline_button_row">
+							<button type="button" class="primary_button" id="print_button">인쇄하기</button>
+						</div>
+					</div>
+					<div id="print_area" class="print_area" role="group" aria-labelledby="print_preview_title"></div>
 				</div>
+				<nav aria-label="관련 화면"><ul class="related_links"><li><a href="field_place.html">입구에 붙일 장소 QR 인쇄</a></li></ul></nav>
 			</section>
 
 			<!-- 돌봄·통계: 확인·관리 성격이라 관리자 화면에 둡니다. -->

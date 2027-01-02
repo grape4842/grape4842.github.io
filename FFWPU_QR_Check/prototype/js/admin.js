@@ -31,7 +31,7 @@
 		"place.any_time_off": "예배 시간 외 출석 허용 끔",
 		"field.update": "등록 항목 변경",
 		"branding.update": "로고·테마 저장",
-		"print.create": "인쇄 미리보기 만들기",
+		"print.create": "인쇄 미리보기",
 		"stamp.create": "도장 추가", "stamp.update": "도장 수정", "stamp.delete": "도장 삭제",
 		"event.stamp": "행사 도장 지정", "family.link": "가족 묶기", "family.unlink": "가족 묶음에서 빼기",
 		"consent.record": "동의 기록", "consent.withdraw": "동의 철회", "device.revoke": "기기 연결 해제",
@@ -150,7 +150,6 @@
 	var last_opener = null;
 	var is_server = uses_server_data();
 	var is_owner = !is_server || (admin_session_get() || { admin: {} }).admin.role === "owner"; /* 시연은 소유자처럼 봅니다 */
-	var print_ready = false;
 	var print_logos = []; /* 이름표 QR 그림이 준비되면 끝나는 Promise */
 
 	/* 실제 데이터로 로그인했으면 보조 설정도 이 탭에만 둡니다(시연 데이터와 섞지 않음). */
@@ -2170,6 +2169,10 @@
 			(width / 10).toFixed(1) + "×" + (height / 10).toFixed(1) + "cm(가로×세로)입니다." +
 			(Math.min(width, height) < 45 ? " QR이 작아져 카메라에 가까이 대야 읽힙니다." : "");
 	}
+	/* 미리보기를 본 뒤 설정을 바꾸면 미리보기도 바로 바뀌어, 본 것과 다른 것이 인쇄되지 않습니다. */
+	function refresh_print_preview() {
+		if (!document.getElementById("print_preview").hidden) build_print_preview(true);
+	}
 	function setup_print_grid() {
 		var saved = {};
 		try { saved = JSON.parse(localStorage.getItem(print_grid_key)) || {}; } catch (error) { /* 저장된 값이 없거나 읽지 못하면 기본값 */ }
@@ -2184,7 +2187,7 @@
 			select.addEventListener("change", function () {
 				show_print_size();
 				try { localStorage.setItem(print_grid_key, JSON.stringify(print_grid())); } catch (error) { /* 저장하지 못해도 이번 인쇄에는 적용됩니다 */ }
-				if (document.querySelector("#print_area .print_sheet")) build_print_preview(true);
+				refresh_print_preview();
 			});
 		});
 		show_print_size();
@@ -2227,7 +2230,18 @@
 	}
 
 	/* 장소 QR은 field_place.html에서 인쇄합니다. */
-	function build_print_preview(is_relayout) {
+	/* 미리보기 영역: made가 0이면 안내만 보이고 인쇄 단추는 없습니다. */
+	function show_print_preview(made, sheets) {
+		document.getElementById("print_preview").hidden = false;
+		document.getElementById("print_ready_box").hidden = !made;
+		document.getElementById("print_summary").textContent = "이름표 " + made + "개, A4 " + sheets + "장";
+	}
+	function clear_print_preview() {
+		document.getElementById("print_preview").hidden = true;
+		document.getElementById("print_area").innerHTML = "";
+	}
+
+	function build_print_preview(is_refresh) {
 		var grid = print_grid();
 		var per_sheet = grid.columns * grid.rows;
 		var sheet = null;
@@ -2247,7 +2261,7 @@
 		}
 		if (!targets.length) {
 			area.appendChild(empty_with_links("p", "admin_hint", "인쇄할 식구가 없습니다.", [{ label: "식구 명단에서 필터 확인", href: "admin_roster.html" }, { label: "새로 등록", href: "admin_register.html" }]));
-			print_ready = false;
+			show_print_preview(0, 0);
 			return;
 		}
 		targets.forEach(function (visitor) {
@@ -2266,26 +2280,28 @@
 			}
 			print_logos.push(fill_qr_images(images, visitor.qr_token));
 		});
-		if (!is_relayout) log_admin("print.create", "이름표 " + made + "장");
-		print_ready = made > 0;
-		set_status("이름표 " + made + "개를 A4 " + Math.ceil(made / per_sheet) + "장에 담았습니다. 인쇄하기를 누르면 이 영역만 인쇄됩니다.");
+		if (!is_refresh) log_admin("print.create", "이름표 " + made + "장");
+		var sheets = Math.ceil(made / per_sheet);
+		show_print_preview(made, sheets);
+		if (is_refresh) set_status("미리보기를 바꿨습니다. 이름표 " + made + "개, A4 " + sheets + "장입니다.");
 	}
 
 	document.getElementById("print_target").addEventListener("change", sync_print_fields);
-	/* 대상이나 장수를 바꾸면 인쇄할 때 미리보기를 새로 만듭니다. */
 	["print_target", "print_visitor", "print_copies"].forEach(function (id) {
-		document.getElementById(id).addEventListener("change", function () { print_ready = false; });
+		document.getElementById(id).addEventListener("change", refresh_print_preview);
 	});
 	setup_print_grid();
 
 	document.getElementById("print_form").addEventListener("submit", function (event) {
 		event.preventDefault();
 		build_print_preview();
+		var title = document.getElementById("print_preview_title");
+		title.focus({ preventScroll: true });
+		title.scrollIntoView({ block: "start" });
 	});
 
 	document.getElementById("print_button").addEventListener("click", function () {
-		if (!print_ready) build_print_preview();
-		if (print_ready) Promise.all(print_logos).then(function () { window.print(); });
+		Promise.all(print_logos).then(function () { window.print(); });
 	});
 
 	// 9. 도장·계절 띠·아이콘·운영·동의·기기·가족 -------------------------
@@ -3280,9 +3296,7 @@
 				render_branding_preview();
 				reset_event_form();
 				reset_place_form();
-				print_ready = false;
-				document.getElementById("print_area").innerHTML =
-					"<p class=\"admin_hint\">아직 만든 미리보기가 없습니다.</p>";
+				clear_print_preview();
 				render_all();
 				set_status("데모 데이터를 초기화했습니다.");
 			});

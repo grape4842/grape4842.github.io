@@ -69,7 +69,10 @@
 /* 이름표: A4 한 장(.print_sheet)을 가로 --tag_columns, 세로 --tag_rows 칸으로 나눕니다(js/admin.js).
    종이 여백 8mm, 칸 사이 4mm. 화면에서는 종이 너비(--sheet_width)만 줄여 인쇄물과 같은 비율로 보입니다.
    글자는 칸 크기에 비례하고, QR은 글이 차지하고 남은 자리를 모두 씁니다. */
-nav:has(.related_links) + h3 { margin-top: var(--space_6); }
+.print_preview { margin-block: var(--space_6); }
+.print_preview > h3 { scroll-margin-top: 5rem; }
+.print_preview > h3:focus { outline: none; } /* 미리보기로 옮겨 준 초점. 누르는 것이 아니라 테두리를 두지 않습니다 */
+#print_ready_box { margin-bottom: var(--space_4); }
 html body main #print_size { margin-top: var(--space_4); }
 .print_area:has(.print_sheet) { container-type: inline-size; }
 .print_sheet {
@@ -149,7 +152,7 @@ html body main .print_tag_text > .print_name {
 	.print_tag_qr { height: 100%; }
 }
 @media print {
-	html:has(.print_sheet) :is(body, main, #print_section) {
+	html:has(.print_sheet) :is(body, main, #print_section, .print_preview) {
 		width: auto;
 		max-width: none;
 		margin: 0;
