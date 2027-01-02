@@ -68,7 +68,7 @@
 	function default_fields() {
 		return [
 			{ id: "name", label: "이름", type: "text", required: true, options: "", builtin: true, locked: true },
-			{ id: "birth_date", label: "생년월일", type: "date", required: false, options: "", builtin: true, locked: false },
+			{ id: "birth_date", label: "생년월일", type: "date", required: true, options: "", builtin: true, locked: true },
 			{ id: "phone", label: "전화번호", type: "tel", required: false, options: "", builtin: true, locked: false },
 			{ id: "family_name", label: "가정명", type: "text", required: false, options: "", builtin: true, locked: false }
 		];
@@ -218,6 +218,11 @@
 			return { id: item.key === "f_name" ? "name" : item.key, label: item.label, type: item.type, required: Boolean(item.required), options: item.options || "", builtin: Boolean(item.builtin), locked: Boolean(item.locked) };
 		});
 		aux.fields = fields.some(function (field) { return field.id === "name"; }) ? fields : default_fields();
+		/* 생년월일은 서버가 꼭 받으므로, 전에 선택으로 두었거나 뺀 교회에서도 필수(고정)로 둡니다. */
+		var birth_default = default_fields()[1];
+		var birth_saved = aux.fields.find(function (field) { return field.id === "birth_date"; });
+		if (birth_saved) { birth_saved.required = true; birth_saved.locked = true; }
+		else aux.fields.splice(1, 0, birth_default);
 		aux.operation = { duplicate_scan_minutes: org.duplicate_scan_minutes, max_passes_per_device: org.max_passes_per_device };
 		aux.app_icon_preset = org.app_icon_preset || "rounded";
 		aux.branding.logo_type = org.logo_url ? "custom" : "default";
@@ -680,7 +685,9 @@
 	function build_field_control(prefix, field, value) {
 		var wrap = el("div", "field");
 		var input_id = field_input_id(prefix, field);
-		var label_text = field.label + (field.required ? " (필수)" : "");
+		/* 생년월일 없이 등록된 예전 분도 다른 정보는 고칠 수 있게, 고치는 양식에서 비어 있으면 필수로 묻지 않습니다. */
+		var is_required = field.required && !(field.id === "birth_date" && prefix !== "register" && !value);
+		var label_text = field.label + (is_required ? " (필수)" : "");
 		if (field.type === "checkbox") {
 			var switch_label = el("label");
 			switch_label.htmlFor = input_id;
@@ -724,7 +731,7 @@
 		}
 		control.id = input_id;
 		control.name = field.id;
-		if (field.required) control.required = true;
+		if (is_required) control.required = true;
 		wrap.appendChild(control);
 		return wrap;
 	}

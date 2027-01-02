@@ -197,6 +197,15 @@ export function clean_birth_date(value: unknown): string | null {
   return raw;
 }
 
+/** 등록할 때의 생년월일: 꼭 있어야 하고 오늘보다 늦을 수 없습니다. 만 14세 미만을 가려내고 휴대폰을 바꿨을 때 본인을 확인하는 데 씁니다. */
+export function require_birth_date(value: unknown): string {
+  const birth_date = clean_birth_date(value);
+  if (!birth_date) throw new ApiError(400, "BIRTH_DATE_REQUIRED", "생년월일을 입력해 주세요.");
+  const today = new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10);
+  if (birth_date > today) throw new ApiError(400, "INVALID_BIRTH_DATE", "생년월일이 오늘보다 늦습니다.");
+  return birth_date;
+}
+
 export function clean_hex(value: unknown, fallback: string): string {
   const raw = typeof value === "string" ? value.trim().toLowerCase() : "";
   return HEX_PATTERN.test(raw) ? raw : fallback;

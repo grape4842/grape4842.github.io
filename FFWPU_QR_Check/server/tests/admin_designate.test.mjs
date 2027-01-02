@@ -35,7 +35,7 @@ async function call(who, method, path, body, handler = handle_account_routes) {
 open_db();
 const setup = (body) => call(null, "POST", "/api/auth/setup", { email: "o@example.com", password: "long enough pw", ...body }, handle_public_auth);
 check("이름 없이는 설치 안 됨", (await setup({})).code === "NAME_REQUIRED");
-check("생년월일·전화 중 하나는 필요", (await setup({ display_name: "김소유" })).code === "CONTACT_REQUIRED");
+check("생년월일은 꼭 필요", (await setup({ display_name: "김소유", contact_phone: "010-1111-2222" })).code === "BIRTH_DATE_REQUIRED");
 check("동의 필요", (await setup({ display_name: "김소유", birth_date: "1970-01-01" })).code === "CONSENT_REQUIRED");
 const made = await setup({ display_name: "김소유", birth_date: "1970-01-01", church: "천원궁 천승대교회", consents: ["personal_info", "sensitive_info"] });
 const own = get("SELECT v.* FROM visitors v JOIN admin_users a ON a.visitor_id = v.id");

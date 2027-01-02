@@ -21,8 +21,8 @@
 		}
 		const birth_date = document.getElementById("setup_birth").value;
 		const contact_phone = document.getElementById("setup_phone").value.trim();
-		if (!birth_date && !contact_phone) {
-			say("생년월일이나 휴대폰 번호 중 하나는 입력해 주세요.");
+		if (!birth_date) {
+			say("생년월일을 입력해 주세요.");
 			return;
 		}
 		if (!human.ready_for_submit(say)) return;

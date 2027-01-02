@@ -18,7 +18,7 @@ import {
   timing_safe_equal,
   assert_human,
   human_check_enabled,
-  clean_birth_date,
+  require_birth_date,
   clean_phone,
 } from "../security";
 import { admin_look, basic_icon_statements } from "../profile_icons";
@@ -82,12 +82,11 @@ export async function handle_public_auth(request: Request, env: Env, path: strin
     const email = clean_text(body.email, 254).toLowerCase();
     // 첫 소유자도 식구이므로 신규 등록과 같은 정보와 동의를 함께 받습니다.
     const display_name = clean_text(body.display_name, 60);
-    const birth_date = clean_birth_date(body.birth_date);
     const contact_phone = clean_phone(body.contact_phone);
     const church = clean_text(body.church, 60);
     const consents = Array.isArray(body.consents) ? body.consents : [];
     if (!display_name) throw new ApiError(400, "NAME_REQUIRED", "이름을 입력해 주세요.");
-    if (!birth_date && !contact_phone) throw new ApiError(400, "CONTACT_REQUIRED", "생년월일이나 휴대폰 번호 중 하나는 입력해 주세요.");
+    const birth_date = require_birth_date(body.birth_date);
     if (!consents.includes("personal_info") || !consents.includes("sensitive_info")) {
       throw new ApiError(400, "CONSENT_REQUIRED", "본인의 필수 개인정보 및 민감정보 동의가 필요합니다.");
     }

@@ -11,6 +11,7 @@ import {
 } from "../db";
 import {
   clean_birth_date,
+  require_birth_date,
   clean_hex,
   clean_theme_palette,
   clean_image_data_url,
@@ -232,6 +233,7 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
       if (ck && cv) profile_data[ck] = cv;
     }
     if (!profile_data.f_name) throw new ApiError(400, "NAME_REQUIRED", "이름을 입력해 주세요.");
+    const birth_date = require_birth_date(body.birth_date);
 
     const now = new Date().toISOString();
     const visitor_id = crypto.randomUUID();
@@ -256,7 +258,7 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
         clean_phone(body.contact_phone),
         clean_phone(body.contact_phone_alt),
         clean_text(body.contact_note, 60) || null,
-        clean_birth_date(body.birth_date),
+        birth_date,
         `admin:${admin.admin_id}`,
         now,
         now,
