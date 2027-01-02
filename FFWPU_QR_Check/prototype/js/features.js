@@ -101,11 +101,18 @@ function init_place_poster() {
 		el("place_poster_name").hidden = !place.title;
 		el("place_poster_notice").textContent = place.notice || place_notice_default;
 		/* 이 장소에 정한 예배와 시간: 식구님이 이 시간에 찍어야 출석으로 인정됩니다. */
-		var server_schedules = feature_server ? (JSON.parse(sessionStorage.getItem(admin_data_key) || "{}").schedules || []) : null;
-		var place_events = (server_schedules ? server_schedules.map(function (row) {
+		var server_data = feature_server ? JSON.parse(sessionStorage.getItem(admin_data_key) || "{}") : null;
+		var place_events = (server_data ? (server_data.schedules || []).map(function (row) {
 			return { name: row.name, place_id: row.place_id, time: row.start_time, end_time: row.end_time,
 				repeat: row.repeat_kind === "monthly" ? "monthly" : "weekly", weekdays: [row.weekday], month_day: row.month_day };
-		}) : load_schedule().events || []).filter(function (item) { return item.place_id === place.id && item.time; });
+		}).concat((server_data.events || []).filter(function (row) {
+			/* 한 번짜리 행사는 끝나기 전까지만 보여 줍니다. */
+			return !row.schedule_id && new Date(row.ends_at || row.starts_at).getTime() > Date.now() - (row.ends_at ? 0 : 86400000);
+		}).sort(function (a, b) { return a.starts_at < b.starts_at ? -1 : 1; }).map(function (row) {
+			var day = kst_text(row.starts_at).slice(5, 10).split("-").map(Number);
+			return { name: row.name + " (" + day[0] + "월 " + day[1] + "일)", place_id: row.place_id,
+				time: kst_text(row.starts_at).slice(11, 16), end_time: row.ends_at ? kst_text(row.ends_at).slice(11, 16) : "" };
+		})) : load_schedule().events || []).filter(function (item) { return item.place_id === place.id && item.time; });
 		el("place_match").textContent = place_events.map(function (item) {
 			return [item.name, [describe_event_repeat(item), describe_event_time(item)].filter(Boolean).join(" ")].join(" · ");
 		}).join(" / ");

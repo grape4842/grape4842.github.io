@@ -198,11 +198,7 @@ function admin_load_server_data() {
 		if (my_turn !== admin_load_count) return data; /* 더 나중에 받기 시작한 자료가 있으면 옛 자료로 덮지 않습니다. */
 		try { sessionStorage.setItem(admin_loaded_key, String(Date.now())); } catch (error) {}
 		try { sessionStorage.setItem(admin_data_key, JSON.stringify(data)); } catch (error) {}
-		/* 서버 기관 정보의 테마 색을 모든 화면이 읽는 공용 저장값에 맞춥니다. */
-		var org = data && data.organization;
-		if (org && typeof save_theme_hex === "function" && /^#[0-9A-Fa-f]{6}$/.test(org.theme_hex || "")) save_theme_hex(org.theme_hex);
-		/* 관리자가 정한 테마 색 목록도 맞춥니다(빈 목록이면 기본 7개). */
-		if (org && Array.isArray(org.theme_palette) && typeof save_theme_palette === "function") save_theme_palette(org.theme_palette);
+		if (typeof church_theme_received === "function") church_theme_received(data && data.organization);
 		return data;
 	});
 }

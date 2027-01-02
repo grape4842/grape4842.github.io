@@ -75,6 +75,7 @@
 
 	function load_server_events() {
 		return admin_api("/api/public/org").then(function (data) {
+			church_theme_received(data.organization);
 			var kept = { schedules: data.schedules, events: data.events };
 			try { localStorage.setItem(server_events_key, JSON.stringify(kept)); } catch (error) {}
 			return kept;

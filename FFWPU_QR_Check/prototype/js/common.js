@@ -3666,6 +3666,12 @@ function save_theme_palette(list) {
 	} catch (error) {}
 	return cleaned;
 }
+/* 서버 기관 정보의 교회 색과 추가한 색 목록을 모든 화면이 읽는 공용 저장값에 맞춥니다(관리자·식구님·스캐너 공용). */
+function church_theme_received(org) {
+	if (!org) return; /* 색을 모르는 예전 서버 */
+	if (theme_valid_hex(org.theme_hex) && org.theme_hex.toUpperCase() !== church_theme_hex()) save_theme_hex(org.theme_hex);
+	if (Array.isArray(org.theme_palette)) save_theme_palette(org.theme_palette);
+}
 /* 화면에 보일 색 이름: 관리자가 정한 이름 → 언어별 기본 이름 */
 function theme_palette_label(item) {
 	if (item.name) return item.name;

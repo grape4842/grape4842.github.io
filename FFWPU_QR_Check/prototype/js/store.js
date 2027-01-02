@@ -64,6 +64,9 @@ function phone_from_e164(phone) {
 	return String(phone);
 }
 
+/* 서버 시각(UTC)을 한국 시간 글자로: "2027-01-03T14:00…" */
+function kst_text(iso) { return new Date(new Date(iso).getTime() + 9 * 3600000).toISOString(); }
+
 /* 서버 bootstrap 응답을 화면이 쓰는 모양으로 바꿉니다. */
 function state_from_server(data) {
 	const organization = data.organization || {};
@@ -99,7 +102,7 @@ function state_from_server(data) {
 		events: (data.events || []).map((event) => ({
 			id: event.id,
 			name: event.name,
-			date: String(event.starts_at || "").slice(0, 10),
+			date: event.starts_at ? kst_text(event.starts_at).slice(0, 10) : "",
 			stamp_id: event.stamp_id || "",
 		})),
 		logs: (data.logs || []).map((log) => ({

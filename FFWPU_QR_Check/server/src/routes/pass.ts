@@ -8,11 +8,13 @@ import {
   is_schedule_open_now,
   is_schedule_open_for_place_qr,
   nearest_schedule_today,
-  next_place_qr_schedule,
+  next_place_qr_service,
+  pick_place_event,
   place_qr_open_before_min,
   perform_check_in,
   require_org,
   require_visitor_device,
+  serialize_org,
   serialize_own_visitor,
   mask_citizen_no,
   visitor_name,
@@ -42,7 +44,7 @@ import {
 } from "../security";
 import { verify_google_id_token } from "../google";
 import { kakao_client_id, verify_kakao_code } from "../kakao";
-import { ADMIN_ONLY_PROFILE_KEYS, ApiError, SELF_EDITABLE_PROFILE_KEYS, type ChangeRequestRow, type Env, type PlaceRow, type ScheduleRow, type VisitorRow } from "../types";
+import { ADMIN_ONLY_PROFILE_KEYS, ApiError, SELF_EDITABLE_PROFILE_KEYS, type ChangeRequestRow, type Env, type EventRow, type PlaceRow, type ScheduleRow, type VisitorRow } from "../types";
 
 type FamilyRow = Pick<VisitorRow, "id" | "profile_data_json" | "family_relation" | "avatar_icon" | "avatar_color" | "avatar_icon_color">;
 /** 보호자 확인(이름·번호 끝 4자리)의 시도 제한 */
@@ -521,6 +523,7 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
       .first<VisitorRow>();
     if (!visitor) throw new ApiError(404, "VISITOR_NOT_FOUND", "패스를 찾을 수 없습니다.");
 
+    const church = serialize_org(await require_org(env.DB));
     const [logs, family_rows] = await Promise.all([
       env.DB.prepare("SELECT * FROM attendance_logs WHERE visitor_id = ? ORDER BY checked_in_at DESC LIMIT 200")
         .bind(ctx.visitor_id)
@@ -539,6 +542,7 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
       server_now: new Date().toISOString(), // 휴대폰 시계가 틀려도 30초 QR이 맞게
       visitor: serialize_own_visitor(visitor),
       theme_hex: visitor.theme_hex,
+      church: { theme_hex: church.theme_hex, theme_palette: church.theme_palette }, // 교회 색과 관리자가 추가한 색 목록
       logs: logs.results.map((l: Record<string, unknown>) => ({
         id: l.id,
         org_id: l.org_id,
@@ -874,21 +878,29 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
     const schedules = await env.DB.prepare("SELECT * FROM event_schedules WHERE org_id = ? AND place_id = ? ORDER BY start_time ASC")
       .bind(org.id, place.id)
       .all<ScheduleRow>();
-    const open_schedule =
-      schedules.results.find((s) => is_schedule_open_for_place_qr(s, now)) ??
-      (place.allow_any_time ? nearest_schedule_today(schedules.results, now) : null);
-    if (!open_schedule) {
+    // 한 번짜리 행사(반복 일정에서 만들어진 회차는 뺌): 아직 끝나지 않았거나 하루 안에 시작한 것
+    const single_events = await env.DB.prepare(
+      "SELECT * FROM attendance_events WHERE org_id = ? AND place_id = ? AND schedule_id IS NULL AND COALESCE(ends_at, starts_at) >= ? ORDER BY starts_at ASC LIMIT 100",
+    )
+      .bind(org.id, place.id, new Date(now.getTime() - 86400_000).toISOString())
+      .all<EventRow>();
+    const open_schedule = schedules.results.find((s) => is_schedule_open_for_place_qr(s, now));
+    const open_event = open_schedule ? null : pick_place_event(single_events.results, now);
+    const spare_schedule = !open_schedule && !open_event && place.allow_any_time ? nearest_schedule_today(schedules.results, now) : null;
+    const spare_event = !open_schedule && !open_event && !spare_schedule && place.allow_any_time ? pick_place_event(single_events.results, now, true) : null;
+    const schedule = open_schedule ?? spare_schedule;
+    const event = schedule ? await ensure_schedule_occurrence(env.DB, org.id, schedule, now) : (open_event ?? spare_event);
+    if (!event) {
       // 예배 시간이 아니면 출석을 남기지 않고, 다음 예배(요일·시각)만 알려 줍니다.
       return Response.json({
         status: "closed",
         event_name: null,
         place_name: place.name,
-        next_schedule: next_place_qr_schedule(schedules.results, now),
+        next_schedule: next_place_qr_service(schedules.results, single_events.results, now),
         open_before_min: place_qr_open_before_min,
       });
     }
 
-    const event = await ensure_schedule_occurrence(env.DB, org.id, open_schedule, now);
     const result = await perform_check_in(env, org, {
       qr_token: visitor.qr_token,
       target: { kind: "event", event_id: event.id },
