@@ -58,8 +58,8 @@ form th[scope="row"] {
 
 .custom_input :where(input[type="text"], [type="password"], [type="search"], [type="email"], textarea) {
     background: transparent;
-    border: var(--gray_line_color) 1px solid;
-    border-bottom: solid var(--main_color) 0.25rem;
+    border: var(--input_line_color) 1px solid;
+    border-bottom: solid var(--main_color_invert) 0.25rem;
     padding: 0.25rem;
     transition: opacity 0.2s;
     outline-offset: 0.25rem;
