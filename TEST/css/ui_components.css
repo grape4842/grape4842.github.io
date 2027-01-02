@@ -1,0 +1,472 @@
+@charset "utf-8";
+/* ==========================================================================
+   HTML·CSS만으로 만든 UI (input_table.html 아래쪽 "HTML·CSS만으로 만든 UI")
+   - 색은 /root/colors.css 변수만 씁니다.
+   - 설명 칸(.input_guide) 모양은 input_table.css를 그대로 씁니다.
+   - dialog·popover의 기본 모양과 열림·닫힘 움직임은 root.css가 정하고,
+     여기서는 요소별로 다른 점만 덮어씁니다.
+   ========================================================================== */
+
+.ui_gallery {
+    display: grid;
+    /* 캐러셀처럼 안에서 가로 스크롤되는 요소가 칸을 넓혀 화면 밖으로 밀지 않게 */
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    padding-bottom: 2rem;
+}
+
+.ui_item {
+    padding: 1rem;
+    border: var(--gray_line_color) 1px solid;
+    border-radius: 1rem;
+}
+
+.ui_item > h3 {
+    padding-bottom: 0.75rem;
+    font-size: 1.25rem;
+    font-weight: 900;
+}
+
+.ui_demo {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+}
+
+/* 공통 버튼: 편집창·칩과 같은 진한 강조 테두리 */
+.ui_button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    border: 2px solid var(--variable_invert_purple);
+    border-radius: 10rem;
+    background: var(--variable_purple);
+    color: var(--variable_invert_purple);
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background 0.2s;
+}
+
+.ui_button:hover {
+    background: var(--high_variable_purple);
+}
+
+/* --------------------------------------------------------------------------
+   아코디언: details 모양·화살표·열림 움직임은 root.css·root.js 공통 스타일을 그대로 씀
+   -------------------------------------------------------------------------- */
+.ui_accordion {
+    display: grid;
+    gap: 0.5rem;
+    width: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   캐러셀: 스크롤 스냅
+   -------------------------------------------------------------------------- */
+.ui_carousel {
+    width: 100%;
+}
+
+.ui_carousel_track {
+    display: flex;
+    gap: 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    touch-action: manipulation;
+    padding-bottom: 0.5rem;
+}
+
+.ui_slide {
+    flex: 0 0 100%;
+    scroll-snap-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 10rem;
+    padding: 1.5rem;
+    border: 2px solid var(--variable_invert_purple);
+    border-radius: 1rem;
+    background: var(--variable_purple);
+    color: var(--variable_invert_purple);
+}
+
+.ui_slide:nth-child(even) {
+    background: var(--high_variable_purple);
+}
+
+.ui_slide_title {
+    font-size: 1.5rem;
+    font-weight: 900;
+}
+
+.ui_carousel_nav {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.ui_carousel_nav a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    border: 2px solid var(--variable_invert_purple);
+    border-radius: 10rem;
+    color: var(--variable_invert_purple);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.ui_carousel_nav a:hover {
+    background: var(--high_variable_purple);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .ui_carousel_track {
+        scroll-behavior: smooth;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   모달 대화상자 (dialog): root.css 모양에 여백만 더함
+   -------------------------------------------------------------------------- */
+.ui_dialog {
+    width: min(30rem, 88dvw);
+    padding: 1.5rem;
+}
+
+.ui_dialog > :where(h4, p) {
+    margin-bottom: 1rem;
+}
+
+.ui_dialog > h4 {
+    font-size: 1.25rem;
+    font-weight: 900;
+}
+
+/* --------------------------------------------------------------------------
+   팝오버 메뉴 · 도움말 풍선: 화면을 어둡게 하지 않고 버튼 옆에 작게 열림
+   -------------------------------------------------------------------------- */
+.ui_menu,
+.ui_tip {
+    width: max-content;
+    max-width: min(20rem, 88dvw);
+    height: auto;
+    padding: 0.5rem;
+    border: 2px solid var(--variable_invert_purple);
+}
+
+.ui_menu::backdrop,
+.ui_tip::backdrop {
+    background: transparent;
+    backdrop-filter: none;
+}
+
+.ui_menu ul {
+    display: grid;
+    gap: 0.25rem;
+}
+
+.ui_menu a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    color: inherit;
+}
+
+.ui_menu a:hover {
+    background: var(--high_variable_purple);
+}
+
+.ui_tip_row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.ui_tip_button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 2px solid var(--variable_invert_purple);
+    border-radius: 10rem;
+    background: transparent;
+    color: var(--variable_invert_purple);
+    font-weight: 900;
+    cursor: pointer;
+}
+
+.ui_tip {
+    padding: 0.75rem 1rem;
+}
+
+/* 앵커 위치를 지원하면 버튼 바로 아래에 붙입니다. 지원하지 않으면 root.css대로 화면 가운데 */
+@supports (position-area: block-end) {
+    .ui_menu_button {
+        anchor-name: --ui_menu_anchor;
+    }
+
+    .ui_tip_button {
+        anchor-name: --ui_tip_anchor;
+    }
+
+    .ui_menu,
+    .ui_tip {
+        inset: auto;
+        margin: 0.25rem 0;
+        position-area: block-end span-inline-end;
+        position-try-fallbacks: flip-block, flip-inline;
+    }
+
+    .ui_menu {
+        position-anchor: --ui_menu_anchor;
+    }
+
+    .ui_tip {
+        position-anchor: --ui_tip_anchor;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   사이드 메뉴(드로어): 왼쪽에서 밀려 나옴
+   -------------------------------------------------------------------------- */
+.ui_drawer {
+    inset: 0 auto 0 0;
+    width: min(18rem, 80dvw);
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 1rem;
+    border-radius: 0 1rem 1rem 0;
+    border-right: 2px solid var(--variable_invert_purple);
+}
+
+.ui_drawer ul {
+    display: grid;
+    gap: 0.25rem;
+    margin-top: 1rem;
+}
+
+.ui_drawer a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    color: inherit;
+}
+
+.ui_drawer a:hover {
+    background: var(--high_variable_purple);
+}
+
+/* root.css의 떠오르는 움직임 대신 옆으로 밀려 나오는 움직임 */
+@media (prefers-reduced-motion: no-preference) {
+    .ui_drawer {
+        scale: none;
+        translate: -100% 0;
+    }
+
+    .ui_drawer:popover-open {
+        translate: none;
+    }
+
+    @starting-style {
+        .ui_drawer:popover-open {
+            scale: none;
+            translate: -100% 0;
+        }
+    }
+}
+
+/* --------------------------------------------------------------------------
+   진행률(progress)·측정값(meter)
+   막대와 바탕은 3:1 이상 대비 (WCAG 1.4.11)
+   -------------------------------------------------------------------------- */
+.ui_gauge_row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+}
+
+.ui_gauge_row label {
+    min-width: 9rem;
+}
+
+.ui_progress,
+.ui_meter {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    width: 12rem;
+    height: 1rem;
+    border: 1px solid var(--variable_invert_purple);
+    border-radius: 10rem;
+    background: var(--high_variable_purple);
+    overflow: hidden;
+}
+
+/* progress: Chrome·Safari·Edge·Samsung / Firefox */
+.ui_progress::-webkit-progress-bar {
+    background: var(--high_variable_purple);
+}
+
+.ui_progress::-webkit-progress-value {
+    background: var(--variable_invert_purple);
+}
+
+.ui_progress::-moz-progress-bar {
+    background: var(--variable_invert_purple);
+}
+
+/* meter: 좋음 / 보통 / 나쁨 */
+.ui_meter::-webkit-meter-bar {
+    height: 100%;
+    border: none;
+    background: var(--high_variable_purple);
+}
+
+.ui_meter::-webkit-meter-optimum-value {
+    background: var(--variable_invert_purple);
+}
+
+.ui_meter::-webkit-meter-suboptimum-value {
+    background: var(--yellow);
+}
+
+.ui_meter::-webkit-meter-even-less-good-value {
+    background: var(--warning);
+}
+
+.ui_meter::-moz-meter-bar {
+    background: var(--variable_invert_purple);
+}
+
+.ui_meter:-moz-meter-sub-optimum::-moz-meter-bar {
+    background: var(--yellow);
+}
+
+.ui_meter:-moz-meter-sub-sub-optimum::-moz-meter-bar {
+    background: var(--warning);
+}
+
+/* --------------------------------------------------------------------------
+   단계 표시
+   -------------------------------------------------------------------------- */
+.ui_steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    counter-reset: ui_step;
+}
+
+.ui_steps li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    counter-increment: ui_step;
+}
+
+.ui_steps li::before {
+    content: counter(ui_step);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 2rem;
+    height: 2rem;
+    border: 2px solid var(--variable_invert_purple);
+    border-radius: 10rem;
+    font-weight: 700;
+}
+
+.ui_steps .ui_step_done::before {
+    content: "✓";
+    background: var(--variable_invert_purple);
+    color: var(--variable_purple);
+}
+
+.ui_steps [aria-current="step"] {
+    font-weight: 900;
+}
+
+.ui_steps [aria-current="step"]::before {
+    border-width: 0.25rem;
+    background: var(--variable_purple);
+}
+
+/* --------------------------------------------------------------------------
+   현재 위치(브레드크럼)
+   -------------------------------------------------------------------------- */
+.ui_breadcrumb ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.ui_breadcrumb li {
+    display: flex;
+    align-items: center;
+}
+
+/* 구분 기호는 대체 글자를 비워(/ "") 스크린리더가 읽지 않게 합니다 */
+.ui_breadcrumb li + li::before {
+    content: "›" / "";
+    padding: 0 0.5rem;
+}
+
+.ui_breadcrumb a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: inherit;
+}
+
+.ui_breadcrumb a[aria-current="page"] {
+    font-weight: 900;
+    text-decoration: none;
+}
+
+/* --------------------------------------------------------------------------
+   페이지 번호
+   -------------------------------------------------------------------------- */
+.ui_pagination ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.ui_pagination a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    border: 2px solid var(--variable_invert_purple);
+    border-radius: 0.5rem;
+    color: var(--variable_invert_purple);
+    text-decoration: none;
+}
+
+.ui_pagination a:hover {
+    background: var(--high_variable_purple);
+}
+
+.ui_pagination a[aria-current="page"] {
+    background: var(--variable_invert_purple);
+    color: var(--variable_purple);
+    font-weight: 900;
+}

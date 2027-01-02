@@ -58,8 +58,8 @@ form th[scope="row"] {
 
 .custom_input :where(input[type="text"], [type="password"], [type="search"], [type="email"], textarea) {
     background: transparent;
-    border: var(--input_line_color) 1px solid;
-    border-bottom: solid var(--main_color_invert) 0.25rem;
+    border: var(--variable_invert_purple) 1px solid;
+    border-bottom: solid var(--variable_invert_purple) 0.25rem;
     padding: 0.25rem;
     transition: opacity 0.2s;
     outline-offset: 0.25rem;
@@ -76,7 +76,7 @@ form th[scope="row"] {
 }
 
 .custom_input :where(input[type="text"], [type="password"], [type="search"], [type="email"], textarea):where(:focus)::placeholder {
-    color: #768;
+    color: var(--placeholder);
 }
 
 /*여러 줄 편집창·검색창·이메일: 위 편집창 규칙을 함께 쓰고 다른 점만 적습니다*/
@@ -93,7 +93,7 @@ form th[scope="row"] {
     height: 1.5rem;
     margin-top: 1rem;
     margin-left: 0.25rem;
-    fill: var(--main_color_invert);
+    fill: var(--variable_invert_purple);
 }
 
 /* move_label은 flex라 글자 사이 띄어쓰기가 사라지므로 간격을 직접 줍니다 */
@@ -155,7 +155,7 @@ form th[scope="row"] {
     padding:0rem;
     margin:0rem;
     rotate:45deg;
-    background: var(--main_color_invert);
+    background: var(--variable_invert_purple);
     z-index: 2;
 }
 #password_view:checked::after {
@@ -172,17 +172,17 @@ form th[scope="row"] {
     height: 1.5rem;
 }
 #password_view + svg path {
-    background: var(--main_color);
+    background: var(--variable_purple);
 }
 .password_view_popup_msg {
     padding:0.25rem 0.5rem;
 }
 
-/* 테두리는 --main_color_invert: 흰 바탕 7.1:1, 검은 바탕 10.3:1 (WCAG 1.4.11 3:1 이상)
-   --main_color(#baf)는 흰 바탕에서 2.1:1이라 테두리·선택 표시에는 쓰지 않습니다 */
+/* 테두리·선택 표시는 진한 강조색 --variable_invert_purple (root/colors.css)
+   옅은 채움색 --variable_purple은 바탕과 대비가 낮아 테두리에는 쓰지 않습니다 */
 .custom_input :where(input[type="radio"], input[type="checkbox"]) {
     border: 2px solid;
-    border-color:var(--main_color_invert);
+    border-color:var(--variable_invert_purple);
     border-radius: 10rem;
     transition: 0.1s scale;
 }
@@ -193,7 +193,7 @@ label:hover+.custom_input :where(input[type="radio"], input[name="custom_checkbo
 }
 
 .custom_input :where(input[type="checkbox"]:checked) {
-    background: radial-gradient(circle, rgba(70 40 150 / 1)30%, rgba(120 100 255 / 1) 70%);
+    background: var(--variable_invert_purple);
 }
 .custom_input :where(input[type="checkbox"]:checked)::before {
     content: '';
@@ -203,8 +203,8 @@ label:hover+.custom_input :where(input[type="radio"], input[name="custom_checkbo
     rotate: 45deg;
     inset:0;
     margin:auto;
-    border-bottom: 2px solid white;
-    border-right: 2px solid white;
+    border-bottom: 2px solid var(--variable_purple);
+    border-right: 2px solid var(--variable_purple);
 }
 
 label[for="password_view"] {
@@ -222,7 +222,7 @@ label[for="switch_checkbox"]+div {
     height: 1.5rem;
     border-radius: 10rem;
     background: var(--gray_line_color);
-    border: var(--main_color_invert) 1px solid;
+    border: var(--variable_invert_purple) 1px solid;
     aspect-ratio: 2/1;
     transition: 0.2s background, 0.2s left;
 }
@@ -249,14 +249,14 @@ label[for="switch_checkbox"]+div i.on {
     left: 0.5rem;
     height: 0.5rem;
     width: 2px;
-    background-color: rgba(255 255 255 / 0.5);
+    background-color: var(--variable_invert_purple);
 }
 
 label[for="switch_checkbox"]+div i.off {
     right: 0.5rem;
     width: 0.5rem;
     height: 0.5rem;
-    border: rgba(255 255 255 / 0.5) solid 1px;
+    border: var(--variable_invert_purple) solid 1px;
 }
 
 /* 손잡이: 20px. 트랙 안쪽(46px)에서 꺼짐 2px, 켜짐 24px(1.5rem) 위치 */
@@ -271,9 +271,9 @@ label[for="switch_checkbox"]+div input {
     left: 2px;
     z-index: 1; /* 켜짐·꺼짐 표시(i) 위에 손잡이가 오도록 */
     transition: left 0.2s;
-    background: linear-gradient(to bottom, rgba(255 255 255 / 1), rgba(200 200 200 / 0.99));
-    /* 손잡이 위치가 켜짐·꺼짐 상태를 나타내므로 트랙과 구분되게 3:1 이상 테두리 */
-    border: solid 1px var(--main_color_invert);
+    background: var(--pure_mono);
+    /* 손잡이 위치가 켜짐·꺼짐 상태를 나타내므로 트랙과 구분되게 진한 테두리 */
+    border: solid 1px var(--variable_invert_purple);
 }
 
 label[for="switch_checkbox"]+div input:checked {
@@ -286,7 +286,7 @@ label[for="switch_checkbox"]+div input:checked {
 }
 
 label[for="switch_checkbox"]+div:has(input:checked) {
-    background: var(--main_color);
+    background: var(--variable_purple);
 }
 
 /*라벨 안에 넣은 라디오·체크박스 (세그먼트·칩·카드·좋아요 공통)
@@ -338,10 +338,11 @@ label[for="switch_checkbox"]+div:has(input:checked) {
 
 .custom_input :where(.segment_list, .chip_list, .card_list) label:hover,
 .custom_input .like_toggle:hover {
-    background: var(--main_color_alpha);
+    background: var(--high_variable_purple);
 }
 
-/*칩 다중 선택*/
+/*칩 다중 선택
+  선택됨 배경은 진한 강조색(--variable_invert_purple)으로 바탕과 분명히 구분됩니다*/
 .custom_input .chip_list {
     display: flex;
     flex-wrap: wrap;
@@ -353,7 +354,7 @@ label[for="switch_checkbox"]+div:has(input:checked) {
     align-items: center;
     gap: 0.25rem;
     padding: 0.5rem 1rem;
-    border: 2px solid var(--main_color_invert);
+    border: 2px solid var(--variable_invert_purple);
     border-radius: 10rem;
 }
 
@@ -366,7 +367,8 @@ label[for="switch_checkbox"]+div:has(input:checked) {
 }
 
 .custom_input .chip_list label:has(input:checked) {
-    background: var(--main_color);
+    background: var(--variable_invert_purple);
+    color: var(--variable_purple);
     font-weight: 900;
 }
 
@@ -394,7 +396,7 @@ label[for="switch_checkbox"]+div:has(input:checked) {
     align-items: center;
     gap: 0.5rem;
     padding: 0.5rem 1rem;
-    border: 2px solid var(--main_color_invert);
+    border: 2px solid var(--variable_invert_purple);
     border-radius: 10rem;
 }
 
@@ -402,18 +404,18 @@ label[for="switch_checkbox"]+div:has(input:checked) {
     width: 1.5rem;
     height: 1.5rem;
     fill: transparent;
-    stroke: var(--main_color_invert);
+    stroke: var(--variable_invert_purple);
     stroke-width: 2;
     transition: fill 0.2s, scale 0.2s;
 }
 
 .custom_input .like_toggle:has(input:checked) {
-    box-shadow: 0px 0px 0px 3px var(--main_color_invert);
+    box-shadow: 0px 0px 0px 3px var(--variable_invert_purple);
     font-weight: 900;
 }
 
 .custom_input .like_toggle:has(input:checked) svg {
-    fill: var(--main_color_invert);
+    fill: var(--variable_invert_purple);
     scale: 1.15;
 }
 
@@ -428,7 +430,7 @@ label[for="switch_checkbox"]+div:has(input:checked) {
 
 /*라디오*/
 .custom_input :where(input[type="radio"]:checked) {
-    background: radial-gradient(circle, rgba(70 40 150 / 1)10%, rgba(120 100 255 / 1) 50%, rgba(255 255 255 / 1) 50%);
+    background: radial-gradient(circle, var(--variable_invert_purple) 40%, transparent 45%);
 
 }
 
@@ -449,7 +451,7 @@ label[for="switch_checkbox"]+div:has(input:checked) {
     width: 2px;
     height: 100%;
     rotate: 45deg;
-    background:var(--main_color);
+    background:var(--variable_purple);
 }
 
 /*별점 라디오 버튼*/
@@ -485,7 +487,7 @@ input[name="star_radio"]:where(:focus, :hover) {
 }
 
 .custom_input label:has(input[name="star_radio"]:checked) {
-    box-shadow: 0px 0px 0px 3px var(--main_color_invert);
+    box-shadow: 0px 0px 0px 3px var(--variable_invert_purple);
 }
 
 label:has(input[name="star_radio"]) span {
@@ -508,7 +510,7 @@ label:has(svg) {
     border-top-right-radius: 1rem;
     border-top-left-radius: 1rem;
     text-align: center;
-    border: 0.25rem solid var(--main_color_invert);
+    border: 0.25rem solid var(--variable_invert_purple);
     z-index: 2;
     transition: background 0.2s, font-weight 0.2s;
 }
@@ -528,15 +530,26 @@ label:has(svg) {
     height: 100%;
 }
 .custom_input label:has(input[name="tab_radio"]:checked) {
-    background: var(--main_color);
+    background: var(--variable_purple);
     font-weight: 900;
     color: ;
 }
+/* 선택된 탭과 같은 순서의 내용 칸만 보입니다 (탭을 늘리면 줄을 하나 더 추가) */
+.custom_input .tab_panel {
+    display: none;
+}
+
+.tab_radio_cell:has(.tab_li:nth-child(1) input:checked) .tab_panel:nth-of-type(1),
+.tab_radio_cell:has(.tab_li:nth-child(2) input:checked) .tab_panel:nth-of-type(2),
+.tab_radio_cell:has(.tab_li:nth-child(3) input:checked) .tab_panel:nth-of-type(3) {
+    display: block;
+}
+
 .custom_input .tab_panel {
     width: 80%;
     padding: 1rem;
     margin-top:-0.25rem;
-    border: 0.25rem solid var(--main_color_invert);
+    border: 0.25rem solid var(--variable_invert_purple);
     border-radius: 1rem;
     border-top-left-radius: 0px;
 }
@@ -547,7 +560,7 @@ label:has(svg) {
     flex-wrap: wrap;
     gap: 0.25rem;
     padding: 0.25rem;
-    border: 0.25rem solid var(--main_color_invert);
+    border: 0.25rem solid var(--variable_invert_purple);
     border-radius: 10rem;
 }
 
@@ -561,7 +574,8 @@ label:has(svg) {
 }
 
 .custom_input .segment_list label:has(input:checked) {
-    background: var(--main_color);
+    background: var(--variable_invert_purple);
+    color: var(--variable_purple);
     font-weight: 900;
 }
 
@@ -587,17 +601,17 @@ label:has(svg) {
     box-sizing: border-box;
     width: 1.25rem;
     height: 1.25rem;
-    border: 2px solid var(--main_color_invert);
+    border: 2px solid var(--variable_invert_purple);
     border-radius: 10rem;
 }
 
 .custom_input .card_list label:has(input:checked) {
-    border-color: var(--main_color_invert);
-    box-shadow: 0px 0px 0px 3px var(--main_color_invert);
+    border-color: var(--variable_invert_purple);
+    box-shadow: 0px 0px 0px 3px var(--variable_invert_purple);
 }
 
 .custom_input .card_list label:has(input:checked)::before {
-    background: radial-gradient(circle, rgba(70 40 150 / 1)10%, rgba(120 100 255 / 1) 50%, rgba(255 255 255 / 1) 50%);
+    background: radial-gradient(circle, var(--variable_invert_purple) 40%, transparent 45%);
 }
 
 .custom_input .card_title {
@@ -627,8 +641,8 @@ label:has(svg) {
 /******** Chrome, Safari, Opera and Edge Chromium styles ********/
 /* slider track */
 .custom_input input[type="range"]::-webkit-slider-runnable-track {
-    background-color: var(--main_color);
-    border: 1px solid var(--main_color);
+    background-color: var(--variable_purple);
+    border: 1px solid var(--variable_purple);
     border-radius: 10rem;
     height: 0.5rem;
     width: 100%;
@@ -641,7 +655,7 @@ label:has(svg) {
     /* Override default look */
     appearance: none;
     /* Centers thumb on the track */
-    background-color: var(--main_color);
+    background-color: var(--variable_purple);
     width: 100%;
 
 }
@@ -652,7 +666,7 @@ label:has(svg) {
     /* Override default look */
     appearance: none;
     /* Centers thumb on the track */
-    background-color: #ffffff;
+    background-color: var(--variable_invert_purple);
     border-radius: 1rem;
     height: 1.25rem;
     width: 1.25rem;
@@ -662,14 +676,14 @@ label:has(svg) {
 /*********** Firefox styles ***********/
 /* slider track */
 .custom_input input[type="range"]::-moz-range-track {
-    background-color: var(--main_color);
+    background-color: var(--variable_purple);
     border-radius: 0.5rem;
     height: 0.5rem;
 }
 
 /* slider thumb */
 .custom_input input[type="range"]::-moz-range-thumb {
-    background-color: #ffffff;
+    background-color: var(--variable_invert_purple);
     border: none;
     /*Removes extra border that FF applies*/
     border-radius: 1rem;
@@ -678,7 +692,7 @@ label:has(svg) {
 }
 
 .custom_input input[type="range"]:focus::-moz-range-thumb {
-    outline: 3px solid #ffffff;
+    outline: 3px solid var(--focus_ring);
     outline-offset: 0.125rem;
 }
 
@@ -719,10 +733,10 @@ label[for="custom_color"] {
     flex-direction: column;
     padding: 1rem 0.5rem;
     text-align: center;
-    border: #eee 1px solid;
+    border: var(--gray_line_color) 1px solid;
     max-width: 8rem;
-    background: rgba(255 255 255 / 0.1);
-    box-shadow: 1rem 1rem 1rem rgba(0 0 0 / 0.1);
+    background: var(--high_variable_purple);
+    box-shadow: 0 0.25rem 0.5rem var(--gray_line_color);
     aspect-ratio: 1/1.58;
 }
 label[for="custom_color"] div {
@@ -737,8 +751,8 @@ label[for="custom_color"] p {
 .custom_input {
     select, option {
         min-width: 10rem;
-        background-color: var(--main_color);
-        color: var(--main_color_text);
+        background-color: var(--variable_purple);
+        color: var(--variable_invert_purple);
         padding: 0.5rem;
         border:none;
         transition:0.2s;
@@ -775,7 +789,7 @@ option:first-of-type {
 option:last-of-type {
   border-radius: 0 0 0.5rem 0.5rem;
 }
-option {border:rgba(255 255 255 / 0.3) 1px solid;}
+option {border:var(--gray_line_color) 1px solid;}
 
 option:not(option:last-of-type) {
   border-bottom: none;
@@ -802,10 +816,10 @@ label:has(#file_text):where(:hover, :focus) input {
 	min-height: 3rem;
 }
 .custom_input input[type="file"]::file-selector-button {
-    border: var(--main_color_alpha) solid 2px;
-    background-color: var(--main_color);
+    border: var(--high_variable_purple) solid 2px;
+    background-color: var(--variable_purple);
     padding: 0.5rem;
-    color: var(--main_color_text);
+    color: var(--variable_invert_purple);
     cursor: pointer;
     position:absolute;
     right:0px;
@@ -818,20 +832,20 @@ label:has(#file_text):where(:hover, :focus) input {
 }
 
 span:has(#custom_design_file:focus) {
-    border: 2px solid white;
-    box-shadow: 0px 0px 0px 1px black inset;
+    outline: 3px solid var(--focus_ring);
+    outline-offset: 2px;
     border-radius: 0.25rem;
 }
 
 .custom_input label[for="custom_design_file"] span {
-    border: var(--main_color_alpha) solid 2px;
-    background-color: var(--main_color);
+    border: var(--high_variable_purple) solid 2px;
+    background-color: var(--variable_purple);
     padding: 0.5rem;
-    color: var(--main_color_text);
+    color: var(--variable_invert_purple);
     margin-left: 0.5rem;
 }
 #custom_date {
-    background: var(--main_color);
+    background: var(--variable_purple);
     border:none;
     padding:0.5rem;
 }
@@ -844,11 +858,11 @@ span:has(#custom_design_file:focus) {
 }
 
 #custom_date:where(:hover, :focus)::-webkit-calendar-picker-indicator {
-    box-shadow:0px 0px 2rem rgba(0, 0, 0, 0.3) inset;
+    box-shadow:0px 0px 2rem var(--gray_line_color) inset;
 }
 
 ::-webkit-inner-spin-button, ::-webkit-clear-button {
-    background: var(--main_color);
+    background: var(--variable_purple);
     font-weight: 900;
 }
 /*요소별 설명과 사용 방법 (details 펼치기)*/
@@ -889,7 +903,7 @@ span:has(#custom_design_file:focus) {
 
 .input_guide .input_guide_note {
     padding: 0.5rem;
-    border-left: 0.25rem solid var(--main_color);
+    border-left: 0.25rem solid var(--variable_purple);
 }
 
 .input_guide code {
@@ -900,7 +914,7 @@ span:has(#custom_design_file:focus) {
 .input_guide :not(pre) > code {
     padding: 0 0.25rem;
     border-radius: 0.25rem;
-    background: var(--main_color_alpha);
+    background: var(--high_variable_purple);
 }
 
 .input_guide pre {
@@ -909,7 +923,7 @@ span:has(#custom_design_file:focus) {
     overflow-wrap: anywhere;
     padding: 0.75rem;
     border-radius: 0.5rem;
-    background: var(--main_color_alpha);
+    background: var(--high_variable_purple);
     line-height: 1.5;
     tab-size: 2;
 }

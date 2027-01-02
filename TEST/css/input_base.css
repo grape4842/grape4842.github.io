@@ -1,15 +1,5 @@
 @charset "utf-8";
-:root {
-    --main_color:light-dark(#baf, #64a);
-    --main_color_invert:light-dark(#64a, #baf);
-    --main_color_alpha:light-dark(#bafa, #64aa);
-    /* --main_color 배경 위 글자색: 라이트 #213(8.6:1), 다크 #fff(7.1:1) → WCAG AAA 7:1 */
-    --main_color_text:light-dark(#213, #fff);
-    --gray_line_color:light-dark(rgba(0, 0, 0, 0.3), rgba(255 255 255 /.1));
-    /* 입력창 테두리: --gray_line_color는 흰 바탕 약 2.1:1이라 입력창에는 이 값을 씁니다
-       라이트 #666(5.7:1), 다크 #999(7.4:1) → WCAG 1.4.11 3:1 이상 */
-    --input_line_color:light-dark(#666, #999);
-}
+/* 색은 /root/colors.css의 변수만 씁니다 (이 파일에서 색을 새로 정의하지 않음) */
 /*Mobile First*/
 h1 {padding:2rem 1rem;}
 h2 {padding:1.5rem 0.5rem;}
@@ -20,7 +10,7 @@ address {
 }
 
 a:where(:hover, :focus) {
-	text-decoration:underline wavy rgba(0 0 0 / 0.5);
+	text-decoration:underline wavy currentColor;
 	text-underline-offset:0.25rem;
 }
 a:active, summary:active {
@@ -34,7 +24,7 @@ input, textarea {
 	min-width: 1.25rem;
 	min-height: 1.25rem;
 	vertical-align: middle;
-	accent-color:var(--main_color);
+	accent-color:var(--variable_invert_purple);
 	padding:0px 0.5rem;
 }
 .custom_input :where(select, input[type="text"], [type="password"], [type="search"])
@@ -42,7 +32,7 @@ input, textarea {
 	field-sizing: content;
 }
 svg {
-	fill:var(--main_color);
+	fill:var(--variable_invert_purple);
 	vertical-align: middle;
 }
 
