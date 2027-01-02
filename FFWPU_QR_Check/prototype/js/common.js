@@ -3666,12 +3666,51 @@ function save_theme_palette(list) {
 	} catch (error) {}
 	return cleaned;
 }
-/* 서버 기관 정보의 교회 색과 추가한 색 목록을 모든 화면이 읽는 공용 저장값에 맞춥니다(관리자·식구님·스캐너 공용). */
-function church_theme_received(org) {
-	if (!org) return; /* 색을 모르는 예전 서버 */
+/* ---------- 교회 모습: 로고·테마 색·추가한 색 (관리자·식구님·스캐너 공용) ----------
+   관리자 → 로고·테마 색에서 정하고, 이 기기에 저장해 두어 인터넷이 없어도 그대로 보입니다. */
+var church_logo_key = app_config.storage_key + "_church_logo";
+var church_look_key = app_config.storage_key + "_church_look_at";
+var church_logo_default_src = "img/logo_church.png";
+/* 머리글과 첫 화면의 로고를 바꿉니다. 빈 값이면 기본 로고입니다. */
+function show_church_logo(src) {
+	document.querySelectorAll(".org_logo, .welcome_icon").forEach(function (image) {
+		image.toggleAttribute("data-uploaded", Boolean(src));
+		if (image.getAttribute("src") !== (src || church_logo_default_src)) image.src = src || church_logo_default_src;
+	});
+}
+function saved_church_logo() {
+	try { return localStorage.getItem(church_logo_key) || ""; } catch (error) { return ""; }
+}
+/* 서버에서 받은 교회 모습을 저장하고 이 화면에 바로 적용합니다. */
+function church_look_received(org) {
+	if (!org) return;
+	if (org.logo_url !== undefined) {
+		try {
+			if (org.logo_url) localStorage.setItem(church_logo_key, org.logo_url);
+			else localStorage.removeItem(church_logo_key);
+		} catch (error) {}
+		show_church_logo(org.logo_url || "");
+	}
 	if (theme_valid_hex(org.theme_hex) && org.theme_hex.toUpperCase() !== church_theme_hex()) save_theme_hex(org.theme_hex);
 	if (Array.isArray(org.theme_palette)) save_theme_palette(org.theme_palette);
 }
+/* 10분에 한 번만 새로 받습니다. 시연 관리자는 이 브라우저에 저장한 모습을 쓰므로 받지 않습니다. */
+function load_church_look() {
+	show_church_logo(saved_church_logo());
+	if (!app_config.api_base_url) return;
+	try {
+		if (JSON.parse(sessionStorage.getItem("ffwpu_admin_session") || "{}").mode === "demo") return;
+		if (Math.abs(Date.now() - Number(localStorage.getItem(church_look_key))) < 10 * 60 * 1000) return;
+	} catch (error) {}
+	fetch(app_config.api_base_url + "/api/public/look").then(function (response) {
+		return response.ok ? response.json() : null;
+	}).then(function (look) {
+		if (!look) return;
+		church_look_received(look);
+		try { localStorage.setItem(church_look_key, String(Date.now())); } catch (error) {}
+	}).catch(function () { /* 인터넷이 없으면 저장해 둔 모습 그대로 */ });
+}
+load_church_look();
 /* 화면에 보일 색 이름: 관리자가 정한 이름 → 언어별 기본 이름 */
 function theme_palette_label(item) {
 	if (item.name) return item.name;

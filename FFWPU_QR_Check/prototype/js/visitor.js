@@ -194,7 +194,7 @@
 		(is_live ? live_pass_text() : Promise.resolve(member_uses_server() ? "demo-token-0001" : visitor.qr_token)).then(function (text) {
 			if (!text || text === drawn_pass) return;
 			drawn_pass = text;
-			draw_qr_with_logo(canvas, text, stamp_logo_catalog[0].src, 1024);
+			draw_qr_with_logo(canvas, text, saved_church_logo() || church_logo_default_src, 1024);
 		});
 	}
 	var pass_step = "";

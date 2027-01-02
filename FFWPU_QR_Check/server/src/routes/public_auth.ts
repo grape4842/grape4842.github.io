@@ -38,6 +38,12 @@ export async function handle_public_auth(request: Request, env: Env, path: strin
     });
   }
 
+  /* 모든 화면이 쓰는 교회 모습(테마 색·추가한 색·로고). 로그인하지 않은 분의 첫 화면에도 나옵니다. */
+  if (request.method === "GET" && path === "/api/public/look") {
+    const { theme_hex, theme_palette, logo_url } = serialize_org(await require_org(env.DB));
+    return Response.json({ theme_hex, theme_palette, logo_url });
+  }
+
   if (request.method === "GET" && path === "/api/public/org") {
     const org = await require_org(env.DB);
     const [places, schedules, events] = await Promise.all([

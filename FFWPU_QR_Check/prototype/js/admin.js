@@ -8,7 +8,6 @@
 	"use strict";
 
 	var aux_key = app_config.storage_key + "_admin_aux_v1";
-	var default_logo_src = "img/logo_church.png";
 	var weekday_labels = ["일", "월", "화", "수", "목", "금", "토"];
 	var audit_labels = {
 		"visitor.create": "식구 등록",
@@ -1996,7 +1995,7 @@
 	function logo_src_for(branding) {
 		if (branding.logo_type === "custom" && branding.logo_data_url) return branding.logo_data_url;
 		if (branding.logo_type === "none") return "";
-		return default_logo_src;
+		return church_logo_default_src;
 	}
 
 	function render_branding_preview() {
@@ -2008,6 +2007,7 @@
 		var src = logo_src_for(branding_draft);
 		logo.hidden = !src;
 		if (src) logo.src = src;
+		logo.toggleAttribute("data-uploaded", branding_draft.logo_type === "custom");
 		document.getElementById("preview_org_name").textContent = app_config.organization_name;
 		var chosen = String(branding_draft.theme_hex).toUpperCase();
 		var palette = typeof theme_palette === "function" ? theme_palette(chosen) : { light: chosen, dark: chosen };
@@ -2029,9 +2029,8 @@
 		
 		var header_logo = document.querySelector(".org_logo");
 		if (header_logo) {
-			var src = logo_src_for(aux.branding);
-			header_logo.hidden = !src;
-			if (src) header_logo.src = src;
+			header_logo.hidden = aux.branding.logo_type === "none";
+			show_church_logo(aux.branding.logo_type === "custom" ? aux.branding.logo_data_url : "");
 		}
 	}
 
@@ -2045,23 +2044,16 @@
 	document.getElementById("logo_file").addEventListener("change", function (event) {
 		var file = event.target.files && event.target.files[0];
 		if (!file) return;
-		if (file.size > 1024 * 1024) {
-			set_status("로고 이미지는 1MB 이하로 올려 주세요.", "error");
-			event.target.value = "";
-			return;
-		}
-		var reader = new FileReader();
-		reader.addEventListener("load", function () {
-			branding_draft.logo_data_url = String(reader.result || "");
+		shrink_profile_image(file, true).then(function (data_url) {
+			branding_draft.logo_data_url = data_url;
 			branding_draft.logo_type = "custom";
 			sync_branding_inputs();
 			render_branding_preview();
 			set_status("로고 이미지를 불러왔습니다. 저장하기를 눌러야 적용됩니다.");
+		}).catch(function (error) {
+			event.target.value = "";
+			set_status(error.message, "error");
 		});
-		reader.addEventListener("error", function () {
-			set_status("로고 이미지를 읽지 못했습니다. 다른 파일로 다시 시도해 주세요.", "error");
-		});
-		reader.readAsDataURL(file);
 	});
 
 	var hex_help = "색 코드는 #B03A9D처럼 # 뒤에 여섯 자리로 입력해 주세요.";

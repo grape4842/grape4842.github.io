@@ -134,7 +134,7 @@ function mark_color_picker(picker, hex, is_chosen) {
 	if (!hex) circle.setAttribute("data-avatar_color", "custom");
 }
 
-/* 올릴 그림을 가운데 정사각형으로 잘라 160px로 줄입니다. 브라우저가 열 수 있는 그림이면 종류와 크기를 가리지 않습니다.
+/* 올릴 그림을 가운데 정사각형으로 잘라 160px로 줄입니다. keep_whole이면 자르지 않고 전부 담습니다(교회 로고). 브라우저가 열 수 있는 그림이면 종류와 크기를 가리지 않습니다.
    서버는 40,000자까지 받습니다. 관리자 그림 목록(js/admin.js)과 관리자 본인 사진(js/avatar_page.js)이 같이 씁니다. */
 function open_image_file(file) {
 	return new Promise(function (resolve, reject) {
@@ -145,17 +145,17 @@ function open_image_file(file) {
 		image.src = url;
 	});
 }
-function shrink_profile_image(file) {
+function shrink_profile_image(file, keep_whole) {
 	return open_image_file(file).then(function (image) {
 		/* 크기가 적혀 있지 않은 SVG는 0으로 나오므로 정사각형으로 봅니다. */
 		var width = image.naturalWidth || 160;
 		var height = image.naturalHeight || 160;
-		var side = Math.min(width, height);
+		var scale = 160 / (keep_whole ? Math.max(width, height) : Math.min(width, height));
 		var canvas = document.createElement("canvas");
 		canvas.width = canvas.height = 160;
 		var context = canvas.getContext("2d");
 		context.imageSmoothingQuality = "high";
-		function draw() { context.drawImage(image, (width - side) / 2, (height - side) / 2, side, side, 0, 0, 160, 160); }
+		function draw() { context.drawImage(image, (160 - width * scale) / 2, (160 - height * scale) / 2, width * scale, height * scale); }
 		draw();
 		var url = canvas.toDataURL("image/png");
 		if (url.length <= 40000) return url;
