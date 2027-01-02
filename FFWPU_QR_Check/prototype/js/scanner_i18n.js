@@ -5,6 +5,7 @@
 var scanner_i18n = {
 	"ko": {
 		"sc_monthly_day": "매월 {day}일",
+		"sc_every_day": "매일",
 		"sc_event_none": "행사를 지정하지 않음",
 		"sc_event_empty": "등록된 예배 일정이 없음",
 		"sc_approve_and_check_in": "승인하고 출석하기",
@@ -119,7 +120,6 @@ var scanner_i18n = {
 		"sc_consent_required": "개인정보 수집·이용 동의에 체크해 주세요.",
 		"sc_name_required": "이름을 입력해 주세요.",
 		"sc_birth_required": "생년월일을 입력해 주세요.",
-		"sc_birth_invalid": "생년월일을 다시 확인해 주세요.",
 		"sc_phone_invalid": "전화번호를 다시 확인해 주세요. 예: 010-1234-5678",
 		"sc_phone_exists": "이미 등록된 전화번호입니다. 아래 버튼으로 기존 정보 출석 처리를 할 수 있습니다."
 	},
@@ -137,6 +137,7 @@ var scanner_i18n = {
 		"ss_extend_failed": "Could not extend your login.",
 		"ss_ended": "You have been logged out. Please log in again.",
 		"sc_monthly_day": "Monthly on day {day}",
+		"sc_every_day": "Every day",
 		"sc_event_none": "No event",
 		"sc_event_empty": "No service schedule yet",
 		"sc_approve_and_check_in": "Approve and check in",
@@ -251,7 +252,6 @@ var scanner_i18n = {
 		"sc_consent_required": "Please check the consent box.",
 		"sc_name_required": "Please enter a name.",
 		"sc_birth_required": "Please enter a date of birth.",
-		"sc_birth_invalid": "Please check the date of birth.",
 		"sc_phone_invalid": "Please check the phone number. e.g. 010-1234-5678",
 		"sc_phone_exists": "This phone number is already registered. Use the button below to check in with the existing record."
 	},
@@ -269,6 +269,7 @@ var scanner_i18n = {
 		"ss_extend_failed": "ログイン時間を延長できませんでした。",
 		"ss_ended": "ログアウトしました。再度ログインしてください。",
 		"sc_monthly_day": "毎月{day}日",
+		"sc_every_day": "毎日",
 		"sc_event_none": "行事を指定しない",
 		"sc_event_empty": "登録された礼拝予定がありません",
 		"sc_approve_and_check_in": "承認して出席",
@@ -383,7 +384,6 @@ var scanner_i18n = {
 		"sc_consent_required": "個人情報の収集・利用への同意にチェックしてください。",
 		"sc_name_required": "氏名を入力してください。",
 		"sc_birth_required": "生年月日を入力してください。",
-		"sc_birth_invalid": "生年月日をもう一度確認してください。",
 		"sc_phone_invalid": "電話番号をもう一度確認してください。例：010-1234-5678",
 		"sc_phone_exists": "すでに登録済みの電話番号です。下のボタンで既存の情報で出席処理できます。"
 	},
@@ -401,6 +401,7 @@ var scanner_i18n = {
 		"ss_extend_failed": "無法延長登入時間。",
 		"ss_ended": "已登出。請重新登入。",
 		"sc_monthly_day": "每月 {day} 日",
+		"sc_every_day": "每天",
 		"sc_event_none": "不指定活動",
 		"sc_event_empty": "尚未登錄禮拜行程",
 		"sc_approve_and_check_in": "核准並簽到",
@@ -515,7 +516,6 @@ var scanner_i18n = {
 		"sc_consent_required": "請勾選個人資料蒐集與使用同意。",
 		"sc_name_required": "請輸入姓名。",
 		"sc_birth_required": "請輸入出生日期。",
-		"sc_birth_invalid": "請再確認出生日期。",
 		"sc_phone_invalid": "請再確認電話號碼。例：010-1234-5678",
 		"sc_phone_exists": "此電話號碼已登記。可用下方按鈕以既有資料簽到。"
 	},
@@ -533,6 +533,7 @@ var scanner_i18n = {
 		"ss_extend_failed": "无法延长登录时间。",
 		"ss_ended": "已退出登录，请重新登录。",
 		"sc_monthly_day": "每月 {day} 日",
+		"sc_every_day": "每天",
 		"sc_event_none": "不指定活动",
 		"sc_event_empty": "尚未登记礼拜日程",
 		"sc_approve_and_check_in": "批准并签到",
@@ -647,7 +648,6 @@ var scanner_i18n = {
 		"sc_consent_required": "请勾选个人信息收集与使用同意。",
 		"sc_name_required": "请输入姓名。",
 		"sc_birth_required": "请输入出生日期。",
-		"sc_birth_invalid": "请再确认出生日期。",
 		"sc_phone_invalid": "请再确认电话号码。例：010-1234-5678",
 		"sc_phone_exists": "此电话号码已登记。可用下方按钮以已有信息签到。"
 	},
@@ -665,6 +665,7 @@ var scanner_i18n = {
 		"ss_extend_failed": "Hindi napalawig ang iyong pag-login.",
 		"ss_ended": "Nag-logout ka na. Mag-login ulit.",
 		"sc_monthly_day": "Buwan-buwan, ika-{day}",
+		"sc_every_day": "Araw-araw",
 		"sc_event_none": "Walang event",
 		"sc_event_empty": "Wala pang iskedyul ng pagsamba",
 		"sc_approve_and_check_in": "Aprubahan at i-check in",
@@ -779,7 +780,6 @@ var scanner_i18n = {
 		"sc_consent_required": "Pakilagyan ng tsek ang pahintulot.",
 		"sc_name_required": "Pakilagay ang pangalan.",
 		"sc_birth_required": "Pakilagay ang petsa ng kapanganakan.",
-		"sc_birth_invalid": "Pakisuri muli ang petsa ng kapanganakan.",
 		"sc_phone_invalid": "Pakisuri muli ang numero ng telepono. hal. 010-1234-5678",
 		"sc_phone_exists": "Nakarehistro na ang numerong ito. Gamitin ang button sa ibaba para mag-check in gamit ang dating rekord."
 	}

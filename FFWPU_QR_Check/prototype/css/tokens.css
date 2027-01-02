@@ -167,6 +167,8 @@
 	   iOS 27 UI Kit 값. */
 	--apple_red: light-dark(#FF383C, #FF4245);
 	--apple_green: light-dark(#34C759, #30D158);
+	--badge_bg: var(--apple_red);    /* 새 알림 숫자 */
+	--badge_fg: var(--apple_on_accent);
 	--apple_error: var(--apple_red);
 	--apple_success: var(--apple_green);
 	--apple_error_bg: color-mix(in srgb, var(--apple_red) 14%, transparent); /* UI Kit Button(Bordered, Destructive) */
@@ -234,6 +236,11 @@
 	--text_word_break: keep-all;    /* 한글은 낱말 단위로 줄바꿈 */
 	--calendar_stamp_size: 2rem;     /* 도장 지름 (넓은 화면 2.5rem) */
 	--calendar_date_size: 2.375rem;  /* 38 · 날짜 숫자 원 지름(UI Kit Date Picker) */
+}
+/* One UI의 새 알림 숫자는 주황입니다(삼성 원본 SESL 값). 대비를 높이면 위의 값을 씁니다. */
+html[data-design="one_ui"]:not([data-contrast="more"]) {
+	--badge_bg: #EF5E16;
+	--badge_fg: #FAFAFA;
 }
 
 /* 1rem = 16px 고정. 글자 크기 설정(--qr_font_scale)은 위의 --text_ 값에만 곱합니다.

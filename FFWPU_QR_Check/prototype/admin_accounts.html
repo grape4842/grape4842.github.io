@@ -14,7 +14,7 @@
 		<!-- iOS: 홈 화면에 추가하면 앱처럼 전체 화면으로 열립니다. -->
 		<meta name="apple-mobile-web-app-capable" content="yes">
 		<meta name="mobile-web-app-capable" content="yes">
-		<meta name="apple-mobile-web-app-title" content="QR 출석">
+		<meta name="apple-mobile-web-app-title" content="천승 QR">
 		<meta name="apple-mobile-web-app-status-bar-style" content="default">
 		<meta name="format-detection" content="telephone=no">
 		<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
@@ -22,7 +22,7 @@
 		<link rel="icon" type="image/png" sizes="32x32" href="img/favicon_32.png">
 		<link rel="icon" type="image/png" sizes="192x192" href="img/favicon_192.png">
 		<link rel="apple-touch-icon" href="img/apple_touch_icon.png">
-		<title>관리자 계정 · QR 출석 시제품</title>
+		<title>관리자 계정 · 천승 QR</title>
 		<meta name="description" content="관리자 계정을 추가하고 역할과 로그인 방식을 정합니다.">
 		<meta property="og:image" content="https://grape4842.github.io/FFWPU_QR_Check/prototype/img/og_church.jpg">
 		<meta property="og:image:width" content="1200">
@@ -80,8 +80,9 @@
 					<fieldset>
 						<legend>역할</legend>
 						<label class="choice_item"><input type="radio" name="account_role" value="manager" checked> <span class="choice_text">매니저 (간사님) <span class="admin_hint">명단 보기·수정, 엑셀 받기, 휴지통 복구, QR 재발급</span></span></label>
-						<label class="choice_item"><input type="radio" name="account_role" value="scanner"> <span class="choice_text">스캐너 (현장 봉사자) <span class="admin_hint">QR 스캔과 현장 도구만. 명단은 볼 수 없습니다.</span></span></label>
+						<label class="choice_item"><input type="radio" name="account_role" value="scanner"> <span class="choice_text">스캐너 (헌수생·현장 봉사자) <span class="admin_hint">QR 스캔과 현장 도구만. 명단은 볼 수 없습니다.</span></span></label>
 						<label class="choice_item"><input type="radio" name="account_role" value="owner"> <span class="choice_text">소유자 (교회장님) <span class="admin_hint">전부, 그리고 계정·로그인 방식 관리</span></span></label>
+						<p class="admin_hint" role="status" id="role_limit"></p>
 					</fieldset>
 					<div class="button_row flat_button_row"><button type="submit" class="primary_button">관리자로 지정</button></div>
 				</form>

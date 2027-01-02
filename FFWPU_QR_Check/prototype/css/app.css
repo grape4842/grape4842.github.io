@@ -44,7 +44,8 @@
 @import url("components/profile_icon.css");       /* 프로필 그림 */
 @import url("components/tooltip.css");            /* 아이콘 이름 말풍선 */
 @import url("components/guide.css");              /* 이용 방법 설명서 */
-@import url("components/one_ui.css");              /* 안드로이드용 One UI 모양 */
+@import url("components/one_ui.css");              /* 애플이 아닌 기기의 One UI 모양 */
 @import url("components/mac.css");                 /* 맥·PC 모양 */
 @import url("components/side_menu.css");           /* 넓은 화면의 옆 메뉴 */
+@import url("components/menu_badge.css");          /* 목록·탭의 새 알림 숫자 */
 @import url("components/contrast.css");           /* 대비 높이기 모드의 테두리·불투명 바탕 */

@@ -1,7 +1,7 @@
 {
 	"id": "./visitor.html",
-	"name": "천승대교회 QR 출석",
-	"short_name": "QR 출석",
+	"name": "천승 QR",
+	"short_name": "천승 QR",
 	"description": "예배당 입구에서 보여 주는 내 출석 QR",
 	"lang": "ko",
 	"start_url": "./visitor.html",

@@ -60,7 +60,7 @@ function reauth_dialog(kind, info) {
 		/* 글자로 확인하는 방법: 비밀번호, 생년월일, 번호 끝 4자리 */
 		var fields = {
 			password: { key: "ra_password", name: "password", type: "password", autocomplete: "current-password" },
-			birth: { key: "ra_birth", name: "birth_date", type: "date", autocomplete: "bday" },
+			birth: { key: "ra_birth", name: "birth_date", type: "text", autocomplete: "bday" },
 			phone: { key: "ra_phone", name: "digits", type: "text", autocomplete: "off" }
 		};
 		info.ways.forEach(function (way, index) {
@@ -78,14 +78,16 @@ function reauth_dialog(kind, info) {
 				input.required = true;
 				if (way === "phone") { input.inputMode = "numeric"; input.maxLength = 4; }
 				field.append(label, input);
+				if (way === "birth") setup_birth_input(input);
 				var submit = make("button", "primary_button", "ra_ok");
 				submit.type = "submit";
 				form.append(field, submit);
 				form.addEventListener("submit", function (event) {
 					event.preventDefault();
 					if (!input.value) { input.focus(); return; }
+					if (way === "birth" && is_birth_invalid(input)) { fail({ message: t("find_birth_invalid") }); input.focus(); return; }
 					var body = { way: way };
-					body[fields[way].name] = input.value;
+					body[fields[way].name] = way === "birth" ? birth_value(input) : input.value;
 					submit.disabled = true;
 					send(body).then(function () {
 						submit.disabled = false;

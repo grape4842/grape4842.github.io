@@ -1,4 +1,4 @@
-// 관리자 돌봄·운영 기능: 엑셀 가져오기, 동의 기록, 정착 단계, 삭제 요청, 심방, 출석 취소 승인, 보호자 확인.
+// 관리자 돌봄·운영 기능: 엑셀 가져오기, 동의 기록, 정착 단계, 삭제 요청, 출석 취소 승인, 보호자 확인.
 // handle_admin(admin.ts)이 마지막에 부릅니다.
 import { require_admin, require_org, visitor_name, write_audit } from "../db";
 import { clean_birth_date, clean_phone, clean_text, create_qr_token, mask_name, read_json_body } from "../security";
@@ -33,19 +33,21 @@ async function active_visitor(env: Env, org_id: string, id: unknown): Promise<Vi
 
 /** 관리자 첫 자료(bootstrap)에 함께 보내는 돌봄 기록 */
 export async function load_care_records(db: D1Database, org_id: string) {
-  const [visits, cancels] = await Promise.all([
-    db.prepare(
-      `SELECT r.id, r.visitor_id, r.visit_date, r.memo, r.status, r.created_by_name, r.created_at, r.done_at
-       FROM visit_requests r JOIN visitors v ON v.id = r.visitor_id
-       WHERE r.org_id = ? AND v.deleted_at IS NULL ORDER BY r.status DESC, r.created_at DESC LIMIT 200`,
-    ).bind(org_id).all(),
-    db.prepare(
+  const cancels = await db.prepare(
       `SELECT r.id, r.visitor_id, r.cancel_date, r.reason, r.status, r.requested_by_name, r.decided_by_name, r.decided_at, r.created_at
        FROM attendance_cancel_requests r JOIN visitors v ON v.id = r.visitor_id
        WHERE r.org_id = ? AND v.deleted_at IS NULL ORDER BY (r.status = 'pending') DESC, r.created_at DESC LIMIT 200`,
-    ).bind(org_id).all(),
-  ]);
-  return { visit_requests: visits.results, cancel_requests: cancels.results };
+    ).bind(org_id).all();
+  return { cancel_requests: cancels.results };
+}
+
+/** 「식구님 요청」에서 기다리는 정보 수정·휴대폰 연결 요청 수. 메뉴의 새 알림 숫자에 씁니다(삭제 요청은 명단에 있어 화면이 셉니다). */
+export async function pending_request_count(db: D1Database, org_id: string): Promise<number> {
+  const row = await db.prepare(
+    `SELECT (SELECT COUNT(*) FROM visitor_change_requests r JOIN visitors v ON v.id = r.visitor_id WHERE r.org_id = ?1 AND r.status = 'pending' AND v.deleted_at IS NULL)
+          + (SELECT COUNT(*) FROM link_requests WHERE org_id = ?1 AND status = 'pending' AND expires_at > ?2) AS cnt`,
+  ).bind(org_id, new Date().toISOString()).first<{ cnt: number }>();
+  return row?.cnt ?? 0;
 }
 
 export async function handle_care(request: Request, env: Env, path: string): Promise<Response | null> {
@@ -158,30 +160,6 @@ export async function handle_care(request: Request, env: Env, path: string): Pro
       ).bind(crypto.randomUUID(), visitor.id, consent_type, org.privacy_policy_version, now, admin.admin_id).run();
       if (added.meta.changes) await audit("consent.record", consent_type);
     }
-    return Response.json({ ok: true });
-  }
-
-  if (request.method === "POST" && path === "/api/admin/visits") {
-    const admin = await require_admin(request, env, ["owner", "manager"]);
-    const org = await require_org(env.DB);
-    const body = await read_json_body(request);
-    const visitor = await active_visitor(env, org.id, body.visitor_id);
-    await env.DB.prepare("INSERT INTO visit_requests (id, org_id, visitor_id, visit_date, memo, created_by_name, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
-      .bind(crypto.randomUUID(), org.id, visitor.id, required_date(body.visit_date), clean_text(body.memo, 300), admin.display_name, new Date().toISOString())
-      .run();
-    // 메모에는 사정이 담길 수 있어 감사 로그에 옮기지 않습니다.
-    await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, "visit.create", mask_name(visitor_name(visitor)), visitor.id);
-    return Response.json({ ok: true }, { status: 201 });
-  }
-  const visit_match = /^\/api\/admin\/visits\/([a-zA-Z0-9-]+)\/done$/.exec(path);
-  if (request.method === "POST" && visit_match) {
-    const admin = await require_admin(request, env, ["owner", "manager"]);
-    const org = await require_org(env.DB);
-    const changed = await env.DB.prepare("UPDATE visit_requests SET status = 'done', done_at = ? WHERE id = ? AND org_id = ? AND status = 'pending'")
-      .bind(new Date().toISOString(), visit_match[1]!, org.id)
-      .run();
-    if (!changed.meta.changes) throw new ApiError(404, "REQUEST_NOT_FOUND", "이미 완료한 심방입니다.");
-    await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, "visit.done", "심방", visit_match[1]!);
     return Response.json({ ok: true });
   }
 

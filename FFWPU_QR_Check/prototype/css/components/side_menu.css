@@ -3,8 +3,8 @@
    넓은 화면의 옆 메뉴 (side_menu)
    대상: html[data-nav_layout="sidebar" | "rail"] 일 때의 .menu_nav, .side_menu_groups .side_link, .side_menu_toggle
    탭 바(tab_bar.css)와 같은 .menu_nav 하나를 자리만 옮겨 씁니다. 언제 어느 모양인지는 js/design.js의 apply_nav_layout()이 정합니다.
-   - sidebar: 맥·PC(너비 1024부터), 안드로이드 태블릿(960부터). 탭 아래에 하위 화면 목록까지 늘 보입니다.
-   - rail: 안드로이드 태블릿(600부터)이나 옆 메뉴를 접었을 때. 탭만 세로로 놓습니다.
+   - sidebar: 맥(너비 1024부터), One UI(960부터). 탭 아래에 하위 화면 목록까지 늘 보입니다.
+   - rail: One UI(600부터)이나 옆 메뉴를 접었을 때. 탭만 세로로 놓습니다.
    - bar: 나머지. tab_bar.css 모양 그대로입니다.
    목록 내용: js/menu_rows.js 의 menu_groups·side_menu_groups
    치수 근거: 맥은 공식 macOS 27 UI Kit Sidebar(너비 240, 안쪽 14, 큰 줄 36, 모서리 8, 글자 15/20 Medium, 그림 칸 28).
@@ -94,7 +94,7 @@
 		text-align: start;
 		text-decoration: none;
 	}
-	html:is([data-nav_layout="sidebar"], [data-nav_layout="rail"]) body :is(.menu_link, .side_link) > span {
+	html:is([data-nav_layout="sidebar"], [data-nav_layout="rail"]) body :is(.menu_link, .side_link) > span:not(.menu_badge) {
 		min-width: 0;
 		line-height: inherit;
 		word-break: var(--text_word_break);

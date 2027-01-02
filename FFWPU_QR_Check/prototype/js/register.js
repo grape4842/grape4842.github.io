@@ -200,9 +200,10 @@ Object.keys(register_i18n).forEach(function (language) {
 			document.getElementById("new_name").focus();
 			return;
 		}
-		if (!document.getElementById("new_birth").value) {
-			say(t("rg_need_birth"));
-			document.getElementById("new_birth").focus();
+		var birth_input = document.getElementById("new_birth");
+		if (!birth_value(birth_input)) {
+			say(t(birth_input.value ? "find_birth_invalid" : "rg_need_birth"));
+			birth_input.focus();
 			return;
 		}
 		if (!read_church("new_church")) {
@@ -212,7 +213,7 @@ Object.keys(register_i18n).forEach(function (language) {
 		}
 		var phone = document.getElementById("new_phone").value.trim();
 		if (member_uses_server()) {
-			register_on_server(name, document.getElementById("new_birth").value, phone);
+			register_on_server(name, birth_value(birth_input), phone);
 			return;
 		}
 		var digits = phone.replace(/\D/g, "");
@@ -228,7 +229,7 @@ Object.keys(register_i18n).forEach(function (language) {
 		}
 		var visitor = register_visitor({
 			name: name,
-			birth_date: document.getElementById("new_birth").value,
+			birth_date: birth_value(birth_input),
 			phone: phone
 		});
 		Object.assign(visitor, { f_church: read_church("new_church") }, read_person_fields("new_person"));

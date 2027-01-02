@@ -15,7 +15,7 @@
 		<!-- iOS: 홈 화면에 추가하면 앱처럼 전체 화면으로 열립니다. -->
 		<meta name="apple-mobile-web-app-capable" content="yes">
 		<meta name="mobile-web-app-capable" content="yes">
-		<meta name="apple-mobile-web-app-title" content="QR 출석">
+		<meta name="apple-mobile-web-app-title" content="천승 QR">
 		<meta name="apple-mobile-web-app-status-bar-style" content="default">
 		<meta name="format-detection" content="telephone=no">
 		<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
@@ -23,8 +23,8 @@
 		<link rel="icon" type="image/png" sizes="32x32" href="img/favicon_32.png">
 		<link rel="icon" type="image/png" sizes="192x192" href="img/favicon_192.png">
 		<link rel="apple-touch-icon" href="img/apple_touch_icon.png">
-		<title>감사 로그 · QR 출석 시제품</title>
-		<meta name="description" content="QR 출석 웹 시제품">
+		<title>감사 로그 · 천승 QR</title>
+		<meta name="description" content="천승 QR 웹 시제품">
 		<meta property="og:image" content="https://grape4842.github.io/FFWPU_QR_Check/prototype/img/og_church.jpg">
 		<meta property="og:image:width" content="1200">
 		<meta property="og:image:height" content="630">
@@ -231,7 +231,7 @@
 			</section>
 
 			<section id="event_section" data-admin-group="event" aria-labelledby="event_title">
-				<h2 id="event_title">행사·장소·반복 일정</h2>
+				<h2 id="event_title">행사·반복 일정</h2>
 				<form id="event_form" class="admin_card">
 					<fieldset>
 						<legend id="event_form_legend">행사 추가</legend>
@@ -246,24 +246,26 @@
 							</div>
 							<div class="field">
 								<label for="event_time">시작 시각</label>
-								<input id="event_time" name="event_time" type="time">
+								<input id="event_time" name="event_time" type="hidden">
 							</div>
 							<div class="field">
 								<label for="event_end_time">끝 시각</label>
-								<input id="event_end_time" name="event_end_time" type="time" aria-describedby="event_end_time_hint">
+								<input id="event_end_time" name="event_end_time" type="hidden" aria-describedby="event_end_time_hint">
 								<p class="field_hint" id="event_end_time_hint">시작보다 이르면 다음 날로 봅니다. 예: 22:00~01:00 철야정성</p>
 							</div>
 							<div class="field">
 								<label for="event_place">장소</label>
-								<select id="event_place" name="event_place">
+								<select id="event_place" name="event_place" aria-describedby="event_place_hint">
 									<option value="">장소 미지정</option>
 								</select>
+								<p class="admin_hint" id="event_place_hint"><a href="admin_place.html">장소 추가·고치기</a></p>
 							</div>
 							<div class="field">
 								<label for="event_stamp">출석 도장</label>
-								<select id="event_stamp" name="event_stamp">
+								<select id="event_stamp" name="event_stamp" aria-describedby="event_stamp_hint">
 									<option value="">정하지 않음 (식구가 고른 도장)</option>
 								</select>
+								<p class="admin_hint" id="event_stamp_hint">여기서 고른 도장은 식구님이 고르는 목록에서 빠집니다. <a href="admin_stamp.html">도장 추가·고치기</a></p>
 							</div>
 							<div class="field">
 								<label for="event_repeat">반복</label>
@@ -290,8 +292,10 @@
 					</fieldset>
 				</form>
 				<ul class="admin_list" id="event_list"></ul>
+			</section>
 
-				<h3 aria-level="2">장소 관리</h3>
+			<section id="place_section" data-admin-group="event" aria-labelledby="place_section_title">
+				<h2 id="place_section_title">장소 QR 만들기</h2>
 				<form id="place_form" class="admin_card">
 					<fieldset>
 						<legend id="place_form_legend">장소 추가</legend>
@@ -555,8 +559,6 @@
 
 			<section class="feature_section" id="import_section" data-admin-group="ops" aria-labelledby="import_section_title"><h2 id="import_section_title">엑셀 가져오기</h2><p class="feature_note">엑셀에서 CSV로 저장한 파일을 올려 주세요. 이름·생년월일·전화 칸을 자동으로 찾습니다.</p><div class="field"><label for="import_file">CSV 파일</label><input type="file" id="import_file" accept=".csv,text/csv"></div><p id="import_status" role="status"></p><div id="import_preview" hidden><h3 id="import_held_title">넣지 않을 분</h3><ul class="result_list" id="import_list"></ul><div class="button_row"><button type="button" class="primary_button" id="import_confirm">가져오기</button></div></div></section>
 
-			<section class="feature_section" id="visit_section" data-admin-group="care" aria-labelledby="visit_section_title"><h2 id="visit_section_title">심방 연결</h2><form id="visit_form"><div class="field"><label for="visit_visitor">식구</label><select id="visit_visitor"></select></div><div class="field"><label for="visit_date">희망 날짜</label><input type="date" id="visit_date" required></div><div class="field"><label for="visit_memo">메모</label><input type="text" id="visit_memo" placeholder="예: 저녁 시간에 연락 부탁드립니다"></div><div class="button_row"><button type="submit" class="primary_button">심방 신청</button></div></form><p id="visit_status" role="status"></p><ul class="result_list" id="visit_list"></ul></section>
-
 			<section class="feature_section" id="masking_section" data-admin-group="ops" aria-labelledby="masking_section_title"><h2 id="masking_section_title">개인정보 가리기 옵션</h2><fieldset><legend>전화번호 표시 수준</legend><div class="field"><label><input type="radio" name="masking" value="full"> 전부 가리기</label></div><div class="field"><label><input type="radio" name="masking" value="partial"> 일부만 보이기</label></div><div class="field"><label><input type="radio" name="masking" value="none"> 그대로 보이기</label></div></fieldset></section>
 
 			<section class="feature_section" id="change_section" data-admin-group="roster" aria-labelledby="change_section_title">
@@ -643,8 +645,8 @@
 			</section>
 
 			<section id="stamp_section" data-admin-group="design" aria-labelledby="stamp_title">
-				<h2 id="stamp_title">출석 달력 도장</h2>
-				<p class="admin_hint">출석한 날 달력에 찍히는 도장입니다. 그림을 올리면 여백을 자르고 도장 크기에 맞게 자동 편집되어 찍히고, 이 브라우저에 저장됩니다. 첫 번째 도장이 기본입니다. 행사에 도장을 정해 두면 그 도장이 먼저 찍힙니다.</p>
+				<h2 id="stamp_title">행사·출석 도장</h2>
+				<p class="admin_hint">행사와 식구님 출석 달력이 이 목록을 함께 씁니다. 여기에 더하면 두 곳에 모두 나옵니다. 행사나 반복 일정에 정해 둔 도장은 그 행사에만 찍히고, 식구님이 고르는 목록에는 나오지 않습니다. 첫 번째 도장이 기본입니다.</p>
 				<form id="stamp_form" class="admin_card"><fieldset><legend>도장 추가</legend>
 					<div class="filter_grid">
 						<div class="field"><label for="stamp_name">도장 이름 (필수)</label><input id="stamp_name" required autocomplete="off" placeholder="예: 대예배"></div>

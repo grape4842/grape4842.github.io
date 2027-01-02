@@ -97,6 +97,16 @@ const back = await name_it("v1", "scanner");
 check("다시 지정하면 같은 계정", back.account?.id === one.account.id && back.account.role === "scanner" && !back.account.disabled && back.invite === null, back);
 check("마지막 소유자는 해제 못 함", (await off(made.admin.id)).code === "SELF_CHANGE");
 
+// 헌수생은 스캐너까지만
+add("v5", "최헌수", { profile_data_json: JSON.stringify({ f_name: "최헌수", f_position: "헌수생" }) });
+check("헌수생은 매니저가 될 수 없음", (await name_it("v5", "manager")).code === "SCANNER_ONLY" && (await name_it("v5", "owner")).code === "SCANNER_ONLY");
+const trainee = await name_it("v5", "scanner");
+const change_role = (role) => call("owner", "PATCH", `/api/admin/accounts/${trainee.account.id}`, { role });
+check("헌수생은 스캐너로 지정", trainee.status === 201 && (await change_role("manager")).code === "SCANNER_ONLY", trainee);
+const set_position = (id, f_position) => call("owner", "PATCH", `/api/admin/visitors/${id}`, { profile_data: { f_position } }, handle_admin);
+check("직함이 바뀌면 역할도 올릴 수 있음", (await set_position("v5", "간사")).status === 200 && (await change_role("manager")).ok === true);
+check("매니저를 헌수생으로 바꾸려면 역할부터", (await set_position("v5", "헌수생")).code === "SCANNER_ONLY");
+
 // 명단 파일
 const csv = () => call("owner", "POST", "/api/admin/audit", { action: "csv.export", target_label: "방문자 3명" }, handle_admin);
 check("방금 로그인했으면 바로", (await csv()).ok === true);

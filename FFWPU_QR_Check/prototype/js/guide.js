@@ -4,7 +4,7 @@
 // - 사진은 img/guide/<언어>/<번호>.webp 입니다. 화면이 바뀌면 tools/make_guide_shots.mjs 로 다시 찍습니다.
 var guide_text = {
 	"ko": {
-		title: "QR 출석 이용 방법",
+		title: "천승 QR 이용 방법",
 		lead: "처음 오신 분도 어르신도 편하게 따라 하실 수 있도록 순서대로 안내드립니다. 사진을 보면서 하나씩 해 보세요.",
 		tip: "도움말", start: "처음 화면", alt: "{title} 화면 사진", faq_title: "자주 묻는 질문",
 		submit: "등록하고 QR 받기",
@@ -30,7 +30,7 @@ var guide_text = {
 		]
 	},
 	"en": {
-		title: "How to use QR attendance",
+		title: "How to use Cheon Seung QR",
 		lead: "These steps go in order, so anyone can follow along. Look at the pictures and try them one at a time.",
 		tip: "Tip", start: "Start page", alt: "Screenshot: {title}", faq_title: "Common questions",
 		submit: "Register and get my QR",
@@ -56,7 +56,7 @@ var guide_text = {
 		]
 	},
 	"ja": {
-		title: "QR出席の使い方",
+		title: "天勝QRの使い方",
 		lead: "初めての方にもわかりやすいように、順番にご案内します。写真を見ながら、ひとつずつ進めてください。",
 		tip: "ヒント", start: "最初の画面", alt: "{title}の画面写真", faq_title: "よくある質問",
 		submit: "登録してQRを受け取る",
@@ -82,7 +82,7 @@ var guide_text = {
 		]
 	},
 	"zh-TW": {
-		title: "QR 簽到使用方法",
+		title: "天勝 QR 使用方法",
 		lead: "依照順序說明，第一次來的朋友也能輕鬆跟著做。請看著圖片一步一步進行。",
 		tip: "小提示", start: "起始畫面", alt: "{title}的畫面圖片", faq_title: "常見問題",
 		submit: "登記並取得 QR 碼",
@@ -108,7 +108,7 @@ var guide_text = {
 		]
 	},
 	"zh-CN": {
-		title: "二维码签到使用方法",
+		title: "天胜 QR 使用方法",
 		lead: "按顺序说明，第一次来的朋友也能轻松跟着做。请看着图片一步一步进行。",
 		tip: "小提示", start: "起始页面", alt: "{title}的页面图片", faq_title: "常见问题",
 		submit: "登记并获取二维码",
@@ -134,7 +134,7 @@ var guide_text = {
 		]
 	},
 	"fil": {
-		title: "Paano gamitin ang QR attendance",
+		title: "Paano gamitin ang Cheon Seung QR",
 		lead: "Sunod-sunod ang mga hakbang para madaling sundan kahit unang beses mo rito. Tingnan ang mga larawan at gawin nang isa-isa.",
 		tip: "Tip", start: "Unang page", alt: "Larawan ng screen: {title}", faq_title: "Mga madalas itanong",
 		submit: "Magrehistro at kunin ang QR",

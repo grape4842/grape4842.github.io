@@ -15,8 +15,8 @@ export type PasskeyKind = "admin" | "member";
 type PasskeyRow = { id: string; owner_id: string; public_key: string; counter: number; transports_json: string };
 
 const TABLES = {
-  admin: { table: "admin_passkeys", owner: "admin_id", rp_name: "QR 출석 관리자" },
-  member: { table: "visitor_passkeys", owner: "visitor_id", rp_name: "QR 출석" },
+  admin: { table: "admin_passkeys", owner: "admin_id", rp_name: "천승 QR 관리자" },
+  member: { table: "visitor_passkeys", owner: "visitor_id", rp_name: "천승 QR" },
 } as const;
 const OPTIONS_RATE_POLICY = { max_attempts: 30, window_ms: 600_000, lock_ms: 600_000 };
 const CHALLENGE_MINUTES = 5;

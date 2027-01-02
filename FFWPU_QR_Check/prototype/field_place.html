@@ -14,12 +14,12 @@
 		<!-- iOS: 홈 화면에 추가하면 앱처럼 전체 화면으로 열립니다. -->
 		<meta name="apple-mobile-web-app-capable" content="yes">
 		<meta name="mobile-web-app-capable" content="yes">
-		<meta name="apple-mobile-web-app-title" content="QR 출석">
+		<meta name="apple-mobile-web-app-title" content="천승 QR">
 		<meta name="apple-mobile-web-app-status-bar-style" content="default">
 		<meta name="format-detection" content="telephone=no">
 		<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
 		<meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)">
-		<title>고정 장소 QR · QR 출석 시제품</title>
+		<title>장소 QR · 천승 QR</title>
 		<meta property="og:image" content="https://grape4842.github.io/FFWPU_QR_Check/prototype/img/og_church.jpg">
 		<meta property="og:image:width" content="1200">
 		<meta property="og:image:height" content="630">
@@ -39,17 +39,18 @@
 		<div data-include="header"></div>
 		<main id="main" class="content_width app_main" tabindex="-1">
 			<p class="settings_back_row"><a class="settings_back" href="field.html">현장 도구</a></p>
-			<h1>고정 장소 QR</h1>
+			<h1>장소 QR</h1>
 			<section class="feature_section">
-				<p class="admin_hint no_print">A4 한 장에 꽉 차게 나옵니다. 인쇄해서 예배 장소에 붙여 두면, 식구님이 자기 휴대폰 카메라나 식구님 앱으로 찍어 출석합니다. 정한 예배 시간(시작 30분 전부터 끝날 때까지)에만 출석으로 인정됩니다. 제목과 안내 문구는 아래 「QR 제목·안내 문구 고치기」에서 바꿉니다.</p>
+				<p class="admin_hint no_print">A4 한 장에 꽉 차게 나옵니다. 인쇄해서 예배 장소에 붙여 두면, 식구님이 자기 휴대폰 카메라나 식구님 앱으로 찍어 출석합니다. 정한 예배 시간(시작 30분 전부터 끝날 때까지)에만 출석으로 인정됩니다. 제목과 안내 문구는 「고치기·삭제」에서 바꿉니다.</p>
 				<div class="empty_notice no_print" id="place_none_notice" role="status" hidden>
 					<p>아직 정한 장소가 없어 예시 장소로 보여 드립니다.</p>
-					<nav aria-label="장소 정하기"><ul class="related_links"><li><a href="admin_event.html#place_form">장소 추가하기</a></li></ul></nav>
+					<nav aria-label="장소 정하기"><ul class="related_links"><li><a href="admin_place.html#place_form">장소 추가하기</a></li></ul></nav>
 				</div>
-				<div class="field no_print" id="place_pick_field" hidden>
-					<label for="place_pick">장소</label>
+				<div class="field no_print" id="place_pick_field">
+					<label for="place_pick">인쇄할 장소 QR</label>
 					<select id="place_pick"></select>
 				</div>
+				<div class="inline_button_row no_print" id="place_manage_row"><a class="secondary_button" id="place_add_link" href="admin_place.html#place_form">장소 QR 추가</a><a class="secondary_button" id="place_edit_link" href="admin_place.html#place_form">고치기·삭제</a></div>
 				<div class="empty_notice no_print" id="place_match_empty" hidden>
 					<p>이 장소에 정한 예배가 없어, 지금은 찍어도 출석으로 인정되지 않습니다.</p>
 					<p><a id="place_add_event_link" href="admin_event.html#event_form">이 장소에 예배 정하기</a></p>
@@ -68,7 +69,6 @@
 			</section>
 			<section class="feature_section no_print">
 				<nav aria-label="관련 화면"><ul class="related_links">
-					<li><a id="place_edit_link" href="admin_event.html#place_form">QR 제목·안내 문구 고치기</a></li>
 					<li><a id="place_event_link" href="admin_event.html#event_form">이 장소에 예배 추가</a></li>
 					<li><a href="admin_print.html">이름표 인쇄</a></li>
 				</ul></nav>

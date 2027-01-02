@@ -12,13 +12,13 @@
 		<!-- iOS: 홈 화면에 추가하면 앱처럼 전체 화면으로 열립니다. -->
 		<meta name="apple-mobile-web-app-capable" content="yes">
 		<meta name="mobile-web-app-capable" content="yes">
-		<meta name="apple-mobile-web-app-title" content="QR 출석">
+		<meta name="apple-mobile-web-app-title" content="천승 QR">
 		<meta name="apple-mobile-web-app-status-bar-style" content="default">
 		<meta name="format-detection" content="telephone=no">
 		<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
 		<meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)">
-		<title>내 정보 수정 · QR 출석 시제품</title>
-		<meta name="description" content="QR 출석 웹 시제품">
+		<title>내 정보 수정 · 천승 QR</title>
+		<meta name="description" content="천승 QR 웹 시제품">
 		<meta property="og:image" content="https://grape4842.github.io/FFWPU_QR_Check/prototype/img/og_church.jpg">
 		<meta property="og:image:width" content="1200">
 		<meta property="og:image:height" content="630">
@@ -53,7 +53,7 @@
 				</div>
 				<div class="field">
 					<label for="profile_birth" data-i18n="admin_birth">생년월일</label>
-					<input type="date" id="profile_birth" autocomplete="bday">
+					<input type="text" id="profile_birth" data-birth-input inputmode="numeric" autocomplete="bday">
 				</div>
 				<div class="field">
 					<label for="profile_phone" data-i18n="admin_phone">전화번호</label>

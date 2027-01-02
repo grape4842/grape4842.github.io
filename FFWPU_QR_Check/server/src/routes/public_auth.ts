@@ -38,10 +38,15 @@ export async function handle_public_auth(request: Request, env: Env, path: strin
     });
   }
 
-  /* 모든 화면이 쓰는 교회 모습(테마 색·추가한 색·로고). 로그인하지 않은 분의 첫 화면에도 나옵니다. */
+  /* 모든 화면이 쓰는 교회 모습(테마 색·추가한 색·로고·도장). 로그인하지 않은 분의 첫 화면에도 나옵니다. */
   if (request.method === "GET" && path === "/api/public/look") {
-    const { theme_hex, theme_palette, logo_url } = serialize_org(await require_org(env.DB));
-    return Response.json({ theme_hex, theme_palette, logo_url });
+    const { id, theme_hex, theme_palette, logo_url, stamp_designs } = serialize_org(await require_org(env.DB));
+    // 행사나 반복 일정에 정해 둔 도장. 식구님이 고르는 목록에서는 뺍니다.
+    const used = await env.DB.prepare(
+      `SELECT stamp_id FROM event_schedules WHERE org_id = ?1 AND stamp_id IS NOT NULL
+       UNION SELECT stamp_id FROM attendance_events WHERE org_id = ?1 AND schedule_id IS NULL AND stamp_id IS NOT NULL`,
+    ).bind(id).all<{ stamp_id: string }>();
+    return Response.json({ theme_hex, theme_palette, logo_url, stamp_designs, used_stamp_ids: used.results.map((row) => row.stamp_id) });
   }
 
   if (request.method === "GET" && path === "/api/public/org") {

@@ -19,10 +19,10 @@
 			result.textContent = "비밀번호는 10자 이상으로 정해 주세요.";
 			return;
 		}
-		const birth_date = document.getElementById("setup_birth").value;
+		const birth_date = birth_value(document.getElementById("setup_birth"));
 		const contact_phone = document.getElementById("setup_phone").value.trim();
 		if (!birth_date) {
-			say("생년월일을 입력해 주세요.");
+			say(t("find_birth_invalid"));
 			return;
 		}
 		if (!human.ready_for_submit(say)) return;

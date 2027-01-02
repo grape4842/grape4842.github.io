@@ -1,0 +1,44 @@
+			<section id="place_section" data-admin-group="event" aria-labelledby="place_section_title">
+				<h2 id="place_section_title">장소 QR 만들기</h2>
+				<form id="place_form" class="admin_card">
+					<fieldset>
+						<legend id="place_form_legend">장소 추가</legend>
+						<div class="filter_grid">
+							<div class="field">
+								<label for="place_name">장소 이름 (필수)</label>
+								<input id="place_name" name="place_name" required autocomplete="off" placeholder="예: 3층 대성전">
+							</div>
+							<div class="field">
+								<label for="place_address">주소</label>
+								<input id="place_address" name="place_address" autocomplete="off" placeholder="예: 서울특별시 용산구 서빙고로 39">
+							</div>
+							<div class="field">
+								<label for="place_note">메모</label>
+								<input id="place_note" name="place_note" autocomplete="off" placeholder="예: 2층 입구">
+							</div>
+						</div>
+						<div class="field">
+							<label for="place_title">장소 QR 제목 (행사·용도)</label>
+							<input id="place_title" name="place_title" autocomplete="off" maxlength="60" aria-describedby="place_title_hint" placeholder="예: 대예배 출석">
+							<p class="admin_hint" id="place_title_hint">장소 QR 맨 위에 크게 나옵니다. 비우면 장소 이름만 나옵니다.</p>
+						</div>
+						<div class="field">
+							<label for="place_notice">장소 QR 안내 문구</label>
+							<textarea id="place_notice" name="place_notice" rows="3" maxlength="200" aria-describedby="place_notice_hint" placeholder="예: 휴대폰 카메라로 이 QR을 찍으면 출석이 됩니다. 어려우시면 안내 봉사자에게 말씀해 주세요."></textarea>
+							<p class="admin_hint" id="place_notice_hint">QR 아래에 나옵니다. 줄바꿈도 그대로 나옵니다. 200자까지.</p>
+						</div>
+						<div class="field settings_switch_row">
+							<label for="place_any_time">
+								<span>예배 시간 외 출석 허용 (예외)</span>
+								<input type="checkbox" id="place_any_time" name="place_any_time" role="switch" aria-describedby="place_any_time_hint">
+							</label>
+							<p class="admin_hint" id="place_any_time_hint">기본은 꺼짐입니다. 켜면 이 장소 QR은 예배 시간이 아니어도 오늘 가장 가까운 예배로 출석 처리됩니다. 행사 연장 등 예외일 때만 켜고, 끝나면 꺼 주세요. 켜고 끈 기록은 감사 로그에 남습니다.</p>
+						</div>
+						<div class="inline_button_row">
+							<button type="submit" class="primary_button" id="place_submit_button">장소 추가하기</button>
+							<button type="button" class="secondary_button" id="place_cancel_button" hidden>수정 취소</button>
+						</div>
+					</fieldset>
+				</form>
+				<ul class="admin_list" id="place_list"></ul>
+			</section>

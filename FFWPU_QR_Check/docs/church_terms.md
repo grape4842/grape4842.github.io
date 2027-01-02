@@ -6,6 +6,7 @@
 |---|---|---|---|---|---|---|
 | 천원궁 | Cheon Won Gung | 天苑宮 | 天苑宮 | 天苑宫 | Cheon Won Gung | 공식 |
 | 천승(대)교회 | Cheon Seung Church | 天勝(大)教会 | 天勝大教會 | 天胜大教会 | Cheon Seung Church | 영어·일본어 공식, 한자는 교회에서 확인(2027-01-02) |
+| 천승 QR(서비스 이름) | Cheon Seung QR | 天勝QR | 天勝 QR | 天胜 QR | Cheon Seung QR | 교회에서 정함(2027-01-03) |
 | 천심원 | Cheonshimwon | 天心苑 | 天心苑 | 天心苑 | Cheonshimwon | 공식 |
 | 천일국 | Cheon Il Guk | 天一国 | 天一國 | 天一国 | Cheon Il Guk | 공식 |
 | 천력 | Heavenly Calendar | 天暦 | 天曆 | 天历 | Heavenly Calendar | 공식 |

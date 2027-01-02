@@ -21,7 +21,7 @@ import { fileURLToPath } from "node:url";
 
 const prototype_dir = join(dirname(fileURLToPath(import.meta.url)), "..");
 const source_dir = join(prototype_dir, "admin_src");
-const title_suffix = " · QR 출석 시제품";
+const title_suffix = " · 천승 QR";
 const generated_notice = "<!-- 자동 생성 파일: admin_src/ 원본을 고친 뒤 npm run build:admin 으로 다시 만드세요. 이 파일을 직접 고치면 덮어써집니다. -->";
 
 function read_text(path) {
@@ -59,7 +59,10 @@ function build_pages() {
 		const body = section_order
 			.map((id) => (id === page.screen ? mark_screen_section(sections.get(id), id) : sections.get(id)))
 			.join("\n\n");
+		const [back_href, back_label] = page.back ?? ["admin.html", "출석 관리"];
 		const html = fill(layout, {
+			back_href,
+			back_label,
 			title: page.title + title_suffix,
 			screen: page.screen,
 			heading: page.heading,

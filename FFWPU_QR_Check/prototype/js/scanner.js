@@ -28,7 +28,7 @@
 	/* 스캔·코드 직접 입력·대기열·처음 오신 분 등록은 이 화면 하나를 나눠 보여 줍니다(js/admin_session.js scanner_screen). */
 	var screen_name = scanner_screen();
 	document.body.setAttribute("data-scanner-screen", screen_name);
-	if (screen_name !== "scan") document.title = document.querySelector("h1.screen_" + screen_name).textContent + " · QR 출석 시제품";
+	if (screen_name !== "scan") document.title = document.querySelector("h1.screen_" + screen_name).textContent + " · 천승 QR";
 
 	/* ---------- 기본 목록과 기기 행사 고정 (12) ---------- */
 
@@ -41,16 +41,17 @@
 	function server_event_list(data) {
 		var kst = new Date(Date.now() + 9 * 3600000);
 		var now_minutes = kst.getUTCHours() * 60 + kst.getUTCMinutes();
-		var weekday_format = new Intl.DateTimeFormat(document.documentElement.lang || "ko", { weekday: "long", timeZone: "UTC" });
+		var weekday_text = function (days) {
+			if (days.length === 7) return t("sc_every_day");
+			var format = new Intl.DateTimeFormat(document.documentElement.lang || "ko", { weekday: days.length > 1 ? "short" : "long", timeZone: "UTC" });
+			return days.slice().sort().map(function (day) { return format.format(new Date(Date.UTC(2024, 0, 7 + day))); }).join("·");
+		};
 		var minutes_of = function (time) { var parts = time.split(":"); return Number(parts[0]) * 60 + Number(parts[1]); };
-		var schedules = (data.schedules || []).filter(function (row) {
-			/* 끝난 반복은 보여 주지 않습니다(자정을 넘는 마지막 회차를 위해 하루 여유). */
-			return !row.ends_on || row.ends_on >= new Date(kst.getTime() - 86400000).toISOString().slice(0, 10);
-		}).map(function (row) {
+		var is_open_now = function (row) {
 			var start = minutes_of(row.start_time);
 			var end = minutes_of(row.end_time);
 			if (end <= start) end += 1440;
-			var is_open = [0, 1].some(function (days_ago) {
+			return [0, 1].some(function (days_ago) {
 				var at = now_minutes + days_ago * 1440;
 				var day = new Date(kst.getTime() - days_ago * 86400000);
 				var day_key = day.toISOString().slice(0, 10);
@@ -58,9 +59,18 @@
 				var runs = row.repeat_kind === "monthly" ? day.getUTCDate() === row.month_day : day.getUTCDay() === row.weekday;
 				return runs && at >= start - row.grace_before_min && at <= end + row.grace_after_min;
 			});
+		};
+		/* 요일만 다른 일정은 한 줄로 묶습니다. 출석은 그중 지금 열린(없으면 가장 가까운 요일의) 일정으로 보냅니다. */
+		var schedules = group_schedules((data.schedules || []).filter(function (row) {
+			/* 끝난 반복은 보여 주지 않습니다(자정을 넘는 마지막 회차를 위해 하루 여유). */
+			return !row.ends_on || row.ends_on >= new Date(kst.getTime() - 86400000).toISOString().slice(0, 10);
+		})).map(function (group) {
+			var days_until = function (row) { return (row.weekday - kst.getUTCDay() + 7) % 7; };
+			var open_row = group.rows.find(is_open_now);
+			var row = open_row || group.rows.slice().sort(function (a, b) { return days_until(a) - days_until(b); })[0];
 			return {
-				id: "schedule:" + row.id, name: row.name, is_open: is_open,
-				date: (row.repeat_kind === "monthly" ? t("sc_monthly_day", { day: row.month_day }) : weekday_format.format(new Date(Date.UTC(2024, 0, 7 + row.weekday)))) + " " + row.start_time
+				id: "schedule:" + row.id, ids: group.rows.map(function (one) { return "schedule:" + one.id; }), name: row.name, is_open: Boolean(open_row),
+				date: (row.repeat_kind === "monthly" ? t("sc_monthly_day", { day: row.month_day }) : weekday_text(group.weekdays)) + " " + row.start_time
 			};
 		});
 		/* 한 번만 있는 행사는 어제부터 앞으로의 것만 보여 줍니다. */
@@ -71,6 +81,17 @@
 			return { id: row.id, name: row.name, is_open: false, date: new Intl.DateTimeFormat(document.documentElement.lang || "ko", { month: "long", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "Asia/Seoul" }).format(at) };
 		});
 		return schedules.concat(events);
+	}
+
+	/* 번호로 행사를 찾습니다. 묶인 일정은 어느 요일의 번호로도 찾습니다. */
+	function find_event(id) {
+		return event_list.find(function (item) { return item.id === id || (item.ids || []).indexOf(id) >= 0; });
+	}
+	/* 관리자가 새로 넣은 행사가 새로고침 없이 보이게, 화면으로 돌아올 때와 1분마다 다시 받습니다(목록을 고르는 중에는 쉽니다). */
+	function keep_events_fresh() {
+		function refresh() { if (!document.hidden && navigator.onLine && document.activeElement !== event_select) load_server_events(); }
+		document.addEventListener("visibilitychange", refresh);
+		window.setInterval(refresh, 60000);
 	}
 
 	function load_server_events() {
@@ -86,10 +107,11 @@
 			event_list = server_event_list(data);
 			fill_event_options();
 			restore_device_event();
-			if (selected && event_list.some(function (item) { return item.id === selected; })) event_select.value = selected;
-			/* 이 기기에 고정한 행사가 없으면 지금 열린 예배를 골라 둡니다. */
-			var open_event = event_list.find(function (item) { return item.is_open; });
-			if (!event_select.value && open_event) event_select.value = open_event.id;
+			/* 이 기기에 고정한 행사가 없으면 지금 열린 예배를, 열린 것이 없으면 고르던 것을 골라 둡니다. */
+			if (!event_select.value) {
+				var next_event = event_list.find(function (item) { return item.is_open; }) || find_event(selected);
+				if (next_event) event_select.value = next_event.id;
+			}
 			update_event_fixed_note();
 		});
 	}
@@ -137,7 +159,7 @@
 		} catch (error) {
 			saved = null;
 		}
-		if (saved && saved === event_select.value) {
+		if (saved && find_event(saved) === find_event(event_select.value)) {
 			note.textContent = t("sc_event_fixed_note", { event: selected_event_name() });
 		} else {
 			note.textContent = t("sc_event_pick_note");
@@ -151,8 +173,8 @@
 		} catch (error) {
 			saved = null;
 		}
-		if (saved && event_list.some(function (event) { return event.id === saved; })) {
-			event_select.value = saved;
+		if (saved && find_event(saved)) {
+			event_select.value = find_event(saved).id;
 		}
 		update_event_fixed_note();
 	}
@@ -941,7 +963,7 @@
 		show_register_error("");
 		if (step === total_steps) {
 			document.getElementById("summary_name").textContent = document.getElementById("register_name").value.trim();
-			document.getElementById("summary_birth").textContent = document.getElementById("register_birth").value;
+			document.getElementById("summary_birth").textContent = birth_value(document.getElementById("register_birth"));
 			document.getElementById("summary_phone").textContent = mask_phone(document.getElementById("register_phone").value);
 			var person = read_person_fields("register_person");
 			var chosen = read_group_fields("register");
@@ -982,19 +1004,16 @@
 				return t("sc_name_required");
 			}
 		} else if (step === 3) {
-			var birth_value = document.getElementById("register_birth").value;
-			if (!birth_value) {
-				return t("sc_birth_required");
-			}
-			var birth_date = new Date(birth_value + "T00:00:00");
-			if (isNaN(birth_date.getTime()) || birth_date.getFullYear() < 1900 || birth_date > new Date()) {
-				return t("sc_birth_invalid");
-			}
+			var birth_input = document.getElementById("register_birth");
+			if (!birth_input.value) return t("sc_birth_required");
+			if (is_birth_invalid(birth_input)) return t("find_birth_invalid");
 		} else if (step === 4) {
 			var digits = document.getElementById("register_phone").value.replace(/\D/g, "");
 			if (digits.length < 9 || digits.length > 11 || digits.charAt(0) !== "0") {
 				return t("sc_phone_invalid");
 			}
+		} else if (step === 5 && read_type_in("register_group") === null) {
+			return t("group_required");
 		} else if (step === 5 && !read_church("register_church")) {
 			return t("church_required");
 		}
@@ -1010,7 +1029,7 @@
 		mount_group_fields("register", "", "", "", "");
 	}
 	document.getElementById("register_birth").addEventListener("change", function (event) {
-		fill_blessing_names("register", event.target.value, document.getElementById("register_blessing_name").value);
+		fill_blessing_names("register", birth_value(event.target), document.getElementById("register_blessing_name").value);
 	});
 
 	/* 이름·연락처를 뺀 나머지 등록 정보 */
@@ -1024,7 +1043,7 @@
 		admin_api("/api/scanner/register", { method: "POST", allow_401: true, body: {
 			profile_data: Object.assign(read_register_profile(), { f_name: document.getElementById("register_name").value.trim() }),
 			contact_phone: document.getElementById("register_phone").value.trim(),
-			birth_date: document.getElementById("register_birth").value,
+			birth_date: birth_value(document.getElementById("register_birth")),
 			preferred_locale: document.documentElement.lang || "ko",
 			consents: ["personal_info", "sensitive_info"]
 		} }).then(function (result) {
@@ -1053,7 +1072,7 @@
 		}
 		var visitor = register_visitor({
 			name: document.getElementById("register_name").value,
-			birth_date: document.getElementById("register_birth").value,
+			birth_date: birth_value(document.getElementById("register_birth")),
 			phone: phone
 		});
 		visitor.profile_data = read_register_profile();
@@ -1116,6 +1135,7 @@
 		document.getElementById("demo_scan_button").hidden = true;
 		demo_select.closest(".field").hidden = true;
 		load_server_events();
+		keep_events_fresh();
 	}
 	update_queue_status();
 	if (navigator.onLine && load_queue().length > 0) {

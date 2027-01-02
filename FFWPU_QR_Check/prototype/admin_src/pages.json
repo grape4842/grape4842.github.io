@@ -8,6 +8,7 @@
 		"trash_section",
 		"audit_section",
 		"event_section",
+		"place_section",
 		"field_section",
 		"branding_section",
 		"print_section",
@@ -18,7 +19,6 @@
 		"stats_section",
 		"birthday_section",
 		"import_section",
-		"visit_section",
 		"masking_section",
 		"change_section",
 		"backup_section",
@@ -105,9 +105,9 @@
 		{
 			"file": "admin_event.html",
 			"screen": "event_section",
-			"title": "행사·장소·반복 일정",
-			"heading": "행사·장소·반복 일정",
-			"lead": "예배·행사와 장소를 만들고 매주 반복 일정을 정합니다. 장소 QR에 넣을 제목과 안내 문구도 여기서 씁니다."
+			"title": "행사·반복 일정",
+			"heading": "행사·반복 일정",
+			"lead": "예배와 행사를 만들고 반복 일정을 정합니다. 여러 요일에 여는 행사는 한 줄로 묶어 한 번에 고칩니다."
 		},
 		{
 			"file": "admin_family.html",
@@ -152,6 +152,14 @@
 			"lead": "중복 출석으로 볼 시간과 휴대폰 한 대에 보관할 패스 수를 정합니다."
 		},
 		{
+			"file": "admin_place.html",
+			"screen": "place_section",
+			"title": "장소 QR 만들기",
+			"heading": "장소 QR 만들기",
+			"lead": "장소마다 입구에 붙일 QR을 하나씩 만듭니다. 저장하면 그 장소의 QR이 바로 나옵니다.",
+			"back": ["field_place.html", "장소 QR"]
+		},
+		{
 			"file": "admin_print.html",
 			"screen": "print_section",
 			"title": "이름표 인쇄",
@@ -182,9 +190,9 @@
 		{
 			"file": "admin_stamp.html",
 			"screen": "stamp_section",
-			"title": "출석 달력 도장",
-			"heading": "출석 달력 도장",
-			"lead": "출석 달력에 찍히는 도장을 행사별로 고릅니다. 줄을 누르면 고칠 수 있습니다."
+			"title": "행사·출석 도장",
+			"heading": "행사·출석 도장",
+			"lead": "행사와 식구님 출석 달력이 함께 쓰는 도장입니다. 줄을 누르면 고칠 수 있습니다."
 		},
 		{
 			"file": "admin_profile_icon.html",
@@ -213,13 +221,6 @@
 			"title": "휴지통",
 			"heading": "휴지통",
 			"lead": "지운 식구는 30일 동안 여기 있다가 자동으로 완전히 지워집니다. 그 전에는 되살릴 수 있습니다."
-		},
-		{
-			"file": "admin_visit.html",
-			"screen": "visit_section",
-			"title": "심방 연결",
-			"heading": "심방 연결",
-			"lead": "심방이 필요한 식구의 희망 날짜와 메모를 적어 심방을 신청합니다."
 		},
 		{
 			"file": "admin_weekly.html",

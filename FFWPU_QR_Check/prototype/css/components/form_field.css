@@ -315,7 +315,7 @@ body .field:last-child {
 	margin-bottom: 0;
 }
 /* 묶음 상자(소속 교회, 성별·국민증번호, 관리자 양식) 뒤에도 칸이 이어지므로 마지막 칸의 간격을 남깁니다. */
-body :is(#register_fields, #edit_fields, [id$="_church_box"], [id$="_person_box"]) > .field:last-child {
+body :is(#register_fields, #edit_fields, [id$="_church_box"], [id$="_person_box"]) .field:last-child {
 	margin-bottom: 1rem;
 }
 body .field label, body .field legend {
@@ -471,4 +471,14 @@ html body main .filter_grid > .field {
 /* 스위치가 글자 옆에 다 들어가지 않으면 아래로 내립니다. */
 html body main :is(.field_builder_row, .filter_grid) .field > label:has(> input[type="checkbox"]) {
 	flex-wrap: wrap;
+}
+
+/* 시각 고르기: 시와 분 두 칸(js/common.js set_time_picker) */
+.time_picker {
+	display: flex;
+	gap: var(--space_2);
+}
+.time_picker select {
+	flex: 1 1 0;
+	min-width: 0;
 }

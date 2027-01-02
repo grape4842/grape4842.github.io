@@ -9,7 +9,7 @@
 	var current_admin_id = "";
 	var google_configured = false;
 	var kakao_configured = false;
-	var role_options = [["owner", "소유자 (교회장님)"], ["manager", "매니저 (간사님)"], ["scanner", "스캐너 (현장 봉사자)"]];
+	var role_options = [["owner", "소유자 (교회장님)"], ["manager", "매니저 (간사님)"], ["scanner", "스캐너 (헌수생·현장 봉사자)"]];
 	var method_labels = { password: "비밀번호", passkey: "패스키", google: "Google", kakao: "카카오" };
 	var demo_state = {
 		methods: ["password", "passkey", "google", "kakao"],
@@ -135,6 +135,7 @@
 			var select = el("select");
 			select.id = select_id;
 			role_options.forEach(function (pair) {
+				if (pair[0] !== "scanner" && is_scanner_only(account.visitor_id)) return;
 				var option = el("option", "", pair[1]);
 				option.value = pair[0];
 				select.appendChild(option);
@@ -276,7 +277,7 @@
 			radio.checked = v.id === picked_id;
 			radio.addEventListener("change", function () { picked_id = v.id; });
 			var text = el("span", "choice_text", v.name + " ");
-			text.appendChild(el("span", "admin_hint", [v.birth_date || "생년월일 없음", visitor_profile_value(v, "f_group") || "소속 없음", v.phone ? mask_phone(v.phone) : "전화번호 없음"].join(" · ")));
+			text.appendChild(el("span", "admin_hint", [v.birth_date || "생년월일 없음", visitor_profile_value(v, "f_position") || visitor_profile_value(v, "f_group") || "소속 없음", v.phone ? mask_phone(v.phone) : "전화번호 없음"].join(" · ")));
 			label.appendChild(radio);
 			label.appendChild(text);
 			options.appendChild(label);
@@ -284,7 +285,23 @@
 		document.getElementById("member_results").hidden = !found.length;
 		document.getElementById("member_count").textContent = !query ? "" : !found.length ? "승인된 식구 중에 찾는 분이 없습니다. 이미 관리자인 분은 나오지 않습니다."
 			: found.length > 10 ? found.length + "명 중 10명만 보여 줍니다. 이름을 더 적어 주세요." : found.length + "명을 찾았습니다.";
+		limit_roles();
 	}
+	/* 헌수생에게는 스캐너 역할만 줄 수 있습니다. */
+	function is_scanner_only(visitor_id) {
+		var visitor = visitor_id && get_state().visitors.find(function (v) { return v.id === visitor_id; });
+		return Boolean(visitor) && visitor_profile_value(visitor, "f_position") === scanner_only_position;
+	}
+	function limit_roles() {
+		var picked = document.querySelector('input[name="member_id"]:checked');
+		var only_scanner = Boolean(picked) && is_scanner_only(picked.value);
+		document.querySelectorAll('input[name="account_role"]').forEach(function (radio) {
+			radio.disabled = only_scanner && radio.value !== "scanner";
+			if (only_scanner) radio.checked = radio.value === "scanner";
+		});
+		document.getElementById("role_limit").textContent = only_scanner ? "헌수생은 스캐너까지만 지정할 수 있습니다." : "";
+	}
+	document.getElementById("member_options").addEventListener("change", limit_roles);
 	member_search.addEventListener("input", render_members);
 
 	document.getElementById("add_account_form").addEventListener("submit", function (event) {

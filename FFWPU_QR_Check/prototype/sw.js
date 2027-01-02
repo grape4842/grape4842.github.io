@@ -132,7 +132,7 @@ self.addEventListener("fetch", (event) => {
 self.addEventListener("push", (event) => {
 	let notice = {};
 	try { notice = event.data.json(); } catch (error) { /* 내용을 못 읽어도 알림은 띄워야 합니다(브라우저 규칙) */ }
-	event.waitUntil(self.registration.showNotification(notice.title || "QR 출석", {
+	event.waitUntil(self.registration.showNotification(notice.title || "천승 QR", {
 		body: notice.body || "",
 		tag: notice.tag || "notice",
 		icon: new URL("img/favicon_192.png", scope_url).href,

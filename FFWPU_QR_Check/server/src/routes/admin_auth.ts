@@ -40,6 +40,7 @@ import {
   verify_password,
   assert_human,
 } from "../security";
+import { assert_role_allowed } from "../position_rule";
 import {
   ApiError,
   LOGIN_METHODS,
@@ -643,6 +644,7 @@ async function handle_owner(request: Request, env: Env, path: string): Promise<R
       .first<VisitorRow & { google_sub: string | null; kakao_id: string | null }>();
     if (!visitor) throw new ApiError(404, "MEMBER_NOT_FOUND", "식구 명단에서 찾을 수 없습니다. 먼저 식구로 등록해 주세요.");
     if (visitor.approval_status !== "approved") throw new ApiError(400, "MEMBER_PENDING", "승인을 기다리는 분입니다. 식구 명단에서 먼저 승인해 주세요.");
+    assert_role_allowed(role, visitor.profile_data_json);
     const before = await env.DB.prepare("SELECT * FROM admin_users WHERE visitor_id = ?").bind(visitor.id).first<AdminUserRow>();
     if (before && !before.disabled_at) throw new ApiError(409, "ALREADY_ADMIN", "이미 관리자인 분입니다.");
     const same_login = await env.DB.prepare("SELECT display_name FROM admin_users WHERE id <> ? AND (google_sub = ? OR kakao_id = ?)")
@@ -681,6 +683,10 @@ async function handle_owner(request: Request, env: Env, path: string): Promise<R
     const role = body.role !== undefined ? clean_role(body.role) : target.role;
     const display_name = body.display_name !== undefined ? clean_text(body.display_name, 60) || target.display_name : target.display_name;
     const disabled = body.disabled !== undefined ? Boolean(body.disabled) : Boolean(target.disabled_at);
+    if (!disabled && target.visitor_id) {
+      const person = await env.DB.prepare("SELECT profile_data_json FROM visitors WHERE id = ?").bind(target.visitor_id).first<{ profile_data_json: string }>();
+      if (person) assert_role_allowed(role, person.profile_data_json);
+    }
     const session_before = effective_session_minutes(target.session_minutes);
     const session_minutes = body.session_minutes !== undefined ? clean_session_minutes(body.session_minutes) : session_before;
     if (is_self && (role !== "owner" || disabled)) {
