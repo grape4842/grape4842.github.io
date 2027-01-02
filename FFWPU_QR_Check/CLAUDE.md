@@ -46,6 +46,7 @@
 - 답변·보고는 한국어. 기능과 UI는 공용 부품 하나로 만들고 같은 것을 두 벌 만들지 않는다. CSS 길이는 rem 0.25 간격, 그보다 작으면 px.
 - 준비: `npm ci`, `server/`에서도 `npm ci`. 클라우드에는 Playwright가 이미 있고, 없으면 `npm install --no-save playwright`.
 - 화면 시험: `node prototype/tests/requests-smoke.mjs`, `visited-link-smoke.mjs`, `controls-ios-smoke.mjs`, `design-spec-smoke.mjs`(`TEST_BROWSER=chromium`, `TEST_DESIGN=apple|one_ui|mac`).
+- 자동 시험은 Node 22.14.0으로 돈다. 서버 시험도 같은 버전으로 돌리고, SQL 자리 표시는 `?1` 대신 `?`를 쓴다.
 - 시험은 고친 부분 한 번, 전체는 마지막에 한 번. 통과한 것은 다시 돌리지 않는다.
 - 배포: 서버를 바꿨으면 `server/`에서 `npx wrangler deploy`를 먼저, 그다음 master에 병합·푸시. 반영 확인은 한 번만 한다.
 - 컴퓨터가 필요한 일: 서버 배포(Cloudflare 로그인이 그 컴퓨터에만 있을 때), 로그인된 크롬·피그마, NVDA, 프린터.
