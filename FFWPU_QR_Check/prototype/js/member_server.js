@@ -508,7 +508,7 @@ var member_i18n = {
 		"mb_wait_open": "Tingnan ang confirmation number",
 		"mb_request_rejected": "Hindi inaprubahan ng staff ang kahilingan. Tingnan ang impormasyon mo at kausapin ang staff.",
 		"mb_request_expired": "Lumipas na ang kahilingan. Humiling muli.",
-		"mb_social_title": "Social login",
+		"mb_social_title": "Pagkonekta ng social login",
 		"mb_social_body": "Ikonekta na ngayon para mahanap agad ang QR mo sa bagong telepono. ID number lang ng account ang itinatago ng server ng simbahan, hindi ang email mo.",
 		"mb_linked": "Nakakonekta",
 		"mb_not_linked": "Hindi nakakonekta",
