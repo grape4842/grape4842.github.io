@@ -49,13 +49,14 @@ p { margin: 0; line-height: 1.6; }
 a { color: inherit; }
 strong, b { font-weight: 700; }
 button, input, select { font: inherit; color: inherit; }
-#main:focus, #screen_title:focus { outline: none; }
+/* 스크립트로만 초점을 받는 제목·문장은 눌러 쓰는 것이 아니라서 초점 고리와 그 안쪽 띠를 그리지 않습니다. */
+:is(#main, #screen_title, #current_bid_summary, #look_notice_title, #share_panel_title):focus { outline: none; box-shadow: none; }
 /* 본문 바로가기: root.css의 검은 바탕 위에서 흰 글자가 유지되도록 고정합니다. */
 #skipnav { color: var(--pure_white); }
 
 /* ---------- 버튼 ---------- */
 button, .link_button { display: inline-flex; align-items: center; justify-content: center; gap: var(--space_2); min-height: 3rem; padding: var(--space_3) var(--space_4); border: 2px solid transparent; border-radius: var(--radius_sm); font-weight: 700; line-height: 1.3; text-align: center; text-decoration: none; cursor: pointer; transition: background-color var(--duration_fast) var(--ease_standard), border-color var(--duration_fast) var(--ease_standard); }
-button:disabled { cursor: not-allowed; color: var(--auction_muted); background: var(--auction_surface); border-color: var(--auction_border); }
+button:is(:disabled, [aria-disabled="true"]) { cursor: not-allowed; color: var(--auction_muted); background: var(--auction_surface); border-color: var(--auction_border); }
 .primary_button { color: var(--auction_accent_text); background: var(--auction_accent); border-color: var(--auction_accent); }
 .secondary_button { color: var(--auction_text); background: var(--auction_surface); border-color: var(--auction_accent); }
 .danger_button { color: var(--auction_error); background: var(--auction_surface); border-color: var(--auction_error); }
@@ -82,7 +83,8 @@ button:disabled { cursor: not-allowed; color: var(--auction_muted); background: 
 .view_heading > div { display: grid; gap: var(--space_1); }
 .view_actions { display: flex; flex-wrap: wrap; gap: var(--space_3); }
 .helper_text { color: var(--auction_muted); line-height: 1.6; }
-.form_message:empty { display: none; }
+/* 빈 안내 칸을 display: none으로 빼면 화면 읽기 프로그램이 처음 나온 안내를 놓칩니다. 자리만 차지하지 않게 숨깁니다. */
+.form_message:empty { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
 .form_message[data-kind="error"] { color: var(--auction_error); font-weight: 700; }
 .two_column { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(1.5rem, 4vw, 3rem); }
 .app_view .two_column > .inner_panel { align-content: start; }
@@ -277,7 +279,10 @@ body[data-look="true"] .app_view > :not(.view_heading, .look_notice) { display: 
 .look_notice_row { display: grid; gap: var(--space_1); justify-items: start; }
 /* 입찰: 빠른 금액 세 개를 붙인 한 묶음 + 금액 칸과 입찰 단추 */
 .bid_form { display: grid; gap: var(--space_3); }
-.bid_form > label { font-size: var(--text_large); }
+.bid_form label { font-size: var(--text_large); font-weight: 700; }
+.bid_form_heading { display: flex; align-items: baseline; gap: var(--space_2); min-width: 0; }
+/* 최고 입찰과 남은 시간을 한 줄로 다시 보여 주는 칸. 입찰 묶음이 품목 카드를 가리는 휴대폰에서만 보입니다. */
+.bid_bar_status { display: none; }
 .quick_bid_controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .quick_bid_button { position: relative; padding-inline: var(--space_2); border-radius: 0; font-variant-numeric: tabular-nums; }
 .quick_bid_button + .quick_bid_button { border-inline-start-width: 0; }
@@ -416,7 +421,12 @@ body[data-host-layout="present"] .app_header { display: none; }
 @media (max-width: 48rem) and (min-height: 34rem) {
 	.bid_bar { position: sticky; bottom: var(--space_2); z-index: 2; }
 	.bid_bar > .bid_form { gap: var(--space_2); padding: var(--space_3); box-shadow: var(--shadow_md); }
-	.bid_bar .bid_form > label { font-size: var(--text_base); }
+	.bid_bar .bid_form label { flex: 0 0 auto; font-size: var(--text_base); }
+	.bid_bar_status { display: flex; flex: 1 1 auto; align-items: baseline; justify-content: flex-end; gap: var(--space_2); min-width: 0; font-size: 0.875rem; }
+	.bid_bar_leader { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.bid_bar_timer { flex: 0 0 auto; padding: 0 var(--space_2); border-width: 1px; }
+	.bid_bar_timer .auction_timer_label { display: none; }
+	.bid_bar_timer.auction_timer .auction_timer_count { font-size: var(--text_base); line-height: 1.6; }
 	/* 최소 금액은 바로 위 품목 카드에 있습니다. 설명은 입력칸의 aria-describedby로 계속 읽힙니다. */
 	.bid_bar .helper_text { display: none; }
 	.bid_bar > .form_message:not(:empty) { padding: var(--space_2) var(--space_3); border: 1px solid var(--auction_border); border-radius: var(--radius_md); background: var(--auction_surface); }
@@ -736,7 +746,12 @@ html:has(> .board_body) { overflow: hidden; scrollbar-width: none; }
 .star_toggle[aria-pressed="true"] .star_icon { -webkit-mask-image: url("../icon/star.svg"); mask-image: url("../icon/star.svg"); }
 @media (hover: hover) { .star_toggle:hover { border-color: var(--auction_border); color: var(--auction_accent_ink); } }
 /* 표 칸(th)은 표 배치를 지키려고 flex로 바꾸지 않고, 별 단추만 줄 가운데에 맞춥니다. */
-.plan_table tbody th :is(.star_toggle, .star_mark) { vertical-align: middle; margin-inline-end: var(--space_1); }
+.plan_item_head { display: flex; align-items: flex-start; gap: var(--space_1); }
+.plan_item_head > :is(.star_toggle, .star_mark) { flex: 0 0 auto; }
+.plan_item_head .plan_item_name { min-width: 0; }
+.plan_item_head > .star_toggle + .plan_item_name { padding-block: 0.5rem; }
+/* 아주 좁은 화면에서는 이름이 너무 잘게 끊기지 않게 별을 이름 위에 둡니다. */
+@media (max-width: 22rem) { .plan_item_head { flex-direction: column; } .plan_item_head > .star_toggle + .plan_item_name { padding-block: 0; } }
 .star_toggle { display: inline-flex; }
 .star_mark { display: inline-flex; width: 1.25rem; }
 .plan_table tbody th { min-width: 9rem; }

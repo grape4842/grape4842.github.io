@@ -15,6 +15,8 @@ const game_rules = {
 	max_participants: 150,
 	max_bids: 5000,
 	max_sockets: 400,
+	/* 실시간 연결 뒤 이 시간 안에 인증하지 않으면 다음 연결이 들어올 때 끊습니다. */
+	auth_wait_ms: 15000,
 	lobby_visible_ms: 12 * 60 * 60 * 1000,
 	/* 마지막 입찰 뒤 자동 낙찰까지의 시간(초). 0은 끄기 */
 	auto_close_choices: [0, 30, 60, 90],
@@ -63,8 +65,9 @@ function same_text(left, right) {
 	for (let index = 0; index < left.length; index += 1) difference |= left.charCodeAt(index) ^ right.charCodeAt(index);
 	return difference === 0;
 }
+/* 눈에 안 보이는 글자(제어 문자, 폭 없는 글자, 한글 채움 문자)를 지웁니다. 빈 이름이나 똑같아 보이는 다른 이름을 막습니다. */
 function clean_name(value) {
-	return String(value || "").normalize("NFC").replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩]/g, "").trim();
+	return String(value || "").normalize("NFC").replace(/[\u0000-\u001f\u007f-\u009f\u00ad\u115f\u1160\u200b-\u200f\u2028-\u202e\u2060-\u2069\u3164\ufeff\uffa0]/g, "").trim();
 }
 /* 방 이름으로 방을 찾을 때 쓰는 키입니다. 띄어쓰기 개수와 영문 대소문자는 구분하지 않습니다. */
 function room_name_key(value) {
@@ -234,8 +237,10 @@ export class AuctionRoom extends DurableObject {
 		return this.sql.exec("SELECT token_hash FROM moderator_sessions WHERE token_hash = ?", hash).toArray().length === 1;
 	}
 	async require_moderator(token, client_key) {
-		this.limit("moderator:" + client_key, 60, 60000);
-		if (!await this.is_moderator(token)) throw new GameError("사회자 인증이 만료되었습니다. 방 이름과 사회자 비밀번호로 다시 들어와 주세요.", 403);
+		/* 같은 와이파이의 다른 사람이 틀린 요청을 쏟아도 진짜 사회자가 막히지 않도록 따로 셉니다. */
+		const valid = await this.is_moderator(token);
+		this.limit((valid ? "moderator:" : "moderator_fail:") + client_key, 60, 60000);
+		if (!valid) throw new GameError("사회자 인증이 만료되었습니다. 방 이름과 사회자 비밀번호로 다시 들어와 주세요.", 403);
 	}
 	/* 예전에 만든 방에는 열쇠가 없어, 사회자가 처음 볼 때 만듭니다. */
 	display_key() {
@@ -342,7 +347,7 @@ export class AuctionRoom extends DurableObject {
 
 	async join(name, password, client_key) {
 		/* 교회 와이파이처럼 여러 사람이 같은 IP를 쓰므로, 한꺼번에 입장해도 막히지 않을 만큼 넉넉하게 둡니다. */
-		this.limit("join:" + client_key, 60, 60000);
+		this.limit("join:" + client_key, game_rules.max_participants, 60000);
 		const token = random_hex(32);
 		const token_hash = await sha256_hex(token);
 		const game = this.require_game();
@@ -450,6 +455,8 @@ export class AuctionRoom extends DurableObject {
 		const game = this.require_game();
 		if (game.status !== "lobby") throw new GameError("게임이 이미 시작되어 나갈 수 없습니다.");
 		this.sql.exec("DELETE FROM participants WHERE id = ?", person.id);
+		this.sql.exec("DELETE FROM reentry_codes WHERE participant_id = ?", person.id);
+		this.close_participant(person.id, "left", 4003);
 		this.broadcast();
 		await this.publish_summary();
 		return { ok: true };
@@ -712,7 +719,7 @@ export class AuctionRoom extends DurableObject {
 		await this.require_moderator(moderator_token, client_key);
 		const game = this.require_game();
 		if (game.status !== "finished") throw new GameError("게임이 끝난 뒤에 한 단어 나눔을 열 수 있습니다.");
-		const text = typeof question === "string" ? question.normalize("NFC").replace(/\s+/g, " ").trim().slice(0, 60) : "";
+		const text = typeof question === "string" ? clean_name(question.replace(/\s+/g, " ")).slice(0, 60) : "";
 		this.sql.exec("UPDATE game SET share_open = ?, share_question = ?, share_review = COALESCE(?, share_review), finish_view = CASE WHEN ? = 1 THEN 'words' ELSE finish_view END WHERE id = 1",
 			open ? 1 : 0, text || game.share_question || game_rules.share_question, typeof review === "boolean" ? Number(review) : null, open ? 1 : 0);
 		this.broadcast();
@@ -726,7 +733,7 @@ export class AuctionRoom extends DurableObject {
 		this.limit("word:" + person.id, 20, 60000);
 		const game = this.require_game();
 		if (game.status !== "finished" || !game.share_open) throw new GameError("지금은 한 단어 나눔을 받지 않습니다.");
-		const text = typeof word === "string" ? word.normalize("NFC").replace(/\s+/g, " ").trim() : "";
+		const text = typeof word === "string" ? clean_name(word.replace(/\s+/g, " ")) : "";
 		if (Array.from(text).length > game_rules.max_word_length) throw new GameError("한 단어는 " + game_rules.max_word_length + "자 이내로 적어 주세요.");
 		if (!text) this.sql.exec("DELETE FROM share_words WHERE participant_id = ?", person.id);
 		else this.sql.exec("INSERT INTO share_words (participant_id, word, created_at, approved) VALUES (?, ?, ?, ?) ON CONFLICT(participant_id) DO UPDATE SET word = excluded.word, created_at = excluded.created_at, approved = excluded.approved",
@@ -788,20 +795,36 @@ export class AuctionRoom extends DurableObject {
 		return this.build_state(null);
 	}
 
-	/* 화면에 보낼 상태. 공개 입찰이라 최고 입찰자 이름과 금액은 모두에게 보내고, 잔액은 본인에게만 보냅니다. */
-	build_state(participant_id, is_moderator) {
-		const display_key = is_moderator ? this.display_key() : null;
+	/* 방 내용을 한 번에 읽습니다. 모두에게 보낼 때 사람마다 다시 읽으면 무료 한도(하루 500만 행)를 금방 넘기므로, 한 번 읽어 함께 씁니다. */
+	read_room() {
 		const game = this.require_game();
+		const people = this.sql.exec("SELECT id, name, balance FROM participants ORDER BY joined_at").toArray();
+		return {
+			game: game,
+			people: people,
+			names: new Map(people.map(function (person) { return [person.id, person.name]; })),
+			items: this.sql.exec("SELECT * FROM items ORDER BY item_order").toArray(),
+			words: this.sql.exec("SELECT id, participant_id, word, approved FROM share_words ORDER BY id").toArray(),
+			recent_bids: this.sql.exec("SELECT participant_id, amount, created_at FROM bids ORDER BY id DESC LIMIT 20").toArray(),
+			bid_count: this.sql.exec("SELECT COUNT(*) AS total FROM bids").toArray()[0].total
+		};
+	}
+
+	/* 화면에 보낼 상태. 공개 입찰이라 최고 입찰자 이름과 금액은 모두에게 보내고, 잔액은 본인에게만 보냅니다. */
+	build_state(participant_id, is_moderator, shared_room) {
+		const display_key = is_moderator ? this.display_key() : null;
+		const room = shared_room || this.read_room();
+		const game = room.game;
 		const finished = game.status === "finished";
-		const words = this.sql.exec("SELECT id, participant_id, word, approved FROM share_words ORDER BY id").toArray();
+		const words = room.words;
 		const my_word = words.find(function (entry) { return entry.participant_id === participant_id; });
 		const list_words = function (approved) {
 			return words.filter(function (entry) { return finished && Boolean(entry.approved) === approved; }).map(function (entry) { return { id: entry.id, word: entry.word }; });
 		};
-		const items = this.sql.exec("SELECT * FROM items ORDER BY item_order").toArray();
-		const names = new Map(this.sql.exec("SELECT id, name FROM participants").toArray().map(function (person) { return [person.id, person.name]; }));
+		const items = room.items;
+		const names = room.names;
 		const active = items.find(function (item) { return item.item_order === game.active_order; });
-		const me = participant_id ? this.sql.exec("SELECT balance FROM participants WHERE id = ?", participant_id).toArray()[0] : null;
+		const me = participant_id ? room.people.find(function (person) { return person.id === participant_id; }) : null;
 		const iso = function (time) { return time ? new Date(time).toISOString() : null; };
 		const last_closed = game.last_closed_order !== null && game.active_order === null && game.status === "running"
 			? items.find(function (item) { return item.item_order === game.last_closed_order; }) : null;
@@ -848,12 +871,12 @@ export class AuctionRoom extends DurableObject {
 			} : null,
 			my_balance: me ? me.balance : null,
 			is_highest_bidder: me ? participant_id === game.highest_bidder : null,
-			participants: this.sql.exec("SELECT id, name FROM participants ORDER BY joined_at").toArray(),
-			bid_count: this.sql.exec("SELECT COUNT(*) AS total FROM bids").toArray()[0].total,
+			participants: room.people.map(function (person) { return { id: person.id, name: person.name }; }),
+			bid_count: room.bid_count,
 			items: items.map(function (item) {
 				return { id: item.value_id, name: item.value_name, completed: Boolean(item.completed), active: item.item_order === game.active_order, winner: item.winner_name, amount: item.amount };
 			}),
-			recent_bids: this.sql.exec("SELECT participant_id, amount, created_at FROM bids ORDER BY id DESC LIMIT 20").toArray().map(function (bid) { return { name: names.get(bid.participant_id) || null, amount: bid.amount, created_at: iso(bid.created_at) }; }),
+			recent_bids: room.recent_bids.map(function (bid) { return { name: names.get(bid.participant_id) || null, amount: bid.amount, created_at: iso(bid.created_at) }; }),
 			sales: items.filter(function (item) { return item.completed; }).sort(function (a, b) { return b.closed_at - a.closed_at; }).map(function (item) {
 				return { name: item.value_name, winner: item.winner_name, amount: item.amount, closed_at: iso(item.closed_at) };
 			}),
@@ -865,18 +888,26 @@ export class AuctionRoom extends DurableObject {
 	async fetch(request) {
 		if (request.headers.get("Upgrade") !== "websocket") return new Response("WebSocket이 필요합니다.", { status: 426 });
 		if (!this.game()) return new Response("게임 방을 찾을 수 없습니다.", { status: 404 });
+		/* 인증하지 않고 자리만 차지하는 연결은 끊습니다. */
+		const now = Date.now();
+		this.ctx.getWebSockets().forEach(function (socket) {
+			const attachment = socket.deserializeAttachment() || {};
+			if (!attachment.role && now - (attachment.connected_at || 0) > game_rules.auth_wait_ms) { try { socket.close(4003, "unauthorized"); } catch (error) { /* 이미 닫힘 */ } }
+		});
 		if (this.ctx.getWebSockets().length >= game_rules.max_sockets) return new Response("연결이 너무 많습니다.", { status: 429 });
 		const pair = new WebSocketPair();
 		this.ctx.acceptWebSocket(pair[1]);
-		pair[1].serializeAttachment({ role: null, participant_id: null, connected_at: Date.now() });
+		pair[1].serializeAttachment({ id: random_hex(8), role: null, participant_id: null, connected_at: now });
 		return new Response(null, { status: 101, webSocket: pair[0] });
 	}
 
 	async webSocketMessage(socket, message) {
 		if (typeof message !== "string" || message.length > 1024) { socket.close(1009, "message too large"); return; }
-		let data;
-		try { data = JSON.parse(message); } catch (error) { socket.close(1003, "bad message"); return; }
 		const attachment = socket.deserializeAttachment() || {};
+		if (!this.limits.allow("socket:" + attachment.id, 30, 60000)) { socket.close(1008, "too many messages"); return; }
+		let data;
+		try { data = JSON.parse(message); } catch (error) { data = null; }
+		if (!data || typeof data !== "object") { socket.close(1003, "bad message"); return; }
 		try {
 			if (data.type === "auth") {
 				if (data.role === "participant") {
@@ -908,15 +939,18 @@ export class AuctionRoom extends DurableObject {
 	broadcast() {
 		const game = this.game();
 		if (!game) return;
+		const sockets = this.ctx.getWebSockets();
+		if (!sockets.length) return;
+		const room = this.read_room();
 		let shared = null;
-		this.ctx.getWebSockets().forEach((socket) => {
+		sockets.forEach((socket) => {
 			const attachment = socket.deserializeAttachment() || {};
 			if (!attachment.role) return;
 			try {
-				if (attachment.role === "participant") socket.send(JSON.stringify({ type: "state", state: this.build_state(attachment.participant_id) }));
-				else if (attachment.role === "moderator") socket.send(JSON.stringify({ type: "state", state: this.build_state(null, true) }));
+				if (attachment.role === "participant") socket.send(JSON.stringify({ type: "state", state: this.build_state(attachment.participant_id, false, room) }));
+				else if (attachment.role === "moderator") socket.send(JSON.stringify({ type: "state", state: this.build_state(null, true, room) }));
 				else {
-					if (!shared) shared = JSON.stringify({ type: "state", state: this.build_state(null) });
+					if (!shared) shared = JSON.stringify({ type: "state", state: this.build_state(null, false, room) });
 					socket.send(shared);
 				}
 			} catch (error) { /* 끊긴 연결은 다음 접속 때 다시 맞춰집니다. */ }
@@ -1046,7 +1080,7 @@ function lobby_stub(env) {
 /* 참가자·사회자는 방 이름으로 들어옵니다. 없는 이름과 틀린 비밀번호는 같은 문구로 답해, 비공개 방 이름을 알아낼 수 없게 합니다. */
 async function room_code_by_name(env, room_name, client_key, wrong_message) {
 	const limiter = env.RATE_LIMITER.get(env.RATE_LIMITER.idFromName("global"));
-	if (!await limiter.hit("find:" + client_key, 120, 60000)) throw new GameError("요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.", 429);
+	if (!await limiter.hit("find:" + client_key, 200, 60000)) throw new GameError("요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.", 429);
 	if (!room_name_key(room_name)) throw new GameError("방 이름을 입력해 주세요.");
 	const room_code = await lobby_stub(env).find(String(room_name).slice(0, 60));
 	if (!room_code) throw new GameError(wrong_message, 403);
@@ -1074,6 +1108,7 @@ export default {
 		if (body_text.length > 4096) return json_response({ error: "요청이 너무 큽니다." }, 413, origin);
 		let body;
 		try { body = JSON.parse(body_text || "{}"); } catch (error) { return json_response({ error: "요청 형식이 올바르지 않습니다." }, 400, origin); }
+		if (!body || typeof body !== "object") return json_response({ error: "요청 형식이 올바르지 않습니다." }, 400, origin);
 		const client_key = await sha256_hex("client:" + (request.headers.get("CF-Connecting-IP") || "unknown"));
 
 		try {
