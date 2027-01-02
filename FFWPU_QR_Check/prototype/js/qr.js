@@ -1,4 +1,4 @@
-// QR 코드 생성기 (바이트 모드, 오류 정정 M, 버전 1~6 자동 선택)
+// QR 코드 생성기 (바이트 모드, 버전 1~6 자동 선택, 오류 정정 M. 가운데에 로고를 얹을 때는 H)
 // QR에는 qr_token만 담는다. 이름·전화번호 등 개인정보를 넣지 않는다.
 
 const ecc_m_table = [
@@ -9,6 +9,17 @@ const ecc_m_table = [
 	{ total: 100, ec_per_block: 18, blocks: 2, align: [6, 26] },
 	{ total: 134, ec_per_block: 24, blocks: 2, align: [6, 30] },
 	{ total: 172, ec_per_block: 16, blocks: 4, align: [6, 34] },
+];
+
+/* 오류 정정 H(약 30% 복원): 로고가 무늬를 가려도 읽히게 합니다. 5번은 블록 길이가 서로 달라 쓰지 않습니다. */
+const ecc_h_table = [
+	null,
+	{ total: 26, ec_per_block: 17, blocks: 1 },
+	{ total: 44, ec_per_block: 28, blocks: 1 },
+	{ total: 70, ec_per_block: 22, blocks: 2 },
+	{ total: 100, ec_per_block: 16, blocks: 4 },
+	null,
+	{ total: 172, ec_per_block: 28, blocks: 4 },
 ];
 
 const gf_exp = new Uint8Array(512);
@@ -54,13 +65,13 @@ function rs_remainder(data, divisor) {
 	return result;
 }
 
-function data_capacity(version) {
-	const info = ecc_m_table[version];
+function data_capacity(version, table) {
+	const info = table[version];
 	return info.total - info.ec_per_block * info.blocks;
 }
 
-function encode_data(bytes, version) {
-	const capacity = data_capacity(version);
+function encode_data(bytes, version, table) {
+	const capacity = data_capacity(version, table);
 	const bits = [];
 	const push_bits = (value, length) => {
 		for (let i = length - 1; i >= 0; i--) bits.push((value >>> i) & 1);
@@ -81,8 +92,8 @@ function encode_data(bytes, version) {
 	return codewords;
 }
 
-function add_ecc_and_interleave(data, version) {
-	const info = ecc_m_table[version];
+function add_ecc_and_interleave(data, version, table) {
+	const info = table[version];
 	const block_data_len = data.length / info.blocks;
 	const divisor = rs_divisor(info.ec_per_block);
 	const blocks = [];
@@ -219,9 +230,9 @@ function apply_mask(modules, version, mask) {
 	return result;
 }
 
-function format_bits(mask) {
-	// 오류 정정 M = 00, 데이터 5비트 + BCH 10비트, 마스크 0x5412
-	const data = mask;
+function format_bits(mask, is_h) {
+	// 오류 정정 M = 00, H = 10, 데이터 5비트 + BCH 10비트, 마스크 0x5412
+	const data = (is_h ? 0b10000 : 0) | mask;
 	let rem = data;
 	for (let i = 0; i < 10; i++) {
 		rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
@@ -229,9 +240,9 @@ function format_bits(mask) {
 	return ((data << 10) | rem) ^ 0x5412;
 }
 
-function draw_format(modules, mask) {
+function draw_format(modules, mask, is_h) {
 	const size = modules.length;
-	const bits = format_bits(mask);
+	const bits = format_bits(mask, is_h);
 	const get = (i) => ((bits >>> i) & 1) !== 0;
 	for (let i = 0; i <= 5; i++) modules[i][8] = get(i);
 	modules[7][8] = get(6);
@@ -282,22 +293,26 @@ function penalty_score(modules) {
 	return score;
 }
 
-function make_qr_matrix(text) {
-	const bytes = new TextEncoder().encode(text);
-	let version = 0;
+function smallest_version(byte_count, table) {
 	for (let v = 1; v <= 6; v++) {
-		if (12 + bytes.length * 8 <= data_capacity(v) * 8) {
-			version = v;
-			break;
-		}
+		if (table[v] && 12 + byte_count * 8 <= data_capacity(v, table) * 8) return v;
 	}
+	return 0;
+}
+
+// with_logo: 로고에 가려질 QR은 H로 만듭니다(58바이트까지). 더 길면 M으로 만듭니다.
+function make_qr_matrix(text, with_logo) {
+	const bytes = new TextEncoder().encode(text);
+	const is_h = Boolean(with_logo) && smallest_version(bytes.length, ecc_h_table) > 0;
+	const table = is_h ? ecc_h_table : ecc_m_table;
+	const version = smallest_version(bytes.length, table);
 	if (version === 0) throw new Error("QR에 담기에는 내용이 너무 깁니다.");
-	const codewords = add_ecc_and_interleave(encode_data(bytes, version), version);
+	const codewords = add_ecc_and_interleave(encode_data(bytes, version, table), version, table);
 	const base = place_data(make_matrix(version), codewords, version);
 	let best = null;
 	let best_score = Infinity;
 	for (let mask = 0; mask < 8; mask++) {
-		const candidate = draw_format(apply_mask(base, version, mask), mask);
+		const candidate = draw_format(apply_mask(base, version, mask), mask, is_h);
 		const score = penalty_score(candidate);
 		if (score < best_score) {
 			best_score = score;
@@ -308,8 +323,8 @@ function make_qr_matrix(text) {
 }
 
 // target_px: 그릴 캔버스 한 변 길이(기본 320). 화면을 꽉 채우는 QR은 크게 그려야 흐려지지 않습니다.
-function draw_qr(canvas, text, target_px) {
-	const modules = make_qr_matrix(text);
+function draw_qr(canvas, text, target_px, with_logo) {
+	const modules = make_qr_matrix(text, with_logo);
 	const size = modules.length;
 	const quiet = 4;
 	const target = target_px || 320;
@@ -330,11 +345,15 @@ function draw_qr(canvas, text, target_px) {
 }
 
 // QR 가운데 로고: 원본 앱처럼 가운데에 로고를 얹습니다(흰 바탕 포함).
+var qr_logos = {};
 function draw_qr_with_logo(canvas, text, logo_src, target_px) {
-	draw_qr(canvas, text, target_px);
+	draw_qr(canvas, text, target_px, Boolean(logo_src));
 	if (!logo_src) return;
-	var img = new Image();
-	img.onload = function () {
+	/* 30초마다 다시 그려도 로고가 깜박이지 않게, 한 번 받은 그림은 바로 얹습니다. */
+	var img = qr_logos[logo_src] || (qr_logos[logo_src] = new Image());
+	canvas.qr_logo_src = logo_src;
+	var put_logo = function () {
+		if (canvas.qr_logo_src !== logo_src) return;
 		var ctx = canvas.getContext("2d");
 		var box = Math.floor(canvas.width * 0.22);
 		var x = Math.floor((canvas.width - box) / 2);
@@ -343,5 +362,7 @@ function draw_qr_with_logo(canvas, text, logo_src, target_px) {
 		ctx.fillRect(x - pad, x - pad, box + pad * 2, box + pad * 2);
 		ctx.drawImage(img, x, x, box, box);
 	};
-	img.src = logo_src;
+	if (img.complete && img.naturalWidth) { put_logo(); return; }
+	img.addEventListener("load", put_logo, { once: true });
+	if (!img.src) img.src = logo_src;
 }

@@ -15,6 +15,7 @@ import {
   mask_name,
   read_json_body,
 } from "../security";
+import { parse_live_pass } from "../live_pass";
 import { notify_member } from "../notices";
 import { avatar_images } from "../profile_icons";
 import { ADMIN_ONLY_PROFILE_KEYS, ApiError, type Env, type VisitorRow } from "../types";
@@ -42,12 +43,14 @@ export async function handle_scanner(request: Request, env: Env, path: string): 
       target,
       method: "scanner",
       actor_id,
+      scanned_at: clean_text(body.scanned_at, 40) || null,
     });
     // 봉사자 기기에는 QR 값을 돌려주지 않습니다(함께 온 가족의 QR까지 복제할 수 있게 됩니다).
     return Response.json({
       ...result,
       ...(result.visitor && { visitor: { ...result.visitor, qr_token: undefined } }),
       ...(result.companions && { companions: result.companions.map((c) => ({ ...c, qr_token: undefined })) }),
+      is_badge: !parse_live_pass(qr_token), // 인쇄한 이름표는 바뀌지 않으므로 봉사자가 본인인지 봅니다
       avatar_images: await avatar_images(env.DB, org.id, [result.visitor?.avatar_icon]),
     });
   }

@@ -142,6 +142,7 @@ export interface VisitorRow {
   org_id: string;
   qr_token: string;
   qr_token_issued_at: string;
+  pass_key: string | null;
   profile_data_json: string;
   preferred_locale: "ko" | "en" | "ja" | "zh-TW" | "zh-CN" | "fil";
   attendance_count: number;

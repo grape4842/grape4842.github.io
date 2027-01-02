@@ -102,6 +102,7 @@ function member_refresh() {
 		if (!link) return;
 		var fresh_log = new_check_in(link.data, results[0].logs || []);
 		link.data = { visitor: results[0].visitor, logs: results[0].logs || [], family: results[0].family || [], request: results[1].request || null, current: results[1].current || null, avatar_images: results[0].avatar_images || {}, theme_hex: link.data.theme_hex };
+		if (results[0].server_now) link.clock_offset = Date.parse(results[0].server_now) - Date.now();
 		member_link_save(link);
 		account_theme_received("member", results[0].theme_hex);
 		if (typeof reload_member_state === "function") reload_member_state();
@@ -110,6 +111,25 @@ function member_refresh() {
 			name: (results[0].visitor.profile_data || {}).f_name || "", count: results[0].visitor.attendance_count || 0,
 			person: avatar_person(results[0].visitor, results[0].avatar_images)
 		} }));
+	});
+}
+
+/* 30초마다 바뀌는 내 QR의 글자. 서버 규칙은 server/src/live_pass.ts 이고 형식을 함께 맞춥니다.
+   시각은 서버 시계에 맞춰, 휴대폰 시계가 틀려도 통과합니다. 인터넷이 없어도 만들 수 있습니다. */
+var live_pass_step_ms = 30000;
+function live_pass_step() {
+	var link = member_link();
+	return Math.floor((Date.now() + (link && link.clock_offset || 0)) / live_pass_step_ms).toString(36);
+}
+function live_pass_text() {
+	var visitor = member_link().data.visitor;
+	if (!visitor.pass_key) return Promise.resolve(visitor.qr_token || ""); /* 바뀌기 전에 저장한 정보로 인터넷 없이 열었을 때 */
+	var encoder = new TextEncoder();
+	var step = live_pass_step();
+	return crypto.subtle.importKey("raw", encoder.encode(visitor.pass_key), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]).then(function (key) {
+		return crypto.subtle.sign("HMAC", key, encoder.encode(visitor.id + ":" + step));
+	}).then(function (signed) {
+		return "QR1:" + visitor.id + ":" + step + ":" + Array.from(new Uint8Array(signed).slice(0, 5), function (byte) { return byte.toString(16).padStart(2, "0"); }).join("");
 	});
 }
 

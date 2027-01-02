@@ -13,7 +13,7 @@ import {
   perform_check_in,
   require_org,
   require_visitor_device,
-  serialize_visitor,
+  serialize_own_visitor,
   mask_citizen_no,
   visitor_name,
   write_audit,
@@ -284,7 +284,7 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
     return Response.json(
       {
         device_secret,
-        visitor: created ? serialize_visitor(created, false) : null,
+        visitor: created ? serialize_own_visitor(created) : null,
       },
       { status: 201 },
     );
@@ -365,7 +365,7 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
       throw error;
     }
     await write_audit(env.DB, org.id, null, "패스 기기", "pass.link_use", mask_name(visitor_name(visitor)), visitor.id, "담당자 확인으로 연결");
-    return Response.json({ status: "found", device_secret, visitor: serialize_visitor(visitor, false) });
+    return Response.json({ status: "found", device_secret, visitor: serialize_own_visitor(visitor) });
   }
 
   // 소셜 로그인 버튼을 띄울 공개 번호. 설정하지 않은 쪽은 null 입니다.
@@ -395,7 +395,7 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
     await clear_rate_limit(env.DB, rate_key);
     const { device_secret } = await create_visitor_device_binding(env.DB, org, visitor.id, clean_device_input(body.device));
     await write_audit(env.DB, org.id, null, "패스 기기", "pass.social_use", mask_name(visitor_name(visitor)), visitor.id, `${SOCIAL_LABELS[provider]} 계정으로 연결`);
-    return Response.json({ status: "found", device_secret, visitor: serialize_visitor(visitor, false) });
+    return Response.json({ status: "found", device_secret, visitor: serialize_own_visitor(visitor) });
   }
 
   // 이미 연결된 휴대폰에서 내 계정을 이어 두거나 끊습니다.
@@ -437,7 +437,7 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
     await clear_rate_limit(env.DB, rate_key);
     const { device_secret } = await create_visitor_device_binding(env.DB, org, visitor.id, clean_device_input(body.device));
     await write_audit(env.DB, org.id, null, "패스 기기", "pass.passkey_use", mask_name(visitor_name(visitor)), visitor.id, "패스키로 연결");
-    return Response.json({ status: "found", device_secret, visitor: serialize_visitor(visitor, false) });
+    return Response.json({ status: "found", device_secret, visitor: serialize_own_visitor(visitor) });
   }
 
   // 내 패스키 보기·등록·삭제. 등록과 삭제는 본인 재확인 뒤에만 합니다.
@@ -510,7 +510,7 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
     return Response.json({
       status: "ok",
       device_secret,
-      visitor: serialize_visitor(visitor, false),
+      visitor: serialize_own_visitor(visitor),
     });
   }
 
@@ -536,7 +536,8 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
     return Response.json({
       google_linked: Boolean(visitor.google_sub),
       kakao_linked: Boolean(visitor.kakao_id),
-      visitor: serialize_visitor(visitor, false),
+      server_now: new Date().toISOString(), // 휴대폰 시계가 틀려도 30초 QR이 맞게
+      visitor: serialize_own_visitor(visitor),
       theme_hex: visitor.theme_hex,
       logs: logs.results.map((l: Record<string, unknown>) => ({
         id: l.id,
@@ -715,7 +716,7 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
         .run();
     }
     const updated = await env.DB.prepare("SELECT * FROM visitors WHERE id = ?").bind(ctx.visitor_id).first<VisitorRow>();
-    return Response.json({ visitor: updated ? serialize_visitor(updated, false) : null });
+    return Response.json({ visitor: updated ? serialize_own_visitor(updated) : null });
   }
 
   /* 프로필 아이콘: 관리자 승인 없이 바로 바뀝니다. */
@@ -834,7 +835,7 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
       await notify_admins(request, env, ctx.org_id, "request");
     }
     const updated = await env.DB.prepare("SELECT * FROM visitors WHERE id = ?").bind(visitor.id).first<VisitorRow>();
-    return Response.json({ ok: true, visitor: updated ? serialize_visitor(updated, false) : null });
+    return Response.json({ ok: true, visitor: updated ? serialize_own_visitor(updated) : null });
   }
 
   // 요청 거두기는 정보를 지키는 쪽이라 다시 확인하지 않습니다.

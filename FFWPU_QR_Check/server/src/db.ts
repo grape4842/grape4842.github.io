@@ -1,3 +1,4 @@
+import { check_live_pass, parse_live_pass } from "./live_pass";
 import {
   clean_text,
   create_qr_token,
@@ -96,6 +97,11 @@ export function serialize_visitor(row: VisitorRow, include_sensitive: boolean) {
     deletion_requested_at: row.deletion_requested_at,
     ...(include_sensitive ? { care_stage: row.care_stage } : {}),
   };
+}
+
+/** 본인 기기에 보내는 내 정보: 이름표용 고정 QR 대신 30초 QR의 비밀값을 보냅니다. */
+export function serialize_own_visitor(row: VisitorRow) {
+  return { ...serialize_visitor(row, false), pass_key: row.pass_key };
 }
 
 /** 수정 요청과 견줄 지금 값: profile_data와 따로 저장된 열을 한데 모읍니다. */
@@ -679,18 +685,26 @@ export async function perform_check_in(
     target: { kind: "schedule"; schedule_id: string } | { kind: "event"; event_id: string } | null;
     method: "scanner" | "place_qr";
     actor_id: string | null;
+    scanned_at?: string | null;
   },
 ) {
-  const visitor_row = await env.DB.prepare(
-    "SELECT * FROM visitors WHERE org_id = ? AND qr_token = ? AND deleted_at IS NULL",
+  const scanned_text = params.qr_token.trim();
+  const live = parse_live_pass(scanned_text);
+  let visitor_row = await env.DB.prepare(
+    `SELECT * FROM visitors WHERE org_id = ? AND ${live ? "id" : "qr_token"} = ? AND deleted_at IS NULL`,
   )
-    .bind(org.id, params.qr_token.trim())
+    .bind(org.id, live ? live.visitor_id : scanned_text)
     .first<VisitorRow>();
 
   // 출석 시각은 늘 서버 시각입니다. 기기 시계가 틀려도 엉뚱한 날짜로 남지 않습니다.
   const now = new Date();
   const now_iso = now.toISOString();
 
+  if (live && visitor_row) {
+    const checked = await check_live_pass(live, visitor_row.pass_key, params.scanned_at ?? null);
+    if (checked === "expired") return { status: "expired" as const, visitor: serialize_visitor(visitor_row, false), checked_in_at: now_iso };
+    if (checked === "invalid") visitor_row = null; // 새로 발급하기 전의 QR이거나 지어낸 값
+  }
   if (!visitor_row) {
     return { status: "not_found" as const, visitor: null, checked_in_at: now_iso };
   }
