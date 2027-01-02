@@ -227,11 +227,14 @@ label[for="switch_checkbox"]+div {
     transition: 0.2s background, 0.2s left;
 }
 
+/* 누르는 영역: root.css의 44px 규칙 때문에 라벨이 트랙(24px)보다 커져 손잡이가 아래로 밀렸습니다.
+   라벨을 트랙 위아래로 같은 만큼(0.75rem) 넓혀, 누르는 영역은 48px로 키우고 중심은 트랙 중앙에 맞춥니다 */
 label[for="switch_checkbox"]+div label {
-    width: 100%;
-    height: 100%;
+    position: absolute;
+    inset: -0.75rem 0;
     display: flex;
-    position: relative;
+    min-height: 0;
+    min-width: 0;
 }
 
 label[for="switch_checkbox"]+div :where(i, input) {
@@ -256,12 +259,21 @@ label[for="switch_checkbox"]+div i.off {
     border: rgba(255 255 255 / 0.5) solid 1px;
 }
 
+/* 손잡이: 20px. 트랙 안쪽(46px)에서 꺼짐 2px, 켜짐 24px(1.5rem) 위치 */
 label[for="switch_checkbox"]+div input {
+    width: 1.25rem;
+    height: 1.25rem;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
     outline-offset: 0.25rem;
-    left: 0.125rem;
+    left: 2px;
+    z-index: 1; /* 켜짐·꺼짐 표시(i) 위에 손잡이가 오도록 */
     transition: left 0.2s;
     background: linear-gradient(to bottom, rgba(255 255 255 / 1), rgba(200 200 200 / 0.99));
-    border: solid 1px rgba(200 200 200 / 0.5);
+    /* 손잡이 위치가 켜짐·꺼짐 상태를 나타내므로 트랙과 구분되게 3:1 이상 테두리 */
+    border: solid 1px var(--main_color_invert);
 }
 
 label[for="switch_checkbox"]+div input:checked {
