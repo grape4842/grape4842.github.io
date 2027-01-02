@@ -101,7 +101,7 @@ export function serialize_visitor(row: VisitorRow, include_sensitive: boolean) {
 
 /** 본인 기기에 보내는 내 정보: 이름표용 고정 QR 대신 30초 QR의 비밀값을 보냅니다. */
 export function serialize_own_visitor(row: VisitorRow) {
-  return { ...serialize_visitor(row, false), pass_key: row.pass_key };
+  return { ...serialize_visitor(row, false), qr_token: undefined, pass_key: row.pass_key };
 }
 
 /** 수정 요청과 견줄 지금 값: profile_data와 따로 저장된 열을 한데 모읍니다. */
