@@ -724,7 +724,7 @@ label[for="custom_color"] p {
     select, option {
         min-width: 10rem;
         background-color: var(--main_color);
-        color:#fff;
+        color: var(--main_color_text);
         padding: 0.5rem;
         border:none;
         transition:0.2s;
@@ -745,8 +745,9 @@ label[for="custom_color"] p {
     filter: brightness(0.9) saturate(1.2) contrast(1.2);
     font-weight: 500;
 }
+/* 화살표도 글자색을 따라가 배경과 대비 3:1 이상 (WCAG 1.4.11) */
 select::picker-icon {
-    color:rgba(0, 0, 0, 0.3);
+    color: currentColor;
     transition: 0.4s rotate;
     scale: 1.5;
 }
