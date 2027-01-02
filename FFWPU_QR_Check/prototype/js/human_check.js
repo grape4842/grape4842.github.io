@@ -36,10 +36,10 @@ function human_check_site_key() {
 			: fetch(app_config.api_base_url + "/api/auth/human-check", { headers: { "Accept": "application/json" } })
 				// 오류 응답도 본문을 끝까지 읽어 연결을 닫습니다(읽지 않으면 요청이 열린 채로 남습니다).
 				.then(function (response) {
-					return response.json().catch(function () { return {}; }).then(function (data) { return response.ok ? data : {}; });
+					return response.json().catch(function () { return {}; }).then(function (data) { if (!response.ok) throw new Error("human check " + response.status); return data; });
 				})
 				.then(function (data) { return data && typeof data.site_key === "string" ? data.site_key : ""; })
-				.catch(function () { return ""; });
+				.catch(function (error) { human_check_site_key_request = null; throw error; }); /* 다음에 다시 물어볼 수 있게 비웁니다 */
 	}
 	return human_check_site_key_request;
 }
@@ -52,7 +52,7 @@ function human_check_load_script() {
 			script.src = human_check_script_url;
 			script.async = true;
 			script.onload = function () { window.turnstile ? resolve(window.turnstile) : reject(new Error("no turnstile")); };
-			script.onerror = function () { reject(new Error("load failed")); };
+			script.onerror = function () { human_check_script_request = null; script.remove(); reject(new Error("load failed")); };
 			document.head.appendChild(script);
 		});
 	}
@@ -86,28 +86,39 @@ function human_check_mount(container, action) {
 	container.appendChild(slot);
 	container.appendChild(hint);
 
-	human_check_site_key().then(function (site_key) {
-		if (!site_key) return;
-		state.enabled = true;
-		container.hidden = false;
-		return human_check_load_script().then(function (turnstile) {
-			state.widget_id = turnstile.render(slot, {
-				sitekey: site_key,
-				action: action,
-				theme: "auto",
-				size: slot.clientWidth && slot.clientWidth < 300 ? "compact" : "flexible",
-				/* 필리핀어는 Cloudflare 언어 코드가 달라 브라우저 언어에 맡깁니다. */
-				language: document.documentElement.lang === "fil" ? "auto" : (document.documentElement.lang || "ko").toLowerCase(),
-				"refresh-expired": "auto",
-				callback: function (token) { state.token = token; state.failed = false; },
-				"expired-callback": function () { state.token = ""; },
-				"error-callback": function () { state.token = ""; state.failed = true; draw_text(); }
+	/* 인터넷이 잠깐 끊겨 못 불러왔으면 다시 연결되거나 제출을 누를 때 다시 불러옵니다. 그동안은 이유를 보입니다. */
+	state.load = function () {
+		if (state.loading || state.widget_id !== null) return;
+		state.loading = true;
+		human_check_site_key().then(function (site_key) {
+			if (!site_key) { state.enabled = false; container.hidden = true; return; }
+			state.failed = false;
+			draw_text();
+			state.enabled = true;
+			container.hidden = false;
+			return human_check_load_script().then(function (turnstile) {
+				state.widget_id = turnstile.render(slot, {
+					sitekey: site_key,
+					action: action,
+					theme: "auto",
+					size: slot.clientWidth && slot.clientWidth < 300 ? "compact" : "flexible",
+					/* 필리핀어는 Cloudflare 언어 코드가 달라 브라우저 언어에 맡깁니다. */
+					language: document.documentElement.lang === "fil" ? "auto" : (document.documentElement.lang || "ko").toLowerCase(),
+					"refresh-expired": "auto",
+					callback: function (token) { state.token = token; state.failed = false; },
+					"expired-callback": function () { state.token = ""; },
+					"error-callback": function () { state.token = ""; state.failed = true; draw_text(); }
+				});
 			});
-		});
-	}).catch(function () {
-		state.failed = true;
-		draw_text();
-	});
+		}).catch(function () {
+			state.enabled = true;
+			state.failed = true;
+			container.hidden = false;
+			draw_text();
+		}).then(function () { state.loading = false; });
+	};
+	state.load();
+	window.addEventListener("online", state.load);
 	return human_check_controller(state, container);
 }
 
@@ -118,6 +129,7 @@ function human_check_controller(state, container) {
 		ready_for_submit: function (say) {
 			if (!state.enabled || state.token) return true;
 			say(human_check_t(state.failed ? "failed" : "wait"), "error");
+			if (state.load) state.load();
 			if (container) container.focus();
 			return false;
 		},

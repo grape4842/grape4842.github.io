@@ -75,6 +75,13 @@ export async function get_client_key(request: Request, env: Env): Promise<string
   return sha256_hex(`${day}:${pepper}:${ip}`);
 }
 
+/** 한국 날짜로 만 14세가 안 됐는지. birth_date는 YYYY-MM-DD */
+export function is_under_14(birth_date: string): boolean {
+  const today = new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10);
+  const birthday_14 = `${Number(birth_date.slice(0, 4)) + 14}${birth_date.slice(4)}`;
+  return today < birthday_14;
+}
+
 export interface RateLimitPolicy {
   max_attempts: number;
   window_ms: number;

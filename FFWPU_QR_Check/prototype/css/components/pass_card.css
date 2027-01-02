@@ -216,3 +216,47 @@ html body main .place_result_actions:not([hidden]) {
 	display: flex;
 	justify-content: center;
 }
+
+/* ===== 손목시계: 내 출석 QR만 꽉 차게 (html[data-watch]는 js/design.js가 붙입니다) =====
+   화면 낭독기용 제목(h1)은 남기고, 내 패스가 없을 때(data-no-pass)는 안내 카드를 보입니다. */
+html[data-watch]:not([data-no-pass]) body[data-current-page="visitor"] {
+	min-height: 100vh;
+	margin: 0;
+	padding: 0;
+	overflow: hidden;
+	background: #FFFFFF; /* 어두운 화면에서도 QR 둘레가 희어야 잘 찍힙니다. */
+}
+html[data-watch]:not([data-no-pass]) body[data-current-page="visitor"] > :not(main),
+html[data-watch]:not([data-no-pass]) body[data-current-page="visitor"] main > :not(h1, #pass_qr) {
+	display: none;
+}
+html[data-watch]:not([data-no-pass]) body[data-current-page="visitor"] main {
+	position: fixed;
+	inset: 0;
+	display: grid;
+	grid-template-columns: 1fr;
+	place-items: center;
+	width: 100%;
+	max-width: none;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	background: #FFFFFF;
+}
+html[data-watch]:not([data-no-pass]) body[data-current-page="visitor"] main > #pass_qr {
+	grid-area: 1 / 1;
+	width: min(100vw, 100vh);
+	height: min(100vw, 100vh);
+	margin: 0;
+	border: 0;
+	border-radius: 0;
+}
+html[data-watch]:not([data-no-pass]):has(> body[data-current-page="visitor"]) {
+	overflow: hidden;
+	scrollbar-gutter: auto;
+}
+/* 둥근 시계: QR 네 귀퉁이가 테두리에 잘리지 않는 가장 큰 크기입니다(안쪽 정사각형 71% + QR의 흰 여백). */
+html[data-watch="round"]:not([data-no-pass]) body[data-current-page="visitor"] main > #pass_qr {
+	width: 84vmin;
+	height: 84vmin;
+}

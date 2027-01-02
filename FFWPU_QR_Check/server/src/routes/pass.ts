@@ -28,6 +28,7 @@ import {
   create_qr_token,
   create_short_code,
   count_rate_request,
+  is_under_14,
   get_client_key,
   mask_name,
   mask_phone,
@@ -218,7 +219,11 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
     const contact_note = clean_text(body.contact_note, 60) || null;
     const birth_date = clean_birth_date(body.birth_date);
     const preferred_locale = clean_locale(body.preferred_locale);
-    const approval_reason = body.approval_reason === "minor" ? "minor" : "self";
+    // 만 14세 미만은 보호자와 함께 담당자에게 현장 등록합니다(화면만 막으면 주소를 직접 불러 지나갈 수 있습니다).
+    if (birth_date && is_under_14(birth_date)) {
+      throw new ApiError(400, "GUARDIAN_REQUIRED", "만 14세 미만은 보호자와 함께 담당자에게 말씀해 주세요.");
+    }
+    const approval_reason = "self";
     const consents_raw = Array.isArray(body.consents) ? body.consents : [];
     const consents = consents_raw.filter(
       (c): c is "personal_info" | "sensitive_info" | "guardian" =>
@@ -485,7 +490,9 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
     if (!visitor) return Response.json({ status: "unknown" });
 
     await clear_rate_limit(env.DB, rate_key);
-    await env.DB.prepare("UPDATE pass_claims SET used_at = ? WHERE code_hash = ?").bind(new Date().toISOString(), code_hash).run();
+    // 같은 코드가 동시에 두 번 들어와도 먼저 온 쪽만 통과합니다.
+    const used = await env.DB.prepare("UPDATE pass_claims SET used_at = ? WHERE code_hash = ? AND used_at IS NULL").bind(new Date().toISOString(), code_hash).run();
+    if (!used.meta.changes) return Response.json({ status: "used" });
     const device_input = (body.device && typeof body.device === "object" ? body.device : {}) as Record<string, unknown>;
     const { device_secret } = await create_visitor_device_binding(env.DB, org, visitor.id, device_input);
     await write_audit(
@@ -801,75 +808,6 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
     }
   }
 
-  if (request.method === "POST" && path === "/api/pass/guardian-approve") {
-    const ctx = await require_visitor_device(request, env);
-    const org = await require_org(env.DB);
-    const client_key = await get_client_key(request, env);
-    const rate_key = `guardian:${client_key}:${ctx.visitor_id}`;
-    await assert_rate_limit(env.DB, rate_key, LOOKUP_RATE_POLICY);
-
-    const child = await env.DB.prepare("SELECT * FROM visitors WHERE id = ? AND deleted_at IS NULL")
-      .bind(ctx.visitor_id)
-      .first<VisitorRow>();
-    if (!child || child.approval_status !== "pending" || child.approval_reason !== "minor") {
-      throw new ApiError(400, "NOT_MINOR_PENDING", "보호자 승인이 필요한 상태가 아닙니다.");
-    }
-
-    const body = await read_json_body(request);
-    const name = normalize_person_name(clean_text(body.name, 80));
-    const last_four = clean_text(body.digits, 4).replace(/\D/g, "");
-    if (!name || last_four.length !== 4) {
-      throw new ApiError(400, "INVALID_INPUT", "보호자 이름과 번호 끝 4자리를 입력해 주세요.");
-    }
-
-    const adults = await env.DB.prepare(
-      "SELECT * FROM visitors WHERE org_id = ? AND id != ? AND deleted_at IS NULL AND approval_status = 'approved'",
-    )
-      .bind(org.id, child.id)
-      .all<VisitorRow>();
-
-    const matches = adults.results.filter((v) => {
-      if (normalize_person_name(visitor_name(v)) !== name) return false;
-      return get_last_four_digits(v.contact_phone) === last_four || get_last_four_digits(v.contact_phone_alt) === last_four;
-    });
-
-    if (matches.length !== 1) {
-      const fail = await record_rate_failure(env.DB, rate_key, LOOKUP_RATE_POLICY);
-      throw new ApiError(403, "GUARDIAN_NOT_FOUND", "보호자 정보를 찾지 못했습니다.", {
-        attempts_left: fail.attempts_left,
-        locked_seconds: fail.locked_seconds,
-      });
-    }
-
-    await clear_rate_limit(env.DB, rate_key);
-    const guardian = matches[0]!;
-    const family_id = guardian.family_id ?? child.family_id ?? crypto.randomUUID();
-    const now = new Date().toISOString();
-    const stmts: D1PreparedStatement[] = [
-      env.DB.prepare(
-        "UPDATE visitors SET approval_status = 'approved', approved_by = ?, approved_at = ?, family_id = ?, updated_at = ? WHERE id = ?",
-      ).bind(`guardian:${guardian.id}`, now, family_id, now, child.id),
-    ];
-    if (!guardian.family_id) {
-      stmts.push(env.DB.prepare("UPDATE visitors SET family_id = ?, updated_at = ? WHERE id = ?").bind(family_id, now, guardian.id));
-    }
-    await env.DB.batch(stmts);
-    await write_audit(
-      env.DB,
-      org.id,
-      null,
-      "보호자 승인",
-      "visitor.approve",
-      mask_name(visitor_name(child)),
-      child.id,
-      `보호자 승인 (${mask_name(visitor_name(guardian))})`,
-    );
-    await notify_member(request, env, org.id, child.id, "approved");
-
-    const updated = await env.DB.prepare("SELECT * FROM visitors WHERE id = ?").bind(child.id).first<VisitorRow>();
-    return Response.json({ ok: true, visitor: updated ? serialize_visitor(updated, false) : null });
-  }
-
   if (request.method === "POST" && path === "/api/pass/deletion-request") {
     const ctx = await require_visitor_device(request, env);
     const visitor = await env.DB.prepare("SELECT * FROM visitors WHERE id = ? AND deleted_at IS NULL")
@@ -892,6 +830,7 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
         visitor.id,
         "본인 요청",
       );
+      await notify_admins(request, env, ctx.org_id, "request");
     }
     const updated = await env.DB.prepare("SELECT * FROM visitors WHERE id = ?").bind(visitor.id).first<VisitorRow>();
     return Response.json({ ok: true, visitor: updated ? serialize_visitor(updated, false) : null });

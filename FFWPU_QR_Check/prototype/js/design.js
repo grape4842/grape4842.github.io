@@ -22,3 +22,11 @@
 	icon_css.setAttribute("blocking", "render");
 	document.head.append(icon_css);
 })();
+// 손목시계 알아보기: 화면 전체가 300px보다 작으면 시계입니다(가장 작은 휴대폰은 320px).
+// 가로세로가 같으면 둥근 시계(갤럭시·픽셀 워치), 세로로 길면 네모난 시계(애플 워치)로 봅니다.
+// 내 출석 QR 화면은 시계에서 QR만 보입니다(css/components/pass_card.css).
+(function mark_watch() {
+	var long_side = Math.max(screen.width, screen.height);
+	if (!long_side || long_side > 300) return;
+	document.documentElement.setAttribute("data-watch", Math.min(screen.width, screen.height) / long_side > 0.95 ? "round" : "square");
+})();

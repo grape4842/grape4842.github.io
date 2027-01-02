@@ -508,6 +508,7 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
         env.DB.prepare("UPDATE visitors SET qr_token = ?, qr_token_issued_at = ?, updated_at = ? WHERE id = ?").bind(qr_token, now, now, visitor_id),
         env.DB.prepare("UPDATE visitor_devices SET revoked_at = ? WHERE visitor_id = ? AND revoked_at IS NULL").bind(now, visitor_id),
         env.DB.prepare("DELETE FROM visitor_passkeys WHERE visitor_id = ?").bind(visitor_id), // 잃어버린 휴대폰의 패스키로 다시 들어오지 못하게
+        env.DB.prepare("DELETE FROM pass_claims WHERE visitor_id = ?").bind(visitor_id), // 그 휴대폰에서 만들어 둔 옮기기 코드도 못 쓰게
       ]);
       await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, "qr.reissue", mask_name(visitor_name(target)), visitor_id, "기존 QR·기기 연결 무효화");
       return Response.json({ ok: true, qr_token });

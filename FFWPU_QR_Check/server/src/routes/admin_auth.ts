@@ -410,7 +410,9 @@ export async function handle_login_routes(request: Request, env: Env, path: stri
     }
     await clear_rate_limit(env.DB, rate_key);
     if (!shown_email(row.email)) await save_first_email(env.DB, row.admin_id, email);
-    await env.DB.prepare("UPDATE admin_invites SET used_at = ? WHERE code_hash = ?").bind(new Date().toISOString(), row.code_hash).run();
+    // 같은 코드가 동시에 두 번 들어와도 먼저 온 쪽만 통과합니다.
+    const used = await env.DB.prepare("UPDATE admin_invites SET used_at = ? WHERE code_hash = ? AND used_at IS NULL").bind(new Date().toISOString(), row.code_hash).run();
+    if (!used.meta.changes) throw new ApiError(400, "INVITE_INVALID", "이메일이나 일회용 코드가 맞지 않거나 기한이 지났습니다.");
     const user = await find_user(env.DB, row.admin_id);
     await write_audit(env.DB, user.org_id, user.id, user.display_name, "admin.invite_used", user.display_name, user.id);
     return session_response(env.DB, user, { setup_required: true });
@@ -506,8 +508,14 @@ async function handle_me(request: Request, env: Env, path: string): Promise<Resp
     const new_password = clean_password(body.new_password);
     // 이미 비밀번호가 있고 임시 비밀번호가 아니면 지금 비밀번호를 확인합니다.
     if (user.password_hash && !user.must_change_password) {
+      const rate_key = `password_change:${user.id}`;
+      await assert_rate_limit(env.DB, rate_key, AUTH_RATE_POLICY);
       const ok = await verify_password(String(body.current_password ?? ""), user.password_salt, user.password_hash);
-      if (!ok) throw new ApiError(400, "CURRENT_PASSWORD_WRONG", "지금 비밀번호가 맞지 않습니다.");
+      if (!ok) {
+        await record_rate_failure(env.DB, rate_key, AUTH_RATE_POLICY);
+        throw new ApiError(400, "CURRENT_PASSWORD_WRONG", "지금 비밀번호가 맞지 않습니다.");
+      }
+      await clear_rate_limit(env.DB, rate_key);
     }
     if (!shown_email(user.email)) await save_first_email(env.DB, user.id, clean_text(body.email, 254).toLowerCase());
     const { salt, hash } = await hash_password(new_password);
@@ -515,6 +523,10 @@ async function handle_me(request: Request, env: Env, path: string): Promise<Resp
       "UPDATE admin_users SET password_salt = ?, password_hash = ?, must_change_password = 0, updated_at = ? WHERE id = ?",
     )
       .bind(salt, hash, new Date().toISOString(), user.id)
+      .run();
+    // 비밀번호를 바꾸면 이 기기만 남기고 다른 기기의 로그인을 끊습니다.
+    await env.DB.prepare("DELETE FROM admin_sessions WHERE admin_id = ? AND token_hash != ?")
+      .bind(user.id, await sha256_hex(read_bearer_token(request) ?? ""))
       .run();
     await write_audit(env.DB, org.id, user.id, user.display_name, "admin.password_set", user.display_name, user.id);
     return Response.json({ ok: true });

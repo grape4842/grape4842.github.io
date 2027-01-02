@@ -122,6 +122,8 @@ function show_welcome_panel(name, count, person) {
 }
 
 document.addEventListener("member_checked_in", function (event) {
+	/* 시계에서는 QR만 보이므로 환영 화면 대신 진동으로만 알립니다. */
+	if (document.documentElement.hasAttribute("data-watch")) { vibrate_ok(); return; }
 	show_welcome_panel(event.detail.name, event.detail.count, event.detail.person);
 });
 /* 시연 칸의 「환영 화면 미리 보기」 */

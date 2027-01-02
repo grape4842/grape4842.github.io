@@ -44,6 +44,12 @@ const profile = (id) => JSON.parse(get("SELECT profile_data_json p FROM visitors
 
 const self = await call({}, "POST", "/api/pass/register", { profile_data: person, birth_date: "1990-01-01", consents, device: { device_id: "d1", platform: "web" } }, handle_pass);
 check("본인 등록", self.status === 201, self);
+const child_birth = `${new Date().getFullYear() - 13}-12-31`;
+const child = (extra) => call({}, "POST", "/api/pass/register", { profile_data: { f_name: "김어린" }, birth_date: child_birth, consents, device: { device_id: "d9", platform: "web" }, ...extra }, handle_pass);
+check("14세 미만은 혼자 등록 못 함", (await child()).code === "GUARDIAN_REQUIRED" && (await child({ approval_reason: "minor" })).code === "GUARDIAN_REQUIRED");
+const claimed = await call({}, "POST", "/api/pass/register", { profile_data: { f_name: "이성인" }, contact_phone: "010-5555-6666", approval_reason: "minor", consents, device: { device_id: "d8", platform: "web" } }, handle_pass);
+check("승인 사유를 적어 보내도 담당자 승인 대기", claimed.visitor?.approval_status === "pending" && get("SELECT approval_reason p FROM visitors WHERE id = ?", claimed.visitor.id).p === "self", claimed);
+check("보호자 이름으로 스스로 승인하는 주소는 없어짐", (await call({ Authorization: `Bearer ${claimed.device_secret}` }, "POST", "/api/pass/guardian-approve", { name: "김하나", digits: "3333" }, handle_pass)).status !== 200 && get("SELECT approval_status p FROM visitors WHERE id = ?", claimed.visitor.id).p === "pending");
 const id = self.visitor.id;
 check("성별·국민증번호는 저장, 직분은 저장 안 함", profile(id).f_gender === "여성" && profile(id).f_citizen_no === "ABC-12345" && !("f_position" in profile(id)), profile(id));
 check("본인 기기에는 끝 두 자리만", self.visitor.profile_data.f_citizen_no === "••••45", self.visitor.profile_data);
