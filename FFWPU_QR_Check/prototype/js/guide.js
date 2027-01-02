@@ -9,7 +9,7 @@ var guide_text = {
 		tip: "도움말", start: "처음 화면", alt: "{title} 화면 사진", faq_title: "자주 묻는 질문",
 		submit: "등록하고 QR 받기",
 		steps: [
-			["등록하기", "「{register}」를 눌러 주세요. 이름과 생년월일을 적고 소속 교회를 골라 주세요. 필수 동의 두 가지에 표시하고 「{submit}」를 눌러 주세요.", "만 14세 미만은 보호자와 함께 담당자에게 말씀해 주세요."],
+			["등록하기", "「{register}」를 눌러 주세요. 이름과 생년월일을 입력하고 소속 교회를 선택해 주세요. 필수 동의 항목 두 가지에 표시한 뒤 「{submit}」를 눌러 주세요.", "만 14세 미만은 보호자와 함께 담당자에게 말씀해 주세요."],
 			["담당자 승인 받기", "등록이 끝나면 내 QR이 바로 나옵니다. 담당자가 승인하면 출석에 쓰실 수 있습니다. 예배당 입구에서 QR을 보여 주시면 그 자리에서 승인받으실 수도 있습니다.", "「{settings}」의 「{notice}」에서 승인 알림을 켜 두시면 승인되었을 때 알려 드립니다."],
 			["입구에서 QR 보여 주기", "예배당 입구에 있는 스캐너에 내 QR을 비춰 주세요.", "잘 읽히지 않으면 휴대폰 화면을 조금 밝게 해 보세요."],
 			["장소 QR로 출석하기", "예배 장소에 QR이 붙어 있으면, 내 QR 화면에서 「{place}」을 누르고 그 QR을 비춰 주세요. 휴대폰 기본 카메라로 비추셔도 됩니다.", "예배 시작 30분 전부터 끝날 때까지 출석으로 인정됩니다."],
@@ -35,7 +35,7 @@ var guide_text = {
 		tip: "Tip", start: "Start page", alt: "Screenshot: {title}", faq_title: "Common questions",
 		submit: "Register and get my QR",
 		steps: [
-			["Register", "Tap “{register}”. Enter your name and date of birth, and choose your church. Check the two required consent boxes, then tap “{submit}”.", "If you are under 14, please see a staff member together with your guardian."],
+			["Register", "Tap “{register}”. Enter your name and date of birth, then choose your church. Check both required consent boxes, then tap “{submit}”.", "If you are under 14, please see a staff member together with your guardian."],
 			["Get approved", "Your QR appears as soon as you register. You can use it for attendance once a staff member approves it. You can also show your QR at the chapel entrance and be approved on the spot.", "Turn on approval notifications in “{settings}” > “{notice}” so you will know when you are approved."],
 			["Show your QR at the entrance", "Hold your QR up to the scanner at the chapel entrance.", "If it does not read well, make your phone screen a little brighter."],
 			["Check in with the location QR", "If there is a QR where you worship, tap “{place}” on your QR screen and scan that QR. You can also scan it with your phone's camera app.", "Your attendance counts from 30 minutes before the service starts until it ends."],
@@ -61,7 +61,7 @@ var guide_text = {
 		tip: "ヒント", start: "最初の画面", alt: "{title}の画面写真", faq_title: "よくある質問",
 		submit: "登録してQRを受け取る",
 		steps: [
-			["登録する", "「{register}」を押してください。お名前と生年月日を入力し、所属教会を選んでください。必須の同意2つにチェックを入れて「{submit}」を押してください。", "14歳未満の方は、保護者と一緒に担当者へお声がけください。"],
+			["登録する", "「{register}」を押してください。名前と生年月日を入力し、所属教会を選んでください。必須の同意項目2つにチェックを入れてから、「{submit}」を押してください。", "14歳未満の方は、保護者と一緒に担当者へお声がけください。"],
 			["担当者の承認を受ける", "登録が終わると、すぐに自分のQRが表示されます。担当者が承認すると出席に使えます。礼拝堂の入口でQRを見せると、その場で承認を受けることもできます。", "「{settings}」の「{notice}」で承認のお知らせをオンにすると、承認されたときに通知が届きます。"],
 			["入口でQRを見せる", "礼拝堂の入口にあるスキャナーに自分のQRをかざしてください。", "読み取りにくいときは、携帯電話の画面を少し明るくしてください。"],
 			["場所のQRで出席する", "礼拝する場所にQRが貼ってあるときは、自分のQR画面の「{place}」を押して、そのQRを読み取ってください。携帯電話の標準カメラで読み取っても大丈夫です。", "礼拝開始の30分前から終了まで、出席として認められます。"],
@@ -87,7 +87,7 @@ var guide_text = {
 		tip: "小提示", start: "起始畫面", alt: "{title}的畫面圖片", faq_title: "常見問題",
 		submit: "登記並取得 QR 碼",
 		steps: [
-			["登記", "請點「{register}」。輸入姓名和出生日期，並選擇所屬教會。勾選兩項必填同意後，點「{submit}」。", "未滿 14 歲者，請和監護人一起向工作人員說明。"],
+			["登記", "請點選「{register}」。輸入姓名和出生日期，並選擇所屬教會。勾選兩項必填同意後，再點選「{submit}」。", "未滿 14 歲者，請和監護人一起向工作人員說明。"],
 			["等候工作人員核准", "登記完成後會立即顯示您的 QR 碼。工作人員核准後即可用來簽到。您也可以在禮拜堂入口出示 QR 碼，當場獲得核准。", "在「{settings}」的「{notice}」開啟核准通知，核准後就會收到通知。"],
 			["在入口出示 QR 碼", "請將您的 QR 碼對準禮拜堂入口的掃描器。", "若不易讀取，請將手機螢幕調亮一些。"],
 			["用場所 QR 碼簽到", "若禮拜場所貼有 QR 碼，請點您的 QR 碼畫面中的「{place}」，再掃描該 QR 碼。也可以用手機內建相機掃描。", "從禮拜開始前 30 分鐘到結束為止，都會視為出席。"],
@@ -113,7 +113,7 @@ var guide_text = {
 		tip: "小提示", start: "起始页面", alt: "{title}的页面图片", faq_title: "常见问题",
 		submit: "登记并获取二维码",
 		steps: [
-			["登记", "请点“{register}”。输入姓名和出生日期，并选择所属教会。勾选两项必填同意后，点“{submit}”。", "未满 14 岁者，请和监护人一起向工作人员说明。"],
+			["登记", "请点击“{register}”。输入姓名和出生日期，并选择所属教会。勾选两项必选同意后，再点击“{submit}”。", "未满 14 岁者，请和监护人一起向工作人员说明。"],
 			["等候工作人员批准", "登记完成后会立即显示您的二维码。工作人员批准后即可用于签到。您也可以在礼拜堂入口出示二维码，当场获得批准。", "在“{settings}”的“{notice}”中开启批准通知，批准后就会收到通知。"],
 			["在入口出示二维码", "请将您的二维码对准礼拜堂入口的扫描器。", "如果不易读取，请把手机屏幕调亮一些。"],
 			["使用场所二维码签到", "如果礼拜场所贴有二维码，请点您二维码页面上的“{place}”，再扫描那个二维码。也可以用手机自带的相机扫描。", "从礼拜开始前 30 分钟到结束为止，都会算作出席。"],
@@ -139,7 +139,7 @@ var guide_text = {
 		tip: "Tip", start: "Unang page", alt: "Larawan ng screen: {title}", faq_title: "Mga madalas itanong",
 		submit: "Magrehistro at kunin ang QR",
 		steps: [
-			["Magrehistro", "Pindutin ang “{register}”. Ilagay ang iyong pangalan at petsa ng kapanganakan, at piliin ang simbahang kinabibilangan mo. Lagyan ng check ang dalawang kinakailangang pahintulot, tapos pindutin ang “{submit}”.", "Kung wala ka pang 14 taong gulang, lumapit sa staff kasama ang iyong guardian."],
+			["Magrehistro", "Pindutin ang “{register}”. Ilagay ang iyong pangalan at petsa ng kapanganakan, pagkatapos ay piliin ang simbahang kinabibilangan mo. Lagyan ng tsek ang dalawang kinakailangang pahintulot, saka pindutin ang “{submit}”.", "Kung wala ka pang 14 taong gulang, lumapit sa staff kasama ang iyong guardian."],
 			["Hintayin ang pag-apruba", "Lalabas agad ang QR mo pagkatapos magrehistro. Magagamit mo ito sa attendance kapag inaprubahan ng staff. Puwede mo ring ipakita ang QR sa pasukan ng kapilya para maaprubahan doon mismo.", "I-on ang abiso sa “{settings}” > “{notice}” para malaman mo kapag naaprubahan na."],
 			["Ipakita ang QR sa pasukan", "Itapat ang QR mo sa scanner sa pasukan ng kapilya.", "Kung hindi mabasa, pataasin nang kaunti ang liwanag ng screen ng cellphone."],
 			["Mag-attendance gamit ang QR ng lugar", "Kung may QR sa lugar ng pagsamba, pindutin ang “{place}” sa screen ng QR mo at i-scan ang QR na naroon. Puwede mo ring gamitin ang camera ng cellphone.", "Ituturing na attendance ang pag-scan mula 30 minuto bago magsimula ang pagsamba hanggang matapos ito."],
