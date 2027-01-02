@@ -677,6 +677,39 @@ export function next_place_qr_schedule(schedules: readonly ScheduleRow[], now: D
   return best ? { date: best.day.date_key, weekday: best.day.weekday, start_time: best.row.start_time, name: best.row.name } : null;
 }
 
+/** 한 번짜리 행사의 장소 QR 출석 시간. 반복 일정과 같이 시작 30분 전부터 끝날 때까지이고,
+ *  끝 시각을 적지 않은 행사는 그날(한국 시간) 밤 12시까지 받습니다. */
+function place_event_window(event: Pick<EventRow, "starts_at" | "ends_at">): { open_at: number; close_at: number } {
+  const starts = new Date(event.starts_at);
+  return {
+    open_at: starts.getTime() - place_qr_open_before_min * 60_000,
+    close_at: event.ends_at ? new Date(event.ends_at).getTime() : new Date(`${kst_parts(starts).date_key}T00:00:00+09:00`).getTime() + day_ms - 1,
+  };
+}
+
+/** 지금 장소 QR로 출석할 한 번짜리 행사. any_time이면 시간이 아니어도 오늘 행사 가운데 시작이 가장 가까운 것을 고릅니다. */
+export function pick_place_event<T extends Pick<EventRow, "starts_at" | "ends_at">>(events: readonly T[], now: Date, any_time = false): T | null {
+  const at = now.getTime();
+  const gap = (row: T) => Math.abs(new Date(row.starts_at).getTime() - at);
+  const today = kst_parts(now).date_key;
+  return events.filter((row) => {
+    const { open_at, close_at } = place_event_window(row);
+    return any_time ? kst_parts(new Date(row.starts_at)).date_key === today : at >= open_at && at <= close_at;
+  }).sort((a, b) => gap(a) - gap(b))[0] ?? null;
+}
+
+/** 반복 일정과 한 번짜리 행사를 통틀어 다음에 장소 QR이 열리는 예배(안내 문구용) */
+export function next_place_qr_service(schedules: readonly ScheduleRow[], events: readonly EventRow[], now: Date) {
+  const list = events.filter((row) => place_event_window(row).open_at > now.getTime()).map((row) => {
+    const { date_key, weekday, minutes } = kst_parts(new Date(row.starts_at));
+    const two = (value: number) => String(value).padStart(2, "0");
+    return { date: date_key, weekday, start_time: `${two(Math.floor(minutes / 60))}:${two(minutes % 60)}`, name: row.name };
+  });
+  const next_schedule = next_place_qr_schedule(schedules, now);
+  if (next_schedule) list.push(next_schedule);
+  return list.sort((a, b) => (a.date + a.start_time < b.date + b.start_time ? -1 : 1))[0] ?? null;
+}
+
 export async function perform_check_in(
   env: Env,
   org: OrgRow,

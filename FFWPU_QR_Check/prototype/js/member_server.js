@@ -104,6 +104,7 @@ function member_refresh() {
 		link.data = { visitor: results[0].visitor, logs: results[0].logs || [], family: results[0].family || [], request: results[1].request || null, current: results[1].current || null, avatar_images: results[0].avatar_images || {}, theme_hex: link.data.theme_hex };
 		if (results[0].server_now) link.clock_offset = Date.parse(results[0].server_now) - Date.now();
 		member_link_save(link);
+		church_theme_received(results[0].church);
 		account_theme_received("member", results[0].theme_hex);
 		if (typeof reload_member_state === "function") reload_member_state();
 		document.dispatchEvent(new CustomEvent("member_updated"));

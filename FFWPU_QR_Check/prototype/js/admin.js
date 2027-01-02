@@ -1334,7 +1334,6 @@
 	function start_edit_server_event(row) {
 		reset_event_form();
 		editing_server_event = row;
-		var kst_text = function (iso) { return new Date(new Date(iso).getTime() + 9 * 3600000).toISOString(); };
 		document.getElementById("event_name").value = row.name;
 		document.getElementById("event_date").value = kst_text(row.starts_at).slice(0, 10);
 		document.getElementById("event_time").value = kst_text(row.starts_at).slice(11, 16);
