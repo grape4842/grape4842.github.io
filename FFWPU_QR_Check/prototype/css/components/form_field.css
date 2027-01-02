@@ -389,7 +389,7 @@ body input[type="checkbox"]:not(:checked):not(.field input):not(.settings_switch
 html body main :is(input, select, textarea) + .field_hint {
 	margin-top: 0.5rem;
 }
-html body main .filter_grid + :is(fieldset, .field) {
+html body main .filter_grid + :is(fieldset, .field, .stat_grid) {
 	margin-top: 1rem;
 }
 html body main details[open] > summary:is(summary, .x_spacing) {
@@ -432,7 +432,7 @@ html body .field input[type="checkbox"]:not(.scanner_consent input)::after {
 }
 
 html body :is(main, dialog) .field :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="hidden"]):not([type="search"]), select, textarea) {
-	border-radius: var(--apple_radius_card);
+	border-radius: var(--field_radius);
 	font-weight: 500;
 }
 /* 입력 칸 통일: 검색 칸만 브랜드 테두리·굵은 글자, 선택 상자만 분홍 바탕이던 것을 같은 모양으로(초점일 때만 브랜드 링). */

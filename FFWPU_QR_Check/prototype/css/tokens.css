@@ -170,6 +170,7 @@
 	--apple_radius_card: 1.625rem;
 	--apple_radius_group: 1.625rem;
 	--apple_radius_control: 0.75rem;
+	--field_radius: var(--apple_radius_card); /* 입력 칸. 맥은 mac.css에서 더 작게 */
 	--apple_glass_border: light-dark(rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.18));
 	--apple_shadow: light-dark(0 0.5rem 2rem rgba(0, 0, 0, 0.12), 0 0.5rem 2rem rgba(0, 0, 0, 0.55));
 	--apple_motion: cubic-bezier(0.32, 0.72, 0, 1);

@@ -62,6 +62,53 @@ var menu_rows = [
 	{ href: "field_voice.html", label: "음성·진동 안내", icon: "M26 49.45C27.58 49.45 28.72 48.29 28.72 46.73V9.64C28.72 8.08 27.58 6.78 25.95 6.78C24.81 6.78 24.05 7.29 22.81 8.45L12.56 18.15C12.4 18.29 12.19 18.36 11.95 18.36H5.05C1.77 18.36 0 20.15 0 23.64V32.66C0 36.15 1.77 37.94 5.05 37.94H11.95C12.19 37.94 12.4 38.01 12.56 38.15L22.81 47.94C23.93 48.99 24.86 49.45 26 49.45ZM48.49 44.71C49.4 45.31 50.51 45.08 51.16 44.15C54.23 39.87 56 34.17 56 28.22C56 22.24 54.26 16.54 51.16 12.26C50.49 11.36 49.4 11.13 48.49 11.73C47.6 12.33 47.47 13.47 48.16 14.47C50.7 18.2 52.26 23.08 52.26 28.22C52.26 33.36 50.74 38.29 48.14 41.96C47.49 42.96 47.6 44.1 48.49 44.71ZM39.21 38.43C40 38.99 41.14 38.8 41.81 37.89C43.63 35.45 44.72 31.87 44.72 28.22C44.72 24.57 43.6 21.01 41.81 18.52C41.14 17.61 40.02 17.43 39.21 17.99C38.19 18.66 38.07 19.85 38.81 20.87C40.16 22.68 40.98 25.45 40.98 28.22C40.98 30.99 40.12 33.75 38.79 35.59C38.09 36.59 38.21 37.73 39.21 38.43Z" }
 ];
 
+/* 묶음: 출석 관리 첫 화면(admin.html)·현장 도구·설정의 목록과 넓은 화면의 옆 메뉴가 같이 씁니다.
+   화면에서는 data-menu-list="roster"처럼 이름으로 부르고, 제목은 <h2 data-menu-title="roster">가 받습니다. */
+var menu_groups = {
+	roster: { label: "명단", rows: "admin_newcomer.html admin_roster.html admin_register.html admin_change.html admin_merge.html admin_trash.html admin_family.html admin_consent.html admin_device.html" },
+	event: { label: "행사", rows: "admin_event.html admin_cancel.html" },
+	care: { label: "통계·돌봄", rows: "admin_stage.html admin_absent.html admin_weekly.html admin_stats.html admin_birthday.html admin_visit.html" },
+	style: { label: "꾸미기", rows: "admin_field.html admin_branding.html admin_print.html admin_stamp.html admin_profile_icon.html admin_icon.html" },
+	account: { label: "계정·보안", rows: "account.html?app=admin admin_accounts.html" },
+	operation: { label: "운영", rows: "admin_audit.html admin_import.html admin_masking.html admin_backup.html admin_operation.html server_setup.html" },
+	field: { label: "현장 도구", rows: "field_place.html field_register.html field_guardian.html scanner.html?screen=queue field_voice.html" },
+	display: { label: "화면", i18n: "settings_group_display", rows: "settings_language.html settings_font_size.html settings_font_family.html settings_theme.html settings_theme_color.html" },
+	attend: { label: "QR·출석", i18n: "settings_group_attend", rows: "settings_access.html settings_notice.html home_screen.html" },
+	help: { label: "도움말·개인정보", i18n: "settings_group_help", rows: "guide.html privacy.html" }
+};
+/* 옆 메뉴에 앱마다 넣을 묶음 */
+var side_menu_groups = {
+	member: "display attend help",
+	scanner: "display help",
+	admin: "roster event care style account operation field"
+};
+function find_menu_row(href) {
+	return menu_rows.find(function (row) { return row.href === href; });
+}
+
+/* 옆 메뉴의 묶음과 하위 화면. 이 계정이 열 수 없는 화면은 넣지 않고, 로그인 전인 관리자·스캐너는 비웁니다. */
+function side_menu_html(app_role) {
+	var session = admin_session_get();
+	if (!side_menu_groups[app_role] || (app_role !== "member" && !session)) return "";
+	var current = admin_current_file();
+	return side_menu_groups[app_role].split(" ").map(function (name) {
+		var group = menu_groups[name];
+		var items = group.rows.split(" ").map(find_menu_row).filter(function (row) {
+			if (row.hidden || (row.app && row.app !== app_role)) return false;
+			var rule = page_role_rule(row.href.split("?")[0]);
+			return !rule || !session || session.mode !== "server" || rule.roles.indexOf(session.admin.role) >= 0;
+		}).map(function (row) {
+			var parts = row.href.split("?");
+			var is_current = parts[0] === current && (!/screen=/.test(row.href) || location.search.indexOf(parts[1]) >= 0);
+			return '<li><a class="side_link" href="' + row.href + '"' + (is_current ? ' aria-current="page"' : "") + ">" + symbol_svg("", row.icon)
+				+ "<span" + (row.i18n ? ' data-i18n="' + row.i18n + '"' : "") + ">" + row.label + "</span></a></li>";
+		}).join("");
+		if (!items) return "";
+		return '<p id="side_' + name + '"' + (group.i18n ? ' data-i18n="' + group.i18n + '"' : "") + ">" + group.label + "</p>"
+			+ '<ul aria-labelledby="side_' + name + '">' + items + "</ul>";
+	}).join("");
+}
+
 function menu_row_html(row, in_ul) {
 	function attribute(name, value) { return value ? " " + name + '="' + value + '"' : ""; }
 	var row_attributes = attribute("id", row.row_id) + attribute("data-app-only", row.app) + (row.hidden ? " hidden" : "");
@@ -77,8 +124,14 @@ var menu_chevron_icon = "M18.7 48.37C19.28 48.37 19.8 48.13 20.22 47.73L38.78 29
 /* js/include.js 가 공통 헤더를 넣을 때 함께 부릅니다(번역·앱별 숨김보다 먼저). */
 function fill_menu_lists() {
 	document.querySelectorAll("[data-menu-list]").forEach(function (list) {
-		list.innerHTML = list.getAttribute("data-menu-list").split(" ").map(function (href) {
-			return menu_row_html(menu_rows.find(function (row) { return row.href === href; }), list.tagName === "UL");
+		var name = list.getAttribute("data-menu-list");
+		list.innerHTML = (menu_groups[name] ? menu_groups[name].rows : name).split(" ").map(function (href) {
+			return menu_row_html(find_menu_row(href), list.tagName === "UL");
 		}).join("");
+	});
+	document.querySelectorAll("[data-menu-title]").forEach(function (title) {
+		var group = menu_groups[title.getAttribute("data-menu-title")];
+		title.textContent = group.label;
+		if (group.i18n) title.setAttribute("data-i18n", group.i18n);
 	});
 }

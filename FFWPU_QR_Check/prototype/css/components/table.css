@@ -59,7 +59,7 @@ td {
 	padding: var(--space_3_5) var(--space_4);
 }
 
-.visitor_table tbody tr:last-child td {
+.visitor_table tbody tr:last-child :is(td, th) {
 	border-bottom: none;
 }
 

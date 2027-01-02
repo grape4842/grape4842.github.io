@@ -92,14 +92,24 @@
 						</a>
 					</li>
 				</ul>
-				<h2 class="settings_group_title" id="settings_group_display" data-i18n="settings_group_display">화면</h2>
-				<ul class="settings_list" aria-labelledby="settings_group_display" data-menu-list="settings_language.html settings_font_size.html settings_font_family.html settings_theme.html settings_theme_color.html"></ul>
-				<h2 class="settings_group_title" id="settings_group_admin_church" data-app-only="admin">교회 운영</h2>
-				<ul class="settings_list" aria-labelledby="settings_group_admin_church" data-app-only="admin" data-menu-list="admin_branding.html admin_operation.html settings_notice.html admin_masking.html admin_accounts.html admin_audit.html"></ul>
-				<h2 class="settings_group_title" id="settings_group_attend" data-i18n="settings_group_attend" data-app-only="member">QR·출석</h2>
-				<ul class="settings_list" aria-labelledby="settings_group_attend" data-app-only="member" data-menu-list="settings_access.html settings_notice.html home_screen.html"></ul>
-				<h2 class="settings_group_title" id="settings_group_help" data-i18n="settings_group_help">도움말·개인정보</h2>
-				<ul class="settings_list" aria-labelledby="settings_group_help" data-menu-list="guide.html privacy.html"></ul>
+				<div class="menu_columns">
+					<div class="menu_group">
+						<h2 class="settings_group_title" id="settings_group_display" data-menu-title="display"></h2>
+						<ul class="settings_list" aria-labelledby="settings_group_display" data-menu-list="display"></ul>
+					</div>
+					<div class="menu_group" data-app-only="admin">
+						<h2 class="settings_group_title" id="settings_group_admin_church">교회 운영</h2>
+						<ul class="settings_list" aria-labelledby="settings_group_admin_church" data-menu-list="admin_branding.html admin_operation.html settings_notice.html admin_masking.html admin_accounts.html admin_audit.html"></ul>
+					</div>
+					<div class="menu_group" data-app-only="member">
+						<h2 class="settings_group_title" id="settings_group_attend" data-menu-title="attend"></h2>
+						<ul class="settings_list" aria-labelledby="settings_group_attend" data-menu-list="attend"></ul>
+					</div>
+					<div class="menu_group">
+						<h2 class="settings_group_title" id="settings_group_help" data-menu-title="help"></h2>
+						<ul class="settings_list" aria-labelledby="settings_group_help" data-menu-list="help"></ul>
+					</div>
+				</div>
 			</nav>
 		</main>
 		<!-- 공통 푸터 자리: 실제 마크업은 js/include.js 한 곳에 있습니다. -->

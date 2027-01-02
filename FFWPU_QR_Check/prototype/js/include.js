@@ -39,7 +39,8 @@ var header_html = `
 			<div class="content_width header_inner">
 				<a class="org_name" href="index.html" data-home-link><img class="org_logo" src="img/logo_church.png" alt="" width="48" height="48"><span data-org-name="short">천원궁 천승대교회</span><span class="app_label" data-app-label hidden></span><span class="visually_hidden" data-i18n="home_link">홈으로</span></a>
 			</div>
-			<nav class="content_width menu_nav" data-nav-slot aria-label="주 메뉴" data-i18n-aria="menu_label"></nav>
+			<button type="button" class="side_menu_toggle" aria-controls="main_menu" aria-label="옆 메뉴" data-i18n-aria="side_menu"></button>
+			<nav class="content_width menu_nav" id="main_menu" data-nav-slot aria-label="주 메뉴" data-i18n-aria="menu_label"></nav>
 		</header>
 `;
 
@@ -379,6 +380,26 @@ function find_app(role) {
 	return null;
 }
 
+// 넓은 화면의 옆 메뉴 여닫기(모양: css/components/side_menu.css, 자리 고르기: js/design.js) -----------------
+function bind_side_menu(nav) {
+	var button = document.querySelector(".side_menu_toggle");
+	button.innerHTML = symbol_svg("", side_menu_icon);
+	function update() {
+		button.setAttribute("aria-expanded", String(document.documentElement.getAttribute("data-nav_layout") === "sidebar"));
+		/* 화면을 옮겨도 지금 화면의 줄이 메뉴 안에서 보이게 합니다. */
+		var current = nav.querySelector('.side_link[aria-current="page"]');
+		if (current && current.offsetParent) nav.scrollTop += current.getBoundingClientRect().top - nav.getBoundingClientRect().top - nav.clientHeight / 2;
+	}
+	button.addEventListener("click", function () {
+		try { localStorage.setItem("side_menu_closed", side_menu_is_closed() ? "0" : "1"); } catch (error) {}
+		/* 메뉴 자리와 QR·카메라 크기가 함께 다시 맞춰집니다. */
+		window.dispatchEvent(new Event("resize"));
+		update();
+	});
+	document.addEventListener("DOMContentLoaded", update);
+}
+var side_menu_icon = "M12 9H44C48.4 9 51 11.6 51 16V40C51 44.4 48.4 47 44 47H12C7.6 47 5 44.4 5 40V16C5 11.6 7.6 9 12 9ZM12 12.8C9.9 12.8 8.8 13.9 8.8 16V40C8.8 42.1 9.9 43.2 12 43.2H19V12.8ZM22.8 12.8V43.2H44C46.1 43.2 47.2 42.1 47.2 40V16C47.2 13.9 46.1 12.8 44 12.8Z";
+
 // 공통 푸터 ------------------------------------------------------------------
 var footer_html = `
 		<footer class="content_width app_footer">
@@ -445,8 +466,13 @@ function load_demo_tour() {
 	};
 	var nav = document.querySelector(".menu_nav[data-nav-slot]");
 	if (nav) {
-		if (menu_items[app_role]) nav.innerHTML = menu_items[app_role];
-		else nav.remove();
+		if (menu_items[app_role]) {
+			nav.innerHTML = menu_items[app_role] + '<div class="side_menu_groups">' + side_menu_html(app_role) + "</div>";
+			bind_side_menu(nav);
+		} else {
+			document.querySelector(".side_menu_toggle").remove();
+			nav.remove();
+		}
 	}
 	// 함께 쓰는 페이지 안의 설정 링크(설정 목록·뒤로 가기)도 같은 앱을 유지합니다.
 	if ((is_shared_page || account_page_pattern.test(admin_current_file())) && is_app_role(app_role)) keep_app_in_links(app_role);
