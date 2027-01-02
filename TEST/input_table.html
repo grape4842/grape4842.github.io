@@ -9,7 +9,6 @@
 	<script src="../root/root.js" defer></script>
 	<link rel="stylesheet" href="css/input_base.css">
 	<link rel="stylesheet" href="css/input_table.css">
-	<link rel="stylesheet" href="css/input_extra.css">
 
 	<meta name="color-scheme" content="dark light">
 	<meta name="robots" content="index, follow">
@@ -151,7 +150,88 @@
 										</label>
 									</div>
 								</td>
-								<td></td>
+								<td class="custom_input">
+									<label class="like_toggle" for="custom_like">
+										<input id="custom_like" type="checkbox" name="custom_like">
+										<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 20.5 4.2 13A5 5 0 0 1 12 6.6 5 5 0 0 1 19.8 13Z"/></svg>
+										<span>이 글 좋아요</span>
+										<span class="like_state_off" aria-hidden="true">(안 함)</span>
+										<span class="like_state_on" aria-hidden="true">(누름)</span>
+									</label>
+									<details class="input_guide">
+										<summary>설명과 사용 방법</summary>
+										<p>하트 아이콘이 있는 켜고 끄는 버튼입니다. 속은 체크박스라서, 누르면 하트가 채워지고 "(안 함)"이 "(누름)"으로 바뀝니다.</p>
+										<p class="input_guide_title">사용 방법</p>
+										<ol>
+											<li><code>label.like_toggle</code> 안에 체크박스를 먼저 넣습니다. 탭 라디오처럼 입력 요소가 라벨 전체를 덮습니다.</li>
+											<li>그 뒤에 하트 <code>svg</code>, 이름, 상태 문구 <code>span.like_state_off</code>와 <code>span.like_state_on</code>을 넣습니다.</li>
+											<li>상태 문구에는 <code>aria-hidden="true"</code>를 넣습니다. 체크박스 상태는 스크린리더가 이미 읽어줍니다.</li>
+										</ol>
+										<p class="input_guide_title">코드 예시</p>
+										<pre><code>&lt;label class="like_toggle" for="custom_like"&gt;
+	&lt;input id="custom_like" type="checkbox" name="custom_like"&gt;
+	&lt;svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"&gt;…&lt;/svg&gt;
+	&lt;span&gt;이 글 좋아요&lt;/span&gt;
+	&lt;span class="like_state_off" aria-hidden="true"&gt;(안 함)&lt;/span&gt;
+	&lt;span class="like_state_on" aria-hidden="true"&gt;(누름)&lt;/span&gt;
+&lt;/label&gt;</code></pre>
+									</details>
+								</td>
+							</tr>
+							<tr>
+								<td class="custom_input" colspan="2">
+									<fieldset>
+										<legend>관심 분야 (여러 개 선택)</legend>
+										<ul class="chip_list">
+											<li>
+												<label for="chip_topic_web">
+													<input id="chip_topic_web" type="checkbox" name="chip_topic" value="web" checked>
+													웹 접근성
+												</label>
+											</li>
+											<li>
+												<label for="chip_topic_app">
+													<input id="chip_topic_app" type="checkbox" name="chip_topic" value="app">
+													앱 접근성
+												</label>
+											</li>
+											<li>
+												<label for="chip_topic_design">
+													<input id="chip_topic_design" type="checkbox" name="chip_topic" value="design">
+													디자인
+												</label>
+											</li>
+											<li>
+												<label for="chip_topic_closed">
+													<input id="chip_topic_closed" type="checkbox" name="chip_topic" value="closed" disabled>
+													모집 마감
+												</label>
+											</li>
+										</ul>
+									</fieldset>
+									<details class="input_guide">
+										<summary>설명과 사용 방법</summary>
+										<p>여러 개를 고를 수 있는 알약 모양 체크박스입니다. 선택 전에는 "+", 선택하면 "✓"가 붙고, 선택할 수 없는 항목은 점선 테두리와 취소선으로 표시됩니다.</p>
+										<p class="input_guide_title">사용 방법</p>
+										<ol>
+											<li><code>fieldset</code>과 <code>legend</code>로 묶고 그 안에 <code>ul.chip_list</code>를 둡니다.</li>
+											<li><code>li</code>마다 <code>label</code> 안에 체크박스와 글자를 넣습니다.</li>
+											<li>선택할 수 없는 항목은 <code>disabled</code>를 넣습니다.</li>
+										</ol>
+										<p class="input_guide_title">코드 예시</p>
+										<pre><code>&lt;fieldset&gt;
+	&lt;legend&gt;관심 분야 (여러 개 선택)&lt;/legend&gt;
+	&lt;ul class="chip_list"&gt;
+		&lt;li&gt;
+			&lt;label for="chip_topic_web"&gt;
+				&lt;input id="chip_topic_web" type="checkbox" name="chip_topic" value="web" checked&gt;
+				웹 접근성
+			&lt;/label&gt;
+		&lt;/li&gt;
+	&lt;/ul&gt;
+&lt;/fieldset&gt;</code></pre>
+									</details>
+								</td>
 							</tr>
 							<tr>
 								<th scope="col" colspan="2">라디오 버튼</th>
@@ -360,6 +440,90 @@
 								</td>
 							</tr>
 							<tr>
+								<td class="custom_input">
+									<fieldset>
+										<legend>보기 방식</legend>
+										<div class="segment_list">
+										<label for="segment_view_list">
+											<input id="segment_view_list" type="radio" name="segment_view" value="list" checked>
+											목록
+										</label>
+										<label for="segment_view_card">
+											<input id="segment_view_card" type="radio" name="segment_view" value="card">
+											카드
+										</label>
+										<label for="segment_view_map">
+											<input id="segment_view_map" type="radio" name="segment_view" value="map">
+											지도
+										</label>
+										</div>
+									</fieldset>
+									<details class="input_guide">
+										<summary>설명과 사용 방법</summary>
+										<p>여러 선택지 중 하나만 고르는 버튼 묶음입니다. 속은 라디오라서 방향키로 선택을 옮길 수 있습니다.</p>
+										<p class="input_guide_title">사용 방법</p>
+										<ol>
+											<li><code>fieldset</code>과 <code>legend</code> 안에 <code>div.segment_list</code>를 둡니다.</li>
+											<li>선택지마다 <code>label</code> 안에 라디오와 글자를 넣습니다.</li>
+											<li>같은 묶음은 <code>name</code>을 똑같이 맞추고, 처음 선택될 것에 <code>checked</code>를 넣습니다.</li>
+										</ol>
+										<p class="input_guide_title">코드 예시</p>
+										<pre><code>&lt;fieldset&gt;
+	&lt;legend&gt;보기 방식&lt;/legend&gt;
+	&lt;div class="segment_list"&gt;
+		&lt;label for="segment_view_list"&gt;
+			&lt;input id="segment_view_list" type="radio" name="segment_view" value="list" checked&gt;
+			목록
+		&lt;/label&gt;
+	&lt;/div&gt;
+&lt;/fieldset&gt;</code></pre>
+									</details>
+								</td>
+								<td class="custom_input">
+									<fieldset>
+										<legend>배송 방법</legend>
+										<ul class="card_list">
+											<li>
+												<label for="card_ship_normal">
+													<input id="card_ship_normal" type="radio" name="card_ship" value="normal" checked>
+													<span class="card_title">일반 배송</span>
+													<span class="card_desc">2~3일 소요, 무료</span>
+												</label>
+											</li>
+											<li>
+												<label for="card_ship_fast">
+													<input id="card_ship_fast" type="radio" name="card_ship" value="fast">
+													<span class="card_title">빠른 배송</span>
+													<span class="card_desc">내일 도착, 3,000원</span>
+												</label>
+											</li>
+										</ul>
+									</fieldset>
+									<details class="input_guide">
+										<summary>설명과 사용 방법</summary>
+										<p>선택지마다 설명이 필요할 때 쓰는 카드 모양 라디오입니다. 카드 어디를 눌러도 선택되고, 동그라미는 위의 커스텀 라디오와 같은 모양입니다.</p>
+										<p class="input_guide_title">사용 방법</p>
+										<ol>
+											<li><code>fieldset</code>과 <code>legend</code> 안에 <code>ul.card_list</code>를 둡니다.</li>
+											<li><code>label</code> 안에 라디오를 먼저 넣고, <code>span.card_title</code>(제목)과 <code>span.card_desc</code>(설명)를 넣습니다.</li>
+										</ol>
+										<p class="input_guide_title">코드 예시</p>
+										<pre><code>&lt;fieldset&gt;
+	&lt;legend&gt;배송 방법&lt;/legend&gt;
+	&lt;ul class="card_list"&gt;
+		&lt;li&gt;
+			&lt;label for="card_ship_normal"&gt;
+				&lt;input id="card_ship_normal" type="radio" name="card_ship" value="normal" checked&gt;
+				&lt;span class="card_title"&gt;일반 배송&lt;/span&gt;
+				&lt;span class="card_desc"&gt;2~3일 소요, 무료&lt;/span&gt;
+			&lt;/label&gt;
+		&lt;/li&gt;
+	&lt;/ul&gt;
+&lt;/fieldset&gt;</code></pre>
+									</details>
+								</td>
+							</tr>
+							<tr>
 								<th scope="col" colspan="2">슬라이더</th>
 							</tr>
 							<tr>
@@ -462,12 +626,27 @@
 									<label for="original_textarea">문의 내용</label>
 									<textarea id="original_textarea" name="original_textarea" rows="4"></textarea>
 								</td>
-								<td class="extra_input">
-									<div class="float_field">
-										<textarea id="custom_textarea" name="custom_textarea" rows="4" maxlength="500" placeholder="궁금한 점을 적어 주세요" aria-describedby="custom_textarea_hint"></textarea>
-										<label for="custom_textarea" class="float_label">문의 내용</label>
-										<p id="custom_textarea_hint" class="field_hint">500자까지 입력할 수 있습니다.</p>
-									</div>
+								<td class="custom_input">
+									<textarea id="custom_textarea" name="custom_textarea" rows="4" maxlength="500" placeholder="궁금한 점을 적어 주세요" aria-describedby="custom_textarea_hint"></textarea>
+									<label for="custom_textarea" class="move_label">문의 내용</label>
+									<p id="custom_textarea_hint" class="field_hint">500자까지 입력할 수 있습니다.</p>
+									<details class="input_guide">
+										<summary>설명과 사용 방법</summary>
+										<p>긴 글을 받는 입력창입니다. 위의 커스텀 편집창과 같은 모양이고, 초점을 받거나 글을 쓰면 라벨이 위로 올라갑니다.</p>
+										<p class="input_guide_title">사용 방법</p>
+										<ol>
+											<li><code>td.custom_input</code> 안에 <code>textarea</code>를 먼저, <code>label.move_label</code>을 바로 뒤에 둡니다.</li>
+											<li><code>placeholder</code>를 꼭 넣습니다. 이 속성이 있어야 빈 칸인지 알아서 라벨을 움직일 수 있습니다.</li>
+											<li>글자 수 같은 안내는 <code>p.field_hint</code>에 쓰고 <code>aria-describedby</code>로 연결합니다.</li>
+										</ol>
+										<p class="input_guide_title">코드 예시</p>
+										<pre><code>&lt;td class="custom_input"&gt;
+	&lt;textarea id="custom_textarea" name="custom_textarea" rows="4" maxlength="500"
+		placeholder="궁금한 점을 적어 주세요" aria-describedby="custom_textarea_hint"&gt;&lt;/textarea&gt;
+	&lt;label for="custom_textarea" class="move_label"&gt;문의 내용&lt;/label&gt;
+	&lt;p id="custom_textarea_hint" class="field_hint"&gt;500자까지 입력할 수 있습니다.&lt;/p&gt;
+&lt;/td&gt;</code></pre>
+									</details>
 								</td>
 							</tr>
 							<tr>
@@ -478,374 +657,68 @@
 									<label for="original_search">사이트 검색</label>
 									<input id="original_search" type="search" name="original_search">
 								</td>
-								<td class="extra_input">
-									<label for="custom_search">사이트 검색</label>
-									<div class="search_field">
-										<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3a6.5 6.5 0 0 1 5.2 10.4l5.4 5.4-1.4 1.4-5.4-5.4A6.5 6.5 0 1 1 9.5 3Zm0 2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>
-										<input id="custom_search" type="search" name="custom_search" placeholder="검색어 입력" enterkeyhint="search" autocomplete="off">
-									</div>
+								<td class="custom_input">
+									<input id="custom_search" type="search" name="custom_search" placeholder="검색어 입력" enterkeyhint="search" autocomplete="off">
+									<label for="custom_search" class="move_label">사이트 검색</label>
+									<svg class="search_icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3a6.5 6.5 0 0 1 5.2 10.4l5.4 5.4-1.4 1.4-5.4-5.4A6.5 6.5 0 1 1 9.5 3Zm0 2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg>
+									<details class="input_guide">
+										<summary>설명과 사용 방법</summary>
+										<p>커스텀 편집창과 같은 모양의 검색창에 돋보기 아이콘을 붙였습니다. 아이콘은 꾸밈용이라 스크린리더가 읽지 않습니다.</p>
+										<p class="input_guide_title">사용 방법</p>
+										<ol>
+											<li><code>input type="search"</code> 다음에 <code>label.move_label</code>, 그다음에 아이콘 <code>svg.search_icon</code>을 둡니다.</li>
+											<li>아이콘에는 <code>aria-hidden="true"</code>와 <code>focusable="false"</code>를 넣습니다.</li>
+											<li><code>enterkeyhint="search"</code>를 넣으면 모바일 자판의 Enter 키가 "검색"으로 바뀝니다.</li>
+										</ol>
+										<p class="input_guide_note">입력 내용을 지우는 × 버튼은 브라우저 기본 기능이라 Firefox에는 나타나지 않습니다.</p>
+										<p class="input_guide_title">코드 예시</p>
+										<pre><code>&lt;input id="custom_search" type="search" name="custom_search"
+	placeholder="검색어 입력" enterkeyhint="search" autocomplete="off"&gt;
+&lt;label for="custom_search" class="move_label"&gt;사이트 검색&lt;/label&gt;
+&lt;svg class="search_icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"&gt;…&lt;/svg&gt;</code></pre>
+									</details>
 								</td>
 							</tr>
 							<tr>
-								<th scope="col" colspan="2">이메일 유효성 안내</th>
+								<th scope="col" colspan="2">이메일</th>
 							</tr>
 							<tr>
 								<td>
 									<label for="original_email">이메일</label>
 									<input id="original_email" type="email" name="original_email" autocomplete="email">
 								</td>
-								<td class="extra_input">
-									<div class="validate_field">
-										<label for="custom_email">이메일 <span class="required_mark" aria-hidden="true">(필수)</span></label>
-										<input id="custom_email" type="email" name="custom_email" required autocomplete="email" inputmode="email" aria-describedby="custom_email_hint">
-										<p id="custom_email_hint" class="field_hint">예: name@example.com</p>
-										<p class="field_error">
-											<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm-1 5v7h2V7h-2Zm0 9v2h2v-2h-2Z"/></svg>
-											이메일 형식이 올바르지 않습니다. @와 도메인을 포함해 입력해 주세요.
-										</p>
-									</div>
-								</td>
-							</tr>
-							<tr>
-								<th scope="col" colspan="2">세그먼트 버튼</th>
-							</tr>
-							<tr>
-								<td>
-									<fieldset>
-										<legend>보기 방식</legend>
-										<p>
-											<input id="original_view_list" type="radio" name="original_view" value="list" checked>
-											<label for="original_view_list">목록</label>
-										</p>
-										<p>
-											<input id="original_view_card" type="radio" name="original_view" value="card">
-											<label for="original_view_card">카드</label>
-										</p>
-										<p>
-											<input id="original_view_map" type="radio" name="original_view" value="map">
-											<label for="original_view_map">지도</label>
-										</p>
-									</fieldset>
-								</td>
-								<td class="extra_input">
-									<fieldset>
-										<legend>보기 방식</legend>
-										<div class="segment_list">
-											<span class="extra_choice">
-												<input class="extra_hidden_input" id="segment_view_list" type="radio" name="segment_view" value="list" checked>
-												<label for="segment_view_list">목록</label>
-											</span>
-											<span class="extra_choice">
-												<input class="extra_hidden_input" id="segment_view_card" type="radio" name="segment_view" value="card">
-												<label for="segment_view_card">카드</label>
-											</span>
-											<span class="extra_choice">
-												<input class="extra_hidden_input" id="segment_view_map" type="radio" name="segment_view" value="map">
-												<label for="segment_view_map">지도</label>
-											</span>
-										</div>
-									</fieldset>
-								</td>
-							</tr>
-							<tr>
-								<th scope="col" colspan="2">칩 다중 선택</th>
-							</tr>
-							<tr>
-								<td>
-									<fieldset>
-										<legend>관심 분야 (여러 개 선택)</legend>
-										<p>
-											<input id="original_topic_web" type="checkbox" name="original_topic" value="web" checked>
-											<label for="original_topic_web">웹 접근성</label>
-										</p>
-										<p>
-											<input id="original_topic_app" type="checkbox" name="original_topic" value="app">
-											<label for="original_topic_app">앱 접근성</label>
-										</p>
-										<p>
-											<input id="original_topic_design" type="checkbox" name="original_topic" value="design">
-											<label for="original_topic_design">디자인</label>
-										</p>
-									</fieldset>
-								</td>
-								<td class="extra_input">
-									<fieldset>
-										<legend>관심 분야 (여러 개 선택)</legend>
-										<ul class="chip_list">
-											<li class="extra_choice">
-												<input class="extra_hidden_input" id="chip_topic_web" type="checkbox" name="chip_topic" value="web" checked>
-												<label for="chip_topic_web">웹 접근성</label>
-											</li>
-											<li class="extra_choice">
-												<input class="extra_hidden_input" id="chip_topic_app" type="checkbox" name="chip_topic" value="app">
-												<label for="chip_topic_app">앱 접근성</label>
-											</li>
-											<li class="extra_choice">
-												<input class="extra_hidden_input" id="chip_topic_design" type="checkbox" name="chip_topic" value="design">
-												<label for="chip_topic_design">디자인</label>
-											</li>
-											<li class="extra_choice">
-												<input class="extra_hidden_input" id="chip_topic_disabled" type="checkbox" name="chip_topic" value="closed" disabled>
-												<label for="chip_topic_disabled">모집 마감</label>
-											</li>
-										</ul>
-									</fieldset>
-								</td>
-							</tr>
-							<tr>
-								<th scope="col" colspan="2">카드형 선택</th>
-							</tr>
-							<tr>
-								<td>
-									<fieldset>
-										<legend>배송 방법</legend>
-										<p>
-											<input id="original_ship_normal" type="radio" name="original_ship" value="normal" checked>
-											<label for="original_ship_normal">일반 배송 (2~3일, 무료)</label>
-										</p>
-										<p>
-											<input id="original_ship_fast" type="radio" name="original_ship" value="fast">
-											<label for="original_ship_fast">빠른 배송 (내일 도착, 3,000원)</label>
-										</p>
-									</fieldset>
-								</td>
-								<td class="extra_input">
-									<fieldset>
-										<legend>배송 방법</legend>
-										<ul class="card_list">
-											<li class="extra_choice">
-												<input class="extra_hidden_input" id="card_ship_normal" type="radio" name="card_ship" value="normal" checked>
-												<label for="card_ship_normal">
-													<span class="card_title">일반 배송</span>
-													<span class="card_desc">2~3일 소요, 무료</span>
-												</label>
-											</li>
-											<li class="extra_choice">
-												<input class="extra_hidden_input" id="card_ship_fast" type="radio" name="card_ship" value="fast">
-												<label for="card_ship_fast">
-													<span class="card_title">빠른 배송</span>
-													<span class="card_desc">내일 도착, 3,000원</span>
-												</label>
-											</li>
-										</ul>
-									</fieldset>
-								</td>
-							</tr>
-							<tr>
-								<th scope="col" colspan="2">좋아요 토글</th>
-							</tr>
-							<tr>
-								<td>
-									<input id="original_like" type="checkbox" name="original_like">
-									<label for="original_like">이 글 좋아요</label>
-								</td>
-								<td class="extra_input">
-									<span class="extra_choice like_toggle">
-										<input class="extra_hidden_input" id="custom_like" type="checkbox" name="custom_like">
-										<label for="custom_like">
-											<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 20.5 4.2 13A5 5 0 0 1 12 6.6 5 5 0 0 1 19.8 13Z"/></svg>
-											<span>이 글 좋아요</span>
-											<span class="like_state_off" aria-hidden="true">(안 함)</span>
-											<span class="like_state_on" aria-hidden="true">(누름)</span>
-										</label>
-									</span>
+								<td class="custom_input">
+									<input id="custom_email" type="email" name="custom_email" required autocomplete="email" inputmode="email" placeholder="name@example.com" aria-describedby="custom_email_hint">
+									<label for="custom_email" class="move_label">이메일<span class="required_mark" aria-hidden="true">(필수)</span></label>
+									<p id="custom_email_hint" class="field_hint">예: name@example.com</p>
+									<p class="field_error">
+										<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm-1 5v7h2V7h-2Zm0 9v2h2v-2h-2Z"/></svg>
+										이메일 형식이 올바르지 않습니다. @와 도메인을 포함해 입력해 주세요.
+									</p>
+									<details class="input_guide">
+										<summary>설명과 사용 방법</summary>
+										<p>이메일 형식이 틀리면 테두리 색, 경고 아이콘, 안내 문구가 함께 나타납니다. CSS <code>:user-invalid</code>를 써서 입력을 마치고 다른 곳으로 이동한 뒤에만 오류를 보여줍니다.</p>
+										<p class="input_guide_title">사용 방법</p>
+										<ol>
+											<li><code>input</code>, <code>label.move_label</code>, <code>p.field_hint</code>, <code>p.field_error</code> 순서로 둡니다. 오류 문구는 반드시 입력창보다 뒤에 있어야 합니다.</li>
+											<li><code>type="email"</code>과 <code>required</code>를 넣으면 브라우저가 형식을 검사합니다.</li>
+											<li>항상 보여야 하는 입력 예시는 <code>p.field_hint</code>에 쓰고 <code>aria-describedby</code>로 연결합니다.</li>
+										</ol>
+										<p class="input_guide_note">CSS만으로는 오류 문구를 스크린리더가 자동으로 읽지 않습니다. 실제 서비스에서는 JavaScript로 <code>aria-invalid="true"</code>를 넣어 주세요.</p>
+										<p class="input_guide_title">코드 예시</p>
+										<pre><code>&lt;input id="custom_email" type="email" name="custom_email" required
+	autocomplete="email" inputmode="email" placeholder="name@example.com"
+	aria-describedby="custom_email_hint"&gt;
+&lt;label for="custom_email" class="move_label"&gt;이메일&lt;span class="required_mark" aria-hidden="true"&gt;(필수)&lt;/span&gt;&lt;/label&gt;
+&lt;p id="custom_email_hint" class="field_hint"&gt;예: name@example.com&lt;/p&gt;
+&lt;p class="field_error"&gt;&lt;svg aria-hidden="true" …&gt;&lt;/svg&gt; 이메일 형식이 올바르지 않습니다.&lt;/p&gt;</code></pre>
+									</details>
 								</td>
 							</tr>
 						</tbody>
 					</table>
 				</fieldset>
 			</form>
-		</section>
-		<section class="content_width extra_guide" aria-labelledby="extra_guide_title">
-			<h2 id="extra_guide_title">추가한 커스텀 입력 서식 설명과 사용 방법</h2>
-			<p>표 아래쪽의 7가지 입력 서식은 JavaScript 없이 HTML과 CSS만으로 만들었습니다. 모든 서식이 실제 <code>input</code>, <code>textarea</code> 요소를 그대로 쓰기 때문에 키보드 조작, 스크린리더 안내, 폼 전송이 브라우저 기본 기능으로 동작합니다.</p>
-			<h3>공통 사용 방법</h3>
-			<ol>
-				<li><code>&lt;head&gt;</code>에서 <code>input_table.css</code> 다음에 <code>css/input_extra.css</code>를 불러옵니다.</li>
-				<li>서식을 감싸는 요소(이 페이지에서는 <code>td</code>)에 <code>class="extra_input"</code>을 넣습니다. 모든 스타일은 이 클래스 안에서만 적용되어 다른 입력 서식에 영향을 주지 않습니다.</li>
-				<li>라디오·체크박스로 만드는 서식(세그먼트, 칩, 카드, 좋아요)은 <code>input.extra_hidden_input</code> 바로 뒤에 <code>label</code>을 두고, <code>for</code>와 <code>id</code>를 똑같이 맞춥니다.</li>
-				<li>색은 <code>input_extra.css</code> 맨 위의 <code>--extra_</code>로 시작하는 변수만 바꾸면 전체에 반영됩니다.</li>
-			</ol>
-			<h3>지원 브라우저</h3>
-			<p>PC와 모바일(Android, iOS)의 Chrome·Edge 123 이상, Safari 17.5 이상, Firefox 120 이상, 삼성 인터넷 25 이상에서 동작합니다. 라이트·다크 모드 색 전환에 쓰는 <code>light-dark()</code> 기준이며, 이메일 오류 표시에 쓰는 <code>:user-invalid</code>는 이보다 낮은 버전부터 지원됩니다.</p>
-			<article aria-labelledby="guide_textarea">
-				<h3 id="guide_textarea">여러 줄 편집창</h3>
-				<p>문의 내용처럼 긴 글을 받는 입력창입니다. 비어 있을 때는 라벨이 입력창 안에 있다가, 초점을 받거나 글을 쓰면 위로 올라가서 입력 중에도 무엇을 쓰는 칸인지 계속 보입니다.</p>
-				<h4>사용 방법</h4>
-				<ol>
-					<li><code>div.float_field</code> 안에 <code>textarea</code>를 먼저, <code>label.float_label</code>을 그다음에 둡니다. CSS가 인접 형제 선택자(<code>+</code>)로 라벨을 움직이기 때문에 순서가 중요합니다.</li>
-					<li><code>placeholder</code>는 반드시 넣습니다. 내용은 비워도 되지만 속성이 있어야 <code>:placeholder-shown</code>으로 빈 칸인지 알 수 있습니다.</li>
-					<li>글자 수 제한 같은 안내는 <code>p.field_hint</code>에 쓰고 <code>aria-describedby</code>로 연결합니다.</li>
-				</ol>
-				<h4>코드 예시</h4>
-				<pre tabindex="0" role="region" aria-label="여러 줄 편집창 코드 예시"><code>&lt;div class="float_field"&gt;
-	&lt;textarea id="custom_textarea" name="custom_textarea" rows="4"
-		maxlength="500" placeholder="궁금한 점을 적어 주세요"
-		aria-describedby="custom_textarea_hint"&gt;&lt;/textarea&gt;
-	&lt;label for="custom_textarea" class="float_label"&gt;문의 내용&lt;/label&gt;
-	&lt;p id="custom_textarea_hint" class="field_hint"&gt;500자까지 입력할 수 있습니다.&lt;/p&gt;
-&lt;/div&gt;</code></pre>
-				<h4>접근성 참고</h4>
-				<ul>
-					<li>라벨이 사라지지 않고 위로 올라가기만 해서, 입력 중에도 항목 이름을 확인할 수 있습니다.</li>
-					<li><code>resize: vertical</code>로 사용자가 높이를 늘릴 수 있습니다.</li>
-				</ul>
-			</article>
-			<article aria-labelledby="guide_search">
-				<h3 id="guide_search">검색창</h3>
-				<p>앞에 돋보기 아이콘이 있는 둥근 검색창입니다. 아이콘은 꾸밈용이라 스크린리더에는 읽히지 않고, 입력창의 이름은 보이는 라벨로 전달됩니다.</p>
-				<h4>사용 방법</h4>
-				<ol>
-					<li>보이는 <code>label</code>을 먼저 두고, <code>div.search_field</code> 안에 아이콘 <code>svg</code>와 <code>input type="search"</code>를 넣습니다.</li>
-					<li>아이콘 <code>svg</code>에는 <code>aria-hidden="true"</code>와 <code>focusable="false"</code>를 넣습니다.</li>
-					<li><code>enterkeyhint="search"</code>를 넣으면 모바일 자판의 Enter 키가 "검색"으로 표시됩니다.</li>
-				</ol>
-				<h4>코드 예시</h4>
-				<pre tabindex="0" role="region" aria-label="검색창 코드 예시"><code>&lt;label for="custom_search"&gt;사이트 검색&lt;/label&gt;
-&lt;div class="search_field"&gt;
-	&lt;svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"&gt;…&lt;/svg&gt;
-	&lt;input id="custom_search" type="search" name="custom_search"
-		placeholder="검색어 입력" enterkeyhint="search" autocomplete="off"&gt;
-&lt;/div&gt;</code></pre>
-				<h4>접근성 참고</h4>
-				<ul>
-					<li>placeholder를 라벨 대신 쓰지 않았습니다. 라벨은 항상 보입니다.</li>
-					<li>입력 내용을 지우는 × 버튼은 Chrome, Edge, Safari, 삼성 인터넷에만 있고 Firefox에는 없습니다. 브라우저 기본 기능이라 따로 만들지 않았습니다.</li>
-				</ul>
-			</article>
-			<article aria-labelledby="guide_email">
-				<h3 id="guide_email">이메일 유효성 안내</h3>
-				<p>이메일 형식이 틀렸을 때 빨간 테두리, 경고 아이콘, 안내 문구를 한꺼번에 보여줍니다. CSS의 <code>:user-invalid</code>를 써서, 사용자가 입력을 마치고 다른 곳으로 이동한 뒤에만 오류가 나타납니다. 페이지를 열자마자 오류가 보이지 않습니다.</p>
-				<h4>사용 방법</h4>
-				<ol>
-					<li><code>div.validate_field</code> 안에 <code>label</code>, <code>input</code>, 안내 문구 <code>p.field_hint</code>, 오류 문구 <code>p.field_error</code> 순서로 둡니다. 오류 문구는 반드시 입력창보다 뒤에 있어야 합니다(<code>~</code> 선택자).</li>
-					<li><code>type="email"</code>과 <code>required</code>를 넣으면 브라우저가 형식을 검사합니다. 다른 규칙이 필요하면 <code>pattern</code>, <code>minlength</code> 등을 씁니다.</li>
-					<li>입력 예시처럼 항상 보여야 하는 안내는 <code>p.field_hint</code>에 쓰고 <code>aria-describedby</code>로 연결합니다.</li>
-				</ol>
-				<h4>코드 예시</h4>
-				<pre tabindex="0" role="region" aria-label="이메일 유효성 안내 코드 예시"><code>&lt;div class="validate_field"&gt;
-	&lt;label for="custom_email"&gt;이메일 &lt;span class="required_mark" aria-hidden="true"&gt;(필수)&lt;/span&gt;&lt;/label&gt;
-	&lt;input id="custom_email" type="email" name="custom_email" required
-		autocomplete="email" inputmode="email" aria-describedby="custom_email_hint"&gt;
-	&lt;p id="custom_email_hint" class="field_hint"&gt;예: name@example.com&lt;/p&gt;
-	&lt;p class="field_error"&gt;
-		&lt;svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"&gt;…&lt;/svg&gt;
-		이메일 형식이 올바르지 않습니다. @와 도메인을 포함해 입력해 주세요.
-	&lt;/p&gt;
-&lt;/div&gt;</code></pre>
-				<h4>접근성 참고</h4>
-				<ul>
-					<li>색만으로 구분하지 않도록 굵은 테두리, 아이콘, 글자를 함께 씁니다.</li>
-					<li><strong>한계:</strong> CSS만으로는 오류 문구를 스크린리더에 자동으로 읽어줄 수 없습니다. 실제 서비스에서는 제출할 때 JavaScript로 <code>aria-invalid="true"</code>를 넣고 오류 문구를 <code>aria-describedby</code>에 연결해야 합니다.</li>
-				</ul>
-			</article>
-			<article aria-labelledby="guide_segment">
-				<h3 id="guide_segment">세그먼트 버튼</h3>
-				<p>여러 선택지 중 하나만 고르는 버튼 묶음입니다. 속은 라디오 버튼이라 JavaScript 없이도 방향키로 선택을 옮길 수 있고, 폼으로 값이 그대로 전송됩니다.</p>
-				<h4>사용 방법</h4>
-				<ol>
-					<li><code>fieldset</code>과 <code>legend</code>로 묶고, 그 안에 <code>div.segment_list</code>를 둡니다.</li>
-					<li>선택지마다 <code>span.extra_choice</code> 안에 <code>input.extra_hidden_input</code>(라디오)을 먼저, <code>label</code>을 바로 뒤에 둡니다.</li>
-					<li>같은 묶음의 라디오는 <code>name</code>을 똑같이 맞춥니다. 처음 선택될 것에는 <code>checked</code>를 넣습니다.</li>
-				</ol>
-				<h4>코드 예시</h4>
-				<pre tabindex="0" role="region" aria-label="세그먼트 버튼 코드 예시"><code>&lt;fieldset&gt;
-	&lt;legend&gt;보기 방식&lt;/legend&gt;
-	&lt;div class="segment_list"&gt;
-		&lt;span class="extra_choice"&gt;
-			&lt;input class="extra_hidden_input" id="segment_view_list"
-				type="radio" name="segment_view" value="list" checked&gt;
-			&lt;label for="segment_view_list"&gt;목록&lt;/label&gt;
-		&lt;/span&gt;
-		&lt;!-- 선택지마다 span.extra_choice를 반복 --&gt;
-	&lt;/div&gt;
-&lt;/fieldset&gt;</code></pre>
-				<h4>접근성 참고</h4>
-				<ul>
-					<li>라디오를 투명하게 만들어 라벨 위에 겹쳤기 때문에 키보드, 스크린리더, 터치 모두 기본 라디오와 똑같이 동작합니다.</li>
-					<li>누르는 영역은 44px 이상입니다. 화면 폭이 480px보다 좁으면 선택지가 한 줄에 하나씩 놓입니다.</li>
-				</ul>
-			</article>
-			<article aria-labelledby="guide_chip">
-				<h3 id="guide_chip">칩 다중 선택</h3>
-				<p>관심 분야처럼 여러 개를 고를 수 있는 알약 모양 버튼입니다. 속은 체크박스이고, 선택되면 앞의 "+"가 "✓"로 바뀌어 색을 구분하기 어려워도 상태를 알 수 있습니다.</p>
-				<h4>사용 방법</h4>
-				<ol>
-					<li><code>fieldset</code>과 <code>legend</code> 안에 <code>ul.chip_list</code>를 둡니다.</li>
-					<li><code>li.extra_choice</code> 안에 <code>input.extra_hidden_input</code>(체크박스)과 <code>label</code>을 차례로 둡니다.</li>
-					<li>선택할 수 없는 항목은 <code>disabled</code>를 넣습니다. 점선 테두리와 취소선으로 표시되어 색을 구분하기 어려워도 알 수 있습니다.</li>
-				</ol>
-				<h4>코드 예시</h4>
-				<pre tabindex="0" role="region" aria-label="칩 다중 선택 코드 예시"><code>&lt;fieldset&gt;
-	&lt;legend&gt;관심 분야 (여러 개 선택)&lt;/legend&gt;
-	&lt;ul class="chip_list"&gt;
-		&lt;li class="extra_choice"&gt;
-			&lt;input class="extra_hidden_input" id="chip_topic_web"
-				type="checkbox" name="chip_topic" value="web" checked&gt;
-			&lt;label for="chip_topic_web"&gt;웹 접근성&lt;/label&gt;
-		&lt;/li&gt;
-	&lt;/ul&gt;
-&lt;/fieldset&gt;</code></pre>
-				<h4>접근성 참고</h4>
-				<ul>
-					<li>목록(<code>ul</code>)으로 만들어 스크린리더가 선택지 개수를 알려줍니다.</li>
-					<li>선택 상태는 체크박스 자체가 "선택됨/선택 안 됨"으로 읽어줍니다.</li>
-				</ul>
-			</article>
-			<article aria-labelledby="guide_card">
-				<h3 id="guide_card">카드형 선택</h3>
-				<p>배송 방법처럼 선택지마다 설명이 필요한 경우에 쓰는 카드 모양 라디오입니다. 카드 어디를 눌러도 선택되고, 선택되면 테두리가 굵어지고 동그라미 안에 점이 생깁니다.</p>
-				<h4>사용 방법</h4>
-				<ol>
-					<li><code>fieldset</code>과 <code>legend</code> 안에 <code>ul.card_list</code>를 둡니다.</li>
-					<li><code>li.extra_choice</code> 안에 <code>input.extra_hidden_input</code>(라디오)을 먼저 둡니다.</li>
-					<li><code>label</code> 안에 <code>span.card_title</code>(제목)과 <code>span.card_desc</code>(설명)를 넣습니다.</li>
-				</ol>
-				<h4>코드 예시</h4>
-				<pre tabindex="0" role="region" aria-label="카드형 선택 코드 예시"><code>&lt;fieldset&gt;
-	&lt;legend&gt;배송 방법&lt;/legend&gt;
-	&lt;ul class="card_list"&gt;
-		&lt;li class="extra_choice"&gt;
-			&lt;input class="extra_hidden_input" id="card_ship_normal"
-				type="radio" name="card_ship" value="normal" checked&gt;
-			&lt;label for="card_ship_normal"&gt;
-				&lt;span class="card_title"&gt;일반 배송&lt;/span&gt;
-				&lt;span class="card_desc"&gt;2~3일 소요, 무료&lt;/span&gt;
-			&lt;/label&gt;
-		&lt;/li&gt;
-	&lt;/ul&gt;
-&lt;/fieldset&gt;</code></pre>
-				<h4>접근성 참고</h4>
-				<ul>
-					<li>제목과 설명이 모두 라벨 안에 있어서 스크린리더가 "일반 배송 2~3일 소요, 무료"처럼 한 번에 읽습니다.</li>
-					<li>설명이 너무 길면 라벨이 장황해지니 한 줄 정도로 줄이는 것이 좋습니다.</li>
-				</ul>
-			</article>
-			<article aria-labelledby="guide_like">
-				<h3 id="guide_like">좋아요 토글</h3>
-				<p>하트 아이콘이 있는 켜고 끄는 버튼입니다. 속은 체크박스이고, 누르면 하트가 채워지면서 "(안 함)"이 "(누름)"으로 바뀝니다.</p>
-				<h4>사용 방법</h4>
-				<ol>
-					<li><code>span.extra_choice.like_toggle</code> 안에 <code>input.extra_hidden_input</code>(체크박스)과 <code>label</code>을 둡니다.</li>
-					<li><code>label</code> 안에 하트 <code>svg</code>, 이름 문구, 상태 문구 <code>span.like_state_off</code>와 <code>span.like_state_on</code>을 넣습니다.</li>
-					<li>상태 문구에는 <code>aria-hidden="true"</code>를 넣습니다. 스크린리더는 체크박스 상태를 이미 읽어주므로 두 번 읽지 않게 하기 위해서입니다.</li>
-				</ol>
-				<h4>코드 예시</h4>
-				<pre tabindex="0" role="region" aria-label="좋아요 토글 코드 예시"><code>&lt;span class="extra_choice like_toggle"&gt;
-	&lt;input class="extra_hidden_input" id="custom_like" type="checkbox" name="custom_like"&gt;
-	&lt;label for="custom_like"&gt;
-		&lt;svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"&gt;…&lt;/svg&gt;
-		&lt;span&gt;이 글 좋아요&lt;/span&gt;
-		&lt;span class="like_state_off" aria-hidden="true"&gt;(안 함)&lt;/span&gt;
-		&lt;span class="like_state_on" aria-hidden="true"&gt;(누름)&lt;/span&gt;
-	&lt;/label&gt;
-&lt;/span&gt;</code></pre>
-				<h4>접근성 참고</h4>
-				<ul>
-					<li>스크린리더는 "이 글 좋아요, 체크박스, 선택 안 됨"처럼 읽습니다.</li>
-					<li>좋아요를 누르는 즉시 서버에 저장하려면 JavaScript가 필요합니다. 이 예시는 폼을 제출할 때 값이 함께 전송되는 방식입니다.</li>
-				</ul>
-			</article>
 		</section>
 	</main>
 	<footer>

@@ -39,7 +39,7 @@ form th[scope="row"] {
     scale: 1;
 }
 
-input:where(:focus, :not(:placeholder-shown))+.move_label {
+:where(input, textarea):where(:focus, :not(:placeholder-shown))+.move_label {
     scale: 0.8;
     top: 0rem;
     left: 0rem;
@@ -52,11 +52,11 @@ input:where(:focus, :not(:placeholder-shown))+.move_label {
     appearance: none;
 }
 
-.custom_input :where(input[type="text"], [type="password"])+label {
+.custom_input :where(input[type="text"], [type="password"], [type="search"], [type="email"], textarea)+label {
     opacity: 0.7;
 }
 
-.custom_input :where(input[type="text"], [type="password"]) {
+.custom_input :where(input[type="text"], [type="password"], [type="search"], [type="email"], textarea) {
     background: transparent;
     border: var(--gray_line_color) 1px solid;
     border-bottom: solid var(--main_color) 0.25rem;
@@ -66,17 +66,69 @@ input:where(:focus, :not(:placeholder-shown))+.move_label {
     margin-top: 1rem;
 }
 
-.custom_input :where(input[type="text"], [type="password"]):focus+label {
+.custom_input :where(input[type="text"], [type="password"], [type="search"], [type="email"], textarea):focus+label {
     opacity: 1;
 }
 
-.custom_input :where(input[type="text"], [type="password"])::placeholder {
+.custom_input :where(input[type="text"], [type="password"], [type="search"], [type="email"], textarea)::placeholder {
     color: transparent;
     transition: color 0.2s;
 }
 
-.custom_input :where(input[type="text"], [type="password"]):where(:focus)::placeholder {
+.custom_input :where(input[type="text"], [type="password"], [type="search"], [type="email"], textarea):where(:focus)::placeholder {
     color: #768;
+}
+
+/*여러 줄 편집창·검색창·이메일: 위 편집창 규칙을 함께 쓰고 다른 점만 적습니다*/
+.custom_input textarea {
+    width: 100%;
+    min-height: 7rem;
+    color: inherit;
+    font: inherit;
+    resize: vertical;
+}
+
+.custom_input .search_icon {
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-top: 1rem;
+    margin-left: 0.25rem;
+    fill: var(--main_color_invert);
+}
+
+/* move_label은 flex라 글자 사이 띄어쓰기가 사라지므로 간격을 직접 줍니다 */
+.custom_input .required_mark {
+    margin-left: 0.25rem;
+}
+
+/* 입력창 초점 고리(outline-offset 0.25rem)가 안내 문구를 가리지 않게 간격을 둡니다 */
+.custom_input .field_hint {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+}
+
+/* 입력을 마친 뒤 형식이 틀리면: 테두리 색 + 아이콘 + 문구 (색만으로 구분하지 않음) */
+.custom_input .field_error {
+    display: none;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--warning);
+    font-weight: 700;
+}
+
+.custom_input .field_error svg {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: currentColor;
+}
+
+.custom_input input:user-invalid {
+    border-color: var(--warning);
+}
+
+.custom_input input:user-invalid ~ .field_error {
+    display: flex;
 }
 
 /*암호 편집 창*/
@@ -223,6 +275,143 @@ label[for="switch_checkbox"]+div:has(input:checked) {
     background: var(--main_color);
 }
 
+/*라벨 안에 넣은 라디오·체크박스 (세그먼트·칩·카드·좋아요 공통)
+  탭 라디오와 같은 방식: 입력 요소가 라벨 전체를 투명하게 덮어 키보드·스크린리더 동작은 그대로 둡니다*/
+.custom_input .segment_list input,
+.custom_input .chip_list input,
+.custom_input .card_list input,
+.custom_input .like_toggle input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: inherit;
+    background: transparent;
+    scale: 1;
+    cursor: pointer;
+}
+
+/* 위 체크박스·라디오의 체크 표시(::before)와 비활성 빗금(::after)은 라벨 쪽에서 따로 표시합니다 */
+.custom_input .segment_list input::before,
+.custom_input .chip_list input::before,
+.custom_input .card_list input::before,
+.custom_input .like_toggle input::before,
+.custom_input .chip_list input::after {
+    content: none;
+}
+
+.custom_input fieldset {
+    margin: 0;
+    padding: 0;
+    border: none;
+    min-width: 0;
+}
+
+.custom_input fieldset > legend {
+    padding: 0;
+    margin-bottom: 0.5rem;
+    font-weight: 700;
+}
+
+.custom_input :where(.segment_list, .chip_list, .card_list) label,
+.custom_input .like_toggle {
+    min-height: 2.75rem;
+    transition: background 0.2s, font-weight 0.2s, box-shadow 0.2s;
+}
+
+.custom_input :where(.segment_list, .chip_list, .card_list) label:hover,
+.custom_input .like_toggle:hover {
+    background: var(--main_color_alpha);
+}
+
+/*칩 다중 선택*/
+.custom_input .chip_list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.custom_input .chip_list label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.5rem 1rem;
+    border: 2px solid var(--main_color);
+    border-radius: 10rem;
+}
+
+.custom_input .chip_list label::before {
+    content: "+";
+    display: inline-flex;
+    justify-content: center;
+    width: 1rem;
+    font-weight: 900;
+}
+
+.custom_input .chip_list label:has(input:checked) {
+    background: var(--main_color);
+    font-weight: 900;
+}
+
+.custom_input .chip_list label:has(input:checked)::before {
+    content: "✓";
+}
+
+.custom_input .chip_list label:has(input:disabled) {
+    border-style: dashed;
+    text-decoration: line-through;
+    background: transparent;
+}
+
+.custom_input .chip_list label:has(input:disabled)::before {
+    content: "–";
+}
+
+.custom_input .chip_list input:disabled {
+    cursor: not-allowed;
+}
+
+/*좋아요 토글*/
+.custom_input .like_toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border: 2px solid var(--main_color);
+    border-radius: 10rem;
+}
+
+.custom_input .like_toggle svg {
+    width: 1.5rem;
+    height: 1.5rem;
+    fill: transparent;
+    stroke: var(--main_color_invert);
+    stroke-width: 2;
+    transition: fill 0.2s, scale 0.2s;
+}
+
+.custom_input .like_toggle:has(input:checked) {
+    box-shadow: 0px 0px 0px 3px var(--main_color);
+    font-weight: 900;
+}
+
+.custom_input .like_toggle:has(input:checked) svg {
+    fill: var(--main_color_invert);
+    scale: 1.15;
+}
+
+.custom_input .like_state_on,
+.custom_input .like_toggle:has(input:checked) .like_state_off {
+    display: none;
+}
+
+.custom_input .like_toggle:has(input:checked) .like_state_on {
+    display: inline;
+}
+
 /*라디오*/
 .custom_input :where(input[type="radio"]:checked) {
     background: radial-gradient(circle, rgba(70 40 150 / 1)10%, rgba(120 100 255 / 1) 50%, rgba(255 255 255 / 1) 50%);
@@ -336,6 +525,73 @@ label:has(svg) {
     border: 0.25rem solid var(--main_color);
     border-radius: 1rem;
     border-top-left-radius: 0px;
+}
+
+/*세그먼트 버튼: 탭 라디오와 같은 테두리·선택 색*/
+.custom_input .segment_list {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border: 0.25rem solid var(--main_color);
+    border-radius: 10rem;
+}
+
+.custom_input .segment_list label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 5rem;
+    padding: 0.5rem 1rem;
+    border-radius: 10rem;
+}
+
+.custom_input .segment_list label:has(input:checked) {
+    background: var(--main_color);
+    font-weight: 900;
+}
+
+/*카드형 선택: 선택 표시는 위 커스텀 라디오와 같은 모양*/
+.custom_input .card_list {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.custom_input .card_list label {
+    display: grid;
+    grid-template-columns: 1.25rem 1fr;
+    column-gap: 0.75rem;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    border: var(--gray_line_color) 1px solid;
+    border-radius: 1rem;
+}
+
+.custom_input .card_list label::before {
+    content: "";
+    grid-row: 1 / span 2;
+    box-sizing: border-box;
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 2px solid var(--main_color);
+    border-radius: 10rem;
+}
+
+.custom_input .card_list label:has(input:checked) {
+    border-color: var(--main_color);
+    box-shadow: 0px 0px 0px 3px var(--main_color);
+}
+
+.custom_input .card_list label:has(input:checked)::before {
+    background: radial-gradient(circle, rgba(70 40 150 / 1)10%, rgba(120 100 255 / 1) 50%, rgba(255 255 255 / 1) 50%);
+}
+
+.custom_input .card_title {
+    font-weight: 900;
+}
+
+.custom_input .card_desc {
+    font-size: 0.875rem;
 }
 
 /*슬라이더*/
@@ -580,6 +836,69 @@ span:has(#custom_design_file:focus) {
     background: var(--main_color);
     font-weight: 900;
 }
+/*요소별 설명과 사용 방법 (details 펼치기)*/
+.input_guide {
+    margin-top: 0.75rem;
+    border: var(--gray_line_color) 1px solid;
+    border-radius: 0.5rem;
+}
+
+.input_guide summary {
+    min-height: 2.75rem;
+    display: flex;
+    align-items: center;
+    padding: 0.5rem 1rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.input_guide[open] summary {
+    border-bottom: var(--gray_line_color) 1px solid;
+}
+
+.input_guide > :not(summary) {
+    margin: 0.5rem 1rem;
+}
+
+.input_guide .input_guide_title {
+    font-weight: 900;
+}
+
+.input_guide ol {
+    padding-left: 1.5rem;
+}
+
+.input_guide ol > li {
+    list-style: decimal;
+}
+
+.input_guide .input_guide_note {
+    padding: 0.5rem;
+    border-left: 0.25rem solid var(--main_color);
+}
+
+.input_guide code {
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, "D2Coding", monospace;
+    font-size: 0.875em;
+}
+
+.input_guide :not(pre) > code {
+    padding: 0 0.25rem;
+    border-radius: 0.25rem;
+    background: var(--main_color_alpha);
+}
+
+.input_guide pre {
+    /* 표 칸 안이라 가로 스크롤 대신 줄바꿈: 표가 코드 길이만큼 넓어지지 않게 */
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    padding: 0.75rem;
+    border-radius: 0.5rem;
+    background: var(--main_color_alpha);
+    line-height: 1.5;
+    tab-size: 2;
+}
+
 /*Dark Mode Layout*/
 @media (prefers-color-scheme:dark) {
 
