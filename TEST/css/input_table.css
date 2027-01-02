@@ -790,7 +790,7 @@ label:has(#file_text):where(:hover, :focus) input {
     border: var(--main_color_alpha) solid 2px;
     background-color: var(--main_color);
     padding: 0.5rem;
-    color: white;
+    color: var(--main_color_text);
     cursor: pointer;
     position:absolute;
     right:0px;
@@ -812,7 +812,7 @@ span:has(#custom_design_file:focus) {
     border: var(--main_color_alpha) solid 2px;
     background-color: var(--main_color);
     padding: 0.5rem;
-    color: white;
+    color: var(--main_color_text);
     margin-left: 0.5rem;
 }
 #custom_date {

@@ -3,6 +3,8 @@
     --main_color:light-dark(#baf, #64a);
     --main_color_invert:light-dark(#64a, #baf);
     --main_color_alpha:light-dark(#bafa, #64aa);
+    /* --main_color 배경 위 글자색: 라이트 #213(8.6:1), 다크 #fff(7.1:1) → WCAG AAA 7:1 */
+    --main_color_text:light-dark(#213, #fff);
     --gray_line_color:light-dark(rgba(0, 0, 0, 0.3), rgba(255 255 255 /.1));
 }
 /*Mobile First*/
