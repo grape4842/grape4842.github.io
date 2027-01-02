@@ -52,6 +52,7 @@ const self = await call({}, "POST", "/api/pass/register", { profile_data: { f_na
 const id = self.visitor?.id;
 const key = () => db.prepare("SELECT pass_key k FROM visitors WHERE id = ?").get(id).k;
 check("새로 등록하면 비밀값이 생겨 본인 기기에 옴", /^[0-9a-f]{64}$/.test(self.visitor?.pass_key) && self.visitor.pass_key === key(), self);
+check("이름표 QR 값은 본인 기기에 안 감", !JSON.stringify(self).includes("qr_token") && !JSON.stringify(await call({ Authorization: `Bearer ${self.device_secret}` }, "GET", "/api/pass/me", null, handle_pass)).includes("qr_token"));
 check("전에 등록한 분도 비밀값이 생김", /^[0-9a-f]{64}$/.test(db.prepare("SELECT pass_key k FROM visitors WHERE id = 'old'").get().k));
 
 // 화면 코드(prototype/js/member_server.js)를 그대로 돌려 서버와 같은 계산인지 봅니다.
