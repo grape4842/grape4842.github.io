@@ -89,8 +89,8 @@ body .admin_list .admin_list_item.passkey_item {
 
 /* 테마 색 견본 */
 .swatch_list {
-	display: flex;
-	flex-wrap: wrap;
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr));
 	gap: var(--space_3);
 	margin-bottom: 1rem;
 }
@@ -100,9 +100,10 @@ body .admin_list .admin_list_item.passkey_item {
 	flex-direction: column;
 	align-items: center;
 	gap: var(--space_1);
-	min-width: 5rem;
+	min-width: 0;
 	min-height: var(--ios_touch_min);
 	padding: var(--space_2);
+	text-align: center;
 	font-weight: 700;
 	cursor: pointer;
 }
@@ -320,7 +321,7 @@ html body .theme_palette_fields .field:first-child {
 .app_icon_circle {
 	background: var(--apple_mark);
 	color: var(--apple_on_accent);
-	border-radius: 0.625rem;
+	border-radius: 50%;
 }
 .stamp_chip, .preview_chip {
 	background: var(--apple_bg_secondary);

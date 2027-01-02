@@ -65,7 +65,7 @@ body .app_main .demo_badge {
 		padding: 0;
 	}
 
-	.app_main > *:not(#print_section) {
+	.app_main > *:not(#print_section, :has(> .place_poster)) {
 		display: none;
 	}
 }

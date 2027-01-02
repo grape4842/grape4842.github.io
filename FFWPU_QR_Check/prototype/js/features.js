@@ -63,18 +63,28 @@ function add_local_log(visitor_id) {
 function place_poster_places() {
 	var places;
 	if (feature_server) {
-		// 실제 데이터: 서버 장소(qr_title·qr_notice)와 서버가 읽는 QR 형식(QRCHECK:PLACE:토큰)을 씁니다.
+		// 실제 데이터: 서버 장소(qr_title·qr_notice)를 씁니다. QR은 휴대폰 기본 카메라로도 출석 화면이 열리는 주소입니다.
 		var data = {};
 		try { data = JSON.parse(sessionStorage.getItem(admin_data_key) || "{}") || {}; } catch (error) {}
 		places = (data.places || []).map(function (place) {
 			return { id: place.id, name: place.name, title: place.qr_title || "", notice: place.qr_notice || "",
-				qr_text: "QRCHECK:PLACE:" + place.place_token };
+				qr_text: place_checkin_url(place.place_token) };
 		});
 	} else {
 		places = load_schedule().places || [];
 	}
 	places = places.filter(function (place) { return place && place.id && place.name; });
 	return places.length ? places : [{ id: "main-hall", name: "3층 대성전", title: "", notice: place_notice_default, is_example: true }];
+}
+
+/* 글이 길면 글자를 70%까지 줄여 QR이 종이 너비를 꽉 채우게 합니다. */
+function fit_place_poster() {
+	var poster = document.querySelector(".place_poster");
+	var qr_box = el("place_qr").parentNode;
+	for (var percent = 100; percent >= 70; percent -= 5) {
+		poster.style.setProperty("--poster_text", String(percent / 100));
+		if (qr_box.clientHeight >= qr_box.clientWidth - 1) return;
+	}
 }
 
 function init_place_poster() {
@@ -124,9 +134,11 @@ function init_place_poster() {
 		el("place_event_link").href = "admin_event.html?event_place=" + place_query + "#event_form";
 		el("place_edit_link").href = place.is_example ? "admin_event.html#place_form" : "admin_event.html?edit_place=" + place_query + "#place_form";
 		el("place_qr").setAttribute("aria-label", title + " · " + place.name + " 장소 출석 QR");
-		draw_qr(el("place_qr"), place.qr_text || place_checkin_url(place.id));
+		draw_qr_with_logo(el("place_qr"), place.qr_text || place_checkin_url(place.id), saved_church_logo() || church_logo_default_src, 1600); /* A4로 크게 인쇄해도 또렷하게 */
+		fit_place_poster();
 	}
 	pick.addEventListener("change", show);
+	if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit_place_poster); // 글꼴이 늦게 오면 줄 수가 달라집니다.
 	el("place_print").addEventListener("click", function () { window.print(); });
 	show();
 }

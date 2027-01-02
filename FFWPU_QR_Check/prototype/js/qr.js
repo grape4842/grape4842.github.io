@@ -1,4 +1,4 @@
-// QR 코드 생성기 (바이트 모드, 버전 1~6 자동 선택, 오류 정정 M. 가운데에 로고를 얹을 때는 H)
+// QR 코드 생성기 (바이트 모드, 버전 1~12 자동 선택, 오류 정정 M. 가운데에 로고를 얹을 때는 H)
 // QR에는 qr_token만 담는다. 이름·전화번호 등 개인정보를 넣지 않는다.
 
 const ecc_m_table = [
@@ -9,17 +9,29 @@ const ecc_m_table = [
 	{ total: 100, ec_per_block: 18, blocks: 2, align: [6, 26] },
 	{ total: 134, ec_per_block: 24, blocks: 2, align: [6, 30] },
 	{ total: 172, ec_per_block: 16, blocks: 4, align: [6, 34] },
+	{ total: 196, ec_per_block: 18, blocks: 4, align: [6, 22, 38] },
+	{ total: 242, ec_per_block: 22, blocks: 4, align: [6, 24, 42] },
+	{ total: 292, ec_per_block: 22, blocks: 5, align: [6, 26, 46] },
+	{ total: 346, ec_per_block: 26, blocks: 5, align: [6, 28, 50] },
+	{ total: 404, ec_per_block: 30, blocks: 5, align: [6, 30, 54] },
+	{ total: 466, ec_per_block: 22, blocks: 8, align: [6, 32, 58] },
 ];
 
-/* 오류 정정 H(약 30% 복원): 로고가 무늬를 가려도 읽히게 합니다. 5번은 블록 길이가 서로 달라 쓰지 않습니다. */
+/* 오류 정정 H(약 30% 복원): 로고가 무늬를 가려도 읽히게 합니다. */
 const ecc_h_table = [
 	null,
 	{ total: 26, ec_per_block: 17, blocks: 1 },
 	{ total: 44, ec_per_block: 28, blocks: 1 },
 	{ total: 70, ec_per_block: 22, blocks: 2 },
 	{ total: 100, ec_per_block: 16, blocks: 4 },
-	null,
+	{ total: 134, ec_per_block: 22, blocks: 4 },
 	{ total: 172, ec_per_block: 28, blocks: 4 },
+	{ total: 196, ec_per_block: 26, blocks: 5 },
+	{ total: 242, ec_per_block: 26, blocks: 6 },
+	{ total: 292, ec_per_block: 24, blocks: 8 },
+	{ total: 346, ec_per_block: 28, blocks: 8 },
+	{ total: 404, ec_per_block: 24, blocks: 11 },
+	{ total: 466, ec_per_block: 28, blocks: 11 },
 ];
 
 const gf_exp = new Uint8Array(512);
@@ -70,6 +82,11 @@ function data_capacity(version, table) {
 	return info.total - info.ec_per_block * info.blocks;
 }
 
+/* 글자 수를 적는 칸: 10번부터 16비트 */
+function length_bits(version) {
+	return version < 10 ? 8 : 16;
+}
+
 function encode_data(bytes, version, table) {
 	const capacity = data_capacity(version, table);
 	const bits = [];
@@ -77,7 +94,7 @@ function encode_data(bytes, version, table) {
 		for (let i = length - 1; i >= 0; i--) bits.push((value >>> i) & 1);
 	};
 	push_bits(0b0100, 4);
-	push_bits(bytes.length, 8);
+	push_bits(bytes.length, length_bits(version));
 	for (const byte of bytes) push_bits(byte, 8);
 	const capacity_bits = capacity * 8;
 	push_bits(0, Math.min(4, capacity_bits - bits.length));
@@ -94,21 +111,29 @@ function encode_data(bytes, version, table) {
 
 function add_ecc_and_interleave(data, version, table) {
 	const info = table[version];
-	const block_data_len = data.length / info.blocks;
+	/* 나누어떨어지지 않으면 뒤쪽 블록이 1바이트씩 깁니다. */
+	const short_len = Math.floor(data.length / info.blocks);
+	const short_count = info.blocks - data.length % info.blocks;
 	const divisor = rs_divisor(info.ec_per_block);
 	const blocks = [];
-	for (let i = 0; i < info.blocks; i++) {
-		const block = data.slice(i * block_data_len, (i + 1) * block_data_len);
+	for (let i = 0, start = 0; i < info.blocks; i++) {
+		const block = data.slice(start, start + short_len + (i < short_count ? 0 : 1));
+		start += block.length;
 		blocks.push({ data: block, ecc: rs_remainder(block, divisor) });
 	}
 	const result = [];
-	for (let i = 0; i < block_data_len; i++) {
-		for (const block of blocks) result.push(block.data[i]);
+	for (let i = 0; i <= short_len; i++) {
+		for (const block of blocks) if (i < block.data.length) result.push(block.data[i]);
 	}
 	for (let i = 0; i < info.ec_per_block; i++) {
 		for (const block of blocks) result.push(block.ecc[i]);
 	}
 	return result;
+}
+
+/* 정렬 패턴을 두지 않는 세 모서리(파인더 자리) */
+function is_finder_corner(x, y, size) {
+	return (x === 6 && y === 6) || (x === 6 && y === size - 7) || (x === size - 7 && y === 6);
 }
 
 function make_matrix(version) {
@@ -138,7 +163,7 @@ function make_matrix(version) {
 	const align = ecc_m_table[version].align;
 	for (const y of align) {
 		for (const x of align) {
-			if (modules[y][x] !== null) continue;
+			if (is_finder_corner(x, y, size)) continue;
 			for (let dy = -2; dy <= 2; dy++) {
 				for (let dx = -2; dx <= 2; dx++) {
 					set(x + dx, y + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
@@ -156,6 +181,17 @@ function make_matrix(version) {
 		modules[size - 1 - i][8] = false;
 	}
 	modules[size - 8][8] = true; // 다크 모듈
+	// 버전 정보 (7번부터): 버전 6비트 + BCH 12비트를 두 곳에
+	if (version >= 7) {
+		let rem = version;
+		for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1f25);
+		const bits = (version << 12) | rem;
+		for (let i = 0; i < 18; i++) {
+			const far = size - 11 + i % 3;
+			const near = Math.floor(i / 3);
+			modules[near][far] = modules[far][near] = ((bits >>> i) & 1) !== 0;
+		}
+	}
 	return modules;
 }
 
@@ -205,12 +241,12 @@ function is_function_module(x, y, version, size) {
 	if (x < 9 && y < 9) return true;
 	if (x >= size - 8 && y < 9) return true;
 	if (x < 9 && y >= size - 8) return true;
+	if (version >= 7 && ((x >= size - 11 && y < 6) || (y >= size - 11 && x < 6))) return true;
 	const align = ecc_m_table[version].align;
 	for (const cy of align) {
 		for (const cx of align) {
 			if (Math.abs(x - cx) <= 2 && Math.abs(y - cy) <= 2) {
-				const corner = (cx === 6 && cy === 6) || (cx === 6 && cy === size - 7) || (cx === size - 7 && cy === 6);
-				if (!corner) return true;
+				if (!is_finder_corner(cx, cy, size)) return true;
 			}
 		}
 	}
@@ -294,13 +330,13 @@ function penalty_score(modules) {
 }
 
 function smallest_version(byte_count, table) {
-	for (let v = 1; v <= 6; v++) {
-		if (table[v] && 12 + byte_count * 8 <= data_capacity(v, table) * 8) return v;
+	for (let v = 1; v < table.length; v++) {
+		if (4 + length_bits(v) + byte_count * 8 <= data_capacity(v, table) * 8) return v;
 	}
 	return 0;
 }
 
-// with_logo: 로고에 가려질 QR은 H로 만듭니다(58바이트까지). 더 길면 M으로 만듭니다.
+// with_logo: 로고에 가려질 QR은 H로 만듭니다(155바이트까지). 더 길면 M으로 만듭니다.
 function make_qr_matrix(text, with_logo) {
 	const bytes = new TextEncoder().encode(text);
 	const is_h = Boolean(with_logo) && smallest_version(bytes.length, ecc_h_table) > 0;
