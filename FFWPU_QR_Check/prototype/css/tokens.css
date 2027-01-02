@@ -97,6 +97,11 @@
 	--qr_choice_control_size: 1.375rem;
 	--qr_switch_inline_size: 4rem;
 	--qr_switch_block_size: 1.75rem;
+	--qr_switch_knob_width: 2.375rem; /* 손잡이 38×24. One UI·맥은 one_ui.css·mac.css에서 바꿉니다 */
+	--qr_switch_knob_height: 1.5rem;
+	--qr_switch_knob_gap: 2px; /* 트랙과 손잡이 사이 */
+	--qr_switch_travel: 1.375rem; /* 켤 때 손잡이가 가는 거리 = 트랙 - 손잡이 - 사이×2 */
+	--qr_switch_grow: 1.42; /* 만지는 동안 손잡이가 커지는 배율 */
 	/* Apple 디자인 시스템 전면 적용 레이어 (모든 화면의 최종 기준).
    근거: 첨부 인수인계서와 Apple HIG Color·Materials·Components.
    색 체계(2026-12-20): 사이트 공통 root/colors.css를 이 서비스에서는 불러오지

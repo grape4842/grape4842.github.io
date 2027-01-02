@@ -6,7 +6,7 @@
    치수 근거: 공식 macOS 27 UI Kit(Figma). 폼 카드 모서리 12, 폼 줄 42, 버튼·입력 칸 24에 모서리 6, 라디오·체크박스 16, 체크박스 모서리 5.5.
    - 글자와 버튼은 맥의 큰 크기에 맞춥니다: 글자 15/20(사이드바 큰 줄과 같음), 버튼·입력 칸 32에 모서리 8(24:6과 같은 비율).
      원본 기본인 글자 13, 버튼 24는 어르신과 봉사자에게 작기 때문입니다. 글자 크기 설정은 그대로 곱합니다.
-   - 스위치는 맥 치수를 재지 못해 아이폰 모양을 씁니다.
+   - 스위치는 원본 Toggles - Switches의 기본 크기 54×24(손잡이 32×20, 누르면 50×31)입니다. 원본이 폼 안에서 쓰는 36×16은 작아서 쓰지 않습니다.
    색(테마·바탕·글자)·글꼴은 모두 이 프로젝트 값을 그대로 씁니다.
    ========================================================================== */
 html[data-design="mac"] {
@@ -30,6 +30,12 @@ html[data-design="mac"] {
 	--apple_radius_group: 0.75rem;
 	--row_icon_size: calc(1.625rem * var(--icon_scale));
 	--mac_control_radius: 0.5rem;
+	--qr_switch_inline_size: 3.375rem; /* 54 */
+	--qr_switch_block_size: 1.5rem; /* 24 */
+	--qr_switch_knob_width: 2rem; /* 32 */
+	--qr_switch_knob_height: 1.25rem; /* 20 */
+	--qr_switch_travel: 1.125rem; /* 18 */
+	--qr_switch_grow: 1.56; /* 50 ÷ 32 */
 	--field_radius: var(--mac_control_radius);
 }
 

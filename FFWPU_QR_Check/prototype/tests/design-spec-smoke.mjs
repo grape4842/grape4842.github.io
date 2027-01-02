@@ -24,7 +24,7 @@ const specs = [
 	["입력 칸", `main .field :is(${text_input}):not(.settings_switch_row *)`, { min: [52, 48, 32], "font-size": [17, 17, 15], "border-top-left-radius": [26, 28, 8] }],
 	["한 줄 입력 칸", 'main .field input:is([type="text"], [type="tel"], [type="password"], [type="date"], [type="time"])', { height: [52, 48, 32] }],
 	["검색 칸", 'main .field input[type="search"]', { height: [48, 58, 32] }],
-	["스위치", '.settings_switch_row input[type="checkbox"]', { height: [28, 22, 28], width: [64, 40, 64] }],
+	["스위치", '.settings_switch_row input[type="checkbox"]', { height: [28, 22, 24], width: [64, 40, 54] }],
 	["고른 항목 글자(덧선 없음)", "label:has(input:checked)", { "-webkit-text-stroke-width": 0 }],
 	["라디오", ".choice_item input", { height: [22, 22, 16], width: [22, 22, 16] }],
 	["메뉴 칸", ".menu_nav .menu_link", { height: [54, 46, 36], "font-size": [10, 10, 15] }],

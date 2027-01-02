@@ -20,7 +20,7 @@ html body :is(.settings_switch_row, .field) input[type="checkbox"]:not(.scanner_
 	transform: translateX(var(--switch_x, 0px)) scale(var(--switch_grow, 1));
 }
 html body :is(.settings_switch_row, .field) input[type="checkbox"]:not(.scanner_consent input):checked {
-	--switch_x: 1.375rem;
+	--switch_x: var(--qr_switch_travel);
 }
 html body :is(.settings_switch_row, .field) input[type="checkbox"]:not(.scanner_consent input).switch_drag {
 	background: var(--apple_track_off);
@@ -33,7 +33,7 @@ html body :is(.settings_switch_row, .field) input[type="checkbox"]:not(.scanner_
 		transition: transform 0.55s var(--glass_spring), background-color 0.3s ease 0.1s, box-shadow 0.3s ease 0.1s;
 	}
 	html body :is(.settings_switch_row, .field) input[type="checkbox"]:not(.scanner_consent input):is(.switch_glass, .switch_drag, :enabled:active, label:active > :enabled) {
-		--switch_grow: 1.42;
+		--switch_grow: var(--qr_switch_grow);
 	}
 	html body :is(.settings_switch_row, .field) input[type="checkbox"]:not(.scanner_consent input):is(.switch_glass, .switch_drag, :enabled:active, label:active > :enabled)::after {
 		transition: transform 0.45s var(--glass_spring), background-color 0.12s ease, box-shadow 0.12s ease;

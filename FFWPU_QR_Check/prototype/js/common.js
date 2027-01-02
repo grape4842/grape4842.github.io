@@ -3855,7 +3855,8 @@ function color_name(hex) {
 		var input = event.target;
 		if (!is_switch(input) || input.disabled || event.button !== 0 || !event.isPrimary) return;
 		var rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-		drag = { input: input, id: event.pointerId, start_x: event.clientX, travel: 1.375 * rem, moved: false, on: input.checked };
+		var travel = parseFloat(getComputedStyle(input).getPropertyValue("--qr_switch_travel")) * rem; /* 모양마다 다릅니다(tokens.css) */
+		drag = { input: input, id: event.pointerId, start_x: event.clientX, travel: travel, moved: false, on: input.checked };
 	});
 	document.addEventListener("pointermove", function (event) {
 		if (!drag || event.pointerId !== drag.id) return;
