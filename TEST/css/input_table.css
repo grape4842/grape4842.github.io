@@ -341,7 +341,8 @@ label[for="switch_checkbox"]+div:has(input:checked) {
     background: var(--main_color_alpha);
 }
 
-/*칩 다중 선택*/
+/*칩 다중 선택
+  선택됨 배경은 --main_color_invert: 바탕과 7.1:1(라이트)·10.3:1(다크)로 선택 상태가 분명히 구분됩니다*/
 .custom_input .chip_list {
     display: flex;
     flex-wrap: wrap;
@@ -366,7 +367,8 @@ label[for="switch_checkbox"]+div:has(input:checked) {
 }
 
 .custom_input .chip_list label:has(input:checked) {
-    background: var(--main_color);
+    background: var(--main_color_invert);
+    color: var(--main_color_invert_text);
     font-weight: 900;
 }
 
@@ -561,7 +563,8 @@ label:has(svg) {
 }
 
 .custom_input .segment_list label:has(input:checked) {
-    background: var(--main_color);
+    background: var(--main_color_invert);
+    color: var(--main_color_invert_text);
     font-weight: 900;
 }
 
