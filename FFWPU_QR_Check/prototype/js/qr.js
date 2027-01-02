@@ -380,11 +380,17 @@ function draw_qr(canvas, text, target_px, with_logo) {
 	}
 }
 
+// 교회 QR: 내 출석·장소·등록·이름표 QR은 모두 이 함수로 그립니다(올린 교회 로고, 없으면 기본 로고).
+// 로고까지 얹으면 끝나는 Promise를 돌려줍니다. 바로 인쇄할 때 기다립니다.
+function draw_church_qr(canvas, text, target_px) {
+	return draw_qr_with_logo(canvas, text, saved_church_logo() || church_logo_default_src, target_px || 1024);
+}
+
 // QR 가운데 로고: 원본 앱처럼 가운데에 로고를 얹습니다(흰 바탕 포함).
 var qr_logos = {};
 function draw_qr_with_logo(canvas, text, logo_src, target_px) {
 	draw_qr(canvas, text, target_px, Boolean(logo_src));
-	if (!logo_src) return;
+	if (!logo_src) return Promise.resolve();
 	/* 30초마다 다시 그려도 로고가 깜박이지 않게, 한 번 받은 그림은 바로 얹습니다. */
 	var img = qr_logos[logo_src] || (qr_logos[logo_src] = new Image());
 	canvas.qr_logo_src = logo_src;
@@ -398,7 +404,10 @@ function draw_qr_with_logo(canvas, text, logo_src, target_px) {
 		ctx.fillRect(x - pad, x - pad, box + pad * 2, box + pad * 2);
 		ctx.drawImage(img, x, x, box, box);
 	};
-	if (img.complete && img.naturalWidth) { put_logo(); return; }
-	img.addEventListener("load", put_logo, { once: true });
-	if (!img.src) img.src = logo_src;
+	if (img.complete && img.naturalWidth) { put_logo(); return Promise.resolve(); }
+	return new Promise(function (resolve) {
+		img.addEventListener("load", function () { put_logo(); resolve(); }, { once: true });
+		img.addEventListener("error", resolve, { once: true }); // 로고를 못 받아도 QR은 그대로 쓸 수 있습니다.
+		if (!img.src) img.src = logo_src;
+	});
 }

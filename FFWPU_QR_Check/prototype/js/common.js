@@ -2337,7 +2337,7 @@ function apply_prefs(prefs) {
 		: root_data.ko_title;
 	var org_nodes = document.querySelectorAll("[data-org-name]");
 	for (var j = 0; j < org_nodes.length; j++) {
-		/* data-org-name="short" 는 짧은 이름(헤더), 나머지는 전체 이름 */
+		/* data-org-name="short" 는 제목에 쓰는 짧은 이름, 나머지(개인정보 처리방침)는 전체 이름 */
 		org_nodes[j].textContent = org_nodes[j].getAttribute("data-org-name") === "short"
 			? (app_config.organization_short_name || app_config.organization_name)
 			: app_config.organization_name;

@@ -105,7 +105,7 @@ function init_place_poster() {
 	function show() {
 		var place = places.find(function (item) { return item.id === pick.value; }) || places[0];
 		var title = place.title || place.name;
-		el("place_poster_org").textContent = app_config.organization_name;
+		el("place_poster_org").textContent = app_config.organization_short_name;
 		el("place_poster_title").textContent = title;
 		el("place_poster_name").textContent = place.title ? place.name : "";
 		el("place_poster_name").hidden = !place.title;
@@ -134,7 +134,7 @@ function init_place_poster() {
 		el("place_event_link").href = "admin_event.html?event_place=" + place_query + "#event_form";
 		el("place_edit_link").href = place.is_example ? "admin_event.html#place_form" : "admin_event.html?edit_place=" + place_query + "#place_form";
 		el("place_qr").setAttribute("aria-label", title + " · " + place.name + " 장소 출석 QR");
-		draw_qr_with_logo(el("place_qr"), place.qr_text || place_checkin_url(place.id), saved_church_logo() || church_logo_default_src, 1600); /* A4로 크게 인쇄해도 또렷하게 */
+		draw_church_qr(el("place_qr"), place.qr_text || place_checkin_url(place.id), 1600); /* A4로 크게 인쇄해도 또렷하게 */
 		fit_place_poster();
 	}
 	pick.addEventListener("change", show);
@@ -147,7 +147,7 @@ function init_place_poster() {
 function init_field() {
 	// 도구마다 화면이 나뉘어 있어, 있는 요소만 초기화합니다.
 	if (el("place_qr")) init_place_poster();
-	if (el("register_qr")) draw_qr(el("register_qr"), new URL("register.html", location.href).href);
+	if (el("register_qr")) draw_church_qr(el("register_qr"), new URL("register.html", location.href).href);
 	if (el("register_link")) el("register_link").value = new URL("register.html", location.href).href;
 	function on(id, event_name, handler) { if (el(id)) el(id).addEventListener(event_name, handler); }
 
