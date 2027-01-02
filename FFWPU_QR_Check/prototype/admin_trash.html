@@ -495,7 +495,16 @@
 							<label for="print_copies">장수 (한 대상당)</label>
 							<input id="print_copies" type="number" min="1" max="50" step="1" value="1" inputmode="numeric" placeholder="예: 1">
 						</div>
+						<div class="field">
+							<label for="print_columns">가로 칸 수</label>
+							<select id="print_columns" aria-describedby="print_size"></select>
+						</div>
+						<div class="field">
+							<label for="print_rows">세로 칸 수</label>
+							<select id="print_rows" aria-describedby="print_size"></select>
+						</div>
 					</div>
+					<p class="field_hint" id="print_size" role="status"></p>
 					<div class="inline_button_row">
 						<button type="submit" class="secondary_button">인쇄 미리보기 만들기</button>
 						<button type="button" class="primary_button" id="print_button">인쇄하기</button>
