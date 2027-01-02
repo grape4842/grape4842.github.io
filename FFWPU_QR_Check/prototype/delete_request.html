@@ -44,34 +44,34 @@
 		<main id="main" class="content_width app_main" tabindex="-1">
 			<p class="settings_back_row"><a class="settings_back" href="account.html" data-i18n="account_title">내 정보·보안</a></p>
 			<h1 data-i18n="del_title">내 정보 삭제 요청</h1>
-			<p data-i18n="del_lead">이 앱의 출석 정보는 교회가 관리합니다. 로그인한 휴대폰에서는 여기서 바로 요청하고, 그 밖에는 아래 연락처로 교회에 요청해 주세요.</p>
+			<p data-i18n="del_lead">이 앱의 출석 정보는 교회가 관리합니다. 이 휴대폰에서 로그인한 상태라면 여기서 바로 요청할 수 있습니다. 로그인하지 않았다면 아래 연락처로 교회에 요청해 주세요.</p>
 			<div class="account_card" id="deletion_card" hidden>
 				<p role="status" id="deletion_status" tabindex="-1"></p>
 				<div class="pass_actions">
 					<button type="button" class="danger_button" id="deletion_send" hidden data-i18n="del_send">내 정보 삭제 요청하기</button>
-					<button type="button" class="btn" id="deletion_cancel" hidden data-i18n="del_cancel">삭제 요청 거두기</button>
+					<button type="button" class="btn" id="deletion_cancel" hidden data-i18n="del_cancel">삭제 요청 철회</button>
 				</div>
 			</div>
 			<dialog class="admin_dialog" id="confirm_dialog" role="alertdialog" aria-labelledby="deletion_confirm_title" aria-describedby="deletion_confirm_text">
 				<h2 id="deletion_confirm_title" data-i18n="del_confirm_title">삭제를 요청할까요?</h2>
-				<p id="deletion_confirm_text" data-i18n="del_confirm_text">담당자가 확인하면 내 정보와 출석 기록이 휴지통으로 옮겨지고 30일 뒤 완전히 지워집니다. 처리되기 전에는 이 화면에서 요청을 거둘 수 있습니다.</p>
+				<p id="deletion_confirm_text" data-i18n="del_confirm_text">담당자가 확인하면 내 정보와 출석 기록이 휴지통으로 옮겨지고 30일 뒤 완전히 삭제됩니다. 처리되기 전에는 이 화면에서 요청을 철회할 수 있습니다.</p>
 				<div class="inline_button_row">
 					<button type="button" class="danger_button" id="deletion_yes" data-i18n="del_yes">삭제 요청하기</button>
-					<button type="button" class="secondary_button" id="deletion_no" autofocus data-i18n="del_no">그만두기</button>
+					<button type="button" class="secondary_button" id="deletion_no" autofocus data-i18n="del_no">취소</button>
 				</div>
 			</dialog>
 			<div class="settings_list settings_list_subtitle">
 				<p class="settings_item"><span class="settings_item_text"><span data-i18n="del_contact">문의처</span><span class="settings_item_value" data-church-contact="name" data-i18n="del_office">교회 사무실</span></span></p>
 				<p class="settings_item" data-church-contact-row hidden><span class="settings_item_text"><span data-i18n="del_phone">전화</span><span class="settings_item_value" data-church-contact="phone"></span></span></p>
-				<p class="settings_item" data-church-contact-row hidden><span class="settings_item_text"><span data-i18n="del_email">메일</span><span class="settings_item_value" data-church-contact="email"></span></span></p>
+				<p class="settings_item" data-church-contact-row hidden><span class="settings_item_text"><span data-i18n="del_email">이메일</span><span class="settings_item_value" data-church-contact="email"></span></span></p>
 			</div>
-			<h2 class="settings_group_title" data-i18n="del_steps_title">요청하시면 이렇게 처리됩니다</h2>
+			<h2 class="settings_group_title" data-i18n="del_steps_title">요청 후 처리 절차</h2>
 			<ol class="plain_steps">
-				<li data-i18n="del_step1">앱에서 요청하면 로그인한 계정이나 등록한 정보로, 연락처로 요청하면 이름과 휴대폰 번호로 본인인지 확인합니다.</li>
-				<li data-i18n="del_step2">내 정보와 출석 기록을 바로 휴지통으로 옮겨 앱과 명단에서 보이지 않게 합니다.</li>
-				<li data-i18n="del_step3">휴지통에 옮긴 정보는 30일 뒤 자동으로 완전히 지워집니다. 그 전에 다시 원하시면 되살릴 수 있습니다.</li>
+				<li data-i18n="del_step1">앱에서 요청하면 연결된 계정이나 등록 정보로 본인인지 확인합니다. 연락처로 요청하면 이름과 휴대폰 번호로 본인인지 확인합니다.</li>
+				<li data-i18n="del_step2">내 정보와 출석 기록을 바로 휴지통으로 옮겨 앱과 명단에 표시되지 않게 합니다.</li>
+				<li data-i18n="del_step3">휴지통에 옮긴 정보는 30일 뒤 자동으로 완전히 삭제됩니다. 그 전에 원하시면 복원할 수 있습니다.</li>
 			</ol>
-			<p data-i18n="del_local">이 휴대폰에 저장된 패스만 지우려면 오른쪽 위 내 계정에서 로그아웃하면 됩니다. 교회에 남은 출석 기록은 지워지지 않습니다.</p>
+			<p data-i18n="del_local">이 휴대폰에 저장된 패스만 삭제하려면 오른쪽 위의 「내 계정」에서 로그아웃하면 됩니다. 교회에 남아 있는 출석 기록은 삭제되지 않습니다.</p>
 			<p><a href="privacy.html" data-i18n="del_policy">개인정보 처리방침 보기</a></p>
 		</main>
 		<div data-include="footer"></div>
