@@ -44,9 +44,9 @@ export async function load_care_records(db: D1Database, org_id: string) {
 /** 「식구님 요청」에서 기다리는 정보 수정·휴대폰 연결 요청 수. 메뉴의 새 알림 숫자에 씁니다(삭제 요청은 명단에 있어 화면이 셉니다). */
 export async function pending_request_count(db: D1Database, org_id: string): Promise<number> {
   const row = await db.prepare(
-    `SELECT (SELECT COUNT(*) FROM visitor_change_requests r JOIN visitors v ON v.id = r.visitor_id WHERE r.org_id = ?1 AND r.status = 'pending' AND v.deleted_at IS NULL)
-          + (SELECT COUNT(*) FROM link_requests WHERE org_id = ?1 AND status = 'pending' AND expires_at > ?2) AS cnt`,
-  ).bind(org_id, new Date().toISOString()).first<{ cnt: number }>();
+    `SELECT (SELECT COUNT(*) FROM visitor_change_requests r JOIN visitors v ON v.id = r.visitor_id WHERE r.org_id = ? AND r.status = 'pending' AND v.deleted_at IS NULL)
+          + (SELECT COUNT(*) FROM link_requests WHERE org_id = ? AND status = 'pending' AND expires_at > ?) AS cnt`,
+  ).bind(org_id, org_id, new Date().toISOString()).first<{ cnt: number }>();
   return row?.cnt ?? 0;
 }
 
