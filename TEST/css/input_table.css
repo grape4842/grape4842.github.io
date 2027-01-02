@@ -178,9 +178,11 @@ form th[scope="row"] {
     padding:0.25rem 0.5rem;
 }
 
+/* 테두리는 --main_color_invert: 흰 바탕 7.1:1, 검은 바탕 10.3:1 (WCAG 1.4.11 3:1 이상)
+   --main_color(#baf)는 흰 바탕에서 2.1:1이라 테두리·선택 표시에는 쓰지 않습니다 */
 .custom_input :where(input[type="radio"], input[type="checkbox"]) {
     border: 2px solid;
-    border-color:var(--main_color);
+    border-color:var(--main_color_invert);
     border-radius: 10rem;
     transition: 0.1s scale;
 }
@@ -220,7 +222,7 @@ label[for="switch_checkbox"]+div {
     height: 1.5rem;
     border-radius: 10rem;
     background: var(--gray_line_color);
-    border: rgba(200 200 200 / 0.5) 1px solid;
+    border: var(--main_color_invert) 1px solid;
     aspect-ratio: 2/1;
     transition: 0.2s background, 0.2s left;
 }
@@ -339,7 +341,7 @@ label[for="switch_checkbox"]+div:has(input:checked) {
     align-items: center;
     gap: 0.25rem;
     padding: 0.5rem 1rem;
-    border: 2px solid var(--main_color);
+    border: 2px solid var(--main_color_invert);
     border-radius: 10rem;
 }
 
@@ -380,7 +382,7 @@ label[for="switch_checkbox"]+div:has(input:checked) {
     align-items: center;
     gap: 0.5rem;
     padding: 0.5rem 1rem;
-    border: 2px solid var(--main_color);
+    border: 2px solid var(--main_color_invert);
     border-radius: 10rem;
 }
 
@@ -394,7 +396,7 @@ label[for="switch_checkbox"]+div:has(input:checked) {
 }
 
 .custom_input .like_toggle:has(input:checked) {
-    box-shadow: 0px 0px 0px 3px var(--main_color);
+    box-shadow: 0px 0px 0px 3px var(--main_color_invert);
     font-weight: 900;
 }
 
@@ -471,7 +473,7 @@ input[name="star_radio"]:where(:focus, :hover) {
 }
 
 .custom_input label:has(input[name="star_radio"]:checked) {
-    box-shadow: 0px 0px 0px 3px var(--main_color); inset;
+    box-shadow: 0px 0px 0px 3px var(--main_color_invert);
 }
 
 label:has(input[name="star_radio"]) span {
@@ -494,7 +496,7 @@ label:has(svg) {
     border-top-right-radius: 1rem;
     border-top-left-radius: 1rem;
     text-align: center;
-    border: 0.25rem solid var(--main_color);
+    border: 0.25rem solid var(--main_color_invert);
     z-index: 2;
     transition: background 0.2s, font-weight 0.2s;
 }
@@ -522,7 +524,7 @@ label:has(svg) {
     width: 80%;
     padding: 1rem;
     margin-top:-0.25rem;
-    border: 0.25rem solid var(--main_color);
+    border: 0.25rem solid var(--main_color_invert);
     border-radius: 1rem;
     border-top-left-radius: 0px;
 }
@@ -533,7 +535,7 @@ label:has(svg) {
     flex-wrap: wrap;
     gap: 0.25rem;
     padding: 0.25rem;
-    border: 0.25rem solid var(--main_color);
+    border: 0.25rem solid var(--main_color_invert);
     border-radius: 10rem;
 }
 
@@ -573,13 +575,13 @@ label:has(svg) {
     box-sizing: border-box;
     width: 1.25rem;
     height: 1.25rem;
-    border: 2px solid var(--main_color);
+    border: 2px solid var(--main_color_invert);
     border-radius: 10rem;
 }
 
 .custom_input .card_list label:has(input:checked) {
-    border-color: var(--main_color);
-    box-shadow: 0px 0px 0px 3px var(--main_color);
+    border-color: var(--main_color_invert);
+    box-shadow: 0px 0px 0px 3px var(--main_color_invert);
 }
 
 .custom_input .card_list label:has(input:checked)::before {
