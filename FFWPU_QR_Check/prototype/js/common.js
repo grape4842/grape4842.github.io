@@ -2708,8 +2708,8 @@ var demo_places = [
 	{ id: "place_1", name: "3·4층 대성전", address: "", note: "데모 장소입니다. 실제 장소로 바꿔 주세요.", title: "대예배 출석", notice: place_notice_default },
 	{ id: "place_2", name: "2층 강당", address: "", note: "데모 장소입니다. 실제 장소로 바꿔 주세요.", title: "효정 청년모임 출석", notice: place_notice_default }
 ].concat([
-	"1층 정성실", "1층 교회학교 채플실", "1층 카페", "1층 로비",
-	"2층 천심원 기도실", "2층 1구역 사무실", "2층 2구역 사무실", "2층 3구역 사무실", "2층 공관 기도실", "2층 씨앗카페",
+	"1층 정성실", "1층 교회학교", "1층 채플실", "1층 카페", "1층 로비",
+	"2층 천심원 기도실", "2층 1구역 사무실", "2층 2구역 사무실", "2층 3구역 사무실", "2층 각 구역 사무실", "2층 공관 기도실", "2층 씨앗카페",
 	"3층 소성전"
 ].map(function (name, index) {
 	return { id: "place_" + (index + 3), name: name, address: "", note: "", title: "", notice: place_notice_default };
