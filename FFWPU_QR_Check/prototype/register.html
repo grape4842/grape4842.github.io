@@ -12,7 +12,7 @@
 		<!-- iOS: 홈 화면에 추가하면 앱처럼 전체 화면으로 열립니다. -->
 		<meta name="apple-mobile-web-app-capable" content="yes">
 		<meta name="mobile-web-app-capable" content="yes">
-		<meta name="apple-mobile-web-app-title" content="QR 출석">
+		<meta name="apple-mobile-web-app-title" content="천승 QR">
 		<meta name="apple-mobile-web-app-status-bar-style" content="default">
 		<meta name="format-detection" content="telephone=no">
 		<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
@@ -21,8 +21,8 @@
 		<link rel="icon" type="image/png" sizes="192x192" href="img/favicon_192.png">
 		<link rel="apple-touch-icon" href="img/apple_touch_icon.png">
 		<link rel="manifest" href="app.webmanifest">
-		<title>신규 등록 · QR 출석 시제품</title>
-		<meta name="description" content="QR 출석 웹 시제품">
+		<title>신규 등록 · 천승 QR</title>
+		<meta name="description" content="천승 QR 웹 시제품">
 		<meta property="og:image" content="https://grape4842.github.io/FFWPU_QR_Check/prototype/img/og_church.jpg">
 		<meta property="og:image:width" content="1200">
 		<meta property="og:image:height" content="630">
@@ -48,7 +48,7 @@
 				<h2 id="new_visitor_heading" data-i18n="rg_heading">신규 방문자 등록</h2>
 				<form id="new_visitor_form">
 					<div class="field"><label for="new_name" data-i18n="find_name">이름</label><input type="text" id="new_name" autocomplete="name" required placeholder="예: 김민준" data-i18n-placeholder="rg_name_ph"></div>
-					<div class="field"><label for="new_birth" data-i18n="find_birth_legend">생년월일</label><input type="date" id="new_birth" autocomplete="bday" required></div>
+					<div class="field"><label for="new_birth" data-i18n="find_birth_legend">생년월일</label><input type="text" id="new_birth" data-birth-input inputmode="numeric" autocomplete="bday" required></div>
 					<div class="field"><label for="new_phone" data-i18n="rg_phone">휴대폰 번호</label><input type="tel" id="new_phone" autocomplete="tel" inputmode="tel" placeholder="예: 010-1234-5678" data-i18n-placeholder="rg_phone_ph"></div>
 					<p class="field_hint" id="new_consent_info"><span data-i18n="rg_consent_info">이름·생년월일·휴대폰 번호·소속 교회(선택: 성별·천일국 국민증번호)를 본인 확인과 출석 확인에 씁니다. 출석 기록은 종교 활동을 알 수 있는 민감정보라 따로 동의를 받습니다. 삭제를 요청하시면 휴지통으로 옮기고 30일 뒤 완전히 지웁니다. 동의하지 않을 수 있지만, 그러면 QR 출석을 쓸 수 없습니다.</span> <a href="privacy.html" data-i18n="settings_privacy">개인정보 처리방침</a></p>
 					<label class="choice_item"><input type="checkbox" id="new_consent" required aria-describedby="new_consent_info"><span data-i18n="rg_consent">개인정보 수집·이용에 동의합니다. (필수)</span></label>

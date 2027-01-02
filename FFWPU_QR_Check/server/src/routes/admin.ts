@@ -13,6 +13,7 @@ import {
   clean_birth_date,
   require_birth_date,
   clean_hex,
+  clean_stamp_designs,
   clean_theme_palette,
   clean_image_data_url,
   clean_locale,
@@ -28,8 +29,9 @@ import {
 import { handle_backup } from "./backup";
 import { handle_notice_setting, notify_member } from "../notices";
 import { avatar_images, handle_profile_icons } from "../profile_icons";
-import { handle_care, load_care_records } from "./care";
+import { handle_care, load_care_records, pending_request_count } from "./care";
 import { handle_member_tools } from "./member_tools";
+import { assert_position_fits_account } from "../position_rule";
 import { ApiError, type ChangeRequestRow, type Env, type VisitorRow } from "../types";
 
 /** 없는 장소로 저장하려 하면 알아볼 수 있는 오류를 냅니다. */
@@ -128,6 +130,7 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
       })),
       scanner_devices: scanner_devices.results,
       avatar_images: await avatar_images(env.DB, org.id, visitors.results.map((v) => v.avatar_icon)),
+      request_count: await pending_request_count(env.DB, org.id),
       ...care,
     });
   }
@@ -158,7 +161,7 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
     // 계절 테마는 기능을 없앴으므로 화면이 보내도 받지 않습니다(예전 값은 열에 그대로 둡니다).
     const theme_palette_json =
       body.theme_palette !== undefined ? JSON.stringify(clean_theme_palette(body.theme_palette)) : (org.theme_palette_json ?? "[]");
-    const stamp_designs_json = body.stamp_designs !== undefined ? JSON.stringify(body.stamp_designs) : org.stamp_designs_json;
+    const stamp_designs_json = body.stamp_designs !== undefined ? JSON.stringify(clean_stamp_designs(body.stamp_designs)) : org.stamp_designs_json;
     const max_passes_per_device =
       body.max_passes_per_device !== undefined
         ? Math.max(1, Math.min(10, Math.floor(Number(body.max_passes_per_device) || 4)))
@@ -195,6 +198,13 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
         org.id,
       )
       .run();
+
+    // 목록에서 지운 도장을 쓰던 행사와 일정은 도장 미지정으로 되돌립니다.
+    if (stamp_designs_json !== org.stamp_designs_json) {
+      const kept = JSON.stringify((JSON.parse(stamp_designs_json) as Array<{ id: string }>).map((item) => item.id));
+      await env.DB.batch(["event_schedules", "attendance_events"].map((table) =>
+        env.DB.prepare(`UPDATE ${table} SET stamp_id = NULL WHERE org_id = ? AND stamp_id IS NOT NULL AND stamp_id NOT IN (SELECT value FROM json_each(?))`).bind(org.id, kept)));
+    }
 
     // 감사 로그는 화면이 보낸 값이 아니라 서버가 바꾸기 전·후를 비교해 항상 남깁니다(기록 위조·누락 방지).
     const before_after: Array<[string, unknown, unknown]> = [
@@ -442,6 +452,7 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
           else delete next_prof[ck];
         }
         profile_data = next_prof;
+        if (changed.includes("f_position")) await assert_position_fits_account(env.DB, profile_data.f_position, [visitor_id]);
       }
       const contact_phone = body.contact_phone !== undefined ? clean_phone(body.contact_phone) : target.contact_phone;
       if (contact_phone !== target.contact_phone) changed.push("contact_phone");

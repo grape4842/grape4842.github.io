@@ -8,11 +8,12 @@ import { ApiError, type Env } from "../types";
 export const BACKUP_TABLES = [
   "organizations", "profile_icons", "admin_users", "admin_passkeys", "visitors", "visitor_passkeys", "visitor_devices", "scanner_devices", "places",
   "event_schedules", "attendance_events", "attendance_logs", "consents", "visitor_change_requests",
-  "visit_requests", "attendance_cancel_requests", "guardian_checks", "audit_logs",
+  "attendance_cancel_requests", "guardian_checks", "audit_logs",
 ];
 /** 잠깐 쓰고 버리는 로그인·연결 코드라 백업하지 않는 표. 새 표를 만들면 두 목록 중 하나에 꼭 넣습니다(tests/backup.test.mjs 가 확인). */
 export const BACKUP_SKIPPED_TABLES = [
   "admin_sessions", "admin_invites", "device_pair_codes", "pass_claims", "family_codes", "link_requests", "webauthn_challenges", "rate_limits",
+  "visit_requests", // 2027-01-03에 없앤 심방 신청. 빈 표만 남아 있습니다.
   "push_keys", "push_subscriptions", // 알림은 새 서버에서 다시 켭니다. 서버의 개인 키를 백업 파일에 넣지 않습니다.
 ];
 const PAGE_ROWS = 1000;

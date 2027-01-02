@@ -20,11 +20,18 @@
 		if (my_pass_id && select.querySelector('option[value="' + my_pass_id + '"]')) select.value = my_pass_id;
 	} catch (error) {}
 
-	// 도장 그림은 common.js의 stamp_logo_catalog(가정연합·천일국 로고)에서 고릅니다.
-	var chosen_stamp = stamp_logo_of(read_chosen_stamp()).id;
-	function read_chosen_stamp() {
-		try { return localStorage.getItem("qr_stamp_shape") || "logo"; } catch (error) { return "logo"; }
+	/* 도장 목록은 행사와 같이 씁니다(common.js church_stamps). 행사에 정해진 도장은 식구님이 고를 수 없어 목록에서 뺍니다. */
+	var stamps, pickable_stamps, chosen_stamp;
+	function load_stamps() {
+		var found = church_stamps(get_state().source === "member");
+		stamps = found.list;
+		pickable_stamps = stamps.filter(function (stamp) { return found.used.indexOf(stamp.id) < 0; });
+		var saved_id = "";
+		try { saved_id = localStorage.getItem("qr_stamp_shape") || ""; } catch (error) {}
+		chosen_stamp = find_stamp(pickable_stamps, saved_id) || find_stamp(pickable_stamps, stamp_legacy_shapes[saved_id]) || pickable_stamps[0] || stamps[0];
 	}
+	function find_stamp(list, id) { return list.find(function (stamp) { return stamp.id === id; }) || null; }
+	load_stamps();
 
 	function open_dialog(id) {
 		var dialog = document.getElementById(id);
@@ -35,8 +42,8 @@
 	var cursor = new Date();
 	cursor.setDate(1);
 
-	function stamp_img(id) {
-		return '<img class="stamp_mark stamp_mark_logo" src="' + stamp_logo_of(id).src + '" alt="" aria-hidden="true">';
+	function stamp_img(stamp) {
+		return '<img class="stamp_mark ' + (stamp.image_url ? "stamp_mark_image" : "stamp_mark_logo") + '" src="' + esc_attr(stamp_src(stamp)) + '" alt="" aria-hidden="true">';
 	}
 
 	function esc_attr(text) {
@@ -45,34 +52,11 @@
 		});
 	}
 
-	/* 행사별 도장: 로그의 stamp_id(없으면 행사의 stamp_id)로 관리자 도장 목록을 찾습니다. */
-	function admin_stamp_of(log) {
-		var aux = load_admin_aux();
-		var stamp_id = log.stamp_id || "";
-		if (!stamp_id && log.event_id) {
-			var event_item = (get_state().events || []).find(function (item) { return item.id === log.event_id; })
-				|| (Array.isArray(aux.events) ? aux.events.find(function (item) { return item.id === log.event_id; }) : null);
-			if (event_item) stamp_id = event_item.stamp_id || "";
-		}
-		if (get_state().source === "member") {
-			var logo = stamp_logo_catalog.find(function (item) { return item.id === stamp_id; });
-			return logo ? { logo_id: logo.id, name: stamp_label(logo.id) } : null;
-		}
-		if (!stamp_id || !Array.isArray(aux.stamps)) return null;
-		return aux.stamps.find(function (stamp) { return stamp.id === stamp_id; }) || null;
-	}
-
+	/* 행사별 도장: 로그의 stamp_id(없으면 행사의 stamp_id). 없으면 식구님이 고른 도장입니다. */
 	function stamp_html_for_log(log) {
-		var stamp = admin_stamp_of(log);
-		if (!stamp) return { html: stamp_img(chosen_stamp), name: "" };
-		/* 관리자가 직접 올린 그림만 그대로 쓰고, 예전 기본 그림 경로(FFWPU/img)는 로고 목록으로 바꿉니다. */
-		if (stamp.image_url && !/FFWPU\/img\//.test(stamp.image_url)) {
-			return {
-				html: '<img class="stamp_mark stamp_mark_image" src="' + esc_attr(stamp.image_url) + '" alt="" aria-hidden="true">',
-				name: stamp.name || ""
-			};
-		}
-		return { html: stamp_img(stamp.logo_id || stamp.shape), name: stamp.name || "" };
+		var event_item = log.stamp_id || !log.event_id ? null : load_schedule().events.find(function (item) { return item.id === log.event_id; });
+		var stamp = find_stamp(stamps, log.stamp_id || (event_item && event_item.stamp_id));
+		return stamp ? { html: stamp_img(stamp), name: stamp_label(stamp) } : { html: stamp_img(chosen_stamp), name: "" };
 	}
 
 	// 실제 출석 기록(logs, 취소 제외)과 데모 누적 횟수를 합쳐 출석한 날짜를 만듭니다.
@@ -157,8 +141,10 @@
 		document.getElementById("calendar_table").innerHTML = html;
 	}
 
-	function stamp_label(id) {
-		return t("stamp_" + stamp_logo_of(id).id);
+	/* 기본 로고 도장은 화면 언어로, 관리자가 이름을 바꾸거나 더한 도장은 적은 이름 그대로 */
+	function stamp_label(stamp) {
+		var logo = stamp_logo_catalog.find(function (item) { return item.id === stamp.id && item.name === stamp.name; });
+		return logo ? t("stamp_" + logo.id) : stamp.name;
 	}
 
 	function show_chosen_stamp_name() {
@@ -169,17 +155,17 @@
 	function render_stamp_choice() {
 		var group = document.getElementById("stamp_choice_group");
 		if (!group) return;
-		group.innerHTML = stamp_logo_catalog.map(function (item) {
+		group.innerHTML = (pickable_stamps.length ? pickable_stamps : [chosen_stamp]).map(function (item) {
 			/* 화면에는 로고만 보이고, 이름은 화면 낭독기용으로 숨깁니다. 고른 도장 이름은 아래 한 줄에 보입니다. */
-			return "<label class=\"stamp_tile\"><input type=\"radio\" name=\"stamp_shape\" value=\"" + item.id + "\""
-				+ (item.id === chosen_stamp ? " checked" : "") + ">" + stamp_img(item.id)
-				+ "<span class=\"stamp_tile_name\">" + esc_attr(stamp_label(item.id)) + "</span></label>";
+			return "<label class=\"stamp_tile\"><input type=\"radio\" name=\"stamp_shape\" value=\"" + esc_attr(item.id) + "\""
+				+ (item.id === chosen_stamp.id ? " checked" : "") + ">" + stamp_img(item)
+				+ "<span class=\"stamp_tile_name\">" + esc_attr(stamp_label(item)) + "</span></label>";
 		}).join("");
 		show_chosen_stamp_name();
 		group.querySelectorAll("input").forEach(function (input) {
 			input.addEventListener("change", function () {
-				chosen_stamp = input.value;
-				localStorage.setItem("qr_stamp_shape", chosen_stamp);
+				chosen_stamp = find_stamp(pickable_stamps, input.value) || chosen_stamp;
+				localStorage.setItem("qr_stamp_shape", chosen_stamp.id);
 				show_chosen_stamp_name();
 				render();
 				announce(t("stamp_changed", { name: stamp_label(chosen_stamp) }));
@@ -260,11 +246,7 @@
 		var name_input = document.getElementById("profile_name");
 		if (name_input && document.activeElement !== name_input) name_input.value = visitor.name || "";
 		var birth_input = document.getElementById("profile_birth");
-		if (birth_input && document.activeElement !== birth_input) birth_input.value = visitor.birth_date || "";
-		if (birth_input) {
-			var today = new Date();
-			birth_input.max = today.getFullYear() + "-" + String(today.getMonth() + 1).padStart(2, "0") + "-" + String(today.getDate()).padStart(2, "0");
-		}
+		if (birth_input && document.activeElement !== birth_input) set_birth_value(birth_input, visitor.birth_date);
 		var phone_hint = document.getElementById("profile_phone_hint");
 		if (phone_hint) phone_hint.textContent = visitor.phone ? t("profile_phone_now", { phone: mask_phone(visitor.phone) }) : t("profile_phone_none");
 		mount_church_field(document.getElementById("profile_phone").closest(".field"), "profile_church", visitor_profile_value(visitor, "f_church"));
@@ -284,7 +266,7 @@
 		/* 이름이 비어 있으면 바꾸지 않습니다(이름은 지울 수 없음). */
 		if (name_node && name_node.value.trim()) result.f_name = name_node.value.replace(/\s+/g, " ").trim().slice(0, 40);
 		/* 생년월일·전화번호도 비어 있으면 바꾸지 않습니다. */
-		var birth = document.getElementById("profile_birth").value;
+		var birth = birth_value(document.getElementById("profile_birth"));
 		var phone = document.getElementById("profile_phone").value.trim();
 		if (birth) result.birth_date = birth;
 		if (phone) result.contact_phone = phone;
@@ -327,6 +309,16 @@
 		if (read_church("profile_church") === null) {
 			document.getElementById("profile_status").textContent = t("church_required");
 			document.getElementById("profile_church_name").focus();
+			return;
+		}
+		if (read_type_in("profile_group") === null) {
+			document.getElementById("profile_status").textContent = t("group_required");
+			document.getElementById("profile_group_name").focus();
+			return;
+		}
+		if (is_birth_invalid(document.getElementById("profile_birth"))) {
+			document.getElementById("profile_status").textContent = t("find_birth_invalid");
+			document.getElementById("profile_birth").focus();
 			return;
 		}
 		if (get_state().source === "member") {
@@ -528,7 +520,7 @@
 		if (!name) { status.textContent = t("find_name_required"); return; }
 		var by_birth = document.querySelector('input[name="find_method"]:checked').value === "birth";
 		var phone_last4 = document.getElementById("find_phone").value.replace(/\D/g, "");
-		var birth = document.getElementById("find_birth").value;
+		var birth = birth_value(document.getElementById("find_birth"));
 		if (!by_birth && phone_last4.length !== 4) { status.textContent = t("find_phone_invalid"); return; }
 		if (by_birth && !birth) { status.textContent = t("find_birth_invalid"); return; }
 		if (member_uses_server()) {
@@ -706,6 +698,7 @@
 	render_stamp_choice();
 	render();
 	document.addEventListener("member_updated", render);
+	document.addEventListener("church_stamps_updated", function () { load_stamps(); render_stamp_choice(); render(); });
 
 	var params = new URLSearchParams(location.search);
 	if (params.get("register") === "1") {

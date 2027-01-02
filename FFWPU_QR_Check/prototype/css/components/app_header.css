@@ -213,6 +213,15 @@ body .header_inner:has(> .header_actions) > .org_name {
 		justify-content: flex-start;
 		text-align: start;
 	}
+	body .header_inner:has(> .settings_back):has(> .header_actions) {
+		grid-template-columns: auto minmax(0, 1fr) auto;
+	}
+	body .header_inner:has(> .settings_back):has(> .header_actions) > .org_name {
+		grid-column: 2;
+	}
+	body .header_inner:has(> .settings_back):has(> .header_actions) > .header_actions {
+		grid-column: 3;
+	}
 	body .header_inner:has(> .header_actions) > .header_actions {
 		grid-column: 2;
 	}
@@ -221,7 +230,10 @@ body .org_name > span {
 	word-break: var(--text_word_break);
 }
 
+/* 뒤로 단추: 머리글 맨 왼쪽(HIG Toolbars: 앞쪽 끝에 뒤로, 그다음 제목). js/include.js가 머리글로 옮깁니다. */
 html body .settings_back {
+	grid-column: 1;
+	justify-self: start;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;

@@ -15,7 +15,7 @@
 // 주의: data-i18n, data-page, data-org-name 속성은 지우지 마세요.
 //       data-page 는 현재 페이지 표시(aria-current)에 쓰입니다.
 
-// 화면 모양 고르기(안드로이드는 One UI)는 js/design.js 에 있습니다.
+// 화면 모양 고르기(애플 기기는 애플, 나머지는 One UI)는 js/design.js 에 있습니다.
 
 // 틀(iframe) 막기 ------------------------------------------------------------
 // 다른 사이트가 이 화면을 투명한 틀 안에 겹쳐 놓고 누르게 하는 속임수(클릭재킹)를 막습니다.
@@ -483,6 +483,18 @@ function load_demo_tour() {
 		setup_back.href = "admin_security.html?setup=1";
 		setup_back.removeAttribute("data-i18n");
 		setup_back.textContent = "로그인 방법 등록";
+	}
+	/* 뒤로 단추는 순정처럼 머리글 맨 왼쪽에 둡니다. 화면마다 첫 줄에 적어 둔 것을 여기서 한 번에 옮깁니다.
+	   스캐너는 보이는 화면을 가르는 이름(screen_*)이 줄에 붙어 있어 단추로 옮겨 적습니다. */
+	var back_link = document.querySelector(".app_main .settings_back");
+	var header_inner = document.querySelector(".header_inner");
+	if (back_link && header_inner) {
+		var back_row = back_link.parentNode;
+		header_inner.insertBefore(back_link, header_inner.firstChild);
+		if (!back_row.children.length) {
+			back_row.classList.forEach(function (name) { if (/^screen_/.test(name)) back_link.classList.add(name); });
+			back_row.remove();
+		}
 	}
 
 	var current_app = find_app(app_role);

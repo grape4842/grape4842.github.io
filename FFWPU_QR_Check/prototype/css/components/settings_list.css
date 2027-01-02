@@ -383,6 +383,7 @@ body .settings_list li {
 }
 body .settings_item {
 	display: flex;
+	color: var(--apple_label);
 	align-items: center;
 	gap: var(--space_3);
 	min-height: var(--ios_row_min);

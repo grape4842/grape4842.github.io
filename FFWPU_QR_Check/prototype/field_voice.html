@@ -14,12 +14,12 @@
 		<!-- iOS: 홈 화면에 추가하면 앱처럼 전체 화면으로 열립니다. -->
 		<meta name="apple-mobile-web-app-capable" content="yes">
 		<meta name="mobile-web-app-capable" content="yes">
-		<meta name="apple-mobile-web-app-title" content="QR 출석">
+		<meta name="apple-mobile-web-app-title" content="천승 QR">
 		<meta name="apple-mobile-web-app-status-bar-style" content="default">
 		<meta name="format-detection" content="telephone=no">
 		<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
 		<meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)">
-		<title>음성·진동 안내 · QR 출석 시제품</title>
+		<title>음성·진동 안내 · 천승 QR</title>
 		<meta property="og:image" content="https://grape4842.github.io/FFWPU_QR_Check/prototype/img/og_church.jpg">
 		<meta property="og:image:width" content="1200">
 		<meta property="og:image:height" content="630">
@@ -46,7 +46,7 @@
 			</section>
 			<section class="feature_section" aria-labelledby="voice_timer_title">
 				<h2 id="voice_timer_title">정한 시간에 알리기</h2>
-				<div class="field"><label for="voice_time">알릴 시간</label><input type="time" id="voice_time" aria-describedby="voice_time_hint"><p class="admin_hint" id="voice_time_hint">그 시간에 위에서 고른 문구를 읽고 진동으로 알립니다. 이 화면을 열어 두어야 합니다. 아이폰은 진동 없이 소리만 납니다.</p></div>
+				<div class="field"><label for="voice_time">알릴 시간</label><input type="hidden" id="voice_time" aria-describedby="voice_time_hint"><p class="admin_hint" id="voice_time_hint">그 시간에 위에서 고른 문구를 읽고 진동으로 알립니다. 이 화면을 열어 두어야 합니다. 아이폰은 진동 없이 소리만 납니다.</p></div>
 				<div class="button_row"><button type="button" class="secondary_button" id="voice_reserve">예약</button></div>
 				<p id="voice_status" role="status"></p>
 			</section>

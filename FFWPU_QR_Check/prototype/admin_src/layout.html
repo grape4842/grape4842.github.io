@@ -15,7 +15,7 @@
 		<!-- iOS: 홈 화면에 추가하면 앱처럼 전체 화면으로 열립니다. -->
 		<meta name="apple-mobile-web-app-capable" content="yes">
 		<meta name="mobile-web-app-capable" content="yes">
-		<meta name="apple-mobile-web-app-title" content="QR 출석">
+		<meta name="apple-mobile-web-app-title" content="천승 QR">
 		<meta name="apple-mobile-web-app-status-bar-style" content="default">
 		<meta name="format-detection" content="telephone=no">
 		<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
@@ -24,7 +24,7 @@
 		<link rel="icon" type="image/png" sizes="192x192" href="img/favicon_192.png">
 		<link rel="apple-touch-icon" href="img/apple_touch_icon.png">
 		<title>{{title}}</title>
-		<meta name="description" content="QR 출석 웹 시제품">
+		<meta name="description" content="천승 QR 웹 시제품">
 		<meta property="og:image" content="https://grape4842.github.io/FFWPU_QR_Check/prototype/img/og_church.jpg">
 		<meta property="og:image:width" content="1200">
 		<meta property="og:image:height" content="630">
@@ -45,7 +45,7 @@
 		<!-- 공통 헤더와 메뉴 자리: 실제 마크업은 js/include.js 한 곳에 있습니다. -->
 		<div data-include="header"></div>
 		<main id="main" class="content_width app_main" tabindex="-1">
-			<p><a class="settings_back" href="admin.html">출석 관리</a></p>
+			<p><a class="settings_back" href="{{back_href}}">{{back_label}}</a></p>
 			<h1>{{heading}}</h1>
 			<p class="lead screen_desc">{{lead}}</p>
 			<p class="status_line" role="status" data-status></p>

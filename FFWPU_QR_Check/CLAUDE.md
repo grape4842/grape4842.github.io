@@ -41,3 +41,12 @@
 - QR에는 `qr_token`만 담는다. 이름·전화번호 금지.
 - 연락처는 `normalize_phone_number()`로 E.164 변환 후 저장. 목록은 `mask_phone_display()`, 상세 화면(manager 이상)에서만 전체 번호. 스캐너 앱·출석 스냅샷·기본 CSV에는 포함하지 않는다(CSV 포함은 옵션 + 감사 로그).
 - 기기 모델명은 앱이 OS에서 읽은 값만 저장(Android `Build.MODEL`, iOS `utsname.machine`). 광고 ID·IMEI 등 기기 고유번호는 수집하지 않는다.
+
+## 어디서나(클라우드 포함) 일하는 방법
+- 답변·보고는 한국어. 기능과 UI는 공용 부품 하나로 만들고 같은 것을 두 벌 만들지 않는다. CSS 길이는 rem 0.25 간격, 그보다 작으면 px.
+- 준비: `npm ci`, `server/`에서도 `npm ci`. 클라우드에는 Playwright가 이미 있고, 없으면 `npm install --no-save playwright`.
+- 화면 시험: `node prototype/tests/requests-smoke.mjs`, `visited-link-smoke.mjs`, `controls-ios-smoke.mjs`, `design-spec-smoke.mjs`(`TEST_BROWSER=chromium`, `TEST_DESIGN=apple|one_ui|mac`).
+- 시험은 고친 부분 한 번, 전체는 마지막에 한 번. 통과한 것은 다시 돌리지 않는다.
+- 배포: 서버를 바꿨으면 `server/`에서 `npx wrangler deploy`를 먼저, 그다음 master에 병합·푸시. 반영 확인은 한 번만 한다.
+- 컴퓨터가 필요한 일: 서버 배포(Cloudflare 로그인이 그 컴퓨터에만 있을 때), 로그인된 크롬·피그마, NVDA, 프린터.
+- 비밀 값은 저장소와 채팅에 적지 않는다. 운영 DB에 시험 자료를 만들지 않는다.

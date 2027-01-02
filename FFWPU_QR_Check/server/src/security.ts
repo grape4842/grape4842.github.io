@@ -383,3 +383,24 @@ export async function assert_human(request: Request, env: Env, token: unknown, a
     throw new ApiError(403, "HUMAN_CHECK_FAILED", "사람 확인을 통과하지 못했습니다. 확인을 다시 한 뒤 눌러 주세요.");
   }
 }
+
+export interface stamp_design { id: string; name: string; logo_id: string; image_url: string }
+const STAMPS_MAX = 30;
+/** 도장 목록: 행사와 식구님 달력이 함께 씁니다. 첫 번째가 기본 도장입니다. 올린 그림은 40,000자까지(화면이 줄여서 보냅니다). */
+export function clean_stamp_designs(value: unknown): stamp_design[] {
+  if (!Array.isArray(value) || !value.length) throw new ApiError(400, "INVALID_STAMPS", "도장은 하나 이상 있어야 합니다.");
+  if (value.length > STAMPS_MAX) throw new ApiError(400, "STAMPS_TOO_MANY", `도장은 ${STAMPS_MAX}개까지 둘 수 있습니다.`);
+  const seen = new Set<string>();
+  return value.map((raw) => {
+    const item = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+    const id = String(item.id ?? "");
+    const logo_id = String(item.logo_id ?? "");
+    if (!/^[a-zA-Z0-9_-]{1,40}$/.test(id) || seen.has(id) || !/^[a-z0-9_]{1,40}$/.test(logo_id)) {
+      throw new ApiError(400, "INVALID_STAMPS", "도장 목록 형식이 올바르지 않습니다. 화면을 새로 고쳐 주세요.");
+    }
+    seen.add(id);
+    const name = clean_text(item.name, 30);
+    if (!name) throw new ApiError(400, "STAMP_NAME_REQUIRED", "도장 이름을 입력해 주세요.");
+    return { id, name, logo_id, image_url: clean_image_data_url(item.image_url, 40_000) ?? "" };
+  });
+}

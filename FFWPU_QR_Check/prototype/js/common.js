@@ -33,7 +33,9 @@ var i18n = {
 		"find_method_phone": "휴대폰 번호 끝 4자리",
 		"find_method_birth": "생년월일",
 		"find_birth_legend": "생년월일",
-		"find_birth_invalid": "생년월일을 바르게 입력해 주세요. 예: 1960년 3월 5일",
+		"find_birth_invalid": "생년월일을 숫자 8자리로 바르게 입력해 주세요. 예: 19600305",
+		"birth_hint": "숫자 8자리 (예: 1960년 3월 5일이면 19600305)",
+		"birth_ph": "예: 19600305",
 		"find_no_phone_hint": "휴대폰이 없으면 생년월일로 찾을 수 있어요.",
 		"claim_title": "패스 옮기기",
 		"claim_ok": "패스를 이 휴대폰으로 옮겼어요.",
@@ -54,6 +56,10 @@ var i18n = {
 		"church_other": "목록에 없는 교회(직접 입력)",
 		"church_name": "교회 이름",
 		"church_required": "교회 이름을 입력해 주세요.",
+		"type_in": "직접 입력",
+		"group_name": "부서 이름",
+		"position_name": "직함 이름",
+		"group_required": "부서 이름을 입력해 주세요.",
 		"label_blessing": "축복",
 		"lock_body": "{count}번 연속 맞지 않아 {seconds}초 동안 찾기를 멈췄어요. 개인정보 보호를 위한 조치입니다.",
 		"attendance_count": "누적 출석 {count}회",
@@ -79,7 +85,7 @@ var i18n = {
 		"onboard_heading": "QR 코드만 보여 주면 출석이 끝나요",
 		"onboard_lead": "처음 한 번만 준비하면 됩니다. 어떤 경우인지 골라 주세요.",
 		"skip": "본문으로 건너뛰기",
-		"demo_badge": "QR 출석 시제품 · 데모 데이터",
+		"demo_badge": "천승 QR 시제품 · 데모 데이터",
 		"menu_label": "주 메뉴",
 		"side_menu": "옆 메뉴",
 		"menu_home": "처음",
@@ -109,7 +115,7 @@ var i18n = {
 		"app_admin": "관리자 웹", "app_demo": "시연 안내",
 		"calendar_caption": "{month} 출석 달력", "stamp_changed": "출석 도장을 {name}(으)로 바꿨습니다. 행사 도장이 지정된 날에는 해당 도장이 찍힙니다.",
 		"stamp_cheonilguk": "천일국", "stamp_ffwpu": "가정연합", "stamp_ffwpu_purple": "가정연합 보라색", "stamp_ffwpu_gold_purple": "가정연합 금색·보라색", "stamp_ffwpu_gold": "가정연합 금색", "stamp_ffwpu_gold_blue": "가정연합 금색·파란색", "stamp_ffwpu_blue": "가정연합 파란색", "stamp_ffwpu_green": "가정연합 초록색", "stamp_ffwpu_contrast": "가정연합 고대비",
-		"month_prev": "이전 달", "month_next": "다음 달", "page_title": "{name} · QR 출석 시제품", "cheon_label": "천력 {date}", "cheon_year": "{year}년 {date}", "cheon_day": "{month}월 {day}일", "cheon_leap": "윤",
+		"month_prev": "이전 달", "month_next": "다음 달", "page_title": "{name} · 천승 QR", "cheon_label": "천력 {date}", "cheon_year": "{year}년 {date}", "cheon_day": "{month}월 {day}일", "cheon_leap": "윤",
 		"toast_close": "누르면 닫힙니다", "home_link": "홈으로", "app_label_member": "식구님",
 		"app_label_scanner": "스캐너",
 		"app_label_admin": "관리자",
@@ -145,14 +151,14 @@ var i18n = {
 		"intro_end_d": "전에 등록하셨다면 로그인만 하면 됩니다.",
 		"intro_card": "내 출석 QR",
 		"intro_card_ok": "출석이 완료되었습니다",
-		"home_title": "QR 출석 시제품",
+		"home_title": "천승 QR 시제품",
 		"home_lead": "내 출석 QR, QR 스캔, 출석 관리를 한눈에 보여 주는 시제품입니다.",
 		"home_visitor_desc": "예배당 입구에서 보여 주실 QR과 출석 도장을 확인합니다.",
 		"home_scanner_desc": "QR을 읽어 출석을 확인합니다. 시험 스캔도 할 수 있습니다.",
 		"home_admin_desc": "명단, 통계, 미출석자, 주간 출석표와 승인 절차를 확인합니다.",
 		"home_settings_desc": "언어, 글자 크기, 화면 모드를 바꿉니다.",
 		"home_field": "현장 도구",
-		"home_field_desc": "고정 장소 QR과 큰 글씨 안내를 확인합니다.",
+		"home_field_desc": "장소 QR과 큰 글씨 안내를 확인합니다.",
 		"visitor_lead": "예배당 입구에서 위 QR 코드를 보여 주세요. QR 코드는 30초마다 바뀌므로 캡처한 화면은 사용할 수 없습니다. QR 코드에는 개인정보가 담기지 않습니다.",
 		"visitor_select": "데모 패스 선택",
 		"visitor_stamps": "출석 달력",
@@ -379,7 +385,9 @@ var i18n = {
 		"find_method_phone": "Last 4 digits of your phone",
 		"find_method_birth": "Date of birth",
 		"find_birth_legend": "Date of birth",
-		"find_birth_invalid": "Please enter a valid date of birth.",
+		"find_birth_invalid": "Please enter a valid date of birth as 8 digits, for example 19600305.",
+		"birth_hint": "8 digits: year, month, day (for example, 19600305 for March 5, 1960)",
+		"birth_ph": "e.g. 19600305",
 		"find_no_phone_hint": "No phone? You can use your date of birth.",
 		"claim_title": "Move pass",
 		"claim_ok": "Your pass is now on this phone.",
@@ -400,6 +408,9 @@ var i18n = {
 		"church_other": "Not listed (type the name)",
 		"church_name": "Church name",
 		"church_required": "Please enter the church name.",
+		"type_in": "Type it in",
+		"group_name": "Department name",
+		"group_required": "Please enter the department name.",
 		"label_blessing": "Blessing",
 		"lock_body": "After {count} misses in a row, search is paused for {seconds} seconds to protect personal information.",
 		"attendance_count": "{count} check-ins so far",
@@ -425,7 +436,7 @@ var i18n = {
 		"onboard_heading": "Just show your QR code to check in",
 		"onboard_lead": "You only need to set this up once. Choose what fits you.",
 		"skip": "Skip to main content",
-		"demo_badge": "QR attendance prototype · Demo data",
+		"demo_badge": "Cheon Seung QR prototype · Demo data",
 		"menu_label": "Main menu",
 		"side_menu": "Sidebar",
 		"menu_home": "Home",
@@ -455,7 +466,7 @@ var i18n = {
 		"app_admin": "Admin web", "app_demo": "Demo guide",
 		"calendar_caption": "Attendance calendar for {month}", "stamp_changed": "Your attendance stamp is now {name}. The event stamp will be used on days when one is assigned.",
 		"stamp_cheonilguk": "Cheon Il Guk", "stamp_ffwpu": "Family Federation", "stamp_ffwpu_purple": "Family Federation (purple)", "stamp_ffwpu_gold_purple": "Family Federation (gold and purple)", "stamp_ffwpu_gold": "Family Federation (gold)", "stamp_ffwpu_gold_blue": "Family Federation (gold and blue)", "stamp_ffwpu_blue": "Family Federation (blue)", "stamp_ffwpu_green": "Family Federation (green)", "stamp_ffwpu_contrast": "Family Federation (high contrast)",
-		"month_prev": "Previous month", "month_next": "Next month", "page_title": "{name} · QR Attendance (Prototype)", "cheon_label": "Heavenly Calendar {date}", "cheon_year": "year {year} {date}", "cheon_day": "{month}/{day}", "cheon_leap": "leap ",
+		"month_prev": "Previous month", "month_next": "Next month", "page_title": "{name} · Cheon Seung QR", "cheon_label": "Heavenly Calendar {date}", "cheon_year": "year {year} {date}", "cheon_day": "{month}/{day}", "cheon_leap": "leap ",
 		"toast_close": "Tap to close", "home_link": "Home", "app_label_member": "Member",
 		"app_label_scanner": "Scanner",
 		"app_label_admin": "Admin",
@@ -491,7 +502,7 @@ var i18n = {
 		"intro_end_d": "Already registered? Just log in.",
 		"intro_card": "My attendance QR",
 		"intro_card_ok": "You're checked in",
-		"home_title": "QR Attendance Prototype",
+		"home_title": "Cheon Seung QR prototype",
 		"home_lead": "A prototype showing your attendance QR, QR scanning, and attendance admin at a glance.",
 		"home_visitor_desc": "See the QR to show at the entrance and your attendance stamps.",
 		"home_scanner_desc": "Scan a QR to check attendance. Test scans are available.",
@@ -725,7 +736,9 @@ var i18n = {
 		"find_method_phone": "携帯番号の下4桁",
 		"find_method_birth": "生年月日",
 		"find_birth_legend": "生年月日",
-		"find_birth_invalid": "正しい生年月日を入力してください。",
+		"find_birth_invalid": "生年月日を8桁の数字で正しく入力してください。例：19600305",
+		"birth_hint": "数字8桁（例：1960年3月5日は19600305）",
+		"birth_ph": "例：19600305",
 		"find_no_phone_hint": "携帯電話がない方は生年月日で探せます。",
 		"claim_title": "パスの移動",
 		"claim_ok": "パスをこの携帯に移しました。",
@@ -746,6 +759,9 @@ var i18n = {
 		"church_other": "一覧にない教会（直接入力）",
 		"church_name": "教会名",
 		"church_required": "教会名を入力してください。",
+		"type_in": "直接入力",
+		"group_name": "部署名",
+		"group_required": "部署名を入力してください。",
 		"label_blessing": "祝福",
 		"lock_body": "{count}回続けて一致しなかったため、{seconds}秒間検索を止めました。個人情報保護のための措置です。",
 		"attendance_count": "累計出席 {count}回",
@@ -771,7 +787,7 @@ var i18n = {
 		"onboard_heading": "QRコードを見せるだけで出席完了",
 		"onboard_lead": "準備は最初の一度だけです。当てはまるものを選んでください。",
 		"skip": "本文へ移動",
-		"demo_badge": "QR出席試作品・デモデータ",
+		"demo_badge": "天勝QR試作品・デモデータ",
 		"menu_label": "メインメニュー",
 		"side_menu": "サイドメニュー",
 		"menu_home": "最初",
@@ -801,7 +817,7 @@ var i18n = {
 		"app_admin": "管理者ウェブ", "app_demo": "デモ案内",
 		"calendar_caption": "{month}の出席カレンダー", "stamp_changed": "出席スタンプを「{name}」に変更しました。行事スタンプが指定されている日は、そのスタンプが使われます。",
 		"stamp_cheonilguk": "天一国", "stamp_ffwpu": "家庭連合", "stamp_ffwpu_purple": "家庭連合（紫）", "stamp_ffwpu_gold_purple": "家庭連合（金・紫）", "stamp_ffwpu_gold": "家庭連合（金）", "stamp_ffwpu_gold_blue": "家庭連合（金・青）", "stamp_ffwpu_blue": "家庭連合（青）", "stamp_ffwpu_green": "家庭連合（緑）", "stamp_ffwpu_contrast": "家庭連合（ハイコントラスト）",
-		"month_prev": "前の月", "month_next": "次の月", "page_title": "{name} · QR出席（試作版）", "cheon_label": "天暦 {date}", "cheon_year": "{year}年 {date}", "cheon_day": "{month}月{day}日", "cheon_leap": "閏",
+		"month_prev": "前の月", "month_next": "次の月", "page_title": "{name} · 天勝QR", "cheon_label": "天暦 {date}", "cheon_year": "{year}年 {date}", "cheon_day": "{month}月{day}日", "cheon_leap": "閏",
 		"toast_close": "タップすると閉じます", "home_link": "ホームへ", "app_label_member": "食口",
 		"app_label_scanner": "スキャナー",
 		"app_label_admin": "管理者",
@@ -837,7 +853,7 @@ var i18n = {
 		"intro_end_d": "以前に登録された方は、ログインするだけです。",
 		"intro_card": "自分の出席QR",
 		"intro_card_ok": "出席が完了しました",
-		"home_title": "QR出席試作品",
+		"home_title": "天勝QR試作品",
 		"home_lead": "マイ出席QR、現場スキャナー、管理者名簿を一度に見せる試作品です。",
 		"home_visitor_desc": "入口で見せるQRと出席スタンプを確認します。",
 		"home_scanner_desc": "QRを読み取って出席を処理します。デモスキャンもできます。",
@@ -1071,7 +1087,9 @@ var i18n = {
 		"find_method_phone": "手機號碼末4碼",
 		"find_method_birth": "出生日期",
 		"find_birth_legend": "出生日期",
-		"find_birth_invalid": "請輸入正確的出生日期。",
+		"find_birth_invalid": "請以 8 位數字輸入正確的出生日期，例如 19600305。",
+		"birth_hint": "8 位數字（例如 1960 年 3 月 5 日為 19600305）",
+		"birth_ph": "例如 19600305",
 		"find_no_phone_hint": "沒有手機也可以用出生日期查詢。",
 		"claim_title": "移動通行證",
 		"claim_ok": "通行證已移到這支手機。",
@@ -1092,6 +1110,9 @@ var i18n = {
 		"church_other": "不在清單中的教會（自行輸入）",
 		"church_name": "教會名稱",
 		"church_required": "請輸入教會名稱。",
+		"type_in": "自行輸入",
+		"group_name": "部門名稱",
+		"group_required": "請輸入部門名稱。",
 		"label_blessing": "祝福",
 		"lock_body": "連續 {count} 次不符，已暫停尋找 {seconds} 秒。這是為了保護個人資料。",
 		"attendance_count": "累計簽到 {count} 次",
@@ -1117,7 +1138,7 @@ var i18n = {
 		"onboard_heading": "只要出示 QR 碼就能完成簽到",
 		"onboard_lead": "只需設定一次。請選擇符合您的情況。",
 		"skip": "跳至主要內容",
-		"demo_badge": "QR 出席原型・示範資料",
+		"demo_badge": "天勝 QR 原型・示範資料",
 		"menu_label": "主選單",
 		"side_menu": "側邊選單",
 		"menu_home": "首頁",
@@ -1147,7 +1168,7 @@ var i18n = {
 		"app_admin": "管理者網頁", "app_demo": "示範說明",
 		"calendar_caption": "{month}出席月曆", "stamp_changed": "出席印章已更改為「{name}」。指定活動印章的日期會使用該印章。",
 		"stamp_cheonilguk": "天一國", "stamp_ffwpu": "家庭聯合會", "stamp_ffwpu_purple": "家庭聯合會（紫色）", "stamp_ffwpu_gold_purple": "家庭聯合會（金色、紫色）", "stamp_ffwpu_gold": "家庭聯合會（金色）", "stamp_ffwpu_gold_blue": "家庭聯合會（金色、藍色）", "stamp_ffwpu_blue": "家庭聯合會（藍色）", "stamp_ffwpu_green": "家庭聯合會（綠色）", "stamp_ffwpu_contrast": "家庭聯合會（高對比）",
-		"month_prev": "上個月", "month_next": "下個月", "page_title": "{name} · QR 簽到（試用版）", "cheon_label": "天曆 {date}", "cheon_year": "{year}年 {date}", "cheon_day": "{month}月{day}日", "cheon_leap": "閏",
+		"month_prev": "上個月", "month_next": "下個月", "page_title": "{name} · 天勝 QR", "cheon_label": "天曆 {date}", "cheon_year": "{year}年 {date}", "cheon_day": "{month}月{day}日", "cheon_leap": "閏",
 		"toast_close": "點一下即可關閉", "home_link": "回首頁", "app_label_member": "食口",
 		"app_label_scanner": "掃描",
 		"app_label_admin": "管理者",
@@ -1183,7 +1204,7 @@ var i18n = {
 		"intro_end_d": "曾經登錄過的話，只要登入即可。",
 		"intro_card": "我的簽到 QR",
 		"intro_card_ok": "簽到完成",
-		"home_title": "QR 出席原型",
+		"home_title": "天勝 QR 原型",
 		"home_lead": "一次呈現我的出席 QR、QR 掃描與出席管理的原型。",
 		"home_visitor_desc": "查看在入口出示的 QR 與出席印章。",
 		"home_scanner_desc": "掃描 QR 確認出席，也可試掃。",
@@ -1417,7 +1438,9 @@ var i18n = {
 		"find_method_phone": "手机号码后4位",
 		"find_method_birth": "出生日期",
 		"find_birth_legend": "出生日期",
-		"find_birth_invalid": "请输入正确的出生日期。",
+		"find_birth_invalid": "请用 8 位数字输入正确的出生日期，例如 19600305。",
+		"birth_hint": "8 位数字（例如 1960 年 3 月 5 日为 19600305）",
+		"birth_ph": "例如 19600305",
 		"find_no_phone_hint": "没有手机也可以用出生日期查找。",
 		"claim_title": "转移通行证",
 		"claim_ok": "通行证已转移到这部手机。",
@@ -1438,6 +1461,9 @@ var i18n = {
 		"church_other": "不在列表中的教会（自行输入）",
 		"church_name": "教会名称",
 		"church_required": "请输入教会名称。",
+		"type_in": "自行输入",
+		"group_name": "部门名称",
+		"group_required": "请输入部门名称。",
 		"label_blessing": "祝福",
 		"lock_body": "连续 {count} 次不符，已暂停查找 {seconds} 秒。这是为了保护个人信息。",
 		"attendance_count": "累计签到 {count} 次",
@@ -1463,7 +1489,7 @@ var i18n = {
 		"onboard_heading": "只要出示二维码就能完成签到",
 		"onboard_lead": "只需设置一次。请选择符合您的情况。",
 		"skip": "跳至主要内容",
-		"demo_badge": "QR 出席原型・演示数据",
+		"demo_badge": "天胜 QR 原型・演示数据",
 		"menu_label": "主菜单",
 		"side_menu": "侧边菜单",
 		"menu_home": "首页",
@@ -1493,7 +1519,7 @@ var i18n = {
 		"app_admin": "管理员网页", "app_demo": "演示说明",
 		"calendar_caption": "{month}出席日历", "stamp_changed": "出席印章已更改为“{name}”。指定活动印章的日期会使用该印章。",
 		"stamp_cheonilguk": "天一国", "stamp_ffwpu": "家庭联合会", "stamp_ffwpu_purple": "家庭联合会（紫色）", "stamp_ffwpu_gold_purple": "家庭联合会（金色、紫色）", "stamp_ffwpu_gold": "家庭联合会（金色）", "stamp_ffwpu_gold_blue": "家庭联合会（金色、蓝色）", "stamp_ffwpu_blue": "家庭联合会（蓝色）", "stamp_ffwpu_green": "家庭联合会（绿色）", "stamp_ffwpu_contrast": "家庭联合会（高对比度）",
-		"month_prev": "上个月", "month_next": "下个月", "page_title": "{name} · 二维码签到（试用版）", "cheon_label": "天历 {date}", "cheon_year": "{year}年 {date}", "cheon_day": "{month}月{day}日", "cheon_leap": "闰",
+		"month_prev": "上个月", "month_next": "下个月", "page_title": "{name} · 天胜 QR", "cheon_label": "天历 {date}", "cheon_year": "{year}年 {date}", "cheon_day": "{month}月{day}日", "cheon_leap": "闰",
 		"toast_close": "点击即可关闭", "home_link": "回首页", "app_label_member": "食口",
 		"app_label_scanner": "扫描",
 		"app_label_admin": "管理员",
@@ -1529,7 +1555,7 @@ var i18n = {
 		"intro_end_d": "以前登记过的话，只需登录即可。",
 		"intro_card": "我的签到 QR",
 		"intro_card_ok": "签到完成",
-		"home_title": "QR 出席原型",
+		"home_title": "天胜 QR 原型",
 		"home_lead": "一次呈现我的出席 QR、QR 扫描与出席管理的原型。",
 		"home_visitor_desc": "查看在入口出示的 QR 与出席印章。",
 		"home_scanner_desc": "扫描 QR 确认出席，也可试扫。",
@@ -1763,7 +1789,9 @@ var i18n = {
 		"find_method_phone": "Huling 4 na numero ng telepono",
 		"find_method_birth": "Petsa ng kapanganakan",
 		"find_birth_legend": "Petsa ng kapanganakan",
-		"find_birth_invalid": "Pakilagay ang tamang petsa ng kapanganakan.",
+		"find_birth_invalid": "Pakilagay ang tamang petsa ng kapanganakan gamit ang 8 numero, halimbawa 19600305.",
+		"birth_hint": "8 numero: taon, buwan, araw (halimbawa, 19600305 para sa Marso 5, 1960)",
+		"birth_ph": "hal. 19600305",
 		"find_no_phone_hint": "Walang telepono? Puwede ang iyong petsa ng kapanganakan.",
 		"claim_title": "Ilipat ang pass",
 		"claim_ok": "Nasa teleponong ito na ang iyong pass.",
@@ -1784,6 +1812,9 @@ var i18n = {
 		"church_other": "Wala sa listahan (i-type ang pangalan)",
 		"church_name": "Pangalan ng simbahan",
 		"church_required": "Ilagay ang pangalan ng simbahan.",
+		"type_in": "I-type",
+		"group_name": "Pangalan ng departamento",
+		"group_required": "Ilagay ang pangalan ng departamento.",
 		"label_blessing": "Blessing",
 		"lock_body": "Pagkatapos ng {count} sunod-sunod na mali, ihihinto muna ang paghahanap nang {seconds} segundo para maprotektahan ang personal na impormasyon.",
 		"attendance_count": "{count} beses ka nang nag-check in",
@@ -1809,7 +1840,7 @@ var i18n = {
 		"onboard_heading": "Ipakita lang ang QR code para mag-check in",
 		"onboard_lead": "Isang beses mo lang itong ise-set up. Piliin ang bagay sa iyo.",
 		"skip": "Lumaktaw sa pangunahing nilalaman",
-		"demo_badge": "Prototype ng QR attendance · Demo data",
+		"demo_badge": "Prototype ng Cheon Seung QR · Demo data",
 		"menu_label": "Pangunahing menu",
 		"side_menu": "Side menu",
 		"menu_home": "Home",
@@ -1839,7 +1870,7 @@ var i18n = {
 		"app_admin": "Admin web", "app_demo": "Gabay sa demo",
 		"calendar_caption": "Kalendaryo ng attendance para sa {month}", "stamp_changed": "Pinalitan na ang attendance stamp mo ng {name}. Gagamitin ang itinakdang event stamp sa mga araw na may nakatalaga nito.",
 		"stamp_cheonilguk": "Cheon Il Guk", "stamp_ffwpu": "Family Federation", "stamp_ffwpu_purple": "Family Federation (lila)", "stamp_ffwpu_gold_purple": "Family Federation (ginto at lila)", "stamp_ffwpu_gold": "Family Federation (ginto)", "stamp_ffwpu_gold_blue": "Family Federation (ginto at asul)", "stamp_ffwpu_blue": "Family Federation (asul)", "stamp_ffwpu_green": "Family Federation (berde)", "stamp_ffwpu_contrast": "Family Federation (mataas ang contrast)",
-		"month_prev": "Nakaraang buwan", "month_next": "Susunod na buwan", "page_title": "{name} · QR Attendance (Prototype)", "cheon_label": "Heavenly Calendar {date}", "cheon_year": "taong {year} {date}", "cheon_day": "{month}/{day}", "cheon_leap": "leap ",
+		"month_prev": "Nakaraang buwan", "month_next": "Susunod na buwan", "page_title": "{name} · Cheon Seung QR", "cheon_label": "Heavenly Calendar {date}", "cheon_year": "taong {year} {date}", "cheon_day": "{month}/{day}", "cheon_leap": "leap ",
 		"toast_close": "Pindutin para isara", "home_link": "Home", "app_label_member": "Miyembro",
 		"app_label_scanner": "Scanner",
 		"app_label_admin": "Admin",
@@ -1875,7 +1906,7 @@ var i18n = {
 		"intro_end_d": "Nakarehistro ka na? Mag-login lang.",
 		"intro_card": "QR ng attendance ko",
 		"intro_card_ok": "Tapos na ang attendance",
-		"home_title": "Prototype ng QR Attendance",
+		"home_title": "Prototype ng Cheon Seung QR",
 		"home_lead": "Prototype na nagpapakita ng iyong attendance QR, QR scan, at pamamahala ng attendance.",
 		"home_visitor_desc": "Tingnan ang QR na ipapakita sa pasukan at ang iyong attendance stamps.",
 		"home_scanner_desc": "I-scan ang QR para sa attendance. May test scan din.",
@@ -2379,6 +2410,63 @@ function fill_church_contact() {
 	}
 }
 
+/* 시각 고르기: 시와 분(5분 단위)을 따로 고릅니다. 아이폰의 기본 시각 칸은 5분 단위를 지키지 않아 직접 만듭니다.
+   값은 원래 칸(<input type="hidden" data-time-picker>)에 "HH:MM"으로 담기므로 읽는 쪽은 그대로 .value 를 씁니다.
+   options.first_hour: 목록의 첫 시(기본 0) / options.next_day: 자정을 넘긴 시 앞에 붙일 말(없으면 23시에서 끝) */
+function set_time_picker(input, value, options) {
+	options = options || {};
+	var label = document.querySelector('label[for="' + input.id + '"], label[for="' + input.id + '_hour"]');
+	var hour = document.getElementById(input.id + "_hour");
+	var minute = document.getElementById(input.id + "_minute");
+	if (!hour) {
+		var row = document.createElement("div");
+		row.className = "time_picker";
+		hour = document.createElement("select");
+		minute = document.createElement("select");
+		hour.id = input.id + "_hour";
+		minute.id = input.id + "_minute";
+		label.htmlFor = hour.id;
+		hour.setAttribute("aria-label", label.textContent + " 시");
+		minute.setAttribute("aria-label", label.textContent + " 분");
+		var hint = input.getAttribute("aria-describedby");
+		if (hint) hour.setAttribute("aria-describedby", hint);
+		row.append(hour, minute);
+		input.after(row);
+		[hour, minute].forEach(function (select) {
+			select.addEventListener("change", function () {
+				input.value = hour.value ? hour.value + ":" + minute.value : "";
+				minute.disabled = !hour.value;
+				input.dispatchEvent(new Event("change", { bubbles: true }));
+			});
+		});
+	}
+	function two(number) { return String(number).padStart(2, "0"); }
+	var parts = /^(\d{2}):(\d{2})/.exec(value || "") || ["", "", "00"];
+	var first = options.first_hour || 0;
+	var hours = [];
+	for (var step = 0; step < 24; step++) {
+		if (first + step > 23 && !options.next_day) break;
+		hours.push(first + step);
+	}
+	hour.textContent = "";
+	hour.add(new Option(hours.length ? "시" : "오늘은 남은 시각이 없습니다", ""));
+	/* 고치는 중인 값이 목록에 없어도 잃지 않게 맨 앞에 넣습니다. */
+	if (parts[1] && !hours.some(function (at) { return at % 24 === Number(parts[1]); })) hours.unshift(Number(parts[1]));
+	hours.forEach(function (at) {
+		var in_day = at % 24;
+		hour.add(new Option((at > 23 ? options.next_day + " " : "") + (in_day < 12 ? "오전 " : "오후 ") + (in_day % 12 || 12) + "시", two(in_day)));
+	});
+	minute.textContent = "";
+	var minutes = [];
+	for (var at_minute = 0; at_minute < 60; at_minute += 5) minutes.push(two(at_minute));
+	if (minutes.indexOf(parts[2]) < 0) minutes.push(parts[2]);
+	minutes.sort().forEach(function (text) { minute.add(new Option(text + "분", text)); });
+	hour.value = parts[1];
+	minute.value = parts[2];
+	minute.disabled = !parts[1];
+	input.value = parts[1] ? parts[1] + ":" + parts[2] : "";
+}
+
 /* 상태 문구 쓰기. kind가 "error"면 직접 닫을 때까지 남습니다(css/components/status.css 알림).
    같은 문구가 또 오면 문구를 비우지 않고 알림을 새로 고치기만 합니다(알림이 늘어나거나 깜박이지 않음).
    같은 문구여도 낭독기에는 다시 알립니다. */
@@ -2554,7 +2642,7 @@ function load_admin_aux() {
 
 /* ---------- 행사 일정과 장소 (원본 packages/shared-types/src/schedule.ts) ----------
    관리자가 행사·장소를 정하면 admin_aux(events, places)에 저장됩니다.
-   아직 정한 적이 없으면 아래 데모 일정을 씁니다. 실제 교회 일정에 맞게 바꾸려면 관리자 → 행사·장소에서 고칩니다.
+   아직 정한 적이 없으면 아래 데모 일정을 씁니다. 실제 교회 일정에 맞게 바꾸려면 관리자 → 행사에서 고칩니다.
    - 끝 시각이 시작보다 이르면 자정을 넘는 일정입니다(예: 22:00~01:00). 새벽 0~1시는 전날 회차입니다. */
 var demo_places = [
 	{ id: "place_1", name: "3층 대성전", address: "", note: "데모 장소입니다. 실제 장소로 바꿔 주세요.", title: "대예배 출석", notice: place_notice_default },
@@ -2710,8 +2798,22 @@ function describe_event_repeat(event_item) {
 	if (event_item.repeat === "daily") return "매일";
 	if (event_item.repeat === "monthly") return "매월 " + (event_item.month_day || +String(event_item.date || "").slice(8, 10)) + "일";
 	if (event_item.repeat !== "weekly") return "";
+	if ((event_item.weekdays || []).length === 7) return "매일";
 	var days = (event_item.weekdays || []).slice().sort().map(function (day) { return ["일", "월", "화", "수", "목", "금", "토"][day] + "요일"; });
 	return "매주" + (days.length ? " " + days.join("·") : "");
+}
+
+/* 서버는 반복 일정을 요일마다 하나씩 둡니다. 요일만 다르고 나머지가 같은 일정을 한 묶음으로 모읍니다.
+   돌려주는 값: 첫 일정의 값에 rows(묶인 일정들)와 weekdays(요일들)를 더한 것 */
+function group_schedules(rows) {
+	var groups = [];
+	(rows || []).forEach(function (row) {
+		var key = JSON.stringify([row.name, row.start_time, row.end_time, row.place_id || "", row.stamp_id || "", row.repeat_kind || "weekly", row.month_day || 0, row.starts_on || "", row.ends_on || "", row.grace_before_min, row.grace_after_min, row.companion_group || ""]);
+		var group = row.repeat_kind === "monthly" ? null : groups.find(function (item) { return item.key === key && item.weekdays.indexOf(row.weekday) < 0; });
+		if (group) { group.rows.push(row); group.weekdays.push(row.weekday); }
+		else groups.push(Object.assign({}, row, { key: key, rows: [row], weekdays: [row.weekday] }));
+	});
+	return groups;
 }
 
 /* 글자 복사. 지원하지 않거나 막히면 실패(reject)하므로 부르는 쪽에서 직접 복사하도록 안내합니다. */
@@ -2866,6 +2968,25 @@ var stamp_legacy_shapes = {
 	seal: "ffwpu", sun: "ffwpu_gold", heart: "ffwpu_purple", star: "cheonilguk", dove: "ffwpu_blue"
 };
 
+/* 도장 목록은 한 벌입니다. 관리자가 「행사·출석 도장」에서 더하면 행사에도, 식구님 달력에도 같이 나옵니다.
+   실제 계정은 서버(organization.stamp_designs), 시연은 이 기기(admin_aux.stamps)에 둡니다. 정한 적이 없으면 위 로고가 그대로 목록입니다. */
+function default_stamp_list() {
+	return stamp_logo_catalog.map(function (item) { return { id: item.id, name: item.name, logo_id: item.id, image_url: "" }; });
+}
+var church_stamps_key = app_config.storage_key + "_church_stamps";
+/* { list: 도장 목록, used: 행사나 반복 일정에 정해 둔 도장 번호 } */
+function church_stamps(is_real) {
+	var saved = {};
+	if (is_real) {
+		try { saved = JSON.parse(localStorage.getItem(church_stamps_key) || "{}") || {}; } catch (error) {}
+	} else {
+		saved = { list: load_admin_aux().stamps, used: load_schedule().events.map(function (item) { return item.stamp_id; }).filter(Boolean) };
+	}
+	return { list: Array.isArray(saved.list) && saved.list.length ? saved.list : default_stamp_list(), used: saved.used || [] };
+}
+function stamp_src(stamp) {
+	return stamp.image_url || stamp_logo_of(stamp.logo_id).src;
+}
 function stamp_logo_of(id) {
 	var key = stamp_legacy_shapes[id] || id;
 	for (var i = 0; i < stamp_logo_catalog.length; i++) {
@@ -3060,6 +3181,40 @@ var church_groups = {
 	"부산울산": "남부산,동부산,동울산,부산,북부산,서부산,울산,울주",
 	"경남": "거제,거창,고성,김해,남해,동창원,마산,밀양,사천,산청,양산,의령,진주,진해,창녕,창원,통영,하동,함안,함양,합천"
 };
+/* 선택 목록 끝에 「직접 입력」을 더하고, 고르면 바로 아래에 적는 칸(id: <목록 id>_name)을 보입니다. 교회·부서·직함이 함께 씁니다.
+   목록에 없는 저장값은 적는 칸에 넣습니다. 다시 부르면 새로 만듭니다. */
+function add_type_in(select, value, option_key, label_key) {
+	var field = document.createElement("div");
+	field.className = "field";
+	field.innerHTML = '<label></label><input type="text" maxlength="60" autocomplete="off">';
+	var label = field.querySelector("label"), input = field.querySelector("input");
+	label.htmlFor = input.id = select.id + "_name";
+	label.textContent = t(label_key);
+	label.dataset.i18n = label_key;
+	var option = new Option(t(option_key), "other");
+	option.dataset.i18n = option_key;
+	select.appendChild(option);
+	select.value = value || "";
+	if (value && select.value !== value) {
+		select.value = "other";
+		input.value = value;
+	}
+	function show() {
+		field.hidden = select.value !== "other";
+		input.required = select.value === "other";
+	}
+	var anchor = select.closest(".field");
+	var old = anchor.nextElementSibling;
+	if (old && old.contains(document.getElementById(input.id))) old.remove();
+	anchor.insertAdjacentElement("afterend", field);
+	select.addEventListener("change", show);
+	show();
+}
+/* 고르거나 적은 값. 「직접 입력」인데 비어 있으면 null입니다. */
+function read_type_in(id) {
+	var value = document.getElementById(id).value;
+	return value === "other" ? document.getElementById(id + "_name").value.replace(/\s+/g, " ").trim() || null : value;
+}
 /* 소속 교회 칸: 이 교회(기본값)나 지역별 목록에서 고르고, 목록에 없으면 이름을 적습니다. anchor 뒤에 만들고, 다시 부르면 새로 만듭니다.
    saved: 이미 등록된 분의 저장값. 신규 등록에서는 넣지 않습니다. */
 function mount_church_field(anchor, id, saved) {
@@ -3069,43 +3224,33 @@ function mount_church_field(anchor, id, saved) {
 	var box = document.createElement("div");
 	box.id = id + "_box";
 	box.dataset.is_unsaved = saved === "" ? "true" : "false";
-	box.innerHTML = '<div class="field"><label data-i18n="label_church"></label><select><option></option><option value="other" data-i18n="church_other"></option></select></div>'
-		+ '<div class="field"><label data-i18n="church_name"></label><input type="text" maxlength="60" autocomplete="off"></div>';
+	box.innerHTML = '<div class="field"><label data-i18n="label_church"></label><select><option></option></select></div>';
 	box.querySelectorAll("[data-i18n]").forEach(function (node) { node.textContent = t(node.dataset.i18n); });
-	var labels = box.querySelectorAll("label");
 	var select = box.querySelector("select");
-	var input = box.querySelector("input");
-	labels[0].htmlFor = select.id = id;
-	labels[1].htmlFor = input.id = id + "_name";
+	box.querySelector("label").htmlFor = select.id = id;
 	select.options[0].value = select.options[0].textContent = home;
 	Object.keys(church_groups).forEach(function (region) {
 		var group = document.createElement("optgroup");
 		group.label = region;
 		church_groups[region].split(",").forEach(function (name) { group.appendChild(new Option(name, name)); });
-		select.insertBefore(group, select.lastElementChild);
+		select.appendChild(group);
 	});
-	select.value = saved || home;
-	if (!select.value) { /* 목록에 없는 이름으로 저장된 분 */
-		select.value = "other";
-		input.value = saved;
-	}
-	function sync() {
-		input.closest(".field").hidden = select.value !== "other";
-		input.required = select.value === "other";
-	}
-	select.addEventListener("change", function () { box.dataset.is_unsaved = "false"; sync(); });
-	sync();
+	add_type_in(select, saved || home, "church_other", "church_name");
+	select.addEventListener("change", function () { box.dataset.is_unsaved = "false"; });
 	anchor.insertAdjacentElement("afterend", box);
 }
 /* 고른 교회 이름. 직접 입력인데 이름이 비었으면 null, 저장된 값이 없던 분이 기본값을 그대로 두면 undefined(바꾸지 않음). */
 function read_church(id) {
-	var value = document.getElementById(id).value;
-	if (value === "other") return document.getElementById(id + "_name").value.replace(/\s+/g, " ").trim() || null;
-	return document.getElementById(id + "_box").dataset.is_unsaved === "true" ? undefined : value;
+	var value = read_type_in(id);
+	return value !== null && document.getElementById(id + "_box").dataset.is_unsaved === "true" ? undefined : value;
 }
 
 /* 성별과 천일국 국민증번호(둘 다 선택). anchor 뒤에 만들고, 다시 부르면 새로 만듭니다.
    is_self: 본인 화면. 저장된 번호는 끝 두 자리만 받으므로 칸은 비워 두고 안내만 보여 줍니다. */
+/* 공직자의 직함. 헌수생은 스캐너까지만 들어올 수 있습니다(서버 types.ts SCANNER_ONLY_POSITION과 같은 이름). */
+var official_positions = ["교구장", "교회장", "사무장", "총무", "간사", "교사", "효짱", "헌수생"];
+var scanner_only_position = "헌수생";
+
 function mount_person_fields(anchor, id, gender, citizen_no, is_self) {
 	var old = document.getElementById(id + "_box");
 	if (old) old.remove();
@@ -3163,6 +3308,45 @@ function mount_generation_field(anchor, radio_name, value) {
 	return field;
 }
 
+/* 생년월일 칸: 어느 화면이든 숫자 8자리(19600305)로 적고, 저장과 서버는 지금처럼 1960-03-05 를 씁니다.
+   HTML에는 <input data-birth-input>만 두고, 값은 늘 아래 함수로 읽고 씁니다(input.value 를 바로 쓰지 않습니다). */
+function birth_from_digits(text) {
+	var parts = /^(\d{4})(\d{2})(\d{2})$/.exec(String(text || "").replace(/\D/g, ""));
+	if (!parts) return "";
+	var date = new Date(Number(parts[1]), Number(parts[2]) - 1, Number(parts[3]));
+	var is_real = date.getFullYear() === Number(parts[1]) && date.getMonth() === Number(parts[2]) - 1 && date.getDate() === Number(parts[3]);
+	return is_real && date.getFullYear() >= 1900 && date <= new Date() ? parts.slice(1).join("-") : "";
+}
+function birth_value(input) { return birth_from_digits(input.value); }
+function set_birth_value(input, iso) {
+	input.value = String(iso || "").replace(/\D/g, "").slice(0, 8);
+	input.setCustomValidity("");
+}
+/* 적었지만 8자리가 아니거나 없는 날짜이면 true. 비어 있으면 false(필수인지는 화면마다 다릅니다). */
+function is_birth_invalid(input) { return Boolean(input.value) && !birth_value(input); }
+function setup_birth_input(input, iso) {
+	input.type = "text";
+	input.inputMode = "numeric";
+	input.autocomplete = "bday";
+	input.maxLength = 10; /* 자동 완성은 1960-03-05 로 채웁니다. 숫자만 남겨 8자리로 줄입니다. */
+	input.placeholder = t("birth_ph");
+	input.setAttribute("data-i18n-placeholder", "birth_ph");
+	var hint = document.createElement("p");
+	hint.className = "field_hint";
+	hint.id = input.id + "_hint";
+	hint.textContent = t("birth_hint");
+	hint.setAttribute("data-i18n", "birth_hint");
+	input.setAttribute("aria-describedby", hint.id);
+	input.after(hint);
+	if (iso) set_birth_value(input, iso);
+	input.addEventListener("input", function () {
+		var digits = input.value.replace(/\D/g, "").slice(0, 8);
+		if (input.value !== digits) input.value = digits;
+		input.setCustomValidity(is_birth_invalid(input) ? t("find_birth_invalid") : "");
+	});
+}
+document.querySelectorAll("[data-birth-input]").forEach(function (input) { setup_birth_input(input); });
+
 /* 소속·구역·식구 여부·축복 입력칸: 내 정보 수정(id "profile")과 스캐너의 처음 오신 분 등록(id "register")이 같이 씁니다.
    화면에는 <id>_group, _zone_field, _zone, _blessing_choices, _blessing_name_field, _blessing_name 자리가 있어야 합니다.
    저장값은 한국어 그대로이고 화면 글자만 번역합니다. */
@@ -3173,8 +3357,7 @@ function mount_group_fields(id, group, zone, blessing, birth_date) {
 	var choices = document.getElementById(id + "_blessing_choices");
 	var choice = blessing_choice_of(blessing);
 	group_node.replaceChildren.apply(group_node, [new Option(t("not_chosen"), "")].concat(group_options.map(function (option) { return new Option(option, option); })));
-	group_node.value = group || "";
-	if (!group_node.value) group_node.value = "";
+	add_type_in(group_node, group, "type_in", "group_name");
 	group_node.onchange = function () { zone_field.hidden = !can_pick_zone(group_node.value); };
 	group_node.onchange();
 	render_zone_choices(document.getElementById(id + "_zone"), id + "_zone_choice", zone, t("zone_none"));
@@ -3200,7 +3383,7 @@ function fill_blessing_names(id, birth_date, value) {
 }
 
 function read_group_fields(id) {
-	var group = document.getElementById(id + "_group").value;
+	var group = read_type_in(id + "_group");
 	var choice = checked_radio_value(id + "_blessing_choice");
 	return {
 		f_group: group,
@@ -3699,6 +3882,10 @@ function church_look_received(org) {
 	}
 	if (theme_valid_hex(org.theme_hex) && org.theme_hex.toUpperCase() !== church_theme_hex()) save_theme_hex(org.theme_hex);
 	if (Array.isArray(org.theme_palette)) save_theme_palette(org.theme_palette);
+	if (Array.isArray(org.stamp_designs) && Array.isArray(org.used_stamp_ids)) {
+		try { localStorage.setItem(church_stamps_key, JSON.stringify({ list: org.stamp_designs, used: org.used_stamp_ids })); } catch (error) {}
+		document.dispatchEvent(new CustomEvent("church_stamps_updated"));
+	}
 }
 /* 10분에 한 번만 새로 받습니다. 시연 관리자는 이 브라우저에 저장한 모습을 쓰므로 받지 않습니다. */
 function load_church_look() {

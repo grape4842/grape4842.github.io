@@ -35,6 +35,8 @@ export type LoginMethod = "password" | "passkey" | "google" | "kakao";
 export const SELF_EDITABLE_PROFILE_KEYS: ReadonlyArray<string> = ["f_name", "f_gender", "f_citizen_no", "f_church", "f_group", "f_zone", "f_blessing"];
 /** 소유자·매니저만 적는 항목: 본인 등록과 현장 등록에서 보내도 저장하지 않습니다. */
 export const ADMIN_ONLY_PROFILE_KEYS: ReadonlyArray<string> = ["f_position"];
+/** 헌수생은 스캐너까지만 들어올 수 있습니다(교회에서 정함, 2027-01-03). 화면의 같은 이름은 js/common.js에 있습니다. */
+export const SCANNER_ONLY_POSITION = "헌수생";
 /** 위와 같지만 profile_data가 아니라 visitors 표의 열에 저장되는 항목 */
 export const SELF_EDITABLE_COLUMNS = ["birth_date", "contact_phone"] as const;
 

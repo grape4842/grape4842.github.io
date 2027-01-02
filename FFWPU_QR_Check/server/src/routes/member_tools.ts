@@ -1,6 +1,7 @@
 // 기간별 출석 기록(통계용)과 중복 등록 합치기
 import { require_admin, require_org, visitor_name, write_audit } from "../db";
 import { clean_text, mask_name, read_json_body } from "../security";
+import { assert_position_fits_account } from "../position_rule";
 import { ApiError, type Env, type VisitorRow } from "../types";
 import { assert_recent_admin } from "./admin_auth";
 
@@ -59,6 +60,7 @@ export async function handle_member_tools(request: Request, env: Env, path: stri
   // 남길 분의 값이 먼저이고, 비어 있는 칸만 다른 쪽 값으로 채웁니다.
   const profile = parse(drop.profile_data_json);
   for (const [name, value] of Object.entries(parse(keep.profile_data_json))) if (value) profile[name] = value;
+  await assert_position_fits_account(env.DB, profile.f_position, [keep_id, drop_id]);
   const run = (sql: string, ...values: unknown[]) => env.DB.prepare(sql).bind(...values);
   const move = (table: string) => run(`UPDATE OR IGNORE ${table} SET visitor_id = ? WHERE visitor_id = ?`, keep_id, drop_id);
 
@@ -79,7 +81,7 @@ export async function handle_member_tools(request: Request, env: Env, path: stri
        AND consent_type NOT IN (SELECT consent_type FROM consents WHERE visitor_id = ? AND withdrawn_at IS NULL)`,
       keep_id, drop_id, keep_id,
     ),
-    ...["visitor_change_requests", "link_requests", "visit_requests", "attendance_cancel_requests", "guardian_checks", "admin_users"].map(move),
+    ...["visitor_change_requests", "link_requests", "attendance_cancel_requests", "guardian_checks", "admin_users"].map(move),
     run("DELETE FROM family_codes WHERE visitor_id = ?", drop_id),
     run("DELETE FROM pass_claims WHERE visitor_id = ?", drop_id),
     run("UPDATE visitors SET companion_ids_json = replace(companion_ids_json, ?, ?) WHERE org_id = ? AND companion_ids_json LIKE ?", `"${drop_id}"`, `"${keep_id}"`, org.id, `%"${drop_id}"%`),

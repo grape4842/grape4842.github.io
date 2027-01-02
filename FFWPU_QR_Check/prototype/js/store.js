@@ -116,7 +116,6 @@ function state_from_server(data) {
 		audit_logs: data.audit_logs || [],
 		consents: data.consents || [],
 		devices: data.devices || [],
-		visit_requests: data.visit_requests || [],
 		cancel_requests: data.cancel_requests || [],
 	};
 }
@@ -188,6 +187,7 @@ function save_state() {
 	}
 	try {
 		localStorage.setItem(app_config.storage_key, JSON.stringify(state));
+		if (typeof show_menu_badges === "function") show_menu_badges();
 	} catch {
 		// 저장 공간이 없어도 화면 동작은 계속한다.
 	}

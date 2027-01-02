@@ -1,16 +1,16 @@
 // 추가 기능 공용. 실제 계정으로 로그인하면 서버(server/src/routes/care.ts)에 저장하고, 시연 중이면 이 기기에만 저장합니다.
 var feature_key = "ffwpu_qr_check_features_v1";
 var masking_saved_key = "ffwpu_masking_saved";
-/* 실제 데이터로 로그인한 관리자 화면에서는 이 탭에만 둡니다(심방 메모 등이 브라우저에 남지 않게). */
+/* 실제 데이터로 로그인한 관리자 화면에서는 이 탭에만 둡니다(취소 사유 등이 브라우저에 남지 않게). */
 function feature_storage() {
 	return typeof uses_server_data === "function" && uses_server_data() ? sessionStorage : localStorage;
 }
 function load_features() {
 	try { return JSON.parse(feature_storage().getItem(feature_key)) || {}; } catch { return {}; }
 }
-function save_features(data) { try { feature_storage().setItem(feature_key, JSON.stringify(data)); } catch {} }
+function save_features(data) { try { feature_storage().setItem(feature_key, JSON.stringify(data)); } catch {} if (typeof show_menu_badges === "function") show_menu_badges(); }
 var feature_data = load_features();
-["cancel_requests","visit_requests","deletion_requests","guardian_checks"].forEach(function (k) {
+["cancel_requests","deletion_requests","guardian_checks"].forEach(function (k) {
 	if (!Array.isArray(feature_data[k])) feature_data[k] = [];
 });
 if (!feature_data.stages) feature_data.stages = {};
@@ -97,11 +97,12 @@ function init_place_poster() {
 		option.textContent = place.name;
 		pick.appendChild(option);
 	});
-	el("place_pick_field").hidden = places.length < 2;
 	/* 관리자 장소 목록의 「QR 보기」(?place=장소id)로 들어오면 그 장소를 먼저 보여 줍니다. */
 	var wanted_place = new URLSearchParams(location.search).get("place");
 	if (wanted_place && places.some(function (item) { return item.id === wanted_place; })) pick.value = wanted_place;
 	el("place_none_notice").hidden = !places[0].is_example;
+	/* 장소를 더하고 고치는 일은 소유자와 담당자만 합니다. */
+	el("place_manage_row").hidden = page_role_rule("admin_place.html").roles.indexOf(admin_session_get().admin.role) < 0;
 	function show() {
 		var place = places.find(function (item) { return item.id === pick.value; }) || places[0];
 		var title = place.title || place.name;
@@ -112,9 +113,9 @@ function init_place_poster() {
 		el("place_poster_notice").textContent = place.notice || place_notice_default;
 		/* 이 장소에 정한 예배와 시간: 식구님이 이 시간에 찍어야 출석으로 인정됩니다. */
 		var server_data = feature_server ? JSON.parse(sessionStorage.getItem(admin_data_key) || "{}") : null;
-		var place_events = (server_data ? (server_data.schedules || []).map(function (row) {
+		var place_events = (server_data ? group_schedules(server_data.schedules).map(function (row) {
 			return { name: row.name, place_id: row.place_id, time: row.start_time, end_time: row.end_time,
-				repeat: row.repeat_kind === "monthly" ? "monthly" : "weekly", weekdays: [row.weekday], month_day: row.month_day };
+				repeat: row.repeat_kind === "monthly" ? "monthly" : "weekly", weekdays: row.weekdays, month_day: row.month_day };
 		}).concat((server_data.events || []).filter(function (row) {
 			/* 한 번짜리 행사는 끝나기 전까지만 보여 줍니다. */
 			return !row.schedule_id && new Date(row.ends_at || row.starts_at).getTime() > Date.now() - (row.ends_at ? 0 : 86400000);
@@ -132,7 +133,7 @@ function init_place_poster() {
 		var place_query = encodeURIComponent(place.id);
 		el("place_add_event_link").href = "admin_event.html?event_place=" + place_query + "#event_form";
 		el("place_event_link").href = "admin_event.html?event_place=" + place_query + "#event_form";
-		el("place_edit_link").href = place.is_example ? "admin_event.html#place_form" : "admin_event.html?edit_place=" + place_query + "#place_form";
+		el("place_edit_link").href = place.is_example ? "admin_place.html#place_form" : "admin_place.html?edit_place=" + place_query + "#place_form";
 		el("place_qr").setAttribute("aria-label", title + " · " + place.name + " 장소 출석 QR");
 		draw_church_qr(el("place_qr"), place.qr_text || place_checkin_url(place.id), 1600); /* A4로 크게 인쇄해도 또렷하게 */
 		fit_place_poster();
@@ -161,6 +162,7 @@ function init_field() {
 			function () { el("register_link").select(); el("copy_status").textContent = "링크를 길게 눌러 복사해 주세요."; });
 	});
 	var voice_timer = null;
+	if (el("voice_time")) set_time_picker(el("voice_time"), "", { first_hour: new Date().getHours() + 1, next_day: "내일" });
 	on("voice_reserve","click", function () {
 		var time = el("voice_time").value;
 		if (!time) { write_status(el("voice_status"), "알릴 시간을 정해 주세요.", "error"); return; }
@@ -262,7 +264,7 @@ function read_import_rows(text) {
 /* 관리자 돌봄 기능 ------------------------------------------------------ */
 function init_care() {
 	if (!el("cancel_form")) return;
-	fill_visitor_select("cancel_visitor"); fill_visitor_select("visit_visitor"); fill_visitor_select("delete_visitor");
+	fill_visitor_select("cancel_visitor"); fill_visitor_select("delete_visitor");
 	var logs = demo_logs();
 	function last_log(vid) { var known = feature_server && visitors().find(function (x) { return x.id === vid; }); if (known) return known.last_checked_in_at ? local_date(known.last_checked_in_at) : "기록 없음"; var l = logs.filter(function (x) { return x.visitor_id === vid; }).sort(function (a, b) { return b.checked_in_at.localeCompare(a.checked_in_at); })[0]; return l ? local_date(l.checked_in_at) : "기록 없음"; }
 	function weeks_absent(vid) { var l = last_log(vid); if (l === "기록 없음") return 99; return Math.floor((Date.now() - new Date(l)) / 604800000); }
@@ -356,38 +358,7 @@ function init_care() {
 			return data.added + "명을 승인 대기로 넣었습니다. 본인 동의를 받아 「동의 현황」에 기록한 뒤 「식구 명단」에서 승인해 주세요.";
 		}).then(function () { el("import_confirm").disabled = false; });
 	});
-	// 23 심방
-	el("visit_form").addEventListener("submit", function (e) {
-		e.preventDefault();
-		if (feature_server) {
-			feature_save(el("visit_status"), "/api/admin/visits", "POST", { visitor_id: el("visit_visitor").value, visit_date: el("visit_date").value, memo: el("visit_memo").value }, function () {
-				el("visit_form").reset(); render_visits(); return "심방을 신청했습니다.";
-			});
-			return;
-		}
-		feature_data.visit_requests.unshift({ visitor_id: el("visit_visitor").value, date: el("visit_date").value, memo: el("visit_memo").value.trim(), status: "신청", created_at: new Date().toISOString() });
-		save_features(feature_data); render_visits();
-	});
 	function name_of(visitor_id) { var v = visitors().find(function (x) { return x.id === visitor_id; }); return v ? v.name : ""; }
-	function visit_records() {
-		if (!feature_server) return feature_data.visit_requests.map(function (r, i) { return Object.assign({ key: i }, r); });
-		return get_state().visit_requests.map(function (r) { return { key: r.id, visitor_id: r.visitor_id, date: r.visit_date, memo: r.memo, status: r.status === "done" ? "완료" : "신청" }; });
-	}
-	function render_visits() {
-		el("visit_list").innerHTML = visit_records().map(function (r) {
-			return "<li>" + [name_of(r.visitor_id), r.date, r.memo, r.status].filter(Boolean).map(esc).join(" · ") +
-				(r.status === "완료" ? "" : ' <button type="button" class="secondary_button" data-visit="' + esc(r.key) + '" aria-label="' + esc(name_of(r.visitor_id)) + ' 님 심방 완료로 표시">완료로 표시</button>') + "</li>";
-		}).join("") || "<li>심방 신청이 없습니다.</li>";
-	}
-	el("visit_list").addEventListener("click", function (e) {
-		var key = e.target.getAttribute("data-visit"); if (key === null) return;
-		if (feature_server) {
-			feature_save(el("visit_status"), "/api/admin/visits/" + encodeURIComponent(key) + "/done", "POST", {}, function () { render_visits(); return "심방을 완료로 표시했습니다."; });
-			return;
-		}
-		feature_data.visit_requests[+key].status = "완료"; save_features(feature_data); render_visits();
-	});
-	render_visits();
 	// 27 가리기 옵션
 	document.querySelectorAll('input[name="masking"]').forEach(function (radio) {
 		radio.checked = radio.value === load_masking_level();

@@ -191,16 +191,20 @@ function admin_session_start_demo() {
 
 /* 실제 명단을 서버에서 받아 이 탭에 둡니다(store.js가 읽습니다). */
 var admin_load_count = 0;
+var admin_last_load = null;
 var admin_loaded_key = "ffwpu_admin_data_at";
 function admin_load_server_data() {
 	var my_turn = ++admin_load_count;
-	return admin_api("/api/admin/bootstrap").then(function (data) {
-		if (my_turn !== admin_load_count) return data; /* 더 나중에 받기 시작한 자료가 있으면 옛 자료로 덮지 않습니다. */
+	admin_last_load = admin_api("/api/admin/bootstrap").then(function (data) {
+		/* 더 나중에 받기 시작한 자료가 있으면 옛 자료로 덮지 않고, 그 자료가 온 뒤에 화면을 그리게 합니다. */
+		if (my_turn !== admin_load_count) return admin_last_load;
 		try { sessionStorage.setItem(admin_loaded_key, String(Date.now())); } catch (error) {}
 		try { sessionStorage.setItem(admin_data_key, JSON.stringify(data)); } catch (error) {}
 		if (typeof church_look_received === "function") church_look_received(data && data.organization);
+		if (typeof show_menu_badges === "function") show_menu_badges();
 		return data;
 	});
+	return admin_last_load;
 }
 
 /* 받아 둔 명단이 오래됐으면 뒤에서 새로 받습니다. 달라졌으면 화면을 다시 열어 새 신규 등록·요청이 보이게 합니다.
@@ -617,8 +621,7 @@ function admin_start_idle_watch() {
 function admin_session_who(session) {
 	return session.mode === "demo"
 		? "로그인 없이 둘러보는 중입니다. 바꾼 내용은 이 브라우저에만 저장됩니다."
-		: (session.admin.display_name || session.admin.email) + " · " + admin_role_label(session.admin.role)
-			+ " · 이 웹 화면에서는 보기만 할 수 있습니다.";
+		: (session.admin.display_name || session.admin.email) + " · " + admin_role_label(session.admin.role);
 }
 
 function admin_render_session_bar(session) {

@@ -154,9 +154,7 @@ body {
 body a {
 	color: var(--apple_link);
 }
-body a:visited {
-	color: var(--apple_link);
-}
+/* 앱에는 「방문한 링크」가 없으므로 :visited 색을 정하지 않습니다(tests/visited-link-smoke.mjs 가 확인). */
 * {
 	scrollbar-color: var(--apple_separator_opaque) transparent;
 }

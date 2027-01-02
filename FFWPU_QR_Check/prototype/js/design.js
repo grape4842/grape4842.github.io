@@ -1,16 +1,17 @@
 // 이 파일은 <head> 안에서 화면이 그려지기 전에 실행합니다. 그래야 다른 모양이 잠깐 비치지 않습니다.
-// 화면 모양 고르기: 안드로이드로 접속하면 One UI(css/components/one_ui.css), 마우스로 쓰는 PC는 맥(css/components/mac.css),
-// 그 밖(아이폰·아이패드)은 iOS 모양입니다. 윈도와 갤럭시 북도 맥 모양입니다(브라우저는 갤럭시 북인지 알 수 없습니다).
+// 화면 모양 고르기(2027-01-03 결정): 애플 기기만 애플 모양, 나머지는 모두 One UI(css/components/one_ui.css)입니다.
+// 애플 기기 가운데 맥은 맥 모양(css/components/mac.css), 아이폰·아이패드는 iOS 모양입니다. 윈도·안드로이드·리눅스·크롬북은 One UI입니다.
 // 확인용으로 주소에 ?design=one_ui, ?design=mac, ?design=apple(iOS) 을 붙이면 그 창에서만 바꿔 볼 수 있습니다.
-// 갤럭시 탭은 "데스크톱 사이트"로 접속해 주소표에 Android가 빠지므로, 터치되는 리눅스(X11)도 안드로이드로 봅니다.
+// 아이패드는 접속 정보에 맥(Macintosh)이라고 적으므로, 손가락 터치가 되는 맥은 아이패드로 봅니다(터치되는 맥은 없습니다).
 (function apply_design() {
-	var is_android = /Android/i.test(navigator.userAgent) || (/X11; Linux/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+	var is_apple = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
+	var is_mac = /Macintosh/.test(navigator.userAgent) && !(navigator.maxTouchPoints > 0);
 	var design = new URLSearchParams(window.location.search).get("design");
 	try {
 		if (design) sessionStorage.setItem("ffwpu_design_preview", design);
 		design = sessionStorage.getItem("ffwpu_design_preview");
 	} catch (error) { /* 저장을 막은 브라우저는 이 화면에서만 적용합니다 */ }
-	if (!design) design = is_android ? "one_ui" : window.matchMedia("(pointer: fine) and (hover: hover)").matches ? "mac" : "apple";
+	if (!design) design = !is_apple ? "one_ui" : is_mac ? "mac" : "apple";
 	if (design === "mac") document.documentElement.setAttribute("data-design", "mac");
 	if (design !== "one_ui") return;
 	document.documentElement.setAttribute("data-design", "one_ui");
@@ -18,7 +19,7 @@
 	function mark_scroll() { document.documentElement.toggleAttribute("data-scrolled", window.scrollY > 8); }
 	window.addEventListener("scroll", mark_scroll, { passive: true });
 	mark_scroll();
-	/* 아이콘 그림은 안드로이드에서만 받습니다. blocking: 다 받은 뒤 그려서 그림이 바뀌는 것이 보이지 않게 합니다. */
+	/* 아이콘 그림은 One UI에서만 받습니다. blocking: 다 받은 뒤 그려서 그림이 바뀌는 것이 보이지 않게 합니다. */
 	var icon_css = document.createElement("link");
 	icon_css.rel = "stylesheet";
 	icon_css.href = "css/components/one_ui_icon.css";

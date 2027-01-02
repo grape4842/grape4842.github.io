@@ -840,8 +840,8 @@ export async function perform_check_in(
     }
   }
 
-  const stamps = parse_json<Array<{ id: string }>>(org.stamp_designs_json, []);
-  const resolve_stamp_id = (v: VisitorRow) => event?.stamp_id ?? schedule?.stamp_id ?? v.stamp_id ?? stamps[0]?.id ?? null;
+  // 행사에 정한 도장이 없으면 비워 둡니다. 화면이 그분이 고른 도장을 보여 줍니다.
+  const resolve_stamp_id = (v: VisitorRow) => event?.stamp_id ?? schedule?.stamp_id ?? v.stamp_id ?? null;
 
   const statements: D1PreparedStatement[] = [
     env.DB.prepare(

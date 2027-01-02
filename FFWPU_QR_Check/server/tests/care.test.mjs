@@ -1,4 +1,4 @@
-// 관리자 돌봄 기능(엑셀 가져오기·동의·정착 단계·심방·출석 취소·보호자 확인) 테스트. 실행: npm test (server 폴더)
+// 관리자 돌봄 기능(엑셀 가져오기·동의·정착 단계·출석 취소·보호자 확인) 테스트. 실행: npm test (server 폴더)
 import { DatabaseSync } from "node:sqlite";
 import { readdirSync, readFileSync } from "node:fs";
 import { create_admin_session } from "../.test-build/db.mjs";
@@ -92,12 +92,6 @@ const asked = get("SELECT deletion_requested_at AS d FROM visitors WHERE id = ?"
 await call("manager", "DELETE", `${v}/deletion-request`);
 check("삭제 요청 접수·취소", Boolean(asked) && get("SELECT deletion_requested_at AS d FROM visitors WHERE id = ?", third.id).d === null);
 
-// 심방
-await call("manager", "POST", "/api/admin/visits", { visitor_id: "v1", visit_date: "2026-12-30", memo: "저녁" });
-const visit = get("SELECT * FROM visit_requests");
-check("심방 완료", (await call("manager", "POST", `/api/admin/visits/${visit.id}/done`)).ok && (await call("manager", "POST", `/api/admin/visits/${visit.id}/done`)).status === 404);
-check("심방 메모는 감사 로그에 없음", !get("SELECT id FROM audit_logs WHERE detail LIKE '%저녁%' OR target_label LIKE '%저녁%'"));
-
 // 출석 취소: 한국 시각 하루만 지움
 const log = (id, at) => fill("attendance_logs", { id, org_id, visitor_id: "v1", checked_in_at: at });
 log("l1", "2026-12-19T15:30:00.000Z"); // 한국 20일 00:30
@@ -125,6 +119,16 @@ check("어린이 이름과 태어난 해만 보냄", guardian.children.length ==
 check("표시 수준은 교회장님만", (await call("manager", "PATCH", "/api/admin/organization", { phone_masking: "none" })).status === 403);
 await call("owner", "PATCH", "/api/admin/organization", { phone_masking: "full" });
 const boot = await call("manager", "GET", "/api/admin/bootstrap");
-check("첫 자료에 함께 보냄", boot.organization.phone_masking === "full" && boot.visit_requests.length === 1 && boot.cancel_requests.length === 2 && boot.visitors.some((x) => x.care_stage === "양육 과정"), boot.organization);
+check("첫 자료에 함께 보냄", boot.organization.phone_masking === "full" && boot.request_count === 0 && boot.cancel_requests.length === 2 && boot.visitors.some((x) => x.care_stage === "양육 과정"), boot.organization);
+
+// 도장: 목록은 한 벌, 행사에 정한 도장은 식구님 목록에서 빠지고, 지운 도장은 행사에서도 풀림
+const stamps = [{ id: "logo", name: "기본", logo_id: "logo", image_url: "" }, { id: "s1", name: "대예배", logo_id: "ffwpu", image_url: "data:image/png;base64,AAAA" }];
+check("도장 저장은 소유자만", (await call("manager", "PATCH", "/api/admin/organization", { stamp_designs: stamps })).status === 403);
+check("도장 저장", (await call("owner", "PATCH", "/api/admin/organization", { stamp_designs: stamps })).organization?.stamp_designs.length === 2);
+check("잘못된 도장 목록 거절", (await Promise.all([[], [stamps[0], stamps[0]], [{ ...stamps[0], name: "" }], [{ ...stamps[0], image_url: "https://example.com/a.png" }]]
+  .map((list) => call("owner", "PATCH", "/api/admin/organization", { stamp_designs: list })))).every((r) => r.status === 400));
+fill("event_schedules", { id: "sc1", org_id, name: "대예배", weekday: 0, start_time: "10:00", end_time: "11:00", stamp_id: "s1", created_at: time, updated_at: time });
+await call("owner", "PATCH", "/api/admin/organization", { stamp_designs: [stamps[0]] });
+check("지운 도장은 일정에서도 풀림", get("SELECT stamp_id AS s FROM event_schedules WHERE id = 'sc1'").s === null);
 
 if (fails) process.exit(1);

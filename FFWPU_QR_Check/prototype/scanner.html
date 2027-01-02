@@ -14,7 +14,7 @@
 		<!-- iOS: 홈 화면에 추가하면 앱처럼 전체 화면으로 열립니다. -->
 		<meta name="apple-mobile-web-app-capable" content="yes">
 		<meta name="mobile-web-app-capable" content="yes">
-		<meta name="apple-mobile-web-app-title" content="QR 출석">
+		<meta name="apple-mobile-web-app-title" content="천승 QR">
 		<meta name="apple-mobile-web-app-status-bar-style" content="default">
 		<meta name="format-detection" content="telephone=no">
 		<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
@@ -22,8 +22,8 @@
 		<link rel="icon" type="image/png" sizes="32x32" href="img/favicon_32.png">
 		<link rel="icon" type="image/png" sizes="192x192" href="img/favicon_192.png">
 		<link rel="apple-touch-icon" href="img/apple_touch_icon.png">
-		<title>QR 스캔 · QR 출석 시제품</title>
-		<meta name="description" content="QR 출석 웹 시제품">
+		<title>QR 스캔 · 천승 QR</title>
+		<meta name="description" content="천승 QR 웹 시제품">
 		<meta property="og:image" content="https://grape4842.github.io/FFWPU_QR_Check/prototype/img/og_church.jpg">
 		<meta property="og:image:width" content="1200">
 		<meta property="og:image:height" content="630">
@@ -172,7 +172,7 @@
 						<h3 tabindex="-1" data-step-heading data-i18n="sc_ask_birth">생년월일을 알려 주세요</h3>
 						<div class="field">
 							<label for="register_birth" data-i18n="sc_birth">생년월일</label>
-							<input type="date" id="register_birth" autocomplete="bday" required>
+							<input type="text" id="register_birth" data-birth-input inputmode="numeric" autocomplete="bday" required>
 						</div>
 					</div>
 
