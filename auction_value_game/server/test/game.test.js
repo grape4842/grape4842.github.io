@@ -184,3 +184,15 @@ test("방 번호만으로는 방 내용을 볼 수 없다", async function () {
 	const known = (await ok("list_rooms", { known: [code] })).rooms.find(function (entry) { return entry.title === room.title; });
 	assert.equal(known.room_code, code);
 });
+
+test("틀린 사회자 요청이 많아도 진짜 사회자는 막히지 않는다", async function () {
+	const room = await make_room();
+	for (let count = 0; count < 65; count += 1) await api("set_paused", { room_code: room.host.room_code, moderator_token: "0".repeat(64), paused: true });
+	await ok("start_game", room.host);
+});
+
+test("눈에 안 보이는 글자로 같은 이름을 만들 수 없다", async function () {
+	const room = await make_room();
+	await denied("join_by_name", { room_name: room.title, password: "1234", name: "에이\u200b미" }, /이름/);
+	await denied("join_by_name", { room_name: room.title, password: "1234", name: "\u3164\u200b" }, /이름/);
+});

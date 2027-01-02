@@ -2,6 +2,8 @@
 <html lang="ko">
 <head>
 	<meta charset="utf-8">
+	<!-- 이 사이트와 QR 코드 라이브러리 말고는 어떤 스크립트도 실행되지 않게 합니다. jsdelivr 글꼴(Pretendard)은 허용합니다. -->
+	<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data: blob:; connect-src 'self' http: https: ws: wss:; object-src 'none'; base-uri 'none'; form-action 'self'">
 	<meta name="color-scheme" content="light dark">
 	<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 	<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -58,19 +60,27 @@
 					<small>시작 잔액 <span data-money="budget">100만 원</span></small>
 				</div>
 			</div>
-			<div class="current_item_card" aria-live="polite">
+			<div class="current_item_card">
 				<p class="eyebrow" id="round_status">경매 대기 중</p>
 				<h2 id="current_item_name">사회자가 경매를 시작하면 품목이 여기에 표시됩니다.</h2>
 				<p class="leader_line" id="current_leader">최고 입찰자를 기다리고 있습니다.</p>
-				<p id="current_bid_summary">입찰 상황은 모든 화면에 함께 보입니다.</p>
-				<p class="auction_timer" id="play_timer" data-timer aria-live="off" hidden><span class="auction_timer_label"></span> <strong class="auction_timer_count"></strong></p>
+				<p id="current_bid_summary" tabindex="-1">입찰 상황은 모든 화면에 함께 보입니다.</p>
+				<p class="auction_timer" id="play_timer" data-timer hidden><span class="auction_timer_label"></span> <strong class="auction_timer_count"></strong></p>
 			</div>
+			<p class="sr_only" id="game_announce" role="status"></p>
 			<p class="sr_only" id="timer_announce" role="status"></p>
 			<!-- 휴대폰에서는 이 묶음이 화면 아래에 붙습니다. 안내가 위에 있어 문구가 나와도 누르던 단추가 움직이지 않습니다. -->
 			<div class="bid_bar">
 				<p class="form_message" id="screen_message" role="status"></p>
 				<form class="bid_form" id="bid_form" hidden>
-					<label for="bid_amount">입찰 금액</label>
+					<div class="bid_form_heading">
+						<label for="bid_amount">입찰 금액</label>
+						<!-- 휴대폰에서 아래에 붙은 이 묶음이 품목 카드를 가려도 최고가와 남은 시간이 보이게 합니다. 읽기는 품목 카드와 알림이 맡습니다. -->
+						<div class="bid_bar_status" aria-hidden="true">
+							<span class="bid_bar_leader" id="bid_bar_leader"></span>
+							<span class="auction_timer bid_bar_timer" data-timer hidden><span class="auction_timer_label"></span> <strong class="auction_timer_count"></strong></span>
+						</div>
+					</div>
 					<div class="quick_bid_controls" role="group" aria-label="입찰 금액 빠르게 추가">
 						<button class="secondary_button quick_bid_button" type="button" data-bid-increment="10000" aria-label="현재 입력 금액에 1만 원 추가">+1만 원</button>
 						<button class="secondary_button quick_bid_button" type="button" data-bid-increment="50000" aria-label="현재 입력 금액에 5만 원 추가">+5만 원</button>
@@ -82,7 +92,7 @@
 							<span class="unit_field_unit" aria-hidden="true">원</span>
 						</span>
 						<button class="primary_button" id="bid_submit" type="submit">입찰하기</button>
-						<output class="sr_only" id="bid_amount_reading" for="bid_amount"></output>
+						<output class="sr_only" id="bid_amount_reading" for="bid_amount" aria-live="off"></output>
 					</div>
 					<p class="helper_text" id="bid_hint">입찰 금액은 보유 잔액 이하여야 합니다.</p>
 				</form>

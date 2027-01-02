@@ -2,6 +2,8 @@
 <html lang="ko">
 <head>
 	<meta charset="utf-8">
+	<!-- 이 사이트와 QR 코드 라이브러리 말고는 어떤 스크립트도 실행되지 않게 합니다. jsdelivr 글꼴(Pretendard)은 허용합니다. -->
+	<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data: blob:; connect-src 'self' http: https: ws: wss:; object-src 'none'; base-uri 'none'; form-action 'self'">
 	<meta name="color-scheme" content="light dark">
 	<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 	<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -55,7 +57,7 @@
 							<p class="helper_text" id="join_password_help">사회자가 정해서 알려 준 비밀번호입니다.</p>
 							<label for="join_name">이름</label>
 							<input id="join_name" name="join_name" type="text" autocomplete="nickname" maxlength="20" aria-describedby="join_name_help" required>
-							<p class="helper_text" id="join_name_help">전광판에 보이는 이름입니다. 별명도 괜찮습니다.</p>
+							<p class="helper_text" id="join_name_help">전광판에 보이는 이름입니다. 별명도 괜찮습니다. 이름과 입찰 기록은 방을 만든 지 7일 뒤 지워집니다.</p>
 							<button class="primary_button" type="submit">입장하기</button>
 						</form>
 						<p class="form_message" id="join_message" role="alert"></p>

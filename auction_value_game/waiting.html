@@ -2,6 +2,8 @@
 <html lang="ko">
 <head>
 	<meta charset="utf-8">
+	<!-- 이 사이트와 QR 코드 라이브러리 말고는 어떤 스크립트도 실행되지 않게 합니다. jsdelivr 글꼴(Pretendard)은 허용합니다. -->
+	<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data: blob:; connect-src 'self' http: https: ws: wss:; object-src 'none'; base-uri 'none'; form-action 'self'">
 	<meta name="color-scheme" content="light dark">
 	<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 	<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -48,20 +50,21 @@
 				<p class="helper_text">사회자가 함께 볼 내용을 띄웠습니다. 사회자가 안내를 끄거나 다음 품목을 열면 이 화면이 저절로 돌아옵니다.</p>
 				<button class="secondary_button" id="look_notice_close" type="button">내 화면 보기</button>
 			</div>
-			<div class="waiting_card" aria-live="polite">
+			<div class="waiting_card">
 				<p class="eyebrow">내 이름</p>
 				<p class="my_name" id="my_name">참가자</p>
 				<button class="secondary_button rename_button" id="rename_button" type="button" aria-haspopup="dialog">이름 바꾸기</button>
 				<p id="waiting_status">사회자가 게임을 시작하면 경매 화면으로 자동으로 바뀝니다. 그 전에는 언제든 홈으로 나갈 수 있어요.</p>
 			</div>
 			<p class="form_message" id="screen_message" role="status"></p>
+			<p class="sr_only" id="game_announce" role="status"></p>
 			<section class="inner_panel" id="plan_panel" aria-labelledby="plan_title">
 				<h2 id="plan_title">나의 입찰 계획</h2>
 				<p class="helper_text">이번에 경매할 <span data-item-count>36개</span> 품목마다 쓸 금액을 미리 적어 두세요. 이 기기에만 저장되며 다른 사람에게는 보이지 않습니다. 예산은 <span data-money="budget">100만 원</span>입니다.</p>
 				<p class="helper_text">꼭 사고 싶은 가치는 이름 앞의 별을 눌러 4개까지 표시하세요. 게임이 끝나면 실제로 산 가치와 비교해 볼 수 있어요. 게임 중에는 계획표가 보이지 않습니다.</p>
 				<p class="star_status" id="star_status" role="status"></p>
 				<p class="form_message" id="star_message" role="status"></p>
-				<p class="plan_total" id="plan_total" role="status"></p>
+				<p class="plan_total" id="plan_total"></p>
 				<div class="table_scroll" role="region" aria-labelledby="plan_title" tabindex="0">
 					<table class="scope_table plan_table">
 						<caption class="sr_only">품목별 계획 금액</caption>

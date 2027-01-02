@@ -2,6 +2,8 @@
 <html lang="ko">
 <head>
 	<meta charset="utf-8">
+	<!-- 이 사이트와 QR 코드 라이브러리 말고는 어떤 스크립트도 실행되지 않게 합니다. jsdelivr 글꼴(Pretendard)은 허용합니다. -->
+	<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data: blob:; connect-src 'self' http: https: ws: wss:; object-src 'none'; base-uri 'none'; form-action 'self'">
 	<meta name="color-scheme" content="light dark">
 	<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 	<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -112,6 +114,7 @@
 						<p class="helper_text" id="join_lock_help">잠그면 대기실이든 게임 중이든 새 참가자가 들어올 수 없고, 전광판에 '입장이 마감되었습니다'가 뜹니다. 다시 누르면 풀립니다.</p>
 					</div>
 					<p class="form_message" id="host_message" role="status"></p>
+					<p class="sr_only" id="game_announce" role="status"></p>
 					<p class="sr_only" id="timer_announce" role="status"></p>
 					<section class="inner_panel" id="selection_panel" aria-labelledby="selection_title">
 						<h2 id="selection_title">게임 시작</h2>
@@ -124,12 +127,12 @@
 						<button class="primary_button" id="start_game_button" type="button">게임 시작</button>
 					</section>
 					<section class="moderator_live" id="live_panel" aria-labelledby="host_item_name" hidden>
-						<div class="current_item_card" aria-live="polite">
+						<div class="current_item_card">
 							<p class="eyebrow" id="host_round_status">준비 중</p>
 							<h2 id="host_item_name">다음 품목을 열어 주세요.</h2>
 							<p class="leader_line" id="host_leader">최고 입찰자를 기다리고 있습니다.</p>
 							<p id="host_bid_summary"></p>
-							<p class="auction_timer" id="host_timer" data-timer aria-live="off" hidden><span class="auction_timer_label"></span> <strong class="auction_timer_count"></strong></p>
+							<p class="auction_timer" id="host_timer" data-timer hidden><span class="auction_timer_label"></span> <strong class="auction_timer_count"></strong></p>
 						</div>
 						<div class="next_item_field">
 							<label for="next_item_select">다음에 경매할 품목</label>
