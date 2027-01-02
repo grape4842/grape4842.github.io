@@ -111,6 +111,11 @@ body .org_logo {
 	border-radius: var(--ios_radius_pill);
 	background: none; /* 원형 로고라 배경 없이 그대로 보입니다. */
 }
+/* 직접 올린 로고는 모양이 제각각이라 둥글게 자르지 않고 전부 보입니다(.welcome_icon은 첫 화면, .preview_logo는 관리자 미리보기). */
+body :is(.org_logo, .welcome_icon, .preview_logo)[data-uploaded] {
+	border-radius: 0;
+	object-fit: contain;
+}
 body .header_inner .demo_badge {
 	display: none;
 }

@@ -198,7 +198,7 @@ function admin_load_server_data() {
 		if (my_turn !== admin_load_count) return data; /* 더 나중에 받기 시작한 자료가 있으면 옛 자료로 덮지 않습니다. */
 		try { sessionStorage.setItem(admin_loaded_key, String(Date.now())); } catch (error) {}
 		try { sessionStorage.setItem(admin_data_key, JSON.stringify(data)); } catch (error) {}
-		if (typeof church_theme_received === "function") church_theme_received(data && data.organization);
+		if (typeof church_look_received === "function") church_look_received(data && data.organization);
 		return data;
 	});
 }

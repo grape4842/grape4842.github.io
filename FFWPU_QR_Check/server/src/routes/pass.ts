@@ -14,7 +14,6 @@ import {
   perform_check_in,
   require_org,
   require_visitor_device,
-  serialize_org,
   serialize_own_visitor,
   mask_citizen_no,
   visitor_name,
@@ -523,7 +522,6 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
       .first<VisitorRow>();
     if (!visitor) throw new ApiError(404, "VISITOR_NOT_FOUND", "패스를 찾을 수 없습니다.");
 
-    const church = serialize_org(await require_org(env.DB));
     const [logs, family_rows] = await Promise.all([
       env.DB.prepare("SELECT * FROM attendance_logs WHERE visitor_id = ? ORDER BY checked_in_at DESC LIMIT 200")
         .bind(ctx.visitor_id)
@@ -542,7 +540,6 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
       server_now: new Date().toISOString(), // 휴대폰 시계가 틀려도 30초 QR이 맞게
       visitor: serialize_own_visitor(visitor),
       theme_hex: visitor.theme_hex,
-      church: { theme_hex: church.theme_hex, theme_palette: church.theme_palette }, // 교회 색과 관리자가 추가한 색 목록
       logs: logs.results.map((l: Record<string, unknown>) => ({
         id: l.id,
         org_id: l.org_id,
