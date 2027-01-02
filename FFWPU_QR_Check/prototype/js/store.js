@@ -338,18 +338,33 @@ function mask_name_label(name) {
 	return text[0] + "*".repeat(text.length - 2) + text[text.length - 1];
 }
 
+/* 30초 QR(QR1:<식구 id>:…)이면 식구 id, 아니면 빈 글자 */
+function live_pass_visitor_id(text) {
+	return (/^QR1:([A-Za-z0-9_-]+):/.exec(text) || ["", ""])[1];
+}
+
 function find_by_token(token) {
 	const clean = String(token || "").trim();
-	return state.visitors.find((visitor) => visitor.qr_token === clean && !visitor.deleted_at) || null;
+	const live_id = live_pass_visitor_id(clean);
+	return state.visitors.find((visitor) => (live_id ? visitor.id === live_id : visitor.qr_token === clean) && !visitor.deleted_at) || null;
 }
 
 // 출석 처리: 실제 계정으로 로그인했으면 서버에, 시연 중이면 이 기기에만 기록합니다.
 // 서버 주소가 있는데 로그인하지 않았으면 기록하지 않고 오류를 던집니다(성공으로 오해하지 않도록).
 // 서버 규칙은 server/src/routes/scanner.ts 의 POST /api/scanner/check-in 입니다.
-async function check_in(token, event_id) {
+/* 스캐너 시계와 서버 시계의 차이: 인터넷 없이 찍은 시각을 서버 시각에 맞춰 적습니다. */
+const scanner_clock_key = "ffwpu_qr_check_scanner_clock_v1";
+function scanned_now() {
+	let offset = 0;
+	try { offset = Number(localStorage.getItem(scanner_clock_key)) || 0; } catch (error) {}
+	return new Date(Date.now() + offset).toISOString();
+}
+
+/* scanned_at: 저장해 둔 출석이나 승인한 뒤 다시 보낼 때만, 실제로 찍은 시각 */
+async function check_in(token, event_id, scanned_at) {
 	if (app_config.api_base_url && !admin_session_is_demo()) {
 		if (!admin_session_is_server()) throw admin_api_error(401, "LOGIN_REQUIRED", "관리자 로그인이 필요합니다.");
-		const body = { qr_token: token };
+		const body = { qr_token: token, scanned_at };
 		// 시연용 행사(event_1 등)는 서버에 없으므로 보내지 않습니다.
 		const has_server_event = Boolean(event_id) && !/^event_\d+$/.test(event_id);
 		// 매주 예배는 "schedule:<일정 id>" 로 옵니다. 서버가 오늘 회차를 만들어 기록합니다.
@@ -359,6 +374,7 @@ async function check_in(token, event_id) {
 				: { kind: "event", event_id };
 		}
 		const outcome = await admin_api("/api/scanner/check-in", { method: "POST", body, allow_401: true });
+		try { localStorage.setItem(scanner_clock_key, String(Date.parse(outcome.checked_in_at) - Date.now())); } catch (error) {}
 		if (outcome.visitor) {
 			outcome.visitor.name = (outcome.visitor.profile_data && outcome.visitor.profile_data.f_name) || "(이름 없음)";
 		}

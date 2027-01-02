@@ -10,7 +10,7 @@ import {
   create_visitor_device_binding,
   ensure_admin_visitor,
   link_admin_pass,
-  serialize_visitor,
+  serialize_own_visitor,
   no_email_for,
   shown_email,
   visitor_name,
@@ -466,7 +466,7 @@ async function handle_me(request: Request, env: Env, path: string): Promise<Resp
     const { device_secret } = await create_visitor_device_binding(env.DB, org, result.visitor_id, device);
     const visitor = await env.DB.prepare("SELECT * FROM visitors WHERE id = ?").bind(result.visitor_id).first<VisitorRow>();
     await write_audit(env.DB, org.id, user.id, user.display_name, "pass.admin_use", user.display_name, result.visitor_id, "관리자 로그인으로 패스 연결");
-    return Response.json({ status: "found", device_secret, visitor: visitor ? serialize_visitor(visitor, false) : null });
+    return Response.json({ status: "found", device_secret, visitor: visitor ? serialize_own_visitor(visitor) : null });
   }
 
   /* 내 프로필 그림: 식구님과 같은 화면을 쓰고, 관리자는 사진을 직접 올릴 수 있습니다. */

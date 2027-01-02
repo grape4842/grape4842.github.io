@@ -187,15 +187,34 @@
 		});
 	}
 
+	/* 로그인한 분의 QR은 30초마다 바뀝니다(member_server.js live_pass_text). 바뀔 때만 다시 그리고 화면 낭독기에는 알리지 않습니다. */
+	var drawn_pass = "";
+	function draw_pass(canvas, visitor) {
+		var is_live = uses_member_data();
+		(is_live ? live_pass_text() : Promise.resolve(member_uses_server() ? "demo-token-0001" : visitor.qr_token)).then(function (text) {
+			if (!text || text === drawn_pass) return;
+			drawn_pass = text;
+			draw_qr_with_logo(canvas, text, stamp_logo_catalog[0].src, 1024);
+		});
+	}
+	var pass_step = "";
+	function refresh_pass() {
+		var canvas = document.getElementById("pass_qr");
+		if (!canvas || document.hidden || !uses_member_data() || pass_step === live_pass_step()) return;
+		pass_step = live_pass_step();
+		draw_pass(canvas, null);
+	}
+	setInterval(refresh_pass, 1000);
+	document.addEventListener("visibilitychange", refresh_pass);
+
 	function render() {
 		var visitor = get_state().visitors.find(function (v) { return v.id === select.value; });
 		if (!visitor) return;
 		if (document.getElementById("pass_name")) document.getElementById("pass_name").textContent = visitor.name;
 		/* 예시 화면의 QR은 언제나 서버에 「테스터」로 등록된 한 개입니다(server/scripts/tester_visitor.sql). */
-		var pass_token = member_uses_server() && !member_link() ? "demo-token-0001" : visitor.qr_token;
 		var pass_canvas = document.getElementById("pass_qr");
 		if (pass_canvas) {
-			draw_qr_with_logo(pass_canvas, pass_token, stamp_logo_catalog[0].src, 1024);
+			draw_pass(pass_canvas, visitor);
 			pass_canvas.setAttribute("aria-label", t("qr_label", { name: visitor.name }));
 		}
 		var group_label = format_group_label(visitor_profile_value(visitor, "f_group"), visitor_profile_value(visitor, "f_zone"));

@@ -343,19 +343,22 @@
 			duplicate: t("welcome_duplicate"),
 			pending: t("sc_result_pending"),
 			not_found: t("find_error_title"),
+			expired: t("sc_result_expired"),
 			queued: t("sc_result_queued"),
 			error: t("sc_alert_title")
 		};
 		var kind = outcome.status || "error";
 		var name = outcome.visitor ? t("greeting", { name: outcome.visitor.name }) + " " : "";
 		var headline = name + (messages[kind] || kind);
-		var not_recorded = kind === "not_found" || kind === "error" || kind === "pending";
+		var not_recorded = kind === "not_found" || kind === "error" || kind === "pending" || kind === "expired";
 		if (not_recorded && !(options && options.inline)) {
 			result.hidden = true;
 			var actions = (options && options.actions) || [];
 			if (kind === "not_found") {
 				actions = [{ label: t("sc_register_as_new"), run: go_to_register }];
 				detail_text = detail_text || t("sc_alert_not_found_body");
+			} else if (kind === "expired") {
+				detail_text = t("sc_alert_expired_body");
 			} else if (kind === "pending") {
 				/* 서버에 등록한 분은 스캔한 자리에서 승인하고 바로 출석 처리할 수 있습니다. */
 				if (outcome.source === "server" && options && options.retry) {
@@ -423,7 +426,8 @@
 			token: token,
 			event_id: event_id,
 			is_demo: admin_session_is_demo(),
-			queued_at: new Date().toISOString()
+			queued_at: new Date().toISOString(),
+			scanned_at: scanned_now()
 		});
 		save_queue(queue);
 		return queue.length;
@@ -449,10 +453,12 @@
 		var last_outcome = null;
 		var pending_names = [];
 		var unknown_count = 0;
+		var expired_names = [];
 
 		/* 기록되지 않은 건이 하나라도 있으면 마지막 결과 대신 누가 빠졌는지 닫을 때까지 보입니다. */
 		function show_missed() {
 			if (pending_names.length) missed.push(t("sc_queue_missed_pending", { names: pending_names.join(", ") }));
+			if (expired_names.length) missed.push(t("sc_queue_missed_expired", { names: expired_names.join(", ") }));
 			if (unknown_count) missed.push(t("sc_queue_missed_unknown", { count: unknown_count }));
 			if (!missed.length) return false;
 			show_scan_alert(t("sc_queue_missed_title"), (done_count ? t("sc_queue_done", { count: done_count }) + " " : "") + missed.join(" "), []);
@@ -487,10 +493,11 @@
 				return Promise.resolve();
 			}
 			var item = queue[index];
-			return check_in(item.token, item.event_id).then(function (outcome) {
+			return check_in(item.token, item.event_id, item.scanned_at).then(function (outcome) {
 				// 처리한 건만 지웁니다(그 사이 새로 쌓인 건은 그대로 둡니다).
 				save_queue(load_queue().filter(function (saved) { return saved.id !== item.id; }));
 				if (outcome.status === "pending") pending_names.push(outcome.visitor ? outcome.visitor.name : "?");
+				else if (outcome.status === "expired") expired_names.push(outcome.visitor.name);
 				else if (outcome.status === "not_found") unknown_count += 1;
 				else {
 					done_count += 1;
@@ -500,7 +507,7 @@
 			}).catch(function (error) {
 				// 실패한 건부터는 남겨 두고 다음 연결 때 다시 시도합니다.
 				is_flushing_queue = false;
-				if (missed.length || pending_names.length || unknown_count) {
+				if (missed.length || pending_names.length || expired_names.length || unknown_count) {
 					missed.push(t("sc_queue_failed", { message: error.message }));
 					show_missed();
 				} else {
@@ -592,7 +599,8 @@
 		show_scan_welcome(outcome.visitor.name, outcome.visitor.attendance_count, outcome.status === "duplicate", detail, avatar_person(outcome.visitor, outcome.avatar_images));
 	}
 
-	function submit_check_in(token, event_id) {
+	function submit_check_in(token, event_id, scanned_at) {
+		var first_scanned_at = scanned_at || scanned_now(); /* 승인하느라 시간이 지나도 찍은 때를 기준으로 확인합니다 */
 		if (!navigator.onLine) {
 			var count = enqueue_check_in(token, event_id);
 			var visitor = find_by_token(token);
@@ -602,7 +610,7 @@
 			);
 			return Promise.resolve();
 		}
-		return check_in(token, event_id).then(function (outcome) {
+		return check_in(token, event_id, scanned_at).then(function (outcome) {
 			var detail = "";
 			if (outcome.status === "duplicate" && outcome.first_checked_in_at) {
 				detail = t("sc_first_checkin", { time: new Date(outcome.first_checked_in_at).toLocaleString(document.documentElement.lang || "ko-KR") });
@@ -611,13 +619,15 @@
 				var record_note = outcome.source !== "server" ? t("sc_demo_recorded") : outcome.has_event ? "" : t("sc_no_event_recorded");
 				if (record_note) detail = record_note;
 			}
+			/* 이름표 QR은 바뀌지 않아 남이 들고 올 수 있으므로 봉사자에게 알립니다. */
+			if (outcome.is_badge && outcome.visitor) detail = (detail ? detail + " " : "") + t("sc_badge_used");
 			/* 가족 동반 출석: 고른 가족(또는 같은 가족의 어린이 부서)을 같은 행사에 함께 처리합니다. */
 			var companions_done = [];
 			var finish = function () {
 				if (companions_done.length) {
 					detail = (detail ? detail + " " : "") + t("welcome_companions", { names: companions_done.join(", ") });
 				}
-				show_result(outcome, detail, { retry: function () { submit_check_in(token, event_id); } });
+				show_result(outcome, detail, { retry: function () { submit_check_in(token, event_id, first_scanned_at); } });
 				show_big_welcome(outcome, detail);
 				/* 환영 음성: 언어별 speechSynthesis (결과 소리 알림이 켜진 경우) */
 				if (sound_toggle.checked && outcome.visitor && (outcome.status === "ok" || outcome.status === "duplicate")) {
@@ -714,8 +724,10 @@
 			if (text && !is_processing && !scan_alert.open) {
 				var now = Date.now();
 				// 같은 QR을 계속 비추면 중복 처리하지 않도록 잠시 쉽니다.
-				if (text !== last_scanned_text || now - last_scanned_at > 4000) {
-					last_scanned_text = text;
+				/* 30초 QR은 글자가 바뀌어도 같은 분이면 같은 QR로 봅니다. */
+				var scan_key = live_pass_visitor_id(text) || text;
+				if (scan_key !== last_scanned_text || now - last_scanned_at > 4000) {
+					last_scanned_text = scan_key;
 					last_scanned_at = now;
 					is_processing = true;
 					process_qr_text(text).then(function () {
