@@ -30,38 +30,10 @@
 	break-inside: avoid;
 }
 
-.print_name_tag {
-	box-sizing: border-box;
-	width: 16rem;
-	min-height: 10rem;
-	justify-content: center;
-	gap: var(--space_1);
-}
-
-.print_org {
-	margin: 0;
-	font-weight: 700;
-}
-
-.print_name {
-	margin: 0;
-	font-size: 2rem;
-	line-height: 1.25;
-	font-weight: 700;
-	overflow-wrap: anywhere;
-}
-
 .print_family,
 .print_meta {
 	margin: 0;
-	font-size: 1.125rem;
 	overflow-wrap: anywhere;
-}
-
-.print_qr {
-	width: 11.5rem; /* 로고가 들어가도 이름표 거리에서 잘 읽히게 약 48mm */
-	height: 11.5rem;
-	background: #FFFFFF;
 }
 
 @media (forced-colors: active) {
@@ -94,14 +66,90 @@
 	.no_print { display: none !important; }
 }
 
-/* 이름표: A4 한 장에 3×3 아홉 장. 62×90mm, 사이 4mm, 종이 여백 8mm */
+/* 이름표: A4 한 장(.print_sheet)을 가로 --tag_columns, 세로 --tag_rows 칸으로 나눕니다(js/admin.js).
+   종이 여백 8mm, 칸 사이 4mm. 화면에서는 종이 너비(--sheet_width)만 줄여 인쇄물과 같은 비율로 보입니다.
+   글자는 칸 크기에 비례하고, QR은 글이 차지하고 남은 자리를 모두 씁니다. */
 nav:has(.related_links) + h3 { margin-top: var(--space_6); }
-@page name_tag {
-	size: A4 portrait;
-	margin: 8mm;
+html body main #print_size { margin-top: var(--space_4); }
+.print_area:has(.print_sheet) { container-type: inline-size; }
+.print_sheet {
+	--sheet_width: min(100cqw, 40rem);
+	box-sizing: border-box;
+	flex: none;
+	display: grid;
+	grid-template-columns: repeat(var(--tag_columns), minmax(0, 1fr));
+	grid-template-rows: repeat(var(--tag_rows), minmax(0, 1fr));
+	gap: calc(var(--sheet_width) * 4 / 210);
+	width: var(--sheet_width);
+	height: calc(var(--sheet_width) * 297 / 210);
+	padding: calc(var(--sheet_width) * 8 / 210);
+	background: #FFFFFF;
+	box-shadow: 0 0 0 1px var(--apple_separator);
+}
+.print_name_tag {
+	container-type: size;
+	display: block;
+	box-sizing: border-box;
+	min-width: 0;
+	min-height: 0;
+	padding: 0;
+	border-width: 1px;
+	border-radius: calc(var(--sheet_width) * 4 / 210);
+	overflow: hidden;
+}
+.print_tag_body {
+	--tag_unit: min(1cqw, 0.68cqh);
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	gap: calc(var(--tag_unit) * 2);
+	width: 100%;
+	height: 100%;
+	padding: calc(var(--tag_unit) * 6) calc(var(--tag_unit) * 4) calc(var(--tag_unit) * 3);
+}
+.print_tag_text { flex: none; }
+html body main .print_tag_text > p {
+	margin: 0;
+	color: #000000;
+	font-size: calc(var(--tag_unit) * 7.5);
+	line-height: 1.35;
+}
+html body main .print_tag_text > .print_org {
+	font-size: calc(var(--tag_unit) * 6.5);
+	font-weight: 700;
+}
+html body main .print_tag_text > .print_name {
+	font-size: calc(var(--tag_unit) * 14 * var(--name_scale, 1));
+	line-height: 1.25;
+	font-weight: 700;
+	overflow-wrap: anywhere;
+}
+.print_tag_qr {
+	container-type: size;
+	flex: 1 1 0;
+	min-width: 0;
+	min-height: 0;
+	display: grid;
+	place-items: center;
+}
+.print_qr {
+	display: block;
+	width: min(100cqw, 100cqh);
+	height: min(100cqw, 100cqh);
+}
+/* 가로로 긴 칸은 글 왼쪽, QR 오른쪽 */
+@container (min-aspect-ratio: 5 / 4) {
+	.print_tag_body {
+		--tag_unit: min(0.5cqw, 0.9cqh);
+		flex-direction: row;
+		align-items: center;
+		padding: calc(var(--tag_unit) * 4);
+	}
+	.print_tag_text { flex: 1 1 0; min-width: 0; }
+	.print_tag_qr { height: 100%; }
 }
 @media print {
-	html:has(.print_name_tag) :is(body, main, #print_section) {
+	html:has(.print_sheet) :is(body, main, #print_section) {
 		width: auto;
 		max-width: none;
 		margin: 0;
@@ -109,19 +157,20 @@ nav:has(.related_links) + h3 { margin-top: var(--space_6); }
 		border: 0;
 		background: #FFFFFF;
 	}
-	html body main .print_area:has(.print_name_tag) {
-		page: name_tag;
-		display: grid;
-		grid-template-columns: repeat(3, 62mm);
-		justify-content: start;
-		gap: 4mm;
+	html body main .print_area:has(.print_sheet) {
+		container-type: normal;
+		display: block;
 		margin: 0;
 	}
-	.print_name_tag {
-		width: 62mm;
-		min-height: 90mm;
-		padding: 3mm;
+	.print_sheet {
+		--sheet_width: 210mm;
+		page: a4_full;
+		height: 296mm; /* 반올림 때문에 빈 장이 생기지 않게 1mm 작게 */
+		box-shadow: none;
+		break-inside: avoid;
+		break-after: page;
 	}
+	.print_sheet:last-child { break-after: auto; }
 }
 
 /* 고정 장소 QR 포스터: 화면에서도 종이에서도 A4(210:297) 한 장 그대로입니다.
@@ -189,7 +238,7 @@ html body .place_poster .place_poster_text > .place_poster_notice {
 	font-size: calc(4cqw * var(--poster_text, 1));
 	white-space: pre-line;
 }
-@page place_poster {
+@page a4_full {
 	size: A4 portrait;
 	margin: 0;
 }
@@ -208,7 +257,7 @@ html body .place_poster .place_poster_text > .place_poster_notice {
 	}
 	html:has(.place_poster) body main > :not(.feature_section) { display: none; }
 	.place_poster {
-		page: place_poster;
+		page: a4_full;
 		max-width: none;
 		aspect-ratio: 210 / 296; /* 반올림 때문에 빈 둘째 장이 생기지 않게 1mm 작게 */
 		break-inside: avoid;

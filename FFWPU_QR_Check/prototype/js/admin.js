@@ -151,7 +151,7 @@
 	var is_server = uses_server_data();
 	var is_owner = !is_server || (admin_session_get() || { admin: {} }).admin.role === "owner"; /* 시연은 소유자처럼 봅니다 */
 	var print_ready = false;
-	var print_logos = []; /* 이름표 QR마다 로고가 얹히면 끝나는 Promise */
+	var print_logos = []; /* 이름표 QR 그림이 준비되면 끝나는 Promise */
 
 	/* 실제 데이터로 로그인했으면 보조 설정도 이 탭에만 둡니다(시연 데이터와 섞지 않음). */
 	function aux_storage() {
@@ -2151,28 +2151,86 @@
 		if (selected) select.value = selected;
 	}
 
-	function append_qr_card(area, card) {
-		area.appendChild(card);
-		var canvas = card.querySelector("canvas.print_qr");
-		if (canvas && typeof draw_church_qr === "function") {
-			try {
-				print_logos.push(draw_church_qr(canvas, canvas.getAttribute("data-qr-text"), 640)); /* 48mm 인쇄에 약 330dpi */
-			} catch (error) {
-				canvas.replaceWith(el("p", "print_meta", "QR을 만들지 못했습니다."));
+	/* A4 한 장을 몇 칸으로 나눌지: 가로·세로 칸 수. 기본 3×3. 고른 값은 이 기기에 남습니다. */
+	var print_sheet_mm = { width: 210, height: 297, margin: 8, gap: 4 }; /* print.css .print_sheet와 같은 값 */
+	var print_grid_limits = { columns: 5, rows: 7 };
+	var print_grid_key = "print_name_tag_grid";
+
+	function print_grid() {
+		return { columns: Number(document.getElementById("print_columns").value), rows: Number(document.getElementById("print_rows").value) };
+	}
+	function cell_mm(length, count) {
+		return (length - print_sheet_mm.margin * 2 - print_sheet_mm.gap * (count - 1)) / count;
+	}
+	function show_print_size() {
+		var grid = print_grid();
+		var width = cell_mm(print_sheet_mm.width, grid.columns);
+		var height = cell_mm(print_sheet_mm.height, grid.rows);
+		document.getElementById("print_size").textContent = "A4 한 장에 " + grid.columns * grid.rows + "개, 한 개는 약 " +
+			(width / 10).toFixed(1) + "×" + (height / 10).toFixed(1) + "cm(가로×세로)입니다." +
+			(Math.min(width, height) < 45 ? " QR이 작아져 카메라에 가까이 대야 읽힙니다." : "");
+	}
+	function setup_print_grid() {
+		var saved = {};
+		try { saved = JSON.parse(localStorage.getItem(print_grid_key)) || {}; } catch (error) { /* 저장된 값이 없거나 읽지 못하면 기본값 */ }
+		Object.keys(print_grid_limits).forEach(function (name) {
+			var select = document.getElementById("print_" + name);
+			for (var count = 1; count <= print_grid_limits[name]; count++) {
+				var option = el("option", "", count + "칸");
+				option.value = count;
+				select.appendChild(option);
 			}
-		}
+			select.value = saved[name] >= 1 && saved[name] <= print_grid_limits[name] ? Math.floor(saved[name]) : 3;
+			select.addEventListener("change", function () {
+				show_print_size();
+				try { localStorage.setItem(print_grid_key, JSON.stringify(print_grid())); } catch (error) { /* 저장하지 못해도 이번 인쇄에는 적용됩니다 */ }
+				if (document.querySelector("#print_area .print_sheet")) build_print_preview(true);
+			});
+		});
+		show_print_size();
 	}
 
-	function make_qr_canvas(qr_text, label) {
-		var canvas = el("canvas", "print_qr");
-		canvas.setAttribute("data-qr-text", qr_text);
-		canvas.setAttribute("role", "img");
-		canvas.setAttribute("aria-label", label);
-		return canvas;
+	/* QR은 한 사람에 한 번만 그려 그림 파일로 바꿉니다. 여러 장을 뽑아도 휴대폰 메모리를 많이 쓰지 않습니다. */
+	function make_qr_source(qr_text) {
+		var canvas = document.createElement("canvas");
+		return draw_church_qr(canvas, qr_text, 1024).then(function () { return canvas.toDataURL("image/png"); });
+	}
+	function make_name_tag(visitor) {
+		var card = el("article", "print_card print_name_tag");
+		var body = el("div", "print_tag_body");
+		var text = el("div", "print_tag_text");
+		text.appendChild(el("p", "print_org", app_config.organization_short_name));
+		var name = el("p", "print_name", visitor.name);
+		/* 긴 이름이 QR 자리를 뺏지 않게 글자를 줄입니다. 로마자는 한글의 절반 너비로 셉니다. */
+		var name_width = Array.from(visitor.name).reduce(function (sum, letter) { return sum + (letter.charCodeAt(0) < 0x250 ? 0.55 : 1); }, 0);
+		name.style.setProperty("--name_scale", Math.max(0.65, Math.min(1, 6 / name_width)).toFixed(2));
+		text.appendChild(name);
+		if (family_of(visitor)) text.appendChild(el("p", "print_family", family_of(visitor)));
+		var qr_box = el("div", "print_tag_qr");
+		var image = el("img", "print_qr");
+		image.alt = visitor.name + " 님 출석 QR 코드";
+		qr_box.appendChild(image);
+		body.appendChild(text);
+		body.appendChild(qr_box);
+		card.appendChild(body);
+		return card;
+	}
+	function fill_qr_images(images, qr_text) {
+		return new Promise(function (resolve) { resolve(make_qr_source(qr_text)); }).then(function (source) {
+			return Promise.all(images.map(function (image) {
+				image.src = source;
+				return image.decode();
+			}));
+		}).catch(function () {
+			images.forEach(function (image) { image.replaceWith(el("p", "print_meta", "QR을 만들지 못했습니다.")); });
+		});
 	}
 
 	/* 장소 QR은 field_place.html에서 인쇄합니다. */
-	function build_print_preview() {
+	function build_print_preview(is_relayout) {
+		var grid = print_grid();
+		var per_sheet = grid.columns * grid.rows;
+		var sheet = null;
 		var copies = Math.min(50, Math.max(1, Number(document.getElementById("print_copies").value) || 1));
 		var area = document.getElementById("print_area");
 		area.innerHTML = "";
@@ -2193,22 +2251,32 @@
 			return;
 		}
 		targets.forEach(function (visitor) {
+			var images = [];
 			for (var copy = 0; copy < copies; copy++) {
-				var card = el("article", "print_card print_name_tag");
-				card.appendChild(el("p", "print_org", app_config.organization_short_name));
-				card.appendChild(el("p", "print_name", visitor.name));
-				if (family_of(visitor)) card.appendChild(el("p", "print_family", family_of(visitor)));
-				card.appendChild(make_qr_canvas(visitor.qr_token, visitor.name + " 님 출석 QR 코드"));
-				append_qr_card(area, card);
+				if (made % per_sheet === 0) {
+					sheet = el("div", "print_sheet");
+					sheet.style.setProperty("--tag_columns", grid.columns);
+					sheet.style.setProperty("--tag_rows", grid.rows);
+					area.appendChild(sheet);
+				}
+				var card = make_name_tag(visitor);
+				sheet.appendChild(card);
+				images.push(card.querySelector(".print_qr"));
 				made++;
 			}
+			print_logos.push(fill_qr_images(images, visitor.qr_token));
 		});
-		log_admin("print.create", "이름표 " + made + "장");
+		if (!is_relayout) log_admin("print.create", "이름표 " + made + "장");
 		print_ready = made > 0;
-		set_status("인쇄 미리보기 " + made + "장을 만들었습니다. 인쇄하기를 누르면 이 영역만 인쇄됩니다.");
+		set_status("이름표 " + made + "개를 A4 " + Math.ceil(made / per_sheet) + "장에 담았습니다. 인쇄하기를 누르면 이 영역만 인쇄됩니다.");
 	}
 
 	document.getElementById("print_target").addEventListener("change", sync_print_fields);
+	/* 대상이나 장수를 바꾸면 인쇄할 때 미리보기를 새로 만듭니다. */
+	["print_target", "print_visitor", "print_copies"].forEach(function (id) {
+		document.getElementById(id).addEventListener("change", function () { print_ready = false; });
+	});
+	setup_print_grid();
 
 	document.getElementById("print_form").addEventListener("submit", function (event) {
 		event.preventDefault();
