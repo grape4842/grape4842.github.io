@@ -66,6 +66,26 @@ function admin_role_label(role) {
 	return admin_role_labels[role] || role || "";
 }
 
+/* 로그인 시간 막대와 알림 문구(한국어). 관리자 화면은 한국어만 쓰고, 스캐너 화면은 scanner_i18n.js의 같은 키로 지금 언어를 보여 줍니다. */
+var admin_session_texts = {
+	ss_demo: "시연 데이터",
+	ss_live: "실제 데이터 · {name}",
+	ss_extend: "로그인 연장",
+	ss_left: "자동 로그아웃까지 약 {time}",
+	ss_hours: "{count}시간",
+	ss_minutes: "{count}분",
+	ss_soon: "곧 자동으로 로그아웃됩니다",
+	ss_soon_body: "개인정보 보호를 위해 {time} 동안 사용하지 않으면 로그아웃합니다. 약 {left} 남았습니다. 계속 쓰시려면 「로그인 연장」을 눌러 주세요.",
+	ss_leave: "지금 로그아웃",
+	ss_extended: "로그인을 연장했습니다. {time} 동안 사용하지 않으면 로그아웃합니다.",
+	ss_extend_failed: "로그인을 연장하지 못했습니다.",
+	ss_ended: "로그인이 끝났습니다. 다시 로그인해 주세요."
+};
+function admin_session_text(key, vars) {
+	var translated = typeof scanner_i18n === "undefined" ? null : scanner_i18n[current_language()];
+	return ((translated && translated[key]) || admin_session_texts[key]).replace(/\{(\w+)\}/g, function (match, name) { return vars[name]; });
+}
+
 // 자동 로그아웃 시간 ------------------------------------------------------
 function admin_is_valid_session_minutes(value) {
 	return typeof value === "number" && value % 1 === 0
@@ -83,8 +103,10 @@ function admin_session_limit_minutes(session) {
 function admin_format_minutes(minutes) {
 	var hours = Math.floor(minutes / 60);
 	var rest = minutes % 60;
-	if (!hours) return rest + "분";
-	return rest ? hours + "시간 " + rest + "분" : hours + "시간";
+	var parts = [];
+	if (hours) parts.push(admin_session_text("ss_hours", { count: hours }));
+	if (rest || !hours) parts.push(admin_session_text("ss_minutes", { count: rest }));
+	return parts.join(" ").replace("時間 ", "時間"); /* 일본어는 시간과 분을 붙여 씁니다 */
 }
 
 /* 고를 수 있는 시간 목록 [[30, "30분"], … [300, "5시간"]] — 이름·비밀번호·자동 로그아웃·관리자 계정 화면이 같이 씁니다. */
@@ -514,7 +536,7 @@ function admin_idle_check() {
 /* 로그인 연장: 마지막 사용 시각을 지금으로 바꾸고 서버 세션도 늘립니다. */
 function admin_extend_session() {
 	var session = admin_session_get();
-	if (!session) return Promise.reject(admin_api_error(401, "UNAUTHORIZED", "로그인이 끝났습니다. 다시 로그인해 주세요."));
+	if (!session) return Promise.reject(admin_api_error(401, "UNAUTHORIZED", admin_session_text("ss_ended")));
 	session.last_active = 0;
 	session.last_ping = Date.now();
 	admin_session_save(session);
@@ -534,7 +556,7 @@ function admin_update_session_timer() {
 	if (!node || !session) return;
 	var left_ms = admin_session_limit_minutes(session) * 60000 - (Date.now() - (session.last_active || 0));
 	var left_minutes = Math.max(1, Math.ceil(left_ms / 60000));
-	node.textContent = "자동 로그아웃까지 약 " + admin_format_minutes(left_minutes);
+	node.textContent = admin_session_text("ss_left", { time: admin_format_minutes(left_minutes) });
 }
 
 function admin_show_idle_warning(left_ms) {
@@ -546,7 +568,7 @@ function admin_show_idle_warning(left_ms) {
 		admin_idle_dialog.setAttribute("aria-describedby", "idle_dialog_text");
 		var title = document.createElement("h2");
 		title.id = "idle_dialog_title";
-		title.textContent = "곧 자동으로 로그아웃됩니다";
+		title.textContent = admin_session_text("ss_soon");
 		var text = document.createElement("p");
 		text.id = "idle_dialog_text";
 		var row = document.createElement("div");
@@ -554,12 +576,12 @@ function admin_show_idle_warning(left_ms) {
 		var stay = document.createElement("button");
 		stay.type = "button";
 		stay.className = "primary_button";
-		stay.textContent = "로그인 연장";
+		stay.textContent = admin_session_text("ss_extend");
 		stay.addEventListener("click", function () { admin_extend_with_notice(); });
 		var leave = document.createElement("button");
 		leave.type = "button";
 		leave.className = "secondary_button";
-		leave.textContent = "지금 로그아웃";
+		leave.textContent = admin_session_text("ss_leave");
 		leave.addEventListener("click", function () { admin_logout("manual"); });
 		row.appendChild(stay);
 		row.appendChild(leave);
@@ -570,8 +592,7 @@ function admin_show_idle_warning(left_ms) {
 	}
 	var minutes = Math.max(1, Math.ceil(left_ms / 60000));
 	admin_idle_dialog.querySelector("#idle_dialog_text").textContent =
-		"개인정보 보호를 위해 " + admin_format_minutes(admin_session_limit_minutes(admin_session_get()))
-		+ " 동안 사용하지 않으면 로그아웃합니다. 약 " + minutes + "분 남았습니다. 계속 쓰시려면 「로그인 연장」을 눌러 주세요.";
+		admin_session_text("ss_soon_body", { time: admin_format_minutes(admin_session_limit_minutes(admin_session_get())), left: admin_format_minutes(minutes) });
 	if (!admin_idle_dialog.open) {
 		if (typeof admin_idle_dialog.showModal === "function") admin_idle_dialog.showModal();
 		else admin_idle_dialog.setAttribute("open", "");
@@ -610,8 +631,8 @@ function admin_render_session_bar(session) {
 	var badge = document.createElement("p");
 	badge.className = "session_badge session_badge_" + session.mode;
 	badge.textContent = session.mode === "demo"
-		? "시연 데이터"
-		: "실제 데이터 · " + (session.admin.display_name || admin_role_label(session.admin.role));
+		? admin_session_text("ss_demo")
+		: admin_session_text("ss_live", { name: session.admin.display_name || admin_role_label(session.admin.role) });
 	bar.appendChild(badge);
 	// 남은 시간 + 로그인 연장 버튼
 	var timer = document.createElement("div");
@@ -623,7 +644,7 @@ function admin_render_session_bar(session) {
 	extend.type = "button";
 	extend.id = "session_extend_button";
 	extend.className = "session_extend_button";
-	extend.textContent = "로그인 연장";
+	extend.textContent = admin_session_text("ss_extend");
 	extend.setAttribute("aria-describedby", "session_timer_text");
 	extend.addEventListener("click", function () { admin_extend_with_notice(); });
 	timer.appendChild(timer_text);
@@ -640,9 +661,9 @@ function admin_extend_with_notice() {
 		if (typeof set_status === "function") set_status(text, kind);
 	};
 	admin_extend_session().then(function (minutes) {
-		say("로그인을 연장했습니다. " + admin_format_minutes(minutes) + " 동안 사용하지 않으면 로그아웃합니다.");
+		say(admin_session_text("ss_extended", { time: admin_format_minutes(minutes) }));
 	}, function (error) {
-		say(error.message || "로그인을 연장하지 못했습니다.", "error");
+		say(error.message || admin_session_text("ss_extend_failed"), "error");
 	});
 }
 
