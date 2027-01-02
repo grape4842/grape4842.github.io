@@ -361,7 +361,7 @@
 				if (outcome.source === "server" && options && options.retry) {
 					actions = [{ label: t("sc_approve_and_check_in"), run: function () {
 						admin_api("/api/scanner/approve", { method: "POST", body: { visitor_id: outcome.visitor.id }, allow_401: true })
-							.then(options.retry, function (error) { handle_check_in_error(error, false, null); });
+							.then(options.retry, function (error) { handle_check_in_error(error, false); });
 					} }];
 				}
 				detail_text = detail_text || t("sc_alert_pending_body");
@@ -445,28 +445,43 @@
 		/* 출석은 서버가 받은 시각으로 남습니다. 지난 날 저장된 건을 보내면 오늘 출석이 되므로 보내지 않고 알립니다. */
 		var today = new Date().toDateString();
 		var expired = queue.filter(function (item) { return new Date(item.queued_at).toDateString() !== today; });
+		var done_count = 0;
+		var last_outcome = null;
+		var pending_names = [];
+		var unknown_count = 0;
+
+		/* 기록되지 않은 건이 하나라도 있으면 마지막 결과 대신 누가 빠졌는지 닫을 때까지 보입니다. */
+		function show_missed() {
+			if (pending_names.length) missed.push(t("sc_queue_missed_pending", { names: pending_names.join(", ") }));
+			if (unknown_count) missed.push(t("sc_queue_missed_unknown", { count: unknown_count }));
+			if (!missed.length) return false;
+			show_scan_alert(t("sc_queue_missed_title"), (done_count ? t("sc_queue_done", { count: done_count }) + " " : "") + missed.join(" "), []);
+			play_result_sound("error");
+			vibrate_result("error");
+			return true;
+		}
+		var missed = []; /* 대기열에서 나갔지만 출석으로 남지 않은 까닭 */
 		if (expired.length) {
 			queue = queue.filter(function (item) { return expired.indexOf(item) === -1; });
 			var expired_ids = expired.map(function (item) { return item.id; });
 			save_queue(load_queue().filter(function (saved) { return expired_ids.indexOf(saved.id) === -1; }));
-			set_status(t("sc_queue_expired", { count: expired.length }));
+			missed.push(t("sc_queue_expired", { count: expired.length }));
 		}
 		if (queue.length === 0) {
 			update_queue_status();
+			show_missed();
 			return Promise.resolve();
 		}
 		if (!is_manual && app_config.api_base_url && !admin_session_get()) {
 			update_queue_status();
+			show_missed();
 			return Promise.resolve();
 		}
 		is_flushing_queue = true;
-		var done_count = 0;
-		var last_outcome = null;
-
 		function process_next(index) {
 			if (index >= queue.length) {
 				is_flushing_queue = false;
-				if (last_outcome) {
+				if (!show_missed() && last_outcome) {
 					show_result(last_outcome, t("sc_queue_done", { count: done_count }));
 				}
 				return Promise.resolve();
@@ -475,13 +490,22 @@
 			return check_in(item.token, item.event_id).then(function (outcome) {
 				// 처리한 건만 지웁니다(그 사이 새로 쌓인 건은 그대로 둡니다).
 				save_queue(load_queue().filter(function (saved) { return saved.id !== item.id; }));
-				done_count += 1;
-				last_outcome = outcome;
+				if (outcome.status === "pending") pending_names.push(outcome.visitor ? outcome.visitor.name : "?");
+				else if (outcome.status === "not_found") unknown_count += 1;
+				else {
+					done_count += 1;
+					last_outcome = outcome;
+				}
 				return process_next(index + 1);
 			}).catch(function (error) {
 				// 실패한 건부터는 남겨 두고 다음 연결 때 다시 시도합니다.
 				is_flushing_queue = false;
-				handle_check_in_error(error, true);
+				if (missed.length || pending_names.length || unknown_count) {
+					missed.push(t("sc_queue_failed", { message: error.message }));
+					show_missed();
+				} else {
+					handle_check_in_error(error, true);
+				}
 				return Promise.resolve();
 			});
 		}
@@ -545,19 +569,13 @@
 		return { kind: "visitor", token: text };
 	}
 
-	/* retry: 시연으로 바꾼 뒤 같은 QR을 다시 처리하는 함수(대기열 처리에서는 없음) */
-	function handle_check_in_error(error, from_queue, retry) {
+	/* 입구에서는 로그인만 권합니다. 시연으로 넘어가면 그 뒤 출석이 서버에 남지 않기 때문입니다. */
+	function handle_check_in_error(error, from_queue) {
 		var message = error && error.message ? error.message : t("sc_unknown_error");
 		if (error && error.status === 401) {
 			// 만료된 로그인이 남아 있으면 로그인 화면이 곧바로 되돌려 보내므로 지웁니다.
 			admin_session_clear();
 			var actions = [{ label: t("sc_alert_login"), run: function () { location.href = "admin_login.html?next=" + encodeURIComponent(admin_return_page()); } }];
-			if (retry) {
-				actions.push({ label: t("sc_alert_demo"), run: function () {
-					admin_session_start_demo();
-					retry();
-				} });
-			}
 			show_result({ status: "error", visitor: null }, t("sc_alert_login_body"), { actions: actions });
 			return;
 		}
@@ -645,7 +663,7 @@
 				);
 				return;
 			}
-			handle_check_in_error(error, false, function () { submit_check_in(token, event_id); });
+			handle_check_in_error(error, false);
 		});
 	}
 
@@ -1003,7 +1021,7 @@
 			return submit_check_in(result.visitor.qr_token, event_select.value);
 		}, function (error) {
 			/* 등록이 됐는지 모르는 채로 다시 누르면 두 번 등록될 수 있어, 입력은 남기고 오류를 알립니다. */
-			if (error.status === 401) handle_check_in_error(error, false, null);
+			if (error.status === 401) handle_check_in_error(error, false);
 			else show_register_error(error.message);
 		}).then(function () { register_next_button.disabled = false; });
 	}

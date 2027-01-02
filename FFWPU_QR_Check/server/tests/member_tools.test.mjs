@@ -89,9 +89,10 @@ check("봉사자는 볼 수 없음", (await call("scanner", "GET", "/api/admin/a
 
 // 스캐너
 fill("scanner_devices", { id: "s1", org_id, name: "옛 기기", token_hash: "x", paired_at: time });
-check("로그인 없이는 명단을 못 봄", (await call(null, "GET", "/api/scanner/roster", null, handle_scanner)).status === 401);
-check("기기 토큰으로도 못 봄", (await call("old_token", "GET", "/api/scanner/roster", null, handle_scanner)).status === 401);
+check("QR이 담긴 명단 주소는 없어짐", (await call("scanner", "GET", "/api/scanner/roster", null, handle_scanner)).status === 404);
+check("기기 토큰으로는 출석을 못 찍음", (await call("old_token", "POST", "/api/scanner/check-in", { qr_token: "qr_d" }, handle_scanner)).status === 401);
 check("기기 등록 주소는 없어짐", (await call(null, "POST", "/api/scanner/pair", { code: "A" }, handle_public_auth)).status === 404);
 const scanned = await call("scanner", "POST", "/api/scanner/check-in", { qr_token: "qr_d", checked_in_at: "2001-01-01T00:00:00.000Z" }, handle_scanner);
+check("출석 답에 QR 값이 없음", scanned.visitor && !JSON.stringify(scanned).includes("qr_token"), scanned);
 check("출석은 서버 시각", scanned.status === "ok" && Date.now() - new Date(get("SELECT checked_in_at v FROM attendance_logs WHERE visitor_id = 'd'").v) < 60_000, scanned);
 process.exit(fails ? 1 : 0);

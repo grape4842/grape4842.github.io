@@ -32,6 +32,15 @@ html[data-theme="dark"] {
    여기서 더하지 않습니다. 너비를 바꾸려면 root/root.css 를 고치세요. */
 
 /* .a11y-txt 는 root/root.css 에 이미 있습니다. */
+
+/* 화면 낭독기가 위아래로 나뉜 글을 「언어한국어」처럼 붙여 읽지 않게 보이지 않는 빈칸을 둡니다.
+   빈칸만 두면 NVDA가 지우므로 폭 없는 글자로 감쌉니다. 글자 크기 0은 빈 줄로 한 번 더 읽혀 1px로 둡니다. */
+.org_name > span + span::before,
+.settings_item_text > * + *::before,
+.calendar_title_sub::before {
+	content: "\200B\00A0\200B";
+	font-size: 1px;
+}
 /* 스크린리더 라이브 안내(announcer)는 root.css 없이 열어도 보이지 않게 합니다. */
 #sr_announcer_polite,
 #sr_announcer_assertive {

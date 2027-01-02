@@ -150,7 +150,7 @@ Object.keys(register_i18n).forEach(function (language) {
 	function error_text(error) {
 		if (current_language() === "ko" || error.code === "NETWORK") return error.message;
 		var keys = {
-			INVALID_PHONE: "rg_e_phone", INVALID_BIRTH_DATE: "rg_e_birth", NAME_REQUIRED: "rg_need_name",
+			GUARDIAN_REQUIRED: "rg_minor", INVALID_PHONE: "rg_e_phone", INVALID_BIRTH_DATE: "rg_e_birth", NAME_REQUIRED: "rg_need_name",
 			TOO_MANY_PENDING: "rg_e_busy", RATE_LIMITED: "rg_e_busy",
 			HUMAN_CHECK_REQUIRED: "rg_e_human", HUMAN_CHECK_FAILED: "rg_e_human"
 		};

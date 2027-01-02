@@ -106,7 +106,10 @@ var i18n = {
 		"app_member": "식구님 앱",
 		"app_scanner": "스캐너 앱",
 		"app_admin": "관리자 웹", "app_demo": "시연 안내",
-		"home_link": "홈으로", "app_label_member": "식구님",
+		"calendar_caption": "{month} 출석 달력", "stamp_changed": "출석 도장을 {name}(으)로 바꿨습니다. 행사 도장이 정해진 날은 그 도장이 찍힙니다.",
+		"stamp_cheonilguk": "천일국", "stamp_ffwpu": "가정연합", "stamp_ffwpu_purple": "가정연합 보라", "stamp_ffwpu_gold_purple": "가정연합 금·보라", "stamp_ffwpu_gold": "가정연합 금색", "stamp_ffwpu_gold_blue": "가정연합 금·파랑", "stamp_ffwpu_blue": "가정연합 파랑", "stamp_ffwpu_green": "가정연합 초록", "stamp_ffwpu_contrast": "가정연합 고대비",
+		"month_prev": "이전 달", "month_next": "다음 달", "page_title": "{name} · QR 출석 시제품", "cheon_label": "천력 {date}", "cheon_year": "{year}년 {date}", "cheon_day": "{month}월 {day}일", "cheon_leap": "윤",
+		"toast_close": "누르면 닫힙니다", "home_link": "홈으로", "app_label_member": "식구님",
 		"app_label_scanner": "스캐너",
 		"app_label_admin": "관리자",
 		"scan_stage_off": "카메라가 꺼져 있습니다. 아래 ‘카메라 켜기’를 눌러 주세요.",
@@ -448,7 +451,10 @@ var i18n = {
 		"app_member": "Member app",
 		"app_scanner": "Scanner app",
 		"app_admin": "Admin web", "app_demo": "Demo guide",
-		"home_link": "Home", "app_label_member": "Member",
+		"calendar_caption": "Attendance calendar for {month}", "stamp_changed": "Attendance stamp changed to {name}. Days with a set event stamp keep that stamp.",
+		"stamp_cheonilguk": "Cheon Il Guk", "stamp_ffwpu": "Family Federation", "stamp_ffwpu_purple": "Family Federation (purple)", "stamp_ffwpu_gold_purple": "Family Federation (gold and purple)", "stamp_ffwpu_gold": "Family Federation (gold)", "stamp_ffwpu_gold_blue": "Family Federation (gold and blue)", "stamp_ffwpu_blue": "Family Federation (blue)", "stamp_ffwpu_green": "Family Federation (green)", "stamp_ffwpu_contrast": "Family Federation (high contrast)",
+		"month_prev": "Previous month", "month_next": "Next month", "page_title": "{name} · QR Attendance (prototype)", "cheon_label": "Cheon-il-guk calendar {date}", "cheon_year": "year {year} {date}", "cheon_day": "{month}/{day}", "cheon_leap": "leap ",
+		"toast_close": "Tap to close", "home_link": "Home", "app_label_member": "Member",
 		"app_label_scanner": "Scanner",
 		"app_label_admin": "Admin",
 		"scan_stage_off": "The camera is off. Tap “Turn on camera” below.",
@@ -790,7 +796,10 @@ var i18n = {
 		"app_member": "会員アプリ",
 		"app_scanner": "スキャナーアプリ",
 		"app_admin": "管理者ウェブ", "app_demo": "デモ案内",
-		"home_link": "ホームへ", "app_label_member": "会員",
+		"calendar_caption": "{month}の出席カレンダー", "stamp_changed": "出席スタンプを「{name}」に変えました。行事のスタンプが決まっている日はそのスタンプになります。",
+		"stamp_cheonilguk": "天一国", "stamp_ffwpu": "家庭連合", "stamp_ffwpu_purple": "家庭連合 紫", "stamp_ffwpu_gold_purple": "家庭連合 金・紫", "stamp_ffwpu_gold": "家庭連合 金", "stamp_ffwpu_gold_blue": "家庭連合 金・青", "stamp_ffwpu_blue": "家庭連合 青", "stamp_ffwpu_green": "家庭連合 緑", "stamp_ffwpu_contrast": "家庭連合 ハイコントラスト",
+		"month_prev": "前の月", "month_next": "次の月", "page_title": "{name} · QR出席 試作版", "cheon_label": "天暦 {date}", "cheon_year": "{year}年 {date}", "cheon_day": "{month}月{day}日", "cheon_leap": "閏",
+		"toast_close": "押すと閉じます", "home_link": "ホームへ", "app_label_member": "会員",
 		"app_label_scanner": "スキャナー",
 		"app_label_admin": "管理者",
 		"scan_stage_off": "カメラがオフです。下の「カメラをオンにする」を押してください。",
@@ -1132,7 +1141,10 @@ var i18n = {
 		"app_member": "會員應用程式",
 		"app_scanner": "掃描應用程式",
 		"app_admin": "管理者網頁", "app_demo": "示範說明",
-		"home_link": "回首頁", "app_label_member": "會員",
+		"calendar_caption": "{month}出席月曆", "stamp_changed": "出席印章已改為「{name}」。已指定活動印章的日子會使用該印章。",
+		"stamp_cheonilguk": "天一國", "stamp_ffwpu": "家庭聯合", "stamp_ffwpu_purple": "家庭聯合 紫色", "stamp_ffwpu_gold_purple": "家庭聯合 金・紫", "stamp_ffwpu_gold": "家庭聯合 金色", "stamp_ffwpu_gold_blue": "家庭聯合 金・藍", "stamp_ffwpu_blue": "家庭聯合 藍色", "stamp_ffwpu_green": "家庭聯合 綠色", "stamp_ffwpu_contrast": "家庭聯合 高對比",
+		"month_prev": "上個月", "month_next": "下個月", "page_title": "{name} · QR 簽到試用版", "cheon_label": "天曆 {date}", "cheon_year": "{year}年 {date}", "cheon_day": "{month}月{day}日", "cheon_leap": "閏",
+		"toast_close": "點一下即可關閉", "home_link": "回首頁", "app_label_member": "會員",
 		"app_label_scanner": "掃描",
 		"app_label_admin": "管理者",
 		"scan_stage_off": "相機已關閉。請按下方的「開啟相機」。",
@@ -1474,7 +1486,10 @@ var i18n = {
 		"app_member": "会员应用",
 		"app_scanner": "扫描应用",
 		"app_admin": "管理员网页", "app_demo": "演示说明",
-		"home_link": "回首页", "app_label_member": "会员",
+		"calendar_caption": "{month}出席日历", "stamp_changed": "出席印章已改为“{name}”。已指定活动印章的日子会使用该印章。",
+		"stamp_cheonilguk": "天一国", "stamp_ffwpu": "家庭联合", "stamp_ffwpu_purple": "家庭联合 紫色", "stamp_ffwpu_gold_purple": "家庭联合 金・紫", "stamp_ffwpu_gold": "家庭联合 金色", "stamp_ffwpu_gold_blue": "家庭联合 金・蓝", "stamp_ffwpu_blue": "家庭联合 蓝色", "stamp_ffwpu_green": "家庭联合 绿色", "stamp_ffwpu_contrast": "家庭联合 高对比度",
+		"month_prev": "上个月", "month_next": "下个月", "page_title": "{name} · 二维码签到试用版", "cheon_label": "天历 {date}", "cheon_year": "{year}年 {date}", "cheon_day": "{month}月{day}日", "cheon_leap": "闰",
+		"toast_close": "点一下即可关闭", "home_link": "回首页", "app_label_member": "会员",
 		"app_label_scanner": "扫描",
 		"app_label_admin": "管理员",
 		"scan_stage_off": "相机已关闭。请点击下方的“打开相机”。",
@@ -1816,7 +1831,10 @@ var i18n = {
 		"app_member": "App ng miyembro",
 		"app_scanner": "Scanner app",
 		"app_admin": "Admin web", "app_demo": "Gabay sa demo",
-		"home_link": "Home", "app_label_member": "Miyembro",
+		"calendar_caption": "Kalendaryo ng attendance para sa {month}", "stamp_changed": "Pinalitan ang selyo ng attendance: {name}. Sa mga araw na may itinakdang selyo ng event, iyon ang gagamitin.",
+		"stamp_cheonilguk": "Cheon Il Guk", "stamp_ffwpu": "Family Federation", "stamp_ffwpu_purple": "Family Federation (lila)", "stamp_ffwpu_gold_purple": "Family Federation (ginto at lila)", "stamp_ffwpu_gold": "Family Federation (ginto)", "stamp_ffwpu_gold_blue": "Family Federation (ginto at asul)", "stamp_ffwpu_blue": "Family Federation (asul)", "stamp_ffwpu_green": "Family Federation (berde)", "stamp_ffwpu_contrast": "Family Federation (mataas na contrast)",
+		"month_prev": "Nakaraang buwan", "month_next": "Susunod na buwan", "page_title": "{name} · QR Attendance (prototype)", "cheon_label": "Kalendaryong Cheon-il-guk {date}", "cheon_year": "taong {year} {date}", "cheon_day": "{month}/{day}", "cheon_leap": "leap ",
+		"toast_close": "Pindutin para isara", "home_link": "Home", "app_label_member": "Miyembro",
 		"app_label_scanner": "Scanner",
 		"app_label_admin": "Admin",
 		"scan_stage_off": "Naka-off ang camera. Pindutin ang “I-on ang camera” sa ibaba.",
@@ -2304,6 +2322,13 @@ function apply_prefs(prefs) {
 		if (!placeholder_nodes[m].dataset.ko_placeholder) placeholder_nodes[m].dataset.ko_placeholder = placeholder_nodes[m].getAttribute("placeholder") || "";
 		placeholder_nodes[m].setAttribute("placeholder", dict[placeholder_key] || placeholder_nodes[m].dataset.ko_placeholder);
 	}
+	/* 탭 제목: 화면 낭독기가 화면을 열 때 가장 먼저 읽습니다. 한국어는 HTML에 적힌 제목 그대로 둡니다. */
+	var root_data = document.documentElement.dataset;
+	var heading = document.querySelector("h1[data-i18n]");
+	if (!root_data.ko_title) root_data.ko_title = document.title;
+	document.title = prefs.language !== "ko" && heading && dict[heading.getAttribute("data-i18n")]
+		? dict.page_title.replace("{name}", dict[heading.getAttribute("data-i18n")])
+		: root_data.ko_title;
 	var org_nodes = document.querySelectorAll("[data-org-name]");
 	for (var j = 0; j < org_nodes.length; j++) {
 		/* data-org-name="short" 는 짧은 이름(헤더), 나머지는 전체 이름 */
@@ -2342,6 +2367,7 @@ function fill_church_contact() {
 			nodes[i].textContent = "";
 			nodes[i].appendChild(link);
 		} else {
+			nodes[i].removeAttribute("data-i18n");
 			nodes[i].textContent = value;
 		}
 	}
@@ -2753,8 +2779,8 @@ function to_cheonryeok(date) {
 function format_cheonryeok(date, options) {
 	var value = to_cheonryeok(date);
 	if (!value) return "";
-	var month = (value.leap ? "윤" : "") + value.month + "월 " + value.day + "일";
-	return options && options.with_year === false ? "천력 " + month : "천력 " + value.year + "년 " + month;
+	var month = (value.leap ? t("cheon_leap") : "") + t("cheon_day", { month: value.month, day: value.day });
+	return t("cheon_label", { date: options && options.with_year === false ? month : t("cheon_year", { year: value.year, date: month }) });
 }
 
 /* 달 제목 아래 짧은 천력 범위: "천력 10.23~11.23" (윤달은 "윤6.1"). 두 줄로 꺾이지 않게 연도·"월"·"일" 글자를 뺍니다. 계산할 수 없으면 빈 글자 */
@@ -2762,8 +2788,8 @@ function format_cheonryeok_range(first_date, last_date) {
 	var first = to_cheonryeok(first_date);
 	var last = to_cheonryeok(last_date);
 	if (!first || !last) return "";
-	function short_date(value) { return (value.leap ? "윤" : "") + value.month + "." + value.day; }
-	return "천력 " + short_date(first) + "~" + short_date(last);
+	function short_date(value) { return (value.leap ? t("cheon_leap") : "") + value.month + "." + value.day; }
+	return t("cheon_label", { date: short_date(first) + "~" + short_date(last) });
 }
 
 /* ---------- 환영 음성 (원본 lib/speech.ts) ----------
@@ -3734,7 +3760,9 @@ function color_name(hex) {
 		function hide() { node.setAttribute("data-toast_hidden", ""); }
 		function show_again() {
 			window.clearTimeout(timer);
-			if (!node.textContent) return;
+			/* 빈 자리에 이름이 붙어 있으면 화면 낭독기가 알림이 없을 때도 읽습니다. */
+			if (!node.textContent) { node.removeAttribute("title"); return; }
+			node.title = t("toast_close");
 			node.removeAttribute("data-toast_hidden");
 			if (node.getAttribute("data-status_kind") !== "error") timer = window.setTimeout(hide, hide_delay_ms);
 		}
@@ -3742,7 +3770,6 @@ function color_name(hex) {
 		node.addEventListener("status_refresh", show_again);
 		node.addEventListener("click", hide);
 		document.addEventListener("keydown", function (event) { if (event.key === "Escape" && node.textContent) hide(); });
-		node.setAttribute("title", "누르면 닫힙니다");
 		show_again();
 	}
 	function start() {

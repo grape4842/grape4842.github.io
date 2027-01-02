@@ -20,21 +20,6 @@ import { avatar_images } from "../profile_icons";
 import { ADMIN_ONLY_PROFILE_KEYS, ApiError, type Env, type VisitorRow } from "../types";
 
 export async function handle_scanner(request: Request, env: Env, path: string): Promise<Response | null> {
-  if (request.method === "GET" && path === "/api/scanner/roster") {
-    const ctx = await authenticate_scanner(request, env);
-    const org = await require_org(env.DB);
-    if (ctx.org_id !== org.id) throw new ApiError(403, "FORBIDDEN", "기관 정보가 일치하지 않습니다.");
-    const rows = await env.DB.prepare(
-      "SELECT * FROM visitors WHERE org_id = ? AND deleted_at IS NULL ORDER BY updated_at DESC",
-    )
-      .bind(org.id)
-      .all<VisitorRow>();
-    // 스캐너 화면용 최소 명단: 연락처·생년월일은 포함하지 않음
-    return Response.json({
-      visitors: rows.results.map((v) => serialize_visitor(v, false)),
-    });
-  }
-
   if (request.method === "POST" && path === "/api/scanner/check-in") {
     const ctx = await authenticate_scanner(request, env);
     const org = await require_org(env.DB);
@@ -58,7 +43,13 @@ export async function handle_scanner(request: Request, env: Env, path: string): 
       method: "scanner",
       actor_id,
     });
-    return Response.json({ ...result, avatar_images: await avatar_images(env.DB, org.id, [result.visitor?.avatar_icon]) });
+    // 봉사자 기기에는 QR 값을 돌려주지 않습니다(함께 온 가족의 QR까지 복제할 수 있게 됩니다).
+    return Response.json({
+      ...result,
+      ...(result.visitor && { visitor: { ...result.visitor, qr_token: undefined } }),
+      ...(result.companions && { companions: result.companions.map((c) => ({ ...c, qr_token: undefined })) }),
+      avatar_images: await avatar_images(env.DB, org.id, [result.visitor?.avatar_icon]),
+    });
   }
 
   if (request.method === "POST" && path === "/api/scanner/register") {

@@ -80,6 +80,12 @@ const set = (body) => call("manager", "POST", "/api/admin/me/password", { new_pa
 check("비밀번호에는 이메일이 필요", (await set({})).code === "INVALID_EMAIL");
 check("이메일과 함께 저장", (await set({ email: "Park@example.com" })).ok === true && get("SELECT email e FROM admin_users WHERE visitor_id = 'v1'").e === "park@example.com");
 
+await create_admin_session(env.DB, { id: one.account.id, org_id, role: "manager" }); // 다른 기기의 로그인
+const sessions = () => get("SELECT COUNT(*) n FROM admin_sessions WHERE admin_id = (SELECT id FROM admin_users WHERE visitor_id = 'v1')").n;
+const had = sessions();
+check("지금 비밀번호가 틀리면 안 바뀌고 로그인도 그대로", (await set({ current_password: "wrong" })).code === "CURRENT_PASSWORD_WRONG" && sessions() === had);
+check("비밀번호를 바꾸면 다른 기기만 로그아웃", had > 1 && (await set({ current_password: "another long pw", new_password: "third long pw 1" })).ok === true && sessions() === 1 && (await call("manager", "GET", "/api/admin/me/security")).status === 200);
+
 // 해제와 다시 지정
 const off = (id) => call("owner", "PATCH", `/api/admin/accounts/${id}`, { disabled: true });
 check("해제", (await off(one.account.id)).ok === true);
