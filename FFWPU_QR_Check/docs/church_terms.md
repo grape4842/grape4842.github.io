@@ -5,13 +5,13 @@
 | 한국어 | English | 日本語 | 繁體中文 | 简体中文 | Filipino | 확인 |
 |---|---|---|---|---|---|---|
 | 천원궁 | Cheon Won Gung | 天苑宮 | 天苑宮 | 天苑宫 | Cheon Won Gung | 공식 |
-| 천승(대)교회 | Cheon Seung Church | 天勝(大)教会 | 天勝大教會 | 天胜大教会 | Cheon Seung Church | 영어·일본어 공식, 중국어는 한자를 따름 |
+| 천승(대)교회 | Cheon Seung Church | 天勝(大)教会 | 天勝大教會 | 天胜大教会 | Cheon Seung Church | 영어·일본어 공식, 한자는 교회에서 확인(2027-01-02) |
 | 천심원 | Cheonshimwon | 天心苑 | 天心苑 | 天心苑 | Cheonshimwon | 공식 |
 | 천일국 | Cheon Il Guk | 天一国 | 天一國 | 天一国 | Cheon Il Guk | 공식 |
 | 천력 | Heavenly Calendar | 天暦 | 天曆 | 天历 | Heavenly Calendar | 공식 |
 | 가정연합 | Family Federation | 家庭連合 | 家庭聯合會 | 家庭联合会 | Family Federation | 공식 |
-| 식구 | Member | 食口 | 會員·食口(정할 것) | 会员·食口(정할 것) | Miyembro | 영어·일본어 공식 |
+| 식구 | Member | 食口 | 食口 | 食口 | Miyembro | 영어·일본어 공식, 중국어는 교회에서 정함(2027-01-02) |
 | 축복가정 | Blessed Family | 祝福家庭 | 祝福家庭 | 祝福家庭 | Blessed Family | 공식 |
 | 2세 | 2nd generation | 二世 | 2世 | 2世 | Ikalawang henerasyon | 일본어 공식 |
 | 평화대사 | Ambassador for Peace | 平和大使 | 和平大使 | 和平大使 | Ambassador for Peace | 일본어 공식 |
-| 구역 | Zone | 区域 | 區域 | 区域 | Zone | 교회 확인 필요 |
+| 구역 | Area | 区域 | 區域 | 区域 | Area | 교회에서 정함(2027-01-02) |
