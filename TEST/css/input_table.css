@@ -12,6 +12,12 @@ th {
     background: var(--gray_line_color);
 }
 
+/* 묶음 제목: <legend><h2>…</h2></legend>
+   root.css는 h2 자체를 보통 굵기로 초기화하므로 굵게 지정합니다 */
+fieldset > legend > h2 {
+    font-weight: 700;
+}
+
 form th[scope="row"] {
     text-align: left;
 }
