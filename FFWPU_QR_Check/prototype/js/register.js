@@ -12,7 +12,7 @@ var register_i18n = {
 		rg_consent_sensitive: "민감정보(종교 활동) 수집·이용에 동의합니다. (필수)",
 		rg_submit: "등록하고 QR 받기",
 		rg_have: "전에 등록하셨나요?",
-		rg_need_one: "나중에 다시 로그인할 수 있도록 생년월일이나 휴대폰 번호 중 하나는 입력해 주세요.",
+		rg_need_birth: "생년월일을 입력해 주세요.",
 		rg_minor: "만 14세 미만은 보호자 동의가 필요합니다. 보호자와 함께 담당자에게 말씀해 주세요.",
 		rg_need_name: "이름을 입력해 주세요.",
 		rg_exists: "이미 등록된 전화번호입니다. 내 출석 QR 화면으로 이동합니다.",
@@ -33,7 +33,7 @@ var register_i18n = {
 		rg_consent_sensitive: "I agree to the collection and use of sensitive information (religious activity). (Required)",
 		rg_submit: "Register and get my QR",
 		rg_have: "Already registered?",
-		rg_need_one: "Please enter your date of birth or mobile number so you can log in again later.",
+		rg_need_birth: "Please enter your date of birth.",
 		rg_minor: "Children under 14 need a guardian's consent. Please speak to a staff member together with your guardian.",
 		rg_need_name: "Please enter your name.",
 		rg_exists: "This phone number is already registered. Opening your attendance QR.",
@@ -54,7 +54,7 @@ var register_i18n = {
 		rg_consent_sensitive: "機微な情報（宗教活動）の収集・利用に同意します。（必須）",
 		rg_submit: "登録してQRを受け取る",
 		rg_have: "以前に登録された方は",
-		rg_need_one: "後でもう一度ログインできるように、生年月日か携帯電話番号のどちらかを入力してください。",
+		rg_need_birth: "生年月日を入力してください。",
 		rg_minor: "14歳未満の方は保護者の同意が必要です。保護者と一緒に担当者へお声がけください。",
 		rg_need_name: "お名前を入力してください。",
 		rg_exists: "すでに登録されている電話番号です。自分の出席QRを開きます。",
@@ -75,7 +75,7 @@ var register_i18n = {
 		rg_consent_sensitive: "我同意蒐集與使用敏感資料（宗教活動）。（必填）",
 		rg_submit: "登記並取得 QR 碼",
 		rg_have: "之前登記過嗎？",
-		rg_need_one: "為了日後能再次登入，請填寫出生日期或手機號碼其中一項。",
+		rg_need_birth: "請輸入出生日期。",
 		rg_minor: "未滿 14 歲需要監護人同意。請與監護人一起告知工作人員。",
 		rg_need_name: "請輸入姓名。",
 		rg_exists: "此電話號碼已登記。即將開啟您的出席 QR 碼。",
@@ -96,7 +96,7 @@ var register_i18n = {
 		rg_consent_sensitive: "我同意收集和使用敏感信息（宗教活动）。（必填）",
 		rg_submit: "登记并获取二维码",
 		rg_have: "以前登记过吗？",
-		rg_need_one: "为了以后能再次登录，请填写出生日期或手机号码其中一项。",
+		rg_need_birth: "请输入出生日期。",
 		rg_minor: "未满 14 岁需要监护人同意。请与监护人一起告知工作人员。",
 		rg_need_name: "请输入姓名。",
 		rg_exists: "此电话号码已登记。即将打开您的出席二维码。",
@@ -117,7 +117,7 @@ var register_i18n = {
 		rg_consent_sensitive: "Pumapayag ako sa pagkolekta at paggamit ng sensitibong impormasyon (gawaing panrelihiyon). (Kailangan)",
 		rg_submit: "Magrehistro at kunin ang QR",
 		rg_have: "Nakarehistro ka na?",
-		rg_need_one: "Ilagay ang petsa ng kapanganakan o numero ng cellphone para makapag-login ka ulit sa susunod.",
+		rg_need_birth: "Ilagay ang petsa ng iyong kapanganakan.",
 		rg_minor: "Kailangan ng pahintulot ng guardian ang wala pang 14 taong gulang. Lumapit sa staff kasama ang guardian.",
 		rg_need_name: "Ilagay ang iyong pangalan.",
 		rg_exists: "Nakarehistro na ang numerong ito. Bubuksan ang attendance QR mo.",
@@ -150,7 +150,7 @@ Object.keys(register_i18n).forEach(function (language) {
 	function error_text(error) {
 		if (current_language() === "ko" || error.code === "NETWORK") return error.message;
 		var keys = {
-			GUARDIAN_REQUIRED: "rg_minor", INVALID_PHONE: "rg_e_phone", INVALID_BIRTH_DATE: "rg_e_birth", NAME_REQUIRED: "rg_need_name",
+			GUARDIAN_REQUIRED: "rg_minor", INVALID_PHONE: "rg_e_phone", INVALID_BIRTH_DATE: "rg_e_birth", BIRTH_DATE_REQUIRED: "rg_need_birth", NAME_REQUIRED: "rg_need_name",
 			TOO_MANY_PENDING: "rg_e_busy", RATE_LIMITED: "rg_e_busy",
 			HUMAN_CHECK_REQUIRED: "rg_e_human", HUMAN_CHECK_FAILED: "rg_e_human"
 		};
@@ -168,8 +168,7 @@ Object.keys(register_i18n).forEach(function (language) {
 	/* 서버에 등록합니다. 등록 직후에는 승인 대기이며, QR은 바로 나옵니다. */
 	function register_on_server(name, birth, phone) {
 		if (is_sending) return;
-		if (!birth && !phone) { say(t("rg_need_one")); return; }
-		if (birth && age_of(birth) < 14) { say(t("rg_minor")); return; }
+		if (age_of(birth) < 14) { say(t("rg_minor")); return; }
 		if (!human.ready_for_submit(say)) return;
 		is_sending = true;
 		say(t("mb_sending"));
@@ -199,6 +198,11 @@ Object.keys(register_i18n).forEach(function (language) {
 			status.textContent = t("rg_need_name");
 			announce(t("rg_need_name"), true);
 			document.getElementById("new_name").focus();
+			return;
+		}
+		if (!document.getElementById("new_birth").value) {
+			say(t("rg_need_birth"));
+			document.getElementById("new_birth").focus();
 			return;
 		}
 		if (!read_church("new_church")) {

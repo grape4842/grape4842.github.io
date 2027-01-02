@@ -29,6 +29,7 @@ import {
   create_short_code,
   count_rate_request,
   is_under_14,
+  require_birth_date,
   get_client_key,
   mask_name,
   mask_phone,
@@ -217,10 +218,10 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
     const contact_phone = clean_phone(body.contact_phone);
     const contact_phone_alt = clean_phone(body.contact_phone_alt);
     const contact_note = clean_text(body.contact_note, 60) || null;
-    const birth_date = clean_birth_date(body.birth_date);
+    const birth_date = require_birth_date(body.birth_date);
     const preferred_locale = clean_locale(body.preferred_locale);
     // 만 14세 미만은 보호자와 함께 담당자에게 현장 등록합니다(화면만 막으면 주소를 직접 불러 지나갈 수 있습니다).
-    if (birth_date && is_under_14(birth_date)) {
+    if (is_under_14(birth_date)) {
       throw new ApiError(400, "GUARDIAN_REQUIRED", "만 14세 미만은 보호자와 함께 담당자에게 말씀해 주세요.");
     }
     const approval_reason = "self";

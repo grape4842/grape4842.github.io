@@ -7,7 +7,7 @@ import {
   write_audit,
 } from "../db";
 import {
-  clean_birth_date,
+  require_birth_date,
   clean_locale,
   clean_phone,
   clean_text,
@@ -69,7 +69,7 @@ export async function handle_scanner(request: Request, env: Env, path: string): 
     const contact_phone = clean_phone(body.contact_phone);
     const contact_phone_alt = clean_phone(body.contact_phone_alt);
     const contact_note = clean_text(body.contact_note, 60) || null;
-    const birth_date = clean_birth_date(body.birth_date);
+    const birth_date = require_birth_date(body.birth_date);
     const preferred_locale = clean_locale(body.preferred_locale);
     const consents_raw = Array.isArray(body.consents) ? body.consents : [];
     const consents = consents_raw.filter(

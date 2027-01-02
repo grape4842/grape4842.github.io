@@ -47,7 +47,12 @@ check("본인 등록", self.status === 201, self);
 const child_birth = `${new Date().getFullYear() - 13}-12-31`;
 const child = (extra) => call({}, "POST", "/api/pass/register", { profile_data: { f_name: "김어린" }, birth_date: child_birth, consents, device: { device_id: "d9", platform: "web" }, ...extra }, handle_pass);
 check("14세 미만은 혼자 등록 못 함", (await child()).code === "GUARDIAN_REQUIRED" && (await child({ approval_reason: "minor" })).code === "GUARDIAN_REQUIRED");
-const claimed = await call({}, "POST", "/api/pass/register", { profile_data: { f_name: "이성인" }, contact_phone: "010-5555-6666", approval_reason: "minor", consents, device: { device_id: "d8", platform: "web" } }, handle_pass);
+const no_birth = { profile_data: { f_name: "박무일" }, contact_phone: "010-7777-8888", consents };
+check("생년월일이 없으면 본인·현장·관리자 등록 모두 안 됨", (await call({}, "POST", "/api/pass/register", { ...no_birth, device: { device_id: "d7", platform: "web" } }, handle_pass)).code === "BIRTH_DATE_REQUIRED"
+  && (await call(by("scanner"), "POST", "/api/scanner/register", no_birth, handle_scanner)).code === "BIRTH_DATE_REQUIRED"
+  && (await call(by("manager"), "POST", "/api/admin/visitors", no_birth, handle_admin)).code === "BIRTH_DATE_REQUIRED");
+check("앞날 생년월일은 안 됨", (await call(by("manager"), "POST", "/api/admin/visitors", { ...no_birth, birth_date: "2999-01-01" }, handle_admin)).code === "INVALID_BIRTH_DATE");
+const claimed = await call({}, "POST", "/api/pass/register", { profile_data: { f_name: "이성인" }, birth_date: "1992-02-02", contact_phone: "010-5555-6666", approval_reason: "minor", consents, device: { device_id: "d8", platform: "web" } }, handle_pass);
 check("승인 사유를 적어 보내도 담당자 승인 대기", claimed.visitor?.approval_status === "pending" && get("SELECT approval_reason p FROM visitors WHERE id = ?", claimed.visitor.id).p === "self", claimed);
 check("보호자 이름으로 스스로 승인하는 주소는 없어짐", (await call({ Authorization: `Bearer ${claimed.device_secret}` }, "POST", "/api/pass/guardian-approve", { name: "김하나", digits: "3333" }, handle_pass)).status !== 200 && get("SELECT approval_status p FROM visitors WHERE id = ?", claimed.visitor.id).p === "pending");
 const id = self.visitor.id;
