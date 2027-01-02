@@ -1,0 +1,504 @@
+@charset "utf-8";
+/* ==========================================================================
+   추가 커스텀 입력 서식 (JavaScript 없이 HTML + CSS만 사용)
+   위치: TEST/css/input_extra.css · input_table.css 다음에 불러옵니다.
+   - 기존 .custom_input 규칙(모든 자식 appearance: none 등)과 섞이지 않도록
+     이 파일의 서식은 모두 .extra_input 안에서만 동작합니다.
+   - 지원: Chrome·Edge 123+, Safari 17.5+, Firefox 120+, Samsung Internet 25+
+     (사이트 공통 색 light-dark() 기준. 이 파일의 나머지 기능은 그보다 낮은 버전에서도 동작)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. 공통 색·크기 (여기 값만 바꾸면 전체 서식에 반영됩니다)
+   색 대비: 글자 7:1 이상(WCAG 1.4.6 AAA), 테두리·아이콘 3:1 이상(1.4.11)
+   -------------------------------------------------------------------------- */
+.extra_input {
+	--extra_line: light-dark(#546, #b9c);          /* 테두리: 흰 바탕 8.7:1 / 검은 바탕 8.6:1 */
+	--extra_soft_bg: light-dark(#eef, #213);       /* 마우스를 올렸을 때 배경 */
+	--extra_accent_bg: light-dark(#52a, #cbf);     /* 선택됨 배경 */
+	--extra_accent_text: light-dark(#fff, #213);   /* 선택됨 글자: 9.6:1 / 10.1:1 */
+	--extra_error: var(--warning, light-dark(#910, #fcb));
+	--extra_focus: var(--focus_ring, light-dark(#60a, #dcf));
+	--extra_radius: 0.5rem;
+	--extra_target: 2.75rem;                       /* 누르는 영역 44px 이상 (WCAG 2.5.5 AAA) */
+	--extra_speed: 0.2s;
+}
+
+/* 초점 고리: 키보드로 이동할 때만 보이는 2색 고리 (WCAG 2.4.7, 2.4.13 AAA) */
+.extra_input :where(textarea, input:not(.extra_hidden_input)):focus-visible,
+.extra_input .extra_hidden_input:focus-visible + label {
+	outline: 3px solid var(--extra_focus);
+	outline-offset: 2px;
+	box-shadow: 0 0 0 2px var(--pure_mono, Canvas);
+}
+
+/* 라디오·체크박스를 투명하게 만들어 라벨 위에 겹칩니다.
+   display: none이나 visibility: hidden과 달리 키보드·스크린리더로 그대로 조작할 수 있고,
+   모바일 스크린리더의 터치 탐색 영역도 라벨 크기와 같아집니다. */
+.extra_input .extra_choice {
+	position: relative;
+	display: inline-flex;
+}
+
+.extra_input .extra_hidden_input {
+	-webkit-appearance: none;
+	-moz-appearance: none;
+	appearance: none;
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	width: 100%;
+	height: 100%;
+	min-width: 0;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+
+.extra_input .extra_hidden_input:disabled {
+	cursor: not-allowed;
+}
+
+/* 묶음 제목(legend) */
+.extra_input :where(fieldset) {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	min-width: 0;
+}
+
+.extra_input :where(legend) {
+	padding: 0;
+	margin-bottom: 0.5rem;
+	font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------
+   2. 여러 줄 편집창 (textarea + 떠오르는 라벨)
+   -------------------------------------------------------------------------- */
+.extra_input .float_field {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	padding-top: 1.5rem;
+}
+
+.extra_input .float_field textarea {
+	width: 100%;
+	min-height: 7rem;
+	padding: 0.75rem;
+	border: 1px solid var(--extra_line);
+	border-bottom: 0.25rem solid var(--extra_accent_bg);
+	border-radius: var(--extra_radius) var(--extra_radius) 0 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	line-height: 1.6;
+	resize: vertical;
+}
+
+.extra_input .float_field textarea::placeholder {
+	color: transparent;
+	transition: color var(--extra_speed);
+}
+
+.extra_input .float_field textarea:focus::placeholder {
+	color: var(--placeholder, GrayText);
+}
+
+.extra_input .float_field .float_label {
+	position: absolute;
+	top: 2.25rem;
+	left: 0.75rem;
+	transform-origin: left top;
+	transition: transform var(--extra_speed), top var(--extra_speed);
+	pointer-events: none;
+}
+
+/* 초점을 받았거나 글이 있으면 라벨이 위로 올라갑니다 */
+.extra_input .float_field textarea:focus + .float_label,
+.extra_input .float_field textarea:not(:placeholder-shown) + .float_label {
+	top: 0;
+	left: 0;
+	transform: scale(0.875);
+	font-weight: 700;
+}
+
+/* 라벨이 flex라 글자와 span 사이 띄어쓰기가 사라지므로 간격을 직접 줍니다 */
+.extra_input .required_mark {
+	margin-left: 0.25rem;
+}
+
+.extra_input .field_hint {
+	margin-top: 0.25rem;
+	font-size: 0.875rem;
+}
+
+/* --------------------------------------------------------------------------
+   3. 검색창 (돋보기 아이콘)
+   -------------------------------------------------------------------------- */
+.extra_input .search_field {
+	position: relative;
+	display: flex;
+	align-items: center;
+	margin-top: 0.5rem;
+}
+
+.extra_input .search_field svg {
+	position: absolute;
+	left: 0.75rem;
+	width: 1.25rem;
+	height: 1.25rem;
+	fill: var(--extra_line);
+	pointer-events: none;
+}
+
+.extra_input .search_field input[type="search"] {
+	-webkit-appearance: none;
+	-moz-appearance: none;
+	appearance: none;
+	width: 100%;
+	min-height: var(--extra_target);
+	padding: 0.5rem 1rem 0.5rem 2.75rem;
+	border: 2px solid var(--extra_line);
+	border-radius: 10rem;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+}
+
+.extra_input .search_field input[type="search"]::placeholder {
+	color: var(--placeholder, GrayText);
+	opacity: 1;
+}
+
+/* Chrome·Safari·Edge·Samsung Internet의 지우기(×) 버튼 크기만 키웁니다 (Firefox는 버튼 없음) */
+.extra_input .search_field input[type="search"]::-webkit-search-cancel-button {
+	width: 1.25rem;
+	height: 1.25rem;
+	cursor: pointer;
+}
+
+/* --------------------------------------------------------------------------
+   4. 이메일 입력 + 유효성 안내 (:user-invalid)
+   사용자가 입력을 마친 뒤에만 오류를 보여줍니다. 페이지를 열자마자 빨간 오류가 뜨지 않습니다.
+   -------------------------------------------------------------------------- */
+.extra_input .validate_field {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+}
+
+.extra_input .validate_field input[type="email"] {
+	-webkit-appearance: none;
+	-moz-appearance: none;
+	appearance: none;
+	min-height: var(--extra_target);
+	padding: 0.5rem 0.75rem;
+	border: 2px solid var(--extra_line);
+	border-radius: var(--extra_radius);
+	background: transparent;
+	color: inherit;
+	font: inherit;
+}
+
+.extra_input .field_error {
+	display: none;
+	align-items: center;
+	gap: 0.25rem;
+	color: var(--extra_error);
+	font-weight: 700;
+}
+
+.extra_input .field_error svg {
+	flex: none;
+	width: 1.25rem;
+	height: 1.25rem;
+	fill: currentColor;
+}
+
+/* 색만으로 구분하지 않도록 굵은 테두리 + 아이콘 + 문구를 함께 보여줍니다 (WCAG 1.4.1) */
+.extra_input .validate_field input:user-invalid {
+	border-color: var(--extra_error);
+	border-width: 0.25rem;
+}
+
+.extra_input .validate_field input:user-invalid ~ .field_error {
+	display: flex;
+}
+
+/* --------------------------------------------------------------------------
+   5. 세그먼트 버튼 (라디오 한 개 선택)
+   -------------------------------------------------------------------------- */
+.extra_input .segment_list {
+	display: inline-flex;
+	flex-wrap: wrap;
+	border: 2px solid var(--extra_line);
+	border-radius: 10rem;
+	padding: 0.25rem;
+	gap: 0.25rem;
+}
+
+.extra_input .segment_list label {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: var(--extra_target);
+	min-width: 5rem;
+	padding: 0.5rem 1rem;
+	border-radius: 10rem;
+	transition: background-color var(--extra_speed), color var(--extra_speed);
+}
+
+.extra_input .segment_list .extra_hidden_input:hover + label {
+	background-color: var(--extra_soft_bg);
+}
+
+.extra_input .segment_list .extra_hidden_input:checked + label {
+	background-color: var(--extra_accent_bg);
+	color: var(--extra_accent_text);
+	font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------
+   6. 칩 다중 선택 (체크박스 여러 개 선택)
+   -------------------------------------------------------------------------- */
+.extra_input .chip_list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.extra_input .chip_list label {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25rem;
+	min-height: var(--extra_target);
+	padding: 0.5rem 1rem;
+	border: 2px solid var(--extra_line);
+	border-radius: 10rem;
+	transition: background-color var(--extra_speed), color var(--extra_speed);
+}
+
+/* 선택 표시(✓)는 글자로 넣어 색이 없어도 구분됩니다 */
+.extra_input .chip_list label::before {
+	content: "+";
+	display: inline-flex;
+	justify-content: center;
+	width: 1rem;
+	font-weight: 700;
+}
+
+.extra_input .chip_list .extra_hidden_input:hover + label {
+	background-color: var(--extra_soft_bg);
+}
+
+.extra_input .chip_list .extra_hidden_input:checked + label {
+	border-color: var(--extra_accent_bg);
+	background-color: var(--extra_accent_bg);
+	color: var(--extra_accent_text);
+	font-weight: 700;
+}
+
+.extra_input .chip_list .extra_hidden_input:checked + label::before {
+	content: "✓";
+}
+
+/* 선택할 수 없는 칩: 점선 테두리 + 취소선 (색에만 의존하지 않음) */
+.extra_input .chip_list .extra_hidden_input:disabled + label {
+	border-style: dashed;
+	text-decoration: line-through;
+}
+
+.extra_input .chip_list .extra_hidden_input:disabled + label::before {
+	content: "–";
+}
+
+.extra_input .chip_list .extra_hidden_input:disabled:hover + label {
+	background-color: transparent;
+}
+
+/* --------------------------------------------------------------------------
+   7. 카드형 선택 (라디오 + 제목·설명)
+   -------------------------------------------------------------------------- */
+.extra_input .card_list {
+	display: grid;
+	gap: 0.5rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.extra_input .card_list .extra_choice {
+	display: flex;
+}
+
+.extra_input .card_list label {
+	display: grid;
+	grid-template-columns: 1.5rem 1fr;
+	column-gap: 0.75rem;
+	align-items: center;
+	width: 100%;
+	min-height: var(--extra_target);
+	padding: 0.75rem 1rem;
+	border: 2px solid var(--extra_line);
+	border-radius: var(--extra_radius);
+	transition: background-color var(--extra_speed), border-color var(--extra_speed);
+}
+
+/* 동그란 선택 표시: 선택되면 안쪽 점이 생겨 색 없이도 구분됩니다 */
+.extra_input .card_list label::before {
+	content: "";
+	grid-row: 1 / span 2;
+	width: 1.25rem;
+	height: 1.25rem;
+	border: 2px solid var(--extra_line);
+	border-radius: 50%;
+	box-sizing: border-box;
+}
+
+.extra_input .card_title {
+	font-weight: 700;
+}
+
+.extra_input .card_desc {
+	font-size: 0.875rem;
+}
+
+.extra_input .card_list .extra_hidden_input:hover + label {
+	background-color: var(--extra_soft_bg);
+}
+
+.extra_input .card_list .extra_hidden_input:checked + label {
+	border-color: var(--extra_accent_bg);
+	border-width: 0.25rem;
+	padding: calc(0.75rem - 2px) calc(1rem - 2px);
+}
+
+.extra_input .card_list .extra_hidden_input:checked + label::before {
+	border-color: var(--extra_accent_bg);
+	background: radial-gradient(circle, var(--extra_accent_bg) 40%, transparent 45%);
+}
+
+/* --------------------------------------------------------------------------
+   8. 좋아요 토글 (체크박스 + 하트 아이콘)
+   -------------------------------------------------------------------------- */
+.extra_input .like_toggle label {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	min-height: var(--extra_target);
+	padding: 0.5rem 1rem;
+	border: 2px solid var(--extra_line);
+	border-radius: 10rem;
+	transition: background-color var(--extra_speed);
+}
+
+.extra_input .like_toggle svg {
+	width: 1.5rem;
+	height: 1.5rem;
+	fill: transparent;
+	stroke: var(--extra_error);
+	stroke-width: 2;
+	transition: fill var(--extra_speed), transform var(--extra_speed);
+}
+
+.extra_input .like_toggle .extra_hidden_input:hover + label {
+	background-color: var(--extra_soft_bg);
+}
+
+.extra_input .like_toggle .extra_hidden_input:checked + label svg {
+	fill: var(--extra_error);
+	transform: scale(1.15);
+}
+
+/* 선택 상태 문구: 시각 사용자에게도 글자로 상태를 알려줍니다 */
+.extra_input .like_toggle .like_state_on,
+.extra_input .like_toggle .extra_hidden_input:checked + label .like_state_off {
+	display: none;
+}
+
+.extra_input .like_toggle .extra_hidden_input:checked + label .like_state_on {
+	display: inline;
+}
+
+/* --------------------------------------------------------------------------
+   9. 사용 방법 안내 영역
+   -------------------------------------------------------------------------- */
+.extra_guide article {
+	padding: 1rem 0;
+	border-top: 1px solid var(--gray_line_color);
+}
+
+.extra_guide :where(h3) {
+	padding: 0.5rem 0;
+	font-size: 1.25rem;
+	font-weight: 800;
+}
+
+.extra_guide :where(h4) {
+	padding: 0.5rem 0 0.25rem;
+	font-size: 1rem;
+	font-weight: 700;
+}
+
+.extra_guide code {
+	font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, "D2Coding", monospace;
+	font-size: 0.875em;
+}
+
+.extra_guide :not(pre) > code {
+	padding: 0 0.25rem;
+	border-radius: 0.25rem;
+	background: light-dark(#eef, #213);
+}
+
+.extra_guide :where(ol, ul) {
+	padding-left: 1.5rem;
+}
+
+.extra_guide :where(ol) > li {
+	list-style: decimal;
+}
+
+.extra_guide :where(ul) > li {
+	list-style: disc;
+}
+
+.extra_guide pre {
+	overflow-x: auto;
+	padding: 1rem;
+	border-radius: var(--extra_radius, 0.5rem);
+	background: light-dark(#eef, #213);
+	font-size: 0.875rem;
+	line-height: 1.5;
+	tab-size: 2;
+}
+
+.extra_guide pre:focus-visible {
+	outline: 3px solid var(--focus_ring, #60a);
+	outline-offset: 2px;
+}
+
+/* 좁은 화면: 세그먼트 버튼도 한 줄에 하나씩 꽉 차게 */
+@media (width < 480px) {
+	.extra_input .segment_list {
+		display: flex;
+		border-radius: var(--extra_radius);
+	}
+
+	.extra_input .segment_list .extra_choice {
+		flex: 1 1 100%;
+	}
+
+	.extra_input .segment_list label {
+		width: 100%;
+		border-radius: var(--extra_radius);
+	}
+}
