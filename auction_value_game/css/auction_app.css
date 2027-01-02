@@ -750,8 +750,8 @@ html:has(> .board_body) { overflow: hidden; scrollbar-width: none; }
 .plan_item_head > :is(.star_toggle, .star_mark) { flex: 0 0 auto; }
 .plan_item_head .plan_item_name { min-width: 0; }
 .plan_item_head > .star_toggle + .plan_item_name { padding-block: 0.5rem; }
-/* 아주 좁은 화면에서는 이름이 너무 잘게 끊기지 않게 별을 이름 위에 둡니다. */
-@media (max-width: 22rem) { .plan_item_head { flex-direction: column; } .plan_item_head > .star_toggle + .plan_item_name { padding-block: 0; } }
+/* 휴대폰에서는 이름이 너무 잘게 끊기지 않게 별을 이름 위에 둡니다. */
+@media (max-width: 36rem) { .plan_item_head { flex-direction: column; } .plan_item_head > .star_toggle + .plan_item_name { padding-block: 0; } }
 .star_toggle { display: inline-flex; }
 .star_mark { display: inline-flex; width: 1.25rem; }
 .plan_table tbody th { min-width: 9rem; }

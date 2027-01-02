@@ -1082,6 +1082,7 @@
 				app.leaving = false;
 				set_message("screen_message", error.message, "error");
 				if (error.status) refresh_state();
+				else app.connection_message = error.message;
 				return;
 			}
 			close_live();
@@ -1100,6 +1101,8 @@
 		const me = me_in_game();
 		const balance = game.my_balance === null || game.my_balance === undefined ? null : Number(game.my_balance);
 		const is_leader = Boolean(game.is_highest_bidder);
+		/* 다른 사람이 더 높게 부르면 '입찰이 접수되었습니다'를 지웁니다. 남아 있으면 아직 내가 최고인 줄 압니다. */
+		if (previous_game && previous_game.is_highest_bidder && !is_leader && game.active_item && previous_game.active_item && previous_game.active_item.id === game.active_item.id) set_message("screen_message", "", "");
 		draw_room_heading("경매 진행 중");
 		set_text("my_name", app.my_name);
 		if (balance !== null) set_text("my_balance", format_money(balance));
