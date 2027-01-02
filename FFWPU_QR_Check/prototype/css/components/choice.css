@@ -205,6 +205,32 @@ body .choice_item input[type="checkbox"]:checked::after {
 body .choice_item {
 	font-weight: 400;
 }
+/* 그림이 든 선택지도 이름이 그림 옆에 남습니다. */
+body .choice_item > input[type="radio"] ~ span:last-child {
+	flex: 1 1 5rem;
+	min-width: 0;
+}
+/* 하나만 고르는 라디오(애플): 설정의 선택 목록(.settings_option)과 같이 동그라미 없이 줄 끝의 체크로만 알립니다.
+   동그라미 체크는 여러 개 고르는 체크박스만 씁니다. One UI는 고리 안의 점(one_ui.css)입니다. */
+@media not (forced-colors: active) {
+	html:not([data-design="one_ui"]) body .choice_item:has(> input[type="radio"]) {
+		position: relative;
+		padding-inline-end: 3rem;
+	}
+	html:not([data-design="one_ui"]) body .choice_item > input[type="radio"] {
+		position: absolute;
+		inset-inline-end: 1rem;
+		top: 50%;
+		border-color: transparent;
+		background: none;
+		transform: translateY(-50%);
+	}
+	html:not([data-design="one_ui"]) body .choice_item > input[type="radio"]:checked::after {
+		border-radius: 0;
+		background: none;
+		border-color: var(--apple_mark);
+	}
+}
 
 /* 요일 다중 선택: 입력은 숨기고 알약 자체가 선택 상태입니다. */
 body .weekday_item {

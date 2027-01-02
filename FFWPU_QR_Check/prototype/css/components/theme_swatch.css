@@ -39,6 +39,14 @@ html body .theme_color_option .theme_color_hex {
 	white-space: nowrap;
 	overflow-wrap: normal;
 }
+/* 색이 많은 목록은 넓은 화면에서 여러 칸으로 놓습니다: 설정 › 테마 색, 관리자 › 기본 색(애플·One UI 공통) */
+@media (min-width: 744px) {
+	html body :is(#theme_color_options, #theme_fixed_list) {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+		column-gap: var(--space_4);
+	}
+}
 @media (forced-colors: active) {
 	html body .theme_swatch { forced-color-adjust: none; outline: 1px solid CanvasText; }
 }
