@@ -464,8 +464,11 @@ function is_admin_account_page() {
 }
 
 function admin_page_rule() {
-	var file = (location.pathname.split("/").pop() || "index.html").toLowerCase();
 	if (is_admin_account_page()) return { roles: ["owner", "manager", "scanner"] };
+	return page_role_rule((location.pathname.split("/").pop() || "index.html").toLowerCase());
+}
+/* 화면 파일 이름으로 본 규칙. 넓은 화면의 옆 메뉴(js/menu_rows.js)도 이 규칙으로 줄을 고릅니다. */
+function page_role_rule(file) {
 	if (file === "admin_login.html" || file === "server_setup.html") return null;
 	if (file === "admin_accounts.html") return { roles: ["owner"] };
 	if (file === "admin_security.html") return { roles: ["owner", "manager", "scanner"] };

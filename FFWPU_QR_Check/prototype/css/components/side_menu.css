@@ -1,0 +1,223 @@
+@charset "utf-8";
+/* ==========================================================================
+   넓은 화면의 옆 메뉴 (side_menu)
+   대상: html[data-nav_layout="sidebar" | "rail"] 일 때의 .menu_nav, .side_menu_groups .side_link, .side_menu_toggle
+   탭 바(tab_bar.css)와 같은 .menu_nav 하나를 자리만 옮겨 씁니다. 언제 어느 모양인지는 js/design.js의 apply_nav_layout()이 정합니다.
+   - sidebar: 맥·PC(너비 1024부터), 안드로이드 태블릿(960부터). 탭 아래에 하위 화면 목록까지 늘 보입니다.
+   - rail: 안드로이드 태블릿(600부터)이나 옆 메뉴를 접었을 때. 탭만 세로로 놓습니다.
+   - bar: 나머지. tab_bar.css 모양 그대로입니다.
+   목록 내용: js/menu_rows.js 의 menu_groups·side_menu_groups
+   치수 근거: 맥은 공식 macOS 27 UI Kit Sidebar(너비 240, 안쪽 14, 큰 줄 36, 모서리 8, 글자 15/20 Medium, 그림 칸 28).
+   One UI는 One UI Design Kit 4.0 Navigation Rail(좁게 88, 줄 50, 모서리 9, 글자 20, 그림 30, 바깥 모서리 28)과
+   developer.samsung.com/one-ui/largescreen-and-foldable(600부터 레일, 840부터 서랍도 가능).
+   ========================================================================== */
+.side_menu_groups,
+.side_menu_toggle {
+	display: none;
+}
+
+@media screen {
+	html:is([data-nav_layout="sidebar"], [data-nav_layout="rail"]) {
+		--side_menu_inset: 0.5rem;
+		--side_menu_width: 15rem;  /* 240 */
+		--side_menu_radius: 1.125rem; /* 창 모서리 26에서 띄운 8을 뺀 값 */
+		--side_menu_pad: var(--space_3_5);
+		--side_menu_row: 2.25rem;  /* 36 */
+		--side_menu_row_radius: 0.5rem;
+		--side_menu_font: 0.9375rem;
+		--side_menu_icon: 1.25rem;
+		--side_menu_icon_gap: var(--space_3);
+	}
+	html[data-design="one_ui"]:is([data-nav_layout="sidebar"], [data-nav_layout="rail"]) {
+		--side_menu_width: clamp(17.5rem, 28vw, 22.5rem); /* 원본 360, 좁은 태블릿에서는 본문 자리를 남깁니다 */
+		--side_menu_radius: var(--apple_radius_card);
+		--side_menu_pad: 1rem;
+		--side_menu_row: 3.125rem; /* 50 */
+		--side_menu_row_radius: 0.5625rem; /* 9 */
+		--side_menu_font: 1.0625rem; /* 원본 20은 메뉴가 서너 개일 때 크기라 목록 글자 17을 씁니다 */
+		--side_menu_icon: 1.5rem;
+		--side_menu_icon_gap: var(--space_4);
+	}
+	html[data-design="one_ui"][data-nav_layout="rail"] {
+		--side_menu_width: 5.5rem; /* 88 */
+		--side_menu_pad: var(--space_2);
+	}
+
+	/* 본문은 메뉴를 뺀 자리에 둡니다. */
+	html:is([data-nav_layout="sidebar"], [data-nav_layout="rail"]) body:has(.menu_nav) {
+		padding-inline-start: calc(var(--side_menu_width) + var(--side_menu_inset) + env(safe-area-inset-left));
+		padding-bottom: var(--space_8);
+	}
+	html:is([data-nav_layout="sidebar"], [data-nav_layout="rail"]) body:has(.menu_nav) :is(.app_main, .header_inner, .app_footer) {
+		width: 100%;
+		max-width: 68rem;
+		box-sizing: border-box;
+		padding-inline: var(--space_6);
+	}
+	html:is([data-nav_layout="sidebar"], [data-nav_layout="rail"]) body .app_header {
+		display: block;
+		padding-bottom: 0;
+	}
+
+	html:is([data-nav_layout="sidebar"], [data-nav_layout="rail"]) body .menu_nav {
+		position: fixed;
+		inset: var(--side_menu_inset) auto var(--side_menu_inset) calc(var(--side_menu_inset) + env(safe-area-inset-left));
+		z-index: 20;
+		display: block;
+		width: var(--side_menu_width);
+		max-width: none;
+		max-height: none;
+		margin: 0;
+		padding: 3.25rem var(--side_menu_pad) var(--space_4); /* 위 52: 여닫기 단추 자리 */
+		border-radius: var(--side_menu_radius);
+		overflow: hidden auto;
+		overscroll-behavior: contain;
+		transform: none;
+	}
+	html:is([data-nav_layout="sidebar"], [data-nav_layout="rail"]) body :is(.menu_link, .side_link) {
+		box-sizing: border-box;
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: flex-start;
+		gap: var(--side_menu_icon_gap);
+		min-width: 0;
+		max-width: none;
+		min-height: var(--side_menu_row);
+		padding: var(--space_1) var(--space_2);
+		border: 0;
+		border-radius: var(--side_menu_row_radius);
+		color: var(--apple_label);
+		font-size: calc(var(--side_menu_font) * clamp(1, var(--qr_font_scale), 1.3));
+		font-weight: 500;
+		line-height: 1.333;
+		text-align: start;
+		text-decoration: none;
+	}
+	html:is([data-nav_layout="sidebar"], [data-nav_layout="rail"]) body :is(.menu_link, .side_link) > span {
+		min-width: 0;
+		line-height: inherit;
+		word-break: var(--text_word_break);
+		overflow-wrap: anywhere;
+	}
+	/* 사이드바의 그림은 강조색입니다(HIG Sidebars). */
+	html:is([data-nav_layout="sidebar"], [data-nav_layout="rail"]) body :is(.menu_link, .side_link) .ios_symbol {
+		display: block;
+		flex: none;
+		width: calc(var(--side_menu_icon) * var(--icon_scale));
+		height: calc(var(--side_menu_icon) * var(--icon_scale));
+		margin: 0;
+		color: var(--apple_mark);
+		fill: currentColor;
+	}
+	html:is([data-nav_layout="sidebar"], [data-nav_layout="rail"]) body .menu_link[aria-current="page"]::before {
+		inset: 0;
+	}
+	@media (hover: hover) {
+		html:is([data-nav_layout="sidebar"], [data-nav_layout="rail"]) body :is(.menu_link, .side_link):hover {
+			background: light-dark(rgba(0, 0, 0, 0.04), rgba(255, 255, 255, 0.05));
+		}
+	}
+
+	/* 묶음 제목과 하위 화면 */
+	html[data-nav_layout="sidebar"] body .side_menu_groups {
+		display: block;
+	}
+	html[data-nav_layout="sidebar"] body .side_menu_groups p {
+		margin: 0;
+		padding: var(--space_4) var(--space_2) var(--space_1_5);
+		color: var(--apple_label_secondary);
+		font-size: var(--text_bar_caption);
+		font-weight: 700;
+		line-height: 1.333;
+	}
+	html[data-nav_layout="sidebar"] body .side_menu_groups ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	html[data-nav_layout="sidebar"] body .side_link[aria-current="page"] {
+		background: light-dark(rgba(0, 0, 0, 0.07), rgba(255, 255, 255, 0.1));
+		color: var(--apple_label);
+		font-weight: 700;
+	}
+	html[data-design="one_ui"][data-nav_layout="sidebar"] body .side_link[aria-current="page"] {
+		background: var(--apple_tint_bg);
+		color: var(--apple_on_tint);
+	}
+	/* 하위 화면이 골라져 있으면 그 위의 탭은 바탕 없이 둡니다(고른 줄은 하나). */
+	html[data-nav_layout="sidebar"] body .menu_nav:has(.side_link[aria-current="page"]) .menu_link[aria-current="page"]::before {
+		content: none;
+	}
+	html[data-nav_layout="sidebar"] body .menu_nav:has(.side_link[aria-current="page"]) .menu_link[aria-current="page"] {
+		color: var(--apple_label);
+		font-weight: 500;
+	}
+
+	/* 레일: 그림 아래 작은 글자. 원본은 그림만이지만 이름이 보여야 처음 쓰는 분도 압니다. */
+	html[data-nav_layout="rail"] body .menu_link {
+		flex-direction: column;
+		justify-content: center;
+		gap: var(--space_1);
+		min-height: 4rem;
+		margin-bottom: 0.5rem;
+		padding: var(--space_1_5) var(--space_1);
+		font-size: calc(var(--text_bar_caption) * clamp(1, var(--qr_font_scale), 1.3));
+		text-align: center;
+	}
+
+	/* 여닫기 단추: 늘 창 왼쪽 위에 있습니다. 열려 있으면 메뉴 안쪽 오른쪽 위. */
+	html[data-side_toggle] body .side_menu_toggle {
+		position: fixed;
+		top: 0.5rem;
+		left: calc(1rem + env(safe-area-inset-left));
+		z-index: 21;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 2.25rem; /* 36 */
+		height: 2.25rem;
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		background: transparent;
+		color: var(--apple_label);
+		cursor: pointer;
+	}
+	html[data-side_toggle][data-nav_layout="sidebar"] body .side_menu_toggle {
+		top: 1rem;
+		left: calc(var(--side_menu_inset) + var(--side_menu_width) - 2.75rem + env(safe-area-inset-left));
+	}
+	html[data-side_toggle][data-nav_layout="rail"] body .side_menu_toggle {
+		top: 1rem;
+		left: calc(var(--side_menu_inset) + (var(--side_menu_width) - 2.25rem) / 2 + env(safe-area-inset-left));
+	}
+	html[data-side_toggle] body .side_menu_toggle:hover {
+		background: var(--apple_fill);
+	}
+	.side_menu_toggle .ios_symbol {
+		width: 1.25rem;
+		height: 1.25rem;
+		fill: currentColor;
+	}
+
+	/* 메뉴 묶음이 이어지는 화면(출석 관리·설정): 넓으면 여러 칸 */
+	html:is([data-nav_layout="sidebar"], [data-nav_layout="rail"]):not([data-font-large="true"]) body .menu_columns {
+		columns: 2 22rem;
+		column-gap: var(--space_6);
+	}
+	html:is([data-nav_layout="sidebar"], [data-nav_layout="rail"]) body .menu_columns > * {
+		break-inside: avoid;
+		padding-bottom: var(--space_6);
+	}
+	/* 두 칸의 첫 제목 높이를 맞춥니다. */
+	html:is([data-nav_layout="sidebar"], [data-nav_layout="rail"]) body .menu_columns .settings_group_title.settings_group_title {
+		margin-top: 0;
+	}
+}
+@media (forced-colors: active) {
+	html[data-nav_layout="sidebar"] body .side_link[aria-current="page"] {
+		outline: 2px solid Highlight;
+		outline-offset: -2px;
+	}
+}

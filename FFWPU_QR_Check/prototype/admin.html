@@ -53,23 +53,39 @@
 			</div>
 			<p class="result_count" id="feature_search_count" role="status"></p>
 			<div class="empty_notice" id="feature_search_empty" hidden><p>찾는 기능이 없습니다. 다른 말로 검색해 보세요.</p></div>
-			<h2 class="settings_group_title">명단</h2>
-			<div class="settings_list" data-menu-list="admin_newcomer.html admin_roster.html admin_register.html admin_change.html admin_merge.html admin_trash.html admin_family.html admin_consent.html admin_device.html"></div>
-			<h2 class="settings_group_title">행사</h2>
-			<div class="settings_list" data-menu-list="admin_event.html admin_cancel.html"></div>
-			<h2 class="settings_group_title">통계·돌봄</h2>
-			<div class="settings_list" data-menu-list="admin_stage.html admin_absent.html admin_weekly.html admin_stats.html admin_birthday.html admin_visit.html"></div>
-			<h2 class="settings_group_title">꾸미기</h2>
-			<div class="settings_list" data-menu-list="admin_field.html admin_branding.html admin_print.html admin_stamp.html admin_profile_icon.html admin_icon.html"></div>
-			<h2 class="settings_group_title">계정·보안</h2>
-			<!-- 로그아웃 줄과 아래 설명은 js/admin_session.js 의 admin_render_account_menu() 가 채웁니다. -->
-			<div class="settings_list" id="admin_account_list" data-menu-list="account.html?app=admin admin_accounts.html"></div>
-			<p class="settings_footer" id="admin_account_footer"></p>
-			<h2 class="settings_group_title">운영</h2>
-			<div class="settings_list" data-menu-list="admin_audit.html admin_import.html admin_masking.html admin_backup.html admin_operation.html server_setup.html"></div>
-			<!-- 검색할 때만 나오는 현장 도구(목록은 js/menu_rows.js 하나) -->
-			<h2 class="settings_group_title" data-search-only hidden>현장 도구</h2>
-			<div class="settings_list" data-search-only data-menu-list="field_place.html field_register.html field_guardian.html scanner.html?screen=queue field_voice.html" hidden></div>
+			<div class="menu_columns">
+				<div class="menu_group">
+					<h2 class="settings_group_title" data-menu-title="roster"></h2>
+					<div class="settings_list" data-menu-list="roster"></div>
+				</div>
+				<div class="menu_group">
+					<h2 class="settings_group_title" data-menu-title="event"></h2>
+					<div class="settings_list" data-menu-list="event"></div>
+				</div>
+				<div class="menu_group">
+					<h2 class="settings_group_title" data-menu-title="care"></h2>
+					<div class="settings_list" data-menu-list="care"></div>
+				</div>
+				<div class="menu_group">
+					<h2 class="settings_group_title" data-menu-title="style"></h2>
+					<div class="settings_list" data-menu-list="style"></div>
+				</div>
+				<div class="menu_group">
+					<h2 class="settings_group_title" data-menu-title="account"></h2>
+					<!-- 로그아웃 줄과 아래 설명은 js/admin_session.js 의 admin_render_account_menu() 가 채웁니다. -->
+					<div class="settings_list" id="admin_account_list" data-menu-list="account"></div>
+					<p class="settings_footer" id="admin_account_footer"></p>
+				</div>
+				<div class="menu_group">
+					<h2 class="settings_group_title" data-menu-title="operation"></h2>
+					<div class="settings_list" data-menu-list="operation"></div>
+				</div>
+				<!-- 검색할 때만 나오는 현장 도구(목록은 js/menu_rows.js 하나) -->
+				<div class="menu_group">
+					<h2 class="settings_group_title" data-search-only data-menu-title="field" hidden></h2>
+					<div class="settings_list" data-search-only data-menu-list="field" hidden></div>
+				</div>
+			</div>
 		</main>
 		<!-- 공통 푸터 자리: 실제 마크업은 js/include.js 한 곳에 있습니다. -->
 		<div data-include="footer"></div>

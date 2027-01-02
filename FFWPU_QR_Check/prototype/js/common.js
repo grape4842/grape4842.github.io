@@ -81,6 +81,7 @@ var i18n = {
 		"skip": "본문으로 건너뛰기",
 		"demo_badge": "QR 출석 시제품 · 데모 데이터",
 		"menu_label": "주 메뉴",
+		"side_menu": "옆 메뉴",
 		"menu_home": "처음",
 		"menu_visitor": "내 출석 QR",
 		"menu_scanner": "QR 스캔",
@@ -426,6 +427,7 @@ var i18n = {
 		"skip": "Skip to main content",
 		"demo_badge": "QR attendance prototype · Demo data",
 		"menu_label": "Main menu",
+		"side_menu": "Sidebar",
 		"menu_home": "Home",
 		"menu_visitor": "My attendance QR",
 		"menu_scanner": "QR scan",
@@ -771,6 +773,7 @@ var i18n = {
 		"skip": "本文へ移動",
 		"demo_badge": "QR出席試作品・デモデータ",
 		"menu_label": "メインメニュー",
+		"side_menu": "サイドメニュー",
 		"menu_home": "最初",
 		"menu_visitor": "マイ出席QR",
 		"menu_scanner": "現場スキャナー",
@@ -1116,6 +1119,7 @@ var i18n = {
 		"skip": "跳至主要內容",
 		"demo_badge": "QR 出席原型・示範資料",
 		"menu_label": "主選單",
+		"side_menu": "側邊選單",
 		"menu_home": "首頁",
 		"menu_visitor": "我的出席 QR",
 		"menu_scanner": "QR 掃描",
@@ -1461,6 +1465,7 @@ var i18n = {
 		"skip": "跳至主要内容",
 		"demo_badge": "QR 出席原型・演示数据",
 		"menu_label": "主菜单",
+		"side_menu": "侧边菜单",
 		"menu_home": "首页",
 		"menu_visitor": "我的出席 QR",
 		"menu_scanner": "QR 扫描",
@@ -1806,6 +1811,7 @@ var i18n = {
 		"skip": "Lumaktaw sa pangunahing nilalaman",
 		"demo_badge": "Prototype ng QR attendance · Demo data",
 		"menu_label": "Pangunahing menu",
+		"side_menu": "Side menu",
 		"menu_home": "Home",
 		"menu_visitor": "Aking attendance QR",
 		"menu_scanner": "QR scan",
@@ -3279,7 +3285,7 @@ var hero_square_min = 160;    // 아주 낮은 화면에서도 이보다 작게 
 function hero_bottom_limit() {
 	var bottom = window.innerHeight;
 	var nav = document.querySelector(".menu_nav");
-	if (nav && getComputedStyle(nav).position === "fixed") {
+	if (nav && document.documentElement.getAttribute("data-nav_layout") === "bar" && getComputedStyle(nav).position === "fixed") {
 		bottom = Math.min(bottom, nav.getBoundingClientRect().top);
 	}
 	return bottom;
