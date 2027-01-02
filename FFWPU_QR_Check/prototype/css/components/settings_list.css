@@ -635,16 +635,16 @@ html body .home_screen_card li > span {
 	color: var(--apple_accent);
 }
 html body .settings_switch_row input[type="checkbox"] {
-	width: 4rem;
-	min-width: 4rem;
-	height: 1.75rem;
-	min-height: 1.75rem;
+	width: var(--qr_switch_inline_size);
+	min-width: var(--qr_switch_inline_size);
+	height: var(--qr_switch_block_size);
+	min-height: var(--qr_switch_block_size);
 }
 html body .settings_switch_row input[type="checkbox"]::after {
-	top: 2px;
-	left: 2px;
-	width: 2.375rem;
-	height: 1.5rem;
+	top: var(--qr_switch_knob_gap);
+	left: var(--qr_switch_knob_gap);
+	width: var(--qr_switch_knob_width);
+	height: var(--qr_switch_knob_height);
 	border-radius: var(--ios_radius_pill);
 }
 /* iOS 27 UI Kit Header: 묶음 제목은 Prominent(20/25 Semibold, 기본 글자색),
@@ -792,4 +792,9 @@ body .settings_option_label:has(> .flag_icon) {
 	display: flex;
 	align-items: center;
 	gap: var(--space_4);
+}
+
+/* 한 카드에 이어진 스위치 줄: 줄 사이에 .field의 아래 여백이 끼지 않게 */
+html body main .settings_switch_row:has(+ .settings_switch_row) {
+	margin-bottom: 0;
 }

@@ -20,8 +20,12 @@ html[data-design="one_ui"] {
 	--glass_spring: var(--apple_motion);
 	--one_ui_float_shadow: 0 2px var(--space_2) light-dark(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.5)); /* 원본 elevation_md: 옅게 한 겹 */
 	--one_ui_button_radius: var(--ios_radius_pill); /* 원본 28: 높이 60의 알약 */
-	--one_ui_switch_width: 2.5rem; /* 40 */
-	--one_ui_switch_height: 1.375rem; /* 22 */
+	--qr_switch_inline_size: 2.5rem; /* 40 */
+	--qr_switch_block_size: 1.375rem; /* 22 */
+	--qr_switch_knob_width: 1.0625rem; /* 17 */
+	--qr_switch_knob_height: 1.0625rem;
+	--qr_switch_knob_gap: 2.5px;
+	--qr_switch_travel: 1.125rem;
 	--apple_radius_card: 1.75rem; /* 28 */
 	--apple_radius_group: var(--apple_radius_card);
 }
@@ -146,22 +150,9 @@ html[data-design="one_ui"] body .menu_link[aria-current="page"]::before {
 
 /* 스위치: 40×22, 손잡이 17 */
 html[data-design="one_ui"] body :is(.settings_switch_row, .field) input[type="checkbox"]:not(.scanner_consent input) {
-	--qr_switch_inline_size: var(--one_ui_switch_width);
-	--qr_switch_block_size: var(--one_ui_switch_height);
 	--switch_grow: 1;
-	inline-size: var(--one_ui_switch_width);
-	block-size: var(--one_ui_switch_height);
-	min-inline-size: var(--one_ui_switch_width);
-	min-block-size: var(--one_ui_switch_height);
-}
-html[data-design="one_ui"] body :is(.settings_switch_row, .field) input[type="checkbox"]:not(.scanner_consent input):checked {
-	--switch_x: 1.125rem;
 }
 html[data-design="one_ui"] body :is(.settings_switch_row, .field) input[type="checkbox"]:not(.scanner_consent input)::after {
-	top: 2.5px;
-	left: 2.5px;
-	width: 1.0625rem;
-	height: 1.0625rem;
 	background-color: var(--apple_knob);
 	box-shadow: none;
 }

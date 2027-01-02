@@ -418,16 +418,16 @@ html body main .field select {
    3) 입력 칸·선택 상자·여러 줄 칸: iOS 27 UI Kit Text Field와 같은 모서리 26px, 글자 17px Medium(500).
    4) 세그먼트 컨트롤: 선택 조각도 캡슐. */
 html body .field input[type="checkbox"]:not(.scanner_consent input) {
-	width: 4rem;
-	min-width: 4rem;
-	height: 1.75rem;
-	min-height: 1.75rem;
+	width: var(--qr_switch_inline_size);
+	min-width: var(--qr_switch_inline_size);
+	height: var(--qr_switch_block_size);
+	min-height: var(--qr_switch_block_size);
 }
 html body .field input[type="checkbox"]:not(.scanner_consent input)::after {
-	top: 2px;
-	left: 2px;
-	width: 2.375rem;
-	height: 1.5rem;
+	top: var(--qr_switch_knob_gap);
+	left: var(--qr_switch_knob_gap);
+	width: var(--qr_switch_knob_width);
+	height: var(--qr_switch_knob_height);
 	border-radius: var(--ios_radius_pill);
 }
 
