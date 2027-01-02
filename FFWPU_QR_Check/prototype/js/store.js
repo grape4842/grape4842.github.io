@@ -32,7 +32,7 @@ function seed_state() {
 		},
 		visitors,
 		events: [
-			// 천원궁 천승대교회에서 쓰는 이름(주일 오전 3층 대성전 '대예배', 천심원 특별철야정성(월~금 밤 10시~새벽 1시), 효정 청년모임).
+			// 천원궁 천승대교회에서 쓰는 이름(주일 오전 3·4층 대성전 '대예배', 천심원 특별철야정성(월~금 밤 10시~새벽 1시), 효정 청년모임).
 			// 출처는 docs/decisions_ios_demo.md '예배 명칭'을 보세요.
 			{ id: "event_1", name: "대예배", date: iso_date(today) },
 			{ id: "event_2", name: "천심원 특별철야정성", date: iso_date(today) },
@@ -85,6 +85,8 @@ function state_from_server(data) {
 			name: (visitor.profile_data && visitor.profile_data.f_name) || "(이름 없음)",
 			birth_date: visitor.birth_date || "",
 			phone: phone_from_e164(visitor.contact_phone),
+			contact_phone_alt: phone_from_e164(visitor.contact_phone_alt),
+			contact_note: visitor.contact_note || "",
 			approval_status: visitor.approval_status,
 			qr_token: visitor.qr_token,
 			attendance_count: visitor.attendance_count || 0,

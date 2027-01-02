@@ -17,6 +17,7 @@ import {
   clean_theme_palette,
   clean_image_data_url,
   clean_locale,
+  read_guardian,
   clean_phone,
   clean_text,
   clean_multiline_text,
@@ -122,6 +123,7 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
         name: p.name,
         place_token: p.place_token,
         rotating_qr: Boolean(p.rotating_qr),
+        screen_key: p.screen_key ?? null, // 화면용 QR 주소에 씁니다(소유자·매니저만 이 자료를 받습니다)
         qr_title: p.qr_title ?? "",
         qr_notice: p.qr_notice ?? "",
         address: p.address ?? "",
@@ -244,6 +246,7 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
     }
     if (!profile_data.f_name) throw new ApiError(400, "NAME_REQUIRED", "이름을 입력해 주세요.");
     const birth_date = require_birth_date(body.birth_date);
+    const { contact_phone_alt, contact_note } = read_guardian(body, birth_date);
 
     const now = new Date().toISOString();
     const visitor_id = crypto.randomUUID();
@@ -266,8 +269,8 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
         JSON.stringify(profile_data),
         clean_locale(body.preferred_locale),
         clean_phone(body.contact_phone),
-        clean_phone(body.contact_phone_alt),
-        clean_text(body.contact_note, 60) || null,
+        contact_phone_alt,
+        contact_note,
         birth_date,
         `admin:${admin.admin_id}`,
         now,
@@ -625,26 +628,28 @@ export async function handle_admin(request: Request, env: Env, path: string): Pr
     const id = clean_text(body.id, 80) || crypto.randomUUID();
     const name = clean_text(body.name, 80);
     if (!name) throw new ApiError(400, "INVALID_PLACE", "장소 이름을 입력해 주세요.");
-    const rotating_qr = body.rotating_qr ? 1 : 0;
     const qr_title = clean_text(body.qr_title, 60);
     const qr_notice = clean_multiline_text(body.qr_notice, 200);
     const now = new Date().toISOString();
-    const existing = await env.DB.prepare("SELECT address, note, allow_any_time, rotating_qr FROM places WHERE id = ? AND org_id = ?")
+    const existing = await env.DB.prepare("SELECT address, note, allow_any_time, rotating_qr, screen_key FROM places WHERE id = ? AND org_id = ?")
       .bind(id, org.id)
-      .first<{ address: string; note: string; allow_any_time: number; rotating_qr: number }>();
+      .first<{ address: string; note: string; allow_any_time: number; rotating_qr: number; screen_key: string | null }>();
     // 이 항목을 모르는 예전 화면에서 저장해도 값이 지워지지 않게, 보내지 않은 항목은 그대로 둡니다.
     const address = body.address !== undefined ? clean_text(body.address, 120) : (existing?.address ?? "");
     const note = body.note !== undefined ? clean_text(body.note, 120) : (existing?.note ?? "");
     const allow_any_time = body.allow_any_time !== undefined ? (body.allow_any_time ? 1 : 0) : (existing?.allow_any_time ?? 0);
+    const rotating_qr = body.rotating_qr !== undefined ? (body.rotating_qr ? 1 : 0) : (existing?.rotating_qr ?? 0);
+    // 인쇄용으로 되돌리면 비밀값을 지우므로, 전에 열어 둔 화면은 더 이상 QR을 받지 못합니다.
+    const screen_key = rotating_qr ? (existing?.screen_key ?? create_qr_token()) : null;
     if (existing) {
       await env.DB.prepare(
-        "UPDATE places SET name = ?, rotating_qr = ?, qr_title = ?, qr_notice = ?, address = ?, note = ?, allow_any_time = ?, updated_at = ? WHERE id = ?",
+        "UPDATE places SET name = ?, rotating_qr = ?, screen_key = ?, qr_title = ?, qr_notice = ?, address = ?, note = ?, allow_any_time = ?, updated_at = ? WHERE id = ?",
       )
-        .bind(name, body.rotating_qr !== undefined ? rotating_qr : existing.rotating_qr, qr_title, qr_notice, address, note, allow_any_time, now, id)
+        .bind(name, rotating_qr, screen_key, qr_title, qr_notice, address, note, allow_any_time, now, id)
         .run();
     } else {
-      await env.DB.prepare("INSERT INTO places (id, org_id, name, place_token, rotating_qr, qr_title, qr_notice, address, note, allow_any_time, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
-        .bind(id, org.id, name, create_qr_token(), rotating_qr, qr_title, qr_notice, address, note, allow_any_time, now, now)
+      await env.DB.prepare("INSERT INTO places (id, org_id, name, place_token, rotating_qr, screen_key, qr_title, qr_notice, address, note, allow_any_time, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+        .bind(id, org.id, name, create_qr_token(), rotating_qr, screen_key, qr_title, qr_notice, address, note, allow_any_time, now, now)
         .run();
     }
     await write_audit(env.DB, org.id, admin.admin_id, admin.display_name, existing ? "place.update" : "place.create", name, id);

@@ -182,6 +182,7 @@ export interface PlaceRow {
   name: string;
   place_token: string;
   rotating_qr: number;
+  screen_key: string | null;
   allow_any_time: number;
   created_at: string;
   updated_at: string;

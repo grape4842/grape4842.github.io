@@ -5,6 +5,8 @@ import { create_admin_session, serialize_visitor } from "../.test-build/db.mjs";
 import { handle_admin } from "../.test-build/admin.mjs";
 import { handle_scanner } from "../.test-build/scanner.mjs";
 import { handle_pass } from "../.test-build/pass.mjs";
+import { handle_public_auth } from "../.test-build/public_auth.mjs";
+import { is_place_code_fresh, place_screen_code } from "../.test-build/place_screen.mjs";
 
 const db = new DatabaseSync(":memory:");
 const folder = new URL("../migrations/", import.meta.url);
@@ -47,6 +49,22 @@ check("본인 등록", self.status === 201, self);
 const child_birth = `${new Date().getFullYear() - 13}-12-31`;
 const child = (extra) => call({}, "POST", "/api/pass/register", { profile_data: { f_name: "김어린" }, birth_date: child_birth, consents, device: { device_id: "d9", platform: "web" }, ...extra }, handle_pass);
 check("14세 미만은 혼자 등록 못 함", (await child()).code === "GUARDIAN_REQUIRED" && (await child({ approval_reason: "minor" })).code === "GUARDIAN_REQUIRED");
+const guardian = { name: "김보호", phone: "010-1234-5678", relation: "어머니" };
+const with_guardian = { guardian, consents: [...consents, "guardian"] };
+check("보호자 칸이나 동의가 하나라도 빠지면 안 됨", (await child({ guardian })).code === "GUARDIAN_REQUIRED" && (await child({ ...with_guardian, guardian: { ...guardian, relation: "" } })).code === "GUARDIAN_REQUIRED" && (await child({ ...with_guardian, guardian: { ...guardian, phone: "" } })).code === "GUARDIAN_REQUIRED");
+const kid = await child(with_guardian);
+const kid_row = get("SELECT contact_phone_alt, contact_note, approval_status FROM visitors WHERE id = ?", kid.visitor?.id ?? "");
+check("보호자와 함께 등록하면 승인 대기", kid.status === 201 && kid_row.contact_phone_alt === "+821012345678" && kid_row.contact_note === "김보호 (어머니)" && kid_row.approval_status === "pending", [kid, kid_row]);
+check("본인 기기에는 보호자 정보를 보내지 않음", !JSON.stringify(kid).includes("김보호") && !JSON.stringify(kid).includes("12345678"), kid);
+check("보호자 동의가 기록됨", get("SELECT COUNT(*) n FROM consents WHERE visitor_id = ? AND consent_type = 'guardian'", kid.visitor?.id ?? "").n === 1);
+const field_kid = { profile_data: { f_name: "박어린" }, birth_date: child_birth, consents };
+check("현장·관리자 등록도 보호자가 필요함", (await call(by("scanner"), "POST", "/api/scanner/register", field_kid, handle_scanner)).code === "GUARDIAN_REQUIRED" && (await call(by("manager"), "POST", "/api/admin/visitors", field_kid, handle_admin)).code === "GUARDIAN_REQUIRED");
+const field_done = await call(by("scanner"), "POST", "/api/scanner/register", { ...field_kid, ...with_guardian }, handle_scanner);
+check("현장 등록 응답에도 보호자 정보 없음", field_done.status === 201 && !JSON.stringify(field_done).includes("김보호"), field_done);
+const admin_kid = await call(by("manager"), "POST", "/api/admin/visitors", { ...field_kid, profile_data: { f_name: "최어린", f_group: "찬양대" }, ...with_guardian }, handle_admin);
+check("관리자 등록은 부서와 보호자 저장", admin_kid.status === 201 && admin_kid.visitor.contact_note === "김보호 (어머니)" && admin_kid.visitor.profile_data.f_group === "찬양대", admin_kid);
+const changed_kid = await call(by("manager"), "PATCH", `/api/admin/visitors/${admin_kid.visitor?.id}`, { contact_note: "김보호 (고모)", contact_phone_alt: "010-9999-0000" }, handle_admin);
+check("관리자가 보호자 정보를 고침", changed_kid.visitor?.contact_note === "김보호 (고모)" && changed_kid.visitor?.contact_phone_alt === "+821099990000", changed_kid);
 const no_birth = { profile_data: { f_name: "박무일" }, contact_phone: "010-7777-8888", consents };
 check("생년월일이 없으면 본인·현장·관리자 등록 모두 안 됨", (await call({}, "POST", "/api/pass/register", { ...no_birth, device: { device_id: "d7", platform: "web" } }, handle_pass)).code === "BIRTH_DATE_REQUIRED"
   && (await call(by("scanner"), "POST", "/api/scanner/register", no_birth, handle_scanner)).code === "BIRTH_DATE_REQUIRED"
@@ -73,4 +91,26 @@ check("수정 요청의 번호는 가리고 직분은 빠짐", sent.request?.cha
 check("관리자 확인용 값은 그대로", JSON.parse(get("SELECT changes_json c FROM visitor_change_requests WHERE status = 'pending'").c).f_citizen_no === "XYZ-98765");
 const blank = await change({ f_citizen_no: "", f_gender: "" });
 check("번호 칸을 비우면 그대로 둠", blank.request && !("f_citizen_no" in blank.request.changes) && blank.request.changes.f_gender === "", blank);
+
+// 화면용 장소 QR
+const save_place = (body) => call(by("manager"), "POST", "/api/admin/places", body, handle_admin);
+const screen = (screen_key) => call({}, "POST", "/api/public/place-screen", { screen_key }, handle_public_auth);
+const place_row = () => get("SELECT * FROM places WHERE name = '입구'");
+await save_place({ name: "입구" });
+check("기본은 인쇄용", place_row()?.rotating_qr === 0 && place_row().screen_key === null, place_row());
+await save_place({ id: place_row().id, name: "입구", rotating_qr: true });
+const place = place_row();
+const shown = await screen(place.screen_key);
+check("비밀값으로 화면 QR을 받음", shown.status === 200 && shown.place_token === place.place_token && /^[0-9a-f]{10}$/.test(shown.code) && !JSON.stringify(shown).includes(place.screen_key), shown);
+check("다른 값·빈 값으로는 못 받음", (await screen("x")).status === 404 && (await screen("")).status === 404);
+db.prepare("UPDATE visitors SET approval_status = 'approved' WHERE id = ?").run(id);
+const scan = (code) => call(mine, "POST", "/api/pass/place-check-in", { scanned_value: `QRCHECK:PLACE:${place.place_token}${code}` }, handle_pass);
+check("지금 QR은 통과", (await scan(`:${shown.code}`)).status === "closed", await scan(`:${shown.code}`));
+check("번호 없음·지어낸 번호는 막음", (await scan("")).status === "stale" && (await scan(":0000000000")).status === "stale");
+const base = Math.floor(Date.now() / 60000) * 60000;
+const old_code = (minutes) => place_screen_code(place.screen_key, place.id, base - minutes * 60000).then((made) => made.code);
+const fresh = async (minutes) => is_place_code_fresh(place.screen_key, place.id, await old_code(minutes), base);
+check("앞의 두 QR까지만 받음", (await fresh(2)) && !(await fresh(3)) && !(await fresh(-1)));
+await save_place({ id: place.id, name: "입구", rotating_qr: false });
+check("인쇄용으로 되돌리면 화면 주소는 닫히고 인쇄 QR은 통과", (await screen(place.screen_key)).status === 404 && (await scan("")).status === "closed");
 process.exit(fails ? 1 : 0);

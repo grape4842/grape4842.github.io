@@ -36,6 +36,12 @@ var qr_reader = (function () {
 		return id === null ? null : /^[A-Za-z0-9_-]{1,64}$/.test(id) ? id : "";
 	}
 
+	/* 화면용 장소 QR의 확인 값(1분마다 바뀜). 없으면 "". */
+	function place_code(raw_text) {
+		var match = /(?:[?&]code=|^qrcheck:place:[^:]+:)([0-9a-f]{10})(?![0-9a-z])/i.exec(String(raw_text || "").trim());
+		return match ? match[1] : "";
+	}
+
 	/* 인식기를 준비하고 종류("barcode_detector" 또는 "jsqr")를 알려 줍니다. */
 	function prepare() {
 		if (!window.BarcodeDetector) return load_jsqr();
@@ -98,5 +104,5 @@ var qr_reader = (function () {
 		});
 	}
 
-	return { place_id: place_id, prepare: prepare, read_video: read_video, read_file: read_file, open_camera: open_camera };
+	return { place_id: place_id, place_code: place_code, prepare: prepare, read_video: read_video, read_file: read_file, open_camera: open_camera };
 })();

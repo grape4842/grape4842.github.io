@@ -41,13 +41,13 @@
 			<p class="settings_back_row"><a class="settings_back" href="field.html">현장 도구</a></p>
 			<h1>장소 QR</h1>
 			<section class="feature_section">
-				<p class="admin_hint no_print">A4 한 장에 꽉 차게 나옵니다. 인쇄해서 예배 장소에 붙여 두면, 식구님이 자기 휴대폰 카메라나 식구님 앱으로 찍어 출석합니다. 정한 예배 시간(시작 30분 전부터 끝날 때까지)에만 출석으로 인정됩니다. 제목과 안내 문구는 「고치기·삭제」에서 바꿉니다.</p>
+				<p class="admin_hint no_print">인쇄용은 A4 한 장에 꽉 차게 나옵니다. 예배 장소에 붙여 두면, 식구님이 자기 휴대폰 카메라나 식구님 앱으로 찍어 출석합니다. 정한 예배 시간(시작 30분 전부터 끝날 때까지)에만 출석으로 인정됩니다. 제목과 안내 문구는 「고치기·삭제」에서 바꿉니다.</p>
 				<div class="empty_notice no_print" id="place_none_notice" role="status" hidden>
 					<p>아직 정한 장소가 없어 예시 장소로 보여 드립니다.</p>
 					<nav aria-label="장소 정하기"><ul class="related_links"><li><a href="admin_place.html#place_form">장소 추가하기</a></li></ul></nav>
 				</div>
 				<div class="field no_print" id="place_pick_field">
-					<label for="place_pick">인쇄할 장소 QR</label>
+					<label for="place_pick">장소 고르기</label>
 					<select id="place_pick"></select>
 				</div>
 				<div class="inline_button_row no_print" id="place_manage_row"><a class="secondary_button" id="place_add_link" href="admin_place.html#place_form">장소 QR 추가</a><a class="secondary_button" id="place_edit_link" href="admin_place.html#place_form">고치기·삭제</a></div>
@@ -55,7 +55,13 @@
 					<p>이 장소에 정한 예배가 없어, 지금은 찍어도 출석으로 인정되지 않습니다.</p>
 					<p><a id="place_add_event_link" href="admin_event.html#event_form">이 장소에 예배 정하기</a></p>
 				</div>
-				<article class="place_poster" aria-labelledby="place_poster_title">
+				<div class="no_print" id="place_screen_panel" hidden>
+					<p>이 장소는 화면용입니다. 입구 태블릿에서 아래 화면을 열어 두면 QR이 1분마다 바뀝니다. 로그인하지 않아도 됩니다.</p>
+					<p class="admin_hint">주소를 아는 사람은 QR을 볼 수 있으니 태블릿에만 보내 주세요. 새 주소로 바꾸려면 인쇄용으로 저장했다가 다시 화면용으로 저장합니다.</p>
+					<div class="inline_button_row"><a class="primary_button" id="place_screen_link" href="place_screen.html">화면 열기</a><button type="button" class="secondary_button" id="place_screen_copy">주소 복사</button></div>
+					<p role="status" id="place_screen_status"></p>
+				</div>
+				<article id="place_poster" class="place_poster" aria-labelledby="place_poster_title">
 					<div class="place_poster_text">
 						<p class="place_poster_org" id="place_poster_org"></p>
 						<h2 class="place_poster_title" id="place_poster_title"></h2>
@@ -65,7 +71,7 @@
 					<div class="place_poster_qr"><canvas id="place_qr" class="qr_canvas" width="480" height="480" role="img" aria-label="장소 QR"></canvas></div>
 					<div class="place_poster_text"><p class="place_poster_notice" id="place_poster_notice"></p></div>
 				</article>
-				<div class="button_row flat_button_row no_print"><button type="button" class="secondary_button" id="place_print">인쇄</button></div>
+				<div class="button_row flat_button_row no_print" id="place_print_panel"><button type="button" class="secondary_button" id="place_print">인쇄</button></div>
 			</section>
 			<section class="feature_section no_print">
 				<nav aria-label="관련 화면"><ul class="related_links">
@@ -84,6 +90,7 @@
 		<script src="js/common.js"></script>
 		<script src="js/store.js"></script>
 		<script src="js/qr.js"></script>
+		<script src="js/place_poster.js"></script>
 		<script src="js/features.js"></script>
 	</body>
 </html>

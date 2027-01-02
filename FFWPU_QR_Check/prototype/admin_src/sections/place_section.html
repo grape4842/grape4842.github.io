@@ -6,7 +6,7 @@
 						<div class="filter_grid">
 							<div class="field">
 								<label for="place_name">장소 이름 (필수)</label>
-								<input id="place_name" name="place_name" required autocomplete="off" placeholder="예: 3층 대성전">
+								<input id="place_name" name="place_name" required autocomplete="off" placeholder="예: 3·4층 대성전">
 							</div>
 							<div class="field">
 								<label for="place_address">주소</label>
@@ -27,6 +27,13 @@
 							<textarea id="place_notice" name="place_notice" rows="3" maxlength="200" aria-describedby="place_notice_hint" placeholder="예: 휴대폰 카메라로 이 QR을 찍으면 출석이 됩니다. 어려우시면 안내 봉사자에게 말씀해 주세요."></textarea>
 							<p class="admin_hint" id="place_notice_hint">QR 아래에 나옵니다. 줄바꿈도 그대로 나옵니다. 200자까지.</p>
 						</div>
+						<fieldset class="choice_fieldset">
+							<legend>QR을 어떻게 쓰나요?</legend>
+							<div class="choice_list">
+								<label class="choice_item"><input type="radio" name="place_kind" id="place_kind_print" value="print" checked> <span class="choice_text">인쇄용 <span class="admin_hint">종이에 인쇄해 붙입니다. 사진으로 찍어 두면 다른 곳에서도 쓸 수 있습니다.</span></span></label>
+								<label class="choice_item"><input type="radio" name="place_kind" id="place_kind_screen" value="screen"> <span class="choice_text">화면용 <span class="admin_hint">입구의 태블릿에 1분마다 바뀌는 QR을 띄웁니다. 이 장소의 인쇄한 QR은 쓸 수 없게 됩니다.</span></span></label>
+							</div>
+						</fieldset>
 						<div class="field settings_switch_row">
 							<label for="place_any_time">
 								<span>예배 시간 외 출석 허용 (예외)</span>

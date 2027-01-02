@@ -59,7 +59,7 @@
 		"admin.password_set": "비밀번호 설정", "admin.passkey_add": "패스키 등록", "admin.google_link": "Google 연결", "admin.google_unlink": "Google 연결 끊기", "admin.kakao_link": "카카오 연결", "admin.kakao_unlink": "카카오 연결 끊기"
 	};
 	/* 감사 로그 상세에 적힌 항목 키를 사람이 읽는 이름으로 바꿉니다. */
-	var audit_detail_labels = { f_name: "이름", birth_date: "생년월일", contact_phone: "전화번호", f_gender: "성별", f_citizen_no: "천일국 국민증번호", f_position: "직함", f_church: "소속 교회", f_group: "소속", f_zone: "구역", f_blessing: "축복", f_family_name: "가정명", personal_info: "개인정보", sensitive_info: "민감정보", guardian: "보호자" };
+	var audit_detail_labels = { f_name: "이름", birth_date: "생년월일", contact_phone: "전화번호", f_gender: "성별", f_citizen_no: "천일국 국민증번호", contact_phone_alt: "보호자·가족 전화번호", contact_note: "보호자·가족 이름과 관계", f_position: "직함", f_church: "소속 교회", f_group: "소속", f_zone: "구역", f_blessing: "축복", f_family_name: "가정명", personal_info: "개인정보", sensitive_info: "민감정보", guardian: "보호자" };
 	function audit_detail_text(detail) {
 		return String(detail || "").split(", ").map(function (part) { return audit_detail_labels[part] || part; }).join(", ");
 	}
@@ -89,7 +89,7 @@
 		return {
 			visitor_meta: {},
 			events: [],
-			/* 데모 장소(3층 대성전·2층 강당)와 일정은 common.js demo_places·demo_event_schedules 한 곳에 있습니다. */
+			/* 데모 장소(대성전·강당과 층별 장소)와 일정은 common.js demo_places·demo_event_schedules 한 곳에 있습니다. */
 			places: JSON.parse(JSON.stringify(demo_places)),
 			fields: default_fields(),
 			branding: default_branding(),
@@ -119,7 +119,7 @@
 	// 예전 기본 장소(본당·주일 예배 출석)를 교회에서 쓰는 이름으로 바꿉니다. 고친 적 없는 값만 바꿉니다.
 	function rename_demo_place(place) {
 		if (place && place.id === "place_1") {
-			if (place.name === "본당") place.name = "3층 대성전";
+			if (place.name === "본당") place.name = "3·4층 대성전";
 			if (place.title === "주일 예배 출석") place.title = "대예배 출석";
 		}
 		return place;
@@ -138,6 +138,7 @@
 					base.schedule_seeded_v2 = !!parsed.schedule_seeded_v2;
 					base.schedule_seeded_v3 = !!parsed.schedule_seeded_v3;
 					base.schedule_seeded_v4 = !!parsed.schedule_seeded_v4;
+					base.schedule_seeded_v5 = !!parsed.schedule_seeded_v5;
 					if (Array.isArray(parsed.fields) && parsed.fields.length) base.fields = parsed.fields;
 					/* 예전 시연 기본 도장(stamp_logo·stamp_sun 등)은 지금 목록과 겹쳐서 빼고, 직접 더한 도장만 남깁니다. */
 					if (Array.isArray(parsed.stamps) && parsed.stamps.length) {
@@ -218,6 +219,8 @@
 		});
 		if (values.church) body.profile_data.f_church = values.church;
 		Object.assign(body.profile_data, values.person);
+		if (values.guardian) { body.guardian = values.guardian; body.consents = ["guardian"]; }
+		["contact_phone_alt", "contact_note"].forEach(function (key) { if (values[key] !== undefined) body[key] = values[key]; });
 		return body;
 	}
 
@@ -585,7 +588,10 @@
 			[["성별", visitor_profile_value(visitor, "f_gender") || "미입력"],
 				["생년월일", visitor.birth_date ? format_date_ko(visitor.birth_date) : "미입력"],
 				["전화번호", mask_phone_by_level(visitor.phone) || "미입력"],
-				["소속 교회", visitor_profile_value(visitor, "f_church") || "미입력"]].forEach(function (pair) {
+				["소속 교회", visitor_profile_value(visitor, "f_church") || "미입력"],
+				["소속", format_group_label(visitor_profile_value(visitor, "f_group"), visitor_profile_value(visitor, "f_zone")) || "미입력"],
+				["축복", visitor_profile_value(visitor, "f_blessing") || "미입력"]
+			].concat(is_under_14(visitor.birth_date) ? [["보호자", [visitor.contact_note || "미입력", mask_phone_by_level(visitor.contact_phone_alt || "")].filter(Boolean).join(" · ")]] : []).forEach(function (pair) {
 				item.appendChild(el("p", "admin_list_meta", pair[0] + ": " + pair[1]));
 			});
 			if (visitor.created_at) item.appendChild(el("p", "admin_list_meta", "등록 " + format_datetime_ko(visitor.created_at)));
@@ -714,6 +720,11 @@
 		mount_person_fields(document.getElementById(prefix + "_church_box"), prefix + "_person", value("f_gender"), value("f_citizen_no"));
 		var id = prefix + "_position";
 		var now = value("f_position") || "";
+		var birth_input = document.getElementById(prefix + "_birth_date");
+		var group_box = el("div");
+		group_box.id = prefix + "_member_group_box";
+		document.getElementById(prefix + "_person_box").appendChild(group_box);
+		mount_group_fields(prefix + "_member", value("f_group"), value("f_zone"), value("f_blessing"), visitor ? visitor.birth_date : "", birth_input);
 		var box = el("div");
 		box.innerHTML = '<div class="field"><label><span>공직자</span><input type="checkbox" role="switch" id="' + id + '_on"></label></div>'
 			+ '<div><div class="field"><label for="' + id + '">직함 (필수)</label><select id="' + id + '" aria-describedby="' + id + '_hint"><option value="">직함을 고르세요</option>'
@@ -740,7 +751,12 @@
 			document.getElementById(position === null ? id + "_name" : id).focus();
 			return null;
 		}
-		return Object.assign(read_person_fields(prefix + "_person"), { f_position: position });
+		if (read_type_in(prefix + "_member_group") === null) {
+			set_status("부서 이름을 입력해 주세요.", "error");
+			document.getElementById(prefix + "_member_group_name").focus();
+			return null;
+		}
+		return Object.assign(read_person_fields(prefix + "_person"), read_group_fields(prefix + "_member"), { f_position: position });
 	}
 
 	function render_register_fields() {
@@ -751,6 +767,8 @@
 		});
 		mount_church_field(container, "register_church");
 		mount_admin_person("register", null);
+		var birth_input = document.getElementById("register_birth_date");
+		if (birth_input) mount_guardian_fields(birth_input.closest(".field"), "register_guardian", birth_input);
 	}
 
 	document.getElementById("register_form").addEventListener("submit", function (event) {
@@ -759,6 +777,8 @@
 		values.church = read_church("register_church");
 		values.person = read_admin_person("register");
 		if (!values.person) return;
+		values.guardian = document.getElementById("register_guardian_box") ? read_guardian("register_guardian") : null;
+		if (values.guardian === false) { set_status(t("guardian_required"), "error"); return; }
 		if (!values.name) {
 			set_status("이름을 입력해 주세요.", "error");
 			var name_input = document.getElementById("register_name");
@@ -834,6 +854,18 @@
 		});
 		mount_church_field(container, "edit_church", visitor_profile_value(visitor, "f_church"));
 		mount_admin_person("edit", visitor);
+		[["edit_phone_alt", "보호자·가족 전화번호 (선택)", "tel", 24, visitor.contact_phone_alt], ["edit_contact_note", "보호자·가족 이름과 관계 (선택)", "text", 60, visitor.contact_note]].forEach(function (row) {
+			var field = el("div", "field");
+			var label = el("label", "", row[1]);
+			var input = el("input");
+			label.htmlFor = input.id = row[0];
+			input.type = row[2];
+			input.maxLength = row[3];
+			input.autocomplete = "off";
+			input.value = row[4] || "";
+			field.append(label, input);
+			container.appendChild(field);
+		});
 		document.getElementById("edit_status").value = visitor.approval_status;
 		open_dialog(edit_dialog, opener);
 	}
@@ -846,6 +878,8 @@
 		values.church = read_church("edit_church");
 		values.person = read_admin_person("edit");
 		if (!values.person) return;
+		values.contact_phone_alt = document.getElementById("edit_phone_alt").value.trim();
+		values.contact_note = document.getElementById("edit_contact_note").value.trim();
 		if (!values.name) {
 			set_status("이름을 입력해 주세요.", "error");
 			return;
@@ -866,6 +900,8 @@
 			return;
 		}
 		update_visitor(visitor.id, Object.assign({}, values.person, {
+			contact_phone_alt: values.contact_phone_alt,
+			contact_note: values.contact_note,
 			name: values.name,
 			birth_date: values.birth_date !== undefined ? values.birth_date : visitor.birth_date,
 			phone: values.phone !== undefined ? values.phone : visitor.phone,
@@ -1208,7 +1244,7 @@
 		if (!admin_session_is_server()) return aux.places;
 		return (server_admin_data().places || []).map(function (place) {
 			return { id: place.id, name: place.name, title: place.qr_title || "", notice: place.qr_notice || "", qr_text: place_checkin_url(place.place_token),
-				address: place.address || "", note: place.note || "", allow_any_time: place.allow_any_time === true };
+				address: place.address || "", note: place.note || "", rotating_qr: place.rotating_qr === true, allow_any_time: place.allow_any_time === true };
 		});
 	}
 
@@ -1683,6 +1719,7 @@
 		document.getElementById("place_title").value = place.title || "";
 		document.getElementById("place_notice").value = place.notice || "";
 		document.getElementById("place_any_time").checked = place.allow_any_time === true;
+		document.getElementById(place.rotating_qr ? "place_kind_screen" : "place_kind_print").checked = true;
 		document.getElementById("place_form_legend").textContent = "장소 수정";
 		document.getElementById("place_submit_button").textContent = "수정 저장하기";
 		document.getElementById("place_cancel_button").hidden = false;
@@ -1702,6 +1739,7 @@
 			note: document.getElementById("place_note").value.trim(),
 			title: document.getElementById("place_title").value.trim().slice(0, 60),
 			notice: document.getElementById("place_notice").value.trim().slice(0, 200),
+			rotating_qr: document.getElementById("place_kind_screen").checked,
 			allow_any_time: document.getElementById("place_any_time").checked
 		};
 		if (admin_session_is_server()) {
@@ -1710,7 +1748,7 @@
 			var is_edit = Boolean(editing_place_id);
 			admin_api("/api/admin/places", { method: "POST", body: {
 				id: editing_place_id || undefined, name: name, address: data.address, note: data.note,
-				qr_title: data.title, qr_notice: data.notice, allow_any_time: data.allow_any_time
+				qr_title: data.title, qr_notice: data.notice, rotating_qr: data.rotating_qr, allow_any_time: data.allow_any_time
 			} }).then(function (saved) {
 				return admin_load_server_data().then(function () { return saved; });
 			}).then(function (saved) {

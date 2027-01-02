@@ -1,5 +1,6 @@
 /* 새 알림 배지·도장 함께 쓰기·장소 QR 고르기·생년월일 8자리·뒤로 단추·기기별 모양을 시연 로그인으로 봅니다.
-   실행(FFWPU_QR_Check 폴더): node prototype/tests/requests-smoke.mjs [그림을 담을 폴더] */
+   실행(FFWPU_QR_Check 폴더): node prototype/tests/requests-smoke.mjs [그림을 담을 폴더]
+   TEST_ONLY="이름,이름"이면 그 부분만 돌립니다. */
 import { chromium } from "playwright";
 import { base_path, prepare_context, start_site, stop_site } from "./test_site.mjs";
 
@@ -31,6 +32,7 @@ async function open_context(user_agent, width, height, has_touch = true) {
 	return context;
 }
 async function section(name, run) {
+	if (process.env.TEST_ONLY && !process.env.TEST_ONLY.split(",").includes(name)) return;
 	try { await run(); } catch (error) { check(name, false, error.message.slice(0, 300)); }
 }
 
@@ -216,6 +218,63 @@ await Promise.all([
 			const other = await context.show(url, "rq_birth_" + url.split(/[.?]/)[0]);
 			check("생년월일 칸이 숫자 입력: " + url, (await other.evaluate(() => [...document.querySelectorAll("[data-birth-input], input[id$=birth_date]")].map((node) => node.type + node.inputMode).join())).startsWith("textnumeric"));
 		}
+		await context.close();
+	}),
+	section("소속과 보호자", async () => {
+		const context = await open_context(iphone, 390, 844);
+		const year = new Date().getFullYear();
+		for (const [url, id, group, birth] of [["register.html", "new_guardian", "new", "new_birth"], ["admin_register.html", "register_guardian", "register_member", "register_birth_date"]]) {
+			const page = await context.show(url);
+			check("부서·구역·식구 여부·축복 자리: " + url, (await page.locator(`#${group}_group`).count()) === 1 && (await page.locator(`#${group}_blessing_choices input`).count()) > 1);
+			await page.fill("#" + birth, "19900305");
+			check("어른은 보호자 칸 없음: " + url, !(await page.locator(`#${id}_box`).isVisible()));
+			await page.fill("#" + birth, `${year - 8}0305`);
+			check("14세 미만은 보호자 칸: " + url, await page.locator(`#${id}_box`).isVisible());
+			check("빈 보호자는 막음: " + url, await page.evaluate((key) => read_guardian(key) === false && document.activeElement.id === key + "_name", id));
+			await page.fill(`#${id}_name`, "김보호");
+			await page.fill(`#${id}_phone`, "010-1234-5678");
+			await page.selectOption(`#${id}_relation`, "어머니");
+			await page.locator(`#${id}_consent`).check({ force: true });
+			check("다 적으면 통과: " + url, (await page.evaluate((key) => read_guardian(key).relation, id)) === "어머니");
+			await page.locator(`#${id}_box`).scrollIntoViewIfNeeded();
+			if (shots) await page.screenshot({ path: `${shots}/rq_guardian_${url.split(".")[0]}.png`, fullPage: true });
+		}
+		const scanner = await context.show("scanner.html?screen=register");
+		check("현장 등록에도 같은 칸", (await scanner.locator("#register_guardian_box").count()) === 1 && (await scanner.locator("#register_group").count()) === 1);
+		const profile = await context.show("profile.html");
+		check("내 정보 수정에도 같은 칸", (await profile.locator("#profile_group").count()) === 1);
+		await context.close();
+	}),
+	section("화면용 장소 QR", async () => {
+		const context = await open_context(iphone, 820, 1180);
+		const page = await context.show("admin_place.html");
+		await page.fill("#place_name", "입구 태블릿");
+		await page.locator("#place_kind_screen").check({ force: true });
+		if (shots) await page.screenshot({ path: `${shots}/rq_place_form.png`, fullPage: true });
+		await page.click("#place_submit_button"); // 저장하면 그 장소의 QR 화면으로 갑니다.
+		await page.waitForURL(/field_place/);
+		await page.waitForLoadState("load");
+		const place = await page.evaluate(() => load_schedule().places.find((item) => item.name === "입구 태블릿"));
+		check("화면용으로 저장", place && place.rotating_qr === true, place);
+		const poster = await context.show("field_place.html?place=" + place.id);
+		await poster.selectOption("#place_pick", place.id);
+		check("화면용은 인쇄 대신 화면 열기", (await poster.locator("#place_screen_link").isVisible()) && !(await poster.locator("#place_print").isVisible()) && !(await poster.locator("#place_poster").isVisible()));
+		if (shots) await poster.screenshot({ path: `${shots}/rq_place_screen_panel.png`, fullPage: true });
+		for (const [name, width, height] of [["세로", 820, 1180], ["가로", 1180, 820]]) {
+			const kiosk = await context.newPage();
+			kiosk.on("pageerror", (error) => errors.push("place_screen " + error.message));
+			await kiosk.setViewportSize({ width, height });
+			await kiosk.goto(site + base_path + "place_screen.html?place=" + place.id);
+			await kiosk.waitForTimeout(700);
+			const size = await kiosk.evaluate(() => { const box = document.getElementById("place_qr").getBoundingClientRect(); return { width: box.width, bottom: box.bottom, wide: document.documentElement.scrollWidth - innerWidth, tall: document.documentElement.scrollHeight - innerHeight }; });
+			check("입구 화면이 한 화면에 들어옴: " + name, size.width > 300 && size.wide <= 0 && size.tall <= 1, size);
+			if (shots) await kiosk.screenshot({ path: `${shots}/rq_kiosk_${name}.png` });
+		}
+		const lost = await context.show("place_screen.html");
+		check("주소가 없으면 안내만", (await lost.locator("#place_screen_status").isVisible()) && !(await lost.locator("#place_poster").isVisible()));
+		const code = await lost.evaluate(async () => { await new Promise((done) => { const node = document.createElement("script"); node.src = "js/qr_reader.js"; node.onload = done; document.head.append(node); });
+			const url = place_checkin_url("abc", "0123456789"); return [qr_reader.place_id(url), qr_reader.place_code(url), qr_reader.place_code("QRCHECK:PLACE:abc:0123456789"), qr_reader.place_code(place_checkin_url("abc"))]; });
+		check("QR에서 장소와 확인 값을 읽음", code.join() === "abc,0123456789,0123456789,", code);
 		await context.close();
 	})
 ]);

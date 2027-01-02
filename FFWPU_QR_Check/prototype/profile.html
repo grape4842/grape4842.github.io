@@ -60,22 +60,7 @@
 					<input type="tel" id="profile_phone" autocomplete="tel" inputmode="tel" maxlength="24" aria-describedby="profile_phone_hint">
 					<p class="field_hint" id="profile_phone_hint"></p>
 				</div>
-				<div class="field">
-					<label for="profile_group" data-i18n="label_group">소속</label>
-					<select id="profile_group"></select>
-				</div>
-				<fieldset class="choice_fieldset" id="profile_zone_field">
-					<legend data-i18n="zone_label">구역</legend>
-					<div class="choice_list" id="profile_zone"></div>
-				</fieldset>
-				<fieldset class="choice_fieldset">
-					<legend data-i18n="blessing_status">식구 여부</legend>
-					<div class="choice_list" id="profile_blessing_choices"></div>
-				</fieldset>
-				<div class="field" id="profile_blessing_name_field" hidden>
-					<label for="profile_blessing_name" data-i18n="label_blessing">축복</label>
-					<select id="profile_blessing_name"></select>
-				</div>
+				<div id="profile_group_box"></div>
 				<div class="pass_actions">
 					<button type="button" class="btn" id="profile_save" data-i18n="profile_request" aria-describedby="profile_request_hint">수정 요청 보내기</button>
 				</div>
