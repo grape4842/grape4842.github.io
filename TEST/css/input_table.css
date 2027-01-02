@@ -534,6 +534,17 @@ label:has(svg) {
     font-weight: 900;
     color: ;
 }
+/* 선택된 탭과 같은 순서의 내용 칸만 보입니다 (탭을 늘리면 줄을 하나 더 추가) */
+.custom_input .tab_panel {
+    display: none;
+}
+
+.tab_radio_cell:has(.tab_li:nth-child(1) input:checked) .tab_panel:nth-of-type(1),
+.tab_radio_cell:has(.tab_li:nth-child(2) input:checked) .tab_panel:nth-of-type(2),
+.tab_radio_cell:has(.tab_li:nth-child(3) input:checked) .tab_panel:nth-of-type(3) {
+    display: block;
+}
+
 .custom_input .tab_panel {
     width: 80%;
     padding: 1rem;

@@ -9,6 +9,7 @@
 	<script src="../root/root.js" defer></script>
 	<link rel="stylesheet" href="css/input_base.css">
 	<link rel="stylesheet" href="css/input_table.css">
+	<link rel="stylesheet" href="css/ui_components.css">
 
 	<meta name="color-scheme" content="dark light">
 	<meta name="robots" content="index, follow">
@@ -300,8 +301,40 @@
 										</li>
 									</ol>
 									<div class="tab_panel">
-										<p>청보라색</p>
+										<p>청보라색 탭의 내용입니다. 사이트 대표 색이에요.</p>
 									</div>
+									<div class="tab_panel">
+										<p>초록색 탭의 내용입니다. 가정연합 그린이에요.</p>
+									</div>
+									<div class="tab_panel">
+										<p>분홍색 탭의 내용입니다. 포인트 색으로 씁니다.</p>
+									</div>
+									<details class="input_guide">
+										<summary>설명과 사용 방법</summary>
+										<p>라디오 버튼으로 만든 탭입니다. 탭을 고르면 그 순서에 맞는 내용 칸이 보이고 나머지는 숨겨집니다. 라디오라서 방향키로 탭을 옮길 수 있습니다.</p>
+										<p class="input_guide_title">사용 방법</p>
+										<ol>
+											<li><code>ol</code> 안에 탭마다 <code>label</code>과 라디오(같은 <code>name</code>)를 넣습니다.</li>
+											<li><code>ol</code> 뒤에 탭 순서대로 <code>div.tab_panel</code>을 둡니다. CSS가 몇 번째 라디오가 선택됐는지 보고 같은 순서의 칸을 보여줍니다.</li>
+											<li>탭을 더 늘리면 <code>input_table.css</code>의 "탭 라디오" 규칙에 그 순서의 줄을 하나 더 추가합니다.</li>
+										</ol>
+										<p class="input_guide_note">스크린리더는 탭이 아니라 "라디오 버튼, 3개 중 1번째"로 읽습니다. 진짜 탭(<code>role="tab"</code>)의 방향키 동작은 JavaScript가 필요합니다.</p>
+										<p class="input_guide_title">코드 예시</p>
+										<pre><code>&lt;td class="custom_input tab_radio_cell"&gt;
+	&lt;ol&gt;
+		&lt;li class="tab_li"&gt;
+			&lt;label for="tab_radio_1"&gt;
+				&lt;input id="tab_radio_1" type="radio" name="tab_radio" checked&gt;
+				청보라색
+				&lt;span class="a11y_txt"&gt;탭&lt;/span&gt;
+			&lt;/label&gt;
+		&lt;/li&gt;
+		&lt;!-- 탭마다 li 반복 --&gt;
+	&lt;/ol&gt;
+	&lt;div class="tab_panel"&gt;&lt;p&gt;청보라색 탭의 내용&lt;/p&gt;&lt;/div&gt;
+	&lt;!-- 탭 순서대로 div.tab_panel 반복 --&gt;
+&lt;/td&gt;</code></pre>
+									</details>
 								</td>
 								<td class="custom_input star_radio_cell">
 									<p>
@@ -715,10 +748,425 @@
 									</details>
 								</td>
 							</tr>
+							<tr>
+								<th scope="col" colspan="2">자동완성 입력</th>
+							</tr>
+							<tr>
+								<td>
+									<label for="original_city">지역</label>
+									<input id="original_city" type="text" name="original_city" list="original_city_list">
+									<datalist id="original_city_list">
+										<option value="서울"></option>
+										<option value="부산"></option>
+										<option value="대구"></option>
+										<option value="인천"></option>
+										<option value="광주"></option>
+										<option value="대전"></option>
+										<option value="울산"></option>
+										<option value="세종"></option>
+										<option value="가평"></option>
+										<option value="천안"></option>
+									</datalist>
+								</td>
+								<td class="custom_input">
+									<input id="custom_city" type="text" name="custom_city" list="custom_city_list" placeholder="예: 가평" autocomplete="off">
+									<label for="custom_city" class="move_label">지역</label>
+									<datalist id="custom_city_list">
+										<option value="서울"></option>
+										<option value="부산"></option>
+										<option value="대구"></option>
+										<option value="인천"></option>
+										<option value="광주"></option>
+										<option value="대전"></option>
+										<option value="울산"></option>
+										<option value="세종"></option>
+										<option value="가평"></option>
+										<option value="천안"></option>
+									</datalist>
+									<details class="input_guide">
+										<summary>설명과 사용 방법</summary>
+										<p>글자를 입력하면 미리 정해 둔 항목을 제안하는 입력창입니다. <code>datalist</code>를 연결하면 브라우저가 목록을 보여주고, 목록에 없는 값도 자유롭게 입력할 수 있습니다.</p>
+										<p class="input_guide_title">사용 방법</p>
+										<ol>
+											<li>편집창과 같은 구조(<code>input</code> → <code>label.move_label</code>)로 만들고 <code>input</code>에 <code>list="목록 id"</code>를 넣습니다.</li>
+											<li><code>datalist</code>에 같은 <code>id</code>를 주고, 제안할 값을 <code>option value</code>로 나열합니다.</li>
+										</ol>
+										<p class="input_guide_note">제안 목록의 모양은 브라우저가 정해서 CSS로 바꿀 수 없습니다. Firefox는 날짜·색상처럼 글자가 아닌 입력창에서는 목록을 보여주지 않습니다.</p>
+										<p class="input_guide_title">코드 예시</p>
+										<pre><code>&lt;input id="custom_city" type="text" name="custom_city" list="city_list"
+	placeholder="예: 가평" autocomplete="off"&gt;
+&lt;label for="custom_city" class="move_label"&gt;지역&lt;/label&gt;
+&lt;datalist id="city_list"&gt;
+	&lt;option value="서울"&gt;&lt;/option&gt;
+	&lt;option value="가평"&gt;&lt;/option&gt;
+&lt;/datalist&gt;</code></pre>
+									</details>
+								</td>
+							</tr>
 						</tbody>
 					</table>
 				</fieldset>
 			</form>
+		</section>
+		<section class="content_width ui_gallery" aria-labelledby="ui_gallery_title">
+			<h2 id="ui_gallery_title">HTML·CSS만으로 만든 UI</h2>
+			<p>JavaScript 없이 HTML과 CSS만으로 만든 화면 구성 요소입니다. 탭, 별점, 자동완성 입력은 위 입력 서식 표에 있습니다. 요소마다 아래의 "설명과 사용 방법"을 펼치면 만드는 방법과 코드를 볼 수 있습니다.</p>
+			<article class="ui_item" id="ui_accordion" aria-labelledby="ui_accordion_title">
+				<h3 id="ui_accordion_title">아코디언</h3>
+				<div class="ui_demo">
+					<div class="ui_accordion">
+						<details name="ui_faq" open>
+							<summary>회원가입 없이 이용할 수 있나요?</summary>
+							<div>
+								<p>네. 둘러보기와 검색은 회원가입 없이 이용할 수 있습니다.</p>
+							</div>
+						</details>
+						<details name="ui_faq">
+							<summary>주문을 취소하고 싶어요.</summary>
+							<div>
+								<p>배송이 시작되기 전이라면 주문 내역에서 바로 취소할 수 있습니다.</p>
+							</div>
+						</details>
+						<details name="ui_faq">
+							<summary>글자를 더 크게 볼 수 있나요?</summary>
+							<div>
+								<p>브라우저의 확대 기능(Ctrl + 더하기)을 쓰면 화면이 깨지지 않고 커집니다.</p>
+							</div>
+						</details>
+					</div>
+				</div>
+				<details class="input_guide">
+					<summary>설명과 사용 방법</summary>
+					<p>질문을 누르면 답이 펼쳐지는 목록입니다. <code>details</code>에 같은 <code>name</code>을 주면 하나를 열 때 나머지가 자동으로 닫힙니다.</p>
+					<p class="input_guide_title">사용 방법</p>
+					<ol>
+						<li>항목마다 <code>details</code> 안에 <code>summary</code>(질문)와 내용을 넣고, 전체를 <code>div.ui_accordion</code>으로 감쌉니다.</li>
+						<li>한 번에 하나만 열리게 하려면 모든 <code>details</code>에 같은 <code>name</code>을 줍니다. 여러 개를 함께 열어 보게 하려면 <code>name</code>을 빼면 됩니다.</li>
+						<li>처음부터 열어 둘 항목에는 <code>open</code>을 넣습니다.</li>
+					</ol>
+					<p class="input_guide_note"><code>summary</code> 안에 제목(h3 등)을 넣지 마세요. 일부 스크린리더가 버튼으로 읽으면서 제목을 무시합니다. 한 번에 하나만 열리는 방식은 내용을 비교하기 어려우니 꼭 필요할 때만 씁니다.</p>
+					<p class="input_guide_title">코드 예시</p>
+					<pre><code>&lt;div class="ui_accordion"&gt;
+	&lt;details name="ui_faq" open&gt;
+		&lt;summary&gt;회원가입 없이 이용할 수 있나요?&lt;/summary&gt;
+		&lt;div&gt;
+			&lt;p&gt;네. 둘러보기와 검색은 회원가입 없이 이용할 수 있습니다.&lt;/p&gt;
+		&lt;/div&gt;
+	&lt;/details&gt;
+&lt;/div&gt;</code></pre>
+				</details>
+			</article>
+			<article class="ui_item" id="ui_carousel" aria-labelledby="ui_carousel_title">
+				<h3 id="ui_carousel_title">캐러셀</h3>
+				<div class="ui_demo">
+					<div class="ui_carousel" role="region" aria-roledescription="캐러셀" aria-label="사이트 색상 소개">
+						<div class="ui_carousel_track" tabindex="0" role="group" aria-label="슬라이드 목록">
+							<div class="ui_slide" id="ui_slide_1" role="group" aria-roledescription="슬라이드" aria-label="1 / 4">
+								<p class="ui_slide_title">보라</p>
+								<p>사이트 대표 색입니다.</p>
+							</div>
+							<div class="ui_slide" id="ui_slide_2" role="group" aria-roledescription="슬라이드" aria-label="2 / 4">
+								<p class="ui_slide_title">연보라</p>
+								<p>옅은 채움에 쓰는 색입니다.</p>
+							</div>
+							<div class="ui_slide" id="ui_slide_3" role="group" aria-roledescription="슬라이드" aria-label="3 / 4">
+								<p class="ui_slide_title">진보라</p>
+								<p>글자와 테두리에 쓰는 색입니다.</p>
+							</div>
+							<div class="ui_slide" id="ui_slide_4" role="group" aria-roledescription="슬라이드" aria-label="4 / 4">
+								<p class="ui_slide_title">흰색·검은색</p>
+								<p>라이트·다크 모드의 바탕색입니다.</p>
+							</div>
+						</div>
+						<nav class="ui_carousel_nav" aria-label="슬라이드 선택">
+							<a href="#ui_slide_1">1<span class="a11y_txt">번 슬라이드</span></a>
+							<a href="#ui_slide_2">2<span class="a11y_txt">번 슬라이드</span></a>
+							<a href="#ui_slide_3">3<span class="a11y_txt">번 슬라이드</span></a>
+							<a href="#ui_slide_4">4<span class="a11y_txt">번 슬라이드</span></a>
+						</nav>
+					</div>
+				</div>
+				<details class="input_guide">
+					<summary>설명과 사용 방법</summary>
+					<p>옆으로 넘겨 보는 슬라이드입니다. CSS 스크롤 스냅으로 한 장씩 딱 맞춰 멈추고, 손가락으로 밀거나 트랙에 초점을 둔 뒤 방향키로 넘길 수 있습니다. 아래 숫자는 해당 슬라이드로 바로 가는 링크입니다.</p>
+					<p class="input_guide_title">사용 방법</p>
+					<ol>
+						<li><code>div.ui_carousel_track</code> 안에 슬라이드(<code>div.ui_slide</code>)를 나란히 넣습니다. 트랙에는 <code>tabindex="0"</code>을 넣어 키보드로 스크롤할 수 있게 합니다.</li>
+						<li>슬라이드마다 <code>id</code>와 <code>aria-label="1 / 4"</code>처럼 순서를 적습니다.</li>
+						<li><code>nav.ui_carousel_nav</code>에 슬라이드 <code>id</code>로 가는 링크를 하나씩 넣습니다.</li>
+					</ol>
+					<p class="input_guide_note">HTML·CSS만으로는 이전/다음 버튼, 현재 슬라이드 표시, "4장 중 2번째" 같은 음성 안내를 만들 수 없습니다. 숫자 링크를 누르면 페이지도 그 슬라이드 위치로 조금 스크롤됩니다. 이런 기능이 필요하면 JavaScript를 더해야 합니다. 자동으로 넘어가는 기능은 넣지 않았습니다.</p>
+					<p class="input_guide_title">코드 예시</p>
+					<pre><code>&lt;div class="ui_carousel" role="region" aria-roledescription="캐러셀" aria-label="사이트 색상 소개"&gt;
+	&lt;div class="ui_carousel_track" tabindex="0" role="group" aria-label="슬라이드 목록"&gt;
+		&lt;div class="ui_slide" id="ui_slide_1" role="group" aria-roledescription="슬라이드" aria-label="1 / 4"&gt;
+			&lt;p class="ui_slide_title"&gt;보라&lt;/p&gt;
+		&lt;/div&gt;
+	&lt;/div&gt;
+	&lt;nav class="ui_carousel_nav" aria-label="슬라이드 선택"&gt;
+		&lt;a href="#ui_slide_1"&gt;1&lt;span class="a11y_txt"&gt;번 슬라이드&lt;/span&gt;&lt;/a&gt;
+	&lt;/nav&gt;
+&lt;/div&gt;</code></pre>
+				</details>
+			</article>
+			<article class="ui_item" id="ui_dialog_demo" aria-labelledby="ui_dialog_demo_title">
+				<h3 id="ui_dialog_demo_title">모달 대화상자</h3>
+				<div class="ui_demo">
+					<button type="button" class="ui_button" commandfor="ui_dialog" command="show-modal">이용 약관 보기</button>
+					<dialog id="ui_dialog" class="ui_dialog" aria-labelledby="ui_dialog_title">
+						<h4 id="ui_dialog_title">이용 약관</h4>
+						<p>이 페이지는 입력 서식을 시험해 보기 위한 예시입니다. 입력한 내용은 어디에도 저장되지 않습니다.</p>
+						<button type="button" class="ui_button" commandfor="ui_dialog" command="close">닫기</button>
+					</dialog>
+				</div>
+				<details class="input_guide">
+					<summary>설명과 사용 방법</summary>
+					<p>버튼을 누르면 화면 가운데에 대화상자가 열리고 뒤 페이지는 조작할 수 없게 됩니다. 초점은 대화상자 안에 머물고, <kbd>Esc</kbd>나 닫기 버튼으로 닫으면 연 버튼으로 초점이 돌아갑니다.</p>
+					<p class="input_guide_title">사용 방법</p>
+					<ol>
+						<li><code>dialog</code>에 <code>id</code>를 주고 제목을 <code>aria-labelledby</code>로 연결합니다.</li>
+						<li>여는 버튼에 <code>commandfor="대화상자 id"</code>와 <code>command="show-modal"</code>을 넣습니다.</li>
+						<li>닫는 버튼에는 <code>command="close"</code>를 넣습니다. 두 버튼 모두 <code>type="button"</code>을 꼭 넣습니다.</li>
+					</ol>
+					<p class="input_guide_note"><code>commandfor</code>는 Chrome·Edge 135, Firefox 144, Safari 26.2부터 지원합니다. 이보다 오래된 브라우저에서는 버튼을 눌러도 열리지 않으니, 실제 서비스에서는 JavaScript로 보완하세요.</p>
+					<p class="input_guide_title">코드 예시</p>
+					<pre><code>&lt;button type="button" class="ui_button" commandfor="ui_dialog" command="show-modal"&gt;이용 약관 보기&lt;/button&gt;
+&lt;dialog id="ui_dialog" class="ui_dialog" aria-labelledby="ui_dialog_title"&gt;
+	&lt;h4 id="ui_dialog_title"&gt;이용 약관&lt;/h4&gt;
+	&lt;p&gt;…&lt;/p&gt;
+	&lt;button type="button" class="ui_button" commandfor="ui_dialog" command="close"&gt;닫기&lt;/button&gt;
+&lt;/dialog&gt;</code></pre>
+				</details>
+			</article>
+			<article class="ui_item" id="ui_menu_demo" aria-labelledby="ui_menu_demo_title">
+				<h3 id="ui_menu_demo_title">팝오버 메뉴</h3>
+				<div class="ui_demo">
+					<button type="button" class="ui_button ui_menu_button" popovertarget="ui_menu">바로가기 메뉴</button>
+					<div id="ui_menu" class="ui_menu" popover>
+						<nav aria-label="바로가기">
+							<ul>
+								<li><a href="#ui_accordion_title">아코디언</a></li>
+								<li><a href="#ui_carousel_title">캐러셀</a></li>
+								<li><a href="#ui_dialog_demo_title">모달 대화상자</a></li>
+								<li><a href="#ui_progress_demo_title">진행률·측정값</a></li>
+							</ul>
+						</nav>
+					</div>
+				</div>
+				<details class="input_guide">
+					<summary>설명과 사용 방법</summary>
+					<p>버튼을 누르면 버튼 아래에 링크 목록이 열립니다. 바깥을 누르거나 <kbd>Esc</kbd>를 누르면 닫히고, 버튼에는 열림·닫힘 상태가 자동으로 전달됩니다.</p>
+					<p class="input_guide_title">사용 방법</p>
+					<ol>
+						<li>목록을 감싼 요소에 <code>popover</code>와 <code>id</code>를 넣습니다.</li>
+						<li>여는 버튼에 <code>popovertarget="목록 id"</code>를 넣습니다. 한 번 더 누르면 닫힙니다.</li>
+						<li>링크 목록은 <code>nav</code>와 <code>ul</code>로 만듭니다. 방향키로 움직이는 <code>role="menu"</code>는 JavaScript가 필요하므로 쓰지 않습니다.</li>
+					</ol>
+					<p class="input_guide_note">버튼 바로 아래에 붙이는 위치 지정(CSS 앵커 위치)을 지원하지 않는 브라우저에서는 메뉴가 화면 가운데에 열립니다. 기능은 똑같이 동작합니다.</p>
+					<p class="input_guide_title">코드 예시</p>
+					<pre><code>&lt;button type="button" class="ui_button ui_menu_button" popovertarget="ui_menu"&gt;바로가기 메뉴&lt;/button&gt;
+&lt;div id="ui_menu" class="ui_menu" popover&gt;
+	&lt;nav aria-label="바로가기"&gt;
+		&lt;ul&gt;
+			&lt;li&gt;&lt;a href="#ui_accordion_title"&gt;아코디언&lt;/a&gt;&lt;/li&gt;
+		&lt;/ul&gt;
+	&lt;/nav&gt;
+&lt;/div&gt;</code></pre>
+				</details>
+			</article>
+			<article class="ui_item" id="ui_tip_demo" aria-labelledby="ui_tip_demo_title">
+				<h3 id="ui_tip_demo_title">도움말 풍선(토글팁)</h3>
+				<div class="ui_demo">
+					<p class="ui_tip_row">
+						배송비 <strong>3,000원</strong>
+						<button type="button" class="ui_tip_button" popovertarget="ui_tip" aria-label="배송비 안내 보기">?</button>
+						<span id="ui_tip" class="ui_tip" popover role="tooltip">5만 원 이상 주문하면 배송비가 무료입니다.</span>
+					</p>
+				</div>
+				<details class="input_guide">
+					<summary>설명과 사용 방법</summary>
+					<p>"?" 버튼을 누르면 짧은 도움말이 열립니다. 마우스를 올렸을 때만 보이는 툴팁과 달리 터치 화면과 키보드에서도 똑같이 쓸 수 있고, 바깥을 누르거나 <kbd>Esc</kbd>를 누르면 닫힙니다.</p>
+					<p class="input_guide_title">사용 방법</p>
+					<ol>
+						<li>"?" 버튼에 <code>popovertarget</code>과, 무엇을 보여주는지 알려주는 <code>aria-label</code>을 넣습니다.</li>
+						<li>도움말은 버튼 바로 뒤에 <code>popover</code>와 <code>role="tooltip"</code>을 넣은 <code>span</code>으로 둡니다.</li>
+					</ol>
+					<p class="input_guide_note">마우스를 올리기만 해도 열리는 방식(<code>interestfor</code>, <code>popover="hint"</code>)은 아직 Chrome에서만 동작해서 쓰지 않았습니다. 꼭 알아야 하는 내용은 도움말에 숨기지 말고 화면에 바로 보여주세요.</p>
+					<p class="input_guide_title">코드 예시</p>
+					<pre><code>&lt;p class="ui_tip_row"&gt;
+	배송비 &lt;strong&gt;3,000원&lt;/strong&gt;
+	&lt;button type="button" class="ui_tip_button" popovertarget="ui_tip" aria-label="배송비 안내 보기"&gt;?&lt;/button&gt;
+	&lt;span id="ui_tip" class="ui_tip" popover role="tooltip"&gt;5만 원 이상 주문하면 배송비가 무료입니다.&lt;/span&gt;
+&lt;/p&gt;</code></pre>
+				</details>
+			</article>
+			<article class="ui_item" id="ui_drawer_demo" aria-labelledby="ui_drawer_demo_title">
+				<h3 id="ui_drawer_demo_title">사이드 메뉴(드로어)</h3>
+				<div class="ui_demo">
+					<button type="button" class="ui_button" popovertarget="ui_drawer">사이드 메뉴 열기</button>
+					<nav id="ui_drawer" class="ui_drawer" popover aria-label="사이드 메뉴">
+						<button type="button" class="ui_button" popovertarget="ui_drawer" popovertargetaction="hide">메뉴 닫기</button>
+						<ul>
+							<li><a href="#ui_accordion_title">아코디언</a></li>
+							<li><a href="#ui_carousel_title">캐러셀</a></li>
+							<li><a href="#ui_dialog_demo_title">모달 대화상자</a></li>
+							<li><a href="#ui_progress_demo_title">진행률·측정값</a></li>
+						</ul>
+					</nav>
+				</div>
+				<details class="input_guide">
+					<summary>설명과 사용 방법</summary>
+					<p>버튼을 누르면 화면 왼쪽에서 메뉴가 밀려 나옵니다. 바깥을 누르거나 <kbd>Esc</kbd> 또는 닫기 버튼으로 닫을 수 있습니다.</p>
+					<p class="input_guide_title">사용 방법</p>
+					<ol>
+						<li>메뉴 <code>nav</code>에 <code>popover</code>, <code>id</code>, <code>aria-label</code>을 넣습니다.</li>
+						<li>여는 버튼에 <code>popovertarget="메뉴 id"</code>를 넣습니다.</li>
+						<li>메뉴 안의 닫기 버튼에는 <code>popovertargetaction="hide"</code>를 함께 넣습니다.</li>
+					</ol>
+					<p class="input_guide_note">팝오버는 뒤 페이지를 막지 않습니다. 메뉴가 열려 있는 동안 뒤 페이지를 조작하지 못하게 하려면 팝오버 대신 위의 모달 대화상자(<code>dialog</code>) 방식을 쓰세요.</p>
+					<p class="input_guide_title">코드 예시</p>
+					<pre><code>&lt;button type="button" class="ui_button" popovertarget="ui_drawer"&gt;사이드 메뉴 열기&lt;/button&gt;
+&lt;nav id="ui_drawer" class="ui_drawer" popover aria-label="사이드 메뉴"&gt;
+	&lt;button type="button" class="ui_button" popovertarget="ui_drawer" popovertargetaction="hide"&gt;메뉴 닫기&lt;/button&gt;
+	&lt;ul&gt;
+		&lt;li&gt;&lt;a href="#ui_accordion_title"&gt;아코디언&lt;/a&gt;&lt;/li&gt;
+	&lt;/ul&gt;
+&lt;/nav&gt;</code></pre>
+				</details>
+			</article>
+			<article class="ui_item" id="ui_progress_demo" aria-labelledby="ui_progress_demo_title">
+				<h3 id="ui_progress_demo_title">진행률·측정값</h3>
+				<div class="ui_demo">
+					<p class="ui_gauge_row">
+						<label for="ui_progress">파일 올리는 중</label>
+						<progress id="ui_progress" class="ui_progress" max="100" value="70">70%</progress>
+						<span aria-hidden="true">70%</span>
+					</p>
+					<p class="ui_gauge_row">
+						<label for="ui_meter_ok">저장 공간 (여유)</label>
+						<meter id="ui_meter_ok" class="ui_meter" min="0" max="100" low="60" high="85" optimum="20" value="35">35GB / 100GB</meter>
+						<span aria-hidden="true">35GB / 100GB</span>
+					</p>
+					<p class="ui_gauge_row">
+						<label for="ui_meter_warn">저장 공간 (부족)</label>
+						<meter id="ui_meter_warn" class="ui_meter" min="0" max="100" low="60" high="85" optimum="20" value="92">92GB / 100GB</meter>
+						<span aria-hidden="true">92GB / 100GB</span>
+					</p>
+				</div>
+				<details class="input_guide">
+					<summary>설명과 사용 방법</summary>
+					<p><code>progress</code>는 작업이 얼마나 진행됐는지, <code>meter</code>는 정해진 범위 안의 값(저장 공간, 배터리 등)을 보여줍니다. 스크린리더는 값을 숫자로 읽어줍니다.</p>
+					<p class="input_guide_title">사용 방법</p>
+					<ol>
+						<li><code>label for</code>로 이름을 붙이고, 막대 옆에 숫자도 함께 보여줍니다(<code>aria-hidden="true"</code>로 두 번 읽히지 않게).</li>
+						<li><code>progress</code>에는 <code>max</code>와 <code>value</code>를 넣습니다.</li>
+						<li><code>meter</code>에는 <code>min</code>, <code>max</code>, <code>low</code>, <code>high</code>, <code>optimum</code>을 넣으면 값에 따라 막대 색이 바뀝니다.</li>
+					</ol>
+					<p class="input_guide_note">색만으로 상태를 알 수 없도록 라벨에 "여유", "부족" 같은 글자를 함께 적었습니다.</p>
+					<p class="input_guide_title">코드 예시</p>
+					<pre><code>&lt;p class="ui_gauge_row"&gt;
+	&lt;label for="ui_progress"&gt;파일 올리는 중&lt;/label&gt;
+	&lt;progress id="ui_progress" class="ui_progress" max="100" value="70"&gt;70%&lt;/progress&gt;
+	&lt;span aria-hidden="true"&gt;70%&lt;/span&gt;
+&lt;/p&gt;
+&lt;p class="ui_gauge_row"&gt;
+	&lt;label for="ui_meter_warn"&gt;저장 공간 (부족)&lt;/label&gt;
+	&lt;meter id="ui_meter_warn" class="ui_meter" min="0" max="100"
+		low="60" high="85" optimum="20" value="92"&gt;92GB / 100GB&lt;/meter&gt;
+	&lt;span aria-hidden="true"&gt;92GB / 100GB&lt;/span&gt;
+&lt;/p&gt;</code></pre>
+				</details>
+			</article>
+			<article class="ui_item" id="ui_steps_demo" aria-labelledby="ui_steps_demo_title">
+				<h3 id="ui_steps_demo_title">단계 표시</h3>
+				<div class="ui_demo">
+					<ol class="ui_steps" aria-label="주문 단계">
+						<li class="ui_step_done"><span class="a11y_txt">완료: </span>장바구니</li>
+						<li class="ui_step_done"><span class="a11y_txt">완료: </span>주문서 작성</li>
+						<li aria-current="step">결제</li>
+						<li>주문 완료</li>
+					</ol>
+				</div>
+				<details class="input_guide">
+					<summary>설명과 사용 방법</summary>
+					<p>여러 단계로 나뉜 과정에서 지금 어디에 있는지 보여줍니다. 끝난 단계는 ✓, 현재 단계는 굵은 테두리로 표시해 색 없이도 구분됩니다.</p>
+					<p class="input_guide_title">사용 방법</p>
+					<ol>
+						<li><code>ol.ui_steps</code>에 단계마다 <code>li</code>를 넣고, 목록 이름을 <code>aria-label</code>로 붙입니다.</li>
+						<li>끝난 단계에는 <code>class="ui_step_done"</code>과 숨김 글자 "완료:"를 넣습니다.</li>
+						<li>현재 단계에는 <code>aria-current="step"</code>을 넣습니다.</li>
+					</ol>
+					<p class="input_guide_title">코드 예시</p>
+					<pre><code>&lt;ol class="ui_steps" aria-label="주문 단계"&gt;
+	&lt;li class="ui_step_done"&gt;&lt;span class="a11y_txt"&gt;완료: &lt;/span&gt;장바구니&lt;/li&gt;
+	&lt;li aria-current="step"&gt;결제&lt;/li&gt;
+	&lt;li&gt;주문 완료&lt;/li&gt;
+&lt;/ol&gt;</code></pre>
+				</details>
+			</article>
+			<article class="ui_item" id="ui_breadcrumb_demo" aria-labelledby="ui_breadcrumb_demo_title">
+				<h3 id="ui_breadcrumb_demo_title">현재 위치(브레드크럼)</h3>
+				<div class="ui_demo">
+					<nav class="ui_breadcrumb" aria-label="현재 위치">
+						<ol>
+							<li><a href="../root/root.html">root</a></li>
+							<li><a href="TEST.html">테스트 모음</a></li>
+							<li><a href="input_table.html" aria-current="page">입력서식 테스트</a></li>
+						</ol>
+					</nav>
+				</div>
+				<details class="input_guide">
+					<summary>설명과 사용 방법</summary>
+					<p>지금 보고 있는 페이지가 사이트의 어디에 있는지 보여주는 경로입니다. 구분 기호(›)는 CSS로 그려서 스크린리더가 읽지 않습니다.</p>
+					<p class="input_guide_title">사용 방법</p>
+					<ol>
+						<li><code>nav</code>에 <code>aria-label="현재 위치"</code>를 넣고, 그 안에 <code>ol</code>로 상위 페이지부터 차례로 적습니다.</li>
+						<li>마지막 항목(현재 페이지)에는 <code>aria-current="page"</code>를 넣습니다.</li>
+					</ol>
+					<p class="input_guide_title">코드 예시</p>
+					<pre><code>&lt;nav class="ui_breadcrumb" aria-label="현재 위치"&gt;
+	&lt;ol&gt;
+		&lt;li&gt;&lt;a href="../root/root.html"&gt;root&lt;/a&gt;&lt;/li&gt;
+		&lt;li&gt;&lt;a href="TEST.html"&gt;테스트 모음&lt;/a&gt;&lt;/li&gt;
+		&lt;li&gt;&lt;a href="input_table.html" aria-current="page"&gt;입력서식 테스트&lt;/a&gt;&lt;/li&gt;
+	&lt;/ol&gt;
+&lt;/nav&gt;</code></pre>
+				</details>
+			</article>
+			<article class="ui_item" id="ui_pagination_demo" aria-labelledby="ui_pagination_demo_title">
+				<h3 id="ui_pagination_demo_title">페이지 번호</h3>
+				<div class="ui_demo">
+					<nav class="ui_pagination" aria-label="페이지 이동">
+						<ul>
+							<li><a href="#ui_pagination_demo_title">이전<span class="a11y_txt"> 페이지</span></a></li>
+							<li><a href="#ui_pagination_demo_title">1<span class="a11y_txt">페이지</span></a></li>
+							<li><a href="#ui_pagination_demo_title" aria-current="page">2<span class="a11y_txt">페이지</span></a></li>
+							<li><a href="#ui_pagination_demo_title">3<span class="a11y_txt">페이지</span></a></li>
+							<li><a href="#ui_pagination_demo_title">다음<span class="a11y_txt"> 페이지</span></a></li>
+						</ul>
+					</nav>
+				</div>
+				<details class="input_guide">
+					<summary>설명과 사용 방법</summary>
+					<p>목록을 여러 페이지로 나눴을 때 쓰는 번호 링크입니다. 현재 페이지는 채운 배경과 굵은 글자로 표시하고 스크린리더에는 "현재 페이지"로 전달됩니다.</p>
+					<p class="input_guide_title">사용 방법</p>
+					<ol>
+						<li><code>nav</code>에 <code>aria-label="페이지 이동"</code>을 넣고 <code>ul</code>로 링크를 나열합니다.</li>
+						<li>숫자 뒤에 숨김 글자 "페이지"를 붙여 "2페이지"로 읽히게 합니다.</li>
+						<li>현재 페이지 링크에 <code>aria-current="page"</code>를 넣습니다.</li>
+					</ol>
+					<p class="input_guide_note">이 예시의 링크는 실제로 다른 페이지로 가지 않습니다. 실제 서비스에서는 각 페이지 주소를 넣으세요.</p>
+					<p class="input_guide_title">코드 예시</p>
+					<pre><code>&lt;nav class="ui_pagination" aria-label="페이지 이동"&gt;
+	&lt;ul&gt;
+		&lt;li&gt;&lt;a href="?page=1"&gt;이전&lt;span class="a11y_txt"&gt; 페이지&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+		&lt;li&gt;&lt;a href="?page=1"&gt;1&lt;span class="a11y_txt"&gt;페이지&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+		&lt;li&gt;&lt;a href="?page=2" aria-current="page"&gt;2&lt;span class="a11y_txt"&gt;페이지&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+		&lt;li&gt;&lt;a href="?page=3"&gt;다음&lt;span class="a11y_txt"&gt; 페이지&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+	&lt;/ul&gt;
+&lt;/nav&gt;</code></pre>
+				</details>
+			</article>
 		</section>
 	</main>
 	<footer>
