@@ -68,23 +68,13 @@ function place_poster_places() {
 		try { data = JSON.parse(sessionStorage.getItem(admin_data_key) || "{}") || {}; } catch (error) {}
 		places = (data.places || []).map(function (place) {
 			return { id: place.id, name: place.name, title: place.qr_title || "", notice: place.qr_notice || "",
-				qr_text: place_checkin_url(place.place_token) };
+				qr_text: place_checkin_url(place.place_token), rotating_qr: place.rotating_qr, screen_key: place.screen_key };
 		});
 	} else {
 		places = load_schedule().places || [];
 	}
 	places = places.filter(function (place) { return place && place.id && place.name; });
-	return places.length ? places : [{ id: "main-hall", name: "3층 대성전", title: "", notice: place_notice_default, is_example: true }];
-}
-
-/* 글이 길면 글자를 70%까지 줄여 QR이 종이 너비를 꽉 채우게 합니다. */
-function fit_place_poster() {
-	var poster = document.querySelector(".place_poster");
-	var qr_box = el("place_qr").parentNode;
-	for (var percent = 100; percent >= 70; percent -= 5) {
-		poster.style.setProperty("--poster_text", String(percent / 100));
-		if (qr_box.clientHeight >= qr_box.clientWidth - 1) return;
-	}
+	return places.length ? places : [{ id: "main-hall", name: "3·4층 대성전", title: "", notice: place_notice_default, is_example: true }];
 }
 
 function init_place_poster() {
@@ -105,12 +95,10 @@ function init_place_poster() {
 	el("place_manage_row").hidden = page_role_rule("admin_place.html").roles.indexOf(admin_session_get().admin.role) < 0;
 	function show() {
 		var place = places.find(function (item) { return item.id === pick.value; }) || places[0];
-		var title = place.title || place.name;
-		el("place_poster_org").textContent = app_config.organization_short_name;
-		el("place_poster_title").textContent = title;
-		el("place_poster_name").textContent = place.title ? place.name : "";
-		el("place_poster_name").hidden = !place.title;
-		el("place_poster_notice").textContent = place.notice || place_notice_default;
+		/* 화면용 장소는 인쇄할 것이 없으므로 태블릿에 띄울 주소만 보여 줍니다. */
+		document.querySelectorAll("#place_print_panel, #place_poster").forEach(function (node) { node.hidden = Boolean(place.rotating_qr); });
+		el("place_screen_panel").hidden = !place.rotating_qr;
+		if (place.rotating_qr) el("place_screen_link").href = new URL("place_screen.html" + (place.screen_key ? "#" + place.screen_key : "?place=" + encodeURIComponent(place.id)), location.href).href;
 		/* 이 장소에 정한 예배와 시간: 식구님이 이 시간에 찍어야 출석으로 인정됩니다. */
 		var server_data = feature_server ? JSON.parse(sessionStorage.getItem(admin_data_key) || "{}") : null;
 		var place_events = (server_data ? group_schedules(server_data.schedules).map(function (row) {
@@ -134,13 +122,15 @@ function init_place_poster() {
 		el("place_add_event_link").href = "admin_event.html?event_place=" + place_query + "#event_form";
 		el("place_event_link").href = "admin_event.html?event_place=" + place_query + "#event_form";
 		el("place_edit_link").href = place.is_example ? "admin_place.html#place_form" : "admin_place.html?edit_place=" + place_query + "#place_form";
-		el("place_qr").setAttribute("aria-label", title + " · " + place.name + " 장소 출석 QR");
-		draw_church_qr(el("place_qr"), place.qr_text || place_checkin_url(place.id), 1600); /* A4로 크게 인쇄해도 또렷하게 */
-		fit_place_poster();
+		if (!place.rotating_qr) show_place_poster(place, place.qr_text || place_checkin_url(place.id));
 	}
 	pick.addEventListener("change", show);
 	if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit_place_poster); // 글꼴이 늦게 오면 줄 수가 달라집니다.
 	el("place_print").addEventListener("click", function () { window.print(); });
+	el("place_screen_copy").addEventListener("click", function () {
+		copy_text(el("place_screen_link").href).then(function () { write_status(el("place_screen_status"), "주소를 복사했습니다."); },
+			function () { write_status(el("place_screen_status"), "복사하지 못했습니다. 태블릿에서 「화면 열기」를 눌러 주세요.", "error"); });
+	});
 	show();
 }
 

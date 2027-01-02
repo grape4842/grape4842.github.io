@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko">
+	<head>
+		<meta charset="utf-8">
+		<!-- 보안 정책(CSP): eval·인라인 스크립트·외부 스크립트를 막고, 필요한 출처(서버 API, Google 로그인, 글꼴 CDN)만 허용합니다.
+		     출처를 추가하면 모든 화면에서 같이 바꿔야 합니다. -->
+		<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://accounts.google.com/gsi/style; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob: https://grape4842.github.io https://*.googleusercontent.com; connect-src 'self' https://ffwpu-qr-check-api.grape4842.workers.dev wss://ffwpu-qr-check-api.grape4842.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<meta name="text-scale" content="scale">
+		<!-- 삼성 인터넷·Chrome 강제 다크: 이 화면은 밝은·어두운 모양을 직접 지원하므로 브라우저가 색을 뒤집지 않게 알립니다. -->
+		<meta name="color-scheme" content="light dark">
+		<!-- iOS: 홈 화면에 추가하면 앱처럼 전체 화면으로 열립니다. -->
+		<meta name="apple-mobile-web-app-capable" content="yes">
+		<meta name="mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-title" content="천승 QR">
+		<meta name="apple-mobile-web-app-status-bar-style" content="default">
+		<meta name="format-detection" content="telephone=no">
+		<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+		<meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)">
+		<title>입구 화면 QR · 천승 QR</title>
+		<meta name="description" content="천승 QR 웹 시제품">
+		<meta property="og:image" content="https://grape4842.github.io/FFWPU_QR_Check/prototype/img/og_church.jpg">
+		<meta property="og:image:width" content="1200">
+		<meta property="og:image:height" content="630">
+		<meta property="og:image:alt" content="하늘부모님성회 세계평화통일가정연합 천원궁 천승대교회. 연두표어: 창조주 하늘부모님을 실체로 모시고 사는 천일국 13년, 전 세계 축복가정들은 참부모님과 하나된 선민으로서 책임을 다하는 천일국의 참자녀가 되자!">
+		<meta name="twitter:card" content="summary_large_image">
+		<link rel="icon" type="image/png" sizes="32x32" href="img/favicon_32.png">
+		<link rel="icon" type="image/png" sizes="192x192" href="img/favicon_192.png">
+		<link rel="apple-touch-icon" href="img/apple_touch_icon.png">
+		<meta name="robots" content="noindex">
+		<meta name="referrer" content="no-referrer">
+		<!-- 사이트 공통 파일(저장소 root/ 폴더, 수정 금지): font.css → root.css → 이 앱 CSS(css/app.css).
+		     배치 위치 FFWPU_QR_Check/prototype/ 기준 상대 경로입니다. 색 토큰은 css/tokens.css,
+		     글꼴은 ../../root/font.css, 본문 너비(.content_width)는 ../../root/root.css 에서 정합니다. -->
+		<link rel="stylesheet" href="../../root/font.css">
+		<link rel="stylesheet" href="../../root/root.css">
+		<!-- 앱 CSS 입구 하나: 실제 규칙은 css/tokens.css·base.css·components/ 에 컴포넌트별로 있습니다. -->
+		<script src="js/design.js"></script>
+		<link rel="stylesheet" href="css/app.css">
+	</head>
+	<body data-current-page="place_screen" class="place_screen">
+	<noscript><p>이 화면은 자바스크립트가 필요합니다.</p></noscript>
+		<!-- 예배 장소 입구 태블릿에 띄우는 화면. 관리자 화면의 「장소 QR」에서 엽니다(로그인 없음).
+		     주소의 # 뒤 비밀값으로 1분마다 새 QR을 받습니다. 동작은 js/place_screen.js, 서버는 server/src/place_screen.ts. -->
+		<main id="main" tabindex="-1">
+			<p class="place_screen_status" id="place_screen_status" role="status">QR을 준비하고 있습니다.</p>
+			<article id="place_poster" class="place_poster" hidden aria-labelledby="place_poster_title">
+				<div class="place_poster_text">
+					<p class="place_poster_org" id="place_poster_org"></p>
+					<h2 class="place_poster_title" id="place_poster_title"></h2>
+					<p class="place_poster_name" id="place_poster_name"></p>
+				</div>
+				<div class="place_poster_qr"><canvas id="place_qr" class="qr_canvas" width="480" height="480" role="img" aria-label="장소 QR"></canvas></div>
+				<div class="place_poster_text"><p class="place_poster_notice" id="place_poster_notice"></p></div>
+			</article>
+			<p class="place_screen_actions no_print"><button type="button" class="secondary_button" id="place_screen_full">전체 화면</button></p>
+		</main>
+		<script src="js/config.js"></script>
+		<script src="js/admin_session.js"></script>
+		<script src="js/common.js"></script>
+		<script src="js/qr.js"></script>
+		<script src="js/place_poster.js"></script>
+		<script src="js/place_screen.js"></script>
+	</body>
+</html>

@@ -60,6 +60,16 @@ var i18n = {
 		"group_name": "부서 이름",
 		"position_name": "직함 이름",
 		"group_required": "부서 이름을 입력해 주세요.",
+		"guardian_title": "보호자",
+		"guardian_lead": "만 14세 미만은 보호자가 함께 적고 동의해 주세요.",
+		"guardian_name": "보호자 이름",
+		"guardian_phone": "보호자 전화번호",
+		"guardian_relation": "아이와의 관계",
+		"relation_father": "아버지",
+		"relation_mother": "어머니",
+		"relation_grand": "할아버지·할머니",
+		"guardian_consent": "보호자로서 아이의 개인정보와 민감정보(종교 활동) 수집·이용에 동의합니다. (필수)",
+		"guardian_required": "보호자의 이름, 전화번호, 관계를 적고 동의에 체크해 주세요.",
 		"label_blessing": "축복",
 		"lock_body": "{count}번 연속 맞지 않아 {seconds}초 동안 찾기를 멈췄어요. 개인정보 보호를 위한 조치입니다.",
 		"attendance_count": "누적 출석 {count}회",
@@ -411,6 +421,16 @@ var i18n = {
 		"type_in": "Type it in",
 		"group_name": "Department name",
 		"group_required": "Please enter the department name.",
+		"guardian_title": "Guardian",
+		"guardian_lead": "For children under 14, a guardian must fill this in and give consent.",
+		"guardian_name": "Guardian's name",
+		"guardian_phone": "Guardian's phone number",
+		"guardian_relation": "Relationship to the child",
+		"relation_father": "Father",
+		"relation_mother": "Mother",
+		"relation_grand": "Grandparent",
+		"guardian_consent": "As the guardian, I consent to the collection and use of the child's personal and sensitive (religious activity) information. (Required)",
+		"guardian_required": "Enter the guardian's name, phone number and relationship, then check the consent box.",
 		"label_blessing": "Blessing",
 		"lock_body": "After {count} misses in a row, search is paused for {seconds} seconds to protect personal information.",
 		"attendance_count": "{count} check-ins so far",
@@ -762,6 +782,16 @@ var i18n = {
 		"type_in": "直接入力",
 		"group_name": "部署名",
 		"group_required": "部署名を入力してください。",
+		"guardian_title": "保護者",
+		"guardian_lead": "14歳未満の方は、保護者の方がご記入のうえ同意してください。",
+		"guardian_name": "保護者のお名前",
+		"guardian_phone": "保護者の電話番号",
+		"guardian_relation": "お子さまとの関係",
+		"relation_father": "父",
+		"relation_mother": "母",
+		"relation_grand": "祖父母",
+		"guardian_consent": "保護者として、子どもの個人情報と機微な情報（宗教活動）の収集・利用に同意します。（必須）",
+		"guardian_required": "保護者のお名前、電話番号、関係を入力し、同意にチェックを入れてください。",
 		"label_blessing": "祝福",
 		"lock_body": "{count}回続けて一致しなかったため、{seconds}秒間検索を止めました。個人情報保護のための措置です。",
 		"attendance_count": "累計出席 {count}回",
@@ -1113,6 +1143,16 @@ var i18n = {
 		"type_in": "自行輸入",
 		"group_name": "部門名稱",
 		"group_required": "請輸入部門名稱。",
+		"guardian_title": "監護人",
+		"guardian_lead": "未滿 14 歲者，請由監護人一起填寫並同意。",
+		"guardian_name": "監護人姓名",
+		"guardian_phone": "監護人電話號碼",
+		"guardian_relation": "與孩子的關係",
+		"relation_father": "父親",
+		"relation_mother": "母親",
+		"relation_grand": "祖父母",
+		"guardian_consent": "我以監護人身分同意蒐集與使用孩子的個人資料及敏感資料（宗教活動）。（必填）",
+		"guardian_required": "請填寫監護人的姓名、電話號碼與關係，並勾選同意。",
 		"label_blessing": "祝福",
 		"lock_body": "連續 {count} 次不符，已暫停尋找 {seconds} 秒。這是為了保護個人資料。",
 		"attendance_count": "累計簽到 {count} 次",
@@ -1464,6 +1504,16 @@ var i18n = {
 		"type_in": "自行输入",
 		"group_name": "部门名称",
 		"group_required": "请输入部门名称。",
+		"guardian_title": "监护人",
+		"guardian_lead": "未满 14 岁者，请由监护人一起填写并同意。",
+		"guardian_name": "监护人姓名",
+		"guardian_phone": "监护人电话号码",
+		"guardian_relation": "与孩子的关系",
+		"relation_father": "父亲",
+		"relation_mother": "母亲",
+		"relation_grand": "祖父母",
+		"guardian_consent": "我以监护人身份同意收集和使用孩子的个人信息及敏感信息（宗教活动）。（必填）",
+		"guardian_required": "请填写监护人的姓名、电话号码和关系，并勾选同意。",
 		"label_blessing": "祝福",
 		"lock_body": "连续 {count} 次不符，已暂停查找 {seconds} 秒。这是为了保护个人信息。",
 		"attendance_count": "累计签到 {count} 次",
@@ -1815,6 +1865,16 @@ var i18n = {
 		"type_in": "I-type",
 		"group_name": "Pangalan ng departamento",
 		"group_required": "Ilagay ang pangalan ng departamento.",
+		"guardian_title": "Guardian",
+		"guardian_lead": "Para sa wala pang 14 taong gulang, guardian ang dapat magsulat at pumayag dito.",
+		"guardian_name": "Pangalan ng guardian",
+		"guardian_phone": "Numero ng telepono ng guardian",
+		"guardian_relation": "Kaugnayan sa bata",
+		"relation_father": "Ama",
+		"relation_mother": "Ina",
+		"relation_grand": "Lolo o lola",
+		"guardian_consent": "Bilang guardian, pumapayag ako sa pagkolekta at paggamit ng personal at sensitibong impormasyon (gawaing panrelihiyon) ng bata. (Kailangan)",
+		"guardian_required": "Ilagay ang pangalan, numero ng telepono at kaugnayan ng guardian, tapos i-check ang pagpayag.",
 		"label_blessing": "Blessing",
 		"lock_body": "Pagkatapos ng {count} sunod-sunod na mali, ihihinto muna ang paghahanap nang {seconds} segundo para maprotektahan ang personal na impormasyon.",
 		"attendance_count": "{count} beses ka nang nag-check in",
@@ -2645,9 +2705,15 @@ function load_admin_aux() {
    아직 정한 적이 없으면 아래 데모 일정을 씁니다. 실제 교회 일정에 맞게 바꾸려면 관리자 → 행사에서 고칩니다.
    - 끝 시각이 시작보다 이르면 자정을 넘는 일정입니다(예: 22:00~01:00). 새벽 0~1시는 전날 회차입니다. */
 var demo_places = [
-	{ id: "place_1", name: "3층 대성전", address: "", note: "데모 장소입니다. 실제 장소로 바꿔 주세요.", title: "대예배 출석", notice: place_notice_default },
+	{ id: "place_1", name: "3·4층 대성전", address: "", note: "데모 장소입니다. 실제 장소로 바꿔 주세요.", title: "대예배 출석", notice: place_notice_default },
 	{ id: "place_2", name: "2층 강당", address: "", note: "데모 장소입니다. 실제 장소로 바꿔 주세요.", title: "효정 청년모임 출석", notice: place_notice_default }
-];
+].concat([
+	"1층 정성실", "1층 교회학교 채플실", "1층 카페", "1층 로비",
+	"2층 천심원 기도실", "2층 1구역 사무실", "2층 2구역 사무실", "2층 3구역 사무실", "2층 공관 기도실", "2층 씨앗카페",
+	"3층 소성전"
+].map(function (name, index) {
+	return { id: "place_" + (index + 3), name: name, address: "", note: "", title: "", notice: place_notice_default };
+}));
 var demo_event_schedules = {
 	event_1: { time: "10:00", end_time: "11:30", place_id: "place_1", repeat: "weekly", weekdays: [0] },
 	event_2: { time: "22:00", end_time: "01:00", place_id: "", repeat: "weekly", weekdays: [1, 2, 3, 4, 5] },
@@ -2687,6 +2753,18 @@ function apply_demo_schedule(aux) {
 		aux.schedule_seeded_v4 = true;
 		changed = true;
 	}
+	/* v5: 대성전 이름을 바로잡고 층별 장소를 한 번만 더합니다. 직접 고친 이름과 더한 장소는 둡니다. */
+	if (!aux.schedule_seeded_v5) {
+		if (!Array.isArray(aux.places)) aux.places = [];
+		aux.places.forEach(function (place) {
+			if (place.id === "place_1" && place.name === "3층 대성전") place.name = demo_places[0].name;
+		});
+		demo_places.slice(2).forEach(function (demo) {
+			if (!aux.places.some(function (place) { return place.id === demo.id || place.name === demo.name; })) aux.places.push(Object.assign({}, demo));
+		});
+		aux.schedule_seeded_v5 = true;
+		changed = true;
+	}
 	return changed;
 }
 
@@ -2710,7 +2788,8 @@ function load_schedule() {
 		events: JSON.parse(JSON.stringify(source)),
 		schedule_seeded_v2: aux.schedule_seeded_v2 && Array.isArray(aux.events) && aux.events.length > 0,
 		schedule_seeded_v3: aux.schedule_seeded_v3 && Array.isArray(aux.events) && aux.events.length > 0,
-		schedule_seeded_v4: aux.schedule_seeded_v4 && Array.isArray(aux.events) && aux.events.length > 0
+		schedule_seeded_v4: aux.schedule_seeded_v4 && Array.isArray(aux.events) && aux.events.length > 0,
+		schedule_seeded_v5: aux.schedule_seeded_v5 && Array.isArray(aux.events) && aux.events.length > 0
 	};
 	apply_demo_schedule(copy);
 	return copy;
@@ -2834,8 +2913,8 @@ function occurrence_key(event_id, day) {
 
 /* 인쇄용 장소 QR에 담는 값: 휴대폰 기본 카메라로 찍어도 바로 장소 출석 화면이 열리는 주소.
    장소 이름이나 개인정보는 담지 않고 장소 id만 담습니다. */
-function place_checkin_url(place_id) {
-	return new URL("place_checkin.html?place=" + encodeURIComponent(place_id), location.href).href;
+function place_checkin_url(place_id, code) {
+	return new URL("place_checkin.html?place=" + encodeURIComponent(place_id) + (code ? "&code=" + encodeURIComponent(code) : ""), location.href).href;
 }
 
 /* 개인정보 가리기 수준(features.js의 masking 옵션과 같은 저장값):
@@ -3347,10 +3426,70 @@ function setup_birth_input(input, iso) {
 }
 document.querySelectorAll("[data-birth-input]").forEach(function (input) { setup_birth_input(input); });
 
-/* 소속·구역·식구 여부·축복 입력칸: 내 정보 수정(id "profile")과 스캐너의 처음 오신 분 등록(id "register")이 같이 씁니다.
-   화면에는 <id>_group, _zone_field, _zone, _blessing_choices, _blessing_name_field, _blessing_name 자리가 있어야 합니다.
+/* 만 14세 미만이면 나타나는 보호자 칸. anchor 뒤에 만들고, 다시 부르면 새로 만듭니다.
+   본인 등록·현장 등록·관리자 등록이 같이 쓰고, 서버는 security.ts read_guardian에서 다시 확인합니다. */
+function is_under_14(iso) {
+	var parts = String(iso || "").split("-");
+	if (parts.length !== 3) return false;
+	return new Date() < new Date(Number(parts[0]) + 14, Number(parts[1]) - 1, Number(parts[2]));
+}
+function mount_guardian_fields(anchor, id, birth_input) {
+	var old = document.getElementById(id + "_box");
+	if (old) old.remove();
+	var box = document.createElement("fieldset");
+	box.id = id + "_box";
+	box.innerHTML = '<legend data-i18n="guardian_title"></legend><p class="field_hint" data-i18n="guardian_lead"></p>'
+		+ '<div class="field"><label for="' + id + '_name" data-i18n="guardian_name"></label><input type="text" id="' + id + '_name" maxlength="30" autocomplete="off" required></div>'
+		+ '<div class="field"><label for="' + id + '_phone" data-i18n="guardian_phone"></label><input type="tel" id="' + id + '_phone" maxlength="24" inputmode="tel" autocomplete="off" required></div>'
+		+ '<div class="field"><label for="' + id + '_relation" data-i18n="guardian_relation"></label><select id="' + id + '_relation" required><option value="" data-i18n="not_chosen"></option>'
+		+ '<option value="아버지" data-i18n="relation_father"></option><option value="어머니" data-i18n="relation_mother"></option><option value="조부모" data-i18n="relation_grand"></option></select></div>'
+		+ '<label class="choice_item"><input type="checkbox" id="' + id + '_consent" required><span data-i18n="guardian_consent"></span></label>';
+	box.querySelectorAll("[data-i18n]").forEach(function (node) { node.textContent = t(node.dataset.i18n); });
+	anchor.insertAdjacentElement("afterend", box);
+	add_type_in(document.getElementById(id + "_relation"), "", "type_in", "guardian_relation");
+	/* disabled인 묶음의 필수 칸은 저장을 막지 않습니다. */
+	function show() {
+		if (!box.isConnected) return;
+		box.hidden = !is_under_14(birth_value(birth_input));
+		box.disabled = box.hidden;
+	}
+	birth_input.addEventListener("input", show);
+	birth_input.addEventListener("change", show);
+	show();
+}
+/* 만 14세 이상이면 null, 빠진 것이 있으면 그 칸에 초점을 두고 false, 다 적었으면 서버에 보낼 값입니다. */
+function read_guardian(id) {
+	if (document.getElementById(id + "_box").hidden) return null;
+	var name = document.getElementById(id + "_name"), phone = document.getElementById(id + "_phone"), consent = document.getElementById(id + "_consent");
+	var relation = read_type_in(id + "_relation");
+	var digits = phone.value.replace(/\D/g, "").length;
+	var missing = !name.value.trim() ? name : digits < 8 || digits > 15 ? phone
+		: !relation ? document.getElementById(id + "_relation" + (relation === null ? "_name" : "")) : !consent.checked ? consent : null;
+	if (missing) { missing.focus(); return false; }
+	return { name: name.value.replace(/\s+/g, " ").trim(), phone: phone.value.trim(), relation: relation };
+}
+/* 시연 자료에는 서버와 같은 두 칸으로 저장합니다. */
+function guardian_columns(guardian) {
+	return guardian ? { contact_phone_alt: guardian.phone, contact_note: guardian.name + " (" + guardian.relation + ")" } : {};
+}
+
+/* 소속·구역·식구 여부·축복 입력칸(모두 선택): 본인 등록, 내 정보 수정, 현장 등록, 관리자 등록·수정이 같이 씁니다.
+   화면에는 빈 자리 <id>_group_box 하나만 둡니다.
    저장값은 한국어 그대로이고 화면 글자만 번역합니다. */
-function mount_group_fields(id, group, zone, blessing, birth_date) {
+function mount_group_fields(id, group, zone, blessing, birth_date, birth_input) {
+	var box = document.getElementById(id + "_group_box");
+	if (!box.firstChild) {
+		box.innerHTML = '<div class="field"><label for="' + id + '_group" data-i18n="label_group"></label><select id="' + id + '_group"></select></div>'
+			+ '<fieldset class="choice_fieldset" id="' + id + '_zone_field" hidden><legend data-i18n="zone_label"></legend><div class="choice_list" id="' + id + '_zone"></div></fieldset>'
+			+ '<fieldset class="choice_fieldset"><legend data-i18n="blessing_status"></legend><div class="choice_list" id="' + id + '_blessing_choices"></div></fieldset>'
+			+ '<div class="field" id="' + id + '_blessing_name_field" hidden><label for="' + id + '_blessing_name" data-i18n="label_blessing"></label><select id="' + id + '_blessing_name"></select></div>';
+		box.querySelectorAll("[data-i18n]").forEach(function (node) { node.textContent = t(node.dataset.i18n); });
+		/* 생년월일을 적으면 그 나이에 맞는 축복 이름만 남깁니다. */
+		if (birth_input) birth_input.addEventListener("change", function () {
+			var name_node = document.getElementById(id + "_blessing_name");
+			if (name_node) fill_blessing_names(id, birth_value(birth_input), name_node.value);
+		});
+	}
 	var group_node = document.getElementById(id + "_group");
 	var zone_field = document.getElementById(id + "_zone_field");
 	var name_field = document.getElementById(id + "_blessing_name_field");

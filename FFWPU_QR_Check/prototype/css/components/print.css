@@ -241,6 +241,29 @@ html body .place_poster .place_poster_text > .place_poster_notice {
 	font-size: calc(4cqw * var(--poster_text, 1));
 	white-space: pre-line;
 }
+/* 입구 태블릿 화면: 포스터가 화면에 꽉 찹니다. 가로 화면에서는 높이에 맞춥니다. */
+html body.place_screen { padding: 0; background: #fff; }
+.place_screen main {
+	display: grid;
+	justify-items: center;
+	gap: var(--space_3);
+	min-height: 100vh;
+	min-height: 100dvh;
+	box-sizing: border-box;
+	align-content: center;
+	padding: var(--space_3);
+}
+.place_screen .place_poster {
+	width: min(100%, calc((100vh - 6rem) * 210 / 297));
+	width: min(100%, calc((100dvh - 6rem) * 210 / 297));
+	max-width: none;
+}
+.place_screen .place_screen_status {
+	color: #000;
+	font-size: var(--text_title3);
+	text-align: center;
+}
+html:fullscreen .place_screen .place_screen_actions { display: none; }
 @page a4_full {
 	size: A4 portrait;
 	margin: 0;

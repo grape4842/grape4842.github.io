@@ -22,7 +22,8 @@ import {
   clean_phone,
 } from "../security";
 import { admin_look, basic_icon_statements } from "../profile_icons";
-import { ApiError, type Env } from "../types";
+import { place_screen_code } from "../place_screen";
+import { ApiError, type Env, type PlaceRow } from "../types";
 
 const SESSION_HOURS = 12;
 
@@ -47,6 +48,20 @@ export async function handle_public_auth(request: Request, env: Env, path: strin
        UNION SELECT stamp_id FROM attendance_events WHERE org_id = ?1 AND schedule_id IS NULL AND stamp_id IS NOT NULL`,
     ).bind(id).all<{ stamp_id: string }>();
     return Response.json({ theme_hex, theme_palette, logo_url, stamp_designs, used_stamp_ids: used.results.map((row) => row.stamp_id) });
+  }
+
+  /* 입구 태블릿의 화면용 장소 QR(place_screen.html). 로그인 대신 장소마다 다른 비밀값으로 확인합니다. */
+  if (request.method === "POST" && path === "/api/public/place-screen") {
+    const org = await require_org(env.DB);
+    const screen_key = clean_text((await read_json_body(request)).screen_key, 128);
+    const place = screen_key
+      ? await env.DB.prepare("SELECT * FROM places WHERE org_id = ? AND screen_key = ? AND rotating_qr = 1")
+          .bind(org.id, screen_key)
+          .first<PlaceRow & { qr_title: string; qr_notice: string }>()
+      : null;
+    if (!place?.screen_key) throw new ApiError(404, "SCREEN_CLOSED", "더 이상 쓰지 않는 화면 주소입니다. 관리자 화면의 「장소 QR」에서 다시 열어 주세요.");
+    const { code, expires_in_ms } = await place_screen_code(place.screen_key, place.id);
+    return Response.json({ name: place.name, qr_title: place.qr_title, qr_notice: place.qr_notice, place_token: place.place_token, code, expires_in_ms });
   }
 
   if (request.method === "GET" && path === "/api/public/org") {
@@ -148,7 +163,7 @@ export async function handle_public_auth(request: Request, env: Env, path: strin
       await env.DB.prepare(
         "INSERT INTO places (id, org_id, name, place_token, rotating_qr, created_at, updated_at) VALUES (?, ?, ?, ?, 0, ?, ?)",
       )
-        .bind(crypto.randomUUID(), org_id, "3층 대성전", create_qr_token(), now, now)
+        .bind(crypto.randomUUID(), org_id, "3·4층 대성전", create_qr_token(), now, now)
         .run();
     }
 

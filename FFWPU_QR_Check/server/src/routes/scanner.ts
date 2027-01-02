@@ -9,6 +9,7 @@ import {
 import {
   require_birth_date,
   clean_locale,
+  read_guardian,
   clean_phone,
   clean_text,
   create_qr_token,
@@ -70,9 +71,8 @@ export async function handle_scanner(request: Request, env: Env, path: string): 
     if (!profile_data.f_name) throw new ApiError(400, "NAME_REQUIRED", "이름을 입력해 주세요.");
 
     const contact_phone = clean_phone(body.contact_phone);
-    const contact_phone_alt = clean_phone(body.contact_phone_alt);
-    const contact_note = clean_text(body.contact_note, 60) || null;
     const birth_date = require_birth_date(body.birth_date);
+    const { contact_phone_alt, contact_note } = read_guardian(body, birth_date);
     const preferred_locale = clean_locale(body.preferred_locale);
     const consents_raw = Array.isArray(body.consents) ? body.consents : [];
     const consents = consents_raw.filter(

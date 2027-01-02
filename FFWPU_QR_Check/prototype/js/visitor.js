@@ -239,7 +239,7 @@
 	}
 
 	function render_profile(visitor) {
-		if (!document.getElementById("profile_group") || !visitor) return;
+		if (!document.getElementById("profile_group_box") || !visitor) return;
 		var group = visitor_profile_value(visitor, "f_group");
 		var zone = visitor_profile_value(visitor, "f_zone");
 		var blessing = visitor_profile_value(visitor, "f_blessing");

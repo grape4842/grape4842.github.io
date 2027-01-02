@@ -1007,6 +1007,7 @@
 			var birth_input = document.getElementById("register_birth");
 			if (!birth_input.value) return t("sc_birth_required");
 			if (is_birth_invalid(birth_input)) return t("find_birth_invalid");
+			if (read_guardian("register_guardian") === false) return t("guardian_required");
 		} else if (step === 4) {
 			var digits = document.getElementById("register_phone").value.replace(/\D/g, "");
 			if (digits.length < 9 || digits.length > 11 || digits.charAt(0) !== "0") {
@@ -1026,11 +1027,9 @@
 		["consent_checkbox", "consent_sensitive_checkbox"].forEach(function (id) { document.getElementById(id).checked = false; });
 		mount_church_field(document.querySelector('.register_step[data-step="5"] [data-step-heading]'), "register_church");
 		mount_person_fields(document.getElementById("register_church_box"), "register_person", "", "");
-		mount_group_fields("register", "", "", "", "");
+		mount_group_fields("register", "", "", "", "", document.getElementById("register_birth"));
+		mount_guardian_fields(document.getElementById("register_birth").closest(".field"), "register_guardian", document.getElementById("register_birth"));
 	}
-	document.getElementById("register_birth").addEventListener("change", function (event) {
-		fill_blessing_names("register", birth_value(event.target), document.getElementById("register_blessing_name").value);
-	});
 
 	/* 이름·연락처를 뺀 나머지 등록 정보 */
 	function read_register_profile() {
@@ -1039,13 +1038,15 @@
 
 	/* 현장 등록: 서버 명단에 승인된 상태로 넣고 바로 출석 처리합니다. */
 	function register_on_server() {
+		var guardian = read_guardian("register_guardian");
 		register_next_button.disabled = true;
 		admin_api("/api/scanner/register", { method: "POST", allow_401: true, body: {
 			profile_data: Object.assign(read_register_profile(), { f_name: document.getElementById("register_name").value.trim() }),
 			contact_phone: document.getElementById("register_phone").value.trim(),
 			birth_date: birth_value(document.getElementById("register_birth")),
 			preferred_locale: document.documentElement.lang || "ko",
-			consents: ["personal_info", "sensitive_info"]
+			guardian: guardian,
+			consents: ["personal_info", "sensitive_info"].concat(guardian ? "guardian" : [])
 		} }).then(function (result) {
 			reset_register_form();
 			close_register_wizard();
@@ -1076,7 +1077,7 @@
 			phone: phone
 		});
 		visitor.profile_data = read_register_profile();
-		Object.assign(visitor, visitor.profile_data);
+		Object.assign(visitor, visitor.profile_data, guardian_columns(read_guardian("register_guardian")));
 		reset_register_form();
 		save_state();
 		fill_visitor_options(visitor.qr_token);

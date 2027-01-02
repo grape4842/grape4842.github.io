@@ -138,7 +138,7 @@
 						<div class="scanner_consent_text">
 							<p data-i18n="sc_consent_intro">출석 확인을 위해 이름, 생년월일, 전화번호를 수집·이용합니다.</p>
 							<ul>
-								<li data-i18n="sc_consent_items">수집 항목: 이름, 생년월일, 전화번호, 소속 교회, 소속(구역·부서), 식구 여부(축복), 성별·천일국 국민증번호(선택)</li>
+								<li data-i18n="sc_consent_items">수집 항목: 이름, 생년월일, 전화번호, 소속 교회, 소속(구역·부서), 식구 여부(축복), 성별·천일국 국민증번호(선택). 만 14세 미만은 보호자 이름·전화번호·관계</li>
 								<li data-i18n="sc_consent_purpose">이용 목적: 행사 출석 확인과 본인 확인</li>
 								<li data-i18n="sc_consent_period">보유 기간: 목적 달성 후 기관 방침에 따라 파기합니다. 실제 운영 전 보유 기간을 확정해 안내해야 합니다.</li>
 								<li data-i18n="sc_consent_refuse">동의를 거부할 수 있으나, 거부하면 QR 출석 등록을 할 수 없습니다.</li>
@@ -186,22 +186,7 @@
 
 					<div class="register_step" data-step="5" hidden>
 						<h3 tabindex="-1" data-step-heading data-i18n="sc_ask_group">소속과 축복을 알려 주세요</h3>
-						<div class="field">
-							<label for="register_group" data-i18n="sc_group_label">소속 (구역·부서)</label>
-							<select id="register_group"></select>
-						</div>
-						<fieldset class="choice_fieldset" id="register_zone_field" hidden>
-							<legend data-i18n="sc_zone_optional">구역 (선택)</legend>
-							<div class="choice_list" id="register_zone"></div>
-						</fieldset>
-						<fieldset class="choice_fieldset">
-							<legend data-i18n="sc_member_status">식구 여부</legend>
-							<div class="choice_list" id="register_blessing_choices"></div>
-						</fieldset>
-						<div class="field" id="register_blessing_name_field" hidden>
-							<label for="register_blessing_name" data-i18n="sc_blessing_optional">축복 (선택)</label>
-							<select id="register_blessing_name"></select>
-						</div>
+						<div id="register_group_box"></div>
 					</div>
 
 					<div class="register_step" data-step="6" hidden>

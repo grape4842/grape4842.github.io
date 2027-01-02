@@ -17,6 +17,7 @@
 			pc_no_pass: "먼저 내 출석 QR을 찾아 주세요. 내 정보 → 내 패스 찾기에서 찾을 수 있어요.",
 			pc_pending: "아직 등록 승인을 기다리고 있어요. 승인되면 출석할 수 있어요.",
 			pc_not_place: "장소 QR이 아니에요. 예배 장소에 붙은 QR을 비춰 주세요.",
+			pc_stale: "지난 QR입니다. 입구 화면에 지금 나온 QR을 다시 찍어 주세요.",
 			pc_unknown_place: "이 교회의 장소 QR이 아니에요. 안내 봉사자에게 말씀해 주세요.",
 			pc_none_scheduled: "{place}에 정한 예배가 없어요. 안내 봉사자에게 말씀해 주세요.",
 			pc_closed: "{place}에서 지금은 출석을 받는 예배 시간이 아니에요.",
@@ -38,6 +39,7 @@
 			pc_no_pass: "Please find your attendance QR first. Go to My info → Find my pass.",
 			pc_pending: "Your registration is waiting for approval. You can check in once it is approved.",
 			pc_not_place: "This is not a place QR. Point at the QR posted at the venue.",
+			pc_stale: "This QR has expired. Scan the QR now showing on the screen at the entrance.",
 			pc_unknown_place: "This is not a place QR of this church. Please ask an usher.",
 			pc_none_scheduled: "No service is set for {place}. Please ask an usher.",
 			pc_closed: "It is not service time at {place} right now.",
@@ -59,6 +61,7 @@
 			pc_no_pass: "先に自分の出席QRを探してください。「マイ情報 → パスを探す」で探せます。",
 			pc_pending: "登録の承認待ちです。承認されると出席できます。",
 			pc_not_place: "場所QRではありません。礼拝場所に貼られたQRを映してください。",
+			pc_stale: "このQRは期限切れです。入口の画面に今出ているQRをもう一度読み取ってください。",
 			pc_unknown_place: "この教会の場所QRではありません。案内係にお知らせください。",
 			pc_none_scheduled: "{place}には礼拝が設定されていません。案内係にお知らせください。",
 			pc_closed: "{place}では今は出席を受け付ける礼拝時間ではありません。",
@@ -80,6 +83,7 @@
 			pc_no_pass: "請先找到我的出席 QR。可在「我的資料 → 找回通行證」找到。",
 			pc_pending: "登記正在等待核准。核准後即可出席。",
 			pc_not_place: "這不是場地 QR。請對準禮拜場地張貼的 QR。",
+			pc_stale: "這個 QR 已過期。請重新掃描入口螢幕上目前顯示的 QR。",
 			pc_unknown_place: "這不是本教會的場地 QR。請告知接待同工。",
 			pc_none_scheduled: "{place}沒有設定禮拜。請告知接待同工。",
 			pc_closed: "{place}現在不是接受出席的禮拜時間。",
@@ -101,6 +105,7 @@
 			pc_no_pass: "请先找到我的出席 QR。可在“我的信息 → 找回通行证”找到。",
 			pc_pending: "登记正在等待批准。批准后即可出席。",
 			pc_not_place: "这不是场地 QR。请对准礼拜场地张贴的 QR。",
+			pc_stale: "这个二维码已过期。请重新扫描入口屏幕上当前显示的二维码。",
 			pc_unknown_place: "这不是本教会的场地 QR。请告诉接待同工。",
 			pc_none_scheduled: "{place}没有设定礼拜。请告诉接待同工。",
 			pc_closed: "{place}现在不是接受出席的礼拜时间。",
@@ -122,6 +127,7 @@
 			pc_no_pass: "Hanapin muna ang iyong attendance QR. Pumunta sa My info → Find my pass.",
 			pc_pending: "Naghihintay pa ng pag-apruba ang iyong rehistro. Makakapag-check in ka kapag naaprubahan.",
 			pc_not_place: "Hindi ito place QR. Itapat sa QR na nakadikit sa lugar.",
+			pc_stale: "Lumipas na ang QR na ito. I-scan muli ang QR na nasa screen ngayon sa pasukan.",
 			pc_unknown_place: "Hindi ito place QR ng simbahang ito. Magtanong sa usher.",
 			pc_none_scheduled: "Walang nakatakdang pagsamba sa {place}. Magtanong sa usher.",
 			pc_closed: "Hindi pa oras ng pagsamba sa {place} ngayon.",
@@ -163,9 +169,9 @@
 	function check_in_place_on_server(place_id, scanned_text) {
 		if (!member_link()) { show(t("pc_no_pass"), false); announce(status_node.textContent); return; }
 		show(t("mb_sending"), false);
-		var text = String(scanned_text || "").trim();
+		var code = qr_reader.place_code(scanned_text);
 		member_api("/api/pass/place-check-in", { method: "POST", body: {
-			scanned_value: /^QRCHECK:PLACE:/i.test(text) ? text : "QRCHECK:PLACE:" + place_id
+			scanned_value: "QRCHECK:PLACE:" + place_id + (code ? ":" + code : "")
 		} }).then(function (result) {
 			var place = result.place_name || "";
 			var event_name = result.event_name || "";
@@ -185,7 +191,7 @@
 					show(t("pc_closed", { place: place }) + " " + t("pc_next", { event: next.name, when: day + " " + next.start_time }), false);
 				}
 			} else {
-				show(t(result.status === "unknown_visitor" ? "pc_no_pass" : "pc_unknown_place"), false);
+				show(t(result.status === "unknown_visitor" ? "pc_no_pass" : result.status === "stale" ? "pc_stale" : "pc_unknown_place"), false);
 			}
 			announce(status_node.textContent);
 		}).catch(function (error) {
@@ -315,6 +321,6 @@
 
 	/* 휴대폰 기본 카메라로 찍어 ?place= 로 열렸으면 바로 처리합니다. */
 	var from_url = new URLSearchParams(location.search).get("place") || "";
-	if (qr_reader.place_id("place:" + from_url)) check_in_place(from_url);
+	if (qr_reader.place_id("place:" + from_url)) check_in_place(from_url, location.href);
 	else if (from_url) show(t("pc_not_place"), false);
 })();

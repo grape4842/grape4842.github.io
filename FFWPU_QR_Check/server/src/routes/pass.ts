@@ -29,7 +29,7 @@ import {
   create_qr_token,
   create_short_code,
   count_rate_request,
-  is_under_14,
+  read_guardian,
   require_birth_date,
   get_client_key,
   mask_name,
@@ -43,13 +43,13 @@ import {
 } from "../security";
 import { verify_google_id_token } from "../google";
 import { kakao_client_id, verify_kakao_code } from "../kakao";
+import { is_place_code_fresh } from "../place_screen";
 import { ADMIN_ONLY_PROFILE_KEYS, ApiError, SELF_EDITABLE_PROFILE_KEYS, type ChangeRequestRow, type Env, type EventRow, type PlaceRow, type ScheduleRow, type VisitorRow } from "../types";
 
 type FamilyRow = Pick<VisitorRow, "id" | "profile_data_json" | "family_relation" | "avatar_icon" | "avatar_color" | "avatar_icon_color">;
 /** 보호자 확인(이름·번호 끝 4자리)의 시도 제한 */
 const LOOKUP_RATE_POLICY = { max_attempts: 5, window_ms: 300_000, lock_ms: 30_000 };
 const CLAIM_RATE_POLICY = { max_attempts: 10, window_ms: 600_000, lock_ms: 600_000 };
-const PLACE_CODE_WINDOW_MS = 120_000;
 /** 본인 등록: 교회 와이파이 한 곳에서 여러 식구가 함께 등록해도 넉넉한 수준, 넘으면 30분 잠금 */
 const REGISTER_RATE_POLICY = { max_attempts: 30, window_ms: 3_600_000, lock_ms: 1_800_000 };
 /** 승인 대기 등록 상한: 이보다 많으면 봇 공격으로 보고 새 본인 등록을 멈춥니다 */
@@ -173,18 +173,11 @@ function get_last_four_digits(phone: string | null): string {
   return digits.length >= 4 ? digits.slice(-4) : "";
 }
 
-function parse_place_qr(value: string): { place_token: string; minute_code: string | null } | null {
+function parse_place_qr(value: string): { place_token: string; code: string | null } | null {
   const trimmed = value.trim();
-  const match = /^QRCHECK:PLACE:([A-Za-z0-9_-]+)(?::(\d{6,12}))?$/.exec(trimmed);
+  const match = /^QRCHECK:PLACE:([A-Za-z0-9_-]+)(?::([0-9a-f]{10}))?$/.exec(trimmed);
   if (!match?.[1]) return null;
-  return { place_token: match[1], minute_code: match[2] ?? null };
-}
-
-function is_minute_code_fresh(minute_code: string | null, now: Date): boolean {
-  if (!minute_code || !/^\d+$/.test(minute_code)) return false;
-  const current = Math.floor(now.getTime() / 60_000);
-  const code_num = Number(minute_code);
-  return Math.abs(current - code_num) <= Math.ceil(PLACE_CODE_WINDOW_MS / 60_000);
+  return { place_token: match[1], code: match[2] ?? null };
 }
 
 export async function handle_pass(request: Request, env: Env, path: string): Promise<Response | null> {
@@ -217,14 +210,9 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
     if (!profile_data.f_name) throw new ApiError(400, "NAME_REQUIRED", "이름을 입력해 주세요.");
 
     const contact_phone = clean_phone(body.contact_phone);
-    const contact_phone_alt = clean_phone(body.contact_phone_alt);
-    const contact_note = clean_text(body.contact_note, 60) || null;
     const birth_date = require_birth_date(body.birth_date);
+    const { contact_phone_alt, contact_note } = read_guardian(body, birth_date);
     const preferred_locale = clean_locale(body.preferred_locale);
-    // 만 14세 미만은 보호자와 함께 담당자에게 현장 등록합니다(화면만 막으면 주소를 직접 불러 지나갈 수 있습니다).
-    if (is_under_14(birth_date)) {
-      throw new ApiError(400, "GUARDIAN_REQUIRED", "만 14세 미만은 보호자와 함께 담당자에게 말씀해 주세요.");
-    }
     const approval_reason = "self";
     const consents_raw = Array.isArray(body.consents) ? body.consents : [];
     const consents = consents_raw.filter(
@@ -868,7 +856,7 @@ export async function handle_pass(request: Request, env: Env, path: string): Pro
     if (!place) return Response.json({ status: "unknown_place", event_name: null, place_name: null });
 
     const now = new Date();
-    if (place.rotating_qr && !is_minute_code_fresh(parsed.minute_code, now)) {
+    if (place.rotating_qr && !(await is_place_code_fresh(place.screen_key, place.id, parsed.code))) {
       return Response.json({ status: "stale", event_name: null, place_name: place.name });
     }
 

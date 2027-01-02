@@ -177,6 +177,22 @@ export function clean_phone(value: unknown): string | null {
   return normalized;
 }
 
+/** 만 14세 미만은 보호자의 이름·연락처·관계·동의를 꼭 받습니다. 본인 등록·현장 등록·관리자 등록이 함께 씁니다.
+ *  보호자 전화번호는 contact_phone_alt, 이름과 관계는 contact_note에 적습니다(식구님 기기와 스캐너에는 보내지 않는 열). */
+export function read_guardian(body: Record<string, unknown>, birth_date: string): { contact_phone_alt: string | null; contact_note: string | null } {
+  const guardian = (body.guardian && typeof body.guardian === "object" ? body.guardian : {}) as Record<string, unknown>;
+  if (!is_under_14(birth_date)) {
+    return { contact_phone_alt: clean_phone(body.contact_phone_alt), contact_note: clean_text(body.contact_note, 60) || null };
+  }
+  const name = clean_text(guardian.name, 30);
+  const relation = clean_text(guardian.relation, 20);
+  const contact_phone_alt = clean_phone(guardian.phone);
+  if (!name || !relation || !contact_phone_alt || !Array.isArray(body.consents) || !body.consents.includes("guardian")) {
+    throw new ApiError(400, "GUARDIAN_REQUIRED", "만 14세 미만은 보호자의 이름, 연락처, 관계와 동의가 필요합니다.");
+  }
+  return { contact_phone_alt, contact_note: `${name} (${relation})` };
+}
+
 /** 본인 화면용 가림 처리: 010-****-5678 (shared-types mask_phone_display와 같은 규칙) */
 export function mask_phone(e164: string | null | undefined): string {
   if (!e164) return "";
