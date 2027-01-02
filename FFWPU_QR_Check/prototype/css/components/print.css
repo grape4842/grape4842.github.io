@@ -31,9 +31,11 @@
 }
 
 .print_name_tag {
+	box-sizing: border-box;
 	width: 16rem;
 	min-height: 10rem;
 	justify-content: center;
+	gap: var(--space_1);
 }
 
 .print_org {
@@ -44,7 +46,7 @@
 .print_name {
 	margin: 0;
 	font-size: 2rem;
-	line-height: 1.5;
+	line-height: 1.25;
 	font-weight: 700;
 	overflow-wrap: anywhere;
 }
@@ -57,8 +59,8 @@
 }
 
 .print_qr {
-	width: 7rem;
-	height: 7rem;
+	width: 11.5rem; /* 로고가 들어가도 이름표 거리에서 잘 읽히게 약 48mm */
+	height: 11.5rem;
 	background: #FFFFFF;
 }
 
@@ -90,6 +92,36 @@
 
 @media print {
 	.no_print { display: none !important; }
+}
+
+/* 이름표: A4 한 장에 3×3 아홉 장. 62×90mm, 사이 4mm, 종이 여백 8mm */
+nav:has(.related_links) + h3 { margin-top: var(--space_6); }
+@page name_tag {
+	size: A4 portrait;
+	margin: 8mm;
+}
+@media print {
+	html:has(.print_name_tag) :is(body, main, #print_section) {
+		width: auto;
+		max-width: none;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: #FFFFFF;
+	}
+	html body main .print_area:has(.print_name_tag) {
+		page: name_tag;
+		display: grid;
+		grid-template-columns: repeat(3, 62mm);
+		justify-content: start;
+		gap: 4mm;
+		margin: 0;
+	}
+	.print_name_tag {
+		width: 62mm;
+		min-height: 90mm;
+		padding: 3mm;
+	}
 }
 
 /* 고정 장소 QR 포스터: 화면에서도 종이에서도 A4(210:297) 한 장 그대로입니다.

@@ -151,6 +151,7 @@
 	var is_server = uses_server_data();
 	var is_owner = !is_server || (admin_session_get() || { admin: {} }).admin.role === "owner"; /* 시연은 소유자처럼 봅니다 */
 	var print_ready = false;
+	var print_logos = []; /* 이름표 QR마다 로고가 얹히면 끝나는 Promise */
 
 	/* 실제 데이터로 로그인했으면 보조 설정도 이 탭에만 둡니다(시연 데이터와 섞지 않음). */
 	function aux_storage() {
@@ -2008,7 +2009,7 @@
 		logo.hidden = !src;
 		if (src) logo.src = src;
 		logo.toggleAttribute("data-uploaded", branding_draft.logo_type === "custom");
-		document.getElementById("preview_org_name").textContent = app_config.organization_name;
+		document.getElementById("preview_org_name").textContent = app_config.organization_short_name;
 		var chosen = String(branding_draft.theme_hex).toUpperCase();
 		var palette = typeof theme_palette === "function" ? theme_palette(chosen) : { light: chosen, dark: chosen };
 		var notes = [];
@@ -2153,9 +2154,9 @@
 	function append_qr_card(area, card) {
 		area.appendChild(card);
 		var canvas = card.querySelector("canvas.print_qr");
-		if (canvas && typeof draw_qr === "function") {
+		if (canvas && typeof draw_church_qr === "function") {
 			try {
-				draw_qr(canvas, canvas.getAttribute("data-qr-text"));
+				print_logos.push(draw_church_qr(canvas, canvas.getAttribute("data-qr-text"), 640)); /* 48mm 인쇄에 약 330dpi */
 			} catch (error) {
 				canvas.replaceWith(el("p", "print_meta", "QR을 만들지 못했습니다."));
 			}
@@ -2175,6 +2176,7 @@
 		var copies = Math.min(50, Math.max(1, Number(document.getElementById("print_copies").value) || 1));
 		var area = document.getElementById("print_area");
 		area.innerHTML = "";
+		print_logos = [];
 		var made = 0;
 		var targets;
 		if (document.getElementById("print_target").value === "single") {
@@ -2193,7 +2195,7 @@
 		targets.forEach(function (visitor) {
 			for (var copy = 0; copy < copies; copy++) {
 				var card = el("article", "print_card print_name_tag");
-				card.appendChild(el("p", "print_org", app_config.organization_name));
+				card.appendChild(el("p", "print_org", app_config.organization_short_name));
 				card.appendChild(el("p", "print_name", visitor.name));
 				if (family_of(visitor)) card.appendChild(el("p", "print_family", family_of(visitor)));
 				card.appendChild(make_qr_canvas(visitor.qr_token, visitor.name + " 님 출석 QR 코드"));
@@ -2215,7 +2217,7 @@
 
 	document.getElementById("print_button").addEventListener("click", function () {
 		if (!print_ready) build_print_preview();
-		if (print_ready) window.print();
+		if (print_ready) Promise.all(print_logos).then(function () { window.print(); });
 	});
 
 	// 9. 도장·계절 띠·아이콘·운영·동의·기기·가족 -------------------------
